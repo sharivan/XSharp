@@ -5,6 +5,7 @@ using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.Serialization;
 
 namespace XSharp.Enemies.X2;
 
@@ -12,7 +13,12 @@ namespace XSharp.Enemies.X2;
 /// preparation and animation-flag releases. Native population limit is three.</summary>
 public sealed class TubamailS : OriginalAnimatedEnemy
 {
-    public static EnemyDefinition Data { get; } = new(typeof(TubamailS), new(EnemyMotion.Stationary, EnemyAttack.Spawn, Health: 24, Damage: 2, Speed: 0), nativeAnimation: true);
+    public static EnemyDefinition Data { get; } = new(typeof(TubamailS), new(EnemyMotion.Stationary, EnemyAttack.Spawn, Health: 24, Damage: 2, Speed: 0), nativeAnimation: true)
+    {
+        // $08:F79E does not read a placement parameter. $08:F855 clears the child's variant.
+        PlacementParameters = (_, origin) => new { Origin = origin }
+    };
+
     public override EnemyDefinition Definition => Data;
     [Precache]
     internal static void Precache()
@@ -43,7 +49,8 @@ public sealed class TubamailS : OriginalAnimatedEnemy
             }
             if (--timer != 0)
                 return;
-            if (Engine.Entities.OfType<Tubamail>().Count(e => e.Alive && !e.MarkedToRemove) >= 3)
+            // $08:F845 increments the generator count. $08:F9F5 excludes descending placements.
+            if (Engine.Entities.OfType<Tubamail>().Count(e => !e.Descends && e.Alive && !e.MarkedToRemove) >= 3)
             {
                 entered = false;
                 return;
@@ -92,27 +99,46 @@ public sealed class TubamailS : OriginalAnimatedEnemy
     }
 }
 
-/// <summary>Original object 58, $08:F89B..FAA5. Rises toward X, pauses sixteen
-/// ticks, then accelerates horizontally to 4.5 pixels/tick. Shares its parent's sheet.</summary>
-internal sealed class Tubamail : OriginalAnimatedEnemy
+/// <summary>Original object 58, $08:F89B..FAA5. Rises from a generator or descends from
+/// a placement, then holds for sixteen ticks before accelerating horizontally.</summary>
+internal sealed class Tubamail : OriginalAnimatedEnemy, IX2LegacyPlacement
 {
+    void ISerializableListener.OnDeserialized(Serializer serializer) =>
+        IX2LegacyPlacement.Restore(this, serializer, GetConfigurationValue<object?>, SetConfigurationValue<object>);
+
     public Tubamail()
     {
     }
     public override EnemyDefinition Definition => TubamailS.Data;
+    [field: NamedSnapshotOnly]
+    public bool Descends { get; set; }
+
+    // $08:F921 selects distinct entry points. All seven standalone events in stage 08 select descent.
+    internal static Tubamail PlaceDescending(BaseEngine engine, ushort _, Vector origin)
+    {
+        if (X2ActorDispatcher.SharesCameraScan(engine))
+            X2EnemyFactories.EnsureDispatcher(engine);
+        Tubamail child = engine.Entities.Create<Tubamail>(new { Origin = origin, Descends = true });
+        child.Place();
+        return child;
+    }
+
     private byte mode, timer;
     private short vx, vy;
-    private FixedSingle homeY;
+    private ushort homeY;
+    private static ushort NativeY(FixedSingle y) => unchecked((ushort) y.Floor());
     private bool falling;
     [Precache]
     internal static void Precache()
     {
+        // A standalone placement can be loaded before the generator that owns the shared sheet.
+        Engine.PrecacheEntityAssets<TubamailS>();
     }
     protected override void InitializeOriginalControl()
     {
         Health = 4;
         ContactDamage = 1;
-        homeY = Origin.Y;
+        homeY = NativeY(Origin.Y);
         mode = timer = 0;
         vx = vy = 0;
         falling = false;
@@ -142,29 +168,37 @@ internal sealed class Tubamail : OriginalAnimatedEnemy
         {
             case 0:
                 vx = 0;
-                vy = (Subtype & 1) != 0 ? (short) -0x200 : (short) 0x1C0;
+                vy = Descends ? (short) -0x200 : (short) 0x1C0;
+                Velocity = (0, FixedSingle.FromSubpixels(-vy));
                 timer = 10;
                 mode = 1;
                 return;
             case 1:
                 MoveOriginal(0, vy);
-                if ((Subtype & 1) == 0)
+                if (!Descends && timer != 0)
                 {
-                    if (timer != 0)
-                    {
-                        timer--;
+                    timer--;
+                    return;
+                }
+                // $08:F951..F96E and F98B..F9A7 compare unsigned integer Y words.
+                // Keep the fraction for motion and through the launch delay.
+                ushort y = NativeY(Origin.Y);
+                bool atLimit = Descends ? y > unchecked((ushort) (homeY + 192)) : y <= unchecked((ushort) (homeY - 192));
+                if (!atLimit)
+                {
+                    if (Engine.Player is not { } player)
                         return;
-                    }
-                    if (Origin.Y > homeY - 192 && (Engine.Player is not { } p || Origin.Y > p.Origin.Y))
+                    ushort targetY = NativeY(player.Origin.Y);
+                    if (Descends ? y < targetY : y > targetY)
                         return;
                 }
-                else if (Origin.Y <= homeY + 192 && (Engine.Player is not { } p || Origin.Y < p.Origin.Y))
-                    return;
                 mode = 2;
                 return;
             case 2:
                 vx = (short) (Direction.GetHorizontalSignal() * 0x1C0);
                 vy = 0;
+                // $08:F9B5 loads both speeds before the stationary countdown.
+                Velocity = (FixedSingle.FromSubpixels(vx), 0);
                 timer = 16;
                 mode = 3;
                 return;

@@ -20,7 +20,7 @@ public sealed partial class CannonDriverNativeCaptureTests
         var cues = Read("selectors-cues").Where(r => r["slot"] == slot && r["id"] == 12 && r["command"] == 0x24)
             .GroupBy(r => r["frame"]).ToDictionary(g => g.Key, g => g.Select(r => (byte) r["command"]).ToArray());
         var body = new CannonDriverBodyMotion((FixedSingle.FromSubpixels(first["x"]), FixedSingle.FromSubpixels(first["y"])),
-            (first["facing"] & 64) != 0 ? Direction.RIGHT : Direction.LEFT, (byte) first["subtype"]);
+            (first["facing"] & 64) != 0 ? Direction.RIGHT : Direction.LEFT, CannonDriver.DecodeDeployment((ushort) first["subtype"]));
         int previous = first["tick"], applied = 0, shots = 0;
         foreach (var row in rows)
         {

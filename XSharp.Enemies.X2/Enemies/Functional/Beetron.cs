@@ -12,15 +12,15 @@ public sealed class Beetron : ContentEnemy
 {
     private enum FlightPhase
     {
-        Align, Windup, Charge, Recover
+        Align, Windup, Charge, Recover, Rebound
     }
 
     private const int WindupUpdates = 12;
     private const int ChargeUpdates = 120;
-    private const int RecoveryUpdates = 32;
+    private const int TimeoutRecoveryUpdates = 32;
     private static readonly FixedSingle ChargeAcceleration = FixedSingle.FromSubpixels(0x18);
     private static readonly FixedSingle MaximumChargeSpeed = 4;
-    private static readonly FixedSingle AlignmentSpeed = 1.5;
+    private static readonly FixedSingle AlignmentAcceleration = FixedSingle.FromSubpixels(8);
 
     public static EnemyDefinition Data
     {
@@ -71,18 +71,28 @@ public sealed class Beetron : ContentEnemy
                 break;
             case FlightPhase.Charge:
                 if (--phaseUpdatesRemaining == 0)
-                    BeginRecovery(impact: false);
+                {
+                    flightPhase = FlightPhase.Recover;
+                    phaseUpdatesRemaining = TimeoutRecoveryUpdates;
+                    Velocity = Vector.NULL_VECTOR;
+                }
                 else
-                    Velocity = (FixedSingle.Min(Velocity.X + ChargeAcceleration, MaximumChargeSpeed), 0);
+                    Velocity = (Velocity.X + ChargeAcceleration, 0);
                 break;
             case FlightPhase.Recover:
                 if (--phaseUpdatesRemaining == 0)
+                    flightPhase = FlightPhase.Align;
+                Velocity = Vector.NULL_VECTOR;
+                break;
+            case FlightPhase.Rebound:
+                // $07:D426 checks the sign before adding acceleration and moving.
+                if (Velocity.X < 0)
+                    Velocity = (Velocity.X + ChargeAcceleration, 0);
+                else
                 {
                     flightPhase = FlightPhase.Align;
                     Velocity = Vector.NULL_VECTOR;
                 }
-                else
-                    Velocity = (FixedSingle.Min(Velocity.X + ChargeAcceleration, 0), 0);
                 break;
         }
 
@@ -94,38 +104,61 @@ public sealed class Beetron : ContentEnemy
 
     private void AlignWithPlayer()
     {
-        Velocity = Vector.NULL_VECTOR;
         if (Engine.Player is not { Alive: true, Dying: false } player)
-            return;
-        Vector offset = player.Origin - Origin;
-        if (offset.X < 0 || offset.X > SimulationProfile.Range || offset.Y.Abs > SimulationProfile.Range)
-            return;
-
-        if (offset.Y.Abs >= 8)
         {
-            Velocity = (0, offset.Y > 0 ? AlignmentSpeed : -AlignmentSpeed);
+            Velocity = Vector.NULL_VECTOR;
             return;
         }
 
+        // $07:D239 compares the integer parts of the two positions separately.
+        Vector offset = player.PixelOrigin - PixelOrigin;
+        if (offset.X.Abs > SimulationProfile.Range || offset.Y.Abs > SimulationProfile.Range)
+        {
+            Velocity = Vector.NULL_VECTOR;
+            return;
+        }
+
+        if (offset.X < 0 || offset.Y.Abs >= 8)
+        {
+            FixedSingle acceleration = offset.Y < 0 ? -AlignmentAcceleration : AlignmentAcceleration;
+            Velocity = (0, Velocity.Y + acceleration);
+            return;
+        }
+
+        Velocity = Vector.NULL_VECTOR;
         flightPhase = FlightPhase.Windup;
         phaseUpdatesRemaining = WindupUpdates;
     }
 
     protected override void DoPhysics()
     {
-        bool charging = flightPhase == FlightPhase.Charge && Velocity.X > 0;
+        FixedSingle sweepSpeed = Velocity.X;
         base.DoPhysics();
-        if (charging && !MarkedToRemove && BlockedRight)
-            BeginRecovery(impact: true);
-    }
+        if (MarkedToRemove)
+            return;
 
-    private void BeginRecovery(bool impact)
-    {
-        flightPhase = FlightPhase.Recover;
-        phaseUpdatesRemaining = RecoveryUpdates;
-        Velocity = impact ? (-(FixedSingle) 2, 0) : Vector.NULL_VECTOR;
-        // $07:D3A4 is reached on the charge collision branch, after the terrain sweep.
-        if (impact)
+        if (flightPhase == FlightPhase.Align)
+        {
+            // $07:D62B limits vertical speed after motion and stops on vertical contact.
+            if (Velocity.Y < 0 && BlockedUp || Velocity.Y > 0 && Landed)
+                Velocity = Vector.NULL_VECTOR;
+            else if (Velocity.Y.Abs > 3)
+                Velocity = (0, Velocity.Y < 0 ? -3 : 3);
+            return;
+        }
+
+        if (flightPhase != FlightPhase.Charge || sweepSpeed <= 0)
+            return;
+
+        // $07:D382 moves first. Only a clear sweep caps the stored speed;
+        // $07:D3BA negates the full incoming velocity on an ordinary wall.
+        if (BlockedRight)
+        {
+            flightPhase = FlightPhase.Rebound;
+            Velocity = (-sweepSpeed, 0);
             PlayNativeSound(0x22, "Beetron terrain impact");
+        }
+        else if (sweepSpeed > MaximumChargeSpeed)
+            Velocity = (MaximumChargeSpeed, 0);
     }
 }

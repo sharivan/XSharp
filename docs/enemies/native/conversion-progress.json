@@ -177,7 +177,7 @@
       "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "SourcePacket": "x1/47-flame-pillar",
       "Entry": "87BD70",
-      "Status": "pending native translation",
+      "Status": "Partial native controller review. See ControllerReview for covered states and outstanding work.",
       "Recipe": null,
       "NativeRuntimeParity": "not verified",
       "ControllerReview": "review/X1-FlamePillar.md"
@@ -497,9 +497,10 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/1b-bar-waying",
       "Entry": "0494C4",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X2-BarWaying.md"
     },
     {
       "Game": "X2",
@@ -513,7 +514,8 @@
       "NativeRuntimeParity": "not verified",
       "Adaptation": "manual C# adaptation of original assembly",
       "SourceReview": "direct-control-batches.md",
-      "ControlEntry": "07DEC1"
+      "ControlEntry": "07DEC1",
+      "ControllerReview": "review/X2-BariteLaser.md"
     },
     {
       "Game": "X2",
@@ -522,9 +524,10 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/3a-barrier-attacker",
       "Entry": "03A859",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X2-BarrierAttacker.md"
     },
     {
       "Game": "X2",
@@ -535,7 +538,8 @@
       "Entry": "07D0B6",
       "Status": "standalone terrain charge with measured speed/timeout and native impact cue; linked encounter phases pending",
       "Recipe": "beetron-terrain-impact-source.json",
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X2-Beetron.md"
     },
     {
       "Game": "X2",
@@ -544,9 +548,10 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/37-blecker",
       "Entry": "03A64B",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X2-Blecker.md"
     },
     {
       "Game": "X2",
@@ -566,7 +571,8 @@
       "ActiveEngineAdapter": "Both active subtypes fire native projectiles and default middle selectors remain no-ops. DX9 unlimited/native-slot checks pass source3/5/8 buster damage,175-update death, separate cull/drop, retained health/slot reuse, cache and active/death audio/RNG saved-state replay.",
       "NativeAmbientAdapter": "108 effects/2700 native records; 149 opaque RGB5 matches in40 native screenshots; DX9 unlimited/native-slot lifecycle/cache/state replay passed. Intro body still awaits floor/scene integration.",
       "NativeIntroTerrain": "Native00/3B horizontal/ceiling/floor model:142 natural ordered probes,12 controlled branches/55 queries;441 intro control rows including landing. Live intro scene/terrain/camera bridge pending.",
-      "NativePaletteEvidence": "Native OBJ4 matches current body asset; OBJ0 matches shared flashing palette. Resource flags restore each active update; scene release and two nonlethal hits clear0E for one update. Video captured with FrameSkip0; incomplete flash composition remains documented."
+      "NativePaletteEvidence": "Native OBJ4 matches current body asset; OBJ0 matches shared flashing palette. Resource flags restore each active update; scene release and two nonlethal hits clear0E for one update. Video captured with FrameSkip0; incomplete flash composition remains documented.",
+      "ControllerReview": "review/X2-CannonDriver.md"
     },
     {
       "Game": "X2",
@@ -575,9 +581,10 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/08-chop-register",
       "Entry": "298000",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X2-ChopRegister.md"
     },
     {
       "Game": "X2",
@@ -586,9 +593,10 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/65-roader",
       "Entry": "2ADD32",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X2-CrashRoader.md"
     },
     {
       "Game": "X2",
@@ -597,9 +605,10 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/17-croaker-hopper",
       "Entry": "07A653",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X2-CroakerHopper.md"
     },
     {
       "Game": "X2",
@@ -611,7 +620,8 @@
       "Status": "native body/shield/disk/fragments integrated; native-context fixtures and DX9 lifecycle/replay pass; complete parity pending",
       "Recipe": null,
       "NativeRuntimeParity": "not verified",
-      "SourceReview": "disk-boy-source.json"
+      "SourceReview": "disk-boy-source.json",
+      "ControllerReview": "review/X2-DiskBoy08.md"
     },
     {
       "Game": "X2",
@@ -620,9 +630,10 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/19-fishern",
       "Entry": "04915E",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X2-Fishern.md"
     },
     {
       "Game": "X2",
@@ -635,7 +646,8 @@
       "Recipe": "garakuta-robot-source.json",
       "NativeRuntimeParity": "not verified",
       "SourceReview": "garakuta-robot-source.json",
-      "ControllerValidation": "1548 unbroken body records, 312 combat body updates and 71 piece records match supplied native contexts; DX9 damage/rebuild/precache and 180-frame replay passed"
+      "ControllerValidation": "1548 unbroken body records, 312 combat body updates and 71 piece records match supplied native contexts; DX9 damage/rebuild/precache and 180-frame replay passed",
+      "ControllerReview": "review/X2-GarakutaRobot.md"
     },
     {
       "Game": "X2",
@@ -649,7 +661,8 @@
       "NativeRuntimeParity": "not verified",
       "Adaptation": "manual C# adaptation of original assembly",
       "SourceReview": "direct-control-batches.md",
-      "ControlEntry": "02CB3A"
+      "ControlEntry": "02CB3A",
+      "ControllerReview": "review/X2-GasPipe.md"
     },
     {
       "Game": "X2",
@@ -661,7 +674,8 @@
       "Status": "ROM-derived damage zones, surviving head/projectile, intact hop loop and fragment poses; native adapters pending",
       "Recipe": null,
       "NativeRuntimeParity": "not verified",
-      "SourceReview": "hanged-reploid-source.json"
+      "SourceReview": "hanged-reploid-source.json",
+      "ControllerReview": "review/X2-HangedReploid.md"
     },
     {
       "Game": "X2",
@@ -670,9 +684,10 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/39-installer",
       "Entry": "2AC807",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X2-Installer.md"
     },
     {
       "Game": "X2",
@@ -681,9 +696,10 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/32-jelly-seeker",
       "Entry": "2AC504",
-      "Status": "pending native translation",
+      "Status": "Partial native controller review. See ControllerReview for covered states and outstanding work.",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X2-JellySeeker.md"
     },
     {
       "Game": "X2",
@@ -692,9 +708,10 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/05-mecha-arm",
       "Entry": "078AAE",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X2-MechaArm.md"
     },
     {
       "Game": "X2",
@@ -708,7 +725,8 @@
       "NativeRuntimeParity": "not verified",
       "Adaptation": "manual C# adaptation of original assembly",
       "SourceReview": "direct-control-batches.md",
-      "ControlEntry": "02B952"
+      "ControlEntry": "02B952",
+      "ControllerReview": "review/X2-Morgun.md"
     },
     {
       "Game": "X2",
@@ -720,7 +738,8 @@
       "Status": "ROM-derived fall/jump, capture, forced actions and escape integrated; full native services pending",
       "Recipe": null,
       "NativeRuntimeParity": "not verified",
-      "SourceReview": "pararoid-r5-source.json"
+      "SourceReview": "pararoid-r5-source.json",
+      "ControllerReview": "review/X2-PararoidR5.md"
     },
     {
       "Game": "X2",
@@ -732,7 +751,8 @@
       "Status": "both encounters, linked chassis, separate armor damage, detached actions, reassembly and arena lifecycle translated",
       "Recipe": null,
       "NativeRuntimeParity": "not verified",
-      "PartialRuntimeEvidence": "pararoid-s38-source.json"
+      "PartialRuntimeEvidence": "pararoid-s38-source.json",
+      "ControllerReview": "review/X2-PararoidS38.md"
     },
     {
       "Game": "X2",
@@ -744,7 +764,8 @@
       "Status": "ROM-derived four-arc flight, tracking and horizontal charge; combat/runtime parity pending",
       "Recipe": null,
       "NativeRuntimeParity": "not verified",
-      "SourceReview": "pararoid-v1-source.json"
+      "SourceReview": "pararoid-v1-source.json",
+      "ControllerReview": "review/X2-PararoidV1.md"
     },
     {
       "Game": "X2",
@@ -758,7 +779,8 @@
       "NativeRuntimeParity": "not verified",
       "Adaptation": "manual C# adaptation of original assembly",
       "SourceReview": "direct-control-batches.md",
-      "ControlEntry": "2FF653"
+      "ControlEntry": "2FF653",
+      "ControllerReview": "review/X2-Refleczer.md"
     },
     {
       "Game": "X2",
@@ -767,9 +789,10 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/2f-rabbit-ride-armor",
       "Entry": "039790",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X2-RideroidG.md"
     },
     {
       "Game": "X2",
@@ -778,9 +801,10 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/27-object-27",
       "Entry": "02C161",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X2-Rightod.md"
     },
     {
       "Game": "X2",
@@ -789,9 +813,10 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/47-object-47",
       "Entry": "02A873",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X2-RoadRider.md"
     },
     {
       "Game": "X2",
@@ -800,9 +825,10 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/28-object-28",
       "Entry": "02C665",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X2-Sabottein.md"
     },
     {
       "Game": "X2",
@@ -811,9 +837,10 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/0a-scrambler",
       "Entry": "02B192",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X2-Scrambler.md"
     },
     {
       "Game": "X2",
@@ -830,7 +857,8 @@
         "1678 projectile flight updates matched, including 314 homing updates",
         "976 searchlight updates matched with recorded external inputs",
         "242 natural exit updates matched with recorded inputs and the DX9 smoke checked the early exit"
-      ]
+      ],
+      "ControllerReview": "review/X2-SeaCanthller.md"
     },
     {
       "Game": "X2",
@@ -839,9 +867,10 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/21-sky-farmer",
       "Entry": "02BCBD",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X2-SkyFarmer.md"
     },
     {
       "Game": "X2",
@@ -852,7 +881,8 @@
       "Entry": "01AD40",
       "Status": "body, devices, field movement/contact, destruction and exit restoration reviewed; Intro interrupted exits and stage 09 subtype 2 cue/map sequences tested",
       "Recipe": "slidame-encounter-source.json",
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X2-Slidame.md"
     },
     {
       "Game": "X2",
@@ -861,9 +891,10 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/1a-sole-solar",
       "Entry": "07AE25",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X2-SoleSolar.md"
     },
     {
       "Game": "X2",
@@ -872,9 +903,10 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/3f-tiranos",
       "Entry": "03C796",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X2-Tiranos.md"
     },
     {
       "Game": "X2",
@@ -888,7 +920,8 @@
       "NativeRuntimeParity": "not verified",
       "Adaptation": "manual C# adaptation of original assembly",
       "SourceReview": "direct-control-batches.md",
-      "ControlEntry": "08F793"
+      "ControlEntry": "08F793",
+      "ControllerReview": "review/X2-TubamailS.md"
     },
     {
       "Game": "X2",
@@ -897,9 +930,10 @@
       "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "SourcePacket": "x2/24-object-24",
       "Entry": "02C024",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X2-WeatherSeed.md"
     },
     {
       "Game": "X3",

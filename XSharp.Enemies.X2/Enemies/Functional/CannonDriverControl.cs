@@ -35,7 +35,7 @@ internal sealed class CannonDriverControl : Entity, ICannonDriverProjectileOwner
             return false;
         Slot = slot;
         body.Origin = slot.ApplyFractions(body.Origin.RoundToFloor());
-        Motion = new(body.Origin, body.Direction, (byte) body.Subtype);
+        Motion = new(body.Origin, body.Direction, body.Deployment);
         return true;
     }
     internal void BeginDeath(bool culled = false)

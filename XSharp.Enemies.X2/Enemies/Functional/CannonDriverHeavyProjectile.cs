@@ -116,8 +116,8 @@ internal sealed class CannonDriverHeavyProjectile : Enemy, INativeProjectileCont
                 if (shot.Alive && !shot.MarkedToRemove && shot.Shooter == Engine.Player && shot.CanHit(this))
                 {
                     shot.Hit(this);
-                    if (damaged)
-                        break; // Reflected shots return zero; the native receiver keeps scanning.
+                    // $08:D7C1 jumps to the receiver. Reflection returns zero to the projectile.
+                    break;
                 }
         }
         finally { checkingWeapons = false; }
@@ -128,7 +128,8 @@ internal sealed class CannonDriverHeavyProjectile : Enemy, INativeProjectileCont
     private bool CheckPlayer()
     {
         Sync();
-        if (!previouslyDrawn || Engine.Player is not { Alive: true, MarkedToRemove: false, Invincible: false, NoClip: false } player ||
+        // $08:D752 rejects zero HP even after $02:D700 has set up the explosion hitbox.
+        if (Health <= 0 || !previouslyDrawn || Engine.Player is not { Alive: true, MarkedToRemove: false, Invincible: false, NoClip: false } player ||
             !Hitbox.RoundOriginToFloor().IsOverlaping(player.Hitbox.RoundOriginToFloor()))
             return false;
         var health = player.Health;

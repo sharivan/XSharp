@@ -33,7 +33,7 @@ public sealed partial class CannonDriverNativeCaptureTests
         // not this body's active firing controller.
         var nativeCues = Read(prefix + "cues").Where(r => r["slot"] == slot && r["id"] == 12 && r["command"] is 0x24 or 1).GroupBy(r => r["frame"]).ToDictionary(g => g.Key, g => g.Select(r => (byte) r["command"]).ToArray());
         var model = new CannonDriverBodyMotion((FixedSingle.FromSubpixels(first["x"]), FixedSingle.FromSubpixels(first["y"])),
-            (first["facing"] & 64) != 0 ? Direction.RIGHT : Direction.LEFT, (byte) first["subtype"]);
+            (first["facing"] & 64) != 0 ? Direction.RIGHT : Direction.LEFT, CannonDriver.DecodeDeployment((ushort) first["subtype"]));
         int previous = first["tick"], shots = 0, lightShots = 0;
         foreach (var row in rows)
         {

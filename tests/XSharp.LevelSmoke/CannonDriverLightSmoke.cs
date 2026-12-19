@@ -107,7 +107,7 @@ internal static class CannonDriverLightSmoke
         int Count(object owner) => (byte) ownerType.GetProperty("LightCount", Hidden)!.GetValue(owner)!;
         object NewOwner()
         {
-            var owner = Activator.CreateInstance(ownerType, Hidden, null, new object[] { origin, Direction.LEFT, (byte) 1 }, null)!;
+            var owner = Activator.CreateInstance(ownerType, Hidden, null, new object[] { origin, Direction.LEFT, CannonDriverDeployment.Stationary }, null)!;
             ownerType.GetProperty("LightSelector", Hidden)!.SetValue(owner, (byte) 4);
             var parameter = System.Linq.Expressions.Expression.Parameter(launchType);
             var predicate = System.Linq.Expressions.Expression.Lambda(typeof(Func<,>).MakeGenericType(launchType, typeof(bool)), System.Linq.Expressions.Expression.Constant(true), parameter).Compile();

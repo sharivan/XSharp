@@ -12,7 +12,7 @@ internal sealed class PararoidV1Control : Entity, IEntityUpdateOwner
     internal void Initialize(PararoidV1 body)
     {
         Body = Engine.Entities.GetReferenceTo(body);
-        Motion = new(body.Origin, body.Subtype);
+        Motion = new(body.Origin, body.StartFacingRight);
     }
     protected override void OnSpawn()
     {

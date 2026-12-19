@@ -133,7 +133,7 @@ public sealed class HangedReploid : ContentEnemy
     internal static HangedReploidHitZone SelectHitZone(Box weapon, Vector origin, byte state, byte step)
     {
         bool Touch(Box box) => weapon.RoundOriginToFloor().IsOverlaping((origin + box).RoundOriginToFloor());
-        if (state is 0 or 2)
+        if (state == 0 || state == 2 && step == 0)
             return Touch(SupportBox) ? HangedReploidHitZone.Support : Touch(HeadBox) ? HangedReploidHitZone.Head
                 : Touch(BodyBox) ? HangedReploidHitZone.Body : HangedReploidHitZone.None;
         if (state == 8)

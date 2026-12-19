@@ -116,7 +116,7 @@ internal static class CannonDriverHeavySmoke
         int Damage(Sprite s) => (int) (XSharp.Math.Fixed.FixedSingle) s.GetType().GetProperty("ContactDamage")!.GetValue(s)!;
         object NewOwner()
         {
-            var owner = Activator.CreateInstance(ownerType, Hidden, null, new object[] { origin, Direction.LEFT, (byte) 1 }, null)!;
+            var owner = Activator.CreateInstance(ownerType, Hidden, null, new object[] { origin, Direction.LEFT, CannonDriverDeployment.Stationary }, null)!;
             // A source controller must really increment its count through a successful launch.
             var advance = ownerType.GetMethod("Advance", Hidden)!;
             var allocateType = typeof(Func<,>).MakeGenericType(launchType, typeof(bool));

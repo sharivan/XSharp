@@ -15,7 +15,7 @@ internal sealed class PararoidS38Free : Entity
     internal void Initialize(PararoidS38 body)
     {
         Body = Engine.Entities.GetReferenceTo(body);
-        Motion = new(body.Origin, body.Direction, body.Subtype == 0 ? 4 : 7);
+        Motion = new(body.Origin, body.Direction, body.Entrance == PararoidS38Entrance.Assembly ? 4 : 7);
         restartedFrame = Engine.FrameCounter;
     }
 

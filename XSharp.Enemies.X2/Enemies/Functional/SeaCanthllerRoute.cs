@@ -126,6 +126,21 @@ internal sealed class SeaCanthllerRoute
     }
     internal bool Removed => phase == Phase.Finished;
 
+    // $07:D833 sets the shared exit flag before sinking begins. $07:DAA2
+    // switches it to the release value on the same update as the drops.
+    internal enum PartPhase
+    {
+        Active, Stop, Follow, Release
+    }
+
+    internal PartPhase LinkedParts => phase switch
+    {
+        Phase.Traveling => PartPhase.Active,
+        Phase.Sinking when step == StepPhase.Prepare => PartPhase.Stop,
+        Phase.Sinking => PartPhase.Follow,
+        _ => PartPhase.Release
+    };
+
     internal void Reset(Vector placement)
     {
         phase = Phase.Traveling;

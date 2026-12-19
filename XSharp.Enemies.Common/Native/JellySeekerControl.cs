@@ -74,7 +74,7 @@ public sealed class JellySeekerControl
                 if (previousDecisionWasMove)
                     Advance();
                 else
-                    Set(0);
+                    Set(3); // $2A:C66A selects the body swim script on entry.
                 previousDecisionWasMove = true;
                 break;
             case JellySeekerPhase.Moving:
@@ -100,11 +100,9 @@ public sealed class JellySeekerControl
             case JellySeekerPhase.Discharging:
                 Advance();
                 byte? command = Animation.Flags != 0 ? (byte) 0x74 : null;
+                // $2A:C6EF restores the body hitbox but leaves the final discharge frame in place.
                 if (--Remaining == 0)
-                {
                     Phase = JellySeekerPhase.Choosing;
-                    Set(0);
-                }
                 return command;
         }
         return null;

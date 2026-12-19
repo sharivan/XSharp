@@ -8,13 +8,27 @@ namespace XSharp.Enemies.X2;
 
 /// <summary>ROM-derived vertical arcs, periodic tracking and horizontal charge.
 /// Native damage/drop tables and complete runtime parity remain under review.</summary>
-public sealed class PararoidV1 : ContentEnemy
+public sealed class PararoidV1 : ContentEnemy, IX2LegacyPlacement
 {
+    void ISerializableListener.OnDeserialized(Serializer serializer) =>
+        IX2LegacyPlacement.Restore(this, serializer, GetConfigurationValue<object?>, SetConfigurationValue<object>);
+
     public static EnemyDefinition Data
     {
         get;
     } = new(typeof(PararoidV1), new(EnemyMotion.Fly, EnemyAttack.None,
-        EnemyDefense.Normal, Health: 4, Damage: 2, Speed: 0.5, Range: 56, Period: 21, Active: 25, JumpSpeed: 0, ShotSpeed: 3), nativeAnimation: true);
+        EnemyDefense.Normal, Health: 4, Damage: 2, Speed: 0.5, Range: 56, Period: 21, Active: 25, JumpSpeed: 0, ShotSpeed: 3), nativeAnimation: true)
+    {
+        // $01:BC05 combines the placement with the sprite flags, then $01:BC2E tests bit 6.
+        PlacementParameters = (source, origin) => new { Origin = origin, StartFacingRight = (source & 0x40) != 0 }
+    };
+
+    public bool StartFacingRight
+    {
+        get => GetConfigurationValue(nameof(StartFacingRight), false);
+        set => SetConfigurationValue(nameof(StartFacingRight), value);
+    }
+
     public override EnemyDefinition Definition => Data;
     public override bool CanBeCrystallized => true; // $01:BBFD selects row1, response01.
     public override bool UsesGenericController => false;

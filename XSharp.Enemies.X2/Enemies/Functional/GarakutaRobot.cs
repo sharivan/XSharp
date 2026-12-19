@@ -1,6 +1,9 @@
 using XSharp.Enemies.Common;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -20,7 +23,7 @@ public sealed class GarakutaRobot : ContentEnemy
     } = new(typeof(GarakutaRobot), new(EnemyMotion.Stationary, EnemyAttack.None,
         EnemyDefense.Normal, Health: 6, Damage: 1, Speed: 0.5, Range: 160, Period: 64, Active: 75, JumpSpeed: 0, ShotSpeed: 2), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
-    public override bool ReflectCrystalHunter => true; // Native rows3/2 both use response80.
+    public override bool ReflectCrystalHunter => true; // Class 3, column 7.
     public override bool UsesGenericController => false;
     [Precache]
     internal static void Precache()
@@ -85,6 +88,50 @@ public sealed class GarakutaRobot : ContentEnemy
         SetCurrentAnimationByName("Original", motion.Animation.Frame);
         Animating = false;
     }
+    private const byte ReflectResponse = 0x80;
+
+    // $00:DA22 selects class 3 ($06:F4C8). Breaking a layer changes the
+    // collider at $20 but leaves the weapon response selector at $28 alone.
+    private static ReadOnlySpan<byte> WeaponResponses =>
+    [
+        3, 5, 10, 8, 48, 4, 5, ReflectResponse, 2, 15, 25, 4, 5, 5, 5, 48,
+        3, 5, 30, 50, 1, 1, 5, 1, 15, 16, 32, 15, 5, 10, 15, 30,
+        30, 10, 30, 1, 7, 127
+    ];
+
+    private byte? WeaponResponse(Sprite attacker)
+    {
+        if (attacker is not INativeWeaponAttack { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X2 } attack ||
+            attack.NativeWeaponIndex >= WeaponResponses.Length)
+            return null;
+
+        // $07:A511 clears $28 after both pieces allocate. Class 0 reflects
+        // every column until the step-6 rebuild restores class 3.
+        return Alive && Control?.Motion.Hidden == true ? ReflectResponse : WeaponResponses[attack.NativeWeaponIndex];
+    }
+
+    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
+    {
+        if (damage > 0 && WeaponResponse(attacker) == ReflectResponse)
+        {
+            if (attacker is Weapon weapon)
+            {
+                weapon.ReflectionSoundGame = SoundGame;
+                weapon.Reflect();
+            }
+            damage = 0;
+            return false;
+        }
+        return base.OnTakeDamage(attacker, ref damage);
+    }
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
+    {
+        if (damage > 0 && WeaponResponse(attacker) is byte response)
+            return response == ReflectResponse ? 0 : response;
+        return base.GetWeaponDamage(attacker, damage);
+    }
+
     protected override bool OnBreak()
     {
         var current = EnsureControl();

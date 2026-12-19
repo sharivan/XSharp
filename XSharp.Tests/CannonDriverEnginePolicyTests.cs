@@ -8,20 +8,27 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
-    [Fact]
-    public void NativeCannonDriverZeroRetainedHealthWaitsForItsFirstControlUpdateWithoutStartingDeath()
+    private CannonDriver SpawnStationaryCannonDriver()
     {
-        Prepare(typeof(CannonDriver));
-        engine.UseOriginalObjectSlots = true;
         var body = engine.Entities.Create<CannonDriver>(new
         {
             Origin = new Vector(100, 100),
-            Subtype = (ushort) 1
+            Deployment = CannonDriverDeployment.Stationary
         }).Target;
         body.Spawn();
         body.CreateResources();
         body.NotifySpawn();
         body.PostSpawn();
+        Assert.True(body.OriginalState.Active);
+        return body;
+    }
+
+    [Fact]
+    public void NativeCannonDriverZeroRetainedHealthWaitsForItsFirstControlUpdateWithoutStartingDeath()
+    {
+        Prepare(typeof(CannonDriver));
+        engine.UseOriginalObjectSlots = true;
+        var body = SpawnStationaryCannonDriver();
         Assert.Equal(0, (int) body.Health);
         Assert.True(body.Alive);
         Assert.False(body.OriginalState.Dying);
@@ -39,15 +46,7 @@ public partial class CommonEnemyIntegrationTests
     public void NativeCannonDriverDefersExternalBreakWithoutRecursingThroughTheHealthSetter()
     {
         Prepare(typeof(CannonDriver));
-        var body = engine.Entities.Create<CannonDriver>(new
-        {
-            Origin = new Vector(100, 100),
-            Subtype = (ushort) 1
-        }).Target;
-        body.Spawn();
-        body.CreateResources();
-        body.NotifySpawn();
-        body.PostSpawn();
+        var body = SpawnStationaryCannonDriver();
         body.Break();
         Assert.True(body.Alive);
         Assert.True(body.OriginalState.Dying);
@@ -70,6 +69,7 @@ public partial class CommonEnemyIntegrationTests
         var body = (CannonDriver) Spawn(typeof(CannonDriver));
         var cues = new List<NativeSoundRequest>();
         engine.NativeSoundRequested += cues.Add;
+        Assert.Equal(CannonDriverDeployment.Introductory, body.Deployment);
         Vector origin = body.Origin;
         for (int i = 0; i < 240; i++)
         {

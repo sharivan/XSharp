@@ -26,12 +26,12 @@ internal static class CannonDriverBodySmoke
         var body = engine.Entities.Create<CannonDriver>(new
         {
             Origin = new Vector(4832, 1957),
-            Subtype = (ushort) 1,
+            Deployment = CannonDriverDeployment.Stationary,
             Respawnable = false
         }).Target;
         body.Spawn();
         BaseEngine.RunSingleFrame();
-        Require(!body.UsesGenericController && !body.Visible && body.Health == (engine.UseOriginalObjectSlots ? 4 : 40), "Active subtype failed to initialize native control or retained HP before its first source update.");
+        Require(!body.UsesGenericController && !body.Visible && body.Health == (engine.UseOriginalObjectSlots ? 4 : 40), "Stationary deployment failed to initialize native control or retained HP before its first source update.");
         var cues = new List<NativeSoundRequest>();
         engine.NativeSoundRequested += cues.Add;
         int cached = Cached();
@@ -40,7 +40,7 @@ internal static class CannonDriverBodySmoke
         {
             BaseEngine.RunSingleFrame();
             armed |= body.CurrentAnimation.CurrentFrame >= 26;
-            Require(body.OriginalState.HeavyCount <= 6 && body.OriginalState.LightCount == 0, "Default subtype mixed live projectile counters or enabled unrequested light fire.");
+            Require(body.OriginalState.HeavyCount <= 6 && body.OriginalState.LightCount == 0, "Stationary deployment mixed live projectile counters or enabled unrequested light fire.");
             Require(!engine.Entities.OfType<EnemyShot>().Any(s => s.Alive || s.Spawning), "Body reverted to the old generic three-shot volley.");
         }
         Require(armed && cues.Any(c => c.Command == 0x24 && c.Source == typeof(CannonDriver).FullName), "Native body never animated and fired its heavy cannon.");
@@ -54,6 +54,7 @@ internal static class CannonDriverBodySmoke
             engine.Deserialize(reader);
         Compare(expected, Observe(180), "Coupled body/projectile/owner/audio/RNG replay changed after restore.");
         body = Body();
+        Require(body.Deployment == CannonDriverDeployment.Stationary, "Body lost its deployment after restore.");
         engine.Player.Origin = body.Origin + (-70, 16);
         engine.Player.Direction = Direction.RIGHT;
         engine.Player.ShootLemon();
@@ -85,7 +86,7 @@ internal static class CannonDriverBodySmoke
         var second = engine.Entities.Create<CannonDriver>(new
         {
             Origin = new Vector(4832, 1957),
-            Subtype = (ushort) 2,
+            Deployment = CannonDriverDeployment.AlternateStationary,
             Respawnable = false
         }).Target;
         second.Spawn();
@@ -95,9 +96,9 @@ internal static class CannonDriverBodySmoke
         {
             BaseEngine.RunSingleFrame();
             Require(second.Health == 40 && second.OriginalState.LightCount == 0 && second.OriginalState.LightSelector == 2,
-                "Subtype2 changed its source health or enabled the no-op light selector.");
+                "Alternate stationary deployment changed its source health or enabled the no-op light selector.");
         }
-        Require(cues.Skip(countBefore).Any(c => c.Command == 0x24 && c.Source == typeof(CannonDriver).FullName), "Subtype2 failed to run the reviewed heavy control.");
+        Require(cues.Skip(countBefore).Any(c => c.Command == 0x24 && c.Source == typeof(CannonDriver).FullName), "Alternate stationary deployment failed to run the reviewed heavy control.");
         engine.Camera.LeftTop = (5400, 1840);
         BaseEngine.RunSingleFrame();
         Require(second.Alive && second.OriginalState.Dying, "Native offscreen body cleanup skipped its deferred cull state.");

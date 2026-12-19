@@ -9,8 +9,16 @@ using XSharp.Serialization;
 
 namespace XSharp.Enemies.X2;
 
-public sealed class PararoidS38 : ContentEnemy
+public enum PararoidS38Entrance : byte
 {
+    Assembly, Underground, Unsupported
+}
+
+public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
+{
+    void ISerializableListener.OnDeserialized(Serializer serializer) =>
+        IX2LegacyPlacement.Restore(this, serializer, GetConfigurationValue<object?>, SetConfigurationValue<object>);
+
     internal const string SoundContext = "Song-12";
     public static EnemyDefinition Data
     {
@@ -18,7 +26,19 @@ public sealed class PararoidS38 : ContentEnemy
     } = new(typeof(PararoidS38),
         new(EnemyMotion.Leech, EnemyAttack.None, EnemyDefense.Normal, Health: 1, Damage: 1,
             Speed: 1.25, Range: 160, Period: 90, Active: 32, JumpSpeed: 4, ShotSpeed: 3, Grab: true),
-        nativeAnimation: true);
+        nativeAnimation: true)
+    {
+        PlacementParameters = (source, origin) => new
+        {
+            Origin = origin,
+            Entrance = source switch
+            {
+                0 => PararoidS38Entrance.Assembly,
+                1 => PararoidS38Entrance.Underground,
+                _ => PararoidS38Entrance.Unsupported
+            }
+        }
+    };
     private static readonly EnemyProfile AssembledProfile = Data.Profile with
     {
         Motion = EnemyMotion.Hop,
@@ -30,6 +50,21 @@ public sealed class PararoidS38 : ContentEnemy
 
     public override EnemyDefinition Definition => Data;
     public override bool UsesGenericController => false;
+
+    public PararoidS38Entrance Entrance
+    {
+        get => GetConfigurationValue(nameof(Entrance), PararoidS38Entrance.Assembly);
+        set => SetConfigurationValue(nameof(Entrance), value);
+    }
+
+    internal bool MatchesEncounterPlacement => Entrance switch
+    {
+        PararoidS38Entrance.Assembly => PixelOrigin == (2976, 352),
+        PararoidS38Entrance.Underground => PixelOrigin == (4000, 1888),
+        _ => false
+    };
+
+    internal Vector ChassisOffset => Entrance == PararoidS38Entrance.Underground ? (32, 144) : (46, 92);
 
     // A separate entity preserves the body layout for older save states.
     [NotSerializable] private PararoidS38Assembly? assembly;
@@ -86,13 +121,13 @@ public sealed class PararoidS38 : ContentEnemy
     protected override void OnPostSpawn()
     {
         base.OnPostSpawn();
-        if (!((Subtype == 0 && PixelOrigin == (2976, 352)) || (Subtype == 1 && PixelOrigin == (4000, 1888))) ||
+        if (!MatchesEncounterPlacement ||
             Engine.CurrentLevelPackage is not { Game: OriginalGame.X2, Stage: 1 } package ||
             !package.Entries["level.json"].TryGetProperty("sourceSha1", out var revision) ||
             !string.Equals(revision.GetString(), Data.Art.RomSha1, StringComparison.OrdinalIgnoreCase))
             return;
 
-        if (Subtype == 1)
+        if (Entrance == PararoidS38Entrance.Underground)
         {
             second = Engine.Entities.Create<PararoidS38SecondEncounter>().Target;
             second.Initialize(this);
@@ -186,16 +221,13 @@ public sealed class PararoidS38 : ContentEnemy
             base.UpdateController();
             return;
         }
-        var entrant = Engine.Player is { Alive: true, Dying: false } player ? player : null;
-        if (opening.Phase == PararoidS38OpeningPhase.Waiting && Arena == null &&
-            entrant != null && entrant.PixelOrigin.X > opening.Placement.X - 128)
+        if (opening.Phase == PararoidS38OpeningPhase.Waiting && Arena == null)
         {
-            arena = Engine.Entities.Create<PararoidS38Arena>().Target;
-            arena.Initialize(this);
-            arena.Spawn();
-            arena.RequestLock(entrant, opening.Placement);
+            RequestArenaLock(opening.Placement);
+            return;
         }
-        byte cue = opening.Advance(entrant?.PixelOrigin.X, Engine.Camera.Left, CollisionAt);
+        byte cue = opening.Advance(Engine.Player?.PixelOrigin.X, Engine.Camera.Left, CollisionAt,
+            lockRequested: Arena != null);
         if (opening.Phase == PararoidS38OpeningPhase.Waiting)
             return;
 
@@ -277,23 +309,33 @@ public sealed class PararoidS38 : ContentEnemy
         junk.Spawn();
     }
 
+    // $01:C395 checks X once, requests the lock and returns. Both encounters
+    // resume at $01:C3DF on a later update, comparing only the camera pixel.
+    private void RequestArenaLock(Vector placement)
+    {
+        if (Engine.Player is not { Alive: true, Dying: false } player ||
+            !PararoidS38Opening.CrossedEntrance(placement, player.PixelOrigin.X))
+            return;
+
+        arena = Engine.Entities.Create<PararoidS38Arena>().Target;
+        arena.Initialize(this);
+        arena.Spawn();
+        arena.RequestLock(player, placement);
+    }
+
     internal void AdvanceSecondEncounter(Vector placement, ref bool started)
     {
         if (!started)
         {
-            if (Engine.Player is not { Alive: true, Dying: false } player || player.PixelOrigin.X <= placement.X - 128)
-                return;
             if (Arena == null)
             {
-                arena = Engine.Entities.Create<PararoidS38Arena>().Target;
-                arena.Initialize(this);
-                arena.Spawn();
-                arena.RequestLock(player, placement);
+                RequestArenaLock(placement);
+                return;
             }
-            if (Engine.Camera.Left != placement.X - 160)
+            if (!PararoidS38Opening.Aligned(placement, Engine.Camera.Left))
                 return;
             // $01:C440 releases X and creates type 14/02 in this update.
-            Origin = placement + (32, 144);
+            Origin = placement + ChassisOffset;
             Velocity = Vector.NULL_VECTOR;
             Visible = true;
             Animating = false;

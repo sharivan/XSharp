@@ -3,16 +3,37 @@ using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.Serialization;
 
 namespace XSharp.Enemies.X2;
 
 /// <summary>X2 USA $07:DEC1..E0A0: wall attachment, vertical targeting,
-/// preparation, three laser releases and recovery. Carrier subtypes use an explicit parent reference.</summary>
-public sealed class BariteLaser : OriginalAnimatedEnemy
+/// preparation, three laser releases and recovery. Mounted lasers use an explicit parent reference.</summary>
+public sealed class BariteLaser : OriginalAnimatedEnemy, IX2LegacyPlacement
 {
-    public static EnemyDefinition Data { get; } = new(typeof(BariteLaser), new(EnemyMotion.Stationary, EnemyAttack.Beam, Health: 4, Damage: 2, Speed: 0), nativeAnimation: true);
+    void ISerializableListener.OnDeserialized(Serializer serializer) =>
+        IX2LegacyPlacement.Restore(this, serializer, GetConfigurationValue<object?>, SetConfigurationValue<object>);
+
+    public static EnemyDefinition Data { get; } = new(typeof(BariteLaser), new(EnemyMotion.Stationary, EnemyAttack.Beam, Health: 4, Damage: 2, Speed: 0), nativeAnimation: true)
+    {
+        PlacementParameters = (source, origin) => new
+        {
+            Origin = origin,
+            StartsRight = (source & 0x40) != 0,
+            FixedHeight = (source & 0x01) != 0,
+            CarrierMounted = (source & 0x80) != 0
+        }
+    };
+
     public override EnemyDefinition Definition => Data;
+    [field: NamedSnapshotOnly]
+    public bool StartsRight { get; set; }
+    [field: NamedSnapshotOnly]
+    public bool FixedHeight { get; set; }
+    [field: NamedSnapshotOnly]
+    public bool CarrierMounted { get; set; }
     public override bool ReflectCrystalHunter => true; // $07:DED0 retains common initialization's row3.
     [Precache]
     internal static void Precache()
@@ -30,12 +51,12 @@ public sealed class BariteLaser : OriginalAnimatedEnemy
     private short vy;
     protected override void InitializeOriginalControl()
     {
-        attaching = (Subtype & 128) == 0;
+        attaching = !CarrierMounted;
         carrierFiring = false;
         phase = 0;
         timer = 0;
         vy = 0;
-        Direction = (Subtype & 64) != 0 ? Direction.RIGHT : Direction.LEFT;
+        Direction = StartsRight ? Direction.RIGHT : Direction.LEFT;
         if (attaching)
             SetOriginalAnimation(1);
         else
@@ -96,7 +117,7 @@ public sealed class BariteLaser : OriginalAnimatedEnemy
                 SetOriginalAnimation(1);
                 return;
             case 2:
-                int x = (Subtype & 64) != 0 ? -16 : 16, y = vy < 0 ? 20 : -20;
+                int x = StartsRight ? -16 : 16, y = vy < 0 ? 20 : -20;
                 if (CollisionAt(Origin + (x, y)) < 0x33 || --timer == 0)
                 {
                     phase = 4;
@@ -132,7 +153,7 @@ public sealed class BariteLaser : OriginalAnimatedEnemy
     private void Restart()
     {
         phase = 0;
-        if ((Subtype & 1) != 0)
+        if (FixedHeight)
         {
             phase = 4;
             timer = 60;
@@ -221,6 +242,8 @@ internal sealed class BariteLaserBeam : OriginalAnimatedEnemy
             int angle = data.Read((Direction == Direction.RIGHT ? 0x06E005 : 0x06E002) + Kind, true);
             vx = (short) data.Read(0x06F324 + angle * 4, false);
             vy = (short) data.Read(0x06F326 + angle * 4, false);
+            // $02:DF31 stores both components now. The first movement call is in the next state.
+            Velocity = (FixedSingle.FromSubpixels(vx), FixedSingle.FromSubpixels(-vy));
             SetOriginalAnimation(Kind + 9);
             return;
         }

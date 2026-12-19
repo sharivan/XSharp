@@ -41,12 +41,12 @@ internal sealed class PararoidV1Motion
     private byte savedPhase, savedStep;
     private bool charging;
 
-    internal PararoidV1Motion(Vector origin, ushort subtype)
+    internal PararoidV1Motion(Vector origin, bool startFacingRight)
     {
-        // $01:BC25 clears only the vertical fraction. Facing comes from subtype bit 40.
+        // $01:BC25 clears only the vertical fraction.
         Origin = (origin.X, origin.Y.Floor());
         anchorY = Origin.Y.Floor();
-        Facing = (subtype & 64) != 0 ? Direction.RIGHT : Direction.LEFT;
+        Facing = startFacingRight ? Direction.RIGHT : Direction.LEFT;
         horizontal = (short) (Facing.GetHorizontalSignal() * 128);
         Set(11);
     }
@@ -81,8 +81,10 @@ internal sealed class PararoidV1Motion
             if (--TurnTimer == 0)
             {
                 TurnTimer = 21;
-                int delta = unchecked((short) (player.X.Floor() - Origin.X.Floor()));
-                carry = delta >= 0;
+                // $01:BC6B branches on the result sign, but $01:BC88 consumes the unsigned no-borrow flag.
+                int playerX = player.X.Floor(), bodyX = Origin.X.Floor();
+                int delta = unchecked((short) (playerX - bodyX));
+                carry = unchecked((ushort) playerX >= (ushort) bodyX);
                 Facing = delta < 0 ? Direction.LEFT : Direction.RIGHT;
                 horizontal = (short) (Facing.GetHorizontalSignal() * 128);
             }
@@ -116,8 +118,10 @@ internal sealed class PararoidV1Motion
         }
         upward = unchecked((short) (upward + (Phase < 4 ? Gravity : -Gravity)));
         Origin += Velocity;
-        bool atOrAboveAnchor = anchorY >= Origin.Y.Floor();
-        bool carry = Phase is 2 or 6 ? atOrAboveAnchor : entryCarry;
+        // $01:BD17/$01:BD76 use the sign of the word difference for the arc and leave CMP carry for ADC.
+        int y = Origin.Y.Floor();
+        bool atOrAboveAnchor = unchecked((short) (anchorY - y)) >= 0;
+        bool carry = Phase is 2 or 6 ? unchecked((ushort) anchorY >= (ushort) y) : entryCarry;
         bool finished = Phase switch
         {
             0 => upward >= 0,

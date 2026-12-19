@@ -5,15 +5,29 @@ using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.Serialization;
 
 namespace XSharp.Enemies.X2;
 
 /// <summary>Direct X2 USA $02:B952..BCBC adaptation: walking, obstacle reaction,
 /// retreating jumps and animation-controlled fire. Frame-selected flame contact ignites gas pipes.</summary>
-public sealed class Morgun : OriginalAnimatedEnemy
+public sealed class Morgun : OriginalAnimatedEnemy, IX2LegacyPlacement
 {
-    public static EnemyDefinition Data { get; } = new(typeof(Morgun), new(EnemyMotion.Patrol, EnemyAttack.Aimed, Health: 1, Damage: 1, Speed: 0.5), nativeAnimation: true);
+    void ISerializableListener.OnDeserialized(Serializer serializer) =>
+        IX2LegacyPlacement.Restore(this, serializer, GetConfigurationValue<object?>, SetConfigurationValue<object>);
+
+    public static EnemyDefinition Data { get; } = new(typeof(Morgun), new(EnemyMotion.Patrol, EnemyAttack.Aimed, Health: 1, Damage: 1, Speed: 0.5), nativeAnimation: true)
+    {
+        PlacementParameters = (source, origin) => new
+        {
+            Origin = origin,
+            StartsRight = (source & 0x40) != 0
+        }
+    };
+
     public override EnemyDefinition Definition => Data;
+    [field: NamedSnapshotOnly]
+    public bool StartsRight { get; set; }
     private byte mode, substate, timer, shotIndex, aim;
     private bool willFire;
     private short vx, vy;
@@ -29,7 +43,7 @@ public sealed class Morgun : OriginalAnimatedEnemy
     {
         mode = substate = timer = 0;
         vx = vy = 0;
-        Direction = (Subtype & 64) != 0 ? Direction.RIGHT : Direction.LEFT;
+        Direction = StartsRight ? Direction.RIGHT : Direction.LEFT;
         SetOriginalAnimation(8);
     }
     protected override void ThinkOriginalControl()
@@ -75,7 +89,8 @@ public sealed class Morgun : OriginalAnimatedEnemy
         AdvanceOriginalAnimation();
         int sign = Direction.GetHorizontalSignal() * (substate == 6 ? -1 : 1);
         vx = (short) (vx + sign * 0x10);
-        vy = (short) (vy - 8);
+        // $00:D957 and $00:D974 both add $1E to native Y speed. MoveOriginal negates Y.
+        vy = (short) (vy + 8);
         MoveOriginal(vx, vy);
     }
     private void WalkControl()
@@ -226,10 +241,24 @@ public sealed class Morgun : OriginalAnimatedEnemy
                 break;
         }
     }
+    // Fold the five reachable steps per octant as in X2 $06:B04F.
+    private static byte AimOctant(int index)
+    {
+        int angle = index & 7;
+        if ((index & 8) != 0)
+            angle = 8 - angle;
+        if ((index & 16) != 0)
+            angle = 16 - angle;
+        if ((index & 32) != 0)
+            angle = -angle;
+        return (byte) (angle & 31);
+    }
     private byte AimCode()
     {
-        Vector delta = (Engine.Player?.Origin ?? Origin) - Origin;
-        int angle = (int) System.Math.Round(System.Math.Atan2((double) delta.X, -(double) delta.Y) * 16 / System.Math.PI) & 31;
+        // $02:BB29 / $02:BB39 call $08:DD6A with whole pixel coordinates.
+        Vector target = Engine.Player?.Origin ?? Origin;
+        int angle = NativeAim32.Select(unchecked((ushort) Origin.X.Floor()), unchecked((ushort) Origin.Y.Floor()),
+            unchecked((ushort) target.X.Floor()), unchecked((ushort) target.Y.Floor()), AimOctant);
         if (Direction == Direction.RIGHT)
         {
             if (angle == 0)
@@ -254,10 +283,12 @@ public sealed class Morgun : OriginalAnimatedEnemy
         var data = Definition.Art.OriginalAnimation;
         int angle = (aim + (Direction == Direction.RIGHT ? -shotIndex : shotIndex)) & 31;
         int x = (short) data.Read(0x06C891 + shotIndex, false), y = (short) data.Read(0x06C895 + shotIndex, false);
-        Vector muzzle = Origin + (Direction == Direction.RIGHT ? x : -x, y);
+        // $02:BBAD flips the facing bit before signing the muzzle offset.
+        Direction facing = Direction.Oposite();
+        Vector muzzle = Origin + (facing == Direction.RIGHT ? x : -x, y);
         MorgunFlame shot = Engine.Entities.Create<MorgunFlame>();
         shot.Origin = muzzle;
-        shot.Facing = Direction.Oposite();
+        shot.Facing = facing;
         shot.NativeX = (short) data.Read(0x06F324 + angle * 4, false);
         shot.NativeY = (short) data.Read(0x06F326 + angle * 4, false);
         shot.Spawn();

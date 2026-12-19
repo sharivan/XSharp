@@ -3,14 +3,31 @@ using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.Serialization;
 
 namespace XSharp.Enemies.X2;
 
 /// <summary>X2 USA $02:CB3A..CC83. Timed gas release, Morgun flame ignition and burn/recovery scripts.</summary>
-public sealed class GasPipe : OriginalAnimatedEnemy
+public sealed class GasPipe : OriginalAnimatedEnemy, IX2LegacyPlacement
 {
-    public static EnemyDefinition Data { get; } = new(typeof(GasPipe), new(EnemyMotion.Stationary, Defense: EnemyDefense.Armored, Health: 1, Damage: 2, Speed: 0), nativeAnimation: true);
+    void ISerializableListener.OnDeserialized(Serializer serializer) =>
+        IX2LegacyPlacement.Restore(this, serializer, GetConfigurationValue<object?>, SetConfigurationValue<object>);
+
+    public static EnemyDefinition Data { get; } = new(typeof(GasPipe), new(EnemyMotion.Stationary, Defense: EnemyDefense.Armored, Health: 1, Damage: 2, Speed: 0), nativeAnimation: true)
+    {
+        PlacementParameters = (source, origin) => new
+        {
+            Origin = origin,
+            StartsRight = (source & 0x40) != 0,
+            FlippedVertically = (source & 0x80) != 0
+        }
+    };
+
     public override EnemyDefinition Definition => Data;
+    [field: NamedSnapshotOnly]
+    public bool StartsRight { get; set; }
+    [field: NamedSnapshotOnly]
+    public bool FlippedVertically { get; set; }
     private byte mode, timer;
     [Precache]
     internal static void Precache()
@@ -25,8 +42,8 @@ public sealed class GasPipe : OriginalAnimatedEnemy
         Invincible = true;
         ContactDamage = 0;
         Visible = false;
-        Direction = (Subtype & 64) != 0 ? Direction.RIGHT : Direction.LEFT;
-        UpsideDown = (Subtype & 128) != 0;
+        Direction = StartsRight ? Direction.RIGHT : Direction.LEFT;
+        UpsideDown = FlippedVertically;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         SetOriginalAnimation(0);
     }
@@ -99,7 +116,8 @@ public sealed class GasPipe : OriginalAnimatedEnemy
         var data = Definition.Art.OriginalAnimation;
         if (data is null)
             return Definition.Hitbox;
-        int pointer = mode >= 4 ? 0x06CDDD : 0x06CDD8;
+        // $02:CBCC installs the fire box on burn initialization, one tick after ignition.
+        int pointer = mode is 6 or 8 ? 0x06CDDD : 0x06CDD8;
         int x = (sbyte) data.Read(pointer, true), y = (sbyte) data.Read(pointer + 1, true);
         int w = data.Read(pointer + 2, true), h = data.Read(pointer + 3, true);
         return new(x - w, y - h, w * 2, h * 2);

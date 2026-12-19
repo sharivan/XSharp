@@ -7,12 +7,22 @@ using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.Serialization;
 
 namespace XSharp.Enemies.X2;
 
-/// <summary>Slidame waits for X, then rises to the placement's encounter height.</summary>
-public sealed class Slidame : ContentEnemy
+/// <summary>The five field layouts in native table order, from the bottom of stage 09 upward after Intro.</summary>
+public enum SlidameLayout : byte
 {
+    Intro, StageNineBottom, StageNineLower, StageNineUpper, StageNineTop, Fallback
+}
+
+/// <summary>Slidame waits for X, then rises to the placement's encounter height.</summary>
+public sealed class Slidame : ContentEnemy, IX2LegacyPlacement
+{
+    void ISerializableListener.OnDeserialized(Serializer serializer) =>
+        IX2LegacyPlacement.Restore(this, serializer, GetConfigurationValue<object?>, SetConfigurationValue<object>);
+
     // Native anchors share X with their event positions. Store the displacement so
     // the same variants work at arbitrary positions in authored levels.
     private static readonly int[] RiseDistance = [278, 406, 462, 462, 558];
@@ -50,14 +60,23 @@ public sealed class Slidame : ContentEnemy
     {
         get; private set;
     }
-    internal int Variant => Subtype < RiseDistance.Length ? Subtype : 0;
+    public SlidameLayout EncounterLayout
+    {
+        get => GetConfigurationValue(nameof(EncounterLayout), SlidameLayout.Intro);
+        set => SetConfigurationValue(nameof(EncounterLayout), value);
+    }
+
+    // An unknown placement borrows the Intro motion and field rows. It must
+    // never select the Intro terrain reset, even at the original coordinates.
+    private bool HasNativeLayout => (int) EncounterLayout < RiseDistance.Length;
+    internal int Variant => HasNativeLayout ? (int) EncounterLayout : 0;
     internal bool EncounterActive => phase == Phase.AtAnchor && !MarkedToRemove;
     internal bool RestoringTerrain => phase == Phase.Restoring;
     internal bool Fractured => !MarkedToRemove &&
         (phase == Phase.Fractured || Health == 0 && (phase is Phase.Restoring or Phase.Leaving));
     internal bool KeepsFinishedSides => (phase is Phase.Departing or Phase.Parked) && UsesNativeExit;
-    private bool UsesNativeExit => nativeExit ??= SlidameTerrain.UsesNativeExit(Engine, Subtype,
-        (anchorX, anchorY + RiseDistance[Variant]));
+    private bool UsesNativeExit => nativeExit ??= HasNativeLayout &&
+        SlidameTerrain.UsesNativeExit(Engine, Variant, (anchorX, anchorY + RiseDistance[Variant]));
 
     public static EnemyDefinition Data
     {
@@ -65,7 +84,14 @@ public sealed class Slidame : ContentEnemy
     } = new(typeof(Slidame),
         new(EnemyMotion.Fly, EnemyAttack.None, EnemyDefense.Normal, Health: 1, Damage: 2,
             Speed: 2.625, Range: 96, Period: 1, Active: 1, JumpSpeed: 0, ShotSpeed: 1, Solid: true),
-        nativeAnimation: true);
+        nativeAnimation: true)
+    {
+        PlacementParameters = (source, origin) => new
+        {
+            Origin = origin,
+            EncounterLayout = source < RiseDistance.Length ? (SlidameLayout) source : SlidameLayout.Fallback
+        }
+    };
     public override EnemyDefinition Definition => Data;
     public override bool UsesGenericController => false;
     public override int ControllerAge => controllerAge;
@@ -168,13 +194,24 @@ public sealed class Slidame : ContentEnemy
             return;
         bool rose = phase == Phase.Rising && Velocity.Y == -RiseSpeed;
         base.DoPhysics();
-        if (!rose || System.Math.Abs(Origin.Y.Floor() - anchorY.Floor()) >= 4)
+        if (phase is not (Phase.Waiting or Phase.Rising))
             return;
 
-        // $01:AF6B clears both fractional bytes after the post-motion tolerance check.
-        Origin = (Origin.X.Floor(), anchorY);
-        phase = Phase.AtAnchor;
-        CurrentAnimationName = "Idle";
+        if (rose && System.Math.Abs(Origin.Y.Floor() - anchorY.Floor()) < 4)
+        {
+            // $01:AF6B clears both fractional bytes after the post-motion tolerance check.
+            Origin = (Origin.X.Floor(), anchorY);
+            phase = Phase.AtAnchor;
+            CurrentAnimationName = "Idle";
+        }
+
+        // $01:AF3E, AF68 and AF83 all jump to B01B. Check after the rise
+        // and possible snap, before object 05 can observe the anchored phase.
+        if (UsesNativeExit)
+            TryBeginTerrainReset();
+        if (phase != Phase.AtAnchor)
+            return;
+
         if (Engine.Entities.Count > Consts.MAX_ENTITIES - 2)
         {
             Kill();

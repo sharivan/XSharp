@@ -1,22 +1,328 @@
 using XSharp.Enemies.Common;
+using XSharp.Engine;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X2;
 
-/// <summary>Functional SoleSolar controller. Functional defaults; native timing and weapon tables remain under review.
-/// See docs/enemies/common-enemy-roster.md for the functional approximation boundary.</summary>
+public enum SoleSolarLight { Bright, Partial, Dim, Dark }
+
+public enum SoleSolarPhase
+{
+    Initializing, Dormant, Waking, Rising, Open, Charging, Aligning, Beam, Recovering,
+    OpeningBurst, Burst, BetweenShots, ClosingBurst, Retracting, Closing, Lowering
+}
+
+/// <summary>X2 $07:AE25. The placement selects a straight beam or a volley of seekers.</summary>
 public sealed class SoleSolar : ContentEnemy
 {
-    public static EnemyDefinition Data { get; } = new(typeof(SoleSolar), new(EnemyMotion.Wave, EnemyAttack.Aimed, EnemyDefense.Normal, Health: 6, Damage: 2, Speed: 0.75, Range: 192, Period: 100, Active: 40, JumpSpeed: 4, ShotSpeed: 3));
+    public static EnemyDefinition Data { get; } = new(typeof(SoleSolar),
+        new(EnemyMotion.Wave, EnemyAttack.Horizontal, Health: 8, Damage: 2, Speed: 1, Range: 128, ShotSpeed: 4),
+        nativeAnimation: true)
+    {
+        PlacementParameters = (placement, origin) => new { Origin = origin, HomingBurst = (byte) placement != 0 }
+    };
     public override EnemyDefinition Definition => Data;
+    public override bool UsesGenericController => false;
+    public override int ControllerAge => age;
+    public SoleSolarPhase Phase { get; private set; }
+    public bool HomingBurst { get; set; }
+
+    // The stage can update this independently of the strength saved for the next attack.
+    public SoleSolarLight Light { get; set; }
+
+    private int age, baseY, remaining, charge;
+    private SoleSolarLight strength;
+    private bool TooDark => (int) Light >= (HomingBurst ? 3 : 2);
+
     [Precache]
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+        Engine.PrecacheEntityAssets<SoleSolarSeeker>();
+    }
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        SpawnFacedToPlayer = false;
+        SetAnimationNames("Original");
+        InitialAnimationName = "Original";
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        Velocity = Vector.NULL_VECTOR;
+        Direction = Direction.LEFT;
+        baseY = Origin.Y.Floor();
+        age = remaining = charge = 0;
+        strength = Light;
+        Phase = SoleSolarPhase.Initializing;
+        Select(Pose.Idle);
+        Display();
+    }
+
+    // $00:DA02 runs only on rise, tracking and lowering updates.
+    protected override void DoPhysics()
+    {
+    }
+
+    protected override void UpdateController()
+    {
+        age++;
+        var player = Engine.Player;
+        int x = Origin.X.Floor(), y = Origin.Y.Floor();
+        int targetX = player?.Origin.X.Floor() ?? x;
+        bool end = poseIndex == Poses[(int) pose].Length - 1;
+        switch (Phase)
+        {
+            case SoleSolarPhase.Initializing:
+                // $07:AEAF spends the first update setting up the stem.
+                if (HasSpace)
+                    Phase = SoleSolarPhase.Dormant;
+                break;
+
+            case SoleSolarPhase.Dormant:
+                if (player == null || TooDark || System.Math.Abs(targetX - x) >= 128)
+                    break;
+                Face(targetX);
+                Select(Pose.Wake);
+                Phase = SoleSolarPhase.Waking;
+                break;
+
+            case SoleSolarPhase.Waking:
+                if (end)
+                {
+                    Velocity = (0, -1);
+                    remaining = 64;
+                    Phase = SoleSolarPhase.Rising;
+                }
+                break;
+
+            case SoleSolarPhase.Rising:
+                Origin += Velocity;
+                if (--remaining == 0)
+                {
+                    Select(Pose.Open);
+                    Phase = SoleSolarPhase.Open;
+                }
+                break;
+
+            case SoleSolarPhase.Open:
+                if (TooDark)
+                    Phase = SoleSolarPhase.Retracting;
+                else if (end)
+                {
+                    strength = Light;
+                    Face(targetX);
+                    if (HasSpace)
+                    {
+                        charge = 0;
+                        Select(Pose.Charge);
+                        Phase = SoleSolarPhase.Charging;
+                    }
+                }
+                break;
+
+            case SoleSolarPhase.Charging:
+                if (TooDark)
+                    Phase = SoleSolarPhase.Retracting;
+                else
+                {
+                    // $06:C533 is indexed by current light. Carry skips that update's motion.
+                    charge += Light switch { SoleSolarLight.Bright => 6, SoleSolarLight.Partial => 3, _ => 1 };
+                    if (charge >= 256)
+                        Phase = SoleSolarPhase.Aligning;
+                    else
+                        Track(player?.Origin.Y.Floor() ?? y);
+                }
+                break;
+
+            case SoleSolarPhase.Aligning:
+                if (y > baseY - 16)
+                    Track(player?.Origin.Y.Floor() ?? y);
+                else if (HomingBurst)
+                {
+                    Select(Pose.OpenBurst);
+                    remaining = 3 - (int) strength;
+                    Phase = SoleSolarPhase.OpeningBurst;
+                }
+                else
+                {
+                    Select(Pose.Beam);
+                    Phase = SoleSolarPhase.Beam;
+                }
+                break;
+
+            case SoleSolarPhase.Beam:
+                if (Marker)
+                {
+                    Fire(Origin);
+                    Phase = SoleSolarPhase.Recovering;
+                }
+                break;
+
+            case SoleSolarPhase.OpeningBurst:
+                if (end)
+                {
+                    Select(Pose.Burst);
+                    Phase = SoleSolarPhase.Burst;
+                }
+                break;
+
+            case SoleSolarPhase.Burst:
+                if (SeekerCount >= 5)
+                {
+                    remaining = 1;
+                    Phase = SoleSolarPhase.BetweenShots;
+                }
+                else if (Marker)
+                {
+                    if (!LaunchSeeker())
+                        remaining = 1;
+                    Phase = SoleSolarPhase.BetweenShots;
+                }
+                break;
+
+            case SoleSolarPhase.BetweenShots:
+                if (end)
+                {
+                    if (--remaining == 0)
+                    {
+                        Select(Pose.CloseBurst);
+                        Phase = SoleSolarPhase.ClosingBurst;
+                    }
+                    else
+                        Phase = SoleSolarPhase.Burst;
+                }
+                break;
+
+            case SoleSolarPhase.ClosingBurst:
+            case SoleSolarPhase.Recovering:
+                if (end)
+                    Phase = SoleSolarPhase.Open;
+                break;
+
+            case SoleSolarPhase.Retracting:
+                Select(Pose.Close);
+                Phase = SoleSolarPhase.Closing;
+                break;
+
+            case SoleSolarPhase.Closing:
+                if (end)
+                {
+                    Velocity = (0, 1);
+                    Phase = SoleSolarPhase.Lowering;
+                }
+                break;
+
+            case SoleSolarPhase.Lowering:
+                if (y < baseY)
+                    Origin += Velocity;
+                else
+                    Phase = SoleSolarPhase.Dormant;
+                break;
+        }
+        AdvancePose();
+        Display();
+    }
+
+    private void Face(int targetX) => Direction = targetX < Origin.X.Floor() ? Direction.LEFT : Direction.RIGHT;
+
+    private void Track(int targetY)
+    {
+        int y = Origin.Y.Floor();
+        int sign = System.Math.Sign(targetY - y);
+        if ((sign < 0 && y <= baseY - 64) || (sign > 0 && y > baseY))
+            sign = 0;
+        int speed = Light == SoleSolarLight.Bright ? 256 : 128;
+        Velocity = (0, FixedSingle.FromSubpixels((short) (sign * speed)));
+        Origin += Velocity;
+    }
+
+    protected override void Fire(Vector target)
+    {
+        int facing = Direction.GetHorizontalSignal();
+        Emit(Origin.RoundToFloor() + (8 * facing, -5), (4 * facing, 0), 0);
     }
 
     protected override void OnProjectileCreated(EnemyShot projectile)
     {
-        PlayNativeSound(0x5E, "Sole Solar primary beam"); // $07:B0B6, successful projectile 07 allocation.
+        projectile.ContactDamage = strength switch { SoleSolarLight.Bright => 5, SoleSolarLight.Partial => 3, _ => 2 };
+        projectile.PostThinkEvent += RetireBeam;
+        PlayNativeSound(0x5E, "Sole Solar primary beam");
+    }
+
+    private static void RetireBeam(Entity projectile)
+    {
+        if (projectile.FrameCounter >= 96)
+            projectile.Kill();
+    }
+
+    private bool HasSpace => Engine.Entities.Count < Consts.MAX_ENTITIES - 8;
+    private int SeekerCount => Engine.Entities.OfType<SoleSolarSeeker>()
+        .Count(child => !child.MarkedToRemove && child.Source.Target == this);
+
+    private bool LaunchSeeker()
+    {
+        if (!HasSpace)
+            return false;
+        int facing = Direction.GetHorizontalSignal();
+        SoleSolarSeeker shot = Engine.Entities.Create<SoleSolarSeeker>();
+        shot.Source = Engine.Entities.GetReferenceTo(this);
+        shot.Origin = Origin.RoundToFloor() + (12 * facing, -5);
+        shot.LaunchRight = facing > 0;
+        shot.Spawn();
+        PlayNativeSound(0x13, "Sole Solar homing shot");
+        return true;
+    }
+
+    // Assembly $15 at $2F:B01C. The controller reads the current record before
+    // advancing it. The last record signals completion as soon as it is entered.
+    private enum Pose { Idle, Wake, Open, Charge, Close, Beam, OpenBurst, Burst, CloseBurst }
+    private static readonly (int Frame, int Duration, bool Marker)[][] Poses =
+    [
+        [(0, 8, false)],
+        [(0, 5, false), (1, 5, false), (0, 5, false), (1, 5, false)],
+        [(0, 7, false), (2, 6, false), (3, 6, false), (4, 7, false), (5, 4, false), (6, 4, false),
+            (7, 15, false), (8, 4, false), (9, 4, false), (10, 4, false), (7, 22, false)],
+        [(7, 51, false), (8, 4, false), (9, 4, false), (10, 4, false)],
+        [(7, 8, false), (6, 4, false), (5, 4, false), (4, 7, false), (3, 6, false), (2, 5, false),
+            (0, 36, false), (0, 2, false)],
+        [(7, 6, false), (11, 5, false), (12, 5, false), (13, 4, false), (14, 1, true), (14, 4, false),
+            (13, 13, false), (12, 4, false), (11, 4, false), (7, 8, false), (7, 2, false)],
+        [(7, 6, false), (11, 5, false), (12, 5, false), (15, 4, false)],
+        [(15, 10, false), (16, 1, true), (16, 9, false)],
+        [(16, 1, false), (16, 4, false), (15, 13, false), (12, 4, false), (11, 4, false), (7, 6, false), (7, 6, false)]
+    ];
+    private Pose pose;
+    private int poseIndex, poseTicks;
+    private bool Marker => Poses[(int) pose][poseIndex].Marker;
+
+    private void Select(Pose next)
+    {
+        pose = next;
+        poseIndex = 0;
+        poseTicks = Poses[(int) next][0].Duration;
+    }
+
+    private void AdvancePose()
+    {
+        if (--poseTicks != 0)
+            return;
+        var sequence = Poses[(int) pose];
+        if (++poseIndex == sequence.Length)
+            poseIndex = pose is Pose.Wake or Pose.Charge or Pose.Burst ? 0 : sequence.Length - 1;
+        poseTicks = sequence[poseIndex].Duration;
+    }
+
+    private void Display()
+    {
+        SetCurrentAnimationByName("Original", Poses[(int) pose][poseIndex].Frame);
+        Animating = false;
     }
 }

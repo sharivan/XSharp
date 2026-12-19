@@ -14,13 +14,45 @@ namespace XSharp.Enemies.X2;
 public readonly record struct CannonDriverOriginalState(bool Active, bool Dying, byte HeavyCount, byte LightCount,
     byte HeavyStep, byte HeavySelector, byte LightSelector, byte MovementSelector, byte DeathTimer);
 
-/// <summary>Native active subtypes1/2. Introductory subtype0 remains idle pending its scene bridge.</summary>
-public sealed class CannonDriver : ContentEnemy
+/// <summary>Both stationary deployments have a heavy cannon and an inactive light cannon.</summary>
+public enum CannonDriverDeployment : byte
 {
-    public static EnemyDefinition Data { get; } = new(typeof(CannonDriver), new(EnemyMotion.Stationary, EnemyAttack.None, EnemyDefense.Normal, Health: 10, Damage: 2, Speed: 0), nativeAnimation: true);
+    Introductory,
+    Stationary,
+    AlternateStationary,
+    Unsupported
+}
+
+/// <summary>Only the stationary deployments use the active control. The introduction needs its scene bridge.</summary>
+public sealed class CannonDriver : ContentEnemy, IX2LegacyPlacement
+{
+    void ISerializableListener.OnDeserialized(Serializer serializer) =>
+        IX2LegacyPlacement.Restore(this, serializer, GetConfigurationValue<object?>, SetConfigurationValue<object>);
+
+    public static EnemyDefinition Data { get; } = new(typeof(CannonDriver),
+        new(EnemyMotion.Stationary, EnemyAttack.None, EnemyDefense.Normal, Health: 10, Damage: 2, Speed: 0), nativeAnimation: true)
+    {
+        PlacementParameters = (source, origin) => new { Origin = origin, Deployment = DecodeDeployment(source) }
+    };
+
+    // $03:8D02 indexes three selector records at $06:C29D. Do not alias unknown placements.
+    internal static CannonDriverDeployment DecodeDeployment(ushort source) => source switch
+    {
+        0 => CannonDriverDeployment.Introductory,
+        1 => CannonDriverDeployment.Stationary,
+        2 => CannonDriverDeployment.AlternateStationary,
+        _ => CannonDriverDeployment.Unsupported
+    };
+
+    public CannonDriverDeployment Deployment
+    {
+        get => GetConfigurationValue(nameof(Deployment), CannonDriverDeployment.Introductory);
+        set => SetConfigurationValue(nameof(Deployment), value);
+    }
     public override EnemyDefinition Definition => Data;
     public override bool ReflectCrystalHunter => true; // $06:F4CF, row3 column07 =80.
-    public override bool UsesGenericController => Subtype is not (1 or 2);
+    public override bool UsesGenericController =>
+        Deployment is not (CannonDriverDeployment.Stationary or CannonDriverDeployment.AlternateStationary);
     [NotSerializable] private CannonDriverControl? control;
     [NotSerializable] private bool checkingWeapons;
     private CannonDriverControl? Control => control ??= Engine.Entities.OfType<CannonDriverControl>()
@@ -29,16 +61,9 @@ public sealed class CannonDriver : ContentEnemy
     public override int ControllerPriority => 100 + (Control?.Slot.Address is > 0 ? (Control.Slot.Address - 0xD18) / 64 : 0);
     public CannonDriverOriginalState OriginalState => Control is { Motion: { } m } c
         ? new(true, c.Death != null, m.HeavyCount, m.LightCount, m.HeavyStep, m.HeavySelector, m.LightSelector, m.MovementSelector, c.Death?.Timer ?? 0) : default;
-    // $06:C29D selects the three native controllers. The introductory subtype 0
-    // starts at $03:8DBC (10 HP); active subtypes 1/2 use $03:8ED6/8F71 (40 HP).
-    protected override EnemyProfile SelectProfile()
-    {
-        return Subtype is 1 or 2
-        ? Data.Profile with
-        {
-            Health = 40
-        } : Data.Profile;
-    }
+    // $03:8DBC starts the introduction at 10 HP. The stationary control at $03:8ED6 sets 40 HP.
+    protected override EnemyProfile SelectProfile() =>
+        UsesGenericController ? Data.Profile : Data.Profile with { Health = 40 };
 
     [Precache]
     internal static void Precache()

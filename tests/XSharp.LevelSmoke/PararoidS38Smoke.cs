@@ -2,6 +2,7 @@ using System.Text;
 using XSharp.Enemies.X2;
 using XSharp.Engine;
 using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Sound;
 
 internal static class PararoidS38Smoke
@@ -11,11 +12,13 @@ internal static class PararoidS38Smoke
         Require(engine.CurrentGame == OriginalGame.X2 && engine.CurrentStage == 1 &&
             engine.HasNativeSoundAssets(OriginalGame.X2, "Song-12"),
             "Use the imported X2 stage 01 and installed Song-12 assets.");
+        Require(engine.CurrentCheckpoint?.Point == 1,
+            "Use checkpoint 1 for --pararoid-s38. Checkpoint 0 ends west of the first arena.");
         var previousBounds = engine.CameraConstraintsBox;
         engine.Camera.FocusOn = null!;
         engine.Camera.NoConstraints = true;
         engine.Camera.StopMoving();
-        engine.Camera.LeftTop = (2806, 256);
+        Approach(PararoidS38Entrance.Assembly, 2806, 256);
         engine.Player.NoClip = true;
         engine.Player.Origin = (2890, 351);
 
@@ -27,7 +30,8 @@ internal static class PararoidS38Smoke
         };
         for (int i = 0; i < 20; i++)
             BaseEngine.RunSingleFrame();
-        Require(requests.Count == 0 && engine.Player.InputLocked && engine.CameraConstraintsBox.LeftTop == (2816, 256) &&
+        Require(Body().Entrance == PararoidS38Entrance.Assembly && requests.Count == 0 &&
+            engine.Player.InputLocked && engine.CameraConstraintsBox.LeftTop == (2816, 256) &&
             engine.CameraConstraintsBox.Width == engine.Camera.Width && engine.CameraConstraintsBox.Height == engine.Camera.Height,
             "The activation gate did not reserve the arena while waiting for the camera.");
         engine.NoCameraConstraints = false;
@@ -102,6 +106,24 @@ internal static class PararoidS38Smoke
         Console.WriteLine("Pararoid S-38 opening, arena, armor damage, audio, native jumps, reassembly and replay passed.");
         return 0;
 
+        void Approach(PararoidS38Entrance entrance, int left, int top)
+        {
+            // Startup already populated the camera. Subsequent scans only admit
+            // entering bands, so a direct jump past the marker leaves it dormant.
+            var placements = engine.Entities.OfType<PararoidS38>().Where(actor => actor.Entrance == entrance).ToArray();
+            Require(placements.Length == 1 && placements[0].SpawnOnCameraColumn,
+                $"Expected one camera placement for {entrance}, found {placements.Length}.");
+            var body = placements[0];
+            var scanner = engine.Entities.OfType<CameraEventSpawner>().Single();
+            int crossing = (body.PixelOrigin.X.Floor() & ~31) - engine.Camera.Width.Floor();
+            engine.Camera.LeftTop = (crossing - 1, top);
+            scanner.OnCameraUpdated();
+            engine.Camera.LeftTop = (crossing, top);
+            scanner.OnCameraUpdated();
+            Require(body.Spawning, $"The camera did not admit {entrance} at {body.Origin} from {engine.Camera.LeftTop}.");
+            engine.Camera.LeftTop = (left, top);
+        }
+
         PararoidS38 Body() => engine.Entities.OfType<PararoidS38>().Single(actor => actor.Alive);
 
         void CheckSecondEncounter()
@@ -109,12 +131,12 @@ internal static class PararoidS38Smoke
             engine.Camera.FocusOn = null!;
             engine.Camera.NoConstraints = true;
             engine.Camera.StopMoving();
-            engine.Camera.LeftTop = (3830, 1792);
+            Approach(PararoidS38Entrance.Underground, 3830, 1792);
             engine.Player.Origin = (3873, 1967);
             int previousRequests = requests.Count;
             for (int i = 0; i < 20; i++)
                 BaseEngine.RunSingleFrame();
-            Require(Body().Subtype == 1 && Body().Health == 36 && engine.Player.InputLocked,
+            Require(Body().Entrance == PararoidS38Entrance.Underground && Body().Health == 36 && engine.Player.InputLocked,
                 "The second placement did not reserve its arena while waiting for the camera.");
             engine.Camera.NoConstraints = false;
             engine.Camera.FocusOn = engine.Player;
@@ -122,7 +144,7 @@ internal static class PararoidS38Smoke
                 BaseEngine.RunSingleFrame();
             Require(!engine.Player.InputLocked && Body().Origin == (4032, 2032) && Body().Invincible,
                 "The second opening did not release X at its native underground attachment position.");
-            Require(requests.Count == previousRequests, "The second opening reused subtype-0 transformation sounds.");
+            Require(requests.Count == previousRequests, "The second opening reused the assembly transformation sounds.");
 
             using var secondState = new MemoryStream();
             using (var writer = new BinaryWriter(secondState, Encoding.UTF8, leaveOpen: true))
@@ -313,7 +335,8 @@ internal static class PararoidS38Smoke
             Require(!engine.Entities.OfType<PararoidS38>().Any(actor => actor.Alive) &&
                 bounds.Left == 2816 && bounds.Right == previousBounds.Right &&
                 bounds.Top == previousBounds.Top && bounds.Bottom == previousBounds.Bottom,
-                "Defeat did not restore the three saved camera edges on the final update.");
+                $"Defeat did not restore camera edges. Before {previousBounds.LeftTop}..{previousBounds.RightBottom}, " +
+                $"after {bounds.LeftTop}..{bounds.RightBottom}, live bodies {engine.Entities.OfType<PararoidS38>().Count(actor => actor.Alive)}.");
             return requests.Skip(first).ToArray();
         }
 

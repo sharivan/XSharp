@@ -7,7 +7,7 @@ namespace XSharp.Enemies.X2;
 
 internal readonly record struct CannonDriverLaunch(byte Id, Vector Origin, short Horizontal);
 
-/// <summary>Active subtypes 1/2: $03:8EC6..8FBD. The intro and engine bridge are separate review work.</summary>
+/// <summary>Stationary heavy and light cannon controls at $03:8EC6..8FBD.</summary>
 [XSharp.Serialization.Serializable]
 internal sealed class CannonDriverBodyMotion : ICannonDriverProjectileOwner
 {
@@ -37,10 +37,7 @@ internal sealed class CannonDriverBodyMotion : ICannonDriverProjectileOwner
     {
         get; private set;
     }
-    internal byte Subtype
-    {
-        get;
-    }
+    internal CannonDriverDeployment Deployment { get; }
     internal byte HeavyStep
     {
         get; private set;
@@ -62,14 +59,18 @@ internal sealed class CannonDriverBodyMotion : ICannonDriverProjectileOwner
     }
     internal NativeSpriteAnimation Animation { get; } = new();
 
-    internal CannonDriverBodyMotion(Vector origin, Direction facing, byte subtype)
+    internal CannonDriverBodyMotion(Vector origin, Direction facing, CannonDriverDeployment deployment)
     {
-        if (subtype is not (1 or 2))
-            throw new ArgumentOutOfRangeException(nameof(subtype), "The introductory subtype requires its own activation control.");
+        // $06:C2A0 and $06:C2A3 select different no-op entries at $03:8D90.
+        LightSelector = deployment switch
+        {
+            CannonDriverDeployment.Stationary => 0,
+            CannonDriverDeployment.AlternateStationary => 2,
+            _ => throw new ArgumentOutOfRangeException(nameof(deployment), "Only stationary deployments use the active controller.")
+        };
         Origin = origin;
         Facing = facing;
-        Subtype = subtype;
-        LightSelector = subtype == 2 ? (byte) 2 : (byte) 0;
+        Deployment = deployment;
         Set(0);
     }
 
@@ -120,7 +121,7 @@ internal sealed class CannonDriverBodyMotion : ICannonDriverProjectileOwner
                     throw new InvalidOperationException("Invalid Cannon Driver heavy control step.");
             }
         // Table $8D90 belongs to $35. Table $8D98 belongs to $36, whose
-        // stationary entry is a no-op. The ordinary subtypes do not enable light fire.
+        // stationary entry is a no-op. Neither stationary deployment enables light fire.
         if (LightSelector is not (0 or 2 or 4 or 6))
             throw new InvalidOperationException("Invalid Cannon Driver light selector.");
         if (LightSelector == 4 && LightCount < 3 && --LightTimer == 0 && allocate(new(2, Origin.RoundToFloor() + (-8, -40), 0)))

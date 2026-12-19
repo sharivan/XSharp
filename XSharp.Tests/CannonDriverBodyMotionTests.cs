@@ -7,11 +7,11 @@ namespace XSharp.Tests;
 public sealed class CannonDriverBodyMotionTests
 {
     [Theory]
-    [InlineData(1)]
-    [InlineData(2)]
-    public void ActiveSubtypesScheduleIndependentLightAndHeavyWeaponsFromAnimationFlags(byte subtype)
+    [InlineData(CannonDriverDeployment.Stationary)]
+    [InlineData(CannonDriverDeployment.AlternateStationary)]
+    public void ActiveDeploymentsScheduleIndependentLightAndHeavyWeaponsFromAnimationFlags(CannonDriverDeployment deployment)
     {
-        var model = new CannonDriverBodyMotion((100.5, 200.25), Direction.LEFT, subtype) { LightSelector = 4 };
+        var model = new CannonDriverBodyMotion((100.5, 200.25), Direction.LEFT, deployment) { LightSelector = 4 };
         var shots = new List<(int Tick, CannonDriverLaunch Shot)>();
         var cues = new List<byte>();
         for (int tick = 1; tick <= 250; tick++)
@@ -31,7 +31,7 @@ public sealed class CannonDriverBodyMotionTests
     [Fact]
     public void AllocationFailureEmitsNoCueAndLightTimerWrapsInsteadOfRetryingEveryTick()
     {
-        var model = new CannonDriverBodyMotion((100, 200), Direction.LEFT, 1) { LightSelector = 4 };
+        var model = new CannonDriverBodyMotion((100, 200), Direction.LEFT, CannonDriverDeployment.Stationary) { LightSelector = 4 };
         int lightAttempts = 0, heavyAttempts = 0;
         for (int i = 0; i < 255; i++)
             model.Advance(shot => { if (shot.Id == 2) lightAttempts++; else heavyAttempts++; return false; }, _ => Assert.Fail("Failed allocation emitted a sound."));
@@ -48,7 +48,7 @@ public sealed class CannonDriverBodyMotionTests
     [Fact]
     public void CleanupReopensTheNativeLiveProjectileLimits()
     {
-        var model = new CannonDriverBodyMotion((100, 200), Direction.LEFT, 1) { LightSelector = 4 };
+        var model = new CannonDriverBodyMotion((100, 200), Direction.LEFT, CannonDriverDeployment.Stationary) { LightSelector = 4 };
         for (int i = 0; i < 250; i++)
             model.Advance(_ => true, _ => { });
         model.ReleaseProjectile(1);
@@ -62,18 +62,20 @@ public sealed class CannonDriverBodyMotionTests
         Assert.Equal(3, model.LightCount);
     }
 
-    [Fact]
-    public void IntroductorySubtypeCannotAccidentallyUseTheActiveController()
+    [Theory]
+    [InlineData(CannonDriverDeployment.Introductory)]
+    [InlineData(CannonDriverDeployment.Unsupported)]
+    public void IdleDeploymentsCannotUseTheActiveController(CannonDriverDeployment deployment)
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => new CannonDriverBodyMotion((0, 0), Direction.LEFT, 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new CannonDriverBodyMotion((0, 0), Direction.LEFT, deployment));
     }
 
     [Theory]
-    [InlineData(1, 0)]
-    [InlineData(2, 2)]
-    public void OrdinarySubtypeSelectorsDoNotInventALightWeapon(byte subtype, byte selector)
+    [InlineData(CannonDriverDeployment.Stationary, 0)]
+    [InlineData(CannonDriverDeployment.AlternateStationary, 2)]
+    public void StationaryDeploymentsDoNotInventALightWeapon(CannonDriverDeployment deployment, byte selector)
     {
-        var model = new CannonDriverBodyMotion((100, 200), Direction.LEFT, subtype);
+        var model = new CannonDriverBodyMotion((100, 200), Direction.LEFT, deployment);
         Assert.Equal(selector, model.LightSelector);
         for (int i = 0; i < 250; i++)
             model.Advance(shot => { Assert.Equal(1, shot.Id); return true; }, _ => { });

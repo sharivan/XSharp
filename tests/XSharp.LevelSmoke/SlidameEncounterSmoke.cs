@@ -22,8 +22,7 @@ internal static class SlidameEncounterSmoke
         int soundCount = sounds.Count;
         engine.Camera.FocusOn = null!;
         engine.Camera.NoConstraints = true;
-        engine.Camera.LeftTop = (6327, 512);
-        engine.Player.NoClip = true;
+        ApproachEncounter(engine, SlidameLayout.Intro, (6528, 688), (6327, 512));
 
         var requests = new List<NativeSoundRequest>();
         engine.NativeSoundRequested += request =>
@@ -221,13 +220,31 @@ internal static class SlidameEncounterSmoke
     }
 
 
+    private static void ApproachEncounter(BaseEngine engine, SlidameLayout layout, Vector placement, Vector view)
+    {
+        // Enter the placement column before centering the camera. A teleport
+        // to the final view would scan the next column instead.
+        var actor = engine.Entities.OfType<Slidame>().Single(body => body.EncounterLayout == layout);
+        Require(actor.Origin == placement, $"Unexpected Slidame placement for {layout}.");
+        int edge = (placement.X.Floor() & ~31) - 256;
+        engine.Player.NoClip = true;
+        engine.Player.Origin = placement + (-73, 0);
+        engine.Player.Velocity = default;
+        engine.Camera.LeftTop = (edge - 1, view.Y);
+        BaseEngine.RunSingleFrame();
+        Require(!actor.Alive && !actor.Spawning, $"Early Slidame activation for {layout}.");
+        engine.Camera.LeftTop = (edge, view.Y);
+        BaseEngine.RunSingleFrame();
+        Require(actor.Alive || actor.Spawning, $"Missing Slidame at the entering column for {layout}.");
+        engine.Camera.LeftTop = view;
+    }
+
     private static int RunStage09(BaseEngine engine)
     {
         Require(engine.HasNativeSoundAssets(OriginalGame.X2, "Song-29"), "The stage 09 sound context was not precached.");
         engine.Camera.FocusOn = null!;
         engine.Camera.NoConstraints = true;
-        engine.Camera.LeftTop = (695, 2831);
-        engine.Player.NoClip = true;
+        ApproachEncounter(engine, SlidameLayout.StageNineLower, (896, 2928), (695, 2831));
 
         var requests = new List<NativeSoundRequest>();
         engine.NativeSoundRequested += request =>
@@ -239,7 +256,8 @@ internal static class SlidameEncounterSmoke
         for (int tick = 0; tick < 620; tick++)
         {
             RunFrame();
-            body = engine.Entities.OfType<Slidame>().SingleOrDefault(actor => actor.Subtype == 2 && actor.Alive);
+            body = engine.Entities.OfType<Slidame>().SingleOrDefault(actor =>
+                actor.EncounterLayout == SlidameLayout.StageNineLower && actor.Alive);
             if (body is { Visible: false } && requests.Any(request => request.Command == 0x5D))
                 break;
         }
@@ -280,16 +298,18 @@ internal static class SlidameEncounterSmoke
     {
         using var resource = typeof(Slidame).Assembly.GetManifestResourceStream("XSharp.Enemies.X2.Assets.Enemies.Slidame.exit.json")!;
         using var data = JsonDocument.Parse(resource);
-        var groups = data.RootElement[wreck.Subtype].GetProperty("Groups").EnumerateArray().Select(group =>
+        var encounter = wreck.EncounterLayout;
+        bool intro = encounter == SlidameLayout.Intro;
+        var groups = data.RootElement[(int) encounter].GetProperty("Groups").EnumerateArray().Select(group =>
             group.EnumerateArray().Select(cell => (X: cell.GetProperty("X").GetInt32(),
                 Y: cell.GetProperty("Y").GetInt32(), Map: cell.GetProperty("Map").GetInt32())).ToArray()).ToArray();
         var pending = groups.SelectMany(group => group).Select(cell => (cell.X, cell.Y)).ToHashSet();
         var layout = engine.World.ForegroundLayout;
-        int markerId = wreck.Subtype == 0 ? 1 : 99;
+        int markerId = intro ? 1 : 99;
         var marker = engine.ResolveLevelMap("ForegroundTilemap", markerId);
-        Vector untouched = wreck.Subtype == 0 ? (6288, 480) : (480, 2464);
+        Vector untouched = intro ? (6288, 480) : (480, 2464);
         int outsideX = wreck.PixelOrigin.X.Floor() - 384;
-        int cameraY = wreck.Subtype == 0 ? 512 : 2831;
+        int cameraY = intro ? 512 : 2831;
         foreach (var (x, y) in pending)
             layout.SetMapLocal((x, y), marker);
         layout.SetMapLocal(untouched, marker);
@@ -318,6 +338,7 @@ internal static class SlidameEncounterSmoke
         using (var reader = new BinaryReader(resetState, Encoding.UTF8, leaveOpen: true))
             engine.Deserialize(reader);
         wreck = engine.Entities.OfType<Slidame>().Single(actor => actor.Alive);
+        Require(wreck.EncounterLayout == encounter, "A mid-exit save lost the Slidame encounter layout.");
         pending = remaining.ToHashSet();
         for (index = 8; index < groups.Length; index++)
             CheckNextGroup();

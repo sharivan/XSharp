@@ -8,12 +8,11 @@ internal static class UnreviewedIdleSmoke
     internal static int Run(BaseEngine engine)
     {
         CannonDriverFragmentSmoke.PrepareScene(engine);
-        // Imported Morph Moth subtypes1/2 are now reviewed. Exercise the still
-        // pending introductory subtype explicitly in the imported asset scene.
+        // Exercise the introductory deployment while its scene bridge remains pending.
         var disk = engine.Entities.Create<CannonDriver>(new
         {
             Origin = new XSharp.Math.Fixed.Geometry.Vector(4832, 1957),
-            Subtype = (ushort) 0,
+            Deployment = CannonDriverDeployment.Introductory,
             Respawnable = false
         }).Target;
         disk.Spawn();
@@ -31,7 +30,7 @@ internal static class UnreviewedIdleSmoke
             Require(!engine.Entities.OfType<EnemyShot>().Any(s => s.Alive && s.Source?.Target == disk), "Unreviewed actor fired a generic projectile.");
         }
         Require(sounds.Count == 0, "An unreviewed idle actor requested an action sound.");
-        Console.WriteLine("Cannon Driver introductory subtype remained idle in the imported asset scene for240 updates with no generic shots or action cues.");
+        Console.WriteLine("Cannon Driver introductory deployment remained idle in the imported asset scene for 240 updates with no generic shots or action cues.");
         return 0;
     }
     private static void Require(bool ok, string message)

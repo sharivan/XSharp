@@ -177,13 +177,14 @@ public abstract partial class Sprite : Entity, IRenderable
 
     public string CurrentAnimationName
     {
-        get => currentAnimation?.TargetName;
+        // Restored references may carry only the index until their first lookup.
+        get => CurrentAnimation?.Name;
         set => SetCurrentAnimationByName(value);
     }
 
     public int CurrentAnimationIndex
     {
-        get => currentAnimation is not null ? currentAnimation.TargetIndex : -1;
+        get => CurrentAnimation?.Index ?? -1;
         set => SetCurrentAnimationByIndex(value);
     }
 

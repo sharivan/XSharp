@@ -4,24 +4,6 @@
   "idleActors": [
     "XSharp.Enemies.X1.Scrap",
     "XSharp.Enemies.X1.ScrapRobo",
-    "XSharp.Enemies.X2.BarWaying",
-    "XSharp.Enemies.X2.BarrierAttacker",
-    "XSharp.Enemies.X2.Blecker",
-    "XSharp.Enemies.X2.ChopRegister",
-    "XSharp.Enemies.X2.CrashRoader",
-    "XSharp.Enemies.X2.CroakerHopper",
-    "XSharp.Enemies.X2.Fishern",
-    "XSharp.Enemies.X2.Installer",
-    "XSharp.Enemies.X2.MechaArm",
-    "XSharp.Enemies.X2.RideroidG",
-    "XSharp.Enemies.X2.Rightod",
-    "XSharp.Enemies.X2.RoadRider",
-    "XSharp.Enemies.X2.Sabottein",
-    "XSharp.Enemies.X2.Scrambler",
-    "XSharp.Enemies.X2.SkyFarmer",
-    "XSharp.Enemies.X2.SoleSolar",
-    "XSharp.Enemies.X2.Tiranos",
-    "XSharp.Enemies.X2.WeatherSeed",
     "XSharp.Enemies.X3.CarryArm",
     "XSharp.Enemies.X3.Caterkiller",
     "XSharp.Enemies.X3.DrillWaying",
@@ -57,7 +39,7 @@
     "XSharp.Objects.X2.LiftPlatform"
   ],
   "validation": {
-    "idleActorCount": 46,
+    "idleActorCount": 28,
     "runtimeActorVariants": 103,
     "updatesPerActor": 240,
     "conditions": [
@@ -70,8 +52,8 @@
       "No player input capture",
       "No action audio requests"
     ],
-    "dx9": "Explicit introductory Cannon Driver subtype0 remains idle for240 updates in the imported Morph Moth asset scene. Imported subtype1/2 now have their own native active-body adapter.",
-    "activeCannonDriver": "Subtype1/2 are reviewed; subtype0 remains idle until scene/floor/ambient integration is complete.",
+    "dx9": "Introductory Cannon Driver remains idle for 240 updates in the imported Morph Moth scene. The two stationary deployments have a dedicated controller.",
+    "activeCannonDriver": "Stationary and AlternateStationary use reviewed controls. Introductory still requires scene, floor and ambient integration.",
     "historicalFullSuite": {
       "passed": 2595,
       "skipped": 8,
@@ -82,7 +64,7 @@
     "currentValidation": "CommonEnemyIntegrationTests.TheDocumentedIdleInventoryMatchesTheActualControllerPolicy compares this list to the runtime overrides. UnreviewedExtractedActorsStayIdleWithNoMovementAttackGrowthOrCapture exercises the entries for 240 updates."
   },
   "subtypePolicies": {
-    "XSharp.Enemies.X2.CannonDriver": "Subtype0 remains idle pending its scene bridge; subtypes1/2 use reviewed native controls."
+    "XSharp.Enemies.X2.CannonDriver": "Deployment selects the reviewed stationary variants. Introductory and unknown placements remain idle."
   },
-  "idleActorCount": 46
+  "idleActorCount": 28
 }

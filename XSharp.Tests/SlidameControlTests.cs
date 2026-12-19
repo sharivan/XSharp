@@ -50,9 +50,11 @@ public partial class CommonEnemyIntegrationTests
     [InlineData(2, 238, 175)]
     [InlineData(3, 238, 175)]
     [InlineData(4, 142, 212)]
-    public void SlidameReachesItsSubtypeAnchorOnTheOriginalMovementUpdate(int subtype, int targetY, int updates)
+    [InlineData(5, 422, 105)]
+    [InlineData(0x103, 422, 105)]
+    public void SlidameReachesItsLayoutAnchorOnTheOriginalMovementUpdate(int source, int targetY, int updates)
     {
-        var body = SpawnSlidame((ushort) subtype);
+        var body = SpawnSlidame((ushort) source);
         var player = Target();
         player.Origin = body.Origin + (95, 63);
         var cues = new List<int>();
@@ -90,7 +92,7 @@ public partial class CommonEnemyIntegrationTests
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentStage))!.SetValue(engine, stage);
         Floor();
         if (originalMaps)
-            SetSlidameIntroPackage();
+            SetSlidamePackage();
         var body = SpawnSlidame(0, new Vector(256, 688));
         var player = Target();
         player.Origin = (183, 688);
@@ -385,7 +387,7 @@ public partial class CommonEnemyIntegrationTests
     private Slidame PrepareSlidameContactEncounter(out Player player)
     {
         Floor();
-        SetSlidameIntroPackage();
+        SetSlidamePackage();
         var body = SpawnSlidame(0, (256, 688));
         player = Target();
         player.Origin = (183, 688);
@@ -403,11 +405,11 @@ public partial class CommonEnemyIntegrationTests
         return body;
     }
 
-    private void SetSlidameIntroPackage()
+    private void SetSlidamePackage(int stage = 0, int lastMapId = 5)
     {
         var package = LevelPackageTests.Fixture();
         package["level.json"]["game"] = "X2";
-        package["level.json"]["stageId"] = 0;
+        package["level.json"]["stageId"] = stage;
         package["level.json"]["sourceSha1"] = "637079014421563283CDED6AEAA0604597B2E33C";
         var tilemap = package["tilemaps/test.json"];
         package.Remove("tilemaps/test.json");
@@ -415,12 +417,17 @@ public partial class CommonEnemyIntegrationTests
         tilemap["name"] = "ForegroundTilemap";
         package["blocks/blocks.json"][0]!["tilemap"] = "ForegroundTilemap";
         var maps = tilemap["maps"]!.AsArray();
-        for (int id = 1; id <= 5; id++)
+        for (int id = 1; id <= lastMapId; id++)
         {
             var copy = maps[0]!.DeepClone();
             copy["id"] = id;
             maps.Add(copy);
         }
+        // The mock has no level loader. Install the declared map IDs in the
+        // live layout as well so native terrain writes can resolve them.
+        var layout = engine.World.ForegroundLayout;
+        while (layout.GetMapByID(lastMapId) == null)
+            layout.AddMap();
         using var input = LevelPackageTests.Archive(package);
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentLevelPackage))!.SetValue(engine, LevelPackage.Read(input));
     }
@@ -454,15 +461,12 @@ public partial class CommonEnemyIntegrationTests
             actions[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
     }
 
-    private Slidame SpawnSlidame(ushort subtype, Vector? origin = null)
+    private Slidame SpawnSlidame(ushort source, Vector? origin = null)
     {
         PrepareSlidameParts();
         Prepare(typeof(Slidame));
-        Slidame body = engine.Entities.Create<Slidame>(new
-        {
-            Origin = origin ?? new Vector(100.5, 700.5),
-            Subtype = subtype,
-        });
+        var placement = Slidame.Data.PlacementParameters(source, origin ?? new Vector(100.5, 700.5));
+        Slidame body = engine.Entities.Create<Slidame>(placement);
         body.Spawn();
         body.CreateResources();
         body.NotifySpawn();

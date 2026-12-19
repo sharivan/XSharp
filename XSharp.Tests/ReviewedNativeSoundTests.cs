@@ -289,6 +289,20 @@ public partial class CommonEnemyIntegrationTests
         var requests = new List<NativeSoundRequest>();
         engine.NativeSoundRequested += requests.Add;
         Assert.False(actor.Landed);
+        if (actor is XSharp.Enemies.X2.Blecker blecker)
+        {
+            var hanging = actor.Origin;
+            for (int tick = 0; tick < 60; tick++)
+            {
+                actor.PreThink();
+                actor.DoFrame();
+                actor.PostThink();
+            }
+            Assert.Equal(hanging, actor.Origin);
+            Assert.False(actor.Landed);
+            Assert.Empty(requests);
+            blecker.SignalRelease();
+        }
         if (actor is XSharp.Enemies.X1.Compressor compressor)
         {
             // Native terrain resolution owns the plate contact and leaves the
@@ -362,7 +376,7 @@ public partial class CommonEnemyIntegrationTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void TiranosRequestsOnePrimaryLaunchCuePerSpreadAndNoneOnRejectedAllocation(bool exhausted)
+    public void TiranosRequestsOneCuePerAcceptedLaunchAndNoneOnRejectedAllocation(bool exhausted)
     {
         Prepare(typeof(XSharp.Enemies.X2.Tiranos));
         var actor = Spawn(typeof(XSharp.Enemies.X2.Tiranos));
@@ -376,7 +390,8 @@ public partial class CommonEnemyIntegrationTests
                 count.SetValue(engine.Entities, XSharp.Engine.Consts.MAX_ENTITIES - 8);
             for (int volley = 0; volley < 2; volley++)
                 typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(200, 100)]);
-            Assert.Equal(exhausted ? 0 : 6, engine.Entities.OfType<EnemyShot>().Count());
+            Assert.Equal(exhausted ? 0 : 2, engine.Entities.OfType<XSharp.Enemies.X2.TiranosProjectile>().Count());
+            Assert.Empty(engine.Entities.OfType<EnemyShot>());
             Assert.Equal(exhausted ? 0 : 2, requests.Count);
             Assert.All(requests, request => { Assert.Equal(0x13, request.Command); Assert.Equal("Tiranos projectile launch", request.Action); });
         }
@@ -427,7 +442,7 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
-    public void UnreviewedWeatherCapsuleDoesNotHatchOrQueueImpactWhenThePoolIsFull()
+    public void WeatherCapsuleQueuesOneImpactEvenWhenThePoolIsFull()
     {
         PrepareFamily(typeof(XSharp.Enemies.X2.WeatherSeed), []);
         Floor();
@@ -445,9 +460,11 @@ public partial class CommonEnemyIntegrationTests
                 seed.DoFrame();
                 seed.PostThink();
             }
-            Assert.True(seed.UsesGenericController);
-            Assert.False(seed.MarkedToRemove);
-            Assert.Empty(requests);
+            Assert.False(seed.UsesGenericController);
+            Assert.True(seed.MarkedToRemove);
+            var cue = Assert.Single(requests);
+            Assert.Equal(0x2C, cue.Command);
+            Assert.Equal("Weather capsule impact", cue.Action);
             Assert.DoesNotContain(engine.Entities, entity => entity is ContentEnemy && entity != seed);
         }
         finally { count.SetValue(engine.Entities, previous); }

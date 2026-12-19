@@ -54,7 +54,11 @@ public partial class CommonEnemyIntegrationTests
         Prepare(typeof(BarrierAttacker));
         Prepare(typeof(CannonDriver));
         Target();
-        var cannon = engine.Entities.Create<CannonDriver>(new { Origin = new Vector(100, 100), Subtype = (ushort)1 }).Target;
+        var cannon = engine.Entities.Create<CannonDriver>(new
+        {
+            Origin = new Vector(100, 100),
+            Deployment = CannonDriverDeployment.Stationary
+        }).Target;
         cannon.Place();
         var first = engine.AddAclanda(0x40, (101, 100)).Target;
         var others = Enumerable.Range(0, 13).Select(i =>

@@ -11,7 +11,7 @@ public sealed class CannonDriverSelectorTests
     [InlineData(6)]
     public void AlternateHeavyControlsOnlyResetHealthAndLeaveOtherControlsIndependent(byte selector)
     {
-        var body = new CannonDriverBodyMotion((100, 200), Direction.LEFT, 1) { HeavySelector = selector, LightSelector = 4 };
+        var body = new CannonDriverBodyMotion((100, 200), Direction.LEFT, CannonDriverDeployment.Stationary) { HeavySelector = selector, LightSelector = 4 };
         var shots = new List<CannonDriverLaunch>();
         body.Advance(s => { shots.Add(s); return true; }, _ => { });
         Assert.True(body.ResetsHealth);
@@ -24,7 +24,7 @@ public sealed class CannonDriverSelectorTests
     [Fact]
     public void PursuitSamplesOnlyEvery64TicksAndRetainsFractionalCoordinates()
     {
-        var body = new CannonDriverBodyMotion((100.5, 200.25), Direction.LEFT, 1) { MovementSelector = 2 };
+        var body = new CannonDriverBodyMotion((100.5, 200.25), Direction.LEFT, CannonDriverDeployment.Stationary) { MovementSelector = 2 };
         body.Advance(_ => false, _ => { }, 63, (200, 0));
         Assert.Equal(100.5, (double) body.Origin.X);
         body.Advance(_ => false, _ => { }, 64, (200, 0));
@@ -42,7 +42,7 @@ public sealed class CannonDriverSelectorTests
     [Fact]
     public void FiringUsesTheDirectionBeforeTheMovementControlRetargetsIt()
     {
-        var body = new CannonDriverBodyMotion((100, 200), Direction.LEFT, 1) { MovementSelector = 2 };
+        var body = new CannonDriverBodyMotion((100, 200), Direction.LEFT, CannonDriverDeployment.Stationary) { MovementSelector = 2 };
         CannonDriverLaunch? shot = null;
         int frame = 0;
         while (shot is null && frame++ < 100)

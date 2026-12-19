@@ -239,6 +239,13 @@ public abstract class ContentEnemy : Enemy
         OnProjectileCreated(shot);
     }
 
+    /// <summary>Local contact box for a shared shot, independent of the visible frame bounds.</summary>
+    protected internal virtual Box GetProjectileHitbox(EnemyFrame frame)
+    {
+        int width = System.Math.Clamp(frame.Width, 6, 40), height = System.Math.Clamp(frame.Height, 6, 24);
+        return new Box(-width / 2, -height / 2, width, height);
+    }
+
     /// <summary>Per-actor cues for successfully created generic projectiles. Body/child controllers
     /// that queue a cue before allocation retain their own explicit call sites.</summary>
     protected virtual void OnProjectileCreated(EnemyShot projectile)
@@ -329,9 +336,7 @@ public sealed class EnemyShot : Enemy, IEnemyProjectile
         PaletteName = source.Definition.Key;
         SetAnimationNames("Shot");
         InitialAnimationName = "Shot";
-        var frame = art.Frames[art.Shot[0]];
-        int width = System.Math.Clamp(frame.Width, 6, 40), height = System.Math.Clamp(frame.Height, 6, 24);
-        hitbox = new Box(-width / 2, -height / 2, width, height);
+        hitbox = source.GetProjectileHitbox(art.Frames[art.Shot[0]]);
         ContactDamage = source.Definition.Profile.Damage;
     }
     protected override void OnCreate()

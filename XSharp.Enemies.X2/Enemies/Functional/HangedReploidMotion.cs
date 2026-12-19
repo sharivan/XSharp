@@ -62,7 +62,11 @@ internal sealed class HangedReploidMotion
     internal NativeSpriteAnimation Animation { get; } = new();
     internal bool Released => State == 4;
     internal bool HeadOnly => State == 8;
-    internal bool BodyOnly => State == 6;
+    internal bool BodyOnly => State == 6 || BodyCleanupPending;
+
+    // $01:C0DD switches to the death dispatcher with state 2 and leaves
+    // step 2 intact. The live hanging controller uses state 2, step 0.
+    private bool BodyCleanupPending => State == 2 && Step == 2;
 
     internal void QueueHit(HangedReploidHitZone zone)
     {
@@ -89,6 +93,14 @@ internal sealed class HangedReploidMotion
     internal byte Advance(int playerX, Func<Vector, CollisionData> collisionAt, int gravity = 64)
     {
         Age++;
+        if (BodyCleanupPending)
+        {
+            // $01:C291 calls the five-fragment loop and removes the slot.
+            // This update bypasses the live controller and its animation tick.
+            pendingHit = HangedReploidHitZone.None;
+            Events = HangedReploidEvents.Fragments | HangedReploidEvents.Destroy;
+            return 0;
+        }
         Events = HangedReploidEvents.None;
         byte cue = 0;
         if (State == 0)
@@ -215,18 +227,16 @@ internal sealed class HangedReploidMotion
                 Health = 1;
                 Step = 2;
             }
-            else if (pendingHit == HangedReploidHitZone.Body)
-            {
-                Explode(Origin);
-                Events |= HangedReploidEvents.Fragments | HangedReploidEvents.Destroy;
-            }
             else
             {
-                Move(gravity);
-                if ((Resolve(collisionAt) & Direction.DOWN) != 0)
+                // $01:C0C8 checks the torso receiver before moving and probing the floor.
+                bool hit = pendingHit == HangedReploidHitZone.Body;
+                if (!hit)
+                    Move(gravity);
+                if (hit || (Resolve(collisionAt) & Direction.DOWN) != 0)
                 {
                     Explode(Origin);
-                    Events |= HangedReploidEvents.Fragments | HangedReploidEvents.Destroy;
+                    State = 2;
                 }
             }
         }

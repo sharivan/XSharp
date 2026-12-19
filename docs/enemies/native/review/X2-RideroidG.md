@@ -1,0 +1,38 @@
+# X2 Rideroid G
+
+The local X2 USA source for packet `x2/2f-rabbit-ride-armor` matches revision
+`637079014421563283CDED6AEAA0604597B2E33C` in the existing art manifest.
+Static review used the supplied game data and the earlier projectile review.
+
+* `$03:9790..9838` distinguishes a three-HP pilot, an armor-only placement and a
+  pre-mounted 48-HP opponent. The latter starts 16 pixels higher. Boarding
+  through `$03:9935..99C4` instead lifts the pilot eight pixels on landing.
+* `$03:98DB..9934` starts the 60-update countdown for horizontal offsets
+  from −96 through +95. Damage can start boarding sooner. A claimed armor
+  switches the pilot to `$03:9BD6..9C3B`. Script 30 signals the shot for one
+  update. Its final marker starts the 60-update pause. The previously
+  reviewed projectile 21 keeps its independent art and movement.
+* `$03:99C5..9BD5` and `$03:9C3C..9C9A` separate walking, jumping, falling,
+  recovery and a 64-update dash. The walk tests distance after moving.
+  `$03:9D5C` selects temporary fist boxes from `$06:CDA8`. The fist deals
+  four damage and restores body contact damage to three. Hitboxes use
+  `$06:CD94` and `$06:CD9E`. The death routine at `$03:9C9B` initializes
+  one or thirty updates of delay before the final explosion.
+* The assembly selector at `$06:A3A9` leads to table `$2F:D1E0`. The existing
+  X2 cursor handles markers and duration changes for the reviewed selectors.
+  All frames reference the supplied sheet.
+
+## Scope and checks
+
+The host supplies terrain contacts and player weapon allocation pulses.
+`ArmorOccupied` or a mounted player signals the contested armor. Player vehicle
+creation, independent empty-armor placement, native slot arbitration, camera
+culling, exact terrain corrections, damage rows, knockback, drops, debris and
+death flashes remain open. Armor-only placements remain idle. This review
+does not establish frame parity.
+
+`X2RideroidGReview` covers both ends of the approach interval, early boarding,
+marker-based shots, pause wraparound, post-movement thresholds, fist timing,
+jump resumption, ceiling and landing transitions, death delays and factory
+allocation. The existing `RideroidEmitsTheSharedBullet` regression covers
+both muzzle directions and child animation.

@@ -9,11 +9,11 @@ namespace XSharp.Tests;
 public sealed class PararoidV1MotionTests
 {
     [Theory]
-    [InlineData(0, -0.5)]
-    [InlineData(64, 0.5)]
-    public void FirstArcUsesNativeFractionResetSpeedAndAcceleration(int subtype, double dx)
+    [InlineData(false, -0.5)]
+    [InlineData(true, 0.5)]
+    public void FirstArcUsesNativeFractionResetSpeedAndAcceleration(bool startFacingRight, double dx)
     {
-        var c = new PararoidV1Motion((100.25, 100.75), (ushort) subtype);
+        var c = new PararoidV1Motion((100.25, 100.75), startFacingRight);
         Assert.Equal(new Vector(100.25, 100), c.Origin);
         // $01:BC3B starts at -0280; $01:BCE1/D9A0 adds 0080 before movement.
         c.Advance((500, 500));
@@ -29,7 +29,7 @@ public sealed class PararoidV1MotionTests
     [Fact]
     public void TrackingChangesHalfPixelSpeedEveryTwentyOneUpdates()
     {
-        var c = new PararoidV1Motion((100, 100), 0);
+        var c = new PararoidV1Motion((100, 100), startFacingRight: false);
         c.Advance((500, 500));
         Assert.Equal(Direction.RIGHT, c.Facing);
         for (int i = 0; i < 20; i++)
@@ -43,7 +43,7 @@ public sealed class PararoidV1MotionTests
     [Fact]
     public void ChargeSuspendsTheArcForTwentyFiveHorizontalUpdatesThenResumesIt()
     {
-        var c = new PararoidV1Motion((100, 100), 0);
+        var c = new PararoidV1Motion((100, 100), startFacingRight: false);
         c.Advance((130, 108));
         Assert.Equal(4, c.State);
         var before = c.Origin;
@@ -70,7 +70,7 @@ public sealed class PararoidV1MotionTests
     [InlineData(120)]
     public void SerializedFlightAndChargeContinueWithIdenticalFutureState(int updates)
     {
-        var c = new PararoidV1Motion((100, 100), 64);
+        var c = new PararoidV1Motion((100, 100), startFacingRight: true);
         for (int i = 0; i < updates; i++)
             c.Advance((130, 108));
         using var bytes = new MemoryStream();

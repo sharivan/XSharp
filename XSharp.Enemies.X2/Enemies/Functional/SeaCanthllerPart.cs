@@ -68,9 +68,33 @@ internal sealed class SeaCanthllerPart : Enemy
             Kill();
             return;
         }
+        var encounter = body.ActiveEncounter;
+        if (encounter != null && encounter.Route.LinkedParts != SeaCanthllerRoute.PartPhase.Active)
+        {
+            // $03:9132 leaves attack, damage and animation dispatch immediately.
+            // $03:946B then follows the sinking body and draws only on odd ticks.
+            HitResponse = HitResponse.IGNORE;
+            ContactDamage = 0;
+            Visible = false;
+            switch (encounter.Route.LinkedParts)
+            {
+                case SeaCanthllerRoute.PartPhase.Stop:
+                    FindSearchlight()?.Stop();
+                    break;
+                case SeaCanthllerRoute.PartPhase.Follow:
+                    Origin = body.PixelOrigin;
+                    Visible = (X2EnemyFactories.EnsureDispatcher(Engine).CurrentLogicCounter & 1) != 0;
+                    break;
+                case SeaCanthllerRoute.PartPhase.Release:
+                    Kill();
+                    break;
+            }
+            return;
+        }
+
         // $03:9487 copies the two integer coordinates from the parent slot.
         Origin = body.PixelOrigin;
-        if (!broken && body.ActiveEncounter is { } encounter)
+        if (!broken && encounter != null)
             UpdateAttack(encounter);
         var art = SeaCanthller.Data.Art.OriginalAnimation;
         animation.Advance(art.Table & 0xFF0000, art.Read);

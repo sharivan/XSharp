@@ -73,10 +73,8 @@ internal sealed class PararoidS38Arena : Entity
         var scripts = PararoidS38.Data.Art.OriginalAnimation;
         if (attachment.Remaining == 0)
         {
-            // Type 14/00 parks at the placement plus (46,92). The parent
-            // copies the two integer coordinates and keeps its fractions.
-            var offset = body.Subtype == 1 ? (32, 144) : (46, 92);
-            body.Origin = placement.RoundToFloor() + offset + (body.Origin - body.PixelOrigin);
+            // Copy the chassis integer coordinates and retain the parent fractions.
+            body.Origin = placement.RoundToFloor() + body.ChassisOffset + (body.Origin - body.PixelOrigin);
             attachment.Set(scripts.Table, 0x1A, scripts.Read);
         }
         else if ((attachment.Flags & 0x80) != 0)

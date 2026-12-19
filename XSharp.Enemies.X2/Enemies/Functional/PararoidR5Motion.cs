@@ -88,6 +88,7 @@ internal sealed class PararoidR5Motion
                 Mode = 2;
                 goto case 2;
             case 2:
+                Step = Substep = 0; // $01:B4E4 also clears the interrupted escape hop.
                 Move();
                 Animate();
                 if (!SuppressCollision(terrain))
@@ -115,8 +116,8 @@ internal sealed class PararoidR5Motion
                 }
                 break;
             case 8:
-                // The routine tests the low accumulator byte after a 16-bit subtraction.
-                Facing = unchecked((sbyte) (target.Origin.X.Floor() - Origin.X.Floor())) < 0 ? Direction.LEFT : Direction.RIGHT;
+                // $01:B566..B56A branches on the 16-bit subtraction's sign, preserved by SEP.
+                Facing = unchecked((short) (target.Origin.X.Floor() - Origin.X.Floor())) < 0 ? Direction.LEFT : Direction.RIGHT;
                 Set(1);
                 Mode = 10;
                 Step = 0;
@@ -253,7 +254,11 @@ internal sealed class PararoidR5Motion
                     goto case 2;
                 case 2:
                     if ((Animation.Flags & 64) != 0)
+                    {
+                        // $01:B7B5 selects the centered terrain box again after each landing.
+                        ExpandedCollider = true;
                         Substep = 4;
+                    }
                     break;
                 case 4:
                     Substep = 6;
@@ -268,14 +273,15 @@ internal sealed class PararoidR5Motion
                         break;
                     }
                     Resolve(terrain);
-                    if ((Contact & 8) != 0 || upward < 0)
+                    // $01:B7D3..B7E5 tests the ceiling, then walls, then vertical speed.
+                    if ((Contact & 8) == 0 && (Contact & 3) != 0)
+                        ResumeFalling();
+                    else if ((Contact & 8) != 0 || upward < 0)
                     {
                         upward = 0;
                         Step = 4;
                         Substep = 0;
                     }
-                    else if ((Contact & 3) != 0)
-                        ResumeFalling();
                     break;
             }
         }

@@ -61,13 +61,21 @@ public partial class CommonEnemyIntegrationTests : IDisposable
     private EnemyDefinition Prepare(Type actorType)
     {
         var definition = (EnemyDefinition) actorType.GetProperty("Data")!.GetValue(null)!;
-        if (actorType == typeof(XSharp.Enemies.X3.Crablaster))
+        // Simulate the engine's discovered child actions without a graphics host.
+        // Actors sharing a sheet still need the owning definition prepared below.
+        var prepared = Get<Dictionary<string, PrecacheAction>>("precacheActions");
+        foreach (Type child in EntityAssetDependencies.For(actorType))
+            if (child.Assembly == actorType.Assembly)
+                prepared.TryAdd(child.AssemblyQualifiedName!, new(child) { Called = true });
+        if (actorType == typeof(XSharp.Enemies.X2.SkyFarmer))
+            Prepare(typeof(XSharp.Enemies.X2.WeatherSeed));
+        if (actorType == typeof(XSharp.Enemies.X2.WeatherSeed))
         {
-            var shell = typeof(XSharp.Enemies.X3.CrablasterShellPiece);
-            Get<Dictionary<string, PrecacheAction>>("precacheActions")[shell.AssemblyQualifiedName!] = new(shell) { Called = true };
-            var shot = typeof(XSharp.Enemies.X3.CrablasterShot);
-            Get<Dictionary<string, PrecacheAction>>("precacheActions")[shot.AssemblyQualifiedName!] = new(shot) { Called = true };
+            Prepare(typeof(XSharp.Enemies.X2.Sabottein));
+            Prepare(typeof(XSharp.Enemies.X2.Rightod));
         }
+        if (actorType == typeof(XSharp.Enemies.X2.CrashRoader))
+            PrepareSlidameDestruction();
         if (actorType == typeof(XSharp.Enemies.X1.SlideCannon))
             Prepare(typeof(XSharp.Enemies.X1.SlideCannonBase));
         if (actorType == typeof(XSharp.Enemies.X1.Gulpfer)) PrepareGulpferBubble();
@@ -185,6 +193,55 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         enemy.PostSpawn();
         return enemy;
     }
+    [Theory, MemberData(nameof(Actors))]
+    public void ReviewedEnemyNamedSnapshotRestoresSpawnedControlAndPose(Type type)
+    {
+        PrepareFamily(type, []);
+        PrepareEnemyExplosion();
+        Floor();
+        var actor = Spawn(type);
+        actor.KillOnOffscreen = false;
+        CompleteSpawns();
+        for (int tick = 0; tick < 8; tick++)
+        {
+            actor.PreThink();
+            actor.DoFrame();
+            actor.PostThink();
+            CompleteSpawns();
+        }
+
+        var index = actor.Index;
+        var expectedName = actor.CurrentAnimationName;
+        int expectedIndex = actor.CurrentAnimationIndex;
+        Assert.Equal(actor.CurrentAnimation.Name, expectedName);
+        Assert.Equal(actor.CurrentAnimation.Index, expectedIndex);
+        var expected = (actor.ControllerAge, actor.Origin, actor.Velocity, actor.Direction,
+            actor.Health, actor.ContactDamage, actor.Visible, actor.CurrentAnimation.CurrentFrame);
+        var expectedTypes = engine.Entities.OfType<XSharp.Engine.Entities.Entity>().Select(entity => (entity.Index, entity.GetType())).ToArray();
+        using var saved = new MemoryStream();
+        using (var writer = new EngineBinarySerializer(saved))
+        {
+            writer.WriteSnapshotHeader();
+            engine.Entities.Serialize(writer);
+        }
+
+        using var copy = new MemoryStream(saved.ToArray());
+        using var reader = new EngineBinarySerializer(copy);
+        Assert.True(reader.ReadSnapshotHeader());
+        engine.Entities.Deserialize(reader);
+        reader.Resolve();
+        Assert.Equal(copy.Length, copy.Position);
+        Assert.Equal(expectedTypes, engine.Entities.OfType<XSharp.Engine.Entities.Entity>().Select(entity => (entity.Index, entity.GetType())).ToArray());
+        var restored = Assert.IsAssignableFrom<ContentEnemy>(engine.Entities[index]);
+        Assert.NotSame(actor, restored);
+        // Read both identifiers before accessing the resolved animation. A lazy
+        // name lookup must work even when the snapshot restored an index.
+        Assert.Equal(expectedName, restored.CurrentAnimationName);
+        Assert.Equal(expectedIndex, restored.CurrentAnimationIndex);
+        Assert.Equal(expected, (restored.ControllerAge, restored.Origin, restored.Velocity, restored.Direction,
+            restored.Health, restored.ContactDamage, restored.Visible, restored.CurrentAnimation.CurrentFrame));
+    }
+
     [Theory, MemberData(nameof(Actors))]
     public void EveryActorUsesRealResourcesAndRunsItsLifecycle(Type type)
     {
@@ -381,15 +438,12 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         Prepare(typeof(XSharp.Enemies.X2.Tiranos));
         var actor = Spawn(typeof(XSharp.Enemies.X2.Tiranos));
         typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(150, 100)]);
-        var shots = engine.Entities.OfType<EnemyShot>().ToArray();
-        Assert.NotEmpty(shots);
-        foreach (var shot in shots)
-        {
-            shot.NotifySpawn();
-            shot.PostSpawn();
-            Assert.Equal((FixedSingle) 8, shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
-            Assert.Equal((FixedSingle) 8, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
-        }
+        var shot = Assert.Single(engine.Entities.OfType<XSharp.Enemies.X2.TiranosProjectile>());
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        Assert.Same(actor, shot.Source.Target);
+        Assert.Equal((FixedSingle) 8, shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
+        Assert.Equal((FixedSingle) 8, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
     }
     [Theory]
     [InlineData(50, 0, 9)]
@@ -688,8 +742,12 @@ public partial class CommonEnemyIntegrationTests : IDisposable
             player.Origin = enemy.Origin + (32, 0);
         if (enemy is XSharp.Enemies.X1.DodgeBlaster)
             player.Origin = enemy.Origin + (-50, 0);
+        if (enemy is XSharp.Enemies.X2.Tiranos)
+            player.Origin = (132, 179); // In range of the grounded attack after the initial descent.
         if (enemy is XSharp.Enemies.X1.RayTrap trap)
             trap.Trigger();
+        if (enemy is XSharp.Enemies.X2.Blecker blecker)
+            blecker.SignalRelease();
         if (enemy is XSharp.Enemies.X1.CragMan)
             engine.RNG.UpdateSeed(0x0109); // Next030C passes its source RNG gate; seed1 is a fixed point.
         if (enemy is XSharp.Enemies.X1.RoadAttacker)
@@ -730,6 +788,11 @@ public partial class CommonEnemyIntegrationTests : IDisposable
                 Assert.NotEqual(Vector.NULL_VECTOR, shot.Velocity);
                 Assert.Same(enemy, shot.Source.Target);
             }
+            else if (sprite is XSharp.Enemies.X2.TiranosProjectile fireball)
+            {
+                Assert.NotEqual(Vector.NULL_VECTOR, fireball.Velocity);
+                Assert.Same(enemy, fireball.Source.Target);
+            }
             else
             {
                 Assert.IsAssignableFrom<ContentEnemy>(sprite);
@@ -740,13 +803,15 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         }
     }
     [Fact]
-    public void UnreviewedGrabbingArmDoesNotCapturePlayerInput()
+    public void MechaArmTouchAloneDoesNotCapturePlayerInput()
     {
         Prepare(typeof(XSharp.Enemies.X2.MechaArm));
         var player = Target();
         var arm = Spawn(typeof(XSharp.Enemies.X2.MechaArm));
         typeof(ContentEnemy).GetMethod("OnTouching", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(arm, [player]);
-        Assert.True(arm.UsesGenericController);
+        Assert.False(arm.UsesGenericController);
+        Assert.False(arm.Definition.Profile.Grab);
+        Assert.False(player.IsCaptured);
         Assert.False(player.InputLocked);
         arm.Kill();
         Assert.False(player.InputLocked);
@@ -1153,7 +1218,7 @@ public partial class CommonEnemyIntegrationTests : IDisposable
     [Theory]
     [InlineData(false, typeof(XSharp.Enemies.X2.Sabottein))]
     [InlineData(true, typeof(XSharp.Enemies.X2.Rightod))]
-    public void UnreviewedWeatherSeedRemainsIdleWithoutCreatingItsWeatherSpecificCreature(bool rainy, Type childType)
+    public void WeatherSeedHatchesOneWeatherSpecificCreatureOnImpact(bool rainy, Type childType)
     {
         PrepareFamily(typeof(XSharp.Enemies.X2.WeatherSeed), []);
         Floor();
@@ -1166,15 +1231,22 @@ public partial class CommonEnemyIntegrationTests : IDisposable
             seed.PreThink();
             seed.DoFrame();
             seed.PostThink();
+            if (seed.MarkedToRemove)
+            {
+                // A planted child may adjust to the floor on its own spawn.
+                var pending = Assert.Single(engine.Entities.OfType<ContentEnemy>(), e => e != seed);
+                Assert.Equal(seed.PixelOrigin, pending.Origin);
+            }
             CompleteSpawns();
         }
-        Assert.True(seed.UsesGenericController);
-        Assert.False(seed.MarkedToRemove);
-        Assert.Equal(new Vector(100, 100), seed.Origin);
-        Assert.Equal("Idle", seed.CurrentAnimationName);
-        Assert.DoesNotContain(engine.Entities, e => e.GetType() == childType);
-        Assert.Single(engine.Entities.OfType<ContentEnemy>());
-        Assert.Empty(requests);
+        Assert.False(seed.UsesGenericController);
+        Assert.True(seed.MarkedToRemove);
+        var child = Assert.Single(engine.Entities.OfType<ContentEnemy>(), e => e != seed);
+        Assert.Equal(childType, child.GetType());
+        Assert.False(child.MarkedToRemove);
+        var cue = Assert.Single(requests);
+        Assert.Equal(0x2C, cue.Command);
+        Assert.Equal("Weather capsule impact", cue.Action);
     }
     [Fact]
     public void BattonM501PreservesItsGuaranteedExtraLifeReward()

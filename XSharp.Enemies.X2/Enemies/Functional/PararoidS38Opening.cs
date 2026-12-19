@@ -31,13 +31,20 @@ internal sealed class PararoidS38Opening(Vector placement)
         (FixedSingle.FromSubpixels(FlightSpeed), FixedSingle.FromSubpixels(-upwardSpeed));
     internal NativeSpriteAnimation Animation { get; } = new();
 
-    internal byte Advance(FixedSingle? playerX, FixedSingle cameraX, Func<Vector, CollisionData> collisionAt)
+    internal static bool CrossedEntrance(Vector placement, FixedSingle? playerX) =>
+        playerX is { } x && x.Floor() > placement.X.Floor() - 128;
+
+    internal static bool Aligned(Vector placement, FixedSingle cameraX) =>
+        cameraX.Floor() == placement.X.Floor() - 160;
+
+    internal byte Advance(FixedSingle? playerX, FixedSingle cameraX, Func<Vector, CollisionData> collisionAt,
+        bool lockRequested = false)
     {
         byte cue = 0;
         switch (Phase)
         {
             case PararoidS38OpeningPhase.Waiting:
-                if (playerX is not { } x || x <= Placement.X - 128 || cameraX < Placement.X - 160)
+                if ((!lockRequested && !CrossedEntrance(Placement, playerX)) || !Aligned(Placement, cameraX))
                     return 0;
                 // $01:C834 initializes motion, then advances the animation twice.
                 Phase = PararoidS38OpeningPhase.Assembling;
