@@ -24,6 +24,15 @@ namespace XSharp.Engine
                 throw new InvalidDataException($"Load {start.Game} stage {start.Stage} before importing this movie.");
             if (Player is not { Alive: true, Dying: false } player || player.State != PlayerState.STAND)
                 throw new InvalidDataException("Wait until the player is standing before importing a movie.");
+            // During the interrupted stage load $BCF still belongs to the
+            // previous scene. $80:E68E installs the checkpoint before X exists.
+            if (start.LoadingIntro)
+            {
+                if (CurrentCheckpoint?.Point != 0 || start.HealthCapacity is < 16 or > 32 ||
+                    CurrentCheckpoint.CameraPos != new Vector(start.CameraX, start.CameraY))
+                    throw new InvalidDataException("Load the initial checkpoint for this stage opening.");
+                return CurrentCheckpoint.CharacterPos;
+            }
             bool hold = start is { Game: OriginalGame.X1, PlayerInitialized: true, PlayerState: 0x1E } &&
                 UseOriginalObjectSlots && Content.SupportsX1EncounterHold(start.LowRam.Span, preparedEntityAssets);
             if ((!start.PlayerInitialized && start.ReadyFrames == 0) || (!hold && start.PlayerState is not (0 or 4 or 42)) || start.HP == 0)
@@ -184,7 +193,7 @@ namespace XSharp.Engine
             EquipArmor(start.Armor);
             PlayerMaxHealthOverride = start.HealthCapacity;
             player.ApplyBizHawkPlayer(start, position);
-            player.Health = start.HP;
+            player.Health = start.LoadingIntro ? start.HealthCapacity : start.HP;
             RNG.UpdateSeed(BinaryPrimitives.ReadUInt16LittleEndian(ram[(start.PlayerSlot - 2)..]));
             Camera.SetOrigin(new Vector(start.CameraX, cameraY) + new Vector(Camera.Width, Camera.Width) * FixedSingle.HALF, false);
             Camera.StopMoving();
@@ -264,7 +273,7 @@ namespace XSharp.Engine.Entities
     public partial class Player
     {
         internal void AdvanceImportedTeleportClock() =>
-            x1WallDustPhase = (byte)((x1WallDustPhase + 1) & 7);
+            x1WallDustPhase = unchecked((byte)(x1WallDustPhase + 1));
 
         internal void BeginImportedTeleport()
         {

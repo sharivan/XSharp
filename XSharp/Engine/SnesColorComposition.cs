@@ -106,7 +106,7 @@ public abstract partial class BaseEngine
         foreach (var sprite in sprites[layer])
         {
             if (!sprite.Alive || sprite.IsWorldGeometry || !sprite.Visible || IsInterfaceEntity(sprite)
-                || Stage.EntityLayer(sprite) != "actors" || sprite == Player && (!drawX || Demo.ReadyRemaining >= 0))
+                || Stage.EntityLayer(sprite) != "actors" || sprite == Player && (!drawX || !Demo.PlayerDispatched))
                 continue;
             sprite.Render(this);
         }

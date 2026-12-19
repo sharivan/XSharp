@@ -13,6 +13,7 @@ public readonly record struct X1TransferBudget(int UploadTicks, int HeldTicks)
     public static X1TransferBudget ForIntroMusic(byte command) => command switch
     {
         // Sequence bytes followed by the lengths of the preceding banks.
+        0x11 => Music(1964, [4673, 1775, 1981]),
         0x23 => Music(228, [3710, 803, 64]),
         0x24 => Music(400, [3710, 803]),
         0x25 => Music(494, [4673, 1775, 1981]),
@@ -29,6 +30,28 @@ public readonly record struct X1TransferBudget(int UploadTicks, int HeldTicks)
     }
 
     private static int Periods(int work, int budget) => (work + budget - 1) / budget;
+
+    // $80:9976, $9D9E. The checkpoint load resumes at $9DFD in the
+    // blank-screen decoder. This costs more than an instantaneous asset
+    // lookup even though XSharp already owns the decoded stage data.
+    public static int IntroGraphicsTicks { get; } = CountIntroGraphicsTicks();
+
+    private static int CountIntroGraphicsTicks()
+    {
+        // $80:B2EB. During forced blank the decoder can use the OBJ and
+        // scroll portion of the active stage's budget as well.
+        static int Decode(int groups, int literals) =>
+            Periods(5000 + 1804 * groups + 40 * literals + 328 * (groups / 32), 320000);
+
+        int ticks = 2 + Decode(512, 2200) + 1; // $9DFD, $9E00, key $0A, $9E45
+        // $80:B091, group 0. Decode then DMA each graphics page in order.
+        ticks += Decode(188, 753) + 1;  // $39
+        ticks += Decode(256, 879) + 3;  // $3A
+        ticks += Decode(272, 1075) + 3; // $3B
+        ticks += Decode(304, 1522) + 3; // $1F
+        ticks++; // group terminator
+        return ticks + Periods(0x3600, 0x400) + 1; // $80:B436 stage data and terminator
+    }
 
     // $86:B6D9, group 8. Number of 8-byte groups, set flag bits in the
     // whole stream / through the last yield check, upload ticks, final DMA tiles.

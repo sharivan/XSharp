@@ -120,21 +120,23 @@ internal static partial class Program
                     if (i > 0) BaseEngine.RunSingleFrame();
                     var r = rows[i];
 
-                    bool pose = i switch
+                    // $81:89FF retains the beam through the last descent. Only the
+                    // following $81:8A25 dispatch switches to the landing pose.
+                    bool pose = (scene[i * 8192 + 0xBA9], r["state"], r["substate"]) switch
                     {
-                        <= 127 => true,
-                        <= 148 => player.State == PlayerState.SPAWN,
-                        <= 157 => player.State == PlayerState.SPAWN_END,
-                        158 => player.State == PlayerState.STAND,
-                        <= 163 => player.State == PlayerState.PRE_WALK,
-                        <= 270 => player.State == PlayerState.WALK,
+                        (0, _, _) => !engine.Demo.PlayerDispatched,
+                        (_, 0x22, 0 or 2) => player.State == PlayerState.SPAWN,
+                        (_, 0x22, 4) => player.State == PlayerState.SPAWN_END,
+                        (_, 0, _) => player.State == PlayerState.STAND,
+                        (_, 2, _) => player.State == PlayerState.PRE_WALK,
+                        (_, 4, _) => player.State == PlayerState.WALK,
                         _ => true
                     };
                     Require(pose && engine.Demo.Position == i && player.Origin == Position(r["x"],r["y"]) &&
                         player.Velocity == Position(r["vx"],-r["vy"]) && engine.RNG.Value == r["rng"] &&
                         engine.Camera.Left.Floor() == r["camera_x"] && engine.Camera.Top.Floor() == r["camera_y"] &&
                         player.Health == (r["health"] & 127),
-                        $"READY mismatch {i}: index={engine.Demo.Position} pos={player.Origin} vel={player.Velocity} state={player.State} rng={engine.RNG.Value} camera={engine.Camera.LeftTop}");
+                        $"READY mismatch {i}: native={r["state"]:X2}/{r["substate"]:X2} index={engine.Demo.Position} pos={player.Origin} vel={player.Velocity} state={player.State} rng={engine.RNG.Value} camera={engine.Camera.LeftTop}");
                 }
                 Console.WriteLine($"READY and {movie.FrameCount} controller rows matched.");
                 return 0;

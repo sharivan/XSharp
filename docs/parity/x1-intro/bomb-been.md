@@ -1,6 +1,49 @@
-# Bomb Been child slots on the highway
+# Bomb Been carrier and child slots on the highway
 
 The reference is USA Rev 1 (SHA-1 `C65216760BA99178100A10D98457CF11496C2097`), [falling floor clip 2](2.json), BSNESv115+. Samples below are zero based. The normal-speed and stepped runs agreed on WRAM. Sample 829 repeats a dispatch, so the fuse runs on actor updates.
+
+## Carrier
+
+The carrier uses the enemy bank starting at `$0E68`. The native code
+dispatches before testing retirement, collisions and draw eligibility.
+
+* `$82:9F8D` selects a horizontal velocity of 320 subpixels per update
+  toward the player's integer X. Equal X selects left. Initialization
+  leaves position unchanged. `$82:9FE4` integrates only during flight.
+  The 90-update decision uses `$84:AC35` with mask 3. The first attempt
+  always attacks without advancing the RNG. Later attempts allow at
+  most two consecutive attacks or waits.
+* `$82:A0BC` compares integer X against the two tables at
+  `$86:CAFE` and `$86:CB02`. The Intro corridor is
+  `$0F80 < X <= $12E0`. A nonzero stage selects
+  `0 < X <= $05A0`. Outside that interval the carrier sets VX to zero,
+  sets upward speed to one pixel per tick and switches to phase 10.
+* `$82:A00E` opens the bay in three eight-update intervals. VX stays
+  stored while X stops advancing. Scripts `$AF:B650/B65B/B666` cycle
+  images 0–2, 3–5 and 6–8 at one update each. At the last interval the
+  carrier records the sign of player X minus carrier X. The aim applies
+  to the entire salvo even if the player crosses underneath.
+* `$82:A040` issues the first bomb on the next update, then after 24
+  and 48 more. Allocation failure at `$82:A048` branches to `$82:A084`
+  to close the bay, just like the third release. `$82:A091` changes the
+  script every eight updates and advances it on the selection tick.
+* `$84:9B43` reads the previous submission flag before `$82:80B4`
+  decides visibility for this update. An offscreen carrier can still
+  tick, hold its slot and launch another bomb.
+
+Clip 2 contains 235 initialized records across 224 samples, alongside
+six pending births. The carrier initialized on 619 opens on 710, changes
+image groups on 718 and 726, latches right on 734 and launches on 735
+and 760. Its X remains `$1140.05` while VX stays at –320. Samples
+752–773 have a cleared draw flag. These samples cover the first two
+launches. The third launch, recovery, slot exhaustion and turns at the
+corridor edges have [separate tests](../../../XSharp.Tests/BombBeenCarrierTests.cs).
+The [replay comparison](../../../tools/parity/x1_bomb_carrier.py)
+checks initialized records by position, velocity, HP, phase, active
+timer, decision history, aim and salvo when active, image and visibility.
+The uninterrupted `transfers0` run matched all three carrier checks on
+224 of 224 occupied samples, including the offscreen release on 760.
+The final rendered pixels still need independent verification.
 
 ## Allocation and motion
 

@@ -55,7 +55,16 @@ internal sealed class CrusherHead : Enemy, IX1HighwayController
         terrainBelow = terrainSide = 0;
         initializedFrame = Engine.FrameCounter;
         Sync();
+        if (NativeCarrier)
+            Visible = false;
     }
+
+    protected override void OnContactDamage(Player player)
+    {
+        if (!NativeCarrier || Visible && InX1Viewport())
+            base.OnContactDamage(player);
+    }
+
     protected override void OnThink()
     {
         base.OnThink();
@@ -67,9 +76,14 @@ internal sealed class CrusherHead : Enemy, IX1HighwayController
             return;
         }
         bool initializing = !Motion.HeadInitialized;
+        // $82:86DC checks the preceding submission before detached motion.
         Motion.AdvanceHead(Resolve, CrusherServices.Tile, () => Engine.RNG.NextValue(), AllocateChains, BreakTerrain,
-            (p, row) => CrusherServices.Explode(this, p, row), InX1Viewport(), Engine.BeginCrusherImpactShake);
+            (p, row) => CrusherServices.Explode(this, p, row), NativeCarrier ? Visible : InX1Viewport(), Engine.BeginCrusherImpactShake);
         Sync();
+        // $82:85B4 only initializes. $82:85E2 checks the moved head
+        // before weapon contacts and before the later carrier pass.
+        if (NativeCarrier)
+            Visible = !initializing && Motion.HeadHealth > 0 && InX1Viewport();
         if (!Motion.HeadAlive)
         {
             // $82:8682 and $82:871F switch to removal routine 4.
@@ -79,7 +93,7 @@ internal sealed class CrusherHead : Enemy, IX1HighwayController
             if (Motion.Retiring || !NativeCarrier)
                 Kill();
         }
-        else if (!initializing && OwnsWeaponCollisionPass && Motion.HeadHealth > 0)
+        else if (OwnsWeaponCollisionPass && Visible)
             CheckOriginalWeapons();
     }
 

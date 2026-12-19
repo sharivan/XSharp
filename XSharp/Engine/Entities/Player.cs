@@ -424,14 +424,15 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     // Keep the serialized field name used by earlier X1 saves.
     private byte x1WallDustPhase = 0;
 
-    /// <summary>Low two bits of X1's $0B9C logic clock, including the imported replay phase.</summary>
-    public int X1LogicPhase => (int)((Engine.FrameCounter + x1WallDustPhase) & 3);
+    /// <summary>X1's $0B9C logic clock, including the imported replay phase.</summary>
+    public byte X1LogicCounter => unchecked((byte)(Engine.FrameCounter + x1WallDustPhase));
+    public int X1LogicPhase => X1LogicCounter & 3;
     internal bool X1FourTickBoundary => X1LogicPhase == 0;
-    public int X1EightTickPhase => (int)((Engine.FrameCounter + x1WallDustPhase) & 7);
+    public int X1EightTickPhase => X1LogicCounter & 7;
     public bool X1EightTickBoundary => X1EightTickPhase == 0;
 
     internal void AlignX1LogicClock(byte counter) =>
-        x1WallDustPhase = (byte)((counter - Engine.FrameCounter) & 7);
+        x1WallDustPhase = unchecked((byte)(counter - Engine.FrameCounter));
 
     private PlayerState state = PlayerState.NONE;
     private Direction stateDirection;

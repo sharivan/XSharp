@@ -3387,15 +3387,13 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             }
         }
 
-        if (Demo.ReadyRemaining > 0)
-        {
-            var ready = GetSpriteSheetByName("Ready").GetFrameSequence("Ready");
-            var frame = ready[System.Math.Clamp(ready.Count - Demo.ReadyRemaining, 0, ready.Count - 1)];
-            RenderSprite(frame.Texture, null, Camera.LeftTop + READY_OFFSET, Matrix.Scaling(AnimationDrawScale));
-        }
+        var opening = Demo.PresentedOpening;
+        if (opening is { Enabled: true } banner && GameplayLayerVisible("hud"))
+            ReadyHUD.RenderOpening(this, banner.Image);
         Stage.RenderAdditionalGameplayLayers(this);
         SetRenderTarget(0, backBuffer);
-        int brightness = NativePauseStageBrightness ?? GameplayBrightness;
+        int brightness = NativePauseStageBrightness ?? (opening.HasValue
+            ? System.Math.Min(SceneBrightness, opening.Value.Brightness) : GameplayBrightness);
         nativePauseStageBrightnessApplied = brightness < 15 &&
             TryDrawTextureWithSnesBrightness(stageTexture, brightness);
         if (!nativePauseStageBrightnessApplied)

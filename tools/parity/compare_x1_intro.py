@@ -15,6 +15,8 @@ from x1_intro_dialogue import audit_dialogue, expected_text, expected_window
 from x1_intro_portraits import audit_portraits, expected_portraits
 from x1_highway import audit_highway
 from x1_spiky import audit_spiky
+from x1_intro_ready import check_ready_prefix
+from x1_bomb_carrier import audit_bomb_carrier
 from x1_password_screen import PasswordScreenAudit, post_stage
 from x1_lemon_impacts import audit_lemon_impacts
 from x1_bee_rotor import audit_bee_rotor
@@ -372,7 +374,8 @@ def audit_vile_flash(entities, frame):
 
 
 def audit_crusher(entities, frame, name, kind, first, end):
-    # Both pools keep routine four through the final invisible dispatch.
+    # Routine four can retain a last body submission. Check $0E bit 7
+    # independently of lifetime, including the undrawn head setup.
     # A new head is visible to the pool one dispatch before $82:85B4
     # initializes HP. Compare its presence and speeds, not stale HP bytes.
     head = name == 'CrusherHead'
@@ -381,13 +384,22 @@ def audit_crusher(entities, frame, name, kind, first, end):
     actors = [e for e in entities if e['type'] == name and not e['Spawning'] and not e['MarkedToRemove']]
     if not slots and not actors:
         return None
-    native = Counter((int.from_bytes(z[4:7], 'little') * 256, int.from_bytes(z[7:10], 'little') * 256,
-                      int.from_bytes(z[26:28], 'little', signed=True) * 256,
-                      int.from_bytes(z[28:30], 'little', signed=True) * 256,
-                      (z[39] & 127) * 65536 if z[1] else None) for z in slots)
-    actual = Counter((e['x'], e['y'], e['sprite']['vx'], e['sprite']['vy'],
-                      None if head and e['FrameCounter'] == 1 else e['sprite']['hp']) for e in actors)
-    return native == actual
+    # Bind each draw to its slot's motion. Two overlapping Crushers may
+    # have different HP and velocities. Image bytes are stale until drawn.
+    expected, actual = [], []
+    for z in slots:
+        visible = bool(z[14] & 128)
+        expected.append((int.from_bytes(z[4:7], 'little') * 256, int.from_bytes(z[7:10], 'little') * 256,
+                         int.from_bytes(z[26:28], 'little', signed=True) * 256,
+                         int.from_bytes(z[28:30], 'little', signed=True) * 256,
+                         (z[39] & 127) * 65536 if z[1] else None, visible, z[23] & 127 if visible else None))
+    for e in actors:
+        sprite = e['sprite']
+        hp = None if head and e['FrameCounter'] == 1 else sprite['hp']
+        actual.append((e['x'], e['y'], sprite['vx'], sprite['vy'], hp, sprite['Visible'],
+                       sprite['frame'] if sprite['Visible'] else None))
+    return {key: Counter(row[:n] for row in expected) == Counter(row[:n] for row in actual)
+            for n, key in enumerate(('MotionHP', 'Visibility', 'Image'), start=5)}
 
 
 def audit_jump_guns(rows, scene):
@@ -705,6 +717,7 @@ def compare(rows, native, scene, first, last, trace, clip, *, imported=False, gr
         line = next(trace, None)
         check(line is not None, 'Incomplete scene trace')
         sample = json.loads(line)
+        check(sample.get('opening') is None, f'Stage load still active at {clip}:{j}')
         for prefix, names, observation in (
                 ('charge', ('Occupancy', 'Image', 'Pose'), audit_charge(sample['entities'], frame)),
                 ('splitter', ('Occupancy', 'State'), audit_splitters(sample['entities'], frame)),
@@ -779,9 +792,10 @@ def compare(rows, native, scene, first, last, trace, clip, *, imported=False, gr
             crusher = audit_crusher(sample['entities'], frame, name, kind, start, end)
             if crusher is not None:
                 counts[prefix + 'Present'] += 1
-                counts[prefix + 'MotionHP'] += int(crusher)
-                if not crusher:
-                    diff.setdefault(prefix + 'MotionHP', j)
+                for field, matched in crusher.items():
+                    counts[prefix + field] += int(matched)
+                    if not matched:
+                        diff.setdefault(prefix + field, j)
         bee = audit_bee_blader(sample['entities'], frame)
         if bee is not None:
             counts['beeBladerPresent'] += 1
@@ -877,6 +891,13 @@ def compare(rows, native, scene, first, last, trace, clip, *, imported=False, gr
             if not equal:
                 diff.setdefault('spikyState', j)
         if clip == 2:
+            carrier = audit_bomb_carrier(sample['entities'], frame)
+            if carrier is not None:
+                counts['bombCarrierPresent'] += 1
+                for key, equal in carrier.items():
+                    counts[key] += int(equal)
+                    if not equal:
+                        diff.setdefault(key, j)
             bombs, equal = audit_bomb_motion(sample['entities'], frame)
             counts['bombsPresent'] += bombs
             counts['bombMotion'] += bombs if equal else 0
@@ -1050,7 +1071,12 @@ def check_highway_ticks(traces, restored, scenes):
     prior = None
     timing = []
     for clip, scene in enumerate(scenes):
-        first, dispatch = (234, 236) if clip == 0 else (1, 1)
+        first = dispatch = 1
+        if clip == 0:
+            prefix = check_ready_prefix(scene, traces)
+            check(prefix == check_ready_prefix(scene, restored), 'Inconsistent stage load')
+            first = prefix['samples']
+            dispatch = first + 2
         count = true_holds = 0
         # Vile stops the ordinary stage clock during the final transition.
         last_dispatch = 2719 if clip == 6 else len(scene) // SIZE - 1
@@ -1149,11 +1175,17 @@ def score(captures, groups, traces):
             imported = i != 0 and i == min(by_clip)
             rows = by_clip[i]
             initial = None
+            if i == 0:
+                opening = check_ready_prefix(scene, traces[name], rows)
+                check(opening['samples'] == first, 'Unexpected stage dispatch')
+                rows = rows[first:]
             if imported:
                 initial = compare(rows[:1], native, scene, 0, 0, traces[name], i, imported=True)
                 rows = rows[1:]
             runs[name] = compare(rows, native, scene, first, last, traces[name], i, imported=imported,
                                  graphics=i != 6 and name in ('main0', 'main2', 'transfers0', 'transfers2', 'transfers4'))
+            if i == 0:
+                runs[name]['opening'] = opening
             if initial is not None:
                 runs[name]['initial'] = initial
             if label == 'Vile' and name in ('clock4', 'paced4'):
@@ -1199,6 +1231,10 @@ def check_vile_flashes(clock):
 def check_regressions(result):
     # Enforce only demonstrated equalities. Never bless a specific mismatch.
     intro = result['clips'][0]['runs']['paced0']
+    for name in ('paced0', 'chain', 'main0', 'transfers0'):
+        check(result['clips'][0]['runs'][name].get('opening') ==
+              dict(samples=234, ready=164, initialized=163, enabled=130, forcedBlank=69),
+              f'Incomplete stage load in {name}')
     for run_name, last in [('chain', 493), ('paced0', 1395)]:
         run = result['clips'][0]['runs'][run_name]
         for metric in ('playerController', 'motionCameraHP'):
@@ -1216,8 +1252,8 @@ def check_regressions(result):
               f'Opening gameplay regression: {metric} at {intro["firstMismatch"].get(metric)}')
     for count, metrics in (
             (225, ('gunVoltPresent', 'gunVoltPositionHP', 'gunVoltControl')),
-            (628, ('crusherPresent', 'crusherMotionHP')),
-            (640, ('crusherHeadPresent', 'crusherHeadMotionHP')),
+            (628, ('crusherPresent', 'crusherMotionHP', 'crusherVisibility', 'crusherImage')),
+            (640, ('crusherHeadPresent', 'crusherHeadMotionHP', 'crusherHeadVisibility', 'crusherHeadImage')),
             (380, ('beeBladerPresent', 'beeBladerMotionControl', 'beeDisplayPalette', 'beeDisplayBrightness')),
             (381, ('beeDisplayPresent', 'beeDisplayAllocation')),
             (307, ('beeRotorPresent', 'beeRotorAllocation', 'beeRotorPosition', 'beeRotorAnimation', 'beeRotorSoundClock')),
@@ -1375,6 +1411,10 @@ def check_regressions(result):
               f'Encounter regression: {metric}')
     clock = result['clips'][6]['runs']['clock4']
     highway = result['clips'][0]['runs']['transfers0']
+    for key, expected in [('crusherVisibility', 628), ('crusherHeadVisibility', 640),
+                          ('crusherImage', 628), ('crusherHeadImage', 640)]:
+        check(highway['exact'].get(key) == expected and key not in highway['firstMismatch'],
+              f'Crusher draw timing regression in {key} at {highway["firstMismatch"].get(key)}')
     second_highway = result['clips'][1]['runs']['transfers0']
     check_highway_prefix(highway)
     for clip, live in enumerate((2182, 703, 1108, 349, 1170, 489, 2921)):
@@ -1425,6 +1465,9 @@ def check_regressions(result):
                 for metric in metrics:
                     check(run['exact'].get(metric) == count, f'Highway coverage changed in {name}: {metric}')
             if i == 2:
+                for key in ('bombCarrierPresent', 'bombCarrierMotion', 'bombCarrierState', 'bombCarrierImage'):
+                    check(run['exact'].get(key) == 224 and key not in run['firstMismatch'],
+                          f'Bomb Been carrier regression in {key} at {run["firstMismatch"].get(key)}')
                 check(run['exact']['bombsPresent'] == run['exact']['bombMotion'] == 287,
                       f'Bomb Been child motion changed in {name}')
                 check(run['exact']['highwayState'] == 736 and run['exact']['highwayEffectMotion'] == 490,

@@ -145,6 +145,15 @@ to the corresponding numbered legacy captures. Run
 The small receipt test runs even without those external files. Only the
 full capture test reads all PNGs and memory digests.
 
+Run `python -B -m unittest discover -s tools/parity -p test_x1_intro_opening_pixels.py`
+with the same video directory to check the [READY region](../parity/x1-intro/stage-opening.md)
+and [Crusher entry and destruction](../parity/x1-intro/crusher-visibility.md).
+The Direct3D 11 and OpenGL tests in `CameraPresentationProductionTests` need
+`XSHARP_TEST_GRAPHICS_HOST` and `XSHARP_TEST_X1_INTRO_CAPTURES`. They compare
+the rendered region against that reference digest on updates 104 through 234.
+The partial replay also checks the load and READY controller from the initial
+state through update 233 before evaluating the gameplay counters.
+
 The same Intro video directory enables
 `python -B -m unittest discover -s tools/parity -p test_x1_intro_portrait_pixels.py`.
 This compares the existing atlas crops with the next displayed sample
@@ -170,7 +179,10 @@ slot-residue carry from 319 remain open; the gate does not bless those gaps.
 The aligned frame zero is excluded from parity percentages.
 
 When `Penguin Stage (begin).bk2` is available in the same movie directory, the
-runner also checks its explicitly bounded production suffix159..991, after
+runner tests `playdemo ... partial` from row zero through input 991. The
+READY adapter checks motion, camera, HP and RNG. It also checks teleport,
+landing, stand and walk poses by reading the state and substate from each
+reference row. Separately, the gameplay adapter checks the suffix 159..991, after
 one-time alignment at158. It protects motion through380, stored velocity
 through397, camera through380, RNG through419 and HP through412. Standing,
 walking preparation and walking transitions through270 are included. The

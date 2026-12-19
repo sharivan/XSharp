@@ -61,6 +61,24 @@ internal static partial class Program
         return bytes;
     }
 
+    private static object? TraceOpening(ReplayEngine engine)
+    {
+        if (engine.Demo.Opening is not { } task)
+            return null;
+        var camera = engine.WorldCameraLeftTop.RoundToFloor();
+        return new
+        {
+            phase = task.Phase, step = task.Step,
+            slot = engine.Demo.PlayerDispatched ? 2 : 0,
+            cameraX = camera.X.Floor(), cameraY = camera.Y.Floor(),
+            logic = engine.Player.X1LogicCounter, rng = engine.RNG.Value,
+            brightness = task.ForcedBlank ? 0x80 : engine.GameplayBrightness,
+            ready = !task.HasReady ? null : task.Initialized
+                ? new int[] { 10, 1, task.DelayTicks, task.Enabled ? 0x81 : 0, task.Ticks, task.Script, 0x19, 0x80 | task.Image }
+                : new int[] { 10, 0, 0, 0, 0, 0, 0, 0 }
+        };
+    }
+
     private static void TraceScene(StreamWriter trace, ReplayEngine engine, int clip, int frame, byte? upload)
     {
         // Include logical entities and invisible actors. Preserve pending births
@@ -71,6 +89,11 @@ internal static partial class Program
                 type = e.GetType().Name, e.Index, e.Alive, e.Spawning, e.MarkedToRemove,
                 effectSlot = (e as IX1SmallPoolEffect)?.NativeSlot,
                 highwayLight = e is XSharp.Engine.Entities.Logical.HighwayLight light ? light.Control : null,
+                bombCarrier = e is XSharp.Engine.Entities.Enemies.BombBeen.BombBeen { Spawning: false } carrier ? new
+                {
+                    phase = carrier.OriginalPhase, image = carrier.OriginalImage, remaining = carrier.OriginalRemaining,
+                    salvo = carrier.OriginalSalvo, history = carrier.OriginalHistory, left = carrier.OriginalAimLeft
+                } : null,
                 bomb = e is XSharp.Engine.Entities.Enemies.BombBeen.BombBeenBomb bomb ? new
                 {
                     phase = bomb.OriginalPhase, image = bomb.OriginalImage,
@@ -184,7 +207,7 @@ internal static partial class Program
         };
         trace.WriteLine(JsonSerializer.Serialize(new
         {
-            clip, frame, upload, gameplayTick = engine.FrameCounter, rescuePlayer, password,
+            clip, frame, upload, opening = TraceOpening(engine), gameplayTick = engine.FrameCounter, rescuePlayer, password,
             dialogue = engine.Entities.OfType<XSharp.Enemies.X1.RoadAttackerCarrier>()
                 .Where(c => c.Alive && !c.MarkedToRemove && c.WindowState != null)
                 .Select(c => new { window = c.WindowState, text = c.TextState }).SingleOrDefault(),
@@ -225,32 +248,12 @@ internal static partial class Program
                 movie.BizHawk.LowRam.Span.SequenceEqual(scene.AsSpan(0,8192)), $"Invalid Intro snapshot {clip}");
             Require(previous == null || previous.AsSpan().SequenceEqual(scene.AsSpan(0,8192)), "Broken Intro boundary");
             previous = scene[^8192..];
-            int start = 0;
-            if (clip == 0)
-            {
-                // Skip title and READY. Use the production teleport handoff
-                // starting on the final pre-dispatch row of the native trace.
-                start = 233;
-                var initial = scene.AsSpan(start*8192,8192);
-                Require(initial[0xBA9] == 0 && initial[0xD3] == 4 && scene[(start+1)*8192+0xBAA] == 34,
-                    "Unexpected Intro teleport boundary");
-                int Word(int n) => BitConverter.ToUInt16(scene, start*8192+n);
-                var player = engine.Player;
-                player.Origin = (Word(0xBAD), Word(0xBB0));
-                player.Health = initial[0xBCF] & 127;
-                player.Velocity = Vector.NULL_VECTOR;
-                // Match the ordinary BizHawk importer at the one-time READY handoff.
-                typeof(Player).GetMethod("AlignX1LogicClock", Private)!.Invoke(player, [initial[0xB9C]]);
-                engine.RNG.UpdateSeed((ushort)Word(0xBA6));
-                engine.Demo.StartInputPlayback(movie, start);
-                typeof(DemoController).GetField("readyFrames", Private)!.SetValue(engine.Demo, start);
-            }
-            else if (clip == first)
+            if (clip == first)
                 engine.Demo.StartPartialPlayback(movie);
             else
                 engine.Demo.StartInputPlayback(movie);
 
-            int frame = start + 1;
+            int frame = 1;
             void RecordSample(byte? upload = null)
             {
                 RequireMutedOutput(engine);
@@ -299,7 +302,7 @@ internal static partial class Program
 
             // Standalone arrival imports must be checked before any controller
             // gets a chance to correct the pose, slot ownership or camera.
-            if (first != 0 && clip == first)
+            if (clip == first)
             {
                 frame = 0;
                 RecordSample();
@@ -330,8 +333,9 @@ internal static partial class Program
                         (scene[offset + 0xBA9] == 0 || scene[offset + 0xBAA] is 0x1A or 0x18);
                     // Supply only outstanding main-task boundaries. An engine
                     // wait must consume the input itself, exactly once.
-                    if (mainClock && !engine.PendingX1MainTask && scene[offset-8192+0xB9D] == 0xFF ||
-                        clip < paceUntil && !exiting && scene[offset+0xB9C] == scene[offset-8192+0xB9C])
+                    if (engine.Demo.PlayerDispatched &&
+                        (mainClock && !engine.PendingX1MainTask && scene[offset-8192+0xB9D] == 0xFF ||
+                         clip < paceUntil && !exiting && scene[offset+0xB9C] == scene[offset-8192+0xB9C]))
                         ConsumeHeldInput();
                     else
                         BaseEngine.RunSingleFrame();

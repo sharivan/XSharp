@@ -9,6 +9,7 @@ namespace XSharp.Tests;
 public partial class CommonEnemyIntegrationTests
 {
     [Theory]
+    [InlineData(0x11, 19, 19)]
     [InlineData(0x23, 9, 10)]
     [InlineData(0x24, 9, 10)]
     [InlineData(0x25, 16, 16)]

@@ -182,6 +182,13 @@ public class BombBeen : Enemy, IFSMEntity<BombBeenState>
     {
     }
 
+    public byte OriginalPhase { get; private set; }
+    public byte OriginalImage { get; private set; }
+    public int OriginalRemaining { get; private set; }
+    public int OriginalSalvo { get; private set; }
+    public int OriginalHistory { get; private set; }
+    public bool OriginalAimLeft { get; private set; }
+
     protected override void OnCreate()
     {
         base.OnCreate();
@@ -201,6 +208,8 @@ public class BombBeen : Enemy, IFSMEntity<BombBeenState>
 
     private void OnFlying(EntityState state, long frameCounter)
     {
+        if (OwnsWeaponCollisionPass)
+            return;
         Velocity = SPEED * Direction.GetHorizontalUnitaryVector();
 
         if (frameCounter > 0 && frameCounter % ATTACK_INTERVAL == 0)
@@ -209,6 +218,8 @@ public class BombBeen : Enemy, IFSMEntity<BombBeenState>
 
     private void OnDroppingBombs(EntityState stte, long frameCounter)
     {
+        if (OwnsWeaponCollisionPass)
+            return;
         Velocity = Vector.NULL_VECTOR;
 
         var player = Engine.Player;
@@ -227,17 +238,173 @@ public class BombBeen : Enemy, IFSMEntity<BombBeenState>
 
     private void OnPostDroppingBombs(EntityState stte, long frameCounter)
     {
+        if (OwnsWeaponCollisionPass)
+            return;
         Velocity = Vector.NULL_VECTOR;
 
         if (frameCounter >= 15)
             State = BombBeenState.FLYING;
     }
 
-    private void DropBomb(FixedSingle speed)
+    // $82:9F8D. Setup establishes the flight velocity without advancing X.
+    private void InitializeCarrier()
+    {
+        if (Engine.Player != null)
+            Direction = Origin.X.Floor() < Engine.Player.Origin.X.Floor() ? Direction.RIGHT : Direction.LEFT;
+        OriginalPhase = 2;
+        OriginalRemaining = ATTACK_INTERVAL;
+        OriginalHistory = OriginalImage = 0;
+        OriginalSalvo = 0;
+        OriginalAimLeft = false;
+        Velocity = SPEED * Direction.GetHorizontalUnitaryVector();
+        Animating = false;
+    }
+
+    // $84:AC35 uses mask 3 for this carrier. It forces the first attack,
+    // then alternates after two consecutive identical decisions.
+    private bool ChooseAttack()
+    {
+        bool attack = OriginalHistory == 0 || (Engine.RNG.NextValue() & 3) == 0;
+        bool repeat = attack == (OriginalHistory >= 128);
+        int count = repeat ? (OriginalHistory & 127) + 1 : 1;
+        if (count == 3)
+        {
+            attack = !attack;
+            count = 1;
+        }
+        OriginalHistory = (attack ? 128 : 0) | count;
+        return attack;
+    }
+
+    // $AF:B650/5B/66. Each bay position cycles through three single-tick
+    // images. Selecting a different script starts it at its first image.
+    private void TickWings()
+    {
+        if (OriginalImage % 3 == 2)
+            OriginalImage -= 2;
+        else
+            ++OriginalImage;
+    }
+
+    private void AdvanceCarrier()
+    {
+        if (FrameCounter == 1)
+            InitializeCarrier();
+        else
+            AdvanceCarrierPhase();
+
+        int frame = OriginalImage switch { < 3 => OriginalImage, < 6 => OriginalImage + 6, _ => OriginalImage + 12 };
+        string name = State == BombBeenState.FLYING ? "Flying" : "DroppingBombs";
+        if (CurrentAnimationName != name)
+            SetCurrentAnimationByName(name, frame);
+        else
+            CurrentAnimation.CurrentFrame = frame;
+        Animating = false;
+    }
+
+    private void AdvanceCarrierPhase()
+    {
+        switch (OriginalPhase)
+        {
+            case 2:
+                PlaceWithoutCollision(Origin + Velocity);
+                TickWings();
+                if (--OriginalRemaining == 0)
+                {
+                    OriginalRemaining = ATTACK_INTERVAL;
+                    if (ChooseAttack())
+                    {
+                        State = BombBeenState.DROPPING_BOMBS;
+                        OriginalPhase = 4;
+                        OriginalRemaining = 8;
+                    }
+                }
+
+                // $82:A0BC. The Intro gap and the later highway use different
+                // flight corridors. A carrier outside its corridor flies up.
+                int x = Origin.X.Floor();
+                if (Engine.CurrentLevel == 0 ? x <= 0x0F80 || x > 0x12E0 : x <= 0 || x > 0x05A0)
+                {
+                    OriginalPhase = 10;
+                    OriginalRemaining = OriginalImage = 0;
+                    Velocity = new Vector(0, -1);
+                    State = BombBeenState.FLYING;
+                }
+                break;
+
+            case 4:
+                // $82:A00E. X velocity stays stored during the entire salvo.
+                TickWings();
+                if (--OriginalRemaining == 0)
+                {
+                    if (OriginalImage < 6)
+                    {
+                        OriginalImage = OriginalImage < 3 ? (byte)3 : (byte)6;
+                        OriginalRemaining = 8;
+                    }
+                    else
+                    {
+                        OriginalPhase = 6;
+                        OriginalSalvo = 0;
+                        OriginalRemaining = 1;
+                        OriginalAimLeft = Engine.Player != null && Engine.Player.Origin.X.Floor() < Origin.X.Floor();
+                    }
+                }
+                break;
+
+            case 6:
+                // $82:A040. Aim is latched before the first shot. Failed
+                // allocation at $82:A048 jumps straight to closure at $A084.
+                if (--OriginalRemaining == 0)
+                {
+                    var speed = OriginalSalvo switch { 0 => FIRST_BOMB_SPEED_X, 1 => SECOND_BOMB_SPEED_X, _ => THIRD_BOMB_SPEED_X };
+                    if (DropBomb(OriginalAimLeft ? -speed : speed) && OriginalSalvo < 2)
+                    {
+                        OriginalRemaining = OriginalSalvo == 0 ? 24 : 48;
+                        ++OriginalSalvo;
+                    }
+                    else
+                    {
+                        State = BombBeenState.POST_DROPPING_BOMBS;
+                        OriginalPhase = 8;
+                        OriginalRemaining = 8;
+                    }
+                }
+                TickWings();
+                break;
+
+            case 8:
+                // $82:A091 advances even on the script-selection tick.
+                if (--OriginalRemaining == 0)
+                {
+                    if (OriginalImage >= 6)
+                    {
+                        OriginalImage = 3;
+                        OriginalRemaining = 8;
+                    }
+                    else
+                    {
+                        State = BombBeenState.FLYING;
+                        OriginalPhase = 2;
+                        OriginalImage = 0;
+                        OriginalRemaining = ATTACK_INTERVAL;
+                    }
+                }
+                TickWings();
+                break;
+
+            case 10:
+                PlaceWithoutCollision(Origin + Velocity);
+                TickWings();
+                break;
+        }
+    }
+
+    private bool DropBomb(FixedSingle speed)
     {
         var pool = Engine.UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(Engine, 0x1428, 64, 8) : null;
         if (pool is { Pool.HasFree: false } || Engine.Entities.Count >= Consts.MAX_ENTITIES)
-            return;
+            return false;
         BombBeenBomb bomb = Engine.Entities.Create<BombBeenBomb>(new { Velocity = (speed, 0) });
         // OnPostSpawn reapplies init parameters. Keep the resolved position
         // outside that dictionary so neither coordinate is rounded twice.
@@ -253,6 +420,7 @@ public class BombBeen : Enemy, IFSMEntity<BombBeenState>
             bomb.InheritChildVelocity(pool);
         }
         bomb.Spawn();
+        return true;
     }
 
     public override FixedSingle GetGravity()
@@ -274,16 +442,19 @@ public class BombBeen : Enemy, IFSMEntity<BombBeenState>
         base.OnFrame();
         if (!OwnsWeaponCollisionPass || !Alive || MarkedToRemove || Engine.Paused || !Engine.EntityPhysicsEnabled(this))
             return;
-        // Move and check hits before the small effects pass. The initialization
-        // frame sets velocity without integrating it.
-        if (FrameCounter > 1)
-            base.DoPhysics();
-        if (!Alive || MarkedToRemove)
-            return;
-        CheckOriginalWeapons();
-        if (Alive && !MarkedToRemove && KillOnOffscreen && FrameCounter >= MinimumIntervalToKillOnOffScreen
-            && !IsInLiveArea(VectorKind.ORIGIN))
+        // $82:9F52 checks retirement before hits. $84:9B43 reads the last
+        // submission flag before $82:80B4 updates the current one.
+        bool submitted = FrameCounter > 1 && Visible;
+        AdvanceCarrier();
+        if (KillOnOffscreen && FrameCounter >= MinimumIntervalToKillOnOffScreen && !IsInLiveArea(VectorKind.ORIGIN))
+        {
             RetireForProximity();
+            return;
+        }
+        if (submitted)
+            CheckOriginalWeapons();
+        if (Alive && !MarkedToRemove)
+            Visible = InX1Viewport();
     }
 
     protected override Box GetHitbox()

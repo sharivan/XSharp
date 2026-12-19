@@ -128,9 +128,16 @@ Load the same game and stage in the Sandbox, configure the desired profile and w
 
 The decoder reads a bounded Zstandard stream for the observed BizHawk 2.11 BSNESv115+ Waterbox layout. It checks the game revision and the video timing bytes preceding the low WRAM block. The observed offsets are 0x2F048 for X1 USA Rev 1 and 0x33048 for X2 and X3 USA. A loose timing-byte search also matches unrelated data. Other revisions and layouts need separate validation. The 8 KiB view does not contain the whole console state.
 
+For the first X1 Intro movie, load the X1 Intro at checkpoint 0, then use
+`playdemo "C:\Program Files\BizHawk\Movies\X1 Intro Stage (ultil first Bee Blade).bk2" partial`.
+The [Intro loader](parity/x1-intro/stage-opening.md) recognizes a specific
+interrupted graphics task, restores the scroll and shows READY before
+handing control to the player. Other loading routines may still require
+manual alignment.
+
 For the X1 Penguin opening, use `playdemo "Penguin Stage (begin).bk2" partial` with the path to the original recording. The importer reads the READY script cursor and remaining ticks from low WRAM ($1CFC and $1CFB) while $D3 is 2. Input rows advance during READY while gameplay stays frozen. The teleport starts on the following dispatch. Use `stop` to return to live input.
 
-`tools/parity/run_x1_penguin_begin_replay.py` runs the console path from row zero with `--verify-ready` and separately checks the aligned gameplay replay. The opening fixture compares player position, velocity, HP, integer camera coordinates and RNG through frame 991. Pose checks cover frames 128 through 270. This does not compare rendered pixels or restore the full emulator state.
+`tools/parity/run_x1_penguin_begin_replay.py` runs the console path from row zero with `--verify-ready` and separately checks the aligned gameplay replay. The opening fixture compares player position, velocity, HP, integer camera coordinates and RNG through frame 991. The pose checks read the recorded player state and substate for teleport, landing, standing, walk startup and walking. This does not compare rendered pixels or restore the full emulator state.
 
 To run the optional local import tests, point XSHARP_TEST_BIZHAWK_MOVIES at a directory of supported movies. The X1 movie parity host accepts `--verify-bizhawk-start` to exercise the console import against an independent frame-zero capture and consume the first input.
 

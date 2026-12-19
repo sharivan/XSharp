@@ -30,6 +30,111 @@ public sealed class CameraPresentationProductionTests
                 Skip = "Provide the complete host; the regression runner discovers local assets.";
         }
     }
+    private sealed class OpeningTheoryAttribute : HostTheoryAttribute
+    {
+        public OpeningTheoryAttribute()
+        {
+            if (!File.Exists(Path.Combine(Environment.GetEnvironmentVariable("XSHARP_TEST_X1_INTRO_CAPTURES") ?? "",
+                    "0", "source.bk2")))
+                Skip = "Requires the Intro opening movie.";
+        }
+    }
+
+    [OpeningTheory]
+    [InlineData("direct3d11")]
+    [InlineData("opengl")]
+    public void IntroMovieImportsBeforeReadyAndPresentsTheBannerOnTheFollowingUpdate(string driver)
+    {
+        string source = Path.GetFullPath(Path.Combine(Environment.GetEnvironmentVariable("XSHARP_TEST_X1_INTRO_CAPTURES")!,
+            "0", "source.bk2"));
+        RunHost(driver, "00", engine =>
+        {
+            var movie = XSharp.Engine.Demos.Bk2MovieFile.Read(source);
+            engine.Demo.StartPartialPlayback(movie);
+            Assert.False(engine.Demo.PlayerDispatched);
+            Assert.Equal(233, engine.Demo.Opening?.Remaining);
+            var draws = engine.SpriteDraws = [];
+            var ready = engine.GetSpriteSheetByName("Ready").GetFrameSequence("X1");
+            var textures = Enumerable.Range(0, ready.Count).Select(i => ready[i].Texture).ToArray();
+            Assert.Equal(12, textures.Length);
+            var seen = new HashSet<int>();
+            var ramp = engine.GetPaletteByName("Ready.X1");
+            Assert.Equal(new Pixel(82, 165, 247), ramp.GetColor(3));
+            var pixels = new List<byte>();
+            int[]? empty = null;
+            bool indexed = false;
+            engine.InspectColors = (_, palette) => indexed |= ReferenceEquals(ramp, palette);
+            for (int i = 1; i <= 234; ++i)
+            {
+                draws.Clear();
+                indexed = false;
+                BaseEngine.RunSingleFrame();
+                Assert.Equal(i, engine.Demo.Position);
+                Assert.Equal(i == 234, engine.Demo.PlayerDispatched);
+                if (i == 103)
+                    empty = engine.BannerPixels();
+                if (i >= 104)
+                {
+                    int[] current = engine.BannerPixels();
+                    for (int k = 0; k < current.Length; k++)
+                    {
+                        int rgb = current[k] == empty![k] ? 0 : current[k];
+                        pixels.Add((byte)((rgb >> 19) & 31));
+                        pixels.Add((byte)((rgb >> 11) & 31));
+                        pixels.Add((byte)((rgb >> 3) & 31));
+                    }
+                }
+                int expected = i switch
+                {
+                    >= 105 and < 127 => (i - 105) / 2,
+                    >= 127 and < 137 => 11,
+                    >= 137 and < 233 when (i - 137) % 16 >= 8 => 11,
+                    233 => 11,
+                    _ => -1
+                };
+                var submitted = draws.Where(d => textures.Contains(d.Texture)).ToArray();
+                Assert.Equal(expected >= 0, indexed);
+                if (expected < 0)
+                {
+                    Assert.Empty(submitted);
+                    continue;
+                }
+                var draw = Assert.Single(submitted);
+                Assert.Same(textures[expected], draw.Texture);
+                Assert.Equal(engine.Camera.LeftTop + (108, 107), draw.Position);
+                seen.Add(expected);
+            }
+            Assert.Equal(12, seen.Count);
+            // The independent normal-speed capture is checked in test_x1_intro_opening_pixels.py.
+            Assert.Equal("02E81C394F5AE1A1463155B48330DC20F76AD387F531E38C265796BBE8615164",
+                Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(pixels.ToArray())));
+            Assert.Equal(PlayerState.SPAWN, engine.Player.State);
+            engine.Demo.StopPlayback();
+        });
+    }
+
+    [OpeningTheory]
+    [InlineData("direct3d11")]
+    public void StoppingDuringTheMapFillRestoresTheSpawnCameraAndClearsForcedBlank(string driver)
+    {
+        string source = Path.GetFullPath(Path.Combine(Environment.GetEnvironmentVariable("XSHARP_TEST_X1_INTRO_CAPTURES")!,
+            "0", "source.bk2"));
+        RunHost(driver, "00", engine =>
+        {
+            engine.Demo.StartPartialPlayback(XSharp.Engine.Demos.Bk2MovieFile.Read(source));
+            var view = engine.Camera.LeftTop;
+            for (int i = 0; i < 43; ++i)
+                BaseEngine.RunSingleFrame();
+            Assert.Equal(view - (0, 192), engine.Camera.LeftTop);
+            Assert.Equal(0, engine.GameplayBrightness);
+            engine.Demo.StopPlayback();
+            Assert.Null(engine.Demo.Opening);
+            Assert.Equal(view, engine.Camera.LeftTop);
+            Assert.Equal(15, engine.GameplayBrightness);
+            Assert.Equal(PlayerState.SPAWN, engine.Player.State);
+        });
+    }
+
     private sealed class RotorTheoryAttribute : HostTheoryAttribute
     {
         public RotorTheoryAttribute()
@@ -56,6 +161,20 @@ public sealed class CameraPresentationProductionTests
                 Panels?.Add(rect);
             base.FillRectangle(rect, color, fading);
         }
+        private int[]? readback;
+        public int[] BannerPixels()
+        {
+            readback ??= new int[stageTexture.Width * stageTexture.Height];
+            ReadSnesColorPixels(stageTexture, readback);
+            int scale = stageTexture.Width / 256;
+            var banner = new int[39 * 13];
+            for (int row = 0; row < 13; row++)
+                for (int col = 0; col < 39; col++)
+                    banner[row * 39 + col] = readback[((107 + row) * scale + scale / 2) * stageTexture.Width
+                        + (108 + col) * scale + scale / 2] & 0xFFFFFF;
+            return banner;
+        }
+
         public Action<FadingControl, Palette>? InspectColors { get; set; }
         public Vector PresentedPlayer { get; private set; }
         public Vector PresentedCamera { get; private set; }

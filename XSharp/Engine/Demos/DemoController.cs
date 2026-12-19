@@ -10,9 +10,31 @@ public sealed class DemoController
     private readonly DemoSession session = new();
     private string recordingPath;
     private int readyFrames;
-    internal void EndReady() => readyFrames = 0;
+    private int openingScroll;
+
+    internal void EndReady()
+    {
+        SetOpeningScroll(0);
+        readyFrames = 0;
+    }
+
+    // $80:99C0 fills the map above the checkpoint during forced blank.
+    // Apply a delta so stopping midway can immediately restore the camera.
+    private void SetOpeningScroll(int offset)
+    {
+        if (offset == openingScroll)
+            return;
+        if (host is BaseEngine { Camera: { } camera })
+            camera.SetOrigin(camera.Origin + (0, offset - openingScroll), false);
+        openingScroll = offset;
+    }
+
     internal bool ImportingReady => readyFrames > 0;
     internal int ReadyRemaining => readyFrames == 0 ? -1 : readyFrames - Position;
+    public bool PlayerDispatched => ReadyRemaining < 0;
+    public X1StageOpening? Opening => ReadyRemaining >= 0 ? new X1StageOpening(ReadyRemaining) : null;
+    // OAM and brightness are presented one video update after the controller.
+    internal X1StageOpening? PresentedOpening => Opening.HasValue ? new X1StageOpening(ReadyRemaining + 1) : null;
     public DemoMode Mode => session.Mode;
     public int Position => session.Position;
     public int FrameCount => session.FrameCount;
@@ -141,7 +163,11 @@ public sealed class DemoController
     /// <summary>Consumes one input row only when the host accepts a simulation tick.</summary>
     public bool TryResolveInput(Keys liveInput, out Keys input)
     {
-        return session.TryResolveInput(liveInput, out input);
+        if (!session.TryResolveInput(liveInput, out input))
+            return false;
+        if (Opening is { } opening)
+            SetOpeningScroll(opening.ScrollOffset);
+        return true;
     }
 
     public void RecordConsoleCommand(string command)

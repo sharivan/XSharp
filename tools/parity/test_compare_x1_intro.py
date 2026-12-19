@@ -18,6 +18,21 @@ class IntroTests(unittest.TestCase):
                         cameraX=1, cameraY=2, hp=4, rng=3, state='STAND', alive='True', actors='')
         self.trace = dict(clip=3, frame=1, entities=[])
 
+    def test_opening_and_bomb_carrier_require_every_sample(self):
+        receipt = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/slot-replay.json'
+        report = json.loads(receipt.read_bytes())
+        check_regressions(report)
+        for clip, group, key in [(0, 'opening', 'samples'), (0, 'opening', 'forcedBlank'),
+                                 (0, 'opening', 'enabled'), (0, 'exact', 'crusherImage'),
+                                 (0, 'exact', 'crusherHeadVisibility'), (2, 'exact', 'bombCarrierState'),
+                                 (2, 'exact', 'bombCarrierImage'), (2, 'exact', 'bombCarrierMotion')]:
+            with self.subTest(key=key):
+                target = report['clips'][clip]['runs']['transfers0'][group]
+                target[key] -= 1
+                with self.assertRaises(ValueError):
+                    check_regressions(report)
+                target[key] += 1
+
     def test_dialogue_regressions_include_both_clocks_and_invisible_speakers(self):
         receipt = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/slot-replay.json'
         report = json.loads(receipt.read_bytes())
@@ -161,7 +176,15 @@ class IntroTests(unittest.TestCase):
         body = dict(type='Crusher', Spawning=False, MarkedToRemove=False,
                     x=32768, y=0, sprite=dict(vx=-49152, vy=0, hp=4 << 16, Visible=False))
         self.trace['entities'].append(body)
+        self.assertEqual(self.score()['exact']['crusherVisibility'], 1)
+        z[14] = 128
+        self.assertEqual(self.score()['firstMismatch']['crusherVisibility'], 1)
         self.assertEqual(self.score()['exact']['crusherMotionHP'], 1)
+        body['sprite'].update(Visible=True, frame=7)
+        self.assertEqual(self.score()['exact']['crusherVisibility'], 1)
+        self.assertEqual(self.score()['firstMismatch']['crusherImage'], 1)
+        z[23] = 7
+        self.assertEqual(self.score()['exact']['crusherImage'], 1)
         body['x'] = 0
         self.assertEqual(self.score()['firstMismatch']['crusherMotionHP'], 1)
         body['x'] = 32768
@@ -175,7 +198,12 @@ class IntroTests(unittest.TestCase):
         head = dict(type='CrusherHead', Spawning=False, MarkedToRemove=False, FrameCounter=2,
                     x=0, y=16384, sprite=dict(vx=0, vy=-98304, hp=48 << 16, Visible=False))
         self.trace['entities'].append(head)
+        self.assertEqual(self.score()['exact']['crusherHeadVisibility'], 1)
+        head['sprite'].update(Visible=True, frame=20)
+        self.assertEqual(self.score()['firstMismatch']['crusherHeadVisibility'], 1)
         self.assertEqual(self.score()['exact']['crusherHeadMotionHP'], 1)
+        z[14] = 128
+        self.assertEqual(self.score()['exact']['crusherHeadVisibility'], 1)
         head['sprite']['hp'] = 0
         self.assertEqual(self.score()['firstMismatch']['crusherHeadMotionHP'], 1)
         z[1], head['FrameCounter'] = 0, 1

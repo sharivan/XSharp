@@ -37,8 +37,12 @@ and the level hash recorded there. All playback uses muted channels.
 
 The strict X1 host runs the entire chain without further alignment, and also
 starts individual segments to separate inherited drift. The first clip
-starts on the final READY state at 233. Frames 234 to 2415 are scored. The
-other local starts use the production partial BK2 importer. Clips 5 and
+now starts from its saved resource task via the production partial BK2
+importer. [Stage opening](stage-opening.md) checks samples 0 to 233 separately.
+[Crusher submissions](crusher-visibility.md) cover the body and head
+display flags, including setup, offscreen and retirement updates.
+Gameplay metrics cover frames 234 to 2415. The other local starts also
+use the production partial importer. Clips 5 and
 6 warm checkpoint 1 because checkpoint 2 is unavailable in the exported
 level. Clip 6 runs both as a continuation and as a standalone import.
 [Carrier imports](#independent-carrier-imports) cover these cases.
@@ -73,8 +77,8 @@ playback clock from the opt-in transfer model. To regenerate the model
 comparison, use the command in [Continuous and segment replay](#continuous-and-segment-replay)
 with a new output directory. The strict host sets the transfer option
 for the `transfers` and `snapshots` runs. Start the independent tests
-from their movie states. For the continuous run use only the initial
-READY alignment and never reset at a clip boundary.
+from their movie states. For the continuous run import only the initial
+saved state and never reset at a clip boundary.
 
 The table below uses the uninterrupted `transfers0` run. The first
 percentage requires position, stored velocity, camera and HP together.
@@ -97,8 +101,8 @@ internal state, subpixels or unmapped logical entities.
 The denominator comes from the reference. The clear at $80:9BCC removes X
 on update 2922 of Vile. All 186 remaining updates count toward the separate
 [password controller check](password-screen.md). The combined run checks
-camera and RNG on all 9,108 samples after initial alignment. It also checks
-the [Bomb Been bombs](bomb-been.md) on 287 occupied child records, including
+camera and RNG on all 9,108 gameplay and exit samples. It also checks
+[Bomb Been](bomb-been.md) on 224 carrier samples and 287 occupied child records, including
 the visibility flag and both pending allocations.
 
 In the diagnostic `chain` run without transfer timing, the last 186
@@ -1866,8 +1870,9 @@ and draw order on `prop_highway_car`.
 | 511,363 | Damaged | -3.5 | -2 | 414 | 492 |
 
 $80:9A6A advances $0B9C once per gameplay dispatch, including the
-two teleport steps after READY. Clip 0 restores its phase at the
-initial handoff. No subsequent alignment is applied. $80:D1ED calls
+two teleport steps after READY. Clip 0 restores the full byte from
+the initial saved state and holds it through READY. No subsequent
+alignment is applied. $80:D1ED calls
 $80:DDDB before $80:D345 scans the small pool ($1928..$1D07).
 $80:DC36 streams the next placements afterwards. A new record
 retains the old 8.8 velocity until its first dispatch.
@@ -2021,7 +2026,9 @@ Opening with reference pacing, relative to 65ef2ea6:
 
 ### First Bee Blader, the highway and the camera (USA 1.1)
 
-The first movie is measured from the READY handoff at 234 through 2415.
+Player and enemy measurements for the first movie begin at the READY
+handoff at 234 and run through 2415. [Opening checks](stage-opening.md)
+cover the initial load and READY separately.
 The reference-paced run uses the captured logic clock. No player position,
 enemy state or camera correction is injected after the handoff. The
 ordinary uninterrupted run advances on video sample 494 while the original
@@ -2472,7 +2479,7 @@ The continuous replay compares the 16 bytes of this controller in all
 that the controller is absent in the 186 password samples. The same
 replay checks the [Spiky controller and animation](spiky.md) in 115
 samples in the opening movie and seven in the falling floor movie.
-These counts exclude the title and READY sequence.
+These counts exclude the initial load and READY sequence.
 
 XSharp prepares transient palettes at level precache. During the world
 pass it subtracts from both foreground priorities and the

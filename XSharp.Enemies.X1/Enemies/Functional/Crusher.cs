@@ -71,6 +71,9 @@ public sealed class Crusher : OriginalAnimatedEnemy, IX1HighwayController, IEnti
     protected override void InitializeOriginalControl()
     {
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        // $82:969D reserves both slots but does not call $82:80B4.
+        if (SpawnOnCameraColumn)
+            Visible = false;
         terrainBelow = terrainSide = 0;
         bool right = (Subtype & 64) != 0;
         headReference = null;
@@ -124,6 +127,13 @@ public sealed class Crusher : OriginalAnimatedEnemy, IX1HighwayController, IEnti
 
     public override bool OwnsWeaponCollisionPass => SpawnOnCameraColumn && Engine.UpdatePlayerPhysicsBeforeActors;
     protected override bool AutomaticallyRetireOffscreen => false;
+
+    protected override void OnContactDamage(Player player)
+    {
+        if (!SpawnOnCameraColumn || Visible && InX1Viewport())
+            base.OnContactDamage(player);
+    }
+
     protected override void ThinkOriginalControl()
     {
         // $82:969D only creates the two records. $82:9773 sets up patrol
@@ -152,16 +162,22 @@ public sealed class Crusher : OriginalAnimatedEnemy, IX1HighwayController, IEnti
         Origin = Motion.BodyOrigin;
         Direction = Motion.Facing;
         Velocity = (FixedSingle.FromSubpixels(Motion.BodyHorizontal), FixedSingle.FromSubpixels(-Motion.BodyUpward));
+        // $82:9733 submits after motion, before the weapon sweep. Even
+        // $82:9928 returns here once with the final body image intact.
+        if (SpawnOnCameraColumn)
+            Visible = !Motion.Retiring && InX1Viewport();
         if (!Motion.BodyAlive)
         {
             // $82:9928 emits the explosion but leaves the slot in routine
             // 4 until $82:9937 dispatches on the following tick.
             ContactDamage = 0;
-            Visible = false;
             if (!SpawnOnCameraColumn)
+            {
+                Visible = false;
                 Kill();
+            }
         }
-        else if (OwnsWeaponCollisionPass && !Motion.Retiring)
+        else if (OwnsWeaponCollisionPass && Visible)
             CheckOriginalWeapons();
     }
     private X1TerrainResult Resolve(CrusherTerrainQuery q)
