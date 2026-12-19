@@ -74,9 +74,13 @@ public sealed class Crusher : OriginalAnimatedEnemy
             headSlot = slot.ApplyFractions(Origin);
         }
         Motion = new(Origin, right, headSlot);
+        if (head.Reserved)
+            Motion.RestoreHeadVelocity(unchecked((short)pool.ReadRetainedWord(head.Index, 26)),
+                unchecked((short)pool.ReadRetainedWord(head.Index, 28)));
         OriginalAnimation = Motion.BodyAnimation;
         head.Motion = Motion;
-        head.Owner = Engine.Entities.GetReferenceTo(this);
+        head.NativeCarrier = SpawnOnCameraColumn;
+        head.UseOriginalTerrainPatches = UseOriginalTerrainPatches;
         head.Origin = Motion.HeadOrigin;
         head.Spawn();
     }
@@ -112,7 +116,7 @@ public sealed class Crusher : OriginalAnimatedEnemy
             return;
         }
         Motion.AdvanceBody(Resolve, CrusherServices.Tile,
-            (p, row) => CrusherServices.Explode(this, p, row), CrusherBurst.Emit, (Engine.FrameCounter & 1) != 0);
+            (p, row) => CrusherServices.Explode(this, p, row), CrusherBurst.Emit, ((Engine.Player?.X1LogicPhase ?? Engine.FrameCounter) & 1) != 0);
         // The head pool runs first. Refresh the attached pose after the
         // carrier copies its integer coordinates on patrol and wind-up.
         if (headReference?.Target is { Alive: true, MarkedToRemove: false } head)

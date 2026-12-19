@@ -12,14 +12,16 @@ namespace XSharp.Enemies.X1;
 internal sealed class CrusherHead : Enemy
 {
     internal CrusherMotion Motion = null!;
-    internal EntityReference<Crusher> Owner = null!;
+    // The head can outlive its carrier and its entity slot.
+    internal bool NativeCarrier;
+    internal bool UseOriginalTerrainPatches;
     private byte terrainBelow, terrainSide;
     private long initializedFrame;
     public override OriginalGame SoundGame => OriginalGame.X1;
     // Attached heads are retired by their carrier. Detached heads are independent.
     protected override bool AutomaticallyRetireOffscreen => Motion is { BodyAlive: false };
     public override int ControllerPriority => -1;
-    public override bool OwnsWeaponCollisionPass => Owner?.Target?.OwnsWeaponCollisionPass == true;
+    public override bool OwnsWeaponCollisionPass => NativeCarrier && Engine.UpdatePlayerPhysicsBeforeActors;
     [Precache]
     internal static void Precache()
     {
@@ -48,24 +50,26 @@ internal sealed class CrusherHead : Enemy
         base.OnThink();
         if (initializedFrame == Engine.FrameCounter)
             return;
+        if (!Motion.HeadAlive)
+        {
+            Kill();
+            return;
+        }
         bool initializing = !Motion.HeadInitialized;
         Motion.AdvanceHead(Resolve, CrusherServices.Tile, () => Engine.RNG.NextValue(), AllocateChains, BreakTerrain,
-            (p, row) => CrusherServices.Explode(this, p, row), InHeadViewport());
+            (p, row) => CrusherServices.Explode(this, p, row), InX1Viewport(), Engine.BeginCrusherImpactShake);
         Sync();
         if (!Motion.HeadAlive)
-            Kill();
+        {
+            // $82:8682 and $82:871F switch to removal routine 4.
+            // Keep the silent slot through this dispatch, as for the carrier.
+            ContactDamage = 0;
+            Visible = false;
+            if (Motion.Retiring || !NativeCarrier)
+                Kill();
+        }
         else if (!initializing && OwnsWeaponCollisionPass && Motion.HeadHealth > 0)
             CheckOriginalWeapons();
-    }
-    private bool InHeadViewport()
-    {
-        // $82:80B4, head origin relative to the camera with 32/16 pixel margins.
-        var camera = Engine.Camera;
-        if (camera == null)
-            return true;
-        int x = Origin.X.Floor() - camera.Left.Floor();
-        int y = Origin.Y.Floor() - camera.Top.Floor();
-        return x >= -32 && x < camera.Width + 32 && y >= -16 && y < camera.Height + 16;
     }
 
     private X1TerrainResult Resolve(CrusherTerrainQuery q)
@@ -79,7 +83,7 @@ internal sealed class CrusherHead : Enemy
         Origin = Motion.HeadOrigin;
         Direction = Motion.Facing;
         ContactDamage = Motion.HeadHealth > 0 ? 4 : 0;
-        if (Health <= 0 && Motion.HeadHealth > 0)
+        if (Health != Motion.HeadHealth)
             InitializeHealth(Motion.HeadHealth);
         Velocity = (FixedSingle.FromSubpixels(Motion.HeadHorizontal), FixedSingle.FromSubpixels(-Motion.HeadUpward));
         SetCurrentAnimationByName("Original", Motion.HeadAnimation.Frame);
@@ -112,25 +116,12 @@ internal sealed class CrusherHead : Enemy
     private void BreakTerrain(Vector origin)
     {
         Engine.PlayNativeSound(OriginalGame.X1, 0x26, "Crusher terrain break", GetType().FullName);
-        if (Owner?.Target is not { UseOriginalTerrainPatches: true } || Engine.CurrentGame != OriginalGame.X1 ||
+        if (!UseOriginalTerrainPatches || Engine.CurrentGame != OriginalGame.X1 ||
             Engine.CurrentLevelPackage is not { } package || !package.Entries["level.json"].TryGetProperty("sourceSha1", out var source) ||
             !string.Equals(source.GetString(), Crusher.Data.Art.RomSha1, StringComparison.OrdinalIgnoreCase))
             return;
         var layout = Engine.World.ForegroundLayout;
-        foreach (int x in new[] { 8, -8 })
-        {
-            var point = origin.RoundToFloor() + (x, 24);
-            byte code = CrusherServices.Tile(point);
-            if (code < 52)
-                continue;
-            int flags = code == 53 ? 8 : 0;
-            Set(point, flags != 0 ? 0x304 : 0x307);
-            foreach (var (offset, bit) in new[] { (new Vector(16, 0), 1), (new Vector(-16, 0), 4), (new Vector(0, 16), 2) })
-                if (CrusherServices.Tile(point + offset) >= 52)
-                    flags |= bit;
-            int map = Crusher.Data.Art.OriginalAnimation.Read(0x86C0EA + flags * 2, false);
-            Set(point, map);
-        }
+        CrusherTerrain.BreakGround(origin, CrusherServices.Tile, Set);
         void Set(Vector point, int id)
         {
             if (layout.GetSceneFrom(point) != null)
@@ -150,6 +141,8 @@ internal sealed class CrusherHead : Enemy
     protected override void OnTakeDamagePost(Sprite attacker, FixedSingle damage)
     {
         Motion.HeadHit((byte) System.Math.Clamp(Health.Ceil(), 0, 127));
+        if (Health != Motion.HeadHealth)
+            InitializeHealth(Motion.HeadHealth);
         if (Health <= 0)
             ContactDamage = 0;
         base.OnTakeDamagePost(attacker, damage);
@@ -166,7 +159,10 @@ internal sealed class CrusherHead : Enemy
     {
         if (Reserved)
         {
-            SnesObjectPoolController.GetOrCreate(Engine, 0x1428, 64, 8).Pool.Release(Index, Origin);
+            var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1428, 64, 8).Pool;
+            pool.WriteRetainedWord(Index, 26, unchecked((ushort)Motion.HeadHorizontal));
+            pool.WriteRetainedWord(Index, 28, unchecked((ushort)Motion.HeadUpward));
+            pool.Release(Index, Origin);
             Reserved = false;
         }
         if (Motion.HeadAlive)

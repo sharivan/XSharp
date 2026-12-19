@@ -21,6 +21,19 @@ public delegate void AnimationEndEvent(Sprite source, Animation animation);
 
 public abstract partial class Sprite : Entity, IRenderable
 {
+    // $82:80B4 tests the integer origin against the viewport with a
+    // 32-pixel horizontal and 16-pixel vertical margin, upper bound excluded.
+    internal static bool OutsideX1Viewport(int dx, int dy, int width, int height)
+        => dx < -32 || dx >= width + 32 || dy < -16 || dy >= height + 16;
+
+    protected bool InX1Viewport()
+    {
+        var camera = Engine.Camera;
+        return camera == null || !OutsideX1Viewport(
+            Origin.X.Floor() - camera.Left.Floor(), Origin.Y.Floor() - camera.Top.Floor(),
+            camera.Width.Floor(), camera.Height.Floor());
+    }
+
     /// <summary>Reviewed original OAM palette0..7 for optional SNES color math.
     /// Custom/unclassified sprites have no native palette assignment.</summary>
     public virtual byte? OriginalObjectPalette => null;

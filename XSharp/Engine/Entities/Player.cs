@@ -1650,7 +1650,14 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     {
         Box limit = Engine.World.ForegroundLayout.BoundingBox;
         if (!CanGoOutOfCameraBounds && !CrossingBossDoor && !Engine.NoCameraConstraints && !Engine.Camera.NoConstraints)
-            limit &= Engine.CameraConstraintsBox;
+        {
+            var bounds = Engine.CameraConstraintsBox;
+            // X1's camera pass clips integer X after the actors have moved.
+            // Restricting the hitbox here would discard the player's fraction.
+            limit &= Engine.Camera.UsesX1HorizontalFollow(this)
+                ? new Box(limit.Left, bounds.Top, limit.Width, bounds.Height)
+                : bounds;
+        }
 
         Clamp(limit.ClipTop(-2 * BLOCK_SIZE).ClipBottom(-2 * BLOCK_SIZE), ref origin);
     }

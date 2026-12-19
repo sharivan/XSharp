@@ -8,6 +8,54 @@ namespace XSharp.Tests;
 public sealed class IntroCrusherTests
 {
     [Fact]
+    public void RecycledHeadRetainsMotionUntilItsFallDispatchClearsIt()
+    {
+        var motion = new CrusherMotion((1664, 288));
+        motion.RestoreHeadVelocity(64, -512);
+        void Tick() => motion.AdvanceHead(_ => throw new InvalidOperationException(),
+            _ => 0, () => 0, () => false, _ => { }, (_, _) => { });
+        Tick();
+        Tick();
+        Assert.Equal(64, motion.HeadHorizontal);
+        Assert.Equal(-512, motion.HeadUpward);
+        Assert.Equal(new Vector(1664, 288), motion.HeadOrigin);
+        motion.BodyHit(0);
+        Tick();
+        Assert.Equal(0, motion.HeadHorizontal);
+        Assert.Equal(0, motion.HeadUpward);
+    }
+
+    [Fact]
+    public void DetachedHeadDoesNotUseGroundedProbePaddingBeforeItsFirstLanding()
+    {
+        var motion = new CrusherMotion((1547, 344));
+        int effects = 0;
+        byte Tile(Vector p) => p.Y < 368 ? (byte)0 : (byte)53;
+        X1TerrainResult Resolve(CrusherTerrainQuery q) => X1EnemyTerrain.Resolve(q.Moved,
+            (ushort)q.Previous.X.Floor(), (ushort)q.Previous.Y.Floor(), q.Upward, 64, q.Airborne, false,
+            new(0, 8, 8, 8, 4), p => Tile((p.X, p.Y)));
+        void Tick() => motion.AdvanceHead(Resolve, Tile, () => 0, () => false, _ => { }, (_, _) => effects++);
+
+        Tick();
+        motion.BodyHit(0);
+        Tick();
+        motion.HeadHit(0);
+        Assert.Equal(48, motion.HeadHealth);
+        foreach (double y in new[] { 344.25, 344.75, 345.5, 346.5, 347.75, 349.25, 351.0 })
+        {
+            Tick();
+            Assert.True(motion.HeadAlive);
+            Assert.Equal(new Vector(1547, y), motion.HeadOrigin);
+            Assert.Equal(0, effects);
+        }
+        Tick();
+        Assert.False(motion.HeadAlive);
+        Assert.Equal(0, motion.HeadHealth);
+        Assert.Equal(new Vector(1547, 351), motion.HeadOrigin);
+        Assert.Equal(1, effects);
+    }
+
+    [Fact]
     public void DrillTransfersVerticalMotionAndReturnSignalsOnTheNativeTicks()
     {
         var motion = new CrusherMotion((1968.25, 280.75), headSlot: (1968, 280.5));

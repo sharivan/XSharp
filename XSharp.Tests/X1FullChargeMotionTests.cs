@@ -23,7 +23,7 @@ public partial class CommonEnemyIntegrationTests
     [InlineData(352, 0, 320, 240, true)]
     public void X1ProjectileBoundsUseTheCameraSizeAndHalfOpenMargins(int dx, int dy, int width, int height, bool outside)
     {
-        Assert.Equal(outside, BusterWeapon.OutsideX1ShotBounds(dx, dy, width, height));
+        Assert.Equal(outside, Sprite.OutsideX1Viewport(dx, dy, width, height));
     }
 
     [Theory]
@@ -81,6 +81,39 @@ public partial class CommonEnemyIntegrationTests
         }
         TickRecoveryActor(shot);
         Assert.Equal(new Vector(right ? -8 : 8, 0), shot.Velocity);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void SemiChargeKeepsTheCurrentMuzzleBoxUntilTheNextWeaponUpdate(bool right)
+    {
+        engine.PlayerBuster = BusterProfile.FromName("x1-strict");
+        engine.UseOriginalObjectSlots = true;
+        Prepare(typeof(Crusher));
+        PrepareBusterSheet();
+        var owner = Target();
+        owner.Direction = right ? Direction.RIGHT : Direction.LEFT;
+        var body = (Crusher)Spawn(typeof(Crusher));
+        var shot = (BusterSemiCharged)engine.ShootSemiCharged(owner, owner.Origin).Target;
+        shot.CreateResources();
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        shot.CheckTouchingEntities = false;
+        shot.KillOnOffscreen = false;
+
+        int sign = right ? 1 : -1;
+        for (int tick = 1; tick <= 11; tick++)
+        {
+            TickRecoveryActor(shot);
+            // $81:A368 selects BE21, BE25, BE29, BE2D, then BE31.
+            // The target tests the box after the weapon has completed its tick.
+            int reach = tick switch { <= 2 => 9, <= 4 => 13, <= 6 => 17, <= 10 => 25, _ => 27 };
+            body.Origin = shot.Origin + (sign * (reach + 15), 0);
+            Assert.True(shot.CanHit(body), $"Missed shared edge at tick {tick}");
+            body.Origin += (sign, 0);
+            Assert.False(shot.CanHit(body), $"Used next box at tick {tick}");
+        }
     }
 
     [Theory]

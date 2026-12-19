@@ -145,6 +145,54 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(2, engine.Entities.OfType<X1TerrainDebrisEffect>().Last().NativeSlot);
     }
 
+    [Theory]
+    [InlineData(false, 32)]
+    [InlineData(true, 48)]
+    public void BeeBladerHeadShakeRestartsAtEachDeckImpact(bool landing, int duration)
+    {
+        ArmorTerrainPlayer(ArmorParts.Helmet, OriginalGame.X1);
+        var origin = engine.Camera.LeftTop;
+        var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var clock = (X1HeadImpactShakeControl)typeof(BaseEngine).GetField("headImpactShake", flags)!.GetValue(engine)!;
+        engine.BeginCrusherImpactShake();
+        engine.BeginBeeBladerImpactShake(landing);
+        for (int tick = 0; tick <= duration; tick++)
+        {
+            Assert.Equal(System.Math.Max(0, duration - 1 - tick), clock.Snapshot.Remaining);
+            Assert.Equal(origin + (0, tick < duration - 1 && tick % 2 == 1 ? 3 : 0), engine.WorldCameraLeftTop);
+            clock.Advance();
+        }
+        Assert.Equal(default, clock.Snapshot);
+    }
+
+    [Fact]
+    public void CrusherDrillRestartsTheWorldPulseWithoutMovingTheTrackingCamera()
+    {
+        ArmorTerrainPlayer(ArmorParts.Helmet, OriginalGame.X1);
+        var origin = engine.Camera.LeftTop;
+        var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var clock = (X1HeadImpactShakeControl)typeof(BaseEngine).GetField("headImpactShake", flags)!.GetValue(engine)!;
+        engine.BeginCrusherImpactShake();
+        for (int tick = 0; tick <= 34; tick++)
+        {
+            if (tick == 4)
+                engine.BeginCrusherImpactShake();
+            int age = tick < 4 ? tick : tick - 4;
+            Assert.Equal(System.Math.Max(0, 29 - age), clock.Snapshot.Remaining);
+            Assert.Equal(origin + (0, age < 29 && age % 2 == 1 ? 3 : 0), engine.WorldCameraLeftTop);
+            Assert.Equal(origin, engine.Camera.LeftTop);
+            if (tick == 5)
+            {
+                var saved = (string)typeof(BaseEngine).GetMethod("CapturePlayerArmorRuntime", flags)!.Invoke(engine, null)!;
+                engine.ResetHeadImpactShake();
+                typeof(BaseEngine).GetMethod("RestorePlayerArmorRuntime", flags)!.Invoke(engine, [saved]);
+                Assert.Equal(28, clock.Snapshot.Remaining);
+            }
+            clock.Advance();
+        }
+        Assert.Equal(default, clock.Snapshot);
+    }
+
     [Fact]
     public void HeadShakeAffectsOnlyWorldPresentationAndRoundTripsInTheOptionalArmorExtension()
     {

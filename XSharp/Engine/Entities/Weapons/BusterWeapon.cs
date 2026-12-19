@@ -101,18 +101,7 @@ public abstract class BusterWeapon : Weapon, INativeWeaponAttack
     protected Vector WithX1ShotFractions(Vector point) => UsesX1ShotSlot
         ? point.RoundToFloor() + (Origin - Origin.RoundToFloor()) : point;
 
-    // $82:80B4 tests the integer origin against the viewport with a
-    // 32-pixel horizontal and 16-pixel vertical margin, upper bound excluded.
-    internal static bool OutsideX1ShotBounds(int dx, int dy, int width, int height)
-        => dx < -32 || dx >= width + 32 || dy < -16 || dy >= height + 16;
-
-    protected bool HasLeftX1Viewport()
-    {
-        var camera = Engine.Camera;
-        return KillOnOffscreen && camera != null && OutsideX1ShotBounds(
-            Origin.X.Floor() - camera.Left.Floor(), Origin.Y.Floor() - camera.Top.Floor(),
-            camera.Width.Floor(), camera.Height.Floor());
-    }
+    protected bool HasLeftX1Viewport() => KillOnOffscreen && !InX1Viewport();
     protected abstract PlayerWeaponKind Kind
     {
         get;

@@ -288,20 +288,43 @@ def audit_effect(entities, frame, name, kind, assembly=None, image=True):
         return native == actual
 
 
-def audit_crusher(entities, frame):
-    # Compare the body pool separately from the hostile head pool. Routine
-    # four still occupies a slot even though the body is no longer drawn.
-    slots = [frame[i:i+64] for i in range(0x0E68, 0x1228, 64)
-             if frame[i] and frame[i+10] == 0x0F and frame[i+1]]
-    actors = [e for e in entities if e['type'] == 'Crusher' and not e['Spawning'] and not e['MarkedToRemove']]
+def audit_crusher(entities, frame, name, kind, first, end):
+    # Both pools keep routine four through the final invisible dispatch.
+    # A new head is visible to the pool one dispatch before $82:85B4
+    # initializes HP. Compare its presence and speeds, not stale HP bytes.
+    head = name == 'CrusherHead'
+    slots = [frame[i:i+64] for i in range(first, end, 64)
+             if frame[i] and frame[i+10] == kind and (head or frame[i+1])]
+    actors = [e for e in entities if e['type'] == name and not e['Spawning'] and not e['MarkedToRemove']]
     if not slots and not actors:
         return None
     native = Counter((int.from_bytes(z[4:7], 'little') * 256, int.from_bytes(z[7:10], 'little') * 256,
                       int.from_bytes(z[26:28], 'little', signed=True) * 256,
-                      int.from_bytes(z[28:30], 'little', signed=True) * 256, (z[39] & 127) * 65536)
-                     for z in slots)
-    actual = Counter((e['x'], e['y'], e['sprite']['vx'], e['sprite']['vy'], e['sprite']['hp']) for e in actors)
+                      int.from_bytes(z[28:30], 'little', signed=True) * 256,
+                      (z[39] & 127) * 65536 if z[1] else None) for z in slots)
+    actual = Counter((e['x'], e['y'], e['sprite']['vx'], e['sprite']['vy'],
+                      None if head and e['FrameCounter'] == 1 else e['sprite']['hp']) for e in actors)
     return native == actual
+
+
+def audit_bee_blader(entities, frame):
+    # $82:B88F, $82:BD58. Timer $34 is not initialized until hover.
+    # A pending camera placement still contains the previous actor's data.
+    slots = [frame[i:i+64] for i in range(0x0E68, 0x1228, 64)
+             if frame[i] and frame[i+10] == 0x22 and frame[i+1]]
+    actors = [e for e in entities if e['type'] == 'BeeBlader' and not e['Spawning'] and not e['MarkedToRemove']]
+    if not slots and not actors:
+        return None
+    native = Counter((int.from_bytes(z[4:7], 'little') * 256, int.from_bytes(z[7:10], 'little') * 256,
+                      int.from_bytes(z[26:28], 'little', signed=True) * 256,
+                      int.from_bytes(z[28:30], 'little', signed=True) * 256,
+                      (z[39] & 127) * 65536, z[23] & 127, z[1], z[2], z[62], z[52] if z[1] >= 6 else None)
+                     for z in slots)
+    actual = Counter((e['x'], e['y'], e['sprite']['vx'], e['sprite']['vy'], e['sprite']['hp'],
+                      e['sprite']['frame'], e['bee']['phase'], e['bee']['Step'], e['bee']['Recoil'],
+                      e['bee']['Timer'] if e['bee']['phase'] >= 6 else None)
+                     for e in actors if e.get('bee'))
+    return len(actors) == len(slots) and native == actual
 
 
 def audit_gunvolt(entities, frame):
@@ -399,12 +422,20 @@ def compare(rows, native, scene, first, last, trace, clip):
                 counts[metric] += int(match)
                 if not match:
                     diff.setdefault(metric, j)
-        crusher = audit_crusher(sample['entities'], frame)
-        if crusher is not None:
-            counts['crusherPresent'] += 1
-            counts['crusherMotionHP'] += int(crusher)
-            if not crusher:
-                diff.setdefault('crusherMotionHP', j)
+        for name, kind, start, end, prefix in (('Crusher', 0x0F, 0x0E68, 0x1228, 'crusher'),
+                                               ('CrusherHead', 9, 0x1428, 0x1628, 'crusherHead')):
+            crusher = audit_crusher(sample['entities'], frame, name, kind, start, end)
+            if crusher is not None:
+                counts[prefix + 'Present'] += 1
+                counts[prefix + 'MotionHP'] += int(crusher)
+                if not crusher:
+                    diff.setdefault(prefix + 'MotionHP', j)
+        bee = audit_bee_blader(sample['entities'], frame)
+        if bee is not None:
+            counts['beeBladerPresent'] += 1
+            counts['beeBladerMotionControl'] += int(bee)
+            if not bee:
+                diff.setdefault('beeBladerMotionControl', j)
         gun = audit_gunvolt(sample['entities'], frame)
         if gun:
             counts['gunVoltPresent'] += 1
@@ -610,12 +641,21 @@ def check_regressions(result):
         check(intro['exact'].get(metric) == 220, f'Highway traffic regression: {metric}')
     for metric in ('smokePresent', 'smokeCount', 'smokeAllocation', 'smokeSlotMotion'):
         check(intro['exact'].get(metric) == 105, f'Highway exhaust regression: {metric}')
-    for metric, prefix in [('gunVoltPositionHP', 1569), ('gunVoltControl', 1653),
-                           ('crusherMotionHP', 1185), ('actorPositions', 1187), ('rng', 1186),
-                           ('position', 2096), ('velocity', 2095), ('playerController', 2094), ('hp', 2094)]:
-        check(intro['exact'].get(metric, 0) >= 64 and
-              intro['firstMismatch'].get(metric, intro['last'] + 1) > prefix,
-              f'Opening actor regression: {metric} at {intro["firstMismatch"].get(metric)}')
+    check(intro['last'] == 2415 and intro['frames'] == 2182,
+          'Expected the entire reference-paced gameplay interval of the first movie')
+    for metric in ('position', 'velocity', 'playerController', 'hp', 'camera', 'motionCameraHP', 'rng'):
+        check(intro['exact'].get(metric) == intro['frames'] and metric not in intro['firstMismatch'],
+              f'Opening gameplay regression: {metric} at {intro["firstMismatch"].get(metric)}')
+    for count, metrics in (
+            (225, ('gunVoltPresent', 'gunVoltPositionHP', 'gunVoltControl')),
+            (628, ('crusherPresent', 'crusherMotionHP')),
+            (640, ('crusherHeadPresent', 'crusherHeadMotionHP')),
+            (380, ('beeBladerPresent', 'beeBladerMotionControl')),
+            (656, ('busterPresent', 'busterPositions', 'busterMotion')),
+            (1146, ('actorsPresent', 'actorRoster', 'actorPositions'))):
+        for metric in metrics:
+            check(intro['exact'].get(metric) == count and metric not in intro['firstMismatch'],
+                  f'Opening actor regression: {metric} at {intro["firstMismatch"].get(metric)}')
     # At video sample 494 the original holds $0B9C at 65. The ordinary
     # replay consumes that input as a gameplay update. Gate the common prefix.
     chain = result['clips'][0]['runs']['chain']

@@ -80,6 +80,73 @@ public sealed class CrusherMotionTests
         Assert.Equal(127.75, (double) r.Body.BodyOrigin.X);
     }
     [Fact]
+    public void PatrolRetriesAfterMissingRightColumnAndWaitsOneTickToPrepareHead()
+    {
+        // X1 USA Rev 1 intro, slots $0E68/$1428, frames 1223–1309.
+        // A synthetic ledge reproduces the two scan outcomes.
+        var r = new Rig { Body = new((1664, 288)) };
+        byte Tile(Vector p) => p.X < 1632 && p.Y == 368 ? (byte) 0x35 : (byte) 0;
+        void Tick() => r.Body.AdvanceBody(r.Terrain, Tile, (_, _) => { }, _ => false);
+        void Check(double x, int headX, int bodyPhase, int headPhase, int frame)
+        {
+            Assert.Equal(new Vector(x, 288), r.Body.BodyOrigin);
+            Assert.Equal(new Vector(headX, 288), r.Body.HeadOrigin);
+            Assert.Equal(-192, r.Body.BodyHorizontal);
+            Assert.Equal(0, r.Body.BodyUpward);
+            Assert.Equal(bodyPhase, r.Body.BodyPhase);
+            Assert.Equal(headPhase, r.Body.HeadPhase);
+            Assert.Equal(frame, r.Body.BodyAnimation.Frame);
+        }
+
+        Tick();
+        for (int i = 0; i < 41; i++)
+            Tick();
+        Check(1633.25, 1633, 0, 0, 5);
+        Tick();
+        Check(1632.5, 1632, 0, 0, 6);
+        Tick();
+        Check(1631.75, 1631, 0, 0, 7);
+        for (int i = 0; i < 41; i++)
+            Tick();
+        Check(1601, 1601, 0, 0, 4);
+        Tick();
+        Check(1600.25, 1601, 2, 0, 4);
+        Tick();
+        Check(1600.25, 1601, 2, 2, 4);
+    }
+
+    [Theory]
+    [InlineData(0x01, 1, false, 1)]
+    [InlineData(0x0C, 1, false, 1)]
+    [InlineData(0x34, 1, false, 1)]
+    [InlineData(0x00, 15, true, 17)]
+    [InlineData(0x0D, 15, true, 17)]
+    [InlineData(0x36, 16, false, 16)]
+    public void ScanChecksLeftBeforeRightAndRestartsAtBodyHeight(int firstTile, int targetRow, bool success, int probeCount)
+    {
+        var r = new Rig();
+        var probes = new List<Vector>();
+        byte Tile(Vector p)
+        {
+            probes.Add(p);
+            if (p.X == 104)
+                return 0x35;
+            Assert.Equal(88, p.X.Floor());
+            if (p.Y == 128)
+                return (byte) firstTile;
+            return p.Y == 128 + 16 * targetRow ? (byte) 0x3B : (byte) 0;
+        }
+        for (int i = 0; i < 44; i++)
+            r.Body.AdvanceBody(r.Terrain, Tile, (_, _) => { }, _ => false);
+        Assert.Equal(new Vector(96.25, 128.25), r.Body.BodyOrigin);
+        Assert.Equal(success ? 2 : 0, r.Body.BodyPhase);
+        Assert.Equal(probeCount, probes.Count);
+        Assert.Equal(new Vector(88, 128), probes[0]);
+        if (success)
+            Assert.Equal(new Vector(104, 128), probes[^1]);
+    }
+
+    [Fact]
     public void DigTargetOpensTheNativePreparationThenEmitsSilentBurstAndAllocatesSevenLinks()
     {
         var r = new Rig();

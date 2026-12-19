@@ -156,6 +156,25 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
+    public void GunVoltUsesThePreviousSubmissionForWeaponsOnSpawnAndReentry()
+    {
+        PrepareEventSpawning();
+        PrepareGunVoltPlacement();
+        Target().Origin = (100, 128);
+        var actor = engine.AddGunVolt(0, (200, 128)).Target;
+        actor.Spawn();
+        FinishSpawn(actor);
+        Assert.False(actor.AdvanceWeaponWindow());
+        Assert.True(actor.AdvanceWeaponWindow());
+        actor.Origin = (engine.Camera.Right + 32, 128);
+        Assert.True(actor.AdvanceWeaponWindow());
+        Assert.False(actor.AdvanceWeaponWindow());
+        actor.Origin -= (1, 0);
+        Assert.False(actor.AdvanceWeaponWindow());
+        Assert.True(actor.AdvanceWeaponWindow());
+    }
+
+    [Fact]
     public void GunVoltActivatesOnTheEnteringColumnAndNotByElapsedTimeOrPlayerDistance()
     {
         PrepareEventSpawning();

@@ -37,6 +37,40 @@ class IntroTests(unittest.TestCase):
         body['MarkedToRemove'] = True
         self.assertEqual(self.score()['firstMismatch']['crusherMotionHP'], 1)
 
+    def test_crusher_head_has_separate_motion_hp_and_removal(self):
+        z = memoryview(self.scene)[SIZE+0x1428:SIZE+0x1468]
+        z[0], z[1], z[10], z[39] = 1, 2, 9, 0xB0
+        z[7], z[28], z[29] = 64, 128, 254
+        head = dict(type='CrusherHead', Spawning=False, MarkedToRemove=False, FrameCounter=2,
+                    x=0, y=16384, sprite=dict(vx=0, vy=-98304, hp=48 << 16, Visible=False))
+        self.trace['entities'].append(head)
+        self.assertEqual(self.score()['exact']['crusherHeadMotionHP'], 1)
+        head['sprite']['hp'] = 0
+        self.assertEqual(self.score()['firstMismatch']['crusherHeadMotionHP'], 1)
+        z[1], head['FrameCounter'] = 0, 1
+        self.assertEqual(self.score()['exact']['crusherHeadMotionHP'], 1)
+        head['FrameCounter'] = 2
+        self.assertEqual(self.score()['firstMismatch']['crusherHeadMotionHP'], 1)
+        z[1], z[39] = 4, 0
+        self.assertEqual(self.score()['exact']['crusherHeadMotionHP'], 1)
+        head['MarkedToRemove'] = True
+        self.assertEqual(self.score()['firstMismatch']['crusherHeadMotionHP'], 1)
+
+    def test_bee_blader_tracks_controller_and_recoil_in_addition_to_pixels(self):
+        z = memoryview(self.scene)[SIZE+0xE68:SIZE+0xEA8]
+        z[0], z[1], z[2], z[10], z[23], z[39], z[52], z[62] = 1, 8, 1, 0x22, 14, 0x97, 209, 15
+        body = dict(type='BeeBlader', Spawning=False, MarkedToRemove=False, x=0, y=0,
+                    sprite=dict(vx=0, vy=0, hp=23 << 16, frame=14, Visible=False),
+                    bee=dict(phase=8, Step=1, Timer=209, Recoil=15))
+        self.trace['entities'].append(body)
+        self.assertEqual(self.score()['exact']['beeBladerMotionControl'], 1)
+        for field in body['bee']:
+            body['bee'][field] += 1
+            self.assertEqual(self.score()['firstMismatch']['beeBladerMotionControl'], 1)
+            body['bee'][field] -= 1
+        del body['bee']
+        self.assertEqual(self.score()['firstMismatch']['beeBladerMotionControl'], 1)
+
     def test_gunvolt_requires_hp_and_attack_phase_even_if_hidden(self):
         z = memoryview(self.scene)[SIZE+0xEA8:SIZE+0xEE8]
         z[0], z[1], z[10], z[19], z[23], z[39] = 1, 4, 0x29, 3, 0x80, 0x82

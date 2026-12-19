@@ -49,6 +49,10 @@ internal static partial class Program
                 type = e.GetType().Name, e.Index, e.Alive, e.Spawning, e.MarkedToRemove,
                 effectSlot = (e as IX1SmallPoolEffect)?.NativeSlot,
                 gunVolt = e is XSharp.Engine.Entities.Enemies.GunVolt.GunVolt gun ? gun.OriginalControl : null,
+                bee = e is XSharp.Bosses.X1.BeeBlader { Motion: { } m } ? new
+                {
+                    phase = (int)m.Phase, m.Step, m.Timer, m.Recoil
+                } : null,
                 traffic = e is XSharp.Enemies.X1.HighwayCar car ? new
                 {
                     assembly = 0x3A + (int)car.Model, image = car.Image,

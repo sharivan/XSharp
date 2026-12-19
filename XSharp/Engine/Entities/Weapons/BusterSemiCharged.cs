@@ -78,6 +78,7 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
         Velocity = Vector.NULL_VECTOR;
 
         pendingX1Impact = null;
+        x1ContactAge = 0;
         x1ImpactTicks = 0;
         SetState(SemiChargedState.FIRING);
         if (InitialX1GunPose is byte pose)
@@ -92,13 +93,16 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
 
     // X1 $81:A34A follows only the muzzle X until the launch flag.
     // $81:A377 starts moving on the following update.
-    private Box? bossContactBox;
+    private byte x1ContactAge;
     private Vector? pendingX1Impact;
     private byte x1ImpactTicks;
 
     protected override void OnFrame()
     {
-        bossContactBox = null;
+        // $81:A368 selects the collision record once per weapon update.
+        // Actor-owned passes run after Entity increments FrameCounter.
+        if (InitialX1GunPose.HasValue)
+            x1ContactAge = (byte)System.Math.Min(FrameCounter, 10);
         // Let Entity consume a scheduled removal before another bounds check
         // can postpone it by one frame.
         if (frameToKill > 0 && LifecycleFrame >= frameToKill)
@@ -140,15 +144,8 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
                 }
             }
         }
-        // The boss checks the shot after FrameCounter has advanced. Preserve
-        // its current animation box without advancing to the next pose.
-        if (InitialX1GunPose.HasValue)
-            bossContactBox = Hitbox;
         base.OnFrame();
     }
-
-    protected override Box GetContactBox(Enemy enemy) =>
-        enemy is Enemies.Bosses.Boss && bossContactBox.HasValue ? bossContactBox.Value : Hitbox;
 
     protected override void DoPhysics()
     {
@@ -159,7 +156,7 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
     protected override bool UsesClosedX1Contact => InitialX1GunPose.HasValue;
 
     // $86:BE21..BE34, signed X offsets mirrored for a right-facing shot.
-    protected override Box GetHitbox() => !InitialX1GunPose.HasValue ? base.GetHitbox() : FrameCounter switch
+    protected override Box GetHitbox() => !InitialX1GunPose.HasValue ? base.GetHitbox() : x1ContactAge switch
     {
         < 2 => new((0, 5), (-9, -9), (9, 9)),
         < 4 => new((0, 0), (-13, -13), (13, 13)),

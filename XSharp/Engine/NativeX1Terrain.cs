@@ -37,6 +37,19 @@ public abstract partial class BaseEngine
         headImpactShake.Begin();
         headImpactShake.Advance(); // Native camera consumes the initial tick on the impact update.
     }
+    // The drill can be removed while the shared X1 camera pulse is still active.
+    public void BeginCrusherImpactShake()
+    {
+        headImpactShake.BeginCrusherImpact();
+        headImpactShake.Advance();
+    }
+
+    public void BeginBeeBladerImpactShake(bool landing)
+    {
+        headImpactShake.BeginBeeBladerImpact(landing);
+        headImpactShake.Advance();
+    }
+
     internal void ResetHeadImpactShake()
     {
         headImpactShake.Restore(default);

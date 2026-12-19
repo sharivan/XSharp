@@ -87,6 +87,14 @@ internal sealed class CrusherMotion
         Set(BodyAnimation, 1);
         Set(HeadAnimation, 11);
     }
+    // $82:85B4 leaves both speed words untouched. The drill and detached
+    // fall reset them independently when they take over movement.
+    internal void RestoreHeadVelocity(short horizontal, short upward)
+    {
+        HeadHorizontal = horizontal;
+        HeadUpward = upward;
+    }
+
     internal void BodyHit(byte health)
     {
         BodyHealth = health;
@@ -298,7 +306,8 @@ internal sealed class CrusherMotion
     }
 
     internal void AdvanceHead(Func<CrusherTerrainQuery, X1TerrainResult> terrain, Func<Vector, byte> tile,
-        Func<ushort> random, Func<bool> allocateChains, Action<Vector> breakTerrain, Action<Vector, int> effect, bool visible = true)
+        Func<ushort> random, Func<bool> allocateChains, Action<Vector> breakTerrain, Action<Vector, int> effect, bool visible = true,
+        Action drillImpact = null)
     {
         if (Retiring)
         {
@@ -309,6 +318,9 @@ internal sealed class CrusherMotion
             return;
         if (!headInitialized)
         {
+            // $82:85C4 copies the staged palette byte to both $18 and
+            // $2F. Before the first drill it also disables grounded padding.
+            headFlightClock = 0x60;
             headInitialized = true;
             return;
         }
@@ -415,6 +427,7 @@ internal sealed class CrusherMotion
                     if ((lastHeadContact & 4) != 0)
                     {
                         HeadStep = 6;
+                        drillImpact?.Invoke();
                         headClock = 16;
                         BreakGround();
                     }
@@ -553,16 +566,23 @@ internal sealed class CrusherMotion
     }
     private bool FindDiggable(Func<Vector, byte> tile)
     {
-        foreach (int dx in new[] { -8, 8 })
+        // $82:993C returns immediately if the left scan fails. $82:994F
+        // restores the carrier's Y before the right scan starts.
+        var origin = BodyOrigin.RoundToFloor();
+        return Scan(-8) && Scan(8);
+
+        bool Scan(int dx)
+        {
             for (int i = 0; i < 16; i++)
             {
-                byte value = tile(BodyOrigin.RoundToFloor() + (dx, 16 * i));
+                byte value = tile(origin + (dx, 16 * i));
                 if (value is 53 or 59)
                     return true;
                 if (value == 52 || value is > 0 and < 13)
-                    break;
+                    return false;
             }
-        return false;
+            return false;
+        }
     }
     private void FollowBody()
     {

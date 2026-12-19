@@ -35,6 +35,17 @@ public class GunVolt : Enemy, IFSMEntity<GunVoltState>
 
     public override bool OwnsWeaponCollisionPass => SpawnOnCameraColumn && Engine.UpdatePlayerPhysicsBeforeActors;
 
+    private bool submitted;
+
+    // $82:D9EF checks $0E in $84:9B43 before $82:80B4 updates it.
+    // A newly allocated slot, or the first frame back in range, cannot be hit.
+    internal bool AdvanceWeaponWindow()
+    {
+        bool previous = submitted;
+        submitted = InX1Viewport();
+        return previous;
+    }
+
     protected override void OnThink()
     {
         base.OnThink();
@@ -49,7 +60,7 @@ public class GunVolt : Enemy, IFSMEntity<GunVoltState>
         SyncPose();
 
         // $82:D9EF checks the updated weapon slots before retiring the body.
-        if (OwnsWeaponCollisionPass)
+        if (OwnsWeaponCollisionPass && AdvanceWeaponWindow())
             CheckOriginalWeapons();
         if (!MarkedToRemove && KillOnOffscreen &&
             (unchecked((ushort) (Origin.X.Floor() - Engine.Camera.Left.Floor() + 64)) >= 384 ||
@@ -292,6 +303,7 @@ public class GunVolt : Enemy, IFSMEntity<GunVoltState>
     {
         base.OnSpawn();
 
+        submitted = false;
         Health = HEALTH;
         ContactDamage = CONTACT_DAMAGE;
 

@@ -1752,3 +1752,58 @@ Opening with reference pacing, relative to 65ef2ea6:
   including deaths. It loses controller matches in clips 0 (1805 to
   1599), 2 (690 to 431) and 5 (453 to 241). These comparisons do not
   establish whole-scene equivalence.
+
+### First Bee Blader, the highway and the camera (USA 1.1)
+
+The first movie is measured from the READY handoff at 234 through 2415.
+The reference-paced run uses the captured logic clock. No player position,
+enemy state or camera correction is injected after the handoff. The
+uninterrupted run still advances on video sample 494 while the original
+holds its logic counter. Neither run qualifies as whole-scene parity.
+
+* $81:A34A–A38B chooses the semi-charged hitbox from $86:BE21..BE34
+  during the weapon update. Later actor passes must reuse that age. The
+  first carrier hit is at 1187. $82:D9EF tests the previous $0E submission
+  flag in $84:9B43 before refreshing it via $82:80B4. Gun Volt is at 16 HP
+  on 1570 and the repeated sample 1571, then at 14 on 1572.
+* $82:85C4 writes $60 to the head's $2F airborne byte. $82:86DC falls
+  without the four-pixel grounded probe padding. At 1194 the detached head
+  is still falling at Y 349.25. It hits at 1196, enters routine 4 and
+  releases the slot on 1197. The next owner inherits the speed words
+  until its own drill or fall initializes them. During allocation we check
+  pending head position and velocity separately from initialized HP.
+* $82:993C requires both drill columns. The right scan starts from the
+  original height. $82:98A9 shakes the carrier on odd $0B9C updates. The
+  pulse from $82:87A9 lasts 30 updates, even if the head has retired.
+  $82:89B9 updates the right column first. $82:8AE0 and $82:8B62 refresh
+  the four immediate broken neighbors using $86:C0EA without recursion.
+* $82:8E8C initializes a round without moving it. $82:8F01 checks X
+  before floor resolution, including the contact at 2095. $82:BC51
+  spends recoil before checking the updated weapon slots. The wreck's
+  initialization at 2299 has no burst. $82:BD42 and $84:A4D0 draw sound,
+  X and Y before integration on eligible updates. The deck breaks at
+  2322 and lands at 2386. The two vertical pulses last 32 and 48 updates.
+* For strict X1 follow at 256 pixels, $80:E0DE applies the eight-pixel
+  edge clamp to integer player X after movement. It preserves the
+  fraction and velocity. The released lock affects the camera for one
+  final update. $80:E1B5 then widens the effective pair using integer
+  displacement. Camera X at 2411–2415 is 2564, 2566, 2570, 2573, 2577.
+
+The automated check covers 2,182 samples of player position, stored
+velocity, mapped controller, HP, camera and RNG. It also checks 628
+carrier samples, 640 head samples, 225 Gun Volt samples, 656 buster
+samples and 380 Bee Blader samples. The latter include image, phase,
+step, initialized timer and recoil. These are per-sample counts, not
+numbers of distinct actors. Logical and invisible entities are logged,
+but the comparison has no complete native counterpart for each. Boss
+round lifetimes, all debris, audio output and frame pixels remain
+outside this equality claim.
+
+The fresh 11-run comparison retains the previous checked prefixes for
+the other clips. Relative to dd3d3b0c the unpaced chain, already on a
+different path, loses ten Gun Volt position/HP matches in clip 0, 18
+controller and two velocity matches in clip 2, and 17 controller and
+28 velocity matches in clip 4. Clip 1 starts during a camera release.
+Importing just the effective pair clips the player at the right edge,
+losing one sample within two pixels in both independent runs. The
+camera release state needs to be restored at partial import.

@@ -75,17 +75,9 @@ internal sealed class BeeBladerDeck : Sprite
         bool carry = rider is { Alive: true, NoClip: false } && rider.Velocity.Y >= 0 &&
             System.Math.Abs(rider.Origin.X.Floor() - Origin.X.Floor()) <= 111 &&
             System.Math.Abs(rider.Hitbox.Bottom.Floor() - (before - 24)) <= 3;
-        speed += gravity;
-        var y = Origin.Y + FixedSingle.FromSubpixels(speed);
-        if (speed > 1280)
-        {
-            speed = 1280;
-            gravity = 0;
-        }
-        int target = ship.LandingSurfaceY + 24;
-        bool landed = y.Floor() + 3 >= target;
-        if (landed)
-            y += target - y.Floor();
+        var y = Origin.Y;
+        bool landed = AdvanceFall(FrameCounter, BeeBlader.UsesX1Timing, ship.LandingSurfaceY + 24,
+            ref y, ref speed, ref gravity);
         Origin = (Origin.X, y);
         if (carry)
             rider.Origin += (0, y.Floor() - before);
@@ -94,5 +86,23 @@ internal sealed class BeeBladerDeck : Sprite
             ship.LandDeck();
             Kill();
         }
+    }
+
+    // Rev 1 $82:E5E1 initializes, $82:E62A patches the road, then $82:E66B falls.
+    internal static bool AdvanceFall(long age, bool native, int target, ref FixedSingle y, ref int speed, ref int gravity)
+    {
+        if (age < (native ? 2 : 1))
+            return false;
+        speed += gravity;
+        y += FixedSingle.FromSubpixels(speed);
+        if (speed > 1280)
+        {
+            speed = 1280;
+            gravity = 0;
+        }
+        if (y.Floor() + 3 < target)
+            return false;
+        y += target - y.Floor();
+        return true;
     }
 }

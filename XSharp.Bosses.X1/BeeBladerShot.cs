@@ -6,6 +6,7 @@ using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Gameplay.X1;
+using XSharp.Gameplay.X2;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -60,16 +61,41 @@ internal sealed class BeeBladerShot : Enemy
         Invincible = !missile;
         HitResponse = missile ? HitResponse.ACCEPT : HitResponse.IGNORE;
         ContactDamage = missile ? 2 : 1;
+        if (!missile && BeeBlader.UsesX1Timing)
+            CheckTouchingEntities = false;
         Health = 1;
         impact = age = turn = 0;
         angle = 24;
-        horizontal = missile ? -512 : X1JammingerData.Horizontal(20) * 8;
-        upward = missile ? 0 : X1JammingerData.Upward(20) * 8;
+        horizontal = -512;
+        upward = 0;
         SetCurrentAnimationByName("Original", missile ? 2 : 13);
     }
 
     protected override Box GetHitbox() => missile ? new(-7, -3, 14, 6) : new(-1, -9, 10, 10);
     protected override void DoPhysics() { }
+
+    // Rev 1 $82:8E8C initializes without moving. $82:8F01 moves, checks
+    // contact ($84:9B03), then resolves the terrain ($84:91BE).
+    internal static X1TerrainResult AdvanceRound(Vector origin, bool initialize, Action<Vector>? checkPlayer,
+        Func<X1TerrainSample, byte> terrain)
+    {
+        if (initialize)
+            return new(origin, 0, 0, 0, 255, 0);
+        int sx = X1JammingerData.Horizontal(20) * 8;
+        int sy = X1JammingerData.Upward(20) * 8;
+        var moved = origin + new Vector(FixedSingle.FromSubpixels(sx), FixedSingle.FromSubpixels(-sy));
+        checkPlayer?.Invoke(moved);
+        return X1EnemyTerrain.Resolve(moved, (ushort)origin.X.Floor(), (ushort)origin.Y.Floor(),
+            (short)sy, 0, 255, false, new(4, -4, 5, 5, 0), terrain);
+    }
+
+    private void CheckRoundContact(Vector moved)
+    {
+        Origin = moved;
+        if (Engine.Player is { Alive: true, MarkedToRemove: false, NoClip: false } player &&
+            X2BusterControl.Intersects(Hitbox, player.Hitbox))
+            Hurt(player, ContactDamage);
+    }
 
     protected override void OnThink()
     {
@@ -103,9 +129,8 @@ internal sealed class BeeBladerShot : Enemy
         }
         else if (impact == 0)
         {
-            var moved = Origin + new Vector(FixedSingle.FromSubpixels(horizontal), FixedSingle.FromSubpixels(-upward));
-            var result = X1EnemyTerrain.Resolve(moved, (ushort)Origin.X.Floor(), (ushort)Origin.Y.Floor(),
-                (short)upward, 0, 255, false, new(4, -4, 5, 5, 0),
+            bool native = BeeBlader.UsesX1Timing;
+            var result = AdvanceRound(Origin, native && FrameCounter == 0, native ? CheckRoundContact : null,
                 p => (byte)(Engine.World.ForegroundLayout.GetMapFrom(new Vector(p.X, p.Y) + Consts.WORLD_OFFSET)?.CollisionData ?? 0));
             Origin = result.Origin;
             if (result.Contact != 0)

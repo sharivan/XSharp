@@ -20,6 +20,9 @@ public class Camera : Entity
     private FixedSingle? followTop;
     private FixedSingle? requestedBottom;
     private FixedSingle? followBottom;
+    private int? followLeft;
+    private int followRight;
+    private int previousFocusX;
 
     public bool NoConstraints
     {
@@ -154,6 +157,8 @@ public class Camera : Entity
         get => focusOn;
         set
         {
+            if (FocusOn != value)
+                followLeft = null;
             focusOn = value;
             focusReturnSpeed = null;
             if (FocusOn != null)
@@ -348,6 +353,8 @@ public class Camera : Entity
             var offset = dest.Y - previousCenter;
             var dy = offset < -16 ? offset + 16 : offset > 16 ? offset - 16 : 0;
             dest = (dest.X, Origin.Y + previousVerticalPulse + dy);
+            if (followLeft is int left)
+                dest = (dest.X.Clamp(left + 128, followRight + 128), dest.Y);
         }
         if (!MoveToOriginInternal(dest, velocity))
         {
@@ -440,14 +447,64 @@ public class Camera : Entity
         return false;
     }
 
-    // TODO : Smooth movement is not working right for some situations. Please fix it!
+    internal bool UsesX1HorizontalFollow(Player player) =>
+        Engine.CurrentGame == Content.OriginalGame.X1 && Width == 256 && FocusOn == player &&
+        player is { Physics: StrictMegaManXPhysicsProfile, NoClip: false, CrossingBossDoor: false, CanGoOutOfCameraBounds: false } &&
+        !NoConstraints && !Engine.NoCameraConstraints && Engine.CameraFocusScreenBounds == null;
+
+    private void FollowX1HorizontalBounds(Player player)
+    {
+        // Camera observers already publish moving locks. Retain the old pair
+        // only when a pinned view opens into a wider region.
+        int min = Engine.MinCameraPos.X.Floor();
+        int max = Engine.MaxCameraPos.X.Floor() - 256;
+        if (min == max)
+            followLeft = followRight = min;
+        else if (followLeft is int prior && (min > prior || max < followRight || Left < prior || Left > followRight))
+            followLeft = null;
+
+        DoMoving();
+
+        // X1 $80:E0DE checks the player after scrolling. Only $0BAD changes,
+        // leaving the new subpixel fraction and the velocity registers intact.
+        int left = Left.Floor();
+        int x = player.Origin.X.Floor();
+        int bounded = x;
+        if (left == (followLeft ?? min))
+            bounded = System.Math.Max(bounded, left + 8);
+        if (left == (followLeft.HasValue ? followRight : max))
+            bounded = System.Math.Min(bounded, left + 248);
+        if (bounded != x)
+        {
+            var previous = player.LastOrigin;
+            player.Origin += (bounded - x, 0);
+            player.LastOrigin = previous;
+        }
+
+        // $80:E1B5/$80:E1F5 publish the next effective limits after the
+        // clamp. SBC leaves carry set at and to the right of screen X=128.
+        if (followLeft.HasValue && min != max)
+        {
+            int delta = bounded - previousFocusX;
+            if (bounded - left is >= 126 and <= 128)
+                followLeft = null;
+            else
+            {
+                followLeft = System.Math.Max(min, left - 2 + System.Math.Min(delta, 0));
+                followRight = System.Math.Min(max, left + 2 + System.Math.Max(delta, 0));
+            }
+        }
+        previousFocusX = bounded;
+    }
+
     protected override void OnPostThink()
     {
         base.OnPostThink();
 
-        if (FocusOn is not Player { Physics: StrictMegaManXPhysicsProfile, NoClip: false }
+        if (FocusOn is not Player { Physics: StrictMegaManXPhysicsProfile, NoClip: false } player
             || NoConstraints || Engine.NoCameraConstraints || Engine.CameraFocusScreenBounds != null)
         {
+            followLeft = null;
             requestedTop = followTop = requestedBottom = followBottom = null;
             DoMoving();
             return;
@@ -469,7 +526,13 @@ public class Camera : Entity
         if (requestedBottom == null || bottom > requestedBottom.Value || Top + Height <= bottom)
             followBottom = bottom;
         requestedBottom = bottom;
-        DoMoving();
+        if (UsesX1HorizontalFollow(player))
+            FollowX1HorizontalBounds(player);
+        else
+        {
+            followLeft = null;
+            DoMoving();
+        }
         if (!topChanged)
         {
             var focusTop = FocusOn.Origin.Y.Floor() - Height * FixedSingle.HALF + 16;

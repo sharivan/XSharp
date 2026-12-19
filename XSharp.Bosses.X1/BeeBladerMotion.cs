@@ -25,8 +25,20 @@ internal sealed class BeeBladerMotion
         LockLeft = (x >> 8) - 240;
     }
 
+    // Rev 1 $82:BACA/BB2B/BB51 call $82:BD42 before moving the wreck.
+    // $84:A4D0 consumes all three draws even if $84:A467 cannot allocate.
+    internal (byte Sound, int X, int Y)? WreckExplosion(int phase, bool eightTickBoundary, Func<ushort> random)
+    {
+        if (Phase != BeeBladerPhase.Wreck || Step == 0 || (Step == 2 ? phase != 0 : !eightTickBoundary))
+            return null;
+        byte sound = (byte)(0x93 + (random() & 3));
+        int x = (X >> 8) - 32 + (random() & 63);
+        int y = (Y >> 8) - 16 + (random() & 31);
+        return (sound, x, y);
+    }
+
     internal BeeBladerAction Advance(int playerX, int clock, int damage, int roll, int deployed,
-        int deck, int lowerFloor, bool keepDeck = false)
+        int deck, int lowerFloor, bool keepDeck = false, Func<int>? resolveDamage = null)
     {
         switch (Phase)
         {
@@ -63,9 +75,9 @@ internal sealed class BeeBladerMotion
         }
         Image ^= 14;
 
-        // $82:BC4A consumes the previous debt before accounting for this hit.
+        // Rev 1 $82:BC51 calls $82:BD58 before the $84:9B43 weapon scan.
         ApplyRecoil(clock);
-        int lost = System.Math.Clamp(damage, 0, Health);
+        int lost = System.Math.Clamp(resolveDamage?.Invoke() ?? damage, 0, Health);
         Recoil += 3 * lost;
         Health -= lost;
         if (Health == 0)

@@ -5,6 +5,7 @@ using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
+using XSharp.Gameplay.X2;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -83,6 +84,27 @@ public sealed class BeeBlader : Engine.Entities.Enemies.Minibosses.BeeBlader.Bee
     protected override Box GetHitbox() => Motion?.Phase == BeeBladerPhase.Wreck
         ? new(-50, -31, 100, 46) : new(-44, -21, 90, 50);
 
+    internal static bool UsesX1Timing => Engine.CurrentGame == OriginalGame.X1 &&
+        Engine.PlayerProfile.SourceGame == OriginalGame.X1 && Engine.UpdatePlayerPhysicsBeforeActors;
+    public override bool OwnsWeaponCollisionPass => UsesX1Timing;
+
+    protected override void OnContactDamage(Player player)
+    {
+        if (!UsesX1Timing)
+            base.OnContactDamage(player);
+    }
+
+    private int ResolveDamage()
+    {
+        // Rev 1 $82:BC51 checks the player, then active weapons at the new position.
+        Origin = (FixedSingle.FromSubpixels(Motion.X), FixedSingle.FromSubpixels(Motion.Y));
+        if (Engine.Player is { Alive: true, MarkedToRemove: false, NoClip: false } player &&
+            X2BusterControl.Intersects(Hitbox, player.Hitbox))
+            base.OnContactDamage(player);
+        CheckOriginalWeapons();
+        return Motion.Health - Health.Floor();
+    }
+
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
         damage > 0 && attacker is INativeWeaponAttack
             { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X1, NativeWeaponIndex: < 30 } attack
@@ -110,9 +132,18 @@ public sealed class BeeBlader : Engine.Entities.Enemies.Minibosses.BeeBlader.Bee
         int deployed = m.Phase == BeeBladerPhase.Deploy && (m.Step == 0 || m.Timer == 1)
             ? Engine.Entities.OfType<ContentEnemy>().Count(e => e.Alive && e.SoundGame == OriginalGame.X1 && e.Definition.Art.EventId == 0x27)
             : 0;
-        var action = m.Advance(player.Origin.X.Floor(), (int)Engine.FrameCounter,
+        bool native = UsesX1Timing;
+        int clock = native ? player.X1LogicPhase : (int)Engine.FrameCounter;
+        // Explosions are possible only on even ticks, when recoil cannot change X.
+        if (native && m.Phase == BeeBladerPhase.Wreck &&
+            m.WreckExplosion(clock, player.X1EightTickBoundary, Engine.RNG.NextValue) is { } effect)
+        {
+            PlayNativeSound(effect.Sound, "Bee Blader wreck explosion");
+            Engine.SpawnX1ImpactExplosion((effect.X, effect.Y));
+        }
+        var action = m.Advance(player.Origin.X.Floor(), clock,
             m.Health - Health.Floor(), m.Choosing ? Engine.RNG.NextValue() : 0,
-            deployed, DeckSurfaceY, LandingSurfaceY);
+            deployed, DeckSurfaceY, LandingSurfaceY, resolveDamage: native ? ResolveDamage : null);
         Present();
         // $82:BCCD checks the downward speed before either bounce replaces it.
         if ((m.Step >= 2 && m.Upward < 0 || action is BeeBladerAction.BreakDeck or BeeBladerAction.Bounce or BeeBladerAction.Finish) &&
@@ -142,6 +173,8 @@ public sealed class BeeBlader : Engine.Entities.Enemies.Minibosses.BeeBlader.Bee
                 break;
             case BeeBladerAction.BreakDeck:
                 PlayNativeSound(0x22, "Bee Blader impact");
+                if (native)
+                    Engine.BeginBeeBladerImpactShake(landing: false);
                 breakDelay = 2;
                 if (Engine.Entities.Count < Consts.MAX_ENTITIES)
                 {
@@ -157,14 +190,17 @@ public sealed class BeeBlader : Engine.Entities.Enemies.Minibosses.BeeBlader.Bee
                 Kill();
                 break;
         }
-        if (m.Phase == BeeBladerPhase.Wreck && m.Step >= 2 && !MarkedToRemove &&
-            (Engine.FrameCounter & (m.Step == 2 ? 3 : 7)) == 0 && Engine.Entities.Count < Consts.MAX_ENTITIES)
+        if (!native && m.Phase == BeeBladerPhase.Wreck && m.Step >= 2 && !MarkedToRemove &&
+            (clock & (m.Step == 2 ? 3 : 7)) == 0 &&
+            Engine.Entities.Count < Consts.MAX_ENTITIES)
             Engine.SpawnExplosion(Origin + ((Engine.RNG.NextValue() & 63) - 32, (Engine.RNG.NextValue() & 31) - 16),
                 XSharp.Engine.Entities.Effects.ExplosionEffectSound.NONE);
     }
 
     internal void LandDeck()
     {
+        if (UsesX1Timing)
+            Engine.BeginBeeBladerImpactShake(landing: true);
         PlayNativeSound(0x25, "Bee Blader deck landing");
         DeckLand?.Invoke(this);
     }
