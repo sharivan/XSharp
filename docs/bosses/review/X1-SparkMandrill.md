@@ -1,0 +1,22 @@
+# X1 Spark Mandrill control
+
+The isolated controller covers the event 31 body and enemy projectile 28. It does not activate the empty legacy actor, register a factory or choose a room. The supplied X1 USA image has SHA-1 449A00631208FBCC8D58209E66D0D488674B7FB1. The enemy directory at $80:F8F3 leads through $80:FABC to $88:9BE1. The projectile directory at $80:F793 leads through $80:F8BC to $88:803C.
+
+## State and timing evidence
+
+- $88:9BEE..9D6D calls the normal-stage clear check at $84:AAD3. It skips cleared stages below 9. Packaged stages 06 and 11 are modeled by encounter identity. The 04 placement byte in the rematch has no inferred combat meaning. The first update counts toward the 60-update fade. Script 6 controls the reveal, landing selects 5 and the roar selects 4. The meter fills on odd frames to 32, followed by 30 updates before the first random choice.
+- $88:9E38..9F23 selects discharge script 9. The direction may reverse at the $34 probe threshold. A nonzero marker tries to allocate a left spark, then a right spark, at one anchor 26 pixels forward and 24 down. The discharge script must subsequently reach its end marker. Empty slots affect emission only.
+- $88:9F24..A058 waits for an upward speed of $06C3 to become negative after repeated gravity steps gated by the end marker. Script 8 checks the old marker before stepping 28 pixels. A wall or passing the player starts the drop.
+- $88:A059..A16D tests terrain at 34, 50 and 56 pixels. A blocked start uses script 16. The running punch moves four pixels on an end marker. Both branches reach the 30-update impact hold, then 32 updates of recovery.
+- $88:A16E..A20A uses four times the integer X separation as horizontal speed and $070D upward. Gravity at $82:81E8 subtracts $40 before motion. The host supplies sweep corrections after movement. Positions are in 1/256 pixel and wrap at 24 bits. Positive stored vertical velocity moves up.
+- $88:9D6E..9E2B applies weapon reactions after the action update. Columns 1 through 3 interrupt a running dash, excluding a just-entered impact. Columns $0E and $17 enter freeze unless already in that action. $88:A20B..A333 handles the 32-update decelerating recoil, the 60-update freeze counter, landing requirement, script 18, up to 16 ice fragment requests and 30 updates before the next decision. The hit timer counts its first decrement on the hit update.
+- $88:A362 selects the next action by subtracting weights in descending action order from the low five bits of one sample. The cuts in the controller derive from the six rows at $86:CFDB. The opening choice uses only two bits.
+- $88:803C..8107 checks the owner's health before projectile initialization or movement. After initialization the spark travels four pixels per update on one axis, turning at walls or floor/ceiling contacts according to a separate eight-pixel probe. Update 120 retires it before contact or animation.
+
+## Host contract and limits
+
+Supply integer player X, animation flags before and after the script advance, the candidate random sample, terrain results and available slot counts. Consume a random draw only when UsedRandom is set. The discharge probe represents the caller's $84:90A0 result. The body sets its vertical offset to plus or minus 22 and leaves the other offset to prior state. The host resolves the sweep and optional corrected subpixel coordinates. Allocate returned sparks in left-to-right order using the integer anchor, preserving any allocator-owned fractional bytes.
+
+AcceptedDamage is the amount already approved by the host weapon and receiver logic. ReceiverRow exposes the active row for the next scan. Stagger eligibility, changing contact shapes, player and weapon collision scheduling, shared defeat processing at $84:A66D, script playback, effect allocation, room transitions and stage rewards remain host work. The controller records script selectors and requests, without presentation resources. DefeatFinished signals the shared routine's completion. Snapshot copies scalar body state only. Continue the caller's animation, environment and RNG streams alongside it.
+
+X1SparkMandrillControlTests checks the admission split, odd-frame health fill, action decisions across all byte samples, marker ordering, speed signs, punch thresholds and hit ordering, freeze timing, slot limits, parent cleanup, expiry and a mid-leap snapshot. These are deterministic logic cases. No emulator, whole-room replay or original-frame comparison was run for this review.

@@ -1,0 +1,214 @@
+using XSharp.Bosses.X3;
+using Xunit;
+using Vector = XSharp.Math.Fixed.Geometry.Vector;
+
+namespace XSharp.Tests;
+
+public sealed class X3BossSnapshotTests
+{
+    private static void Repeat(int ticks, Action update)
+    {
+        for (int i = 0; i < ticks; i++)
+            update();
+    }
+
+    private static void AdvanceUntil(Func<bool> reached, Action update)
+    {
+        for (int tick = 0; tick < 512 && !reached(); tick++)
+            update();
+        Assert.True(reached());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void BlastHornetResumesTheReturnFlightAndReleasesOnePartialVolley(bool named)
+    {
+        static object State(BlastHornetControl b) => new
+        {
+            b.State, b.Origin, b.Velocity, b.ReturnTarget, b.FacingRight, b.Health, b.ContactDamage,
+            b.Timer, b.OrbitIndex, b.BeesRemaining, b.Animation, b.AnimationAge, b.ReleaseMarker, b.EndMarker
+        };
+
+        var body = new BlastHornetControl((210, 320));
+        var input = new BlastHornetControl.Input((0, 256), (197, 425), RandomByte: 1);
+        AdvanceUntil(() => body.State == BlastHornetControl.Phase.Orbit, () => body.Advance(input));
+        body.Advance(input with { Damage = 12 });
+        AdvanceUntil(() => body.State == BlastHornetControl.Phase.Dive, () => body.Advance(input));
+        body.Advance(input with { Contact = true });
+        AdvanceUntil(() => body.State == BlastHornetControl.Phase.Return, () => body.Advance(input));
+        Repeat(2, () => body.Advance(input));
+        Assert.Equal(BlastHornetControl.Phase.Return, body.State);
+        Assert.Equal(new Vector(197, 305), body.ReturnTarget);
+
+        var copy = BossSnapshot.Restore(body, named);
+        Assert.Equal(State(body), State(copy));
+        var volleys = new List<BlastHornetControl.ShotBatch>();
+        var limited = input with { FreeShots = 3 };
+        AdvanceUntil(() => body.State == BlastHornetControl.Phase.Orbit, () =>
+        {
+            var result = body.Advance(limited);
+            Assert.Equal(result, copy.Advance(limited));
+            Assert.Equal(State(body), State(copy));
+            if (result.Shots.Attempts != 0)
+                volleys.Add(result.Shots);
+        });
+        Assert.Equal(new BlastHornetControl.ShotBatch(BlastHornetControl.ShotKind.Volley,
+            new Vector(229, 292), 5, 3, 14), Assert.Single(volleys));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CrushCrawfishResumesDashThenAlternatesClawAndTwoVolleys(bool named)
+    {
+        static object State(CrushCrawfishControl b) => new
+        {
+            b.Origin, b.Velocity, b.FacingRight, b.Mode, b.State, b.Step, b.Timer, b.Health,
+            b.ContactDamage, b.Receiver, b.HitCooldown, b.Selector, b.AnimationTicks, b.Marker, b.Pose,
+            b.ClawAttached, b.PlayerAboveMidpointAtWindup, b.Removed, b.EntryCommand, b.MusicCommand,
+            b.SoundCommand, b.GrabStarted, b.ReleasePlayer, b.HurtHeldPlayer, b.HoldPlayer, b.HeldPlayerOrigin,
+            b.RandomUsed, b.ProjectileRequest, b.ProjectileCreated, b.ProjectileOrigin, b.RequestDefeatEffect
+        };
+
+        var room = new CrushCrawfishInput((512, 256), (600, 400)) { PlayerGrounded = true, FloorY = 409 };
+        var body = new CrushCrawfishControl((540, 250));
+        AdvanceUntil(() => body.Mode == 2, () => body.Advance(room));
+        Repeat(10 + 4, () => body.Advance(room));
+        Assert.Equal(new Vector(692, 409), body.Origin);
+        Assert.Equal(26, body.Timer);
+
+        var copy = BossSnapshot.Restore(body, named);
+        Assert.Equal(State(body), State(copy));
+        void Step(CrushCrawfishInput input, int count = 1) => Repeat(count, () =>
+        {
+            body.Advance(input);
+            copy.Advance(input);
+            Assert.Equal(State(body), State(copy));
+        });
+
+        Step(room, 3);
+        Step(room with { WallX = 681 });
+        var high = room with { Player = (600, 399) };
+        Step(high, 40 + 1 + 15 + 1);
+        Assert.Equal(CrushCrawfishProjectile.Claw, body.ProjectileRequest);
+        Assert.True(body.ProjectileCreated);
+        Step(high);
+        Step(high with { ClawReturned = true });
+        Step(high, 31);
+        for (int i = 0; i < 2; i++)
+        {
+            Step(high, i == 0 ? 15 : 14);
+            Step(high with { ProjectileSlotFree = i == 1 });
+            Assert.Equal(CrushCrawfishProjectile.Volley, body.ProjectileRequest);
+            Assert.Equal(i == 1, body.ProjectileCreated);
+            Assert.Equal(0x72, body.SoundCommand);
+            Step(high, 4 + 1 + 30);
+        }
+        Assert.Equal(8, body.State);
+        Assert.Equal(0, body.Timer);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void GravityBeetleResumesJumpAndConsumesBothThrowMarkersAfterLanding(bool named)
+    {
+        static object State(GravityBeetleControl b) => new
+        {
+            b.State, b.Origin, b.Velocity, b.FacingRight, b.FieldActive, b.Health, b.Receiver, b.ContactDamage,
+            b.RecoveryTicks, b.LandingChecks, b.RandomSeed, b.Script, b.FrameTicks, b.Pose, b.EndMarker, b.ReleaseMarker
+        };
+
+        var body = new GravityBeetleControl((192, 152)) { RandomSeed = 1 };
+        var left = new GravityBeetleControl.Input((16, 152));
+        body.Tick(left with { PlayerGrounded = true });
+        Repeat(8 + 61, () => body.Tick(left));
+        body.Tick(left with { Grounded = true, ResolvedOrigin = new Vector(208, 152) });
+        AdvanceUntil(() => body.State == GravityBeetleControl.Phase.Ready, () => body.Tick(left));
+        Repeat(41, () => body.Tick(left));
+        Assert.Equal(GravityBeetleControl.Phase.Jumping, body.State);
+
+        var copy = BossSnapshot.Restore(body, named);
+        Assert.Equal(State(body), State(copy));
+        GravityBeetleControl.Output Step(GravityBeetleControl.Input input)
+        {
+            var result = body.Tick(input);
+            Assert.Equal(result, copy.Tick(input));
+            Assert.Equal(State(body), State(copy));
+            return result;
+        }
+
+        Repeat(8, () => Step(left));
+        Step(left with { Grounded = true, ResolvedOrigin = new Vector(128, 152) });
+        Repeat(17 + 1, () => Step(left));
+        Assert.Equal(GravityBeetleControl.Phase.DoubleThrow, body.State);
+        for (int tick = 1; tick <= 206; tick++)
+        {
+            var shot = Step(left with { ProjectilePoolFull = tick == 73 }).Shot;
+            GravityBeetleControl.Projectile? expected = tick switch
+            {
+                73 => new GravityBeetleControl.Projectile(GravityBeetleControl.ShotKind.Horizontal, (110, 141), (-3, 0), false),
+                152 => new GravityBeetleControl.Projectile(GravityBeetleControl.ShotKind.Vertical, (142, 133), (0, -3), true),
+                _ => null
+            };
+            Assert.Equal(expected, shot);
+        }
+        Assert.Equal(GravityBeetleControl.Phase.Ready, body.State);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TunnelRhinoResumesFractionalBrakingAndSpawnsOnlyTheAvailableDrills(bool named)
+    {
+        static object State(TunnelRhinoControl b) => new
+        {
+            b.State, b.Origin, b.StoredVelocity, b.FacingRight, b.Health, b.Receiver, b.ContactDamage,
+            b.TicksLeft, b.FlashTicks, b.OutstandingDrills, b.Selector, b.SelectorAge, b.FireMarker, b.EndMarker
+        };
+        static object Requests(TunnelRhinoControl.Output result) => new
+        {
+            result.LockPlayer, result.ReleasePlayer, result.HealthPulse, result.ProbeTerrain, result.BeginDefeat,
+            result.RotatePalette, result.RestorePalette, result.ShakeTicks, result.RandomReads
+        };
+        static object Drill(TunnelRhinoControl.Drill d) =>
+            (d.Kind, d.Number, d.Origin, d.Velocity, d.Selector, d.Health, d.Removed);
+
+        var body = new TunnelRhinoControl((180, 150));
+        body.Tick();
+        body.Tick(new TunnelRhinoControl.Input { PlayerGrounded = true });
+        Repeat(61, () => body.Tick());
+        body.Tick(new TunnelRhinoControl.Input { Ground = true, Correction = (0, -1) });
+        AdvanceUntil(() => body.State == TunnelRhinoControl.Phase.ChargeStart, () => body.Tick());
+        body.Tick(new TunnelRhinoControl.Input { Roll = 1 });
+        Repeat(13 + 1 + 20, () => body.Tick());
+        body.Tick(new TunnelRhinoControl.Input { Wall = true });
+        body.Tick();
+        Assert.Equal(TunnelRhinoControl.Phase.Brake, body.State);
+        Assert.Equal(new Vector(120, 153), body.Origin);
+
+        var copy = BossSnapshot.Restore(body, named);
+        Assert.Equal(State(body), State(copy));
+        TunnelRhinoControl.Output Step(TunnelRhinoControl.Input input = default)
+        {
+            var expected = body.Tick(input);
+            var actual = copy.Tick(input);
+            Assert.Equal(Requests(expected), Requests(actual));
+            Assert.Equal(expected.Drills.Select(Drill), actual.Drills.Select(Drill));
+            Assert.Equal(State(body), State(copy));
+            return actual;
+        }
+
+        Repeat(15 + 1, () => Step());
+        Assert.Equal(TunnelRhinoControl.Phase.SpreadStart, body.State);
+        Step(new TunnelRhinoControl.Input { Player = (200, 0) });
+        Repeat(12 + 1, () => Step());
+        Assert.True(body.FireMarker);
+        var spread = Step(new TunnelRhinoControl.Input { FreeSlots = 2 });
+        Assert.Equal(2, spread.Drills.Count);
+        Assert.Equal(3, copy.OutstandingDrills);
+        Assert.Equal(new Vector(94, 153), spread.Drills[0].Origin);
+        Assert.Empty(Step(new TunnelRhinoControl.Input { FreeSlots = 3 }).Drills);
+    }
+}

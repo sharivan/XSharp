@@ -24,3 +24,56 @@ handoff, presentation, collisions, child entities, audio, and defeat or
 cleanup path. Check save and restore during the encounter. Register a
 movie as verified only when the [regression requirements](../development/regression-testing.md)
 hold for the whole scene.
+
+## Isolated controller coverage
+
+The 23 bodies below are in the optional boss projects. The first column
+links to the evidence and remaining work for each. The tests drive the
+controllers with explicit inputs for the room, terrain and other services.
+They do not exercise a complete encounter. Chill Penguin already has
+a separate implementation and is outside this batch.
+
+| Source review | Examples of covered logic | Implementation | Regression |
+| --- | --- | --- | --- |
+| [X1 Armored Armadillo](review/X1-ArmoredArmadillo.md) | Rolling, ricochet, guard, shock and armor loss | [Code](../../XSharp.Bosses.X1/Controllers/ArmoredArmadilloControl.cs) | [Tests](../../XSharp.Tests/X1ArmoredArmadilloControlTests.cs) |
+| [X1 Boomer Kuwanger](review/X1-BoomerKuwanger.md) | Rush, teleport, capture and boomerang return | [Code](../../XSharp.Bosses.X1/Controllers/BoomerKuwangerControl.cs) | [Tests](../../XSharp.Tests/X1BoomerKuwangerControlTests.cs) |
+| [X1 Flame Mammoth](review/X1-FlameMammoth.md) | Belt reversal, jump, oil, burst and trunk damage | [Code](../../XSharp.Bosses.X1/Controllers/FlameMammothControl.cs) | [Tests](../../XSharp.Tests/X1FlameMammothControlTests.cs) |
+| [X1 Launch Octopus](review/X1-LaunchOctopus.md) | Attack selection, capture, arm loss and whirlpool | [Code](../../XSharp.Bosses.X1/Controllers/LaunchOctopusControl.cs) | [Tests](../../XSharp.Tests/X1LaunchOctopusControlTests.cs) |
+| [X1 Spark Mandrill](review/X1-SparkMandrill.md) | Climb, charge, freeze and discharge | [Code](../../XSharp.Bosses.X1/Controllers/SparkMandrillControl.cs) | [Tests](../../XSharp.Tests/X1SparkMandrillControlTests.cs) |
+| [X1 Sting Chameleon](review/X1-StingChameleon.md) | Movement, combat markers, projectiles and hit responses | [Code](../../XSharp.Bosses.X1/Controllers/StingChameleonControl.cs) | [Tests](../../XSharp.Tests/X1StingChameleonControlTests.cs) |
+| [X1 Storm Eagle](review/X1-StormEagle.md) | Room allocation, wind, dive, tornado and egg release | [Code](../../XSharp.Bosses.X1/Controllers/StormEagleControl.cs) | [Tests](../../XSharp.Tests/X1StormEagleControlTests.cs) |
+| [X2 Bubble Crab](review/X2-BubbleCrab.md) | Barrier, motion and attack selection | [Code](../../XSharp.Bosses.X2/Controllers/BubbleCrabControl.cs) | [Tests](../../XSharp.Tests/X2BubbleCrabControlTests.cs) |
+| [X2 Crystal Snail](review/X2-CrystalSnail.md) | Shell recovery, combat and slowdown requests | [Code](../../XSharp.Bosses.X2/Controllers/CrystalSnailControl.cs) | [Tests](../../XSharp.Tests/X2CrystalSnailControlTests.cs) |
+| [X2 Flame Stag](review/X2-FlameStag.md) | Attack choices, capture, damage response and defeat | [Code](../../XSharp.Bosses.X2/Controllers/FlameStagControl.cs) | [Tests](../../XSharp.Tests/X2FlameStagControlTests.cs) |
+| [X2 Magna Centipede](review/X2-MagnaCentipede.md) | Teleport, tail, capture and throw | [Code](../../XSharp.Bosses.X2/Controllers/MagnaCentipedeControl.cs) | [Tests](../../XSharp.Tests/X2MagnaCentipedeControlTests.cs) |
+| [X2 Morph Moth](review/X2-MorphMoth.md) | Cocoon transition, flight, dive and beam | [Code](../../XSharp.Bosses.X2/Controllers/MorphMothControl.cs) | [Tests](../../XSharp.Tests/X2MorphMothControlTests.cs) |
+| [X2 Overdrive Ostrich](review/X2-OverdriveOstrich.md) | Run, jump, volleys and Crystal Hunter recoil | [Code](../../XSharp.Bosses.X2/Controllers/OverdriveOstrichControl.cs) | [Tests](../../XSharp.Tests/X2OverdriveOstrichControlTests.cs) |
+| [X2 Wheel Gator](review/X2-WheelGator.md) | Dive, capture, guard, drill, counter and arena waves | [Code](../../XSharp.Bosses.X2/Controllers/WheelGatorControl.cs) | [Tests](../../XSharp.Tests/X2WheelGatorControlTests.cs) |
+| [X2 Wire Sponge](review/X2-WireSponge.md) | Range decisions, jump, hook, guard, seeds and charge | [Code](../../XSharp.Bosses.X2/Controllers/WireSpongeControl.cs) | [Tests](../../XSharp.Tests/X2WireSpongeControlTests.cs) |
+| [X3 Blast Hornet](review/X3-BlastHornet.md) | Entry, orbit, dive and swarm requests | [Code](../../XSharp.Bosses.X3/Controllers/BlastHornetControl.cs) | [Tests](../../XSharp.Tests/X3BlastHornetControlTests.cs) |
+| [X3 Blizzard Buffalo](review/X3-BlizzardBuffalo.md) | Rush, grab, volleys, beam and interruptions | [Code](../../XSharp.Bosses.X3/Controllers/BlizzardBuffaloControl.cs) | [Tests](../../XSharp.Tests/X3BlizzardBuffaloControlTests.cs) |
+| [X3 Crush Crawfish](review/X3-CrushCrawfish.md) | Descent, dash, capture, escape, claw and shots | [Code](../../XSharp.Bosses.X3/Controllers/CrushCrawfishControl.cs) | [Tests](../../XSharp.Tests/X3CrushCrawfishControlTests.cs) |
+| [X3 Gravity Beetle](review/X3-GravityBeetle.md) | Jump, landing decisions, rush and throws | [Code](../../XSharp.Bosses.X3/Controllers/GravityBeetleControl.cs) | [Tests](../../XSharp.Tests/X3GravityBeetleControlTests.cs) |
+| [X3 Neon Tiger](review/X3-NeonTiger.md) | Guard, charge, recoil, beams and claws | [Code](../../XSharp.Bosses.X3/Controllers/NeonTigerControl.cs) | [Tests](../../XSharp.Tests/X3NeonTigerControlTests.cs) |
+| [X3 Toxic Seahorse](review/X3-ToxicSeahorse.md) | Jumps, shots, liquid form and hit responses | [Code](../../XSharp.Bosses.X3/Controllers/ToxicSeahorseControl.cs) | [Tests](../../XSharp.Tests/X3ToxicSeahorseControlTests.cs) |
+| [X3 Tunnel Rhino](review/X3-TunnelRhino.md) | Charge, brake and drill patterns | [Code](../../XSharp.Bosses.X3/Controllers/TunnelRhinoControl.cs) | [Tests](../../XSharp.Tests/X3TunnelRhinoControlTests.cs) |
+| [X3 Volt Catfish](review/X3-VoltCatfish.md) | Jump, pulse, charge and rush | [Code](../../XSharp.Bosses.X3/Controllers/VoltCatfishControl.cs) | [Tests](../../XSharp.Tests/X3VoltCatfishControlTests.cs) |
+
+### Save continuity
+
+[BossSnapshot](../../XSharp.Tests/BossSnapshot.cs) uses the engine serializer,
+a separate reader and a trailing marker. It checks both the positional and
+named formats. Controller tests and the additional
+[X1](../../XSharp.Tests/X1BossSnapshotTests.cs) and
+[X3](../../XSharp.Tests/X3BossSnapshotTests.cs) cases cover all 23 bodies.
+The cases include mid-attack restoration. The host still has to restore
+random state, child slots and ownership. A body waiting for a child to
+return cannot recover that child from a counter alone.
+
+Run the focused tests from the repository root with the local source
+fixtures described in the regression guide. The filter also includes other
+controllers and the existing host and content checks.
+
+```powershell
+dotnet test XSharp.Tests -c Release --filter "FullyQualifiedName~ControlTests|FullyQualifiedName~BossSnapshotTests|FullyQualifiedName~SandboxContentTests|FullyQualifiedName~EnemyContentRegistryTests|FullyQualifiedName~BossMusicTests"
+```
