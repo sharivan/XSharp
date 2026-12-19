@@ -294,6 +294,8 @@ def audit_smoke(entities, frame):
                        int.from_bytes(z[26:28], 'little', signed=True) * 256,
                        int.from_bytes(z[28:30], 'little', signed=True) * 256) for slot, z in slots.items())
     return dict(smokeCount=len(native) == len(actual),
+                smokeAllocation=Counter((slot, z[1] == 0) for slot, z in slots.items()) ==
+                                Counter((e['effectSlot'], e['Spawning']) for e in actual),
                 smokeSlotMotion=indexed == Counter((e['effectSlot'], e['x'], e['y'], e['sprite']['vx'],
                                                      e['sprite']['vy']) for e in actual),
                 smokePosition=positions == Counter((e['x'], e['y']) for e in actual),
@@ -304,6 +306,8 @@ def compare(rows, native, scene, first, last, trace, clip):
     # Frame zero and any aligned start are never scored.
     check([int(r['frame']) for r in rows] == list(range(first, last + 1)), 'Missing or reordered input')
     counts, diff = Counter(), {}
+    uploads = {j: call['cue'] for call in audio_transfers(scene)
+               for j in range(call['entry'], call['returned'])}
     for a in rows:
         j = int(a['frame'])
         b = native[j]
@@ -311,6 +315,12 @@ def compare(rows, native, scene, first, last, trace, clip):
         line = next(trace, None)
         check(line is not None, 'Incomplete scene trace')
         sample = json.loads(line)
+        if j in uploads or sample.get('upload') is not None:
+            counts['musicUploadPresent'] += 1
+            equal = uploads.get(j) == sample.get('upload')
+            counts['musicUploadCue'] += int(equal)
+            if not equal:
+                diff.setdefault('musicUploadCue', j)
         logical, hidden, present, matches = audit_trace(sample, clip, j, frame)
         # The detached arm uses a single local crop instead of image 41.
         for name, kind, assembly, image, prefix, metric in (
@@ -546,11 +556,13 @@ def check_regressions(result):
               'Landing camera or dust regression on the original logic clock')
         check(run['capturePositionAndCameraByLogicTick'] == 767,
               'Capture movement or camera drift after attachment')
+    check(clock['exact'].get('musicUploadPresent') == clock['exact'].get('musicUploadCue') == 37,
+          'Missing, misplaced or incorrect Intro music request during a recorded transfer')
     check(clock['exact'].get('smokePresent') == clock['exact'].get('smokeCount') == 495,
           'Damaged armor smoke lifetime regressed')
-    for metric in ('smokeVelocity', 'smokePosition', 'smokeSlotMotion'):
-        check(clock['exact'].get(metric, 0) >= 479, f'Damaged armor smoke regressed: {metric}')
-    check(clock['exact'].get('armPresent') == 104 and clock['exact'].get('armMotionVisibility', 0) >= 88,
+    for metric in ('smokeVelocity', 'smokePosition', 'smokeSlotMotion', 'smokeAllocation'):
+        check(clock['exact'].get(metric, 0) == 495, f'Damaged armor smoke regressed: {metric}')
+    check(clock['exact'].get('armPresent') == 104 and clock['exact'].get('armMotionVisibility', 0) == 104,
           'Detached armor trajectory, bounce or display parity regressed')
     check(clock['exact'].get('boardingClampPresent') == clock['exact'].get('boardingClampMotionImage') == 413,
           'Passenger transfer clamp regressed')
@@ -558,7 +570,7 @@ def check_regressions(result):
           'Intro exit walk, teleport or visibility regressed')
     check(clock['exact'].get('actorsPresent') == clock['exact'].get('actorPositions') == 2509,
           'Mapped encounter actors diverged during rescue or departure')
-    for metric, prefix in [('camera', 2921), ('rng', 2921), ('playerController', 627), ('position', 2921),
+    for metric, prefix in [('camera', 2921), ('rng', 2921), ('playerController', 780), ('position', 2921),
                            ('motionCameraHP', 2921), ('carrierPosition', 2921)]:
         check(clock['exact'].get(metric, 0) > 0 and clock['firstMismatch'].get(metric, 3108) > prefix,
               f'Clock-paced encounter regression: {metric}')

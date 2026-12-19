@@ -76,6 +76,12 @@ internal static class IntroRescueSmoke
         bool approaching = true, battle = false, captured = false, teleported = false;
         // The slow path taps Jump once per 30 updates. Allow for all
         // eight pages, including glyph delays, confirmation and scrolling.
+        var music = new List<byte>();
+        engine.NativeMusicRequested += (game, command) =>
+        {
+            if (game == XSharp.Engine.Content.OriginalGame.X1)
+                music.Add(command);
+        };
         var farewellPages = new HashSet<int>();
         for (; frame < 8000; frame++)
         {
@@ -134,13 +140,20 @@ internal static class IntroRescueSmoke
                     keys |= Keys.SHOT;
             }
             input(keys);
+            int previous = music.Count;
             BaseEngine.RunSingleFrame();
+            if (music.Count != previous &&
+                engine.GetSoundChannelByIndex(3).Stream.Source?.Names.Contains($"Native/X1/Music/{music[^1]:X2}") != true)
+                throw new InvalidOperationException($"Music {music[^1]:X2} missing from the OST channel at {frame}.");
             if (events.Contains("reload"))
                 break;
             if (exitLeft.HasValue && engine.Camera.Left.Floor() != exitLeft)
                 throw new InvalidOperationException($"Camera moved during the Intro exit at {frame}.");
         }
 
+        Console.WriteLine($"Intro music: {string.Join(", ", music.Select(c => c.ToString("X2")))}");
+        if (!music.SequenceEqual(new byte[] { 0x23, 0x24, 0x25, 0x26 }))
+            throw new InvalidOperationException("Incorrect Intro music sequence.");
         Console.WriteLine($"Zero poses: {string.Join(", ", poses)}");
         // Two retirements unlock the encounter. A missed car may prompt another delivery.
         Console.WriteLine($"Carrier clamp poses per delivery: {string.Join(", ", deliveries.Values.Select(s => s.Count))}");

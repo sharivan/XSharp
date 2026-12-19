@@ -5,7 +5,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Engine.Entities.Effects;
 
 // X1 small effect $09/$80. Reuse the engine's smoke art.
-public sealed class X1BossSmoke : Smoke, IX1SmallPoolEffect
+public sealed class X1BossSmoke : Smoke, IX1MovingPoolEffect
 {
     public int NativeSlot { get; set; }
     internal bool DriftRight { get; set; }

@@ -282,6 +282,8 @@ public sealed partial class RoadAttackerCarrier
         });
         projectile.Visible = rescue.ShotVisible;
         projectile.Origin = rescue.Shot;
+        if (rescue.MusicRequested)
+            Engine.PlayNativeMusic(XSharp.Engine.Content.OriginalGame.X1, rescue.Standing ? (byte)0x26 : (byte)0x25);
         if (rescue.Fired)
             Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X1, 0x02, "Rescue shot", GetType().FullName);
         if (rescue.Recall && !recall)
@@ -331,6 +333,9 @@ public sealed partial class RoadAttackerCarrier
             exitTicks++;
             return;
         }
+        rescue.AdvanceFarewell();
+        if (rescue.MusicRequested)
+            Engine.PlayNativeMusic(XSharp.Engine.Content.OriginalGame.X1, 0x26);
         support.Idle();
         if (carrierStep < 24)
             return;

@@ -46,6 +46,13 @@ public sealed class SnesObjectPoolController : Entity
         if (!Pool.TryAllocateAt(actor.Index, index, out var slot))
             throw new InvalidOperationException("Small-effect slot already occupied.");
         actor.Origin = slot.ApplyFractions(actor.Origin);
+        if (actor is Sprite sprite and IX1MovingPoolEffect)
+        {
+            // Until the small-effect dispatcher initializes this record,
+            // even a pending birth exposes the previous controller's speeds.
+            sprite.Velocity = (XSharp.Math.Fixed.FixedSingle.FromSubpixels((short)Pool.ReadRetainedWord(actor.Index, 26)),
+                XSharp.Math.Fixed.FixedSingle.FromSubpixels(-(short)Pool.ReadRetainedWord(actor.Index, 28)));
+        }
         actor.DeathEvent += ReleaseSlot;
     }
 
@@ -63,6 +70,11 @@ public sealed class SnesObjectPoolController : Entity
         actor.DeathEvent -= ReleaseSlot;
         if (actor.CameraEventSlotAddress >= StartAddress && actor.CameraEventSlotAddress < StartAddress + SlotSize * Capacity)
             actor.CameraEventSlotAddress = 0;
+        if (StartAddress == 0x1928 && Pool.UsesNativeSlots && actor is Sprite sprite and IX1MovingPoolEffect)
+        {
+            Pool.WriteRetainedWord(actor.Index, 26, unchecked((ushort)(sprite.Velocity.X.RawValue >> 8)));
+            Pool.WriteRetainedWord(actor.Index, 28, unchecked((ushort)(-sprite.Velocity.Y.RawValue >> 8)));
+        }
         Pool.Release(actor.Index, actor.Origin);
     }
 

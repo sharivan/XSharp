@@ -17,6 +17,31 @@ internal sealed class IntroRescueMotion
     internal bool HitThisUpdate => impact == 1;
     internal bool StunActive => impact <= 1;
     internal bool Standing => AllyPhase == 6;
+    internal bool MusicRequested { get; private set; }
+
+    // $88:A639..A677 runs independently of the carrier, including
+    // the part after boarding when the armor has already disappeared.
+    internal void AdvanceFarewell()
+    {
+        MusicRequested = false;
+        if (!Standing)
+            return;
+        if (AllyStep == 0)
+        {
+            AllyStep = 2;
+            wait = 128;
+        }
+        else if (AllyStep == 2 && --wait == 0)
+        {
+            AllyStep = 4;
+            wait = 60;
+        }
+        else if (AllyStep == 4 && --wait == 0)
+        {
+            AllyStep = 6;
+            MusicRequested = true;
+        }
+    }
     internal IntroCaptureMotion Player;
     private int charge, shotAge = -1, impact, wait, lift;
 
@@ -29,7 +54,7 @@ internal sealed class IntroRescueMotion
 
     internal void Advance(IntroArmorCombat armor, Func<X1TerrainSample, byte> terrain)
     {
-        Pan = Fired = false;
+        MusicRequested = Pan = Fired = false;
         if (ShotVisible && ++shotAge > 10)
             Shot += (5, 0);
 
@@ -71,6 +96,7 @@ internal sealed class IntroRescueMotion
                 {
                     AllyStep = 4;
                     wait = 60;
+                    MusicRequested = true; // $88:A72B, after the armor has emitted smoke.
                 }
                 else if (AllyStep == 4 && --wait < 0)
                 {
@@ -98,7 +124,7 @@ internal sealed class IntroRescueMotion
                 }
                 break;
             case 6:
-                AllyStep = 2;
+                AdvanceFarewell();
                 break;
         }
 

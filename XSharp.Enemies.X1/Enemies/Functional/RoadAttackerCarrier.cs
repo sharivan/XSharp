@@ -282,6 +282,7 @@ public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver,
         Engine.PrecacheEntityAssets<IntroBoardingClamp>();
         Engine.PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X1BossSmoke>();
         Engine.PrecacheEntityAssets<XSharp.Engine.Entities.HUD.Dialogue>();
+        Engine.PrecacheNativeMusic(XSharp.Engine.Content.OriginalGame.X1, 0x23, 0x24, 0x25, 0x26);
         Engine.PrecacheDialogue(text: Warning);
         Engine.PrecacheDialogue(text: Farewell);
         Engine.PrecacheEntityAssets<SnesObjectPoolController>();
@@ -401,6 +402,8 @@ public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver,
         // $88:9474 applies the vertical offset after dispatch on even $0B9C ticks.
         motion.Advance(x, (player.X1LogicPhase & 1) == 0, () => Engine.RNG.NextValue(), Emit, retired, SampleRoad,
             occupied, new CarrierSignals(targetX, recall, boarded, departureClear));
+        if (previous == 4 && motion.Step == 6)
+            Engine.PlayNativeMusic(XSharp.Engine.Content.OriginalGame.X1, 0x23);
         var previousOrigin = Origin;
         Origin = motion.Position;
         if (!held && motion.HoldingPlayer)
@@ -446,6 +449,9 @@ public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver,
             PassengerLanded?.Invoke(this);
         if (held && !motion.HoldingPlayer)
         {
+            // $83:D6D2 blocks on the upload before $84:A003 releases X.
+            if (motion.Passenger?.Ready == true)
+                Engine.PlayNativeMusic(XSharp.Engine.Content.OriginalGame.X1, 0x24);
             player.EndEncounterHold(this);
             EncounterReady?.Invoke(this);
             // Explicit map outputs can supply their own encounter controller.

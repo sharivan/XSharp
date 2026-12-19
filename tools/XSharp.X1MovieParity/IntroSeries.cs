@@ -39,7 +39,7 @@ internal static partial class Program
         return 0;
     }
 
-    private static void TraceScene(StreamWriter trace, ReplayEngine engine, int clip, int frame)
+    private static void TraceScene(StreamWriter trace, ReplayEngine engine, int clip, int frame, byte? upload)
     {
         // Include logical entities and invisible actors. Preserve pending births
         // and removals separately from the live set, irrespective of visibility.
@@ -62,7 +62,7 @@ internal static partial class Program
                 },
                 subphase = e is Jamminger actor ? (byte?)actor.OriginalControl.Subphase : null
             });
-        trace.WriteLine(JsonSerializer.Serialize(new { clip, frame, entities }));
+        trace.WriteLine(JsonSerializer.Serialize(new { clip, frame, upload, entities }));
     }
 
     // --intro <capture root> <level> <empty output> <first clip> <last clip>
@@ -118,21 +118,12 @@ internal static partial class Program
             else
                 engine.Demo.StartInputPlayback(movie);
 
-            for (int frame = start + 1; frame <= movie.FrameCount; frame++)
+            int frame = start + 1;
+            void RecordSample(byte? upload = null)
             {
-                // --intro-clock also paces the encounter for diagnosis. It
-                // cannot model changes within a tick (e.g. an SPC call returning).
-                // The victory and departure handlers still run with the
-                // ordinary stage clock stopped ($88:A6F5, $81:8BB1).
-                int offset = frame * 8192;
-                bool exiting = scene[offset + 0x1F9B] == 4 && scene[offset + 0xBAA] is 0x1A or 0x18;
-                if (clip < paceUntil && !exiting && scene[offset+0xB9C] == scene[offset-8192+0xB9C])
-                    Require(engine.Demo.TryResolveInput(XSharp.Engine.Keys.NONE, out _), "Missing held input");
-                else
-                    BaseEngine.RunSingleFrame();
                 RequireMutedOutput(engine);
                 Require(engine.Demo.Position == frame, $"Input not consumed at {clip}/{frame}");
-                TraceScene(trace, engine, clip, frame);
+                TraceScene(trace, engine, clip, frame, upload);
                 var p = engine.Player;
                 var view = engine.WorldCameraLeftTop.RoundToFloor();
                 var actors = engine.Entities.OfType<Sprite>().Where(s => (s.Alive || s.Spawning) && !s.MarkedToRemove &&
@@ -143,6 +134,55 @@ internal static partial class Program
                     p is { EncounterHeld: true, Standing: true } ? "ENCOUNTER_HOLD" : p?.State.ToString(),
                     p?.Health.Floor(), view.X.Floor(), view.Y.Floor(), engine.RNG.Value, p?.Alive ?? false,
                     string.Join(';', actors)));
+            }
+
+            void ConsumeHeldInput() =>
+                Require(engine.Demo.TryResolveInput(XSharp.Engine.Keys.NONE, out _), "Missing held input");
+
+            // Only the diagnostic clock has reference video timing. Observe the
+            // live actors while the original call is blocked, without stepping
+            // controllers, copying RAM into entities or delaying audio output.
+            void DuringUpload(OriginalGame game, byte command)
+            {
+                if (game != OriginalGame.X1 || clip >= paceUntil)
+                    return;
+                int offset = frame * 8192;
+                var stack = scene.AsSpan(offset + 0x100, 64);
+                int at = stack.IndexOf(stackalloc byte[] { command, 0xAC, 0x87 });
+                if (at < 0 || at + 9 > stack.Length || scene[offset + 0x1F26] == 0)
+                    return;
+                // The transfer overwrites the command byte. The two return
+                // addresses and the saved direct page survive until RTS.
+                var signature = stack.Slice(at + 1, 8);
+                byte clock = scene[offset + 0xB9C];
+                while (frame < movie.FrameCount && scene[offset + 8192 + 0xB9C] == clock &&
+                       scene.AsSpan(offset + 0x100, 64).IndexOf(signature) >= 0)
+                {
+                    RecordSample(command);
+                    ConsumeHeldInput();
+                    frame++;
+                    offset += 8192;
+                }
+            }
+
+            engine.NativeMusicRequested += DuringUpload;
+            try
+            {
+                for (; frame <= movie.FrameCount; frame++)
+                {
+                    // Departure handlers still run when the stage clock stops.
+                    int offset = frame * 8192;
+                    bool exiting = scene[offset + 0x1F9B] == 4 && scene[offset + 0xBAA] is 0x1A or 0x18;
+                    if (clip < paceUntil && !exiting && scene[offset+0xB9C] == scene[offset-8192+0xB9C])
+                        ConsumeHeldInput();
+                    else
+                        BaseEngine.RunSingleFrame();
+                    RecordSample();
+                }
+            }
+            finally
+            {
+                engine.NativeMusicRequested -= DuringUpload;
             }
             engine.Demo.StopPlayback();
             writer.Flush();

@@ -145,11 +145,13 @@ public partial class CommonEnemyIntegrationTests
         var part = engine.Entities.OfType<RoadAttackerDebris>().Single(p => p.NativeSlot == 1);
         Assert.Equal(new Vector(136.25, 130 + 124 / 256.0), part.Origin);
         part.Origin += (0.5, 0.25);
+        part.Velocity = (240 / 256.0, -1856 / 256.0);
         part.Kill();
         X1BossSmoke.EmitWithRandomDrift((140, 90));
         var smoke = Assert.Single(engine.Entities.OfType<X1BossSmoke>());
         Assert.Equal(1, smoke.NativeSlot);
         Assert.Equal(new Vector(140.75, 90 + 188 / 256.0), smoke.Origin);
+        Assert.Equal(new Vector(240 / 256.0, -1856 / 256.0), smoke.Velocity);
         smoke.Kill();
         Assert.Equal(26, pool.FreeCount);
     }
@@ -1886,6 +1888,12 @@ public partial class CommonEnemyIntegrationTests
     [InlineData(false)]
     public void RoadAttackerPassengerLiveShotsCaptureAndReleasePlayer(bool playWarningInput)
     {
+        var music = new List<byte>();
+        engine.NativeMusicRequested += (game, command) =>
+        {
+            Assert.Equal(XSharp.Engine.Content.OriginalGame.X1, game);
+            music.Add(command);
+        };
         PrepareEventSpawning();
         PreparePassenger();
         PrepareSupport();
@@ -2120,6 +2128,7 @@ public partial class CommonEnemyIntegrationTests
             }
             else
                 Assert.Empty(emitted);
+            Assert.Equal(r[0] < 1549 ? 0 : 1, music.Count);
             if (r[0] == 1549)
                 Assert.Equal(49227, engine.RNG.Value);
             Assert.Equal(r[17], flight.Step);
@@ -2157,7 +2166,9 @@ public partial class CommonEnemyIntegrationTests
         {
             Tick();
             Assert.Equal(tick < 180 ? 22 : 24, flight.Step);
+            Assert.Equal(tick < 129 ? 1 : 2, music.Count);
         }
+        Assert.Equal(new byte[] { 0x25, 0x26 }, music);
         Assert.Equal(24, flight.Step);
         SpawnPending();
         var closing = Assert.Single(engine.Entities.OfType<Dialogue>(), d => d.Active);

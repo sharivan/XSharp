@@ -156,7 +156,7 @@ internal abstract class IntroArmorEffect : Sprite, IX1SmallPoolEffect
 
 // $83:D7AC / $83:F9B5. Bounce only after crossing the floor, keeping
 // the original fractional Y and halving the previous downward speed.
-internal sealed class IntroArmorFragment : IntroArmorEffect
+internal sealed class IntroArmorFragment : IntroArmorEffect, IX1MovingPoolEffect
 {
     private bool bounced;
     private int age;
@@ -258,7 +258,7 @@ internal sealed class IntroArmorFlash : IntroArmorEffect
 // Both passenger transfers use $83:FA36, independent of the faster car delivery clamp.
 // Extend for 84 half-steps, open, wait for the armor or timeout, then
 // close and retract. The carrier signals boarding separately.
-internal sealed class IntroBoardingClamp : IntroArmorEffect
+internal sealed class IntroBoardingClamp : IntroArmorEffect, IX1MovingPoolEffect
 {
     internal EntityReference<RoadAttackerPassenger> Passenger;
     private int elapsed, closing;

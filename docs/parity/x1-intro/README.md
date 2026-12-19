@@ -1009,9 +1009,19 @@ The first hold explains why the carrier and RNG initially diverge on 50.
 The second caller executes $84:A003 after the transfer. X is already free
 at 637 while the logic counter still reads 209. A model that suspends all
 actors until the next change of that counter would release X too late.
-These observations are diagnostics only. They do not insert waits or
-supply state to the simulation. The recorded durations include the time
-between returning from the call and advancing the counter.
+The carrier precaches all four manifest entries during level load. It
+requests $23 at the encounter hold and $24 before releasing control.
+The ally requests $25 after the armor emits its first puff. At $88:A639
+the standing phase starts a 128-tick wait followed by 60 ticks. This
+controller continues after the passenger leaves and requests $26 at
+$88:A673. The muted graphics test checks the actual OST source on each
+request and the order of the four commands through the level reload.
+
+Only the diagnostic replay uses recorded timing. At each music request
+it samples the pending live update while the original call stack remains
+present, then samples the completed update at return. The comparator
+independently checks the cue and call interval on all 37 in-call samples.
+No waits or recorded actor states are added to normal gameplay.
 
 ### Passenger descent and release
 
@@ -1101,11 +1111,11 @@ The additional `clock4` diagnostic supplies the $0B9C cadence in clips
 4–6, including uploads. The stage clock freezes when $88:A6F5 requests
 the exit ($1F9B = 4). X still updates on every video frame in phases
 $1A and $18. The diagnostic therefore keeps dispatching during those
-phases. It consumes all inputs and records every video sample. It cannot
-reproduce changes inside an update, including control release on 637
-during the $24 upload. The controller first differs at 628. RNG matches
-through 2925, four samples past the scene boundary. The state classifier
-does not map the captured and standing rescue modes.
+phases. It consumes all inputs and records every video sample. The $24
+request keeps X held at 628–636 and releases control on 637. The first
+unmapped player controller is the capture at 781. RNG matches through
+2925, four samples past the scene boundary. The state classifier does
+not map the captured and standing rescue modes.
 
 With this external clock, X's position, stored speed and HP, camera
 and carrier coordinates match on frames 1–2921. Mapped actor integer
@@ -1280,13 +1290,16 @@ survives offscreen through 2043 and retires on 2044.
 
 The rescue test checks 57 emissions and the generator value 3002 on
 2016. In `clock4`, the count matches on all 495 occupied samples.
-Slot identity, exact positions and stored velocities now match together
-on **479/495** samples. Before the impact effects were modeled, position
-multisets matched on 0/495. From 1549 through 1564 the original pauses
-mid-update for the $25 upload with a pending puff and stale velocity.
-XSharp completes that update before the repeated clocks. The detached
-arm differs on the same 16 samples (88/104 matching slot, position,
-velocity and visibility). These measurements are separate from the
+Slot identity, allocation state, exact positions and stored velocities
+match on **495/495** samples. From 1549 through 1564 the $25 upload
+interrupts the update with a pending puff in slot 3 ($1988). The speed
+words +26 and +28 still contain 240 and -1856 in 8.8 units from the car
+fragment in clip 5. The overlay and dust controllers do not replace
+those words. On return the smoke dispatcher initializes its own speed.
+The arm is still visible during the call, accounting for 16 fewer
+hidden observations than when the completed update was sampled early.
+Its slot, position, velocity and visibility match on **104/104** samples.
+These measurements are separate from the
 integer actor-position score. Clip 0 still contains 105 unmatched
 smoke samples beginning at 420.
 

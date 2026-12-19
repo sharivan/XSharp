@@ -9,7 +9,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X1;
 
 // X1 small effect 0F, $81:F35E. Uses the car's sheet without enemy AI or contact.
-internal sealed class RoadAttackerDebris : Sprite, IX1SmallPoolEffect
+internal sealed class RoadAttackerDebris : Sprite, IX1MovingPoolEffect
 {
     public int NativeSlot { get; private set; } = -1;
 

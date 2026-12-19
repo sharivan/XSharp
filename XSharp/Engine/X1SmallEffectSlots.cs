@@ -11,6 +11,10 @@ public interface IX1SmallPoolEffect
     int NativeSlot { get; }
 }
 
+/// <summary>Small effects whose controllers write the two 8.8 speed words.
+/// Stationary overlays and dust leave these bytes untouched.</summary>
+public interface IX1MovingPoolEffect : IX1SmallPoolEffect { }
+
 public abstract partial class BaseEngine
 {
     /// <summary>Centered X1 impact ($84:A467). Only the integer position

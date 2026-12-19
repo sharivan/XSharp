@@ -75,10 +75,15 @@ class IntroTests(unittest.TestCase):
         slot[0], slot[1], slot[10], slot[11] = 1, 1, 9, 0x80
         slot[4:10] = bytes.fromhex('60 12 00 80 02 00')
         slot[26:30] = bytes.fromhex('46 ff 00 02')
-        puff = dict(type='X1BossSmoke', MarkedToRemove=False, effectSlot=0, x=0x1260 * 256, y=0x280 * 256,
+        puff = dict(type='X1BossSmoke', Spawning=False, MarkedToRemove=False, effectSlot=0, x=0x1260 * 256, y=0x280 * 256,
                     sprite=dict(Visible=True, vx=-186 * 256, vy=512 * 256))
         self.trace['entities'].append(puff)
         self.assertEqual(1, self.score()['exact']['smokeSlotMotion'])
+        self.assertEqual(1, self.score()['exact']['smokeAllocation'])
+        slot[1] = 0
+        self.assertEqual(1, self.score()['firstMismatch']['smokeAllocation'])
+        puff['Spawning'] = True
+        self.assertEqual(1, self.score()['exact']['smokeAllocation'])
         puff['effectSlot'] = 2
         self.assertEqual(1, self.score()['firstMismatch']['smokeSlotMotion'])
         self.assertEqual(1, self.score()['exact']['smokePosition'])
@@ -168,7 +173,14 @@ class IntroTests(unittest.TestCase):
                 frame[0x115:0x11E] = bytes.fromhex('24 ac 87 a8 0e 30 d5 d6 83')
         self.assertEqual([dict(cue=36, entry=1, returned=3, resumed=4, repeated=2)],
                          audio_transfers(scene))
+        self.scene = scene
+        self.assertEqual(1, self.score()['firstMismatch']['musicUploadCue'])
+        self.trace['upload'] = 0x25
+        self.assertEqual(1, self.score()['firstMismatch']['musicUploadCue'])
+        self.trace['upload'] = 0x24
+        self.assertEqual(1, self.score()['exact']['musicUploadCue'])
         scene[SIZE+0x11D] ^= 1
+        self.assertEqual(1, self.score()['firstMismatch']['musicUploadCue'])
         self.assertEqual([], audio_transfers(scene))
 
     def test_no_rounding_or_unavailable_player_match(self):
