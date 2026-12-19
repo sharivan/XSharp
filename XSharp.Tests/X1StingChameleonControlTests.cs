@@ -335,6 +335,53 @@ public sealed class X1StingChameleonControlTests
         }
     }
 
+    [Theory]
+    [InlineData(59)]
+    [InlineData(1)]
+    public void Column1BDefeatsDuringCutterRecoveryBeforeTheTimerDecrements(int remaining)
+    {
+        var boss = Ready(refight: true);
+        boss.Step(Player with { WeaponDamage = 3, BoomerangCutter = true }, () => 4);
+        Advance(boss, 59 - remaining);
+        Assert.Equal(remaining, boss.HitTimer);
+
+        var hit = Advance(boss, 1, Player with { WeaponDamage = 0x7F });
+
+        Assert.True(hit.BeginDefeat);
+        Assert.False(hit.BodyContact);
+        Assert.Equal(Phase.Defeat, boss.State);
+        Assert.Equal(0, boss.Health);
+        Assert.Equal(21, boss.Script);
+        Assert.Equal(remaining, boss.HitTimer);
+        Assert.False(Advance(boss, 1).BeginDefeat);
+        Assert.True(Advance(boss, 1, Player with { DefeatComplete = true }).EndRefight);
+    }
+
+    [Fact]
+    public void RecoveryStillBlocksOrdinaryLethalDamageAndIgnoresADeadPlayersColumn1B()
+    {
+        var boss = Ready();
+        boss.Step(Player with { WeaponDamage = 3, BoomerangCutter = true }, () => 4);
+        Assert.False(Advance(boss, 1, Player with { WeaponDamage = 32 }).BeginDefeat);
+        Assert.False(Advance(boss, 1, Player with { WeaponDamage = 0x7F, PlayerAlive = false }).BeginDefeat);
+        Assert.Equal(29, boss.Health);
+        Assert.Equal(57, boss.HitTimer);
+    }
+
+    [Fact]
+    public void Column1BWaitsUntilTheUpdateAfterReveal()
+    {
+        var boss = Route(5);
+        var hit = Player with { WeaponDamage = 0x7F };
+        Advance(boss, 1, Player with { Blocked = true, ResolvedX = 180 << 8 });
+        Advance(boss, 62);
+        Assert.False(Advance(boss, 1, hit).BodyContact);
+        Assert.True(boss.Hidden);
+        Assert.True(Advance(boss, 1, hit).BodyContact);
+        Assert.Equal(32, boss.Health);
+        Assert.True(Advance(boss, 1, hit).BeginDefeat);
+    }
+
     [Fact]
     public void CutterRecoilAndLethalHitUseSeparateBoundaries()
     {

@@ -9,7 +9,7 @@ The supplied revision has SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The ev
 * $04:B967 and $04:B94A read assembly $52 via $3F:80F6. Selector records at $3F:B041 give the marker offsets and loop lengths. The current marker is tested before advancing the script. Selector 6 loops just its last record. The release bits on selectors 5 and 10 last three updates. State changes keep a single release from allocating repeatedly.
 * $39:9E80..9FEA and $39:A160 move the body using the low bytes of the integer coordinates, preserving fractions. Orbit rolls happen only at indices 16 and 144. $04:D308/D323, $06:B42C and $06:E18E select the doubled dive vector and the normal return vector. The return target omits the orbit's eight-pixel adjustment. Each component stops independently for a target difference from -2 through +1. $39:A299 changes the follow-up below 20 HP.
 * $39:9FEB..A0D6 and $39:A1A1..A298 issue projectile $21 requests. A volley makes five attempts. The tracker gets one attempt and the bee count decrements only for successful allocations. The child dispatcher at $08:A0D7 distinguishes the three requests. $08:A347, $08:A367, $08:A50E and $08:A527 explain the parent's completion inputs. A tracker termination before the first bee still allows that first bee.
-* $39:9E4D and $39:A0D7..A15F separate lethal contact, velocity reset, accelerated fall, floor contact, a minimum countdown, external defeat effects and a single removal.
+* $39:9E4D and $39:A0D7..A15F separate lethal contact, velocity reset, accelerated fall, floor contact, a 30-update countdown which starts on contact, external defeat effects and a single removal.
 
 ## Caller responsibilities and limits
 

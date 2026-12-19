@@ -375,6 +375,7 @@ public sealed class MagnaCentipedeControl
     private void Hit(byte health, byte weapon, MagnaCentipedeStep step)
     {
         Health = health;
+        step.HitSound = true; // Both hit paths call $04:B2EB for cue $21.
         if (health == 0)
         {
             Enter(MagnaCentipedeState.Defeat);
@@ -386,7 +387,6 @@ public sealed class MagnaCentipedeControl
             return;
         }
 
-        step.HitSound = true;
         HitWait = 90;
         if (!TailBroken && weapon is 0x1B or 0x20)
         {

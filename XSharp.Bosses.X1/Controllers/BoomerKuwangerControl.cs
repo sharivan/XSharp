@@ -95,9 +95,13 @@ internal sealed class BoomerKuwangerControl
             else if (Animation == 26)
                 Animation = 13;
         }
-        if (input.Damage > 0 && Invulnerability == 0 && (!Hidden || input.CanHitHidden))
-        {
+        // $87:8C40..8CAD. The receiver debits HP before the hurt guard. During immunity
+        // row $05 ($86:EF9B) returns nonzero damage only for column $1B ($7F).
+        bool weaponHit = input.Damage > 0 && (!Hidden || input.CanHitHidden);
+        if (weaponHit && (Invulnerability == 0 || input.Damage == 0x7F))
             Health = System.Math.Max(0, Health - input.Damage);
+        if (weaponHit && Invulnerability == 0)
+        {
             interrupted = Phase;
             Phase = KuwangerPhase.Hurt;
             FacingRight = input.HitFromRight;

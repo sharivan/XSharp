@@ -384,15 +384,15 @@ public sealed class BlastHornetControl
         {
             Velocity += (0, FixedSingle.FromSubpixels(64));
             Origin += Velocity;
-            if (input.Contact)
-            {
-                landed = true;
-                Origin = input.CorrectedOrigin ?? Origin;
-            }
+            // $39:A120 skips the countdown until the landing update.
+            if (!input.Contact)
+                return;
+            landed = true;
+            Origin = input.CorrectedOrigin ?? Origin;
         }
         if (Timer > 0)
             Timer--;
-        else if (landed)
+        else
             State = input.DefeatComplete ? Phase.Exit : Phase.Explosions;
     }
 

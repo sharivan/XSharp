@@ -264,9 +264,8 @@ public sealed class BlizzardBuffaloControl
                 break;
             case Phase.GrabRun:
                 Move(ref result);
-                if (input.PlayerDefeated)
-                    break;
-                if (input.GrabContact)
+                // $03:CC4C sends zero player HP directly to the wall probe at $03:CC67.
+                if (!input.PlayerDefeated && input.GrabContact)
                 {
                     // $03:CF4D turns both actors when the carry would start on the outer half.
                     int middle = rematch ? 0xE00 : 0x1800;

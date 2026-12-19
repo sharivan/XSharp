@@ -211,7 +211,16 @@ public class X3BlastHornetControlTests
         Assert.Equal(start + (0, FixedSingle.FromSubpixels(64)), body.Origin);
         Run(body, 29);
         Assert.Equal(Phase.Fall, body.State);
+        Assert.Equal(30, body.Timer);
         body.Advance(Normal with { Contact = true });
+        Assert.Equal(Phase.Fall, body.State);
+        Assert.Equal(29, body.Timer);
+        var landing = body.Origin;
+        Run(body, 29);
+        Assert.Equal(landing, body.Origin);
+        Assert.Equal(0, body.Timer);
+        Assert.Equal(Phase.Fall, body.State);
+        body.Advance(Normal);
         Assert.Equal(Phase.Explosions, body.State);
         body.Advance(Normal with { DefeatComplete = true });
         Assert.Equal(Phase.Exit, body.State);

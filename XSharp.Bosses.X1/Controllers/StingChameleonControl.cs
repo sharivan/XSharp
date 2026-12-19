@@ -123,7 +123,10 @@ internal sealed class StingChameleonControl
         // first visible update. The contact service uses the new flag.
         bool wasHidden = Hidden;
         Act(input, nextRandom, ref result);
-        if (!wasHidden && !Hidden && HitTimer == 0 && input.PlayerAlive && input.WeaponDamage != 0)
+        // Only column $1B resolves to $7F in both rows ($86:EFB6 and $86:F02E).
+        // $88:874A handles the lethal result before the recovery check at $88:877B.
+        bool bypassesRecovery = input.WeaponDamage == 0x7F;
+        if (!wasHidden && !Hidden && (HitTimer == 0 || bypassesRecovery) && input.PlayerAlive && input.WeaponDamage != 0)
         {
             if (input.WeaponDamage >= Health)
             {

@@ -455,7 +455,11 @@ public sealed class ToxicSeahorseControl
             Substep = 2;
         }
         else if (flight != 0)
-            MoveWithGravity(input, ref result);
+        {
+            // $04:C622 clears $2F on floor correction. The grounded timer starts next update.
+            if ((MoveWithGravity(input, ref result) & 4) != 0)
+                flight = 0;
+        }
         else if (--Timer == 0)
         {
             FlashTime = 60;

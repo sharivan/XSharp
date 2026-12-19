@@ -280,6 +280,48 @@ public sealed class X3ToxicSeahorseControlTests
         Assert.False(body.Step(Room, NoDraw).BeginDefeat);
     }
 
+    [Theory]
+    [InlineData(9, 7, 4)]       // Hit while rising, land on the floor.
+    [InlineData(9 + 29, 27, 5)] // Hit while falling, land against a wall.
+    public void AirborneStaggerStartsTheCountdownOneUpdateAfterFloorCorrection(
+        int jumpTicks, int fallTicks, int landingContact)
+    {
+        var body = Active();
+        Advance(body, jumpTicks);
+        Assert.Equal(4, body.Substep);
+        body.Step(Room with { AcceptedDamage = 3, WeaponColumn = 0x0D }, NoDraw);
+        Assert.Equal(Move.Stagger, body.CurrentMove);
+        Assert.False(body.Step(Room, NoDraw).ProbeTerrain);
+        Assert.Equal(Vector.NULL_VECTOR, body.Velocity);
+
+        // A side contact alone cannot release the airborne branch.
+        for (int tick = 1; tick < fallTicks; tick++)
+        {
+            var step = body.Step(Room with { Contact = (byte) (tick == 1 ? 1 : 0) }, NoDraw);
+            Assert.True(step.ProbeTerrain);
+            Assert.True(body.Origin.Y < 154);
+            Assert.Equal(50, body.Timer);
+        }
+
+        var floor = new Vector(body.Origin.X, 154);
+        var landing = body.Step(Room with { Contact = (byte) landingContact, ResolvedOrigin = floor }, NoDraw);
+        Assert.True(landing.ProbeTerrain);
+        Assert.Null(landing.Sound);
+        Assert.Equal(floor, body.Origin);
+        Assert.Equal(50, body.Timer);
+
+        Assert.False(body.Step(Room, NoDraw).ProbeTerrain);
+        Assert.Equal(49, body.Timer);
+        Advance(body, 48);
+        Assert.Equal(Move.Stagger, body.CurrentMove);
+        Assert.Equal(1, body.Timer);
+        Assert.Equal(floor, body.Origin);
+        Advance(body, 1);
+        Assert.Equal(Move.Jump, body.CurrentMove);
+        Assert.Equal(1, body.JumpsLeft);
+        Assert.Equal(60, body.FlashTime);
+    }
+
     [Fact]
     public void MidairSaveRestoresTheStoredVelocitiesAndTheNextAnimationDecision()
     {

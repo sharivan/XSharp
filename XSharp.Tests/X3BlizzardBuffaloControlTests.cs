@@ -210,6 +210,31 @@ public sealed class X3BlizzardBuffaloControlTests
         Assert.True(body.UntilWall);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void GrabRunSkipsCaptureButStillProbesTerrainWhenPlayerIsDefeated(bool wall)
+    {
+        var body = AfterWall();
+        body.Advance(Room, () => 0);
+        Until(body, Phase.GrabRun);
+        var moved = body.Origin + body.Velocity;
+        var corrected = new Vector(149, 399);
+        var result = body.Advance(Room with
+        {
+            PlayerDefeated = true,
+            GrabContact = true,
+            SideContact = wall,
+            ResolvedOrigin = wall ? corrected : null
+        }, UnexpectedDraw);
+        Assert.False(result.Capture);
+        Assert.Null(result.HeldPlayer);
+        Assert.True(result.ProbeTerrain);
+        Assert.Equal(wall ? corrected : moved, body.Origin);
+        Assert.Equal(wall ? Phase.GrabRecovery : Phase.GrabRun, body.State);
+        Assert.Equal(wall ? 9 : 8, body.Selector);
+    }
+
     [Fact]
     public void GrabPrecedesTheWallProbeAndReleasesThePlayerOnImpact()
     {

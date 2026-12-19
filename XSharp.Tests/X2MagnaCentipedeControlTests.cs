@@ -91,6 +91,27 @@ public sealed class X2MagnaCentipedeControlTests
     }
 
     [Theory]
+    [InlineData(5, 0)]
+    [InlineData(12, 0)]
+    [InlineData(5, 31)]
+    public void AcceptedHitRequestsOneImpactAlongsideTheVolleyCue(int stage, byte remainingHealth)
+    {
+        var body = Fighting(stage);
+        Choose(body, 0xF0);
+        Assert.False(body.Advance(default).HitSound);
+
+        var hit = body.Advance(new(Marker: 0x40, HitHealth: remainingHealth));
+        Assert.True(hit.HitSound);
+        Assert.Equal(0x7B, hit.Sound.GetValueOrDefault());
+        Assert.Equal(3, hit.ProjectileCount);
+        Assert.Equal((int) remainingHealth, body.Health);
+        Assert.Equal(remainingHealth == 0, hit.BeginDefeat);
+        Assert.Equal(remainingHealth == 0 ? State.Defeat : State.Recoil, body.State);
+        Assert.Equal(remainingHealth == 0 ? 0 : 89, body.HitWait);
+        Assert.False(body.Advance(default).HitSound);
+    }
+
+    [Theory]
     [InlineData(16, State.Volley)]
     [InlineData(15, State.Grab)]
     public void TailVolleyWaitsForItsChildrenAndTheNextDecisionUsesCurrentHealth(byte hp, State next)

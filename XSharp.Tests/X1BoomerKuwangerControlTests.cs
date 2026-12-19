@@ -182,6 +182,41 @@ public sealed class X1BoomerKuwangerControlTests
     }
 
     [Fact]
+    public void Column1BDefeatsDuringImmunityWithoutRestartingHurt()
+    {
+        var control = Ready();
+        Assert.Equal(KuwangerEvent.Hit, Tick(control, Room with { Damage = 1 }));
+        Assert.Equal((31, 16, 59), (control.Health, control.Timer, control.Invulnerability));
+
+        // An ordinary lethal amount remains blocked. Row $05 returns $7F only for column $1B.
+        Assert.Equal(KuwangerEvent.None, Tick(control, Room with { Damage = 32 }));
+        Assert.Equal((31, 15, 58), (control.Health, control.Timer, control.Invulnerability));
+
+        var lethal = Room with { Damage = 0x7F, ExtendedHurt = true };
+        Assert.Equal(KuwangerEvent.StartDefeat, Tick(control, lethal));
+        Assert.Equal(KuwangerPhase.Defeat, control.Phase);
+        Assert.Equal((0, 14, 57), (control.Health, control.Timer, control.Invulnerability));
+        Assert.Equal(KuwangerEvent.None, Tick(control, lethal));
+        Assert.Equal(KuwangerEvent.Retire, Tick(control, lethal with { DefeatFinished = true }));
+    }
+
+    [Fact]
+    public void Column1BStillRequiresHiddenWeaponAccessAndTriggersHurtWhenExposed()
+    {
+        var control = AfterShortDash(8);
+        Tick(control, Room);
+        Run(control, Room, 8);
+        Assert.True(control.Hidden);
+
+        var lethal = Room with { Damage = 0x7F };
+        Assert.Equal(KuwangerEvent.None, Tick(control, lethal));
+        Assert.Equal(32, control.Health);
+        Assert.Equal(KuwangerEvent.Hit | KuwangerEvent.StartDefeat,
+            Tick(control, lethal with { CanHitHidden = true }));
+        Assert.Equal((0, 59), (control.Health, control.Invulnerability));
+    }
+
+    [Fact]
     public void HurtCountsTheHitForImmunityAndRequestsDefeatOnlyOnce()
     {
         var control = Ready();
