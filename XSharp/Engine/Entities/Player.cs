@@ -719,7 +719,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
     }
 
-    public bool Tired => Health / Engine.HealthCapacity < X_TIRED_PERCENTAGE;
+    // $81:9A70 includes the last whole HP at one quarter of capacity.
+    public bool Tired => Physics is StrictMegaManXPhysicsProfile
+        ? Health <= Engine.HealthCapacity.Floor() / 4
+        : Health / Engine.HealthCapacity < X_TIRED_PERCENTAGE;
 
     public bool PressingNothing => InputLocked || Keys == 0;
 

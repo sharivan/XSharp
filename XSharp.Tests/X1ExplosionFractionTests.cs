@@ -13,6 +13,35 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    [Theory]
+    [InlineData(0xA8, 0x18)]
+    [InlineData(0xA8, 0xD8)]
+    public void BombBeenDropOverwritesOnlyTheIntegerCoordinatesOfAChildSlot(byte x, byte y)
+    {
+        PrepareEventSpawning();
+        PrepareFacingSprite<BombBeen>("BombBeen", "Flying", 3);
+        var sheet = Get<List<SpriteSheet>>("spriteSheets")[Get<Dictionary<string, int>>("spriteSheetsByName")["BombBeen"]];
+        foreach (string name in new[] { "BombDropped", "BombPlanted", "BombIdle", "BombAboutToExplode" })
+            sheet.AddFrameSquence(name).AddFrame(new Box(0, 0, 8, 8), new Box(-4, -4, 8, 8));
+        var type = typeof(BombBeenBomb);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        engine.UseOriginalObjectSlots = engine.UpdatePlayerPhysicsBeforeActors = true;
+        var bank = SnesObjectPoolController.GetOrCreate(engine, 0x1428, 64, 8).Pool;
+        var ram = new byte[8192];
+        ram[0x1428 + 4] = x;
+        ram[0x1428 + 7] = y;
+        bank.RestoreVacantRecords(ram);
+        var bee = engine.Entities.Create<BombBeen>().Target;
+        bee.Origin = (120.25, 96.5);
+        typeof(BombBeen).GetMethod("DropBomb", System.Reflection.BindingFlags.NonPublic |
+            System.Reflection.BindingFlags.Instance)!.Invoke(bee, [BombBeen.FIRST_BOMB_SPEED_X]);
+        var bomb = Assert.Single(engine.Entities.OfType<BombBeenBomb>());
+        typeof(BaseEngine).GetProperty("World")!.SetValue(engine, new XSharp.Engine.World.World(1, 1));
+        FinishSpawn(bomb);
+        Assert.Equal(new Vector(FixedSingle.FromPixelsAndSubPixels(120, x),
+            FixedSingle.FromPixelsAndSubPixels(106, y)), bomb.Origin);
+    }
+
     [Fact]
     public void BombBeenBreaksWithoutRollingForARecoveryItem()
     {

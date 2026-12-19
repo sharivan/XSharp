@@ -177,6 +177,8 @@ public partial class CommonEnemyIntegrationTests
         X1BossSmoke.EmitWithRandomDrift((140, 90));
         var smoke = Assert.Single(engine.Entities.OfType<X1BossSmoke>());
         Assert.Equal(1, smoke.NativeSlot);
+        Assert.False(smoke.UpdateAfterCamera);
+        Assert.Equal(201, smoke.ControllerPriority);
         Assert.Equal(new Vector(140.75, 90 + 188 / 256.0), smoke.Origin);
         Assert.Equal(new Vector(240 / 256.0, -1856 / 256.0), smoke.Velocity);
         smoke.Kill();
@@ -1009,6 +1011,9 @@ public partial class CommonEnemyIntegrationTests
         var car = Assert.Single(engine.Entities.OfType<RoadAttacker>());
         var shell = Assert.Single(engine.Entities.OfType<RoadAttackerBody>());
         var clamp = Assert.Single(engine.Entities.OfType<RoadAttackerClamp>());
+        Assert.True(carrier.ControllerPriority < car.ControllerPriority);
+        Assert.True(car.ControllerPriority < shell.ControllerPriority);
+        Assert.True(car.ControllerPriority < clamp.ControllerPriority);
         for (int tick = 0; tick <= 48; tick++)
         {
             if (tick > 0)

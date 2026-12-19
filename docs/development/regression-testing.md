@@ -127,6 +127,16 @@ This independent offline check compares all 704 images, frame traces and
 memory samples between the two playback modes and against the recorded
 digests. Elapsed time may vary. It does not test XSharp gameplay.
 
+For the two additional frame-advance comparisons, keep
+`XSHARP_TEST_X1_INTRO_CAPTURES` configured with the original numbered
+directories, including their sparse PNGs. The Python suite takes
+`XSHARP_TEST_X1_FALLING_FLOOR_VIDEO` and `XSHARP_TEST_X1_JAMMINGER_VIDEO`
+independently. Each points to the parent of that movie's `normal` and
+`stepped` directories. The latter test also checks when the color changes
+reach the framebuffer. With `XSHARP_TEST_ROM_X1_REV1` and the numbered
+captures, the suite checks the invisible color controller across all
+seven movies even if the PNG sequences are unavailable.
+
 When `Iceless.bk2` is present under `%ProgramFiles%/BizHawk/Movies` (or
 `XSHARP_TEST_MOVIES`), the runner additionally executes the muted production
 engine using the retained original trace and the imported level. No emulator,

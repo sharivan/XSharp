@@ -25,7 +25,7 @@ HOST = ROOT / 'tools/XSharp.X1MovieParity/bin/Release/net9.0-windows7.0/XSharp.X
 # Type $1A scrolls a background, $3C is a HUD portrait. Neither is a world sprite.
 ACTORS = {**PLACEMENTS, 0x12: 'RoadAttackerBody', 0x1B: 'RoadAttackerClamp',
           0x32: 'RoadAttackerPassenger', 0x33: 'Zero'}
-RUNS = [('chain', 0, 6), ('transfers0', 0, 3), ('transfers1', 1, 1), ('transfers2', 2, 2), ('main0', 0, 0), ('main2', 2, 2), *[(f'local{i}', i, i) for i in range(1, 5)], ('cars', 5, 6), ('local6', 6, 6), ('clock6', 6, 6), ('transfers6', 6, 6),
+RUNS = [('chain', 0, 6), ('transfers0', 0, 6), ('transfers4', 4, 5), ('transfers1', 1, 1), ('transfers2', 2, 2), ('main0', 0, 0), ('main2', 2, 2), *[(f'local{i}', i, i) for i in range(1, 5)], ('cars', 5, 6), ('local6', 6, 6), ('clock6', 6, 6), ('transfers6', 6, 6),
         *[(f'paced{i}', i, i) for i in (0, 1, 2)], ('paced4', 4, 6), ('clock4', 4, 6)]
 
 
@@ -42,7 +42,7 @@ def replay(captures, output):
     startup = subprocess.STARTUPINFO()
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     startup.wShowWindow = 0
-    for name, first, last in [*RUNS, ('snapshots0', 0, 3), ('snapshots6', 6, 6)]:
+    for name, first, last in [*RUNS, ('snapshots0', 0, 6), ('snapshots6', 6, 6)]:
         mode = '--intro-paced' if name.startswith('paced') else '--intro'
         if name in ('clock4', 'clock6'):
             mode = '--intro-clock'
@@ -184,6 +184,29 @@ def audit_busters(entities, memory):
             actual[key] += 1
             motion[key, e['sprite']['vx'], e['sprite']['vy']] += 1
     return bool(original or actual), original == actual, native_motion == motion
+
+
+def audit_bomb_motion(entities, memory):
+    """Check child placement, active motion and lifetime through detonation.
+    Stationary fuse/impact slots can retain unused velocity words."""
+    original, actual = Counter(), Counter()
+    for i in range(0x1428, 0x1628, 64):
+        data = memory[i:i+64]
+        if not data[0] or data[10] != 0x0B:
+            continue
+        key = (int.from_bytes(data[4:7], 'little') * 256, int.from_bytes(data[7:10], 'little') * 256, data[1])
+        if data[1] == 2:
+            key += tuple(int.from_bytes(data[j:j+2], 'little', signed=True) * 256 for j in (26, 28))
+        original[key] += 1
+    for entity in entities:
+        if entity['type'] != 'BombBeenBomb' or entity['MarkedToRemove']:
+            continue
+        phase = 0 if entity['Spawning'] else {0: 2, 1: 4, 2: 4, 3: 4, 4: 8}.get(entity['CurrentStateID'])
+        key = (entity['x'], entity['y'], phase)
+        if phase == 2:
+            key += (entity['sprite']['vx'], entity['sprite']['vy'])
+        actual[key] += 1
+    return sum(original.values()), original == actual
 
 
 def audit_road_shots(entities, memory):
@@ -789,6 +812,12 @@ def compare(rows, native, scene, first, last, trace, clip, *, imported=False, gr
             counts['roadShellsSample'] += int(equal)
             if not equal:
                 diff.setdefault('roadShellsSample', j)
+        if clip == 2:
+            bombs, equal = audit_bomb_motion(sample['entities'], frame)
+            counts['bombsPresent'] += bombs
+            counts['bombMotion'] += bombs if equal else 0
+            if not equal:
+                diff.setdefault('bombMotion', j)
         shots, equal = audit_road_shots(sample['entities'], frame)
         if shots:
             counts['roadShotsPresent'] += 1
@@ -946,6 +975,8 @@ def check_highway_ticks(traces, restored, scenes):
     for clip, scene in enumerate(scenes):
         first, dispatch = (234, 236) if clip == 0 else (1, 1)
         count = true_holds = 0
+        # Vile stops the ordinary stage clock during the final transition.
+        last_dispatch = 2719 if clip == 6 else len(scene) // SIZE - 1
         for frame in range(first, len(scene) // SIZE):
             sample = next(traces, None)
             check(sample is not None and sample == next(restored, None),
@@ -955,12 +986,12 @@ def check_highway_ticks(traces, restored, scenes):
             check(obj['frame'] == frame and obj['clip'] == clip, f'Highway sample missing at {clip}:{frame}')
             tick = obj['gameplayTick']
             # The two READY handoff samples use their own teleport clock.
-            if frame >= dispatch:
+            if dispatch <= frame <= last_dispatch:
                 expected = (scene[frame * SIZE + 0xB9C] - scene[(frame-1) * SIZE + 0xB9C]) % 256
                 check(expected in (0, 1) and tick - prior == expected, f'Highway dispatch mismatch at {clip}:{frame}')
                 true_holds += int(expected == 0)
             prior = tick
-        timing.append(dict(firstDispatch=dispatch, lastDispatch=len(scene) // SIZE - 1,
+        timing.append(dict(firstDispatch=dispatch, lastDispatch=last_dispatch,
                            holds=true_holds, snapshotSamples=count))
     check(next(traces, None) is None and next(restored, None) is None, 'Extra highway sample')
     return timing
@@ -1005,7 +1036,7 @@ def report(captures, output):
     live, saved = output / 'transfers0', output / 'snapshots0'
     check(sha(live / 'engine.csv') == sha(saved / 'engine.csv'), 'Snapshot altered the highway replay')
     with gzip.open(live / 'scene.jsonl.gz') as trace, gzip.open(saved / 'scene.jsonl.gz') as restored:
-        scenes = [(captures / f'{clip}/scene.bin').read_bytes() for clip in range(4)]
+        scenes = [(captures / f'{clip}/scene.bin').read_bytes() for clip in range(7)]
         for clip, timing in enumerate(check_highway_ticks(trace, restored, scenes)):
             results[clip]['runs']['transfers0']['timing'] = timing
     live, saved = output / 'transfers6', output / 'snapshots6'
@@ -1041,24 +1072,30 @@ def score(captures, groups, traces):
             imported = i != 0 and i == min(by_clip)
             rows = by_clip[i]
             initial = None
-            if imported and i != 4:
+            if imported:
                 initial = compare(rows[:1], native, scene, 0, 0, traces[name], i, imported=True)
                 rows = rows[1:]
             runs[name] = compare(rows, native, scene, first, last, traces[name], i, imported=imported,
-                                 graphics=name in ('main0', 'main2', 'transfers0', 'transfers2'))
+                                 graphics=i != 6 and name in ('main0', 'main2', 'transfers0', 'transfers2', 'transfers4'))
             if initial is not None:
                 runs[name]['initial'] = initial
             if label == 'Vile' and name in ('clock4', 'paced4'):
                 runs[name]['arrivalByLogicTick'] = audit_arrival(by_clip[i], scene, reference_clock=name == 'clock4')
                 runs[name]['capturePositionAndCameraByLogicTick'] = capture_motion(
                     by_clip[i], native, reference_clock=name == 'clock4')
-        if i in (1, 2, 3):
+        if i in (1, 2, 3, 4):
             standalone = 'local3' if i == 3 else f'transfers{i}'
             runs[standalone]['continuationUpdates'] = check_continuation(
                 groups['transfers0'][i], groups[standalone][i])
+        if i == 5:
+            runs['transfers4']['continuationUpdates'] = check_continuation(
+                groups['transfers0'][i], groups['transfers4'][i])
+            check_continuation(groups['transfers0'][i], groups['cars'][i])
         if i in (5, 6):
             pairs = [('paced4', 'cars')]
             if i == 6:
+                runs['transfers6']['continuationUpdates'] = check_continuation(
+                    groups['transfers0'][i], groups['transfers6'][i])
                 pairs.extend([('paced4', 'local6'), ('clock4', 'clock6')])
             for carried, restored in pairs:
                 runs[restored]['continuationUpdates'] = check_continuation(groups[carried][i], groups[restored][i])
@@ -1144,6 +1181,29 @@ def check_regressions(result):
         check(run['exact'].get('busterMotion', 0) > 0 and
               run['firstMismatch'].get('busterMotion', run['frames'] + 1) > prefix,
               f'Buster regression in {name}')
+    for i, frames, holds, actors, shots, debris in ((4, 1170, 6, 1170, 118, 211), (5, 489, 0, 416, 179, 162)):
+        runs = result['clips'][i]['runs']
+        check(runs['transfers0']['timing'] == dict(firstDispatch=1, lastDispatch=frames, holds=holds,
+                                                   snapshotSamples=frames), f'Car timing regression in {i}')
+        check(runs['transfers4']['continuationUpdates'] == frames, f'Incomplete car continuation in {i}')
+        for name in ('transfers0', 'transfers4'):
+            run = runs[name]
+            check(not run['firstMismatch'], f"Car regression in {i}/{name}: {run['firstMismatch']}")
+            for count, metrics in (
+                    (frames, ('playerController', 'motionCameraHP', 'rng')),
+                    (actors, ('actorPositions', 'actorRoster')), (shots, ('busterMotion',)),
+                    (debris, ('debrisMotionImage', 'debrisPresent'))):
+                for metric in metrics:
+                    check(run['exact'].get(metric) == count, f'Car coverage changed in {i}/{name}: {metric}')
+            if i == 4:
+                check(run['exact']['roadShotsPresent'] == run['exact']['roadShotsSample'] == 429,
+                      f'Lost inherited child slot fractions in {name}')
+                check(run['exact']['graphicsQueue'] == run['exact']['graphicsTiles'] == 28,
+                      f'Incomplete group 7 in {name}')
+    for name in ('local4', 'transfers4', 'paced4', 'clock4'):
+        initial = result['clips'][4]['runs'][name]['initial']
+        check(initial['frames'] == initial['exact']['motionCameraHP'] == initial['exact']['rng'] == 1 and
+              not initial['firstMismatch'], f'Initial TAScar import regression in {name}')
     tascar = result['clips'][4]['runs']['local4']
     check(tascar['exact'].get('jammingerPresent') == 221 and tascar['exact'].get('jammingerSample') == 221,
           f"TAScar Jamminger mismatch at {tascar['firstMismatch'].get('jammingerSample')}")
@@ -1278,6 +1338,8 @@ def check_regressions(result):
                 for metric in metrics:
                     check(run['exact'].get(metric) == count, f'Highway coverage changed in {name}: {metric}')
             if i == 2:
+                check(run['exact']['bombsPresent'] == run['exact']['bombMotion'] == 287,
+                      f'Bomb Been child motion changed in {name}')
                 check(run['exact']['highwayState'] == 736 and run['exact']['highwayEffectMotion'] == 490,
                       f'Falling road coverage changed in {name}')
                 if name != 'paced2':
@@ -1328,7 +1390,12 @@ def check_regressions(result):
     autonomous = result['clips'][6]['runs']['transfers6']
     check(autonomous['timing'] == dict(dispatches=2679, holds=40, snapshotSamples=3108),
           'Missing autonomous X1 clock or save/restore observations')
+    continuous = result['clips'][6]['runs']['transfers0']
+    check(continuous['timing'] == dict(firstDispatch=1, lastDispatch=2719, holds=40, snapshotSamples=3107),
+          'Continuous transfer timing regression on the last segment')
+    check(autonomous['continuationUpdates'] == 3107, 'Incomplete Vile continuation')
     check_vile_flashes(autonomous)
+    check_vile_flashes(continuous)
     for count, metrics in [
             (37, ('musicUploadPresent', 'musicUploadCue')),
             (47, ('busterPresent', 'busterMotion')),
@@ -1343,6 +1410,8 @@ def check_regressions(result):
         for metric in metrics:
             check(autonomous['exact'].get(metric) == count and metric not in autonomous['firstMismatch'],
                   f'Autonomous carrier transfer regression: {metric}')
+            check(continuous['exact'].get(metric) == count and metric not in continuous['firstMismatch'],
+                  f'Continuous carrier transfer regression: {metric}')
     check_vile_flashes(clock)
     for run in (clock, encounter):
         check(run['arrivalByLogicTick'] == dict(landingCamera=26, landingDust=26),

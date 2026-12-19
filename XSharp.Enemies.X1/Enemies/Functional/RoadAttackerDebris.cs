@@ -2,6 +2,7 @@ using System;
 using System.Buffers.Binary;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
+using XSharp.Engine.Timing;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
@@ -9,14 +10,17 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X1;
 
-// X1 small effect 0F, $81:F35E. Uses the car's sheet without enemy AI or contact.
-internal sealed class RoadAttackerDebris : Sprite, IX1MovingPoolEffect
+// X1 small effect 0F, $81:F36E. Uses the car's sheet without enemy AI or contact.
+internal sealed class RoadAttackerDebris : Sprite, IX1MovingPoolEffect, IX1HighwayController
 {
+    void IX1HighwayController.Measure(ref X1HighwayMainWork work, int x) =>
+        work.RoadDebris(x, Image, Visible, FrameCounter == 0 ? NativeSlot : null);
+
     public int NativeSlot { get; private set; } = -1;
 
     private bool? importedVisibility;
 
-    // $81:F35E has already run. Resolve the saved cursor through the piece's
+    // $81:F36E has already run. Resolve the saved cursor through the piece's
     // own script, never by jumping to a pointer supplied by the movie.
     internal static Sprite? Import(BaseEngine engine, int slot, ReadOnlySpan<byte> record)
     {
@@ -130,7 +134,7 @@ internal sealed class RoadAttackerDebris : Sprite, IX1MovingPoolEffect
         base.OnSpawn();
         CheckTouchingEntities = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         KillOnOffscreen = false;
-        // $81:F35E initializes the image and returns before the display pass.
+        // $81:F36E initializes the image and returns before the display pass.
         Visible = importedVisibility ?? false;
         Direction = facing;
         Velocity = initialVelocity;

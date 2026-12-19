@@ -9,13 +9,17 @@ public readonly record struct X1HighwayWork(int Columns, int PlayerParts, bool C
 {
     internal const int DispatchBudget = 267500;
 
+    // When both halves of the cars, riders and fragments are accounted
+    // for individually, use the same pass for dispatch and decoding.
+    public int? MainClocks { get; init; }
+
     // $80:B5FE compares 8-pixel columns of the foreground and half-speed background.
     public static int ChangedColumns(int previous, int current) =>
         ((previous >> 3) == (current >> 3) ? 0 : 1) + ((previous >> 4) == (current >> 4) ? 0 : 1);
 
     // Rates estimated from the decoder progress on adjacent sweeps. One
     // controller can consume time even when every OBJ is horizontally culled.
-    internal int Available => System.Math.Max(0, DispatchBudget - 22500 * Columns - 2000 * PlayerParts
+    internal int Available => MainClocks is int cost ? DispatchBudget - cost : System.Math.Max(0, DispatchBudget - 22500 * Columns - 2000 * PlayerParts
         - (Charging ? 20000 : 0) - (Falling ? 8000 : 0) - 31000 * Traffic - 6500 * Exhaust - 12000 * FullShots);
 }
 
@@ -30,10 +34,26 @@ public readonly record struct X1HighwayGraphics(int Group, int Page, int Progres
 {
     // $86:ACEE, $86:F6F7, $86:F1B7. Counts can be regenerated with
     // tools/parity/audit_x1_arrival_decode.py. See highway-graphics.md.
-    private sealed record Descriptor(int Key, int Groups, int Literals, int PrefixLiterals, int[] Transfers)
+    private sealed record Descriptor(int Key, int Groups, int Literals, int PrefixLiterals, int[] Transfers, int[] PollLiterals = null)
     {
         internal int Total => 1804 * Groups + 40 * Literals + 328 * (Groups / 32);
         internal int LastPoll => Total - 1804 * 31 - 40 * (Literals - PrefixLiterals);
+
+        // $80:B2C6 checks the remaining count before decrementing it.
+        // Each prefix includes the group which made that check.
+        internal int NextPoll(int progress)
+        {
+            if (progress == 0 || PollLiterals == null)
+                return 0;
+            for (int i = 0; i < PollLiterals.Length; i++)
+            {
+                int groups = (Groups % 32) + 1 + 32 * i;
+                int cost = 1804 * groups + 40 * PollLiterals[i] + 328 * (i + 1);
+                if (cost >= progress)
+                    return cost;
+            }
+            return 0;
+        }
     }
 
     private static readonly Descriptor Tile1F = new(0x1F, 304, 1522, 1369, [64, 0, 12]);
@@ -41,6 +61,9 @@ public readonly record struct X1HighwayGraphics(int Group, int Page, int Progres
     private static readonly Descriptor Tile1E = new(0x1E, 192, 814, 708, [48]);
     private static readonly Descriptor Tile2F = new(0x2F, 316, 1313, 1192, [64, 0, 15]);
     private static readonly Descriptor Tile35 = new(0x35, 72, 319, 192, [18]);
+    private static readonly Descriptor Tile1D = new(0x1D, 784, 3335, 3203, [64, 0, 64, 0, 64, 0, 4],
+        [87, 259, 364, 506, 618, 794, 926, 1083, 1180, 1320, 1452, 1587, 1726, 1821, 1951, 2087,
+         2227, 2376, 2504, 2646, 2810, 2924, 3071, 3203]);
     private static readonly Descriptor[][] Pages =
     [
         [], // Loading before READY uses a different clock.
@@ -49,12 +72,18 @@ public readonly record struct X1HighwayGraphics(int Group, int Page, int Progres
         [Tile1E, Tile30],
         [new(0x2D, 696, 3345, 3230, [64, 0, 64, 0, 46]), Tile2F, new(0x23, 252, 848, 700, [63])],
         [new(0x21, 172, 700, 565, [43]), new(0x22, 184, 782, 686, [46]), Tile1F, Tile2F, Tile35],
-        [new(0x58, 64, 338, 179, [16]), Tile35, new(0x1D, 784, 3335, 3203, [64, 0, 64, 0, 64, 0, 4])]
+        [new(0x58, 64, 338, 179, [16]), Tile35, Tile1D],
+        [Tile1D, new(0x26, 132, 565, 417, [33], [12, 126, 288, 417])]
     ];
 
     public static X1HighwayGraphics Start(int group) =>
         group > 0 && group < Pages.Length ? new(group, 0, 0, 0, 0) : default;
     public bool Active => Group != 0;
+
+    // A main pass which was delayed by the decoder must finish before
+    // task $60 continues. No new controller tick runs in that interval.
+    public int SuspendedClocks { get; init; }
+    private const int ResumeBudget = 335000; // Full NTSC interval minus estimated NMI work.
 
     public X1GraphicsSample CompletedDecode() => Active && Upload == 1
         ? new(Group, Pages[Group][Page].Key, false, 0) : default;
@@ -66,8 +95,11 @@ public readonly record struct X1HighwayGraphics(int Group, int Page, int Progres
         if ((uint)Group >= Pages.Length || (uint)Page > Pages[Group].Length || (uint)PreviousTiles > 255)
             return false;
         if (Page == Pages[Group].Length)
-            return Upload == 0 && Progress == 0;
+            return Upload == 0 && Progress == 0 && SuspendedClocks == 0;
         var descriptor = Pages[Group][Page];
+        if (SuspendedClocks != 0)
+            return SuspendedClocks is > 0 and < ResumeBudget && Upload == 0 && Progress > 0 &&
+                descriptor.NextPoll(Progress) == Progress;
         return (uint)Upload <= descriptor.Transfers.Length &&
             (Upload == 0 ? (uint)Progress < descriptor.LastPoll : Progress == 0);
     }
@@ -83,7 +115,20 @@ public readonly record struct X1HighwayGraphics(int Group, int Page, int Progres
         int tiles = work.TileRequests;
         if (Upload == 0)
         {
-            int clocks = work.Available - 256 * PreviousTiles - (Progress == 0 ? 5000 : 0);
+            bool resuming = SuspendedClocks != 0;
+            int clocks = resuming ? ResumeBudget - SuspendedClocks
+                : work.Available - 256 * PreviousTiles - (Progress == 0 ? 5000 : 0);
+            if (!resuming && work.MainClocks.HasValue && Progress != 0)
+            {
+                int nextPoll = job.NextPoll(Progress);
+                // The task already in flight keeps the CPU up to the next
+                // poll. Do not charge those clocks twice if both tasks fit.
+                if (nextPoll > Progress + clocks)
+                {
+                    sample = new(Group, job.Key, true, tiles);
+                    return new(Group, Page, nextPoll, 0, tiles) { SuspendedClocks = nextPoll - Progress - clocks };
+                }
+            }
             int done = Progress + System.Math.Max(0, clocks);
             // $80:B2C6 polls before decrement. The final 31 groups cannot
             // yield, even if the interval ends partway through the copy.

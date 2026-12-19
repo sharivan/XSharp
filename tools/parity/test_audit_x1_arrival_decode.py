@@ -31,6 +31,21 @@ class ArrivalDecodeTests(unittest.TestCase):
         self.assertEqual((3, 3), decode.literal_counts(stream, 0, 33))
         self.assertEqual((2, 0), decode.literal_counts(stream, 0, 1))
 
+    @unittest.skipUnless(ROM, 'Provide X1 Rev 1 ROM')
+    def test_car_pages_include_every_intermediate_poll(self):
+        rom = decode.read_rom(Path(ROM).read_bytes())
+        jobs = list(decode.queue(rom, group=7))
+        self.assertEqual([(0x1D, 784, 3335, (64, 0, 64, 0, 64, 0, 4)), (0x26, 132, 565, (33,))],
+                         [(j.key, j.groups, j.literals, j.transfers) for j in jobs])
+        expected = [[87, 259, 364, 506, 618, 794, 926, 1083, 1180, 1320, 1452, 1587,
+                     1726, 1821, 1951, 2087, 2227, 2376, 2504, 2646, 2810, 2924, 3071, 3203],
+                    [12, 126, 288, 417]]
+        for job, prefixes in zip(jobs, expected):
+            descriptor = 0x376F7 + 5 * job.key
+            source = (rom[descriptor + 4] & 127) * 0x8000 + (decode.word(rom, descriptor + 2) & 0x7FFF)
+            self.assertEqual(prefixes, [decode.literal_counts(rom, source, count)[0]
+                                        for count in range(job.groups % 32 + 1, job.groups + 1, 32)])
+
     def test_upload_waits_for_threshold_and_separator(self):
         self.assertEqual((64, 0, 64, 0, 64),
                          decode.uploads(bytes.fromhex('80 60 ff 80 64 ff 80 e8'), 0))

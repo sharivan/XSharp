@@ -271,9 +271,81 @@ public sealed class X1HighwayGraphicsTests
         Assert.Equal(expected, X1HighwayWork.ChangedColumns(previous, current));
 
     [Fact]
+    public void DecoderCanDelayTheMainPassAndThenOverrunItsOwnLastPoll()
+    {
+        // $1D has processed 564 groups at this boundary. Its next poll
+        // includes the group at 192 remaining. Even a light main pass can
+        // overrun if the decoder has not yet returned control.
+        var start = X1HighwayGraphics.Start(7) with { Progress = 1118960 };
+        var work = new X1HighwayWork { MainClocks = 222600 };
+        var paused = start.Advance(work, out var sample, out bool overrun);
+        Assert.False(overrun);
+        Assert.Equal(new X1GraphicsSample(7, 0x1D, true, 0), sample);
+        Assert.Equal(1176164, paused.Progress);
+        Assert.Equal(12304, paused.SuspendedClocks);
+        Assert.True(paused.IsValid());
+        Assert.False((paused with { Progress = paused.Progress + 1 }).IsValid());
+        Assert.False((paused with { Upload = 1 }).IsValid());
+        Assert.False((paused with { SuspendedClocks = -1 }).IsValid());
+
+        var saved = JsonSerializer.Deserialize<X1HighwayGraphics>(JsonSerializer.Serialize(paused));
+        Assert.Equal(paused, saved);
+        var tail = saved.Advance(default, out sample, out overrun);
+        Assert.True(overrun);
+        Assert.True(sample.Busy);
+        Assert.Equal(0, tail.SuspendedClocks);
+        Assert.Equal(new X1GraphicsSample(7, 0x1D, false, 0), tail.CompletedDecode());
+        Assert.Equal(1, tail.Upload);
+
+        // At exactly the same decoder position the pass fits without the
+        // two column updates. Budget spent reaching the poll is counted once.
+        var fits = start.Advance(work with { MainClocks = 182000 }, out _, out overrun);
+        Assert.False(overrun);
+        Assert.Equal(0, fits.SuspendedClocks);
+        Assert.Equal(1204460, fits.Progress);
+    }
+
+    [Theory]
+    [InlineData(200195, false)]
+    [InlineData(200196, true)]
+    [InlineData(262039, true)]
+    [InlineData(262040, false)]
+    public void SecondCarPageCanOnlyYieldBeforeItsLastPoll(int progress, bool overrun)
+    {
+        var start = X1HighwayGraphics.Start(7) with { Page = 1, Progress = 136980 };
+        var work = new X1HighwayWork { MainClocks = 267500 - (progress - start.Progress) };
+        var result = start.Advance(work, out var sample, out bool missed);
+        Assert.Equal(overrun, missed);
+        Assert.Equal(0x26, sample.Key);
+        Assert.Equal(progress < 262040, sample.Busy);
+        Assert.Equal(progress >= 200196 ? 1 : 0, result.Upload);
+        Assert.True(result.IsValid());
+    }
+
+    [Fact]
+    public void CarLoadIncludesFragmentsAndTheirDisplayPass()
+    {
+        var main = new X1HighwayMainWork();
+        main.RoadAttacker(100, 4, true, 15, 1);
+        main.RoadAttacker(165, 2, false, 16, 12);
+        main.RoadShot(120);
+        main.Submit(8, 90);
+        Assert.False(main.Overruns(2, 0));
+        var hidden = main;
+        for (int i = 0; i < 6; i++)
+        {
+            hidden.RoadDebris(110, 32, false, i);
+            main.RoadDebris(110, 32, i % 2 == 0, i);
+        }
+        Assert.False(hidden.Overruns(2, 0));
+        Assert.False(main.Overruns(0, 0));
+        Assert.True(main.Overruns(2, 0));
+    }
+
+    [Fact]
     public void InvalidQueuesCannotEnterTheScheduler()
     {
-        foreach (var invalid in new[] { -1, 0, 7, 8, 255 })
+        foreach (var invalid in new[] { -1, 0, 8, 255 })
             Assert.False(X1HighwayGraphics.Start(invalid).Active);
         var state = X1HighwayGraphics.Start(1);
         Assert.True(state.IsValid());

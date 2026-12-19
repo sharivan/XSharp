@@ -143,11 +143,16 @@ dispatches during the Crusher encounters. The falling decks account
 for six more waits in clip 0 and seven in clip 1. Road edits account
 for four waits in clip 2, with no false positives in clip 3. All 64
 repeated samples in these four clips match on the tested routes.
-Clips 4 and 5 still require a broader model of task
-progress and available CPU budget, including variable decoder work,
-actor and OAM work, NMI transfers and audio acknowledgements. Preserve
-the distinction between sampling the controller, resuming a task and
-beginning a new stage update. Validate those boundaries against the
-original task records and clocks before evaluating actor state.
+The [car and decoder work](highway-graphics.md#group-7-needs-the-intermediate-polls)
+adds four main waits and two decoder tails in clip 4. Clip 5 has no
+repeated logic samples. The continuous run from READY through the cars
+now covers 70 holds across 6,001 samples. The next 2,719 samples in
+Vile include another 40 holds, checked both in isolation and after the
+drive through the previous six movies. After that transition the stage
+clock stops. The replay still checks save/restore consistency to the end.
+The timing model uses estimated costs and requires strict X1 physics
+and `sv_x1_transfer_timing 1`. The results
+apply to these routes. Other combinations of actors, transfers and input
+can still cross a different timing boundary.
 Using captured holds to pace the replay remains a diagnostic comparison
 and cannot establish whole-scene parity.

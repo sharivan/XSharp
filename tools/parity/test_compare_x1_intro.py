@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import unittest
 
-from compare_x1_intro import (SIZE, audio_transfers, audit_arrival, audit_arrival_effects, audit_charge,
+from compare_x1_intro import (SIZE, audio_transfers, audit_arrival, audit_arrival_effects, audit_bomb_motion, audit_charge,
                               audit_graphics, audit_jump_guns, audit_splitters,
                               audit_trace, audit_video_holds, capture_motion, check_continuation, check_transfer_ticks, compare)
 
@@ -602,6 +602,25 @@ class IntroTests(unittest.TestCase):
         shell['sprite']['frame'] = 29
         shell['y'] -= 1
         self.assertEqual(0, self.score()['exact']['roadShellsSample'])
+
+    def test_bomb_fraction_flight_and_stationary_fuse(self):
+        memory = bytearray(SIZE)
+        index = 0x1428
+        memory[index:index+11] = bytes([1, 0, 0, 0, 168, 1, 0, 24, 2, 0, 11])
+        bomb = dict(type='BombBeenBomb', MarkedToRemove=False, Spawning=True,
+                    x=424*256, y=536*256, sprite=dict(vx=128*256, vy=0))
+        self.assertEqual((1, True), audit_bomb_motion([bomb], memory))
+        memory[index+1] = 2
+        bomb.update(Spawning=False, CurrentStateID=0)
+        self.assertEqual((1, False), audit_bomb_motion([bomb], memory))
+        memory[index+26] = 128
+        self.assertEqual((1, True), audit_bomb_motion([bomb], memory))
+        memory[index+1] = 4
+        bomb.update(CurrentStateID=1, sprite=dict(vx=0, vy=0))
+        self.assertEqual((1, True), audit_bomb_motion([bomb], memory))
+        bomb['y'] -= 24*256
+        self.assertEqual((1, False), audit_bomb_motion([bomb], memory))
+        self.assertEqual((1, False), audit_bomb_motion([], memory))
 
     def test_road_shot_fraction_and_initialization(self):
         index = SIZE + 0x1428

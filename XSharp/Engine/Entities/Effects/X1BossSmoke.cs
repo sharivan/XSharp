@@ -15,7 +15,9 @@ public sealed class X1BossSmoke : Smoke, IX1GravityPoolEffect
     // $80:D345 visits each small record once in increasing address order.
     // A car can still see a later puff on its final update. A new puff
     // placed before the car must wait for the next sweep.
-    public override int ControllerPriority => UpdateAfterCamera ? 200 + NativeSlot : base.ControllerPriority;
+    // The armor also allocates at $83:D80D before this sweep. A dying
+    // puff must still own its slot then, even with a lower entity index.
+    public override int ControllerPriority => 200 + NativeSlot;
     public override bool InitializeInCurrentUpdate => Engine.UpdatePlayerPhysicsBeforeActors && NativeSlot > exhaustSourceSlot;
 
     // $83:D80D allocates before drawing direction. Failed allocation

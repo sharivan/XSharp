@@ -49,6 +49,24 @@ public partial class CommonEnemyIntegrationTests
         Assert.Null(engine.CaptureX1Transfers());
     }
 
+    [Theory]
+    [InlineData(16, 4, true, false)]
+    [InlineData(16, 5, false, false)]
+    [InlineData(16, 3, true, true)]
+    [InlineData(18, 4, true, true)]
+    public void IntroTransferTiredPoseIncludesExactlyOneQuarterOnlyOnStrictX1(
+        int capacity, int hp, bool strict, bool other)
+    {
+        PrepareCarrierImport(false);
+        engine.HealthCapacity = capacity;
+        var player = Target();
+        player.Health = hp;
+        player.ApplyConsolePhysics(PlayerPhysicsProfile.MegaManXStrict);
+        Assert.Equal(strict, player.Tired);
+        player.ApplyConsolePhysics(PlayerPhysicsProfile.FromName("x2"));
+        Assert.Equal(other, player.Tired);
+    }
+
     [Fact]
     public void IntroTransferGraphicsRequireStrictPhysicsAndValidateSaveCursors()
     {
@@ -74,6 +92,8 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(state, engine.CaptureX1Transfers());
         Assert.Throws<InvalidDataException>(() => engine.RestoreX1Transfers(
             """{"Graphics":{"Group":1,"Page":-1}}"""));
+        Assert.Throws<InvalidDataException>(() => engine.RestoreX1Transfers(
+            """{"Graphics":{"Group":7,"Page":0,"Progress":1176164,"SuspendedClocks":100}}"""));
         Assert.Equal(state, engine.CaptureX1Transfers());
         engine.RestoreX1Transfers(null);
         Assert.Null(engine.CaptureX1Transfers());

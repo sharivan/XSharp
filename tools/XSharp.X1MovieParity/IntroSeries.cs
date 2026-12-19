@@ -263,7 +263,7 @@ internal static partial class Program
 
             // Standalone arrival imports must be checked before any controller
             // gets a chance to correct the pose, slot ownership or camera.
-            if ((first is 1 or 2 or 3 || first >= 5) && clip == first)
+            if (first != 0 && clip == first)
             {
                 frame = 0;
                 RecordSample();
@@ -272,6 +272,7 @@ internal static partial class Program
             var restored = new HashSet<byte>();
             bool restoredMainTask = false, restoredDeck = false, restoredDebris = false;
             var restoredGroups = new HashSet<int>();
+            bool restoredPoll = false, restoredTail = false;
             void RoundTrip()
             {
                 var host = (IDemoStateHost)engine;
@@ -325,7 +326,21 @@ internal static partial class Program
                         RoundTrip();
                         restoredDebris = true;
                     }
-                    if (snapshots && engine.HighwayGraphicsSample is { Busy: true, Group: > 0 } sample &&
+                    if (snapshots && engine.HighwayGraphicsSample is { Busy: true, Group: 7 } &&
+                        engine.PendingX1MainTask && !restoredPoll)
+                    {
+                        RoundTrip();
+                        Require(engine.PendingX1MainTask, "Lost the main task suspended at a decoder poll");
+                        restoredPoll = true;
+                    }
+                    else if (snapshots && restoredPoll && !restoredTail)
+                    {
+                        Require(!engine.PendingX1MainTask && engine.HighwayGraphicsSample.Busy,
+                            "The resumed task did not reach the decoder tail");
+                        RoundTrip();
+                        restoredTail = true;
+                    }
+                    else if (snapshots && engine.HighwayGraphicsSample is { Busy: true, Group: > 0 } sample &&
                         restoredGroups.Add(sample.Group))
                     {
                         RoundTrip();
@@ -338,6 +353,9 @@ internal static partial class Program
                     Require(restoredMainTask && restoredGroups.IsSupersetOf([1, 2, 3, 4]), "Missing highway snapshots");
                 if (snapshots && clip == 2)
                     Require(restoredMainTask && restoredGroups.IsSupersetOf([5, 6]), "Missing road collapse snapshots");
+                if (snapshots && clip == 4)
+                    Require(restoredMainTask && restoredGroups.Contains(7) && restoredPoll && restoredTail,
+                        "Missing Road Attacker or decoder snapshots");
                 if (snapshots && clip == 6)
                     Require(restored.SetEquals([0x23, 0x24, 0x25, 0x26]), "Missing suspended controller snapshots");
             }

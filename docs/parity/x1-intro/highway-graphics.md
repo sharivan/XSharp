@@ -433,12 +433,67 @@ groups left. At 714 it finishes in the last uninterruptible tail.
 The next page, $26, starts at 723 and reaches 31 remaining at 725,
 followed by the tail at 726.
 
-To model this case, retain each poll's cumulative cost and account for
-decoder work from the video boundary through the next poll before
-admitting work for the next stage update. When the main pass overruns,
-resume the unfinished pass with a fresh video interval, including the
-remaining OAM work. The two adjacent holds have distinct causes.
-The traffic/exhaust rates above do not describe the Road Attacker
-controller, its driver, damage flicker, shot or its debris. Validate
-those costs separately before enabling the group. The group 8 carrier
-uses the [separate arrival budget](arrival-decode.md).
+Group 7 comes from `$86:B6CC`. Task $60 reads `$9F:81EE` and `$9F:C666`.
+The ROM test in `test_audit_x1_arrival_decode.py` counts the literal bits
+through **every** poll. The first prefix includes `groups % 32 + 1`
+groups, then each further prefix adds 32. The model charges 1,804 clocks
+per group, 40 per literal and 328 per poll. At the start of a dispatch,
+an interrupted decoder can hold the CPU up to the next poll. If the main
+pass still fits, the decoder has already advanced by that amount and the
+estimate counts it only once. Otherwise the save state keeps the poll
+position and the remaining main work. The next video interval pays the
+remainder from an estimated 335,000 clocks without another stage dispatch.
+The decoder can then miss its final poll independently. For $26 reaching
+the poll exactly at 200,196 clocks also commits the final 31 groups.
+
+| Page | Groups | Literals | Last poll | End | Requested tiles |
+| --- | ---: | ---: | ---: | ---: | --- |
+| $1D | 784 | 3,335 | 1,494,404 | 1,555,608 | 64, wait, 64, wait, 64, wait, 4 |
+| $26 | 132 | 565 | 200,196 | 262,040 | 33 |
+
+The player shares `$1F25` with the stage. At exactly 4/16 HP the strict
+X1 profile uses the tired pose (`$81:9A70`). Its first idle transition
+at `$AF:A3EF` changes $1E to $00 at 708 and requests 32 tiles. At 716
+the pre-walk shot at `$81:9496` requests 30. Jump preparation branches
+from `$81:83C9` without replacing the current pose. The $20 reload at
+719 needs 32 and blocks the stage request. At 722 the 31 tiles for $21
+leave room to **start** the final four-tile request, for a total of 35.
+The next 32-tile request at 727 postpones $26 until 728.
+
+### Car work and the preceding child slots
+
+The Road Attacker estimate uses assembly $1F for the two halves and
+fragments, plus the $21 projectile. The controller estimates are 25,000
+for driving, 26,800 for coasting, 14,000 for stopped and 6,500 during
+destruction. Contact at `$81:DE1C` costs an additional estimated 8,000.
+The fragment pass at `$81:F36E` incurs allocation work even while hidden.
+`$81:8271` skips the player's OBJ submission on alternating protected
+updates. The tile pass still runs. These estimates are route-calibrated
+and do not model the CPU instruction by instruction.
+
+On the tested route this produces main-task waits at 582, 594 and 751
+as well as the interrupted pass at 713. The jump pressed at 582 reaches
+the next stage update at 583. The two decoder tails account for 714 and
+726. All 28 occupied queue samples agree on group, page, busy status
+and total DMA tiles. The save regression restores the first car wait,
+active group, interrupted main pass and decoder tail separately. The
+group 8 carrier uses the [separate arrival budget](arrival-decode.md).
+
+Two earlier discrepancies were invisible in a standalone import.
+
+* The Bomb Been launcher at `$82:A05B..A068` overwrites only the integer
+  coordinates of a reused child slot. In the falling floor movie the
+  bombs inherit $A8/$18 and $A8/$D8. The planted positions leave $28/$98
+  and $28/$58 for later projectiles. Losing those bytes changed the
+  Road Attacker comparison starting at TAScar 243. The new check covers
+  287 bomb observations, including launch, fractional position, flight
+  speed, stationary fuse, blast and retirement. It groups planted phases
+  together. Blink cadence and unused speed words after landing remain
+  outside this comparison.
+* `$80:D4EA` scans $0E68 before $0EA8. During both deliveries
+  `$81:DA96/$81:DAC8` read the carrier's **current** position. A recycled
+  engine index could move the car first. The relative error matched the
+  preceding carrier displacement on all 204 descent and launch samples.
+  The first car survived four extra updates and delayed the RNG advance
+  at 236. Linked cars now run after the carrier and before their shell and
+  clamp, independent of entity allocation order.

@@ -66,6 +66,53 @@ do not establish their original-game identity or equivalence.
 | Cars before Vile | 395/489 | 393/489 | 0/416 |
 | Vile continuation | 0/3107 | 0/3107 | 0/2509 |
 
+### Continuation checks with transfer timing
+
+The current [measured runs](slot-replay.json) separate the ordinary
+playback clock from the opt-in transfer model. To regenerate the model
+comparison, use the command in [Continuous and segment replay](#continuous-and-segment-replay)
+with a new output directory. The strict host sets the transfer option
+for the `transfers` and `snapshots` runs. Start the independent tests
+from their movie states. For the continuous run use only the initial
+READY alignment and never reset at a clip boundary.
+
+The table below uses the uninterrupted `transfers0` run. The first
+percentage requires position, stored velocity, camera and HP together.
+The controller column checks the tracked player state separately.
+The last column counts exact mapped actor positions on updates where
+either side has actors. An integer coordinate match does not cover
+internal state, subpixels or unmapped logical entities.
+
+| Clip | Motion, camera and HP | Agreement | Player controller | Mapped actor positions |
+| --- | ---: | ---: | ---: | ---: |
+| First Bee Blader after READY | 2182/2182 | 100% | 2182/2182 | 1146/1146 |
+| Second Bee Blader | 703/703 | 100% | 703/703 | 391/391 |
+| Falling floor | 1108/1108 | 100% | 1108/1108 | 236/236 |
+| Jamminger | 349/349 | 100% | 349/349 | 142/142 |
+| TAScar | 1170/1170 | 100% | 1170/1170 | 1170/1170 |
+| Cars before Vile | 489/489 | 100% | 489/489 | 416/416 |
+| Vile | 2921/3107 | 94.01% | 2921/3107 | 2509/2509 |
+| Total | 8922/9108 | 97.96% | 8922/9108 | 6010/6010 |
+
+No movie in the table qualifies for the whole-scene registry yet.
+
+The snapshot test compares the entire serialized **trace row** on every
+sample. It covers each field emitted by the host, including inactive or
+hidden objects included by the trace. It does not compare every machine
+register. A separate copy of the wheels' animation cursor after a load
+used to leave the Road Attacker on a stale image at TAScar 583. Restore
+the reference shared between `OriginalAnimation` and `motion.Wheels`.
+Without that fix, 694 rows in clip 4 and 42 rows in clip 5 differed even
+though every player and camera value agreed.
+
+The Vile escape tests a second allocation-order hazard. The routine at
+`$83:D80D` requests a smoke slot before the small-effect sweep at
+`$80:D345`. At 1716 slot 0 reaches zero horizontal speed. It is still
+occupied when the next puff requests slot 3 at 1717. Slot 0 retires
+later in the same dispatch. Running smoke first just because its engine
+index is smaller changes subsequent subpixel coordinates, including
+the boarding clamp at 1834. Keep the smoke sweep in native slot order.
+
 ### Independent carrier imports
 
 The original Intro movies were cut at identical 8 KiB WRAM boundaries.
@@ -94,7 +141,7 @@ Its counters are reported under `initial`, separately from the input frames.
   stationary unloaded pair is imported here. Both slots are retained
   even while offscreen. The 28-tick timer and the shell's independent
   animation survive the import. Destruction still rolls the drop normally.
-* $81:F35E has already initialized small effect $0F. Resume its own
+* $81:F36E has already initialized small effect $0F. Resume its own
   validated animation cursor, delay, image and visibility as well as the
   fixed-point position and velocity. Small explosions $02/$05 use the
   durations at $AF:A85D. Their sound belongs to the original spawn.
@@ -136,13 +183,21 @@ recorded clock it matches all 47. Occupancy counts include updates where
 only one side has a shot.
 
 The [highway graphics scheduler](highway-graphics.md) models groups 1 through
-6. The comparison checks its state against the original and verifies the
+7. The comparison checks its state against the original and verifies the
 [splitters](splitter-retirement.md) that request those transfers. The
 [charge clock](../x1-charge-admission.md) also runs during the spawn beam.
 With transfer timing enabled, the autonomous run matches the tracked
 player controller, motion, HP, camera and random state on 2,182 samples
-after the READY handoff and every update of the next three movies
-(703, 1,108 and 349 samples). The continuous run also checks ammunition,
+after the READY handoff and every update of the next five movies
+(703, 1,108, 349, 1,170 and 489 samples). That gives 6,001 samples up
+to the handoff to Vile. Through the encounter, motion and camera match
+for another 2,921 consecutive samples. The first difference is at Vile
+2922 as the original tears the stage down. The save/restore run must
+match the uninterrupted engine trace for all 9,108 samples, including
+the remaining 186 after that boundary. This checks repeatability, while
+the original comparison still requires separate checks for each field.
+
+The continuous run also checks ammunition,
 explosions and the four terrain-related waits in the
 [falling road section](highway-graphics.md#falling-road-and-jamminger-handoff).
 The falling deck and hull generate stationary effects and debris, including
@@ -274,7 +329,15 @@ The Jamminger segment now passes this check on all 349 updates. Its
 independent replay also matches buster position and stored velocity
 on all 123 occupied updates.
 
-In autonomous TAScar playback all 1,170 mapped enemy rosters match.
+With `sv_x1_transfer_timing 1`, both the continuous `transfers0` and
+the standalone `transfers4` runs match all 1,170 tracked TAScar updates.
+This includes the six repeated samples, 429 projectile checks and 118
+buster checks. Both runs continue through the 489 updates before Vile.
+See [car work and child slots](highway-graphics.md#car-work-and-the-preceding-child-slots)
+for the differences between the two paths that required separate tests.
+
+In the comparison with transfer timing **off** (`local4`), all 1,170
+mapped enemy rosters match.
 Motion, dispatch family, camera position, health, RNG, mapped enemy
 positions, shell images and Road Attacker shots agree through 581.
 The first difference in these metrics is at 582. HP matches on 1,166
@@ -743,7 +806,7 @@ contains driver hit stun but no nonlethal hit on a chassis with a rider.
 The stage transitions 2 to 4, 4 to 6 and 6 to 8 dispatch the three lists
 at $81:DB56 in reverse order from $86:C8F5 (6, 6 and 12 pieces).
 The first two groups precede the final destruction sequence. Returning
-from hit stun must not duplicate a group. Small effect $0F at $81:F35E
+from hit stun must not duplicate a group. Small effect $0F at $81:F36E
 reads a nine-byte record from $86:DC76, mirrors horizontal offset and
 speed for right-facing cars, and selects a script in assembly $1F. Each
 subsequent update applies gravity of 64/256 px per tick before translation.
@@ -758,7 +821,7 @@ Each sample uses the captured simulation clock and the post-scroll camera
 relative to the car's launch coordinates. The test compares displacement,
 speed, image index, animation timer, display eligibility and removal.
 
-Initialization at $81:F35E ends by jumping to $84:8F07 without submitting
+Initialization at $81:F36E ends by jumping to $84:8F07 without submitting
 a sprite. Subsequent ticks call $82:80B4 only if ($0B9C XOR piece) is odd.
 The viewport check uses $1E4D/$1E50 with half-open pixel intervals
 [-32,288) and [-16,240) for the original view. An out-of-range piece
@@ -875,8 +938,8 @@ The source byte checks and boundary cases are in RoadAttackerSpawnTests.
 
 Clip 5 frames 46-149 and 291-394 cover two launches. The carrier occupies
 $0E68 and the car occupies $0EA8. Each run starts from the recorded car
-position. $81:DA86 tracks the carrier for 68 updates, lowering the car in
-steps with a final five-update hold. $81:DAB8 moves it left for 34 updates.
+position. $81:DA96 tracks the carrier for 68 updates, lowering the car in
+steps with a final five-update hold. $81:DAC8 moves it left for 34 updates.
 Both routines use integer carrier coordinates and keep the car's fractional
 bytes. Pursuit starts at -570/256 pixels per update.
 
@@ -2246,3 +2309,42 @@ the logic counter and VRAM, CGRAM and OAM stay unchanged.
   used for appearance. Capture again at normal speed before using them to
   establish exact display timing. CPU observations alone cannot certify
   which image was displayed.
+
+### Checking visual timing against the fixed-color controller
+
+A matching pair of images only shows that the two capture modes agree.
+The scene's color ramp provides a separate timing check. Use the seven
+numbered captures and the normal and stepped subdirectories of an
+independent Jamminger recording. Set `XSHARP_TEST_X1_JAMMINGER_VIDEO` to
+their parent directory to run the same image checks in the Python suite.
+The controller test uses the two other environment variables below.
+
+```powershell
+python -B tools/parity/audit_x1_highway_color.py --rom $env:XSHARP_TEST_ROM_X1_REV1 --captures $env:XSHARP_TEST_X1_INTRO_CAPTURES --jamminger-video $env:XSHARP_TEST_X1_JAMMINGER_VIDEO
+```
+
+The `$19` event at `$82:F03A` tests the stage number. In the Intro the
+path through `$82:F0D9` reserves a single `$11` object. The same ID in
+stage 1 selects a different routine. The dispatcher at `$80:D39B` calls
+`$82:FD0A` for `$11`. It compares the foreground camera left edge with
+16 anchors at `$86:E4BC`. Between adjacent anchors the intensity is the
+distance to the nearer edge minus 64, divided by 12, floored and clamped
+to 0 through 7. It is zero after the final anchor. The auditor checks
+the entire 16-byte controller record at `$1D08`, including the scratch
+words, and the three shadow bytes for COLDATA. The seven movies include
+9,348 samples counting initial states, 9,092 active records and 184
+intensity changes. The dialogue takes precedence on 1,932 samples.
+
+In Jamminger the changes in WRAM at 55, 64, 72, 80, 88, 96 and 104 first
+appear in images 56, 65, 73, 81, 89, 97 and 105. The test checks all
+51 consecutive images from 55 to 105 against the scroll and registers
+of the preceding sample. It tracks 512 foreground pixels and 256
+background pixels in each. The foreground uses full RGB555 subtraction
+of `(n, n, n >> 1)` with saturation. BG2 retains its colors under its
+own scroll. Substituting only the current color registers fails at all
+seven changes. A single filter over the entire output would shade BG2
+incorrectly. The existing Bee Blader palette also has its own shading.
+
+This checks the native reference and capture alignment. The general
+layer and OBJ composition in XSharp, and the controller's player-death
+branch, still require separate verification.

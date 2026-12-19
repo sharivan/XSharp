@@ -4,6 +4,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from hashlib import sha256
 from io import StringIO
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -68,6 +69,20 @@ client = {
     end,
 }
 """
+
+
+class FallingFloorCaptureTests(unittest.TestCase):
+    @unittest.skipUnless(os.environ.get('XSHARP_TEST_X1_FALLING_FLOOR_VIDEO') and
+                         os.environ.get('XSHARP_TEST_X1_INTRO_CAPTURES'),
+                         'Requires the legacy, normal and stepped falling floor captures')
+    def test_normal_and_stepped_images_and_memory_against_the_same_movie(self):
+        folder = Path(os.environ['XSHARP_TEST_X1_FALLING_FLOOR_VIDEO'])
+        legacy = Path(os.environ['XSHARP_TEST_X1_INTRO_CAPTURES']) / '2'
+        receipt = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/frame-advance-falling-floor.json'
+        result = compare(folder / 'normal', folder / 'stepped', json.loads(receipt.read_bytes()), legacy=legacy)
+        self.assertEqual(1109, result['samplesIncludingInitial'])
+        self.assertTrue(result['legacy']['sceneMatches'])
+        self.assertTrue(result['legacy']['traceMatches'])
 
 
 class MovieCaptureOptionsTests(unittest.TestCase):

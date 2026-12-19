@@ -215,14 +215,19 @@ public class BombBeen : Enemy, IFSMEntity<BombBeenState>
         var pool = Engine.UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(Engine, 0x1428, 64, 8) : null;
         if (pool is { Pool.HasFree: false } || Engine.Entities.Count >= Consts.MAX_ENTITIES)
             return;
-        BombBeenBomb bomb = Engine.Entities.Create<BombBeenBomb>(new
-        {
-            Origin = (Origin.X.Floor(), Origin.Y.Floor() + BOMB_DROP_OFFSET),
-            Velocity = (speed, 0)
-        });
+        BombBeenBomb bomb = Engine.Entities.Create<BombBeenBomb>(new { Velocity = (speed, 0) });
+        // OnPostSpawn reapplies init parameters. Keep the resolved position
+        // outside that dictionary so neither coordinate is rounded twice.
+        bomb.Origin = (Origin.X.Floor(), Origin.Y.Floor() + BOMB_DROP_OFFSET);
 
-        if (pool != null && !pool.TryReserveUntilDeath(bomb, out _))
-            throw new System.InvalidOperationException("Bomb Been projectile allocation changed.");
+        if (pool != null)
+        {
+            if (!pool.TryReserveUntilDeath(bomb, out var slot))
+                throw new System.InvalidOperationException("Bomb Been projectile allocation changed.");
+            // X1 $82:A05B..A068 replaces the two integer coordinates only.
+            // The next owner of this child slot inherits the fractions too.
+            bomb.Origin = slot.ApplyFractions(bomb.Origin);
+        }
         bomb.Spawn();
     }
 

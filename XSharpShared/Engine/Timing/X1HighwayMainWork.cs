@@ -2,7 +2,7 @@ using System;
 
 namespace XSharp.Engine.Timing;
 
-/// <summary>Estimated extra work of X1 highway Crushers, falling decks and collapsing road sections. This
+/// <summary>Estimated extra work of X1 highway Crushers, falling decks, road collapses and cars. This
 /// models main-task dispatch pressure, independently of task $60 decoding.
 /// See docs/parity/x1-intro/highway-graphics.md for scope and calibration.</summary>
 public struct X1HighwayMainWork
@@ -11,6 +11,7 @@ public struct X1HighwayMainWork
     private bool wreck, deck;
 
     public readonly bool FallingDeck => wreck && deck;
+    public bool HasRoadAttacker { readonly get; private set; }
     public bool CollapsingRoad { readonly get; private set; }
 
     // The controllers, collision sweeps and OBJ list are run even without
@@ -20,7 +21,7 @@ public struct X1HighwayMainWork
         (FallingDeck ? wreckClocks : clocks + 1270 * shots * actors);
 
     public readonly bool Overruns(int columns, int priorTiles) =>
-        (bodies != 0 || FallingDeck || CollapsingRoad) && Clocks(columns, priorTiles) > X1HighwayWork.DispatchBudget;
+        (bodies != 0 || FallingDeck || CollapsingRoad || HasRoadAttacker) && Clocks(columns, priorTiles) > X1HighwayWork.DispatchBudget;
 
     // $80:D6A7..D76A still visits rejected parts. Approximate the fraction
     // of a multi-part assembly that makes it past the horizontal tests,
@@ -192,6 +193,54 @@ public struct X1HighwayMainWork
         shots++;
         clocks += 4700;
         Submit(parts, x);
+    }
+
+    // $81:D551 updates both halves of each car. Each has its own OBJ
+    // submission, including the shell of a car that has lost its driver.
+    private void RoadAssembly(int image, int x)
+    {
+        // Assembly $1F, low seven bits of the image number.
+        ReadOnlySpan<byte> parts = [18, 14, 10, 10, 21, 25, 25, 25, 25, 21, 21, 21, 28, 24, 9, 9, 9, 4, 4, 6, 4, 4, 2, 2, 2, 2, 1, 11, 11, 34, 13, 1, 6, 5, 6, 5, 7];
+        if ((uint)image < parts.Length)
+            Submit(parts[image], x);
+    }
+
+    public void RoadAttacker(int x, int phase, bool passenger, int wheels, int shell)
+    {
+        HasRoadAttacker = true;
+        clocks += phase switch { 2 => 25000, 4 => 26800, 6 => 14000, 8 => 6500, _ => 6200 };
+        if (passenger && phase is 4 or 6)
+            clocks += 8000;
+        RoadAssembly(wheels, x);
+        RoadAssembly(shell, x);
+    }
+
+    public void RoadShot(int x)
+    {
+        clocks += 3800;
+        Submit(2, x);
+    }
+
+    public void RoadDebris(int x, int image, bool visible, int? allocatedSlot)
+    {
+        clocks += 1600;
+        if (visible)
+        {
+            clocks += 450;
+            RoadAssembly(image, x);
+        }
+        if (allocatedSlot is int slot)
+            clocks += 2800 + 140 * slot;
+    }
+
+    public void RoadPlayer(bool walking, bool falling, bool charging)
+    {
+        if (walking)
+            clocks += 8000;
+        else if (falling)
+            clocks += 5200;
+        if (charging)
+            clocks += 7400;
     }
 
     public void Link() => clocks += 1725;

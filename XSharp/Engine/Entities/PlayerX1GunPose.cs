@@ -42,7 +42,7 @@ public partial class Player
         if (Standing)
         {
             // $81:9A70 selects the tired gun pair at or below one quarter.
-            return X1ArmBusterControl.GunPose(Health <= Engine.HealthCapacity.Floor() / 4 ? (byte)0x1D : (byte)0, 0);
+            return X1ArmBusterControl.GunPose(Tired ? (byte)0x1D : (byte)0, 0);
         }
         return null;
     }
@@ -73,6 +73,18 @@ public partial class Player
     internal (int Parts, int Tiles) X1HighwayPose()
     {
         bool newShot = Shooting && shotFrameCounter == 1;
+        if (Standing && !Shooting && Tired)
+        {
+            // $AF:A3EF. The transition to idle keeps the previous pose.
+            // Setup consumes the first of ten ticks on image $1E.
+            int frame = CurrentAnimation?.CurrentFrame ?? 0;
+            if (frame is >= 2 and <= 10)
+                return (9, frame == 2 ? 30 : 0);
+            if (frame == 11)
+                return (8, 32);
+        }
+        if (PreWalking && Shooting)
+            return (7, newShot ? 30 : 0); // $81:9496 selects $31 before the tile pass.
         if (WalkingOnly)
         {
             // OBJ headers at $8D:8210, tile lengths at $85:A597.
@@ -90,6 +102,8 @@ public partial class Player
         if (jumping && !WallJumping && (NormalJumping || GoingUp))
         {
             int age = jumpingFrames - (immediateWalkingJump ? 0 : 1);
+            if (age == 0 && !immediateWalkingJump)
+                return (7, 0); // $81:83C9 jumps to preparation without reloading the image.
             int parts = age < 4 ? 7 : age < 8 ? (Shooting ? 9 : 8) : (Shooting ? 11 : 10);
             return (parts, newShot || age == 1 || age % 4 == 0 ? (age is >= 4 and < 8 ? 31 : 32) : 0);
         }

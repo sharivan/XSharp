@@ -1,6 +1,7 @@
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
+using XSharp.Engine.Timing;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Weapons;
@@ -11,8 +12,22 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X1;
 
 /// <summary>X1 Intro driver, moving platform and stopped chassis.</summary>
-public sealed partial class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1BusterTarget, IPlayerUpdateObserver, IPlayerSolidContactSource
+public sealed partial class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1BusterTarget, IPlayerUpdateObserver, IPlayerSolidContactSource, IX1HighwayController, IEntitySnapshotListener
 {
+    void IEntitySnapshotListener.OnSnapshotRestored()
+    {
+        // Both fields are stored by value. The controller advances Wheels
+        // and the renderer must keep reading that same cursor after a load.
+        if (motion != null)
+            OriginalAnimation = motion.Wheels;
+    }
+
+    void IX1HighwayController.Measure(ref X1HighwayMainWork work, int x)
+    {
+        if (motion is { InDelivery: false })
+            work.RoadAttacker(x, motion.Phase, motion.CarryingPlayer, motion.Wheels.Frame, motion.Body.Frame);
+    }
+
     public static EnemyDefinition Data { get; } = new(typeof(RoadAttacker), new(EnemyMotion.Charge, EnemyAttack.Horizontal, EnemyDefense.Normal, Health: 5, Damage: 2, Speed: 2, Range: 240, Period: 100, Active: 72, JumpSpeed: 4, ShotSpeed: 4), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
     [Precache]
@@ -30,6 +45,10 @@ public sealed partial class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, 
     private bool coasting;
     private EntityReference<RoadAttackerClamp> deliveryClamp;
     public override bool InitializeInCurrentUpdate => Carrier?.Target is RoadAttackerCarrier;
+
+    // The delivery controller runs before its children ($0E68, then $0EA8).
+    // EntityFactory can recycle a lower engine index for the car.
+    public override int ControllerPriority => Carrier?.Target is RoadAttackerCarrier ? 1 : base.ControllerPriority;
 
     IEnumerable<Entity> ILinkedSpawn.SpawnCompanions
     {
@@ -444,8 +463,10 @@ internal sealed class RoadAttackerBody : Sprite
 
 /// <summary>X1 enemy-projectile 0A, $82:8BF3..8C4B. Assembly 21 uses the shared
 /// stage graphics, not a pose from the Road Attacker assembly.</summary>
-internal sealed class RoadAttackerShot : OriginalAnimatedEnemy
+internal sealed class RoadAttackerShot : OriginalAnimatedEnemy, IX1HighwayController
 {
+    void IX1HighwayController.Measure(ref X1HighwayMainWork work, int x) => work.RoadShot(x);
+
     public RoadAttackerShot()
     {
     }

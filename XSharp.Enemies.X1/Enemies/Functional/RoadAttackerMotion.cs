@@ -18,6 +18,7 @@ internal sealed partial class RoadAttackerMotion
     private int timer, inhibit, hurt, previousPhase;
     private int compression, target, springClock, impulse;
     private bool passenger;
+    internal bool CarryingPlayer => passenger;
     internal int BodyOffset, Destruction;
     // $81:DD90 / $81:DDA8 replace the shell box on the first update of
     // each chassis state. Keep the previous box on the transition frame.
@@ -42,7 +43,7 @@ internal sealed partial class RoadAttackerMotion
     private static readonly int[] Delay = [70,90,90,100,90,90,100,70,90,100,70,90,100,90,90,70];
     private static Common.OriginalAnimationMetadata Art => RoadAttacker.Data.Art.OriginalAnimation;
 
-    // $81:DA86 and $81:DAB8 sample integer coordinates of the carrier
+    // $81:DA96 and $81:DAC8 sample integer coordinates of the carrier
     // but preserve the car slot's fractional bytes on both axes.
     internal bool InDelivery => Phase is 12 or 14;
     internal int DeliveryTick { get; private set; }

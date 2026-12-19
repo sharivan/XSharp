@@ -104,6 +104,7 @@ public abstract partial class BaseEngine
         var (parts, tiles) = Player.X1HighwayPose();
         int left = Camera.Left.Floor();
         int cars = 0, smoke = 0, shots = 0, finalExplosions = 0;
+        int chargeParts = 0;
         foreach (var entity in aliveEntities)
         {
             if (entity.MarkedToRemove || !entity.Alive)
@@ -120,8 +121,10 @@ public abstract partial class BaseEngine
                 case BombBeenBomb when main.CollapsingRoad:
                     main.BombBeen(x, bomb: true);
                     break;
-                case ChargingEffect charge when main.CollapsingRoad && charge.NativeParticleStage > 0:
-                    main.Submit(System.Math.Min(8, 2 + 2 * (charge.NativeParticleImage / 2)), x);
+                case ChargingEffect charge when charge.NativeParticleStage > 0:
+                    chargeParts = System.Math.Min(8, 2 + 2 * (charge.NativeParticleImage / 2));
+                    if (main.CollapsingRoad)
+                        main.Submit(chargeParts, x);
                     break;
                 case GunVolt gun:
                     main.GunVolt(gun.OriginalControl.Image, x);
@@ -173,7 +176,16 @@ public abstract partial class BaseEngine
             main.BeePlayer(priorDeckPlayerX is int previous && previous != playerX, enteringMotion);
             main.BeeRetiredExplosions(priorFinalExplosions);
         }
-        main.Submit(parts, playerX - left);
+        if (main.HasRoadAttacker)
+        {
+            main.RoadPlayer(Player.WalkingOnly, Player.Falling, chargeParts > 0);
+            if (chargeParts > 0)
+                main.Submit(chargeParts, playerX - left);
+        }
+        // $81:8271 alternates the player OBJ pass during damage protection.
+        // This does not cancel the tile transfer at $81:818A.
+        if (!main.HasRoadAttacker || Player.RemainingInvincibilityFrames <= 0 || (Player.X1LogicPhase & 1) != 0)
+            main.Submit(parts, playerX - left);
         priorDeckPlayerX = main.FallingDeck ? playerX : null;
         priorFinalExplosions = finalExplosions;
         PendingX1MainTask = main.Overruns(columns, priorHighwayTiles);
@@ -182,9 +194,18 @@ public abstract partial class BaseEngine
             return;
 
         var work = new X1HighwayWork(columns, parts, Player.X1BusterChargeState.Phase >= 4,
-            Player.Falling, cars, smoke, shots, tiles);
+            Player.Falling, cars, smoke, shots, tiles)
+        {
+            MainClocks = main.HasRoadAttacker ? main.Clocks(columns, 0) : null
+        };
+        AdvanceHighwayDecoder(work);
+    }
+
+    private void AdvanceHighwayDecoder(X1HighwayWork work)
+    {
         highwayGraphics = highwayGraphics.Advance(work, out var sample, out bool overrun);
         HighwayGraphicsSample = sample;
+        PendingX1MainTask = highwayGraphics.SuspendedClocks > 0;
         if (overrun)
             missedDispatches++;
     }
@@ -272,6 +293,8 @@ public abstract partial class BaseEngine
         if (PendingX1MainTask)
         {
             PendingX1MainTask = false;
+            if (highwayGraphics.SuspendedClocks > 0)
+                AdvanceHighwayDecoder(default);
             return false;
         }
         if (pendingMusic is not { } call)
@@ -331,6 +354,7 @@ public abstract partial class BaseEngine
         var state = JsonSerializer.Deserialize<TransferState>(data);
         if (state == null || state.MissedDispatches is < 0 or > 1 || !state.Graphics.IsValid() ||
             (uint)state.PriorTiles > 255 || (uint)state.FinalExplosions > 255 ||
+            state.Graphics.SuspendedClocks > 0 && !state.MainTask ||
             state.MainTask && (state.Call != null || state.MissedDispatches != 0))
             throw new InvalidDataException("Invalid X1 transfer clock.");
         if (state.Call is { } call)
