@@ -15,6 +15,24 @@ class IntroTests(unittest.TestCase):
     def score(self):
         return compare([self.row], self.native, self.scene, 1, 1, iter([json.dumps(self.trace)]), 3)
 
+    def test_damaged_armor_smoke_tracks_speed_and_fractional_origin_separately(self):
+        slot = memoryview(self.scene)[SIZE+0x1928:SIZE+0x1948]
+        slot[0], slot[1], slot[10], slot[11] = 1, 1, 9, 0x80
+        slot[4:10] = bytes.fromhex('60 12 00 80 02 00')
+        slot[26:30] = bytes.fromhex('46 ff 00 02')
+        puff = dict(type='X1BossSmoke', MarkedToRemove=False, x=0x1260 * 256, y=0x280 * 256,
+                    sprite=dict(Visible=True, vx=-186 * 256, vy=512 * 256))
+        self.trace['entities'].append(puff)
+        self.assertEqual(1, self.score()['exact']['smokePosition'])
+        puff['x'] += 1
+        self.assertEqual(1, self.score()['firstMismatch']['smokePosition'])
+        self.assertEqual(1, self.score()['exact']['smokeVelocity'])
+        puff['sprite']['vx'] *= -1
+        self.assertEqual(1, self.score()['firstMismatch']['smokeVelocity'])
+        puff['MarkedToRemove'] = True
+        slot[11] = 0
+        self.assertNotIn('smokePresent', self.score()['exact'])
+
     def test_intro_exit_requires_the_right_pose_and_visibility(self):
         self.scene[SIZE+0x1F9B] = 4
         self.native[1].update(state=0x1A, substate=4)

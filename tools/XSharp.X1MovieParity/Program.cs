@@ -156,7 +156,7 @@ internal static partial class Program
             // Align the free-running wall dust clock once, independently
             // of the checkpoint warmup. No per-input phase corrections.
             typeof(Player).GetField("x1WallDustPhase",Private)!.SetValue(player,
-                (byte)((scene[initialOffset+0xB9C]-engine.FrameCounter)&3));
+                (byte)((scene[initialOffset+0xB9C]-engine.FrameCounter)&7));
             player.SetStandState(direction);
             typeof(Player).GetMethod("ResetKeys",Private)!.Invoke(player,null);
             // X1 player +37 is the previous held mask at the movie boundary.

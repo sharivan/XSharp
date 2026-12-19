@@ -10,6 +10,9 @@ The original fight movie has 3253 inputs and SHA256
 ## Reproduction
 
 Use empty output directories. APPROACH is the chained 3783-input reference.
+Regenerate the approach if its archive lacks the first movie's core
+state. Each join preserves that starting state, header and sync settings.
+Later movies supply input without resetting the running simulation.
 Use the parity host's output-only mute and the recorded cadence. This is
 a controller replay with initial alignment, not autonomous lag emulation.
 

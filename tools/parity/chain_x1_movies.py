@@ -1,13 +1,14 @@
 """Join contiguous X1 movie references for one uninterrupted XSharp replay.
 
 Pass --segment MOVIE CAPTURE for each source in order. Run XSharp.X1MovieParity
-with OUTPUT/inputs.bk2 and OUTPUT as reference. The input-only archive is for
-the XSharp host, not a BizHawk savestate. Local frame = global frame - offset.
+with OUTPUT/inputs.bk2 and OUTPUT as reference. Preserve the first movie's
+start state across joins. Local frame = global frame - offset.
 """
 import argparse
 import gzip
 import hashlib
 import json
+import shutil
 from pathlib import Path
 import zipfile
 
@@ -72,7 +73,15 @@ def main():
     root = args.output
     root.mkdir(parents=True, exist_ok=False)
     movie = root/'inputs.bk2'
-    with zipfile.ZipFile(movie, 'x') as archive:
+    with zipfile.ZipFile(args.segment[0][0]) as first, zipfile.ZipFile(movie, 'x') as archive:
+        # The first header still declares its starting state. Later segments
+        # contribute inputs only, even if the first segment is itself a join.
+        for key in ('BizState 1.0', 'BizVersion.txt', 'SyncSettings.json',
+                    'Core.bin.zst', 'Core.bin', 'Core.txt', 'Core',
+                    'SaveRam.bin.zst', 'SaveRam.bin', 'SaveRam'):
+            if key in first.namelist():
+                with first.open(key) as source, archive.open(zipfile.ZipInfo(key), 'w') as target:
+                    shutil.copyfileobj(source, target)
         for key, value in [('Header.txt', headers[0]), ('Input Log.txt', b'\r\n'.join(log)+b'\r\n')]:
             archive.writestr(zipfile.ZipInfo(key), value)
     (root/'frames.csv').write_bytes(b'\n'.join(rows) + b'\n')

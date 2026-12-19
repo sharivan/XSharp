@@ -41,6 +41,14 @@ public partial class Player
         victoryPhase = X1VictoryPhase.Initialize;
     }
 
+    // $88:A6F5 requests the exit before the last NPC displacement.
+    // The next update enters $1A without an ordinary stage RNG draw.
+    public void RequestX1IntroExit()
+    {
+        BeginX1IntroExit();
+        victoryPhase = X1VictoryPhase.Request;
+    }
+
     internal void BeginX1Victory()
     {
         introExitCenter = null;

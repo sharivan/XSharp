@@ -276,6 +276,7 @@ public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver,
         Engine.PrecacheEntityAssets<RoadAttackerPassenger>();
         Engine.PrecacheEntityAssets<XSharp.NPCs.X1.Zero>();
         Engine.PrecacheEntityAssets<IntroRescueShot>();
+        Engine.PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X1BossSmoke>();
         Engine.PrecacheEntityAssets<XSharp.Engine.Entities.HUD.Dialogue>();
         Engine.PrecacheDialogue(text: Warning);
         Engine.PrecacheDialogue(text: Farewell);

@@ -1,7 +1,11 @@
 import gzip
 from pathlib import Path
 import unittest
-from chain_x1_movies import join_segments
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+import zipfile
+
+from chain_x1_movies import join_segments, main
 
 
 def segment(label, first, last):
@@ -28,6 +32,31 @@ class MovieChainTests(unittest.TestCase):
     def setUp(self):
         a, b, c = [bytes([v])*8192 for v in range(3)]
         self.parts = [segment('a', a, b), segment('b', b, c)]
+
+    def test_nested_chain_keeps_only_the_first_starting_state(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            first, second = root/'first.bk2', root/'second.bk2'
+            header = b'Core BSNESv115+\nStartsFromSavestate True\n'
+            for path in (first, second):
+                with zipfile.ZipFile(path, 'w') as archive:
+                    archive.writestr('Header.txt', header)
+                    archive.writestr('Core.bin.zst', path.name.encode())
+                    archive.writestr('SyncSettings.json', b'{}')
+                    archive.writestr('Framebuffer.bmp', b'preview')
+            for output in (root/'pair', root/'nested'):
+                meta = dict(core='BSNESv115+', rom_sha1='test')
+                args = ['chain', '--segment', str(first), temp, '--segment', str(second), temp,
+                        '--output', str(output)]
+                with patch('sys.argv', args), patch('chain_x1_movies.read_segment',
+                        side_effect=[(part, meta, header) for part in self.parts]):
+                    main()
+                first = output/'inputs.bk2'
+                with zipfile.ZipFile(first) as archive:
+                    self.assertEqual(archive.read('Core.bin.zst'), b'first.bk2')
+                    self.assertEqual(archive.read('SyncSettings.json'), b'{}')
+                    self.assertNotIn('Framebuffer.bmp', archive.namelist())
+                    self.assertEqual(archive.read('Input Log.txt').count(b'|..|'), 2)
 
     def test_shared_boundary_is_sampled_once_without_dropping_input(self):
         inputs, rows, scene, offsets = join_segments(self.parts)

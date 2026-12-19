@@ -62,6 +62,7 @@ public sealed partial class RoadAttackerCarrier
     private IntroRescueMotion rescue;
     private int? speakerX;
     private int exitTicks;
+    private bool exitRequested;
     internal bool Rescuing => conversation is not null || rescue != null;
 
     internal void BeginRescue(RoadAttackerPassenger actor)
@@ -248,6 +249,10 @@ public sealed partial class RoadAttackerCarrier
             Kill();
             return;
         }
+        // $83:D512..D63A calls $83:D80D before movement and recoil
+        // throughout the damaged armor's escape, including boarding.
+        if (actor.Combat.Phase is 0x1C or 0x1E or 0x20 or 0x22 && player.X1EightTickBoundary)
+            XSharp.Engine.Entities.Effects.X1BossSmoke.EmitWithRandomDrift(actor.Combat.Position.RoundToFloor() + (17, -11));
         rescue.Advance(actor.Combat, terrain);
         actor.SyncEscape(rescue);
         if (player.CaptureOwner == actor)
@@ -300,14 +305,18 @@ public sealed partial class RoadAttackerCarrier
                 support.Crouch();
             else if (exitTicks == 7)
                 support.Jump();
-            else if (support.Origin.Y.Floor() >= Engine.Camera.Top.Floor() - 32)
+            else if (!exitRequested)
             {
                 support.Jump();
                 support.Origin -= (0, XSharp.Math.Fixed.FixedSingle.FromSubpixels(0xAA6));
+                if (support.Origin.Y.Floor() < Engine.Camera.Top.Floor() - 32)
+                {
+                    Engine.Player.RequestX1IntroExit();
+                    exitRequested = true;
+                }
             }
             else
             {
-                Engine.Player.BeginX1IntroExit();
                 Engine.Player.EndEncounterHold(this);
                 exitTicks = -1;
                 return;
@@ -353,6 +362,7 @@ public sealed partial class RoadAttackerCarrier
         blast = null;
         rescue = null;
         speakerX = null;
+        exitRequested = false;
         exitTicks = 0;
     }
 }

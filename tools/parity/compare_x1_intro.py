@@ -258,6 +258,23 @@ def capture_motion(rows, native, *, reference_clock):
     return matches
 
 
+def audit_smoke(entities, frame):
+    # $82:82D3 scans 31 slots. Keep uninitialized allocations during
+    # the music upload in the comparison, including their old speed.
+    native = [frame[i:i+32] for i in range(0x1928, 0x1D08, 32)
+              if frame[i] and frame[i+10] == 9 and frame[i+11] == 0x80]
+    actual = [e for e in entities if e['type'] == 'X1BossSmoke' and not e['MarkedToRemove']]
+    if not native and not actual:
+        return None
+    positions = Counter((int.from_bytes(z[4:7], 'little') * 256, int.from_bytes(z[7:10], 'little') * 256)
+                        for z in native)
+    speeds = Counter((int.from_bytes(z[26:28], 'little', signed=True) * 256,
+                      int.from_bytes(z[28:30], 'little', signed=True) * 256) for z in native)
+    return dict(smokeCount=len(native) == len(actual),
+                smokePosition=positions == Counter((e['x'], e['y']) for e in actual),
+                smokeVelocity=speeds == Counter((e['sprite']['vx'], e['sprite']['vy']) for e in actual))
+
+
 def compare(rows, native, scene, first, last, trace, clip):
     # Frame zero and any aligned start are never scored.
     check([int(r['frame']) for r in rows] == list(range(first, last + 1)), 'Missing or reordered input')
@@ -270,6 +287,13 @@ def compare(rows, native, scene, first, last, trace, clip):
         check(line is not None, 'Incomplete scene trace')
         sample = json.loads(line)
         logical, hidden, present, matches = audit_trace(sample, clip, j, frame)
+        smoke = audit_smoke(sample['entities'], frame)
+        if smoke:
+            counts['smokePresent'] += 1
+            for metric, equal in smoke.items():
+                counts[metric] += int(equal)
+                if not equal:
+                    diff.setdefault(metric, j)
         busters, positions, motion = audit_busters(sample['entities'], frame)
         if busters:
             counts['busterPresent'] += 1
@@ -481,11 +505,14 @@ def check_regressions(result):
               'Landing camera or dust regression on the original logic clock')
         check(run['capturePositionAndCameraByLogicTick'] == 767,
               'Capture movement or camera drift after attachment')
+    check(clock['exact'].get('smokePresent') == clock['exact'].get('smokeCount') == 495,
+          'Damaged armor smoke lifetime regressed')
+    check(clock['exact'].get('smokeVelocity', 0) >= 479, 'Damaged armor smoke drift regressed')
     check(clock['exact'].get('exitPresent') == clock['exact'].get('exitPose') == 202,
           'Intro exit walk, teleport or visibility regressed')
     check(clock['exact'].get('actorsPresent') == clock['exact'].get('actorPositions') == 2509,
           'Mapped encounter actors diverged during rescue or departure')
-    for metric, prefix in [('camera', 2921), ('rng', 1548), ('playerController', 627), ('position', 2921),
+    for metric, prefix in [('camera', 2921), ('rng', 2921), ('playerController', 627), ('position', 2921),
                            ('motionCameraHP', 2921), ('carrierPosition', 2921)]:
         check(clock['exact'].get(metric, 0) > 0 and clock['firstMismatch'].get(metric, 3108) > prefix,
               f'Clock-paced encounter regression: {metric}')

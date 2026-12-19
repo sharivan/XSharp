@@ -129,6 +129,54 @@ public partial class CommonEnemyIntegrationTests
         Assert.Null(engine.FindFreeX1SmallEffectSlot(31));
     }
 
+    [Theory]
+    [InlineData(false, 32)]
+    [InlineData(true, 33)]
+    public void RoadAttackerSmokeIntegratesBeforeDecelerationAndRetiresOnSignChange(bool right, int lifetime)
+    {
+        PrepareEventSpawning();
+        PreparePassenger();
+        Target();
+        engine.Camera.SetOrigin((128, 112), false);
+        var smoke = engine.Entities.Create<X1BossSmoke>().Target;
+        smoke.DriftRight = right;
+        // The last rescued armor puff continues outside the live area.
+        int y = right ? 120 : -100;
+        smoke.Origin = (120, y);
+        smoke.Spawn();
+        engine.spawnedEntities.Remove(smoke);
+        FinishSpawn(smoke);
+        int sign = right ? 1 : -1;
+        for (int tick = 1; tick <= lifetime; tick++)
+        {
+            if (tick > 1)
+            {
+                smoke.PreThink();
+                smoke.DoFrame();
+                if (!smoke.MarkedToRemove)
+                    smoke.PostThink();
+            }
+            int travelled = tick * 192 - 3 * tick * (tick - 1);
+            Assert.Equal(new Vector(120 + sign * travelled / 256.0, y - 2 * tick), smoke.Origin);
+            Assert.Equal(tick == lifetime, smoke.MarkedToRemove);
+            if (tick < lifetime)
+                Assert.Equal(new Vector(sign * (192 - tick * 6) / 256.0, -2), smoke.Velocity);
+        }
+    }
+
+    [Fact]
+    public void RoadAttackerDamagedArmorDoesNotDrawDriftWhenTheSmallPoolIsFull()
+    {
+        PreparePassenger();
+        engine.UseOriginalObjectSlots = true;
+        for (int i = 0; i < 31; i++)
+            engine.Entities.Create<RideArmorDust>(new { NativeSlot = i }).Target.Spawn();
+        ushort seed = engine.RNG.Value;
+        X1BossSmoke.EmitWithRandomDrift((120, 120));
+        Assert.Equal(seed, engine.RNG.Value);
+        Assert.Empty(engine.Entities.OfType<X1BossSmoke>());
+    }
+
     [Fact]
     public void RoadAttackerFragmentsMatchBothDirectionsInCarsBeforeVile()
     {
@@ -1645,7 +1693,7 @@ public partial class CommonEnemyIntegrationTests
             // Only the carrier declaration owns the two inline sources.
             Get<HashSet<Type>>("preparedEntityAssets").UnionWith([
                 typeof(RoadAttacker), typeof(RoadAttackerPassenger), typeof(Zero),
-                typeof(IntroRescueShot), typeof(Dialogue), typeof(SnesObjectPoolController)
+                typeof(IntroRescueShot), typeof(X1BossSmoke), typeof(Dialogue), typeof(SnesObjectPoolController)
             ]);
             engine.CallPrecacheAction<RoadAttackerCarrier>();
             typeof(BaseEngine).GetProperty(nameof(BaseEngine.LevelAssetsPrecached))!.SetValue(engine, true);
@@ -1680,6 +1728,8 @@ public partial class CommonEnemyIntegrationTests
         Get<Dictionary<string, int>>("spriteSheetsByName")["Smoke"] = Get<List<SpriteSheet>>("spriteSheets").Count;
         Get<List<SpriteSheet>>("spriteSheets").Add(smokeSheet);
         Get<Dictionary<string, int>>("precachedPalettesByName")["SmokePalette"] = 0;
+        var smoke = typeof(X1BossSmoke);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[smoke.AssemblyQualifiedName!] = new(smoke) { Called = true };
         var dust = typeof(RideArmorDust);
         Get<Dictionary<string, PrecacheAction>>("precacheActions")[dust.AssemblyQualifiedName!] = new(dust) { Called = true };
         var shot = typeof(IntroStunShot);
@@ -1929,14 +1979,38 @@ public partial class CommonEnemyIntegrationTests
         engine.Camera.SetOrigin((7331, 384), false);
         var samples = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "rescue.csv"))
             .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).ToArray();
-        int clock = -1;
+        int clock = -1, emissions = 0;
+        var frameCounter = typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!;
+        // Vile: align once before the rescue. A four-tick alignment alone
+        // cannot distinguish $0B9C = 96 from 100.
+        frameCounter.SetValue(engine, 5L);
+        player.AlignX1LogicClock(105);
+        engine.RNG.UpdateSeed(60292);
         foreach (var r in samples)
         {
             if (clock == r[1])
                 continue;
             clock = r[1];
+            frameCounter.SetValue(engine, engine.FrameCounter + 1);
+            engine.RNG.NextValue();
             SpawnPending();
+            var before = actor.Origin.RoundToFloor();
             Tick();
+            var emitted = engine.Entities.OfType<X1BossSmoke>().Where(e => e.Spawning).ToArray();
+            if (r[0] >= 1548 && (clock & 7) == 0)
+            {
+                var puff = Assert.Single(emitted);
+                Assert.Equal(before + (17, -11), puff.Origin);
+                Assert.Equal((engine.RNG.Value & 1) == 0, puff.DriftRight);
+                SpawnPending();
+                Assert.Equal(before + (puff.DriftRight ? 17.75 : 16.25, -13), puff.Origin);
+                puff.Kill();
+                emissions++;
+            }
+            else
+                Assert.Empty(emitted);
+            if (r[0] == 1549)
+                Assert.Equal(49227, engine.RNG.Value);
             Assert.Equal(r[17], flight.Step);
             if (r[0] == 1674)
                 Assert.Equal(7205, engine.CameraConstraintsBox.Left.Floor());
@@ -1960,6 +2034,8 @@ public partial class CommonEnemyIntegrationTests
             Assert.Equal(new Vector(-138 / 256.0, -up / 256.0), player.ControllerVelocity);
             Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
         }
+        Assert.Equal(57, emissions);
+        Assert.Equal(3002, engine.RNG.Value);
         Tick();
         Assert.Equal(22, flight.Step);
         Assert.True(actor.MarkedToRemove);
@@ -2004,6 +2080,7 @@ public partial class CommonEnemyIntegrationTests
             Tick();
             Assert.True(player.InputLocked);
             Assert.False(carrier.MarkedToRemove);
+            Assert.Equal(frame == 2719, player.X1VictoryActive);
             Assert.Equal((int)(frame < 2700 ? ZeroPose.Crouch : ZeroPose.Jump), zero.CurrentAnimation.CurrentFrame);
             Assert.Equal(ground.Y - FixedSingle.FromSubpixels(System.Math.Max(0, frame - 2700) * 2726), zero.Origin.Y);
         }

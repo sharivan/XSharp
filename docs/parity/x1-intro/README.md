@@ -1076,9 +1076,9 @@ the exit ($1F9B = 4). X still updates on every video frame in phases
 $1A and $18. The diagnostic therefore keeps dispatching during those
 phases. It consumes all inputs and records every video sample. It cannot
 reproduce changes inside an update, including control release on 637
-during the $24 upload. The controller first differs at 628 and RNG at
-1549. The state classifier does not map the captured and standing rescue
-modes.
+during the $24 upload. The controller first differs at 628. RNG matches
+through 2925, four samples past the scene boundary. The state classifier
+does not map the captured and standing rescue modes.
 
 With this external clock, X's position, stored speed and HP, camera
 and carrier coordinates match on frames 1–2921. Mapped actor integer
@@ -1097,7 +1097,9 @@ The remaining differences include 16 fewer HP and camera matches at
 the reload and 16 fewer actor matches at departure. Combined motion,
 camera and HP matches increase from 2490 to 2576. The earlier stuck
 scene kept the same camera and health even when it should have ended.
-Do not add a fixed delay to compensate for this drift.
+Do not add a fixed delay to compensate for this drift. RNG diverges on
+50 during the first upload. The 49 matching seeds are the initial
+prefix. The ten incidental later matches in the previous run are gone.
 
 The two shots travel right. $83:CFAC dispatches the armor action
 before $82:80B4 and the player weapon scan at $84:9B43. $84:9C0E
@@ -1231,6 +1233,34 @@ $ED, then to $6D on 1548. $83:CBBD caps the recoil at seven, independently
 of the 16 HP loss. The live entity test checks the transition and the
 second blast without applying any more damage.
 
+#### Escape smoke and the exit clock
+
+In X1 USA Rev 1, $83:D512–D63A calls $83:D80D before the armor moves
+in phases $1C, $1E, $20 and $22. The gate tests the low three bits of
+$0B9C. On a boundary, $82:82D3 looks for a free 32-byte effect slot in
+[$1928, $1D08). A failed allocation consumes no random number. Effect
+$09/$80 starts at the integer armor position plus (17, -11). One draw
+from $84:9086 selects right on an even value and left on an odd value.
+
+$81:F026–F090 integrates the old velocity (initially ±192/256, -2)
+before reducing the horizontal speed by 6/256. A sign change retires
+the effect, even outside the visible area. Left reaches zero on update
+32 including birth. Right reaches zero on 32 and retires on 33. The
+first left puff is allocated on 1549, moves on 1565 after the $25 music
+upload and disappears on 1596. The right puff from 1573 reaches zero
+on 1604 and disappears on 1605. The last left puff, born on 2013,
+survives offscreen through 2043 and retires on 2044.
+
+The rescue test checks 57 emissions and the generator value 3002 on
+2016. In `clock4`, the count matches on all 495 occupied samples.
+Velocity multisets match on 479. The first allocation waits with stale
+velocity during the 16 upload samples. Exact position multisets match
+on **0/495**. The native slot can retain fractional coordinates from
+its previous owner (e.g. $B0 and $8B in slot $1988), while XSharp
+starts at whole pixels. These independent checks are outside the
+integer actor-position score. Clip 0 also contains 105 unmatched
+smoke samples beginning at 420.
+
 #### Warning input and panel timing
 
 The first panel has its own pause gate. $80:9E68 checks $1F3B before
@@ -1348,6 +1378,9 @@ retains its final position in phase 4 and keeps the camera pinned
 ($1E56 and $1E58 both read 7251) until scene replacement. Retiring it
 when the NPC leaves instead let the camera drift for 45 updates.
 
+On the last jump displacement (2719), $88:A6F5 requests the exit
+($1F23 and $1F9B become 4). This suppresses the next stage RNG
+advance. The seed stays at 10121 from 2719 through 2925.
 On frame 2720 the player enters phase $1A. X walks to the pinned center,
 stops at 2766, skips the boss victory music and pose and starts the
 teleport at 2799. The upward velocity takes effect at 2807. The test

@@ -427,9 +427,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     /// <summary>Low two bits of X1's $0B9C logic clock, including the imported replay phase.</summary>
     public int X1LogicPhase => (int)((Engine.FrameCounter + x1WallDustPhase) & 3);
     internal bool X1FourTickBoundary => X1LogicPhase == 0;
+    public bool X1EightTickBoundary => ((Engine.FrameCounter + x1WallDustPhase) & 7) == 0;
 
     internal void AlignX1LogicClock(byte counter) =>
-        x1WallDustPhase = (byte)((counter - Engine.FrameCounter) & 3);
+        x1WallDustPhase = (byte)((counter - Engine.FrameCounter) & 7);
 
     private PlayerState state = PlayerState.NONE;
     private Direction stateDirection;
