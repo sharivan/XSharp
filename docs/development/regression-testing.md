@@ -145,6 +145,21 @@ to the corresponding numbered legacy captures. Run
 The small receipt test runs even without those external files. Only the
 full capture test reads all PNGs and memory digests.
 
+The same Intro video directory enables
+`python -B -m unittest discover -s tools/parity -p test_x1_intro_portrait_pixels.py`.
+This compares the existing atlas crops with the next displayed sample
+for every visible portrait in the normal Vile capture.
+
+For the historical illustrations, set `XSHARP_TEST_X1_HISTORICAL_VIDEO`
+to the parent of `iceless` and `penguin-stage-begin`. Capture each original
+movie twice with `tools/parity/capture_x1_ride_armor_movie.py --audit-frames`.
+Use the `normal` subfolder for the default run and `stepped` for the
+`--frame-advance` run. Then run
+`python -B -m unittest discover -s tools/parity -p test_x1_historical_video.py`.
+It checks the four memory domains and each PNG against both playback
+modes, then locates every occurrence of each archived image without
+shifting the input or state trace.
+
 When `Iceless.bk2` is present under `%ProgramFiles%/BizHawk/Movies` (or
 `XSHARP_TEST_MOVIES`), the runner additionally executes the muted production
 engine using the retained original trace and the imported level. No emulator,

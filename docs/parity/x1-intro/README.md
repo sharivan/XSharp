@@ -186,14 +186,31 @@ upload, so the next carrier position and RNG differ on 50. In the separate
 matches the player through teardown and the camera through the password
 screen. This mode cannot certify autonomous timing.
 
-The unpaced Vile run matches motion, camera and HP together on 2,576 of
-2,921 inputs with a native player. Its player disappears at 2,906. The old continuation from
-Cars before Vile matched HP for 2,921 samples despite missing the encounter
-and matching zero motion samples. The new run matches HP for 2,905 and
-motion for 2,664, the same as the unpaced continuation from TAScar. Shot
-timing still differs on all 74 occupied samples in unpaced Vile. With the
-recorded clock it matches all 47. Occupancy counts include updates where
-only one side has a shot.
+The unpaced Vile diagnostic matches motion, camera and HP together on
+2,572 of 2,921 inputs with a native player. Its player disappears at
+2,905. It matches HP for 2,904 and motion for 2,661, the same as the
+unpaced continuation from TAScar. Shot timing differs on all 74 occupied
+samples in unpaced Vile. With the recorded clock it matches all 47.
+Occupancy counts include updates where only one side has a shot.
+
+**Why the diagnostic changed.** Omitting upload holds starts the warning
+21 samples early, at 967. The first glyph prints at 1060. By 1168,
+28 glyphs have printed. Start is held from 1169, but the current wait
+ends on 1172. Four batches of eight print through 1175. Seven glyphs
+remain, so the prompt executes on 1176 with one unused slot. Counting
+an extra glyph used to exhaust the batch and yield once more. The
+window now reaches cleanup at 1304 and releases the rescue at 1305.
+
+In all three unpaced continuations this moved the subsequent rescue
+one tick earlier. At the original sample indices the joint motion count
+fell from 2,576 to 2,572, and rescue animation matches from 1,738 to
+1,370. These are actual disagreements against video time. A separate
+comparison of the two builds found the same player rescue states on
+1305–2702 as on 1306–2703 in the earlier build. The regression score
+never shifts samples. It checks the prompt, batch and exact diagnostic
+counts. With autonomous transfer timing, both replays match all 1,938
+rescue animation observations and all 2,921 player motion, HP and camera
+observations at their original indices.
 
 The [highway graphics scheduler](highway-graphics.md) models groups 1 through
 7. The comparison checks its state against the original and verifies the
@@ -1625,8 +1642,40 @@ $88:A678 turns the ally on the first nonzero $1F3C sample (2292).
 $87:ABAE adds the offset at $86:D17A to the camera for the right
 speaker. The built-in sequence retains that horizontal anchor at
 camera left + 192 from the next carrier update, even after the
-speaker leaves. The HUD does not allocate the two original portrait
-actors or reproduce their graphics and mouth animation.
+speaker leaves. The HUD now reserves the [three portrait actors](dialogue-portraits.md)
+through the enemy pool. Each keeps the fractions of the previous occupant.
+The enemy pass sees the previous text update. The right actor is allocated
+before the left actor even though X speaks first in the farewell.
+
+#### Intro dialogue regression coverage
+
+The warning at $84:CB02 contains 19 + 19 + 13 + 16 glyphs. The old
+first line counted one extra glyph. With Start held the error changed
+only the final batch in the movie. Without input the correct first
+confirmation wait occurs on update 1349, four updates earlier. The
+integration test checks the wait, the 67 text sound requests ($0B), the
+mask and both text margins. The two translations share the same clock.
+
+The isolated and continuous replays compare the following against clip 6.
+The initial state is recorded separately on the isolated path.
+
+| Observation | Samples | Checks |
+| --- | ---: | --- |
+| Window actor $2A | 808 | Phase, message, half extents and cleanup |
+| Live text task $60 | 445 | Scheduler return, normalized program cursor, waits, speed, batch, scroll and speaker signals |
+| Portraits $3C | 760 | Slot, speaker, position including fractions, step and visibility |
+| Visible subset | 443 | Selected sprite frame, script cursor, flags and time remaining |
+| Hidden subset | 317 | Slot ownership before activation, excluding stale animation bytes |
+
+The comparison also rejects unexpected actors or tasks on all other
+samples. The snapshot replay restores each new speaker/phase combination
+and must continue producing the same trace. See the [atlas and display
+checks](portrait-art.md) for normal-speed video and which images occur
+only in slower conversation. The SDL production probes check all nine
+textures on Direct3D 11 and OpenGL. The local dialogue is still set in
+the host font. These checks do not establish full composited scene pixels,
+the original BG3 glyph writes, the original scrolling prompt or audio
+waveform equivalence.
 
 The controller keeps reference timings for charge and clamp poses. It
 does not run the original graphics queue. The electric effect uses
@@ -2335,11 +2384,43 @@ the logic counter and VRAM, CGRAM and OAM stay unchanged.
   from the existing captures reproduced 13 tables and the manifest
   across 16,177 samples. These checks preserve logic and actor image IDs.
   They do not establish which video buffer BizHawk presented.
-* Static evidence such as the Hadouken silhouette, weapon HUD icon crops
-  and illustrative PNGs for Iceless and Penguin stage entry should only be
-  used for appearance. Capture again at normal speed before using them to
-  establish exact display timing. CPU observations alone cannot certify
-  which image was displayed.
+* Rechecked the two archived frame-300 illustrations. The [Iceless
+  picture](../iceless/frame-advance.json) matches sample 300 and many
+  neighboring samples. The [Penguin entry picture](../penguin-stage-begin/frame-advance.json)
+  matches **299 only**. The archive and its original manifest retain
+  their historical filenames. Use the new ordered image digests to check
+  presentation and the existing CSV and WRAM indices for simulation.
+* The 40 rechecked Cannon Driver images above cover the body. The
+  [earlier ambient effect](../../enemies/native/captures/cannon-driver-ambient-pixels.json)
+  has only 14 distinct PNG hashes across 40 images. Keep its shape and
+  color evidence separate from display timing. The [Sea Canthller
+  report](../../enemies/native/sea-canthller-source.json) does not record
+  capture speed. Confirm its lighting transitions with the reference
+  playback method before assigning them to specific displayed frames.
+* Static evidence such as the Hadouken silhouette and weapon HUD icon
+  crops should only be used for appearance. Capture again at normal
+  speed before using them to establish exact display timing. CPU
+  observations alone cannot certify which image was displayed.
+
+#### Frame advance beyond the highway
+
+The two additional BK2s start from the recorded BSNESv115+ states. Both
+runs used the same movie, core and ROM, a private desktop and muted
+audio. The [historical video regression](../../../tools/parity/test_x1_historical_video.py)
+checks the captures using the [recorded procedure](../../development/regression-testing.md).
+
+| Movie | Paired samples | Distinct PNGs | Normal seconds | Stepped seconds | Old image labeled 300 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Iceless | 419 | 161 | 61.923 | 46.951 | Matches 231–310 and 312 |
+| Penguin Stage (begin) | 992 | 798 | 95.228 | 95.069 | Matches only 299 |
+
+All 1,411 pairs match by image and by the four memory domains. Both
+historical input traces and low WRAM captures agree byte for byte.
+With the seven Intro movies this gives 10,759 matching samples,
+including each initial state. The combined process times are 1,081.245
+seconds at normal speed and 1,316.130 seconds with frame advance.
+Other tasks ran concurrently. This comparison supports the use of
+single stepping for inspection without establishing a speed advantage.
 
 ### Checking visual timing against the fixed-color controller
 

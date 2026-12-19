@@ -11,6 +11,8 @@ import subprocess
 
 from audit_x1_intro import CLIPS, SIZE, extract
 from audit_x1_lifetimes import PLACEMENTS
+from x1_intro_dialogue import audit_dialogue, expected_text, expected_window
+from x1_intro_portraits import audit_portraits, expected_portraits
 from x1_highway import audit_highway
 from x1_spiky import audit_spiky
 from x1_password_screen import PasswordScreenAudit, post_stage
@@ -694,6 +696,7 @@ def compare(rows, native, scene, first, last, trace, clip, *, imported=False, gr
     uploads = {j: call['cue'] for call in audio_transfers(scene)
                for j in range(call['entry'], call['returned'])}
     password_audit = PasswordScreenAudit()
+    warning = {}
     bee_import = ImportedBeeImpactAudit(memoryview(scene)[:SIZE] if imported else None)
     for a in rows:
         j = int(a['frame'])
@@ -719,6 +722,32 @@ def compare(rows, native, scene, first, last, trace, clip, *, imported=False, gr
             counts['musicUploadCue'] += int(equal)
             if not equal:
                 diff.setdefault('musicUploadCue', j)
+        if clip == 6:
+            dialogue = sample.get('dialogue')
+            if dialogue and not dialogue['window']['IntroFarewell']:
+                warning.setdefault('opened', j)
+                text = dialogue['text']
+                if text:
+                    warning.setdefault('started', j)
+                    if text['Phase'] == 4:  # First confirmation wait, before a held Start can dismiss it.
+                        warning.setdefault('page', j)
+                        warning.setdefault('batch', text['BatchRemaining'])
+                    if text['Phase'] == 10:
+                        warning.setdefault('finished', j)
+                if dialogue['window']['Phase'] == 5:
+                    warning.setdefault('cleanup', j)
+            occupied, visible = expected_portraits(frame)
+            counts['portraitActors'] += occupied
+            counts['portraitVisible'] += visible
+            counts['dialogueWindows'] += int(expected_window(frame))
+            counts['dialoguePrinting'] += int(expected_text(frame))
+            for label, errors in (('portraitState', audit_portraits(frame, sample['entities'])),
+                                  ('dialogueState', audit_dialogue(frame, sample.get('dialogue')))):
+                # Also check the absence of actors before birth and after cleanup.
+                if errors:
+                    diff.setdefault(label, j)
+                else:
+                    counts[label] += 1
         logical, hidden, present, matches = audit_trace(sample, clip, j, frame)
         if clip in (2, 3):
             for label, (active, good) in (
@@ -952,7 +981,10 @@ def compare(rows, native, scene, first, last, trace, clip, *, imported=False, gr
                                          Counter(k for k, _, _ in actual.elements()))
             if original != actual:
                 diff.setdefault('actorPositions', j)
-    return dict(first=first, last=last, frames=len(rows), exact=dict(counts), firstMismatch=diff)
+    result = dict(first=first, last=last, frames=len(rows), exact=dict(counts), firstMismatch=diff)
+    if warning:
+        result['warning'] = warning
+    return result
 
 
 def audit_video_holds(scene, rows, first, last):
@@ -1452,6 +1484,13 @@ def check_regressions(result):
     check_vile_flashes(autonomous)
     check_vile_flashes(continuous)
     for playback in (continuous, autonomous):
+        check(playback.get('warning') == dict(opened=988, started=1079, page=1174, batch=3,
+                                               finished=1212, cleanup=1302),
+              'Native dialogue scheduler or warning glyph batch changed')
+        for field, count in (('portraitActors', 760), ('portraitVisible', 443), ('portraitState', 3107),
+                             ('dialogueWindows', 808), ('dialoguePrinting', 445), ('dialogueState', 3107)):
+            check(playback['exact'].get(field) == count and field not in playback['firstMismatch'],
+                  f"Intro dialogue regression: {field} at {playback['firstMismatch'].get(field)}")
         check(playback['exact'].get('passwordPresent') == playback['exact'].get('passwordState') == 186,
               'Missing X1 password scene after the exit teleport')
         check(playback['exact'].get('camera') == playback['exact'].get('rng') == 3107,
@@ -1507,9 +1546,18 @@ def check_regressions(result):
           'Clock-paced armor impact or player shot retirement changed')
     check(clock['exact'].get('passengerPresent') == clock['exact'].get('passengerPositionHP') == 1805,
           'Clock-paced armor position or HP differs from allocation through escape')
-    for metric, minimum in [('motionCameraHP', 2576), ('playerController', 2649),
-                            ('rescueController', 1798), ('rescueAnimation', 1738), ('exitController', 112)]:
-        check(encounter['exact'].get(metric, 0) >= minimum, f'Unpaced encounter regression: {metric}')
+    # Negative controls omit the music holds. Start now meets a different
+    # character batch. 28 glyphs at normal speed and 4 batches of 8 leave
+    # 7 glyphs on update 1176, entering PageWait with one slot unused.
+    # Do not realign the remainder of these deliberately off-clock runs.
+    for name in ('paced4', 'local6', 'cars'):
+        unpaced = result['clips'][6]['runs'][name]
+        check(unpaced.get('warning') == dict(opened=967, started=1058, page=1176, batch=1,
+                                              finished=1214, cleanup=1304),
+              f'Unexpected unpaced text schedule in {name}')
+        for metric, expected in [('motionCameraHP', 2572), ('playerController', 2642),
+                                 ('rescueController', 1794), ('rescueAnimation', 1370), ('exitController', 109)]:
+            check(unpaced['exact'].get(metric) == expected, f'Unpaced encounter changed in {name}: {metric}')
     second = result['clips'][1]['runs']['paced1']
     check(second['first'] == 1 and second['last'] == second['frames'] == 703, 'Missing second Bee Blader updates')
     for expected, metrics in [

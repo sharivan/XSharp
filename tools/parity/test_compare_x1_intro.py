@@ -6,7 +6,8 @@ import unittest
 
 from compare_x1_intro import (SIZE, audio_transfers, audit_arrival, audit_arrival_effects, audit_bomb_motion, audit_charge,
                               audit_graphics, audit_jump_guns, audit_splitters,
-                              audit_trace, audit_video_holds, capture_motion, check_continuation, check_transfer_ticks, compare)
+                              audit_trace, audit_video_holds, capture_motion, check_continuation, check_regressions,
+                              check_transfer_ticks, compare)
 
 
 class IntroTests(unittest.TestCase):
@@ -16,6 +17,25 @@ class IntroTests(unittest.TestCase):
         self.row = dict(frame=1, x65536=65536, y65536=131072, vx65536=0, vy65536=0,
                         cameraX=1, cameraY=2, hp=4, rng=3, state='STAND', alive='True', actors='')
         self.trace = dict(clip=3, frame=1, entities=[])
+
+    def test_dialogue_regressions_include_both_clocks_and_invisible_speakers(self):
+        receipt = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/slot-replay.json'
+        report = json.loads(receipt.read_bytes())
+        check_regressions(report)
+        runs = report['clips'][6]['runs']
+        # Before the line-length correction, Start disguised the extra
+        # glyph only on the transfer clock. Test the actual batch as well.
+        for run, group, field, wrong in [('transfers0', 'warning', 'batch', 2),
+                                         ('transfers6', 'exact', 'portraitActors', 443),
+                                         ('paced4', 'warning', 'page', 1177),
+                                         ('local6', 'warning', 'cleanup', 1305)]:
+            with self.subTest(run=run, field=field):
+                target = runs[run][group]
+                original = target[field]
+                target[field] = wrong
+                with self.assertRaises(ValueError):
+                    check_regressions(report)
+                target[field] = original
 
     def test_continuation_compares_all_updates_and_preserves_actor_multiplicity(self):
         row = dict(self.row, clip=5, actors='A:1:2;B:3:4;A:1:2')

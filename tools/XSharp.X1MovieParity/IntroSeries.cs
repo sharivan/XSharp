@@ -131,6 +131,12 @@ internal static partial class Program
                 {
                     phase = (int)m.Phase, m.Step, m.Timer, m.Recoil
                 } : null,
+                portrait = e is XSharp.Enemies.X1.IntroDialoguePortrait p ? new
+                {
+                    slot = p.Slot, speaker = (int)p.Control.Speaker, phase = p.Control.Phase,
+                    image = p.Control.Image, remaining = p.Control.Remaining,
+                    cursor = p.Control.Cursor, flags = p.Control.Flags
+                } : null,
                 traffic = e is XSharp.Enemies.X1.HighwayCar car ? new
                 {
                     assembly = 0x3A + (int)car.Model, image = car.Image,
@@ -179,6 +185,9 @@ internal static partial class Program
         trace.WriteLine(JsonSerializer.Serialize(new
         {
             clip, frame, upload, gameplayTick = engine.FrameCounter, rescuePlayer, password,
+            dialogue = engine.Entities.OfType<XSharp.Enemies.X1.RoadAttackerCarrier>()
+                .Where(c => c.Alive && !c.MarkedToRemove && c.WindowState != null)
+                .Select(c => new { window = c.WindowState, text = c.TextState }).SingleOrDefault(),
             engine.HighwayGraphicsSample,
             engine.GameplayBrightness, exitPhase = player?.VictoryPhase.ToString(),
             exitWait = player?.VictoryTimer, releasedEffects = clip <= 1 ? ReleasedEffects(engine) : null, entities
@@ -301,6 +310,7 @@ internal static partial class Program
             var restoredGroups = new HashSet<int>();
             bool restoredPoll = false, restoredTail = false;
             var restoredPassword = new HashSet<byte>();
+            var restoredPortraits = new HashSet<(int Speaker, byte Phase)>();
             void RoundTrip()
             {
                 var host = (IDemoStateHost)engine;
@@ -328,6 +338,9 @@ internal static partial class Program
                     RecordSample();
                     // Separate save/load regression. The autonomous comparison
                     // never restores state after the one-time movie import.
+                    if (snapshots && engine.Entities.OfType<XSharp.Enemies.X1.IntroDialoguePortrait>()
+                        .Any(p => p.Alive && !p.MarkedToRemove && restoredPortraits.Add(((int)p.Control.Speaker, p.Control.Phase))))
+                        RoundTrip();
                     if (snapshots && engine.IntroPasswordScreen is { } screen && restoredPassword.Add(screen.Phase))
                     {
                         var layouts = engine.Stage.Layouts.Select(layout => layout.Name).Order().ToArray();

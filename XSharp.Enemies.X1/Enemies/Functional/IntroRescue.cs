@@ -33,9 +33,9 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect
         """;
     internal const string Farewell = """
         :::language en-US
-        X, are you hurt?
+        Zero! I couldn't stop him.
         ---
-        I'm all right. But I couldn't stop him.
+        I saw the fight, X.
         ---
         You held out long enough for me to get here.
         ---
@@ -49,9 +49,9 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect
         ---
         See you soon, X.
         :::language pt-BR
-        X, você se machucou?
+        Zero! Não consegui detê-lo.
         ---
-        Estou bem. Mas não consegui detê-lo.
+        Eu vi a luta, X.
         ---
         Você resistiu até eu chegar.
         ---
@@ -69,6 +69,9 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect
     private EntityReference<Dialogue> conversation;
     private X1CapsuleDialogueWindowControl dialogueWindow;
     private X1CapsuleDialogueTextControl dialogueText;
+    private EntityReference<IntroDialoguePortrait> leftSpeaker, rightSpeaker;
+    internal X1CapsuleDialogueWindowControl.State? WindowState => dialogueWindow?.Snapshot;
+    internal X1CapsuleDialogueTextControl.State? TextState => dialogueText?.Snapshot;
     private EntityReference<Zero> ally;
     private EntityReference<IntroRescueShot> blast;
     private IntroRescueMotion rescue;
@@ -88,6 +91,7 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect
         rescuePlayer = actor.TransferControl();
         dialogueWindow = new(0);
         ShowDialogue(Warning);
+        rightSpeaker = ReservePortrait(IntroSpeaker.Captor);
         conversation.Target.SetRevealProgress(0, WarningGlyphs);
     }
 
@@ -98,13 +102,51 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect
         ReserveWindow(panel);
         panel.Text = text;
         panel.StartSilent = false;
-        panel.PanelBounds = new Box(16, 12, Engine.StageSize.X - 32, 84);
+        panel.Borderless = true;
+        panel.UseCameraCoordinates = true;
         panel.Spawn();
+    }
+
+    private EntityReference<IntroDialoguePortrait> ReservePortrait(IntroSpeaker speaker)
+    {
+        var slots = EnemySlots(Engine);
+        if (slots?.Pool.HasFree == false || Engine.Entities.Count >= Consts.MAX_ENTITIES)
+            return null;
+        var portrait = Engine.Entities.Create<IntroDialoguePortrait>();
+        XSharp.Engine.Parity.SnesObjectSlot slot = default;
+        if (slots != null && !slots.TryReserveUntilDeath(portrait.Target, out slot))
+        {
+            portrait.Target.Kill();
+            return null;
+        }
+        portrait.Target.Begin(speaker, slot);
+        return portrait;
+    }
+
+    private int AdvancePortrait(ref EntityReference<IntroDialoguePortrait> reference)
+    {
+        if (reference?.Target is not { MarkedToRemove: false } portrait)
+            return 0;
+        var text = TextState.GetValueOrDefault();
+        portrait.Advance(text.Visible, text.Mouth != 0, dialogueText?.Active == true);
+        if (portrait.MarkedToRemove)
+            reference = null;
+        return portrait is { Visible: true, MarkedToRemove: false } ? 36 : 0;
+    }
+
+    private void ClearDialogue()
+    {
+        leftSpeaker?.Target?.Kill();
+        rightSpeaker?.Target?.Kill();
+        leftSpeaker = rightSpeaker = null;
+        conversation = null;
+        dialogueWindow = null;
+        dialogueText = null;
     }
 
     // $84:CB02, message 1. Only the four line lengths affect the
     // typewriter clock. The localized HUD owns the actual characters.
-    private const int WarningGlyphs = 20 + 19 + 13 + 16;
+    private const int WarningGlyphs = 19 + 19 + 13 + 16;
     private static byte[] WarningProgram()
     {
         byte[] program = new byte[3 + WarningGlyphs + 4];
@@ -163,11 +205,14 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect
 
     private void AdvanceDialogue(Dialogue panel)
     {
+        panel.TextInsetRight = AdvancePortrait(ref rightSpeaker);
+        panel.TextInsetLeft = AdvancePortrait(ref leftSpeaker);
         var step = dialogueWindow.Advance(new(TextRunning: dialogueText?.Active == true));
         if (step.Mask is { } mask)
         {
             panel.Visible = mask.HalfWidth > 0 && mask.HalfHeight > 0;
-            panel.PanelBounds = new Box(Engine.StageSize.X / 2 - mask.HalfWidth, mask.CenterY - mask.HalfHeight,
+            panel.PanelBounds = new Box(Engine.Camera.Width / 2 - mask.HalfWidth,
+                (Engine.Camera.Height - 224) / 2 + mask.CenterY - mask.HalfHeight,
                 2 * mask.HalfWidth, 2 * mask.HalfHeight);
         }
         if (step.BeginText)
@@ -175,13 +220,17 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect
         if (dialogueText?.Active == true)
         {
             Keys keys = Engine.Player.PhysicalKeys;
-            dialogueText.Advance(new(AdvanceRequested: (keys & (Keys.ACTION_KEYS | Keys.LWS | Keys.RWS | Keys.SELECT)) != 0,
+            var update = dialogueText.Advance(new(AdvanceRequested: (keys & (Keys.ACTION_KEYS | Keys.LWS | Keys.RWS | Keys.SELECT)) != 0,
                 StartHeld: (keys & Keys.START) != 0, Frame: unchecked((byte)Engine.FrameCounter)));
+            if (update.SoundCommand is { } sound)
+                Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X1, sound, "Intro text", GetType().FullName);
             if (dialogueWindow.Snapshot.IntroFarewell)
                 RevealFarewell(panel, dialogueText.Snapshot.Position);
             else
                 panel.SetRevealProgress(dialogueText.Snapshot.Position - 3, WarningGlyphs);
         }
+        else if (dialogueText != null)
+            panel.SetRevealProgress(0, 1);
         if (step.FinishPrinting)
             panel.Close();
     }
@@ -201,9 +250,7 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect
                 return true;
             panel.Kill();
         }
-        conversation = null;
-        dialogueWindow = null;
-        dialogueText = null;
+        ClearDialogue();
         return false;
     }
 
@@ -327,6 +374,7 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect
         {
             if (exitTicks == 0)
             {
+                WaitingForDialogue();
                 exitTicks++;
                 return;
             }
@@ -372,6 +420,8 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect
             dialogueWindow = X1CapsuleDialogueWindowControl.CreateIntroFarewell();
             dialogueWindow.Advance();
             ShowDialogue(Farewell);
+            rightSpeaker = ReservePortrait(IntroSpeaker.Ally);
+            leftSpeaker = ReservePortrait(IntroSpeaker.Player);
             conversation.Target.SetRevealProgress(0, PageLengths[0]);
             return;
         }
@@ -387,9 +437,7 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect
         conversation?.Target?.Kill();
         ally?.Target?.Kill();
         blast?.Target?.Kill();
-        conversation = null;
-        dialogueWindow = null;
-        dialogueText = null;
+        ClearDialogue();
         ally = null;
         blast = null;
         rescue = null;

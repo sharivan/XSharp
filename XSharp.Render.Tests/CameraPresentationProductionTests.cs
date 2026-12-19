@@ -3,6 +3,8 @@ using System.Dynamic;
 using System.Reflection;
 using System.Runtime.ExceptionServices;
 using XSharp.Bosses.X1;
+using XSharp.Enemies.X1;
+using XSharp.Engine.Parity;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
@@ -47,6 +49,13 @@ public sealed class CameraPresentationProductionTests
         }
         public GameKeys Input { get; set; }
         public bool Observe { get; set; }
+        public List<XSharp.Math.Geometry.RectangleF>? Panels { get; set; }
+        public override void FillRectangle(XSharp.Math.Geometry.RectangleF rect, Pixel color, FadingControl? fading = null)
+        {
+            if (color == Pixel.Black)
+                Panels?.Add(rect);
+            base.FillRectangle(rect, color, fading);
+        }
         public Action<FadingControl, Palette>? InspectColors { get; set; }
         public Vector PresentedPlayer { get; private set; }
         public Vector PresentedCamera { get; private set; }
@@ -281,6 +290,67 @@ public sealed class CameraPresentationProductionTests
                 }
             }
             Assert.Equal(2, seen.Count);
+        });
+    }
+
+    [HostTheory]
+    [InlineData("direct3d11")]
+    [InlineData("opengl")]
+    public void IntroPortraitsUseCameraCoordinatesAndSubmitTheSelectedTexture(string driver)
+    {
+        RunHost(driver, "00", engine =>
+        {
+            var draws = engine.SpriteDraws = [];
+            var seen = new HashSet<int>();
+            foreach (var (speaker, cue, left, top) in new[]
+            {
+                (IntroSpeaker.Captor, (byte)1, 176, 72),
+                (IntroSpeaker.Player, (byte)1, 48, 88),
+                (IntroSpeaker.Ally, (byte)4, 176, 88)
+            })
+            {
+                var portrait = engine.Entities.Create<IntroDialoguePortrait>().Target;
+                portrait.Begin(speaker, new SnesObjectSlot(0, 0x40, 0xF0));
+                draws.Clear();
+                BaseEngine.RunSingleFrame();
+                Assert.DoesNotContain(draws, d => d.Owner == portrait.FadingControl);
+                for (int i = 0; i < 80; ++i)
+                {
+                    portrait.Advance(cue, false, true);
+                    draws.Clear();
+                    BaseEngine.RunSingleFrame();
+                    int image = portrait.Control.Image;
+                    var draw = Assert.Single(draws, d => d.Owner == portrait.FadingControl);
+                    Assert.Same(portrait.SpriteSheet.GetFrameSequence("Original")[image].Texture, draw.Texture);
+                    Assert.Equal(IntroPortraitArt.PaletteFor(image), portrait.PaletteName);
+                    Assert.Equal(engine.Camera.LeftTop.RoundToFloor() + (left, top), draw.Position);
+                    seen.Add(image);
+                }
+                portrait.Kill();
+                BaseEngine.RunSingleFrame();
+            }
+            Assert.Equal(Enumerable.Range(0, 9), seen.Order());
+
+            // The window is a primitive, while portraits are HUD sprites.
+            // Both use the same uniform scale even in a wider camera.
+            engine.Camera.Size = (320, 240);
+            var panel = engine.Entities.Create<XSharp.Engine.Entities.HUD.Dialogue>().Target;
+            panel.Text = RoadAttackerCarrier.Warning;
+            panel.StartSilent = false;
+            panel.UseCameraCoordinates = panel.Borderless = true;
+            panel.PanelBounds = new Box(72, 40, 176, 80);
+            panel.Spawn();
+            var actor = engine.Entities.Create<IntroDialoguePortrait>().Target;
+            actor.Begin(IntroSpeaker.Captor, default);
+            BaseEngine.RunSingleFrame();
+            actor.Advance(1, false, true);
+            draws.Clear();
+            var panels = engine.Panels = [];
+            BaseEngine.RunSingleFrame();
+            float scale = (float)engine.DrawScale;
+            Assert.Contains(new XSharp.Math.Geometry.RectangleF(72 * scale, 40 * scale, 176 * scale, 80 * scale), panels);
+            var right = Assert.Single(draws, d => d.Owner == actor.FadingControl);
+            Assert.Equal(engine.Camera.LeftTop.RoundToFloor() + (208, 80), right.Position);
         });
     }
 

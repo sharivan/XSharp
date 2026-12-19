@@ -82,8 +82,10 @@ from the ladder rather than being a frame-zero coordinate mismatch.
   `scene.bin` to reuse the unchanged source hash and existing tooling.
 - `comparison.csv` and `report.json`: production-engine outputs.
 - `motion-audit.json`: independently recomputed exact-motion counts.
-- `native-300.png` / `xsharp-300.png`: actual original/engine captures at the same
-  movie frame, with different presentation scales.
+- `native-300.png` and `xsharp-300.png` show the two hosts at different
+  presentation scales. The [frame audit](frame-advance.json) confirms the
+  original picture at 300. The exact same PNG occurs on 231–310 and
+  again on 312. Keep the input index and WRAM trace for timing.
 
 See [the X1 movie host](../../../tools/XSharp.X1MovieParity/README.md) for its
 commands and explicit initialization. The original baseline motivated the

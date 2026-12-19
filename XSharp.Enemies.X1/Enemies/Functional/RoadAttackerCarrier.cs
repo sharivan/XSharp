@@ -279,6 +279,7 @@ public sealed partial class RoadAttackerCarrier : Entity, IX1MusicTransferClient
         Engine.PrecacheEntityAssets<RoadAttackerPassenger>();
         Engine.PrecacheEntityAssets<XSharp.NPCs.X1.Zero>();
         Engine.PrecacheEntityAssets<IntroRescueShot>();
+        Engine.PrecacheEntityAssets<IntroDialoguePortrait>();
         Engine.PrecacheEntityAssets<IntroArmorFragment>();
         Engine.PrecacheEntityAssets<IntroArmorFlash>();
         Engine.PrecacheEntityAssets<IntroReleasePulse>();
@@ -286,6 +287,7 @@ public sealed partial class RoadAttackerCarrier : Entity, IX1MusicTransferClient
         Engine.PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X1BossSmoke>();
         Engine.PrecacheEntityAssets<XSharp.Engine.Entities.HUD.Dialogue>();
         Engine.PrecacheNativeMusic(XSharp.Engine.Content.OriginalGame.X1, 0x23, 0x24, 0x25, 0x26);
+        Engine.PrecacheNativeSoundContext(XSharp.Engine.Content.OriginalGame.X1);
         Engine.PrecacheDialogue(text: Warning);
         Engine.PrecacheDialogue(text: Farewell);
         Engine.PrecacheEntityAssets<SnesObjectPoolController>();

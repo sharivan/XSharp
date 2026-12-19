@@ -40,6 +40,10 @@ public sealed class Dialogue : HUD, IX1CapsuleDialogueSignals, IX2CapsuleDialogu
     public bool StartSilent { get; set; } = true;
     public int FramesPerCharacter { get; set; } = 2;
     public Box PanelBounds { get; set; }
+    public bool Borderless { get; set; }
+    public bool UseCameraCoordinates { get; set; }
+    public int TextInsetLeft { get; set; }
+    public int TextInsetRight { get; set; }
     public string SelectedLanguage { get; private set; }
     public int PageIndex { get; private set; }
     public int VisibleCharacters { get; private set; }
@@ -135,12 +139,19 @@ public sealed class Dialogue : HUD, IX1CapsuleDialogueSignals, IX2CapsuleDialogu
     public override void Render(IRenderTarget target)
     {
         if (!Alive || MarkedToRemove || !Active || !Visible) return;
-        float width = (float)Engine.StageSize.X, height = (float)Engine.StageSize.Y;
+        // Primitive and font APIs take pixels. A panel shared with HUD
+        // sprites must follow their uniform draw scale, even in wide views.
+        float scale = UseCameraCoordinates ? Engine.AnimationDrawScale : 1;
+        float width = (float)Engine.StageSize.X / scale, height = (float)Engine.StageSize.Y / scale;
         var box = PanelBounds.Width > 0 && PanelBounds.Height > 0 ? PanelBounds :
             new Box(width * .1, height * .55, width * .8, height * .35);
-        var screenBox = new RectangleF((float)box.Left, (float)box.Top, (float)box.Width, (float)box.Height);
-        Engine.FillRectangle(screenBox, Color.Black); Engine.DrawRectangle(screenBox, 2, Color.White);
-        float left = (float)box.Left + 12, y = (float)box.Top + 10, available = (float)box.Width - 24;
+        var screenBox = new RectangleF((float)box.Left * scale, (float)box.Top * scale,
+            (float)box.Width * scale, (float)box.Height * scale);
+        Engine.FillRectangle(screenBox, Color.Black);
+        if (!Borderless)
+            Engine.DrawRectangle(screenBox, 2, Color.White);
+        float left = screenBox.Left + (12 + TextInsetLeft) * scale, y = screenBox.Top + 10 * scale;
+        float available = screenBox.Width - (24 + TextInsetLeft + TextInsetRight) * scale;
         var page = document.Pages[PageIndex]; int remaining = VisibleCharacters;
         foreach (var image in page.Blocks.Where(b => b.Kind == DialogueBlockKind.Image))
         {
@@ -155,7 +166,7 @@ public sealed class Dialogue : HUD, IX1CapsuleDialogueSignals, IX2CapsuleDialogu
             int count = System.Math.Min(remaining, characters.Length); remaining -= count;
             string text = count == characters.Length ? block.Text : block.Text[..characters[count]];
             var font = Engine.DialogueFont(block.Kind == DialogueBlockKind.Heading);
-            float textHeight = (float)box.Bottom - 10 - y;
+            float textHeight = screenBox.Bottom - 10 * scale - y;
             // D3DXFont rejects an empty draw. A freshly opened/revealing page
             // legitimately has no visible glyphs until its first text update.
             if (text.Length == 0) break;

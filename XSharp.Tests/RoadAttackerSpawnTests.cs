@@ -1925,7 +1925,8 @@ public partial class CommonEnemyIntegrationTests
             Get<HashSet<Type>>("preparedEntityAssets").UnionWith([
                 typeof(RoadAttacker), typeof(RoadAttackerPassenger), typeof(Zero),
                 typeof(IntroArmorFragment), typeof(IntroArmorFlash), typeof(IntroReleasePulse), typeof(IntroBoardingClamp),
-                typeof(IntroRescueShot), typeof(X1BossSmoke), typeof(Dialogue), typeof(SnesObjectPoolController)
+                typeof(IntroRescueShot), typeof(X1BossSmoke), typeof(Dialogue), typeof(IntroDialoguePortrait),
+                typeof(SnesObjectPoolController)
             ]);
             engine.CallPrecacheAction<RoadAttackerCarrier>();
             typeof(BaseEngine).GetProperty(nameof(BaseEngine.LevelAssetsPrecached))!.SetValue(engine, true);
@@ -1977,8 +1978,14 @@ public partial class CommonEnemyIntegrationTests
         Get<Dictionary<string, int>>("spriteSheetsByName")[ZeroX1Art.Sheet] = Get<List<SpriteSheet>>("spriteSheets").Count;
         Get<List<SpriteSheet>>("spriteSheets").Add(supportSheet);
         Get<Dictionary<string, int>>("precachedPalettesByName")[ZeroX1Art.Sheet] = 0;
+        var portraits = new MemorySheet();
+        IntroPortraitArt.AddFrames(portraits);
+        Get<Dictionary<string, int>>("spriteSheetsByName")[IntroPortraitArt.Key] = Get<List<SpriteSheet>>("spriteSheets").Count;
+        Get<List<SpriteSheet>>("spriteSheets").Add(portraits);
+        foreach (int image in new[] { 0, 4, 5 })
+            Get<Dictionary<string, int>>("precachedPalettesByName")[IntroPortraitArt.PaletteFor(image)] = 0;
         Prepare(typeof(ArmorSoldier));
-        foreach (var supportType in new[] { typeof(Zero), typeof(IntroRescueShot), typeof(Dialogue),
+        foreach (var supportType in new[] { typeof(Zero), typeof(IntroRescueShot), typeof(Dialogue), typeof(IntroDialoguePortrait),
             typeof(IntroArmorFragment), typeof(IntroArmorFlash), typeof(IntroReleasePulse), typeof(IntroBoardingClamp) })
             Get<Dictionary<string, PrecacheAction>>("precacheActions")[supportType.AssemblyQualifiedName!] = new(supportType) { Called = true };
     }
@@ -2203,6 +2210,15 @@ public partial class CommonEnemyIntegrationTests
             carrier.PostThink();
             carrier.OnCameraUpdated();
         }
+        int speechSounds = 0;
+        engine.NativeSoundRequested += sound =>
+        {
+            if (sound.Action == "Intro text")
+            {
+                Assert.Equal(0x0B, sound.Command);
+                speechSounds++;
+            }
+        };
         var warning = Assert.Single(engine.Entities.OfType<Dialogue>());
         Assert.True(warning.Active);
         Assert.False(warning.Visible);
@@ -2220,8 +2236,16 @@ public partial class CommonEnemyIntegrationTests
             Assert.True(carrier.GetRescueControl(player) is { Mode: IntroPlayerControl.Phase.Grip, Step: 1, Image: 4 });
             Assert.True(warning.Active == (!playWarningInput || frame < 1302), $"Panel at {frame}");
             Assert.Equal(frame >= 991 && (!playWarningInput || frame <= 1252), warning.Visible);
+            if (!playWarningInput && frame is 1348 or 1349)
+            {
+                // $84:CB02 prints 67 glyphs at four ticks each without Start.
+                Assert.Equal(67, speechSounds);
+                Assert.Equal(frame == 1349, carrier.TextState?.Phase == XSharp.Engine.Players.X1CapsuleDialogueTextControl.Phase.PageWait);
+            }
+            Assert.Equal(frame >= 1081 && (!playWarningInput || frame <= 1212) ? 36 : 0, warning.TextInsetRight);
+            Assert.Equal(0, warning.TextInsetLeft);
             if (frame == 1079)
-                Assert.Equal(new Box(engine.StageSize.X / 2 - 88, 32, 176, 80), warning.PanelBounds);
+                Assert.Equal(new Box(engine.Camera.Width / 2 - 88, (engine.Camera.Height - 224) / 2 + 32, 176, 80), warning.PanelBounds);
         }
         Assert.Equal((26, 8), (actor.Combat.Phase, actor.Combat.Step));
         Assert.True(player.IsCaptured);
@@ -2338,6 +2362,8 @@ public partial class CommonEnemyIntegrationTests
             Assert.Equal(IntroPlayerControl.Phase.Conversation, control.Mode);
             if (playWarningInput)
             {
+                Assert.Equal(frame is >= 2292 and <= 2331 ? 36 : 0, closing.TextInsetLeft);
+                Assert.Equal(frame is >= 2332 and <= 2602 ? 36 : 0, closing.TextInsetRight);
                 Assert.Equal(frame switch { < 2292 => 0, 2292 => 2, < 2300 => 4, < 2383 => 6, _ => 8 }, control.Step);
                 Assert.Equal(frame switch { < 2300 => 0, < 2307 => 2, < 2390 => 3, < 2398 => 2, _ => 0 }, control.Image);
             }
@@ -2348,7 +2374,7 @@ public partial class CommonEnemyIntegrationTests
             Assert.True(closing.Active == (!playWarningInput || frame < 2692), $"Farewell at {frame}");
             Assert.Equal(frame >= 2202 && (!playWarningInput || frame <= 2650), closing.Visible);
             if (frame == 2290)
-                Assert.Equal(new Box(engine.StageSize.X / 2 - 88, 32, 176, 96), closing.PanelBounds);
+                Assert.Equal(new Box(engine.Camera.Width / 2 - 88, (engine.Camera.Height - 224) / 2 + 32, 176, 96), closing.PanelBounds);
         }
         Assert.Equal(playWarningInput ? 7 : 0, closing.PageIndex);
         if (!playWarningInput)
