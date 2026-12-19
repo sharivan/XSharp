@@ -195,6 +195,7 @@ public partial class CommonEnemyIntegrationTests
             shot.DoFrame();
             shot.PostThink();
             Assert.Equal(new Vector(Mirror(shotX[age]), 1131), shot.Origin);
+            Assert.Equal(age != 0, shot.Visible);
             if (age >= 6)
                 Assert.Equal(new Vector(right ? 8 : -8, 0), shot.Velocity);
             if (age == 0)

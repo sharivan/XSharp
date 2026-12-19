@@ -1373,9 +1373,12 @@ The slot, position, stored velocity, image and visibility match all
 413 samples (211–440 and 1834–2016) in `clock4`. The car delivery
 clamp has a separate controller. Both use the same ten indexed poses.
 
-The initial hidden $2C flash still inherits different integer coordinates
-from an earlier effect in its slot. Its first attached position agrees on
-1548. Flash rendering and whole-scene parity remain open.
+The [combat and rescue flash](vile-impact.md) inherits the integer
+coordinates of the dash dust that occupied its slot at 701. Slot,
+fractional position, animation and visibility agree on 69/69 samples
+in `clock4`, including the hidden initialization at 1547. The pellet
+impacts agree on all 14 samples. Flash pixel composition and autonomous
+whole-scene parity remain open.
 
 #### Warning input and panel timing
 
@@ -1952,16 +1955,52 @@ integration begins on the following update. All 307 / 298 rotor
 observations and 40 / 46 detached motion observations agree in the
 reference-paced runs.
 
-The [presentation comparison](bee-presentation.json) projects XSharp's
-selected sprite images, palette, brightness and camera onto the 256 by 224
-viewport. The image following update N is compared with presentation N+1.
-The body first contributes pixels at 2046 / 344, the rotor at 2055 / 353.
-All 9,048 and 11,621 tested rotor pixels match. Of 120,548 and 150,443
-body pixels, 1,343 and 5,189 differ. These counts include shots in front
-of the body and 27 pixels on the right edge in frame 345. No occlusion
-mask or frame-specific exceptions were applied. This comparison covers
-opaque actor pixels only. It cannot certify the entire composited image
-or either movie's full scene parity.
+The [presentation comparison](bee-presentation.json) projects the body
+and rotor using XSharp's poses, palette, brightness and camera. The image
+following update N is compared with presentation N+1. The first opaque
+body pixels appear at 2046 / 344 and the rotor at 2055 / 353.
+
+### Right edge and overlapping sprites
+
+* X1 USA Rev 1 `$80:D715` calls `$80:D76A` per OBJ. After mirroring,
+  `$80:D7A2` accepts unsigned `x + 16 < $010F` and `$80:D7C3` accepts
+  `y + 15 < $00EF`. The top left must be in -16..254 and -15..223.
+  An OBJ may cover the last column if it starts earlier. The XSharp
+  renderer keeps its combined texture except where an individual part
+  starts in that last column. Its textures are prepared at precache time.
+* The reviewed Bee Blader recipe retains the original part offsets for
+  images 0 and 14. For update 344 of the second movie the body anchor is
+  (243,-5). At `$8E:C8E4` and `$8E:C8C8` the two parts at X+12 start at
+  255. Withholding those parts accounts for 11 + 16 pixels in image 345.
+  The part at `$8E:C8A0` starts at X+11 and remains visible. The audit
+  checks the admitted positions and sizes against the shadow OAM at
+  `$0700` (803 and 990 entries across the two entrances). The production
+  test also moves the pose one pixel inside and checks the combined draw.
+* The full charge at `$83:8C4E` is initially hidden. Its first muzzle
+  image follows slot allocation. `$AF:E4FA` cycles through images
+  2,2,3,4,4,3. The impact holds 5,5,6,6,5,5,5,5. The X1 impact of a
+  normal shot uses a separate `$09` record with 0,0,0,0,1,1,2. Select
+  these images before consuming the current duration, leaving the damage,
+  movement and retirement clocks independent of drawing.
+* The impact at (255,125) presents a second example of the edge rule.
+  The two `$26` parts are absent from the OAM shadow on updates 370, 371
+  and 374..377. Parts `$25` and `$27` are present. This accounts for
+  96 pixels. The impact atlas has trimmed margins, so the renderer tests
+  the untrimmed offsets before submitting each cropped texture.
+* The replay records submission order and the actual buster texture
+  rectangles. The `$1428` rounds use the same Intro palette as the hull.
+  The rounds cover the body and lie behind X's shots. The tested full
+  charge covers the later pellets, and their impact sparks cover the
+  charge. The report keeps the unoccluded differences and the result of
+  compositing all those shots over the same actor sample area.
+
+After composition, all 129,596 first-entrance samples and 161,973 second-entrance
+samples match the native RGB values. These counts include the 9,048 and
+11,621 opaque rotor samples across the two windows (51 and 59 images).
+
+This is a partial comparison of opaque actor pixels using the reference
+logic clock. It does not check every pixel of a GPU framebuffer or certify
+autonomous playback, including invisible entities, of either full movie.
 
 To recheck, add `--screenshot-window 2028 2078` and
 `--screenshot-window 325 383` respectively to the normal captures

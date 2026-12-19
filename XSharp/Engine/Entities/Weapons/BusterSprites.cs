@@ -61,6 +61,24 @@ internal static class BusterSprites
         [(609, 269)] = (600, 558, 24, 24)
     };
 
+    // Assembly offsets relative to the shot slot, before atlas trimming.
+    private static void PrepareX1ChargePieces(SpriteSheet sheet, SpriteSheet.Frame pose, int left)
+    {
+        int[] geometry = left switch
+        {
+            148 => [-3,8,8, -3,-16,8, -8,-8,8, 0,-8,8, 0,0,8, -8,0,8],
+            170 => [-9,-8,8, -1,-8,8, 7,-8,8, -9,0,8, -1,0,8, 7,0,8],
+            199 => [-20,0,16, -4,0,16, -20,-16,16, -4,-16,16],
+            239 => [-13,0,16, 3,0,16, -13,-16,16, 3,-16,16],
+            271 => [-22,0,8, -22,-8,8, -14,0,16, 2,0,16, -14,-16,16, 2,-16,16],
+            320 => [-5,8,8, -5,-16,8, 0,-8,8, -8,-8,8, -8,0,8, 0,0,8],
+            341 => [8,8,8, 8,-16,8, 8,0,8, 8,-8,8, -8,0,16, -8,-16,16],
+            _ => null
+        };
+        if (geometry != null)
+            X1SpritePieces.Prepare(sheet, pose, geometry, trimmed: true);
+    }
+
     internal static void AddArmProfiles(SpriteSheet sheet)
     {
         void ArmFrame(string name, int x, int y, int width, int height)
@@ -93,7 +111,16 @@ internal static class BusterSprites
                 var target = sheet.AddFrameSquence(game + "/" + name, original.LoopFromFrame);
                 for (int i = 0; i < original.Count; i++)
                 {
-                    var frame = original[i];
+                    // X1 $AF:E4EF starts on the update after slot allocation.
+                    // $AF:E4FA then plays 2,2,3,4,4,3 instead of three two-tick holds.
+                    int image = game == "X1" ? (name, i) switch
+                    {
+                        ("ChargedShotFiring", 1) => 0,
+                        ("ChargedShot", 3) => 4,
+                        ("ChargedShot", 5) => 2,
+                        _ => i
+                    } : i;
+                    var frame = original[image];
                     Box box = frame.SourceBox;
                     var key = (box.Left.Floor(), box.Top.Floor());
                     var rect = (X: key.Item1, Y: key.Item2, W: box.Width.Floor(), H: box.Height.Floor());
@@ -114,7 +141,26 @@ internal static class BusterSprites
                         rect = (rect.X - 10, rect.Y + 282, rect.W, rect.H);
                     // Preserve each existing local pivot, centered when the source frame changes size.
                     var pivot = box.Origin - box.LeftTop + ((rect.W - box.Width) / 2, (rect.H - box.Height) / 2);
-                    target.AddFrame(new Box(rect.X + pivot.X, rect.Y + pivot.Y, rect.X, rect.Y, rect.W, rect.H), frame.Hitbox);
+                    // These crops omit transparent margins. Reconstruct the
+                    // assembly pivot before Animation applies its mirror transform.
+                    if (game == "X1")
+                        pivot = (rect.X, rect.Y) switch
+                        {
+                            (148, 319) => (7, 10),
+                            (170, 321) => (8, 8),
+                            (199, 313) => (20, 16),
+                            (239, 313) => (12, 16),
+                            (271, 313) => (22, 16),
+                            (320, 319) => (7, 10),
+                            (341, 315) => (8, 14),
+                            (137, 250) => (6, 6),
+                            (154, 249) => (7, 7),
+                            (172, 248) => (8, 8),
+                            _ => pivot
+                        };
+                    var pose = target.AddFrame(new Box(rect.X + pivot.X, rect.Y + pivot.Y, rect.X, rect.Y, rect.W, rect.H), frame.Hitbox);
+                    if (game == "X1" && name is "ChargedShotFiring" or "ChargedShot" or "ChargedShotHit")
+                        PrepareX1ChargePieces(sheet, pose, rect.X);
                 }
             }
     }

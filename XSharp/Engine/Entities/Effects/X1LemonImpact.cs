@@ -37,6 +37,11 @@ public sealed class X1LemonImpact : SpriteEffect, IX1SmallPoolEffect
         SetAnimationNames(Engine.PlayerBuster.Sequence("LemonShotExplode"));
     }
 
+    // $09 displays 0,0,0,0,1,1,2. Preserve the animation end callback
+    // and the seventh update's removal request independently of presentation.
+    protected override void RenderAnimation(IRenderTarget target, Animation animation)
+        => animation.RenderFrame(target, (int)FrameCounter);
+
     protected override void OnAnimationEnd(Animation animation)
     {
         base.OnAnimationEnd(animation);

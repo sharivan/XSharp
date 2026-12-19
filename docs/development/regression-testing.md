@@ -111,6 +111,16 @@ states/animation transitions, stored velocities, subpixel position and imported
 collision geometry. This includes wall stops from the user's Kuwanger movie,
 not merely a test of whether a sprite eventually stops moving.
 
+For the [X1 Intro partial comparison](../parity/x1-intro/README.md), set
+`XSHARP_TEST_X1_INTRO_CAPTURES` to the seven local capture directories'
+parent. Also set `XSHARP_TEST_X1_BEE_PRESENTATION` to a folder containing
+normal-speed captures `0` and `1` with the documented screenshot windows.
+The additional phase checks both Bee Blader entrances using the managed
+render submissions from the paced traces. It never launches an emulator.
+A missing external fixture is reported as skipped. A different pixel
+receipt fails the phase. This partial comparison does not qualify either
+movie for the verified registry.
+
 When `Iceless.bk2` is present under `%ProgramFiles%/BizHawk/Movies` (or
 `XSHARP_TEST_MOVIES`), the runner additionally executes the muted production
 engine using the retained original trace and the imported level. No emulator,

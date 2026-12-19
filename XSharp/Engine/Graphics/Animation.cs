@@ -285,6 +285,15 @@ public class Animation : IIndexedNamedFactoryItem, IRenderable
         }
     }
 
+    // A controller may submit a pose independently of the post-think clock.
+    internal void RenderFrame(IRenderTarget target, int index)
+    {
+        if (index >= 0 && index < Sequence.Count)
+            Render(target, Sequence[index]);
+        else
+            Render(target);
+    }
+
     public void Render(IRenderTarget target)
     {
         Render(target, null);
@@ -325,7 +334,29 @@ public class Animation : IIndexedNamedFactoryItem, IRenderable
         if (Scale != FixedSingle.ONE)
             transform *= Matrix.Translation(-origin3) * Matrix.Scaling((float) Scale) * Matrix.Translation(origin3);
 
-        BaseEngine.Engine.RenderSprite(texture, Sprite.Palette, Sprite.FadingControl, drawBox.LeftTop, transform, RepeatX, RepeatY);
+        var engine = BaseEngine.Engine;
+        if (frame.X1Pieces is { } assembly && !engine.Editing && rotation == 0 &&
+            Scale == FixedSingle.ONE && RepeatX == 1 && RepeatY == 1)
+        {
+            var point = engine.WorldVectorToScreen(origin, false);
+            int width = engine.Camera.Width.Floor(), height = engine.Camera.Height.Floor();
+            bool mirror = Mirrored || Sprite.MirrorAnimationFromDirection && Sprite.Direction != Sprite.DefaultDirection;
+            if (assembly.NeedsSplit((int)point.X, width, mirror))
+            {
+                // The first native entry has highest priority. Keep the
+                // composed frame for the common case and split only at the edge.
+                for (int i = assembly.Parts.Length - 1; i >= 0; --i)
+                {
+                    var part = assembly.Parts[i];
+                    var (x, y) = X1SpritePieces.Offset(part, mirror, Flipped || Sprite.UpsideDown);
+                    if (X1SpritePieces.Submitted((int)point.X + x, (int)point.Y + y, width, height))
+                        engine.RenderSprite(part.Frame.Texture, Sprite.Palette, Sprite.FadingControl,
+                            origin + part.Frame.BoundingBox.LeftTop, transform);
+                }
+                return;
+            }
+        }
+        engine.RenderSprite(texture, Sprite.Palette, Sprite.FadingControl, drawBox.LeftTop, transform, RepeatX, RepeatY);
     }
 
     internal void OnDeviceReset()

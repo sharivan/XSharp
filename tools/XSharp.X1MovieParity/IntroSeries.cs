@@ -49,6 +49,11 @@ internal static partial class Program
                 type = e.GetType().Name, e.Index, e.Alive, e.Spawning, e.MarkedToRemove,
                 effectSlot = (e as IX1SmallPoolEffect)?.NativeSlot,
                 sourceShot = (e as XSharp.Engine.Entities.Effects.X1LemonImpact)?.SourceShot,
+                vileFlash = e is XSharp.Enemies.X1.IntroArmorFlash flash ? new
+                {
+                    flash.AnimationState.ScriptAddress, flash.AnimationState.Frame,
+                    flash.AnimationState.Remaining, flash.AnimationState.Flags
+                } : null,
                 crusherAnimation = e switch
                 {
                     XSharp.Enemies.X1.CrusherChain link => link.AnimationState,
@@ -90,7 +95,8 @@ internal static partial class Program
                 sprite = e is Sprite s ? new
                 {
                     s.Visible, s.CurrentAnimationIndex, frame = s.CurrentAnimation?.CurrentFrame,
-                    beePalette = s is XSharp.Bosses.X1.BeeBlader or XSharp.Bosses.X1.BeeBladerRotor ? s.PaletteName : null,
+                    busterDraws = engine.BusterDraws(s), beeOrder = engine.BeeOrder(s),
+                    beePalette = s is XSharp.Bosses.X1.BeeBlader or XSharp.Bosses.X1.BeeBladerRotor or XSharp.Bosses.X1.BeeBladerShot ? s.PaletteName : null,
                     vx = s.Velocity.X.RawValue, vy = -s.Velocity.Y.RawValue, hp = s.Health.RawValue
                 } : null,
                 phase = e switch
@@ -130,6 +136,7 @@ internal static partial class Program
         writer.WriteLine("clip,frame,x65536,y65536,vx65536,vy65536,state,hp,cameraX,cameraY,rng,alive,actors");
         using var trace = new StreamWriter(new GZipStream(File.Create(Path.Combine(output, "scene.jsonl.gz")),
             CompressionLevel.Fastest));
+        engine.ObserveIntroSprites = true;
         byte[]? previous = null;
         for (int clip = first; clip <= last; clip++)
         {

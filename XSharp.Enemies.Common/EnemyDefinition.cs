@@ -57,6 +57,7 @@ public sealed class EnemyArt
     public string[] Diagnostics { get; set; } = [];
     public int[][] Palette { get; set; } = [];
     public EnemyFrame[] Frames { get; set; } = [];
+    public Dictionary<int, int[]> X1Pieces { get; set; }
     public int[] Idle { get; set; } = [0];
     public int[] Move { get; set; } = [0];
     public int[] Attack { get; set; } = [0];
@@ -185,7 +186,15 @@ public sealed class EnemyDefinition
         // Native scripts already supply frame durations and address assembly frames directly.
         // Repeating entries here changes their indices and selects unrelated body/effect art.
         if (definition.HasNativeAnimation)
+        {
             Add("Original", Enumerable.Range(0, definition.Art.Frames.Length).ToArray(), 1);
+            if (definition.Art.X1Pieces != null)
+            {
+                var sequence = sheet.GetFrameSequence("Original");
+                foreach (var (index, geometry) in definition.Art.X1Pieces)
+                    X1SpritePieces.Prepare(sheet, sequence[index], geometry);
+            }
+        }
         void Add(string name, int[] indexes, int duration = 6)
         {
             var sequence = sheet.AddFrameSquence(name);

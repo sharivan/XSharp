@@ -7,7 +7,7 @@ namespace XSharp.Tools.Enemies;
 public sealed record RuntimeArtRequest(string Name, string Packet, string Sheet, int[] Idle, int[] Move,
     int[] Attack, int[] Shot, int[] Hitbox, int TileBias = 0, int ContextLevel = -1, int ContextLoadSet = -1, int[]? TransparentTiles = null,
     int AssemblyId = -1, int GraphicsId = -1, int PaletteIndex = -1, int X1DynamicTileTable = -1,
-    int X2DynamicTileTable = -1);
+    int X2DynamicTileTable = -1, int[]? X1PieceFrames = null);
 
 /// <summary>Exports reviewed assembly selections into host-independent embedded content.
 /// This step intentionally does not infer an animation or translate recovered machine code.</summary>
@@ -46,6 +46,9 @@ public static class RuntimeArtExporter
             RgbaCanvas? canvas = null;
             SheetFrame[]? composed = null;
             int resolvedLevel = -1, resolvedLoad = -1;
+            Dictionary<int, int[]>? pieces = null;
+            if (r.X1PieceFrames != null && (r.AssemblyId < 0 || rom?.Profile.Game != "x1"))
+                throw new InvalidDataException("X1 piece geometry needs an X1 ROM and assembly ID.");
             if (r.TileBias != 0 || r.ContextLevel >= 0 || r.ContextLevel == -2 || r.TransparentTiles is { Length: > 0 } ||
                 r.AssemblyId >= 0 || r.GraphicsId >= 0 || r.PaletteIndex >= 0 || r.X1DynamicTileTable >= 0 || r.X2DynamicTileTable >= 0)
             {
@@ -59,6 +62,18 @@ public static class RuntimeArtExporter
                 var original = r.AssemblyId >= 0 ? SpriteExtractor.Frames(rom, r.AssemblyId).Frames.ToArray() :
                     JsonSerializer.Deserialize<SpriteFrame[]>(File.ReadAllText(Path.Combine(packet, "assembly.json")),
                     new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
+                if (r.X1PieceFrames != null)
+                {
+                    // Keep the native anchors for piece submission at the viewport edges.
+                    // The composed atlas continues to serve the usual single draw.
+                    pieces = new();
+                    foreach (int index in r.X1PieceFrames)
+                    {
+                        if ((uint)index >= original.Length || pieces.ContainsKey(index))
+                            throw new InvalidDataException($"Invalid or repeated assembly frame {index}.");
+                        pieces.Add(index, original[index].Parts.SelectMany(p => new[] { p.X, p.Y, p.Size }).ToArray());
+                    }
+                }
                 var (tiles, level, load) = r.X1DynamicTileTable >= 0 || r.X2DynamicTileTable >= 0
                     ? (Array.Empty<byte[]>(), -1, -1) : ResolveTiles(rom, m, r, original, packet);
                 resolvedLevel = level;
@@ -97,7 +112,7 @@ public static class RuntimeArtExporter
                 OriginX = composed?[i].Origin[0] ?? rows[i].GetProperty("origin")[0].GetInt32(),
                 OriginY = composed?[i].Origin[1] ?? rows[i].GetProperty("origin")[1].GetInt32()
             }).ToArray();
-            prepared.Add((r.Name, image, canvas, new
+            var art = new
             {
                 Game = m.GetProperty("game").GetString(),
                 EventId = m.GetProperty("event_id").GetInt32(),
@@ -123,7 +138,15 @@ public static class RuntimeArtExporter
                 r.Attack,
                 r.Shot,
                 r.Hitbox
-            }));
+            };
+            if (pieces == null)
+                prepared.Add((r.Name, image, canvas, art));
+            else
+            {
+                var document = JsonSerializer.SerializeToNode(art)!.AsObject();
+                document["X1Pieces"] = JsonSerializer.SerializeToNode(pieces);
+                prepared.Add((r.Name, image, canvas, document));
+            }
         }
         Directory.CreateDirectory(output);
         foreach (var item in prepared)

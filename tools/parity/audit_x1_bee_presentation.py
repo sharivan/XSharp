@@ -1,8 +1,8 @@
 """Compare the two X1 Intro Bee Blader entrances against presented BSNES frames.
 
 Use actual managed scene positions, animation frames, camera and palettes. Test
-the union of the two projected sprites after clipping. This is deliberately a
-partial pixel audit: no masks for foreground shots or SNES sprite limits.
+the union of the two projected sprites after clipping. Preserve both the
+unobstructed result and the result with actual buster submissions in front.
 """
 import argparse
 from collections import Counter
@@ -13,6 +13,8 @@ import hashlib
 import json
 from pathlib import Path
 import runpy
+
+from x1_buster_presentation import buster_pixels, color
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -28,11 +30,19 @@ def atlas(folder, name):
     return definition, width, image
 
 
-def color(rgb5, brightness):
-    def expand(value):
-        v = (value * brightness + 7) // 15
-        return v << 3 | v >> 2
-    return tuple(map(expand, rgb5))
+@lru_cache(None)
+def edge_rows(folder, name, frame, ox):
+    # $80:D76A rejects a part whose left edge is at x=255. Any part that
+    # starts earlier can still contribute to that last column.
+    definition, _, _ = atlas(folder, name)
+    coords = definition.get('X1Pieces', {}).get(str(frame))
+    if coords is None:
+        return None
+    rows = set()
+    for left, top, size in zip(*[iter(coords)] * 3, strict=True):
+        if ox + left < 255 < ox + left + size:
+            rows.update(range(top, top + size))
+    return rows
 
 
 @lru_cache(None)
@@ -53,25 +63,72 @@ def sprite(folder, name, frame, palette, brightness):
             if (rgba := image[(y + part['Top']) * width + x + part['Left']])[3]]
 
 
-def project(folder, scene, camera):
+def project(folder, scene, camera, *, orders=None, actors=PARTS):
     pixels = {}
-    for name in PARTS:
+    for name in actors:
         for e in scene['entities']:
-            if e['type'] != name or e['MarkedToRemove'] or not e['sprite']['Visible']:
+            if (e['type'] != name or e['MarkedToRemove'] or e['Spawning']
+                    or not e['Alive'] or not e['sprite']['Visible']):
                 continue
             state = e['sprite']
             ox = e['x'] // 65536 - camera[0]
             oy = e['y'] // 65536 - camera[1]
-            for dx, dy, rgb in sprite(folder, name, state['frame'], state['beePalette'], scene['GameplayBrightness']):
+            art_name = 'BeeBlader' if name == 'BeeBladerShot' else name
+            allowed = edge_rows(folder, art_name, state['frame'], ox)
+            for dx, dy, rgb in sprite(folder, art_name, state['frame'], state['beePalette'], scene['GameplayBrightness']):
                 x, y = ox + dx, oy + dy
+                if x == 255 and allowed is not None and dy not in allowed:
+                    continue
                 if 0 <= x < 256 and 0 <= y < 224:
+                    if orders is not None:
+                        order = state['beeOrder']
+                        if order is None:
+                            raise ValueError(f'No render submission for visible {name}')
+                        if orders.get((x, y), -1) > order:
+                            continue
+                        orders[x, y] = order
                     pixels[x, y] = (rgb, name)
     return pixels
+
+
+def oam_anchors(frame):
+    """Read X1's shadow OBJ table, including the packed X high bits and sizes."""
+    entries = Counter()
+    for i in range(128):
+        x, y = frame[0x700 + 4*i:0x702 + 4*i]
+        if y == 224:
+            continue
+        flags = frame[0x900 + i//4] >> (2 * (i % 4))
+        entries[x - (flags & 1) * 256, y - 256 if y > 224 else y, 16 if flags & 2 else 8] += 1
+    return entries
+
+
+def check_anchors(art, scene, camera, frame):
+    definition, _, _ = atlas(art, 'BeeBlader')
+    expected = Counter()
+    for e in scene['entities']:
+        if (e['type'] != 'BeeBlader' or not e['Alive'] or e['MarkedToRemove']
+                or e['Spawning'] or not e['sprite']['Visible']):
+            continue
+        ox = e['x'] // 65536 - camera[0]
+        oy = e['y'] // 65536 - camera[1]
+        coords = definition['X1Pieces'][str(e['sprite']['frame'])]
+        for left, top, size in zip(*[iter(coords)] * 3, strict=True):
+            x, y = ox + left, oy + top
+            if -16 <= x < 255 and -15 <= y < 224:
+                expected[x, y, size] += 1
+    if expected and (missing := expected - oam_anchors(frame)):
+        raise ValueError(f"Missing Bee Blader pieces at update {scene['frame']}: {missing}")
+    return sum(expected.values())
 
 
 def audit(clip, capture, replay, art):
     start, end = WINDOWS[clip]
     meta = json.loads((capture / 'metadata.json').read_bytes())
+    native = memoryview((capture / 'scene.bin').read_bytes())
+    if (meta['scene_bytes_per_frame'] != 8192 or len(native) != (meta['frames'] + 1) * 8192
+            or hashlib.sha256(native).hexdigest().upper() != meta['scene_sha256']):
+        raise ValueError('Incomplete or changed native scene trace')
     config = json.loads((capture / 'config.json').read_text(encoding='utf-8-sig'))
     if (config['Unthrottled'] or not config['ClockThrottle'] or config['SpeedPercent'] != 100
             or config['FrameSkip'] or config['AutoMinimizeSkipping'] or meta.get('accurate_video') is False):
@@ -83,6 +140,7 @@ def audit(clip, capture, replay, art):
         scenes = {r['frame']: r for line in stream if (r := json.loads(line))['clip'] == clip
                   and start <= r['frame'] + 1 <= end}
     first, count, differences, hashes = {}, Counter(), {}, set()
+    overlaps, presented = Counter(), {}
     for frame in range(start, end + 1):
         path = capture / f'native-{frame}.png'
         digest = hashlib.sha256(path.read_bytes()).hexdigest().upper()
@@ -93,20 +151,37 @@ def audit(clip, capture, replay, art):
         if (width, height) != (256, 224):
             raise ValueError(f'Unexpected viewport {width}x{height}')
         # X1 submits the current update for presentation on the next video frame.
-        pixels = project(art, scenes[frame - 1], cameras[frame - 1])
-        delta = Counter()
+        check_anchors(art, scenes[frame - 1], cameras[frame - 1],
+                      native[(frame - 1) * 8192:frame * 8192])
+        orders = {}
+        pixels = project(art, scenes[frame - 1], cameras[frame - 1], orders=orders)
+        # Enemy rounds share the hull's atlas. Keep the actor sample area
+        # fixed, then composite both shot pools in submission order.
+        shots = project(art, scenes[frame - 1], cameras[frame - 1],
+                        orders=orders, actors=('BeeBladerShot',))
+        shots.update(buster_pixels(scenes[frame - 1], cameras[frame - 1], occluders=orders))
+        delta, composed = Counter(), Counter()
         for (x, y), (rgb, name) in pixels.items():
             first.setdefault(name, frame)
             count[name] += 1
-            if rgb != image[y * width + x][:3]:
+            actual = image[y * width + x][:3]
+            if rgb != actual:
                 delta[name] += 1
+            if (x, y) in shots:
+                rgb, name = shots[x, y]
+                overlaps[name] += 1
+            if rgb != actual:
+                composed[name] += 1
+        if composed:
+            presented[str(frame)] = dict(composed)
         if delta:
             differences[str(frame)] = dict(delta)
     if len(hashes) != end - start + 1 or set(first) != set(PARTS):
         raise ValueError('Missing actor or repeated presentation in this moving scene')
     return dict(movie=meta['movie'], movieSHA256=meta['movie_sha256'], core=meta['core'],
                 firstFrame=start, lastFrame=end, uniqueImages=len(hashes), firstProjected=first,
-                opaqueSamples=dict(count), differentSamplesByFrame=differences)
+                opaqueSamples=dict(count), differentSamplesByFrame=differences,
+                overlaidSamples=dict(overlaps), differentAfterComposition=presented)
 
 
 def main():

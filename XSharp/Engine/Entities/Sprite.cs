@@ -128,6 +128,10 @@ public abstract partial class Sprite : Entity, IRenderable
         }
     }
 
+    // Resolve automatic ordering when joining a render layer. Headless
+    // simulation can instantiate a sprite without creating any render lists.
+    protected internal virtual int GetSpawnPriority(System.Collections.Generic.IReadOnlyList<Sprite> sprites) => -1;
+
     public int Priority
     {
         get => priority;

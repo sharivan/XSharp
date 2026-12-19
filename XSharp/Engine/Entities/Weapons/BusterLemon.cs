@@ -101,6 +101,17 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
         SetState(LemonState.SHOOTING);
     }
 
+    protected internal override int GetSpawnPriority(System.Collections.Generic.IReadOnlyList<Sprite> sprites)
+    {
+        // X1 submits the earlier charged shot in front of later pellets.
+        if (UsesX1Impact)
+            for (int i = 0; i < sprites.Count; i++)
+                if (sprites[i] is X1FullCharge or X1LemonImpact)
+                    return i;
+
+        return base.GetSpawnPriority(sprites);
+    }
+
     private void OnStartShot(EntityState state, EntityState lastState)
     {
         if (!Shooter.shootingCharged)
@@ -211,7 +222,7 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
             if (!UsesX1ShotSlot)
                 Velocity = Vector.NULL_VECTOR;
             if (State != LemonState.EXPLODING)
-                SetState(LemonState.EXPLODING);
+                BeginImpact();
             return;
         }
 
@@ -243,8 +254,17 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
 
             if (!UsesX1Impact || !UsesX1ShotSlot)
                 Velocity = Vector.NULL_VECTOR;
-            SetState(LemonState.EXPLODING);
+            BeginImpact();
         }
+    }
+
+    private void BeginImpact()
+    {
+        SetState(LemonState.EXPLODING);
+        // The current X1 submission still contains the pellet. $81:A2C4
+        // replaces it with an independent $09 effect on the next update.
+        if (UsesX1Impact)
+            SetCurrentAnimationByName(Sequence("LemonShot"));
     }
 
     public override void Reflect()

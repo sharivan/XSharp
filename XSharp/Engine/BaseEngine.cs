@@ -2038,6 +2038,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
                 var layer = sprites[newLayer];
 
+                if (sprite.priority < 0)
+                    sprite.priority = sprite.GetSpawnPriority(layer);
                 if (sprite.priority >= 0)
                 {
                     layer.Insert(sprite.priority, sprite);

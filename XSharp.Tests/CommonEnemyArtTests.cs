@@ -61,6 +61,33 @@ public class CommonEnemyArtTests
             Assert.True(visible >= minimum, $"{type.Name} frame {index} has only {visible} visible pixels.");
         }
     }
+    [Fact]
+    public void X1ChecksEachAssemblyAnchorAtTheViewportEdge()
+    {
+        using var sheet = new MemorySheet();
+        var pose = sheet.AddFrameSquence("Original").AddFrame(60, 40, 120, 88, 120, 88);
+        X1SpritePieces.Prepare(sheet, pose, [12, 0, 16, 12, 16, 16, 11, 32, 16]);
+        var layout = pose.X1Pieces;
+        // Native X1, second ship. Two pieces start at 255, a third at 254.
+        Assert.True(layout.NeedsSplit(243, 256, false));
+        Assert.False(layout.NeedsSplit(241, 256, false));
+        Assert.True(layout.NeedsSplit(307, 320, false));
+        Assert.True(layout.NeedsSplit(283, 256, true));
+        Assert.Equal((-28, -16), X1SpritePieces.Offset(layout.Parts[0], true, true));
+        Assert.Equal(new Vector(192, 128), layout.Parts[0].Frame.SourceBox.LeftTop);
+        Assert.Equal(1, sheet.GetFrameSequence("Original").Count);
+        Assert.False(X1SpritePieces.Submitted(255, -5, 256, 224));
+        Assert.False(X1SpritePieces.Submitted(255, 11, 256, 224));
+        Assert.True(X1SpritePieces.Submitted(254, 27, 256, 224));
+        Assert.True(X1SpritePieces.Submitted(-16, -15, 256, 224));
+        Assert.False(X1SpritePieces.Submitted(-17, 0, 256, 224));
+        Assert.False(X1SpritePieces.Submitted(0, -16, 256, 224));
+        Assert.True(X1SpritePieces.Submitted(0, 223, 256, 224));
+        Assert.False(X1SpritePieces.Submitted(0, 224, 256, 224));
+        Assert.Throws<ArgumentException>(() => X1SpritePieces.Prepare(sheet, pose, [52, 0, 16]));
+        Assert.Throws<ArgumentException>(() => X1SpritePieces.Prepare(sheet, pose, [0, 0]));
+    }
+
     private sealed class MemorySheet : SpriteSheet
     {
         public override Frame AddFrame(Box box, Box hitbox)

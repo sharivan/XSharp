@@ -422,6 +422,65 @@ internal static partial class Program
     {
         protected override XSharp.Engine.Sound.SoundChannel CreateSoundChannel(float volume = 1)
             => new XSharp.Engine.Sound.NAudioSoundChannel(volume) { Muted = true };
+        // The diagnostic is opt-in. Read the actual submitted texture before
+        // the sprite's animation clock advances at the end of the frame.
+        internal bool ObserveIntroSprites;
+        private readonly record struct Draw(XSharp.Graphics.ITexture Texture, bool Mirrored, int Order);
+        private readonly Dictionary<FadingControl, List<Draw>> submitted = new();
+        private int drawOrder;
+
+        protected override void PrepareRender()
+        {
+            submitted.Clear();
+            drawOrder = 0;
+            base.PrepareRender();
+        }
+
+        public override void RenderSprite(XSharp.Graphics.ITexture texture, XSharp.Engine.Graphics.Palette palette,
+            FadingControl fading, Box box, XSharp.Math.Geometry.Matrix transform, int repeatX = 1, int repeatY = 1)
+        {
+            if (ObserveIntroSprites && fading != null)
+            {
+                if (!submitted.TryGetValue(fading, out var draws))
+                    submitted[fading] = draws = [];
+                draws.Add(new Draw(texture, transform.M11 < 0, drawOrder++));
+            }
+            base.RenderSprite(texture, palette, fading, box, transform, repeatX, repeatY);
+        }
+
+        internal int? BeeOrder(Sprite sprite) =>
+            sprite is XSharp.Bosses.X1.BeeBlader or XSharp.Bosses.X1.BeeBladerRotor or XSharp.Bosses.X1.BeeBladerShot &&
+            submitted.TryGetValue(sprite.FadingControl, out var draws) ? draws[0].Order : null;
+
+        internal object[]? BusterDraws(Sprite sprite)
+        {
+            if (sprite is not (XSharp.Engine.Entities.Weapons.X1FullCharge or
+                XSharp.Engine.Entities.Weapons.BusterLemon or XSharp.Engine.Entities.Effects.X1LemonImpact) ||
+                !submitted.TryGetValue(sprite.FadingControl, out var draws))
+                return null;
+            return draws.Select(draw => Describe(sprite.SpriteSheet, draw)).ToArray();
+        }
+
+        private static object Describe(XSharp.Engine.Graphics.SpriteSheet sheet, Draw draw)
+        {
+            for (int i = 0; i < sheet.FrameCount; i++)
+            {
+                var frame = sheet.GetFrame(i);
+                if (!ReferenceEquals(frame.Texture, draw.Texture))
+                    continue;
+                var rect = frame.SourceBox;
+                var pivot = rect.Origin - rect.LeftTop;
+                return new
+                {
+                    left = rect.Left.Floor(), top = rect.Top.Floor(),
+                    width = rect.Width.Floor(), height = rect.Height.Floor(),
+                    pivotX = pivot.X.Floor(), pivotY = pivot.Y.Floor(),
+                    mirrored = draw.Mirrored, order = draw.Order
+                };
+            }
+            throw new InvalidOperationException("Buster draw was not in the precached sheet.");
+        }
+
         internal static void VerifyMutedChannelFactory()
         {
             var host=new ReplayEngine();

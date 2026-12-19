@@ -64,12 +64,18 @@ public sealed partial class RoadAttackerCarrier
         }
 
         Engine.SpawnX1ImpactExplosion(origin + (-19, -12));
+        EmitArmorFlash(actor);
+    }
 
+    // $83:CD18 reserves the first free record before the pellet retires.
+    // The rescue uses the same effect after the arm and explosion.
+    internal static void EmitArmorFlash(RoadAttackerPassenger actor)
+    {
         if (NextEffectSlot() is int light)
         {
             var flash = Engine.Entities.Create<IntroArmorFlash>().Target;
             flash.NativeSlot = light;
-            flash.Armor = passenger;
+            flash.Armor = Engine.Entities.GetReferenceTo(actor);
             Engine.RetainX1SmallEffectPosition(flash, light);
             // $83:F9F4 initializes only the image on the first update.
             if (Engine.UseOriginalObjectSlots && Engine.CurrentGame == OriginalGame.X1)
@@ -81,24 +87,28 @@ public sealed partial class RoadAttackerCarrier
         }
     }
 
-    // $83:CDB3. Test the ground before the recoil displacement. Unlike
-    // landing dust, this plume is centered and consumes no random values.
     private void EmitRecoilDust(IntroArmorCombat armor)
     {
-        if (rescue.DustCount >= 4 || !armor.Landed || !armor.Recoiling)
-            return;
+        if (rescue.DustCount < 4 && armor.Landed && armor.Recoiling && TryEmitArmorDust(armor.Position))
+            rescue.DustCount++;
+    }
+
+    // $83:CDB3/$83:CDEA. Both recoil and dash use centered dust.
+    // Unlike the two landing puffs this consumes no random values.
+    internal static bool TryEmitArmorDust(Vector origin)
+    {
         var layout = Engine.World.ForegroundLayout;
-        var position = armor.Position.RoundToFloor();
+        var position = origin.RoundToFloor();
         if (layout.GetMapFrom(position + (0, 34))?.CollisionData == CollisionData.MUD ||
             layout.GetMapFrom(position + (0, 16))?.CollisionData == CollisionData.MUD ||
             NextEffectSlot() is not int slot)
-            return;
+            return false;
         var dust = Engine.Entities.Create<RideArmorDust>().Target;
         dust.NativeSlot = slot;
         dust.Origin = position + (0, 32);
         Engine.RetainX1SmallEffectPosition(dust, slot);
         dust.Spawn();
-        rescue.DustCount++;
+        return true;
     }
 
     // $81:8F27 invokes $81:9C70 on bit 0 of the release animation.
@@ -207,6 +217,7 @@ internal sealed class IntroArmorFlash : IntroArmorEffect
 {
     internal EntityReference<RoadAttackerPassenger> Armor;
     private NativeSpriteAnimation animation = new();
+    internal NativeSpriteAnimation AnimationState => animation;
 
     [Precache]
     internal static void Precache() => Engine.PrecacheEntityAssets<ArmorSoldier>();
@@ -223,6 +234,8 @@ internal sealed class IntroArmorFlash : IntroArmorEffect
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        if (Armor?.Target is { } actor)
+            Direction = actor.Direction;
         var art = ArmorSoldier.Data.Art.OriginalAnimation;
         animation.Set(art.Table, 13, art.Read);
         SyncImage();
@@ -251,7 +264,13 @@ internal sealed class IntroArmorFlash : IntroArmorEffect
         var art = ArmorSoldier.Data.Art.OriginalAnimation;
         animation.Advance(art.Table & 0xff0000, art.Read);
         SyncImage();
-        Visible = true;
+        // $83:FA32 submits the overlay via $82:80B4. Its lifetime runs
+        // independently of the smaller camera-relative drawing window.
+        var camera = Engine.Camera;
+        int x = Origin.X.Floor() - camera.Left.Floor();
+        int y = Origin.Y.Floor() - camera.Top.Floor();
+        Visible = x >= -32 && x < camera.Width.Floor() + 32 &&
+            y >= -16 && y < camera.Height.Floor() + 16;
     }
 }
 

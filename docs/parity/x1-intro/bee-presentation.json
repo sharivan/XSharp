@@ -45,7 +45,14 @@
       "2078": {
         "BeeBlader": 139
       }
-    }
+    },
+    "overlaidSamples": {
+      "BeeBladerShot": 44,
+      "X1FullCharge": 975,
+      "BusterLemon": 1,
+      "X1LemonImpact": 325
+    },
+    "differentAfterComposition": {}
   },
   {
     "movie": "X1 Intro Stage (ultil second Bee Blade).bk2",
@@ -59,13 +66,10 @@
       "BeeBladerRotor": 353
     },
     "opaqueSamples": {
-      "BeeBlader": 150443,
+      "BeeBlader": 150352,
       "BeeBladerRotor": 11621
     },
     "differentSamplesByFrame": {
-      "345": {
-        "BeeBlader": 27
-      },
       "364": {
         "BeeBlader": 53
       },
@@ -115,10 +119,10 @@
         "BeeBlader": 65
       },
       "380": {
-        "BeeBlader": 72
+        "BeeBlader": 40
       },
       "381": {
-        "BeeBlader": 94
+        "BeeBlader": 62
       },
       "382": {
         "BeeBlader": 48
@@ -126,6 +130,13 @@
       "383": {
         "BeeBlader": 80
       }
-    }
+    },
+    "overlaidSamples": {
+      "X1FullCharge": 3610,
+      "BusterLemon": 394,
+      "X1LemonImpact": 1050,
+      "BeeBladerShot": 44
+    },
+    "differentAfterComposition": {}
   }
 ]

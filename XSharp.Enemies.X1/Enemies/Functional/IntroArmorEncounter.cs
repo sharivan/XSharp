@@ -28,10 +28,12 @@ internal sealed partial class RoadAttackerPassenger : ICapturePausePolicy
     internal Vector AttachmentPoint => capture.AttachmentPoint;
     private EntityReference<Player> captive;
     private int captureTicks;
+    private byte flashCooldown;
 
     internal void BeginCombat(RoadAttackerArrival arrival)
     {
         Combat = new(arrival);
+        flashCooldown = 0;
         CheckTouchingEntities = true;
         ContactDamage = 2;
     }
@@ -42,8 +44,17 @@ internal sealed partial class RoadAttackerPassenger : ICapturePausePolicy
 
     protected override void OnDamaged(Sprite attacker, FixedSingle damage)
     {
-        if (attacker != null && damage > 0)
-            Combat?.Hit(damage.Ceil(), attacker.Origin.X < Origin.X);
+        if (attacker != null && damage > 0 && Combat != null)
+        {
+            Combat.Hit(damage.Ceil(), attacker.Origin.X < Origin.X);
+            // $83:D002..D00C gates the armor flash independently of recoil.
+            // A full effect pool still consumes this five-update interval.
+            if (flashCooldown == 0)
+            {
+                flashCooldown = 5;
+                RoadAttackerCarrier.EmitArmorFlash(this);
+            }
+        }
         base.OnDamaged(attacker, damage);
     }
 
@@ -81,7 +92,8 @@ internal sealed partial class RoadAttackerPassenger : ICapturePausePolicy
         }
         bool center = Combat.Phase == 0x1A && Combat.Step == 0;
         Combat.Advance((capture?.Position ?? player.Origin).X.Floor(), player.Health.Ceil(), capture?.Ready == true,
-            () => Engine.RNG.NextValue(), terrain, Fire);
+            () => Engine.RNG.NextValue(), terrain, Fire,
+            player.X1LogicPhase == 0 ? RoadAttackerCarrier.TryEmitArmorDust : null);
         if (capture != null)
         {
             capture.Grip(Combat);
@@ -97,6 +109,9 @@ internal sealed partial class RoadAttackerPassenger : ICapturePausePolicy
         // shots. A newly armed recoil starts moving the body next update.
         if (OwnsWeaponCollisionPass)
             CheckOriginalWeapons();
+        // $83:D01D consumes the first tick on the impact update itself.
+        if (flashCooldown != 0)
+            flashCooldown--;
         if (Combat.Sound != 0)
             PlayNativeSound((byte)Combat.Sound, Combat.Sound == 0x3B ? "Armored dash" : "Armored footstep");
         if (Combat.Fist >= 0 && capture == null)

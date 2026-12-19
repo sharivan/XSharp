@@ -4,6 +4,8 @@ using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Parity;
 using XSharp.Gameplay.X1;
@@ -63,9 +65,21 @@ internal sealed class BeeBladerShot : Enemy
         InitialAnimationName = "Original";
     }
 
+    protected override int GetSpawnPriority(System.Collections.Generic.IReadOnlyList<Sprite> sprites)
+    {
+        // The $1428 rounds cover the hull but are behind the $1228 shots
+        // and $1928 impacts, including pellets spawned before this burst.
+        if (BeeBlader.UsesX1Timing)
+            for (int i = 0; i < sprites.Count; i++)
+                if (sprites[i] is X1FullCharge or BusterLemon or X1LemonImpact)
+                    return i;
+        return base.GetSpawnPriority(sprites);
+    }
+
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        PaletteName = BeeBlader.BodyPalette;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         Animating = false;
         Invincible = !missile;

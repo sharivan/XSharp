@@ -294,6 +294,42 @@ def audit_effect(entities, frame, name, kind, assembly=None, image=True):
         return native == actual
 
 
+def audit_vile_flash(entities, frame):
+    # $83:CD18 allocates $2C/0D for combat hits and the rescue. The first
+    # dispatch selects a script but leaves the previous coordinates intact.
+    native = {}
+    for slot, address in enumerate(range(0x1928, 0x1D08, 32)):
+        z = frame[address:address+32]
+        if z[0] and z[10] == 0x2C and z[11] == 0x0D:
+            native[slot] = z
+    actual = [e for e in entities if e['type'] == 'IntroArmorFlash' and not e['MarkedToRemove']]
+    if not native and not actual:
+        return None
+
+    def same(original, managed):
+        return (Counter((slot, original(z)) for slot, z in native.items()) ==
+                Counter((e['effectSlot'], managed(e)) for e in actual))
+
+    def animation(e):
+        if e['Spawning']:
+            return None
+        a = e.get('vileFlash')
+        if not a or a['Frame'] != e['sprite']['frame']:
+            return ()  # Missing trace fields or the wrong displayed image.
+        return 0x4F, a['ScriptAddress'], a['Frame'], a['Remaining'], a['Flags']
+
+    return dict(
+        vileFlashAllocation=same(lambda z: z[1], lambda e: int(not e['Spawning'])),
+        vileFlashPosition=same(
+            lambda z: (int.from_bytes(z[4:7], 'little') << 8, int.from_bytes(z[7:10], 'little') << 8),
+            lambda e: (e['x'], e['y'])),
+        vileFlashAnimation=same(
+            lambda z: None if not z[1] else (z[22], int.from_bytes(z[20:22], 'little'), z[23] & 127, z[19], z[15]),
+            animation),
+        vileFlashVisibility=same(
+            lambda z: bool(z[14] & 128), lambda e: not e['Spawning'] and e['sprite']['Visible']))
+
+
 def audit_crusher(entities, frame, name, kind, first, end):
     # Both pools keep routine four through the final invisible dispatch.
     # A new head is visible to the pool one dispatch before $82:85B4
@@ -535,6 +571,7 @@ def compare(rows, native, scene, first, last, trace, clip, *, imported=False):
                 diff.setdefault('beeBladerMotionControl', j)
         for audit, presence in ((audit_highway, 'highwayPresent'), (audit_highway_effects, 'highwayEffectPresent'),
                                 (audit_lemon_impacts, 'lemonImpactPresent'),
+                                (audit_vile_flash, 'vileFlashPresent'),
                                 (lambda es, f: audit_bee_display(es, f, sample.get('GameplayBrightness')), 'beeDisplayPresent'),
                                 (audit_bee_rotor, 'beeRotorPresent'),
                                 (audit_crusher_debris, 'crusherDebrisPresent'),
@@ -756,6 +793,16 @@ def score(captures, groups, traces):
     return results
 
 
+def check_vile_flashes(clock):
+    # Two overlapping 21-tick flashes cover 32 combat frames. The rescue
+    # contributes 37 more samples, including its inherited dust coordinates.
+    check(clock['exact'].get('vileFlashPresent', 0) >= 69, 'Incomplete Vile flash observations')
+    for metric in ('vileFlashAllocation', 'vileFlashPosition', 'vileFlashAnimation', 'vileFlashVisibility'):
+        first = clock['firstMismatch'].get(metric)
+        check(clock['exact'].get(metric, 0) == clock['exact']['vileFlashPresent'] and first is None,
+              f'Combat or rescue flash regression: {metric} at {first}')
+
+
 def check_regressions(result):
     # Enforce only demonstrated equalities. Never bless a specific mismatch.
     intro = result['clips'][0]['runs']['paced0']
@@ -875,6 +922,7 @@ def check_regressions(result):
         check(encounter['exact'].get(metric, 0) > 0 and encounter['firstMismatch'].get(metric, 3108) > prefix,
               f'Encounter regression: {metric}')
     clock = result['clips'][6]['runs']['clock4']
+    check_vile_flashes(clock)
     for run in (clock, encounter):
         check(run['arrivalByLogicTick'] == dict(landingCamera=26, landingDust=26),
               'Landing camera or dust regression on the original logic clock')

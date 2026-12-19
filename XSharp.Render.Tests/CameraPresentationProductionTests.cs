@@ -144,7 +144,8 @@ public sealed class CameraPresentationProductionTests
             Vector[] pivots = [(74, 52), (52, 51), (20, 49), (36, 51)];
             var images = new HashSet<int>();
             var draws = engine.SpriteDraws = [];
-            for (int i = 0; i < 300 && (images.Count < 4 || !heardRotor); i++)
+            bool checkedEdge = false;
+            for (int i = 0; i < 300 && (images.Count < 4 || !heardRotor || !checkedEdge); i++)
             {
                 draws.Clear();
                 BaseEngine.RunSingleFrame();
@@ -163,10 +164,48 @@ public sealed class CameraPresentationProductionTests
                 Assert.Same(rotor.SpriteSheet.GetFrameSequence("Original")[image].Texture, draws[rotorDraw].Texture);
                 Assert.Equal(ship.PixelOrigin - pivots[image], draws[rotorDraw].Position);
                 images.Add(image);
+                if (!checkedEdge && ship.CurrentAnimation.CurrentFrame == 0)
+                {
+                    CheckBeeBladerRightEdge(engine, ship);
+                    checkedEdge = true;
+                }
             }
             Assert.Equal(4, images.Count);
             Assert.True(heardRotor, $"{driver}: missing Bee Blader rotor sound request.");
+            Assert.True(checkedEdge, $"{driver}: never observed Bee Blader body image zero.");
         });
+    }
+
+    private static void CheckBeeBladerRightEdge(CameraProbeEngine engine, BeeBlader ship)
+    {
+        var pose = ship.CurrentAnimation;
+        var offset = pose.Offset;
+        var draws = engine.SpriteDraws!;
+        var camera = engine.Camera.LeftTop.RoundToFloor();
+        try
+        {
+            // Second encounter, update 344. $80:D76A rejects the two 16x16
+            // pieces at X=255, while the piece at (254,27) remains submitted.
+            draws.Clear();
+            pose.Offset = camera + (243, -5) - ship.PixelOrigin;
+            pose.Render(engine);
+            Assert.Equal(13, draws.Count);
+            Assert.All(draws, draw => Assert.True(draw.Position.X - camera.X < 255));
+            Assert.Contains(draws, draw => draw.Position == camera + (254, 27) && draw.Texture.Width == 16);
+            Assert.Contains(draws, draw => draw.Position == camera + (239, -5));
+            Assert.Contains(draws, draw => draw.Position == camera + (239, 11));
+
+            // One pixel further inside, the same pose uses the single atlas frame.
+            draws.Clear();
+            pose.Offset = camera + (242, -5) - ship.PixelOrigin;
+            pose.Render(engine);
+            Assert.Same(ship.SpriteSheet.GetFrameSequence("Original")[0].Texture, Assert.Single(draws).Texture);
+        }
+        finally
+        {
+            pose.Offset = offset;
+            draws.Clear();
+        }
     }
 
     private static void RunHost(string driver, string stage, Action<CameraProbeEngine> check)

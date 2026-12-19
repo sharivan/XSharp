@@ -14,7 +14,14 @@ import zlib
 from pathlib import Path
 
 
-def read_png(path):
+def read_png(path, *, max_rows=None):
+    """Return width, decoded height and row-major RGBA pixels.
+
+    max_rows optionally limits reconstruction to the first rows of a tall
+    atlas. The complete inflated scanline extent is still checked.
+    """
+    if max_rows is not None and max_rows < 0:
+        raise ValueError("max_rows must be nonnegative.")
     encoded = path.read_bytes()
     if encoded[:8] != b"\x89PNG\r\n\x1a\n":
         raise ValueError(f"Not a PNG: {path}")
@@ -39,6 +46,8 @@ def read_png(path):
     previous = bytearray(width * channels)
     if len(decoded) != height * (width * channels + 1):
         raise ValueError("Unexpected PNG scanline extent.")
+    if max_rows is not None:
+        height = min(height, max_rows)
     for _ in range(height):
         filter_type = decoded[position]
         row = bytearray(decoded[position + 1:position + 1 + width * channels])

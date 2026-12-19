@@ -173,6 +173,8 @@ public abstract class SpriteSheet(bool disposeTexture = false, bool precache = f
             get;
         }
 
+        internal X1SpritePieces X1Pieces { get; set; }
+
         internal Frame(int index, Box boundingBox, Box hitbox, ITexture texture, bool precached)
         {
             Index = index;

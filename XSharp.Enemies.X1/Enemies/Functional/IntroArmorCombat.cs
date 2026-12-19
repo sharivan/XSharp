@@ -15,7 +15,7 @@ internal sealed class IntroArmorCombat(RoadAttackerArrival arrival)
     internal int Image = arrival.Image, ImageTime = arrival.ImageTime;
     internal bool Right;
     internal bool Landed => (contact & 4) != 0;
-    private byte contact = 4, airborne;
+    private byte contact = 4, airborne, dustCount;
     internal bool Recoiling => recoil != 0;
     private int timer, recoil, combo;
     private readonly NativeSpriteAnimation animation = new();
@@ -23,8 +23,18 @@ internal sealed class IntroArmorCombat(RoadAttackerArrival arrival)
     internal int Sound { get; private set; }
     private int Sign => Right ? 1 : -1;
 
-    internal void Hit(int damage, bool fromLeft) =>
+    internal void Hit(int damage, bool fromLeft)
+    {
+        dustCount = 0; // $83:CBC1, shared with the next dash.
         recoil = System.Math.Clamp(damage, 0, 7) * (fromLeft ? 256 : -256);
+    }
+
+    // $83:CDB3 charges the four-puff budget only after allocation.
+    private void TryDust(Func<Vector, bool> emit)
+    {
+        if (dustCount < 4 && emit?.Invoke(Position) == true)
+            dustCount++;
+    }
 
     private void Enter(int next)
     {
@@ -56,7 +66,7 @@ internal sealed class IntroArmorCombat(RoadAttackerArrival arrival)
     }
 
     internal void Advance(int playerX, int health, bool captureReady, Func<int> random,
-        Func<X1TerrainSample, byte> terrain, Action<Vector, bool> shoot)
+        Func<X1TerrainSample, byte> terrain, Action<Vector, bool> shoot, Func<Vector, bool> emitDust = null)
     {
         Fist = -1;
         Sound = 0;
@@ -124,7 +134,7 @@ internal sealed class IntroArmorCombat(RoadAttackerArrival arrival)
             case 14:
             case 16:
             case 0x26:
-                Dash(dx, health, random, terrain);
+                Dash(dx, health, random, terrain, emitDust);
                 break;
             case 18:
                 if (Step == 0)
@@ -204,6 +214,9 @@ internal sealed class IntroArmorCombat(RoadAttackerArrival arrival)
 
         // $83:CBB2..CC45 applies a second displacement without changing
         // the actor's own stored velocity, including the zero-X final tick.
+        // $83:CC02 checks contact after the action but before recoil.
+        if (Recoiling && Landed)
+            TryDust(emitDust);
         ApplyRecoil(terrain);
     }
 
@@ -248,7 +261,8 @@ internal sealed class IntroArmorCombat(RoadAttackerArrival arrival)
         Enter(20);
     }
 
-    private void Dash(int dx, int health, Func<int> random, Func<X1TerrainSample, byte> terrain)
+    private void Dash(int dx, int health, Func<int> random, Func<X1TerrainSample, byte> terrain,
+        Func<Vector, bool> emitDust)
     {
         if (Phase == 0x26 && Step == 0)
         {
@@ -266,9 +280,9 @@ internal sealed class IntroArmorCombat(RoadAttackerArrival arrival)
             {
                 Horizontal = Sign * 1024;
                 timer = 64;
-            }
-            if (Phase != 16)
+                dustCount = 0; // $83:D249 and $83:D328
                 Sound = 0x3B;
+            }
             if (Phase == 0x26)
             {
                 combo = 0;
@@ -277,6 +291,10 @@ internal sealed class IntroArmorCombat(RoadAttackerArrival arrival)
             }
             StartShared(Phase == 14 ? 6 : 8);
         }
+        // $83:D25B and $83:D33F precede the timer and movement checks.
+        // The dash punch at $83:D2C0 has no emission of its own.
+        if (Phase != 16)
+            TryDust(emitDust);
         if (--timer == 0)
             Enter(18);
         else if (!Landed)

@@ -222,6 +222,45 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
+    public void X1BusterUsesAssemblyPivotsAndTheSixTickFlightCycle()
+    {
+        using var sheet = PrepareBusterSheet();
+        void Check(string name, params (int Left, int X, int Y)[] expected)
+        {
+            var sequence = sheet.GetFrameSequence("X1/" + name);
+            Assert.Equal(expected.Length, sequence.Count);
+            for (int i = 0; i < expected.Length; i++)
+            {
+                var box = sequence[i].SourceBox;
+                Assert.Equal((FixedSingle)expected[i].Left, box.Left);
+                Assert.Equal(new Vector(expected[i].X, expected[i].Y), box.Origin - box.LeftTop);
+            }
+        }
+
+        // $AF:E4FA selects 2,2,3,4,4,3 before looping. Its timer is
+        // independent of the contact box and the arm upgrade.
+        Check("ChargedShot", (199, 20, 16), (199, 20, 16), (239, 12, 16),
+            (271, 22, 16), (271, 22, 16), (239, 12, 16));
+        Check("ChargedShotHit", (320, 7, 10), (320, 7, 10), (341, 8, 14), (341, 8, 14),
+            (320, 7, 10), (320, 7, 10), (320, 7, 10), (320, 7, 10));
+        Check("LemonShotExplode", (137, 6, 6), (137, 6, 6), (137, 6, 6), (137, 6, 6),
+            (154, 7, 7), (154, 7, 7), (172, 8, 8));
+        var hit = sheet.GetFrameSequence("X1/ChargedShotHit")[0].X1Pieces;
+        // The atlas trims one column on each side. X1 still tests the
+        // original six anchors before emitting the four visible pieces.
+        Assert.True(hit.NeedsSplit(255, 256, false));
+        Assert.False(hit.NeedsSplit(254, 256, false));
+        Assert.Equal(4, hit.Parts.Count(p => X1SpritePieces.Submitted(255 + p.X, 125 + p.Y, 256, 224)));
+        Assert.Equal(7, hit.Parts[^1].Frame.SourceBox.Width.Floor());
+        var muzzle = sheet.GetFrameSequence("X1/ChargedShotFiring");
+        for (int i = 1; i <= 5; i++)
+        {
+            var box = muzzle[i].SourceBox;
+            Assert.Equal(i == 1 ? new Vector(7, 10) : new Vector(8, 8), box.Origin - box.LeftTop);
+        }
+    }
+
+    [Fact]
     public void ProfileSpecificRowsArePreparedAlongsideLegacyArt()
     {
         var sheet = PrepareBusterSheet();

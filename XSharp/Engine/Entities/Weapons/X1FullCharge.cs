@@ -25,6 +25,8 @@ public sealed class X1FullCharge : BusterCharged
         DefaultDirection = Direction.RIGHT;
         Origin = Muzzle();
         Damage = 0;
+        // $83:8C4E prepares the slot before the first submission to OAM.
+        Visible = false;
         boxIndex = 0;
         impactTicks = 0;
         pendingImpact = null;
@@ -59,7 +61,10 @@ public sealed class X1FullCharge : BusterCharged
             Vector muzzle = WithX1ShotFractions(Muzzle());
             Origin = FrameCounter == 0 ? muzzle : new Vector(muzzle.X, Origin.Y);
             if (FrameCounter == 1)
+            {
+                Visible = true;
                 Damage = BaseDamage;
+            }
             boxIndex = (byte)(FrameCounter < 2 ? 0 : 1);
         }
         else if (Firing || State == ChargedState.SHOOTING)
@@ -80,6 +85,24 @@ public sealed class X1FullCharge : BusterCharged
         }
 
         base.OnFrame();
+    }
+
+    protected override void RenderAnimation(IRenderTarget target, Animation animation)
+    {
+        // $83:8C4E submits the current pose before consuming its duration.
+        // OnFrame already completed and incremented FrameCounter before
+        // post-think advanced Animation. Use the same age as collision.
+        long age = FrameCounter - 1;
+        if (Engine.Editing)
+            base.RenderAnimation(target, animation);
+        else if (Firing)
+            animation.RenderFrame(target, (int)age);
+        else if (Hitting && impactTicks > 0)
+            animation.RenderFrame(target, 8 - impactTicks);
+        else if (State == ChargedState.SHOOTING)
+            animation.RenderFrame(target, (int)((age - LaunchAge) % 6));
+        else
+            base.RenderAnimation(target, animation);
     }
 
     protected override void OnStartShooting(EntityState state, EntityState lastState)
