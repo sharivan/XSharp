@@ -17,15 +17,22 @@ keeps its X1 content list. `SandboxContentTests` exercises both values of
 the native player animation option and checks the module IDs and existing
 Aclanda setting.
 
-A module can be loaded while its registry is empty. X2 and X3 still need
-per-actor event factories. A body controller can be tested in isolation
-before a fight is playable. Activation also requires the level and door
+[Overdrive Ostrich](review/X2-OverdriveOstrich.md) now uses the optional X2
+module on stages 07 and 12. Its two packaged-map regressions complement
+the controller tests. The remaining X2 and X3 bodies still need host work.
+A module can be loaded while its registry is empty. Activation also requires the level and door
 handoff, presentation, collisions, child entities, audio, and defeat or
 cleanup path. Check save and restore during the encounter. Register a
 movie as verified only when the [regression requirements](../development/regression-testing.md)
 hold for the whole scene.
 
-## Isolated controller coverage
+## Controller coverage
+
+The room notes link source addresses to stage events, rematches, damage
+responses, projectiles and missing host services. The notes are static
+findings and implementation guidance. A mapped event does not establish
+that the encounter is available to play. See the packaged tests above
+for the first integration.
 
 The 23 bodies below are in the optional boss projects. The first column
 links to the evidence and remaining work for each. The tests drive the
@@ -35,29 +42,29 @@ a separate implementation and is outside this batch.
 
 | Source review | Examples of covered logic | Implementation | Regression |
 | --- | --- | --- | --- |
-| [X1 Armored Armadillo](review/X1-ArmoredArmadillo.md) | Rolling, ricochet, guard, shock and armor loss | [Code](../../XSharp.Bosses.X1/Controllers/ArmoredArmadilloControl.cs) | [Tests](../../XSharp.Tests/X1ArmoredArmadilloControlTests.cs) |
-| [X1 Boomer Kuwanger](review/X1-BoomerKuwanger.md) | Rush, teleport, capture and boomerang return | [Code](../../XSharp.Bosses.X1/Controllers/BoomerKuwangerControl.cs) | [Tests](../../XSharp.Tests/X1BoomerKuwangerControlTests.cs) |
-| [X1 Flame Mammoth](review/X1-FlameMammoth.md) | Belt reversal, jump, oil, burst and trunk damage | [Code](../../XSharp.Bosses.X1/Controllers/FlameMammothControl.cs) | [Tests](../../XSharp.Tests/X1FlameMammothControlTests.cs) |
-| [X1 Launch Octopus](review/X1-LaunchOctopus.md) | Attack selection, capture, arm loss and whirlpool | [Code](../../XSharp.Bosses.X1/Controllers/LaunchOctopusControl.cs) | [Tests](../../XSharp.Tests/X1LaunchOctopusControlTests.cs) |
-| [X1 Spark Mandrill](review/X1-SparkMandrill.md) | Climb, charge, freeze and discharge | [Code](../../XSharp.Bosses.X1/Controllers/SparkMandrillControl.cs) | [Tests](../../XSharp.Tests/X1SparkMandrillControlTests.cs) |
-| [X1 Sting Chameleon](review/X1-StingChameleon.md) | Movement, combat markers, projectiles and hit responses | [Code](../../XSharp.Bosses.X1/Controllers/StingChameleonControl.cs) | [Tests](../../XSharp.Tests/X1StingChameleonControlTests.cs) |
-| [X1 Storm Eagle](review/X1-StormEagle.md) | Room allocation, wind, dive, tornado and egg release | [Code](../../XSharp.Bosses.X1/Controllers/StormEagleControl.cs) | [Tests](../../XSharp.Tests/X1StormEagleControlTests.cs) |
-| [X2 Bubble Crab](review/X2-BubbleCrab.md) | Barrier, motion and attack selection | [Code](../../XSharp.Bosses.X2/Controllers/BubbleCrabControl.cs) | [Tests](../../XSharp.Tests/X2BubbleCrabControlTests.cs) |
-| [X2 Crystal Snail](review/X2-CrystalSnail.md) | Shell recovery, combat and slowdown requests | [Code](../../XSharp.Bosses.X2/Controllers/CrystalSnailControl.cs) | [Tests](../../XSharp.Tests/X2CrystalSnailControlTests.cs) |
-| [X2 Flame Stag](review/X2-FlameStag.md) | Attack choices, capture, damage response and defeat | [Code](../../XSharp.Bosses.X2/Controllers/FlameStagControl.cs) | [Tests](../../XSharp.Tests/X2FlameStagControlTests.cs) |
-| [X2 Magna Centipede](review/X2-MagnaCentipede.md) | Teleport, tail, capture and throw | [Code](../../XSharp.Bosses.X2/Controllers/MagnaCentipedeControl.cs) | [Tests](../../XSharp.Tests/X2MagnaCentipedeControlTests.cs) |
-| [X2 Morph Moth](review/X2-MorphMoth.md) | Cocoon transition, flight, dive and beam | [Code](../../XSharp.Bosses.X2/Controllers/MorphMothControl.cs) | [Tests](../../XSharp.Tests/X2MorphMothControlTests.cs) |
+| [X1 Armored Armadillo](review/X1-ArmoredArmadillo.md) · [Room](encounters/X1-ArmoredArmadillo.md) | Rolling, ricochet, guard, shock and armor loss | [Code](../../XSharp.Bosses.X1/Controllers/ArmoredArmadilloControl.cs) | [Tests](../../XSharp.Tests/X1ArmoredArmadilloControlTests.cs) |
+| [X1 Boomer Kuwanger](review/X1-BoomerKuwanger.md) · [Room](encounters/X1-BoomerKuwanger.md) | Rush, teleport, capture and boomerang return | [Code](../../XSharp.Bosses.X1/Controllers/BoomerKuwangerControl.cs) | [Tests](../../XSharp.Tests/X1BoomerKuwangerControlTests.cs) |
+| [X1 Flame Mammoth](review/X1-FlameMammoth.md) · [Room](encounters/X1-FlameMammoth.md) | Belt reversal, jump, oil, burst and trunk damage | [Code](../../XSharp.Bosses.X1/Controllers/FlameMammothControl.cs) | [Tests](../../XSharp.Tests/X1FlameMammothControlTests.cs) |
+| [X1 Launch Octopus](review/X1-LaunchOctopus.md) · [Room](encounters/X1-LaunchOctopus.md) | Attack selection, capture, arm loss and whirlpool | [Code](../../XSharp.Bosses.X1/Controllers/LaunchOctopusControl.cs) | [Tests](../../XSharp.Tests/X1LaunchOctopusControlTests.cs) |
+| [X1 Spark Mandrill](review/X1-SparkMandrill.md) · [Room](encounters/X1-SparkMandrill.md) | Climb, charge, freeze and discharge | [Code](../../XSharp.Bosses.X1/Controllers/SparkMandrillControl.cs) | [Tests](../../XSharp.Tests/X1SparkMandrillControlTests.cs) |
+| [X1 Sting Chameleon](review/X1-StingChameleon.md) · [Room](encounters/X1-StingChameleon.md) | Movement, combat markers, projectiles and hit responses | [Code](../../XSharp.Bosses.X1/Controllers/StingChameleonControl.cs) | [Tests](../../XSharp.Tests/X1StingChameleonControlTests.cs) |
+| [X1 Storm Eagle](review/X1-StormEagle.md) · [Room](encounters/X1-StormEagle.md) | Room allocation, wind, dive, tornado and egg release | [Code](../../XSharp.Bosses.X1/Controllers/StormEagleControl.cs) | [Tests](../../XSharp.Tests/X1StormEagleControlTests.cs) |
+| [X2 Bubble Crab](review/X2-BubbleCrab.md) · [Room](encounters/X2-BubbleCrab.md) | Barrier, motion and attack selection | [Code](../../XSharp.Bosses.X2/Controllers/BubbleCrabControl.cs) | [Tests](../../XSharp.Tests/X2BubbleCrabControlTests.cs) |
+| [X2 Crystal Snail](review/X2-CrystalSnail.md) · [Room](encounters/X2-CrystalSnail.md) | Shell recovery, combat and slowdown requests | [Code](../../XSharp.Bosses.X2/Controllers/CrystalSnailControl.cs) | [Tests](../../XSharp.Tests/X2CrystalSnailControlTests.cs) |
+| [X2 Flame Stag](review/X2-FlameStag.md) · [Room](encounters/X2-FlameStag.md) | Attack choices, capture, damage response and defeat | [Code](../../XSharp.Bosses.X2/Controllers/FlameStagControl.cs) | [Tests](../../XSharp.Tests/X2FlameStagControlTests.cs) |
+| [X2 Magna Centipede](review/X2-MagnaCentipede.md) · [Room](encounters/X2-MagnaCentipede.md) | Teleport, tail, capture and throw | [Code](../../XSharp.Bosses.X2/Controllers/MagnaCentipedeControl.cs) | [Tests](../../XSharp.Tests/X2MagnaCentipedeControlTests.cs) |
+| [X2 Morph Moth](review/X2-MorphMoth.md) · [Room](encounters/X2-MorphMoth.md) | Cocoon transition, flight, dive and beam | [Code](../../XSharp.Bosses.X2/Controllers/MorphMothControl.cs) | [Tests](../../XSharp.Tests/X2MorphMothControlTests.cs) |
 | [X2 Overdrive Ostrich](review/X2-OverdriveOstrich.md) | Run, jump, volleys and Crystal Hunter recoil | [Code](../../XSharp.Bosses.X2/Controllers/OverdriveOstrichControl.cs) | [Tests](../../XSharp.Tests/X2OverdriveOstrichControlTests.cs) |
-| [X2 Wheel Gator](review/X2-WheelGator.md) | Dive, capture, guard, drill, counter and arena waves | [Code](../../XSharp.Bosses.X2/Controllers/WheelGatorControl.cs) | [Tests](../../XSharp.Tests/X2WheelGatorControlTests.cs) |
-| [X2 Wire Sponge](review/X2-WireSponge.md) | Range decisions, jump, hook, guard, seeds and charge | [Code](../../XSharp.Bosses.X2/Controllers/WireSpongeControl.cs) | [Tests](../../XSharp.Tests/X2WireSpongeControlTests.cs) |
-| [X3 Blast Hornet](review/X3-BlastHornet.md) | Entry, orbit, dive and swarm requests | [Code](../../XSharp.Bosses.X3/Controllers/BlastHornetControl.cs) | [Tests](../../XSharp.Tests/X3BlastHornetControlTests.cs) |
-| [X3 Blizzard Buffalo](review/X3-BlizzardBuffalo.md) | Rush, grab, volleys, beam and interruptions | [Code](../../XSharp.Bosses.X3/Controllers/BlizzardBuffaloControl.cs) | [Tests](../../XSharp.Tests/X3BlizzardBuffaloControlTests.cs) |
-| [X3 Crush Crawfish](review/X3-CrushCrawfish.md) | Descent, dash, capture, escape, claw and shots | [Code](../../XSharp.Bosses.X3/Controllers/CrushCrawfishControl.cs) | [Tests](../../XSharp.Tests/X3CrushCrawfishControlTests.cs) |
-| [X3 Gravity Beetle](review/X3-GravityBeetle.md) | Jump, landing decisions, rush and throws | [Code](../../XSharp.Bosses.X3/Controllers/GravityBeetleControl.cs) | [Tests](../../XSharp.Tests/X3GravityBeetleControlTests.cs) |
-| [X3 Neon Tiger](review/X3-NeonTiger.md) | Guard, charge, recoil, beams and claws | [Code](../../XSharp.Bosses.X3/Controllers/NeonTigerControl.cs) | [Tests](../../XSharp.Tests/X3NeonTigerControlTests.cs) |
-| [X3 Toxic Seahorse](review/X3-ToxicSeahorse.md) | Jumps, shots, liquid form and hit responses | [Code](../../XSharp.Bosses.X3/Controllers/ToxicSeahorseControl.cs) | [Tests](../../XSharp.Tests/X3ToxicSeahorseControlTests.cs) |
-| [X3 Tunnel Rhino](review/X3-TunnelRhino.md) | Charge, brake and drill patterns | [Code](../../XSharp.Bosses.X3/Controllers/TunnelRhinoControl.cs) | [Tests](../../XSharp.Tests/X3TunnelRhinoControlTests.cs) |
-| [X3 Volt Catfish](review/X3-VoltCatfish.md) | Jump, pulse, charge and rush | [Code](../../XSharp.Bosses.X3/Controllers/VoltCatfishControl.cs) | [Tests](../../XSharp.Tests/X3VoltCatfishControlTests.cs) |
+| [X2 Wheel Gator](review/X2-WheelGator.md) · [Room](encounters/X2-WheelGator.md) | Dive, capture, guard, drill, counter and arena waves | [Code](../../XSharp.Bosses.X2/Controllers/WheelGatorControl.cs) | [Tests](../../XSharp.Tests/X2WheelGatorControlTests.cs) |
+| [X2 Wire Sponge](review/X2-WireSponge.md) · [Room](encounters/X2-WireSponge.md) | Range decisions, jump, hook, guard, seeds and charge | [Code](../../XSharp.Bosses.X2/Controllers/WireSpongeControl.cs) | [Tests](../../XSharp.Tests/X2WireSpongeControlTests.cs) |
+| [X3 Blast Hornet](review/X3-BlastHornet.md) · [Room](encounters/X3-BlastHornet.md) | Entry, orbit, dive and swarm requests | [Code](../../XSharp.Bosses.X3/Controllers/BlastHornetControl.cs) | [Tests](../../XSharp.Tests/X3BlastHornetControlTests.cs) |
+| [X3 Blizzard Buffalo](review/X3-BlizzardBuffalo.md) · [Room](encounters/X3-BlizzardBuffalo.md) | Rush, grab, volleys, beam and interruptions | [Code](../../XSharp.Bosses.X3/Controllers/BlizzardBuffaloControl.cs) | [Tests](../../XSharp.Tests/X3BlizzardBuffaloControlTests.cs) |
+| [X3 Crush Crawfish](review/X3-CrushCrawfish.md) · [Room](encounters/X3-CrushCrawfish.md) | Descent, dash, capture, escape, claw and shots | [Code](../../XSharp.Bosses.X3/Controllers/CrushCrawfishControl.cs) | [Tests](../../XSharp.Tests/X3CrushCrawfishControlTests.cs) |
+| [X3 Gravity Beetle](review/X3-GravityBeetle.md) · [Room](encounters/X3-GravityBeetle.md) | Jump, landing decisions, rush and throws | [Code](../../XSharp.Bosses.X3/Controllers/GravityBeetleControl.cs) | [Tests](../../XSharp.Tests/X3GravityBeetleControlTests.cs) |
+| [X3 Neon Tiger](review/X3-NeonTiger.md) · [Room](encounters/X3-NeonTiger.md) | Guard, charge, recoil, beams and claws | [Code](../../XSharp.Bosses.X3/Controllers/NeonTigerControl.cs) | [Tests](../../XSharp.Tests/X3NeonTigerControlTests.cs) |
+| [X3 Toxic Seahorse](review/X3-ToxicSeahorse.md) · [Room](encounters/X3-ToxicSeahorse.md) | Jumps, shots, liquid form and hit responses | [Code](../../XSharp.Bosses.X3/Controllers/ToxicSeahorseControl.cs) | [Tests](../../XSharp.Tests/X3ToxicSeahorseControlTests.cs) |
+| [X3 Tunnel Rhino](review/X3-TunnelRhino.md) · [Room](encounters/X3-TunnelRhino.md) | Charge, brake and drill patterns | [Code](../../XSharp.Bosses.X3/Controllers/TunnelRhinoControl.cs) | [Tests](../../XSharp.Tests/X3TunnelRhinoControlTests.cs) |
+| [X3 Volt Catfish](review/X3-VoltCatfish.md) · [Room](encounters/X3-VoltCatfish.md) | Jump, pulse, charge and rush | [Code](../../XSharp.Bosses.X3/Controllers/VoltCatfishControl.cs) | [Tests](../../XSharp.Tests/X3VoltCatfishControlTests.cs) |
 
 ### Save continuity
 
