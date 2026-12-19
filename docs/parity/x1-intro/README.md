@@ -666,21 +666,48 @@ a sprite. Subsequent ticks call $82:80B4 only if ($0B9C XOR piece) is odd.
 The viewport check uses $1E4D/$1E50 with half-open pixel intervals
 [-32,288) and [-16,240) for the original view. An out-of-range piece
 survives until its next display pass. The draw column records eligibility
-derived from this dispatch rule. The slot's +$0E flag alone is insufficient
+derived from this dispatch rule. The slot's +$0E low bit alone is insufficient
 because it remains set on 754 skipped ticks. The capture contains 26
 post-initialization samples outside the viewport margins with the fragment
 still active. All 26 occur on skipped display ticks.
 
-The comparison subtracts the starting slot's fractional bytes because XSharp
-starts each piece at integer coordinates. The shot and fragment controllers
-share the small-effect pool. At frame 177 the impact owns slot 0 and the
-first six fragments take slots 1 through 6. With 29 slots occupied the
+The effect dispatcher at $80:F3B9 sends $0F through $80:F48C to
+$81:F36E. The initializer replaces the pixel words at +05 and +08,
+leaving +04 and +07 intact. In original-slot mode the engine imports
+vacant records once at movie start and stores the retiring position
+after the last movement. The fixture now checks fractional coordinates
+directly. The live replay uses the imported $0B9C phase for the
+alternating draw and removal test, including across clip boundaries.
+
+At frame 177 the impact owns slot 0 and the first six fragments take
+slots 1 through 6. The calls at $81:DBA0 and $81:DBD2 invoke $84:A4B5
+after the first and second fragment lists. Each queues sound $23 and
+attempts one centered burst ($02/$05). This accounts for slot 7 on
+177 and slot 13 on 209. Missing the latter shifts the final group on
+221. The third list has no such call. With 29 slots occupied the
 original capacity admits two pieces, while the expanded pool admits six.
 Of 60 captured fragments from seven groups, 48 retire within clip 5.
 All 48 retire when the low bit of $0B9C differs from the piece index.
 The audit checks this clock condition and the engine reproduces all 48
-removal frames with the supplied camera and clock. Exact frame-by-frame
-pool occupancy and composited pixels remain unverified.
+removal frames with the supplied camera and clock.
+
+The uninterrupted runs from TAScar (`paced4` and `clock4`) compare
+the full multiset of fragment slot, 16.16 X/Y, stored velocity and
+animation image and visibility. $82:80B4 writes $81 on submission.
+Bit 7 of +$0E distinguishes the 1410 drawn samples from 1409 with
+only bit 0 set and 150 with both bits clear. This also covers the
+repeated initialization sample on TAScar 582. Neither run reimports
+effect records at a clip boundary.
+
+| Clip | Frames containing fragments | Individual fragment samples |
+| --- | ---: | ---: |
+| TAScar | 211/211 | 1253 |
+| Cars before Vile | 162/162 | 1610 |
+| Vile | 20/20 | 106 |
+
+Each run matches all 2969 fragment samples. These include pieces
+carried across both boundaries. Other small effects, composited pixels
+and complete scene parity remain separate questions.
 
 ### Road Attacker destruction (partial)
 
@@ -1255,11 +1282,24 @@ The rescue test checks 57 emissions and the generator value 3002 on
 2016. In `clock4`, the count matches on all 495 occupied samples.
 Velocity multisets match on 479. The first allocation waits with stale
 velocity during the 16 upload samples. Exact position multisets match
-on **0/495**. The native slot can retain fractional coordinates from
-its previous owner (e.g. $B0 and $8B in slot $1988), while XSharp
-starts at whole pixels. These independent checks are outside the
-integer actor-position score. Clip 0 also contains 105 unmatched
+on **0/495**. Smoke now inherits fractions from the selected slot, but the rescue
+still allocates a different slot. These independent checks are outside
+the integer actor-position score. Clip 0 also contains 105 unmatched
 smoke samples beginning at 420.
+
+**Open rescue effect dependencies.** At 988, $83:D4D4 prepares window
+arguments for $83:F74A. The window ($2A) writes its parameters to +04,
++05, +07 and +08 of the first free small record. The values $80 and
+$58 at +04 and +07 survive its release on 1303. On the first hit,
+$83:CFE5 calls $83:D7AC (debris $2B, initial variant $14, vx -1,
+up 3, gravity 48/256, one bounce at Y 444), then $83:D7ED (burst
+at -19, -12). $83:CD18 adds the attached $2C/$0D. These occupy slots
+0, 1 and 2 at 1547. Slot 3 therefore supplies $B0 and $8B to the first
+puff at 1549. The fragment routine $83:F9B5 tests the prior integer Y
+before bouncing and keeps the fractional Y when replacing the pixel
+word. It bounces on 1604 and retires on 1651. During recoil, $83:CDB3
+also emits up to four floor puffs on four-tick boundaries. These are
+dependencies of the recorded allocation order, not fixed slot assignments.
 
 #### Warning input and panel timing
 

@@ -41,6 +41,14 @@ public sealed class SnesObjectPoolController : Entity
         return true;
     }
 
+    internal void ReserveAtUntilDeath(Entity actor, int index)
+    {
+        if (!Pool.TryAllocateAt(actor.Index, index, out var slot))
+            throw new InvalidOperationException("Small-effect slot already occupied.");
+        actor.Origin = slot.ApplyFractions(actor.Origin);
+        actor.DeathEvent += ReleaseSlot;
+    }
+
     internal bool TryRestoreUntilDeath(Entity actor, ushort address, ReadOnlySpan<byte> record)
     {
         if (!Pool.TryRestoreOwner(actor.Index, address, record))

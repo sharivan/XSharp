@@ -85,6 +85,8 @@ namespace XSharp.Engine
                     // $82:833E scans the eight player shot slots separately.
                     // The muzzle at $81:A578 also writes pixel words only.
                     SnesObjectPoolController.GetOrCreate(this, 0x1228, 64, 8).Pool.RestoreVacantRecords(ram);
+                    // $81:F36E and $83:D80D leave +04/+07 of small effects intact.
+                    X1SmallEffects.Pool.RestoreVacantRecords(ram);
                     // Enemy projectiles use a third pool ($82:8358).
                     SnesObjectPoolController.GetOrCreate(this, 0x1428, 64, 8).Pool.RestoreVacantRecords(ram);
                 }

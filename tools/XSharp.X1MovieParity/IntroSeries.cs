@@ -47,6 +47,7 @@ internal static partial class Program
             .Select(e => new
             {
                 type = e.GetType().Name, e.Index, e.Alive, e.Spawning, e.MarkedToRemove,
+                effectSlot = (e as IX1SmallPoolEffect)?.NativeSlot,
                 e.CurrentStateID, e.FrameCounter, x = e.Origin.X.RawValue, y = e.Origin.Y.RawValue,
                 sprite = e is Sprite s ? new
                 {

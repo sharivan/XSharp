@@ -258,6 +258,26 @@ def capture_motion(rows, native, *, reference_clock):
     return matches
 
 
+def audit_debris(entities, frame):
+    # $81:F36E writes only the two integer coordinate words. Retain slot
+    # identity even for equal positions, invisible pieces and pending births.
+    native = Counter()
+    for index, address in enumerate(range(0x1928, 0x1D08, 32)):
+        z = frame[address:address+32]
+        if z[0] and z[10] == 15:
+            # $82:80B4 writes $81 on submission. The low bit alone
+            # persists through skipped draws.
+            native[index, bool(z[14] & 128), int.from_bytes(z[4:7], 'little') * 256,
+                   int.from_bytes(z[7:10], 'little') * 256,
+                   int.from_bytes(z[26:28], 'little', signed=True) * 256,
+                   int.from_bytes(z[28:30], 'little', signed=True) * 256, z[23] & 127] += 1
+    actual = Counter((e['effectSlot'], e['sprite']['Visible'], e['x'], e['y'],
+                      e['sprite']['vx'], e['sprite']['vy'], e['sprite']['frame'])
+                     for e in entities if e['type'] == 'RoadAttackerDebris' and not e['MarkedToRemove'])
+    if native or actual:
+        return native == actual
+
+
 def audit_smoke(entities, frame):
     # $82:82D3 scans 31 slots. Keep uninitialized allocations during
     # the music upload in the comparison, including their old speed.
@@ -287,6 +307,12 @@ def compare(rows, native, scene, first, last, trace, clip):
         check(line is not None, 'Incomplete scene trace')
         sample = json.loads(line)
         logical, hidden, present, matches = audit_trace(sample, clip, j, frame)
+        fragments = audit_debris(sample['entities'], frame)
+        if fragments is not None:
+            counts['debrisPresent'] += 1
+            counts['debrisMotionImage'] += int(fragments)
+            if not fragments:
+                diff.setdefault('debrisMotionImage', j)
         smoke = audit_smoke(sample['entities'], frame)
         if smoke:
             counts['smokePresent'] += 1
@@ -480,6 +506,11 @@ def check_regressions(result):
     check(handoff['frames'] == handoff['exact'].get('hp') == 489, 'Carrier handoff health regression')
     check(paced['exact'].get('carrierPresent') == paced['exact'].get('carrierPosition') == 240,
           'TAScar carrier position regression during transfer or flight')
+    for segment, occupied in [(4, 211), (5, 162), (6, 20)]:
+        for mode in ('paced4', 'clock4'):
+            exact = result['clips'][segment]['runs'][mode]['exact']
+            check(exact.get('debrisPresent') == exact.get('debrisMotionImage') == occupied,
+                  f'Fragment slot, motion or image regression: clip {segment} ({mode})')
     for run, expected in [(paced, 118), (handoff, 179)]:
         check(run['exact'].get('busterPresent') == run['exact'].get('busterPositions') == expected,
               f"X1 buster position regression at {run['firstMismatch'].get('busterPositions')}")

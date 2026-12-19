@@ -47,6 +47,13 @@ public sealed class ContentObjectSlotPool
         return true;
     }
 
+    // Some effect slots also have logical occupants managed by the engine.
+    // Reserve the precise index chosen after checking both sets of owners.
+    public bool IsVacant(int index) => NativeMemory.IsVacant(index);
+
+    public bool TryAllocateAt(int owner, int index, out SnesObjectSlot slot) =>
+        NativeMemory.TryAllocateAt(owner, index, out slot);
+
     public void Release(int owner, Vector origin)
     {
         if (native != null)

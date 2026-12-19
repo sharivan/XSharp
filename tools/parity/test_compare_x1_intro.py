@@ -15,6 +15,30 @@ class IntroTests(unittest.TestCase):
     def score(self):
         return compare([self.row], self.native, self.scene, 1, 1, iter([json.dumps(self.trace)]), 3)
 
+    def test_fragment_requires_slot_subpixels_velocity_and_image_even_when_hidden(self):
+        slot = memoryview(self.scene)[SIZE+0x1948:SIZE+0x1968]
+        slot[0], slot[1], slot[10], slot[23] = 1, 1, 15, 0x87
+        slot[4:10] = bytes.fromhex('60 12 00 80 02 00')
+        slot[26:30] = bytes.fromhex('46 ff 00 02')
+        part = dict(type='RoadAttackerDebris', MarkedToRemove=False, effectSlot=1,
+                    x=0x1260 * 256, y=0x280 * 256,
+                    sprite=dict(Visible=False, frame=7, vx=-186 * 256, vy=512 * 256))
+        self.trace['entities'].append(part)
+        self.assertEqual(1, self.score()['exact']['debrisMotionImage'])
+        for obj, key in ((part, 'effectSlot'), (part, 'x'), (part, 'y'), (part['sprite'], 'vx'),
+                         (part['sprite'], 'vy'), (part['sprite'], 'frame')):
+            obj[key] += 1
+            self.assertEqual(1, self.score()['firstMismatch']['debrisMotionImage'], key)
+            obj[key] -= 1
+        slot[14] = 1  # stale in-bounds bit on a skipped draw
+        self.assertEqual(1, self.score()['exact']['debrisMotionImage'])
+        slot[14] = 0x81
+        self.assertEqual(1, self.score()['firstMismatch']['debrisMotionImage'])
+        part['sprite']['Visible'] = True
+        self.assertEqual(1, self.score()['exact']['debrisMotionImage'])
+        self.trace['entities'].append(part)
+        self.assertEqual(1, self.score()['firstMismatch']['debrisMotionImage'])
+
     def test_damaged_armor_smoke_tracks_speed_and_fractional_origin_separately(self):
         slot = memoryview(self.scene)[SIZE+0x1928:SIZE+0x1948]
         slot[0], slot[1], slot[10], slot[11] = 1, 1, 9, 0x80

@@ -22,6 +22,7 @@ public sealed class X1BossSmoke : Smoke, IX1SmallPoolEffect
             return;
         smoke.NativeSlot = slot;
         smoke.Origin = origin;
+        Engine.RetainX1SmallEffectPosition(smoke, slot);
         smoke.DriftRight = (Engine.RNG.NextValue() & 1) == 0;
         smoke.Spawn();
     }

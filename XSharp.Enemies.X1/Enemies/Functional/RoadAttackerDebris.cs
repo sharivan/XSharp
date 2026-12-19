@@ -24,6 +24,7 @@ internal sealed class RoadAttackerDebris : Sprite, IX1SmallPoolEffect
             RoadAttackerDebris fragment = engine.Entities.Create<RoadAttackerDebris>();
             fragment.NativeSlot = slot;
             fragment.Launch(origin, direction, piece);
+            engine.RetainX1SmallEffectPosition(fragment, slot);
             fragment.Spawn();
         }
     }
@@ -111,7 +112,8 @@ internal sealed class RoadAttackerDebris : Sprite, IX1SmallPoolEffect
         animation.Advance(Art.Table & 0xff0000, Art.Read);
         Sync();
         // $81:F3DB alternates the display pass by fragment parity.
-        Visible = ((Engine.FrameCounter ^ piece) & 1) != 0;
+        var clock = Engine.Player?.X1LogicPhase ?? Engine.FrameCounter;
+        Visible = ((clock ^ piece) & 1) != 0;
         if (!Visible)
             return;
         var camera = Engine.Camera;

@@ -246,7 +246,13 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
         if (motion.Phase == 4)
             coasting = true;
         if (previousPhase is 2 or 4 or 6 && motion.Phase == previousPhase + 2)
+        {
             RoadAttackerDebris.Emit(Engine, Origin, Direction, motion.Phase);
+            // $81:DBA0 / DBD2 issue the centered burst after the first two
+            // fragment lists, even if no more small slots were available.
+            if (motion.Phase is 4 or 6)
+                OnExplode();
+        }
         if (Health != motion.HP)
             Health = motion.HP;
         CheckChassisWeapons();

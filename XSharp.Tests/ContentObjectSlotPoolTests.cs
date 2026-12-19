@@ -29,6 +29,31 @@ public sealed class ContentObjectSlotPoolTests
     }
 
     [Fact]
+    public void IndexedSmallEffectAllocationSurvivesRestoreAndDoesNotStealAnotherSlot()
+    {
+        var pool = new ContentObjectSlotPool(0x1928, 32, 31, true);
+        Assert.True(pool.TryAllocateAt(10, 30, out var last));
+        Assert.Equal(0x1CE8, last.Address);
+        Assert.True(pool.IsVacant(0));
+        Assert.False(pool.IsVacant(30));
+        Assert.False(pool.TryAllocateAt(11, 30, out _));
+        Assert.Throws<InvalidOperationException>(() => pool.TryAllocateAt(10, 1, out _));
+        Assert.Throws<ArgumentOutOfRangeException>(() => pool.TryAllocateAt(11, 31, out _));
+        Assert.Throws<ArgumentOutOfRangeException>(() => pool.IsVacant(-1));
+        using var stream = new MemoryStream();
+        using var serializer = new BinarySerializer(stream);
+        serializer.WriteObject(pool);
+        stream.Position = 0;
+        var restored = (ContentObjectSlotPool) serializer.ReadObject();
+        Assert.False(restored.IsVacant(30));
+        restored.Release(10, (89.75, 304.5));
+        Assert.True(restored.TryAllocate(11, out var first));
+        Assert.Equal(new SnesObjectSlot(0x1928, 0, 0), first);
+        Assert.True(restored.TryAllocateAt(12, 30, out var reused));
+        Assert.Equal(new SnesObjectSlot(0x1CE8, 192, 128), reused);
+    }
+
+    [Fact]
     public void PartialImportRetainsOnlyVacantRecordsWithoutChangingOwnership()
     {
         const int first = 0xE68;

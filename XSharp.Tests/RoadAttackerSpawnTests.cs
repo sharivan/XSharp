@@ -129,6 +129,31 @@ public partial class CommonEnemyIntegrationTests
         Assert.Null(engine.FindFreeX1SmallEffectSlot(31));
     }
 
+    [Fact]
+    public void RoadAttackerFragmentsAndSmokeReuseTheSameSmallEffectFractions()
+    {
+        Prepare(typeof(RoadAttacker));
+        PreparePassenger();
+        engine.UseOriginalObjectSlots = true;
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1928, 32, 31).Pool;
+        var ram = new byte[8192];
+        ram[0x1948 + 4] = 64;
+        ram[0x1948 + 7] = 124;
+        pool.RestoreVacantRecords(ram);
+        engine.Entities.Create<RideArmorDust>(new { NativeSlot = 0 }).Target.Spawn();
+        RoadAttackerDebris.Emit(engine, (120, 130), Direction.LEFT, 4);
+        var part = engine.Entities.OfType<RoadAttackerDebris>().Single(p => p.NativeSlot == 1);
+        Assert.Equal(new Vector(136.25, 130 + 124 / 256.0), part.Origin);
+        part.Origin += (0.5, 0.25);
+        part.Kill();
+        X1BossSmoke.EmitWithRandomDrift((140, 90));
+        var smoke = Assert.Single(engine.Entities.OfType<X1BossSmoke>());
+        Assert.Equal(1, smoke.NativeSlot);
+        Assert.Equal(new Vector(140.75, 90 + 188 / 256.0), smoke.Origin);
+        smoke.Kill();
+        Assert.Equal(26, pool.FreeCount);
+    }
+
     [Theory]
     [InlineData(false, 32)]
     [InlineData(true, 33)]
@@ -182,6 +207,8 @@ public partial class CommonEnemyIntegrationTests
     {
         Prepare(typeof(RoadAttacker));
         Vector origin = (512, 512);
+        engine.UseOriginalObjectSlots = true;
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1928, 32, 31).Pool;
         var rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "debris.csv"))
             .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).ToList();
         Assert.Equal(60, rows.Count(row => row[3] == 0));
@@ -195,6 +222,12 @@ public partial class CommonEnemyIntegrationTests
                 var first = slot.First();
                 var fragment = engine.Entities.Create<RoadAttackerDebris>().Target;
                 fragment.Launch(origin, group.Key == 28 ? Direction.RIGHT : Direction.LEFT, first[4]);
+                // Exercise the same word-only writes as the original initializer.
+                var ram = new byte[8192];
+                ram[first[2] + 4] = (byte) first[5];
+                ram[first[2] + 7] = (byte) first[6];
+                pool.RestoreVacantRecords(ram);
+                engine.RetainX1SmallEffectPosition(fragment, (first[2] - 0x1928) / 32);
                 fragment.Spawn();
                 fragment.NotifySpawn();
                 fragment.PostSpawn();
@@ -219,7 +252,7 @@ public partial class CommonEnemyIntegrationTests
                     int[] actual = [delta.X.RawValue >> 8, delta.Y.RawValue >> 8,
                         fragment.Velocity.X.RawValue >> 8, -fragment.Velocity.Y.RawValue >> 8,
                         fragment.Image, fragment.Remaining];
-                    int[] expected = [r[5] - (first[5] & 255), r[6] - (first[6] & 255), .. r[7..11]];
+                    int[] expected = r[5..11];
                     Assert.True(expected.SequenceEqual(actual),
                         $"Frame {r[0]} slot {r[2]} age {r[3]} expected {string.Join(',', expected)}, got {string.Join(',', actual)}");
                 }
@@ -260,6 +293,7 @@ public partial class CommonEnemyIntegrationTests
     public void RoadAttackerShedsThreeGroupsOnlyOnDamageStageChanges()
     {
         Prepare(typeof(RoadAttacker));
+        PrepareEnemyExplosion();
         Floor();
         var player = Target();
         var car = (RoadAttacker)Spawn(typeof(RoadAttacker));
@@ -275,14 +309,15 @@ public partial class CommonEnemyIntegrationTests
             player.Hurt(car, car.Health);
             Tick();
             var fragments = engine.Entities.OfType<Sprite>().Except(existing).ToArray();
-            Assert.Equal(count, fragments.Length);
+            Assert.Equal(count, fragments.OfType<RoadAttackerDebris>().Count());
+            Assert.Equal(count == 12 ? 0 : 1, fragments.OfType<ExplosionEffect>().Count());
             if (count == 12)
                 break;
             Tick();
             player.Hurt(car, 1);
             for (int i = 0; i < 4; i++)
                 Tick();
-            Assert.Equal(count, engine.Entities.OfType<Sprite>().Except(existing).Count());
+            Assert.Equal(fragments.Length, engine.Entities.OfType<Sprite>().Except(existing).Count());
         }
     }
 
@@ -696,7 +731,7 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
-    public void RoadAttackerDestructionEmitsFourBurstsAtRecordedPositions()
+    public void RoadAttackerDamageEmitsTwoBurstsBeforeTheFourDestructionBursts()
     {
         Prepare(typeof(RoadAttacker));
         PrepareEnemyExplosion();
@@ -709,16 +744,18 @@ public partial class CommonEnemyIntegrationTests
             car.DoFrame();
             car.PostThink();
         }
+        var expected = new List<Vector>();
         for (int phase = 0; phase < 2; phase++)
         {
             player.Hurt(car, car.Health);
             Tick();
+            expected.Add(car.Origin.RoundToFloor());
+            Assert.Equal(expected, engine.Entities.OfType<ExplosionEffect>().Select(effect => effect.Origin));
             Tick();
         }
         player.Hurt(car, car.Health);
         Tick();
         var origin = car.Origin;
-        var expected = new List<Vector>();
         for (int tick = 1; tick <= 15; tick++)
         {
             Tick();
@@ -1625,6 +1662,7 @@ public partial class CommonEnemyIntegrationTests
     public void RoadAttackerDeckTracksTheShellAcrossDriverLossAndStopping()
     {
         Prepare(typeof(RoadAttacker));
+        PrepareEnemyExplosion();
         Floor();
         var player = Target();
         var car = (RoadAttacker)Spawn(typeof(RoadAttacker));
@@ -1980,6 +2018,7 @@ public partial class CommonEnemyIntegrationTests
         var samples = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "rescue.csv"))
             .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).ToArray();
         int clock = -1, emissions = 0;
+        var releasedX = new int[31];
         var frameCounter = typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!;
         // Vile: align once before the rescue. A four-tick alignment alone
         // cannot distinguish $0B9C = 96 from 100.
@@ -2000,10 +2039,13 @@ public partial class CommonEnemyIntegrationTests
             if (r[0] >= 1548 && (clock & 7) == 0)
             {
                 var puff = Assert.Single(emitted);
-                Assert.Equal(before + (17, -11), puff.Origin);
+                var start = before + (17 + releasedX[puff.NativeSlot] / 256.0, -11);
+                Assert.Equal(start, puff.Origin);
                 Assert.Equal((engine.RNG.Value & 1) == 0, puff.DriftRight);
                 SpawnPending();
-                Assert.Equal(before + (puff.DriftRight ? 17.75 : 16.25, -13), puff.Origin);
+                Assert.Equal(start + (puff.DriftRight ? 0.75 : -0.75, -2), puff.Origin);
+                // The fixture retires each puff immediately after its first integration.
+                releasedX[puff.NativeSlot] = (releasedX[puff.NativeSlot] + (puff.DriftRight ? 192 : -192)) & 255;
                 puff.Kill();
                 emissions++;
             }

@@ -35,14 +35,15 @@ internal sealed class AmenhopperSplash : Sprite
         // content must not collide with an X2/X3 pool at an overlapping address.
         var pool = Engine.UseOriginalObjectSlots && Engine.CurrentGame == OriginalGame.X1
             ? SnesObjectPoolController.GetOrCreate(Engine, 0x1928, 32, 31).Pool : null;
-        if (pool?.HasFree == false || Engine.Entities.Count >= Consts.MAX_ENTITIES - 1)
+        int? index = pool == null ? null : Engine.FindFreeX1SmallEffectSlot(31);
+        if ((pool != null && !index.HasValue) || Engine.Entities.Count >= Consts.MAX_ENTITIES - 1)
             return false;
         var effect = Engine.Entities.Create<AmenhopperSplash>().Target;
         effect.slot = default;
         effect.reserved = false;
         if (pool != null)
         {
-            if (!pool.TryAllocate(effect.Index, out effect.slot))
+            if (!pool.TryAllocateAt(effect.Index, index!.Value, out effect.slot))
             {
                 effect.Kill();
                 return false;

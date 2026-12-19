@@ -100,13 +100,30 @@ public sealed class SnesObjectSlotPool
         return true;
     }
 
-    public bool TryAllocate(int owner, out SnesObjectSlot slot)
+    public bool TryAllocate(int owner, out SnesObjectSlot slot) =>
+        TryAllocate(owner, 0, slotCount, out slot);
+
+    internal bool IsVacant(int index)
+    {
+        if ((uint) index >= (uint) slotCount)
+            throw new ArgumentOutOfRangeException(nameof(index));
+        return Word(index * stride) == 0;
+    }
+
+    internal bool TryAllocateAt(int owner, int index, out SnesObjectSlot slot)
+    {
+        if ((uint) index >= (uint) slotCount)
+            throw new ArgumentOutOfRangeException(nameof(index));
+        return TryAllocate(owner, index, index + 1, out slot);
+    }
+
+    private bool TryAllocate(int owner, int first, int end, out SnesObjectSlot slot)
     {
         if (owner < 0)
             throw new ArgumentOutOfRangeException(nameof(owner));
         if (owners.Contains(owner))
             throw new InvalidOperationException("The actor already owns a native slot.");
-        for (int index = 0; index < slotCount; index++)
+        for (int index = first; index < end; index++)
         {
             int offset = index * stride;
             if (Word(offset) != 0)
