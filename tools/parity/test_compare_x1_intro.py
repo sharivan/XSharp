@@ -1,7 +1,10 @@
+import csv
+import gzip
 import json
+from pathlib import Path
 import unittest
 
-from compare_x1_intro import SIZE, audio_transfers, audit_arrival, audit_trace, capture_motion, compare
+from compare_x1_intro import SIZE, audio_transfers, audit_arrival, audit_jump_guns, audit_trace, capture_motion, compare
 
 
 class IntroTests(unittest.TestCase):
@@ -55,6 +58,61 @@ class IntroTests(unittest.TestCase):
         self.assertEqual(self.score()['exact']['crusherHeadMotionHP'], 1)
         head['MarkedToRemove'] = True
         self.assertEqual(self.score()['firstMismatch']['crusherHeadMotionHP'], 1)
+
+    def test_x1_native_ground_jump_flags_and_shot_births(self):
+        root = Path(__file__).resolve().parents[2] / 'docs/parity'
+        counts = []
+        for path in [*sorted(root.glob('penguin*/native')), root / 'iceless/native']:
+            with (path / 'frames.csv').open(encoding='utf-8-sig') as stream:
+                rows = [{k: int(v) for k, v in row.items()} for row in csv.DictReader(stream)]
+            scene = gzip.decompress((path / 'scene.bin.gz').read_bytes())
+            with self.subTest(clip=path.parent.name):
+                counts.append(audit_jump_guns(rows, scene))
+        self.assertEqual((1213, 13), tuple(map(sum, zip(*counts))))
+
+    def test_ball_de_voux_reservation_dispatch_and_contact(self):
+        z = memoryview(self.scene)[SIZE+0xE68:SIZE+0xEA8]
+        z[0], z[10], z[23], z[29] = 1, 0x27, 129, 254
+        actor = dict(type='BallDeVoux', Spawning=True, MarkedToRemove=False, x=0, y=0,
+                     sprite=dict(vx=0, vy=0, frame=None, Visible=False))
+        self.trace['entities'].append(actor)
+        metric = 'ballMotionControl'
+        self.assertEqual(self.score()['exact'][metric], 1)
+        z[1], z[19], z[23], z[29], z[39] = 6, 12, 128, 0, 4
+        self.assertEqual(self.score()['firstMismatch'][metric], 1)
+        actor.update(Spawning=False, ball=dict(mode=6, remaining=12))
+        actor['sprite'].update(frame=0, hp=4 * 65536)
+        self.assertEqual(self.score()['exact'][metric], 1)
+        z[39] = 130
+        self.assertEqual(self.score()['firstMismatch'][metric], 1)
+        actor['sprite']['hp'] = 2 * 65536
+        self.assertEqual(self.score()['exact'][metric], 1)
+        actor['ball']['remaining'] -= 1
+        self.assertEqual(self.score()['firstMismatch'][metric], 1)
+
+    def test_bee_round_inherits_speed_before_its_first_image_and_keeps_it_on_impact(self):
+        z = memoryview(self.scene)[SIZE+0x1428:SIZE+0x1468]
+        z[0], z[10], z[23], z[29] = 1, 13, 15, 2
+        shot = dict(type='BeeBladerShot', Spawning=True, MarkedToRemove=False, x=0, y=0, phase=0,
+                    sprite=dict(vx=0, vy=512 * 256, frame=None, Visible=False))
+        self.trace['entities'].append(shot)
+        metric = 'beeRoundsMotionControl'
+        self.assertEqual(self.score()['exact'][metric], 1)
+        shot['sprite']['vy'] = 0
+        self.assertEqual(self.score()['firstMismatch'][metric], 1)
+        z[26:30] = bytes.fromhex('b8f4b8f4')
+        shot['Spawning'] = False
+        shot['sprite'].update(vx=-2888 * 256, vy=-2888 * 256)
+        for phase, image in [(2, 13), (4, 5), (4, 7)]:
+            z[1], z[23] = phase, image
+            self.assertEqual(self.score()['firstMismatch'][metric], 1)
+            shot['phase'] = phase
+            shot['sprite']['frame'] = image
+            self.assertEqual(self.score()['exact'][metric], 1)
+        z[0] = 0
+        self.assertEqual(self.score()['firstMismatch'][metric], 1)
+        shot['MarkedToRemove'] = True
+        self.assertNotIn(metric, self.score()['firstMismatch'])
 
     def test_bee_blader_tracks_controller_and_recoil_in_addition_to_pixels(self):
         z = memoryview(self.scene)[SIZE+0xE68:SIZE+0xEA8]

@@ -130,6 +130,32 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
+    public void LemonImpactPreservesEffectFractionsAndKeepsTheFiringSlotAfterDeath()
+    {
+        PrepareEventSpawning();
+        Prepare(typeof(RoadAttacker));
+        PrepareBusterSheet();
+        var type = typeof(X1LemonImpact);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        engine.UseOriginalObjectSlots = true;
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1928, 32, 31).Pool;
+        var ram = new byte[8192];
+        ram[0x1928 + 7] = 32;
+        pool.RestoreVacantRecords(ram);
+        X1LemonImpact.Emit((120.75, 100.25), 0x1268);
+        var effect = Assert.Single(engine.Entities.OfType<X1LemonImpact>());
+        engine.spawnedEntities.Remove(effect);
+        FinishSpawn(effect);
+        Assert.Equal(new Vector(120, 100.125), effect.Origin);
+        Assert.Equal(0x1268, effect.SourceShot);
+        effect.Kill();
+        Assert.True(pool.TryAllocate(7000, out var reused));
+        Assert.Equal(0x1928, reused.Address);
+        Assert.Equal(0x1268, pool.ReadRetainedWord(7000, 0x1A));
+        Assert.Equal(new Vector(50, 30.125), reused.ApplyFractions((50, 30)));
+    }
+
+    [Fact]
     public void RoadAttackerFragmentsAndSmokeReuseTheSameSmallEffectFractions()
     {
         Prepare(typeof(RoadAttacker));

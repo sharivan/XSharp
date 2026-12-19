@@ -888,8 +888,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             Physics is StrictMegaManXPhysicsProfile && Physics.UseOriginalSlopeContact && !OnLadder &&
             TrySampleSlope(collider, 0, out _, out var slopeCorrection))
         {
-            // The grounded probe reaches below the feet. During a fall the
-            // center must actually reach that surface before latching contact.
+            // X1 $84:9242 disables extra reach while falling. The slope
+            // handlers (e.g. $84:979E) reject equality with the one-based
+            // foot sample. Latch contact only past the resolved integer Y.
             // Gravity can reverse VY while the controller is still in GOING_UP.
             // An uphill horizontal step may already have lifted the collider.
             // Resolve existing penetration against the pre-step feet as well.
@@ -898,7 +899,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             // at the ascent position (Penguin opening, uphill at the apex).
             bool enteringFall = GoingUp || releasedAscentThisStep;
             if ((Falling || GoingUp) && (!enteringFall || surfaceY >= Origin.Y.Floor()) &&
-                surfaceY > requestedOrigin.Y.Floor())
+                surfaceY >= requestedOrigin.Y.Floor())
             {
                 collider.Translate((0, requestedOrigin.Y - collider.Box.Origin.Y));
                 WasLanded = false;

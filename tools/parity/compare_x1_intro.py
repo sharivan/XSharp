@@ -11,6 +11,9 @@ import subprocess
 
 from audit_x1_intro import CLIPS, SIZE, extract
 from audit_x1_lifetimes import PLACEMENTS
+from x1_highway import audit_highway
+from x1_lemon_impacts import audit_lemon_impacts
+from x1_highway_effects import audit_highway_effects, ImportedBeeImpactAudit
 
 ROOT = Path(__file__).resolve().parents[2]
 LEVEL = ROOT / 'XSharp.LevelSandbox/Assets/Levels/X1/00.xlevel'
@@ -307,6 +310,72 @@ def audit_crusher(entities, frame, name, kind, first, end):
     return native == actual
 
 
+def audit_jump_guns(rows, scene):
+    # Rev 1 $81:84BE calls $93B2 before $81:8516 advances the animation.
+    # Only evaluate observed ground launches. Imported mid-jumps and wall
+    # jumps do not establish this origin. Lag does not tick the gun pose.
+    poses = shots = 0
+    age = None
+    for j in range(1, len(rows)):
+        old, new = rows[j - 1], rows[j]
+        if old['logic_counter'] == new['logic_counter']:
+            continue
+        if old['state'] != 6:
+            age = int(new['substate'] != 0) if new['state'] == 6 and old['state'] not in (0x10, 0x18) else None
+            continue
+        if age is None:
+            continue
+        if age > 0:
+            flag = min(age // 4, 2)
+            start = j * SIZE
+            check(scene[start - SIZE + 0xBA8 + 15] & 15 == flag, f'Jump flag mismatch at {j}')
+            poses += 1
+            for s in range(start + 0x1228, start + 0x1428, 64):
+                if scene[s] and not scene[s - SIZE] and scene[s + 10] in (0, 1, 3):
+                    check(scene[s + 60] == (1 + flag) * 2, f'Jump shot origin pair mismatch at {j}')
+                    shots += 1
+        age += 1
+    return poses, shots
+
+
+def audit_ball_de_voux(entities, frame):
+    # $82:D232 initializes on its own dispatch. At allocation, only the
+    # placement coordinates belong to the new actor.
+    slots = [frame[i:i+64] for i in range(0x0E68, 0x1228, 64)
+             if frame[i] and frame[i+10] == 0x27]
+    actors = [e for e in entities if e['type'] == 'BallDeVoux' and not e['MarkedToRemove']]
+    if not slots and not actors:
+        return None
+    native = Counter((int.from_bytes(z[4:7], 'little') * 256, int.from_bytes(z[7:10], 'little') * 256,
+                      (z[1], z[19], z[23] & 127, (z[39] & 127) * 65536,
+                       int.from_bytes(z[26:28], 'little', signed=True) * 256,
+                       int.from_bytes(z[28:30], 'little', signed=True) * 256) if z[1] else None)
+                     for z in slots)
+    actual = Counter((e['x'], e['y'], None if e['Spawning'] else
+                      (e['ball']['mode'], e['ball']['remaining'], e['sprite']['frame'],
+                       e['sprite']['hp'], e['sprite']['vx'], e['sprite']['vy']))
+                     for e in actors if e['Spawning'] or e.get('ball'))
+    return len(slots) == len(actors) and native == actual
+
+
+def audit_bee_rounds(entities, frame):
+    # $82:B9E0 reserves without overwriting the previous speed. $82:8EB3
+    # sets both words on initialization. Only then is the image meaningful.
+    slots = [frame[i:i+64] for i in range(0x1428, 0x1628, 64)
+             if frame[i] and frame[i+10] == 0x0D]
+    shots = [e for e in entities if e['type'] == 'BeeBladerShot' and
+             e.get('phase') is not None and not e['MarkedToRemove']]
+    if not slots and not shots:
+        return None
+    native = Counter((int.from_bytes(z[4:7], 'little') * 256, int.from_bytes(z[7:10], 'little') * 256,
+                      int.from_bytes(z[26:28], 'little', signed=True) * 256,
+                      int.from_bytes(z[28:30], 'little', signed=True) * 256,
+                      z[1], z[23] & 127 if z[1] else None) for z in slots)
+    actual = Counter((e['x'], e['y'], e['sprite']['vx'], e['sprite']['vy'],
+                      e['phase'], e['sprite']['frame'] if not e['Spawning'] else None) for e in shots)
+    return native == actual
+
+
 def audit_bee_blader(entities, frame):
     # $82:B88F, $82:BD58. Timer $34 is not initialized until hover.
     # A pending camera placement still contains the previous actor's data.
@@ -391,12 +460,13 @@ def audit_smoke(entities, frame):
                 smokeVelocity=speeds == Counter((e['sprite']['vx'], e['sprite']['vy']) for e in actual))
 
 
-def compare(rows, native, scene, first, last, trace, clip):
+def compare(rows, native, scene, first, last, trace, clip, *, imported=False):
     # Frame zero and any aligned start are never scored.
     check([int(r['frame']) for r in rows] == list(range(first, last + 1)), 'Missing or reordered input')
     counts, diff = Counter(), {}
     uploads = {j: call['cue'] for call in audio_transfers(scene)
                for j in range(call['entry'], call['returned'])}
+    bee_import = ImportedBeeImpactAudit(memoryview(scene)[:SIZE] if imported else None)
     for a in rows:
         j = int(a['frame'])
         b = native[j]
@@ -436,6 +506,28 @@ def compare(rows, native, scene, first, last, trace, clip):
             counts['beeBladerMotionControl'] += int(bee)
             if not bee:
                 diff.setdefault('beeBladerMotionControl', j)
+        for audit, presence in ((audit_highway, 'highwayPresent'), (audit_highway_effects, 'highwayEffectPresent'),
+                                (audit_lemon_impacts, 'lemonImpactPresent'),
+                                (bee_import, 'importedBeeImpactPresent')):
+            measurements = audit(sample['entities'], frame)
+            if measurements is not None:
+                counts[presence] += 1
+                for metric, equal in measurements.items():
+                    counts[metric] += int(equal)
+                    if not equal:
+                        diff.setdefault(metric, j)
+        ball = audit_ball_de_voux(sample['entities'], frame)
+        if ball is not None:
+            counts['ballPresent'] += 1
+            counts['ballMotionControl'] += int(ball)
+            if not ball:
+                diff.setdefault('ballMotionControl', j)
+        rounds = audit_bee_rounds(sample['entities'], frame)
+        if rounds is not None:
+            counts['beeRoundsPresent'] += 1
+            counts['beeRoundsMotionControl'] += int(rounds)
+            if not rounds:
+                diff.setdefault('beeRoundsMotionControl', j)
         gun = audit_gunvolt(sample['entities'], frame)
         if gun:
             counts['gunVoltPresent'] += 1
@@ -600,6 +692,7 @@ def report(captures, output):
 def score(captures, groups, traces):
     results = []
     previous = None
+    jump_counts = []
     for i, label in enumerate(CLIPS):
         folder = captures / str(i)
         source = extract(folder, label)['source']
@@ -611,12 +704,14 @@ def score(captures, groups, traces):
         previous = scene[-SIZE:]
         with (folder / 'frames.csv').open(encoding='utf-8-sig') as stream:
             native = [dict((k, int(v)) for k, v in row.items()) for row in csv.DictReader(stream)]
+        jump_counts.append(audit_jump_guns(native, scene))
         first, last = (234 if i == 0 else 1), source['frames']
         runs = {}
         for name, by_clip in groups.items():
             if i not in by_clip:
                 continue
-            runs[name] = compare(by_clip[i], native, scene, first, last, traces[name], i)
+            runs[name] = compare(by_clip[i], native, scene, first, last, traces[name], i,
+                                 imported=i != 0 and i == min(by_clip))
             if label == 'Vile' and name in ('clock4', 'paced4'):
                 runs[name]['arrivalByLogicTick'] = audit_arrival(by_clip[i], scene, reference_clock=name == 'clock4')
                 runs[name]['capturePositionAndCameraByLogicTick'] = capture_motion(
@@ -625,6 +720,7 @@ def score(captures, groups, traces):
         if label == 'Vile':
             clip['audioTransfers'] = audio_transfers(scene)
         results.append(clip)
+    check(tuple(map(sum, zip(*jump_counts))) == (738, 12), 'Incomplete Intro jump and shot coverage')
     return results
 
 
@@ -651,6 +747,7 @@ def check_regressions(result):
             (628, ('crusherPresent', 'crusherMotionHP')),
             (640, ('crusherHeadPresent', 'crusherHeadMotionHP')),
             (380, ('beeBladerPresent', 'beeBladerMotionControl')),
+            (242, ('beeRoundsPresent', 'beeRoundsMotionControl')),
             (656, ('busterPresent', 'busterPositions', 'busterMotion')),
             (1146, ('actorsPresent', 'actorRoster', 'actorPositions'))):
         for metric in metrics:
@@ -694,6 +791,10 @@ def check_regressions(result):
     paced = result['clips'][4]['runs']['paced4']
     check(paced['frames'] == 1170 and paced['exact']['actorRoster'] == 1170,
           'Incomplete paced TAScar actor roster')
+    for metric in ('lemonImpactPresent', 'lemonImpactAllocation', 'lemonImpactPosition',
+                   'lemonImpactSource', 'lemonImpactAnimation'):
+        check(paced['exact'].get(metric) == 37 and metric not in paced['firstMismatch'],
+              f'TAScar buster impact regression: {metric} at {paced["firstMismatch"].get(metric)}')
     check(paced['exact'].get('roadShellsPresent') == paced['exact'].get('roadShellsSample') == 1090,
           f"Shell position, image or visibility mismatch at {paced['firstMismatch'].get('roadShellsSample')}")
     check(paced['exact'].get('roadShotsPresent') == paced['exact'].get('roadShotsSample') == 429,
@@ -767,15 +868,32 @@ def check_regressions(result):
                             ('rescueController', 1798), ('rescueAnimation', 1738), ('exitController', 112)]:
         check(encounter['exact'].get(metric, 0) >= minimum, f'Unpaced encounter regression: {metric}')
     second = result['clips'][1]['runs']['paced1']
-    for run, end in [(second, 235), (result['clips'][2]['runs']['paced2'], 201)]:
-        for metric in ('motionCameraHP', 'playerController'):
-            check(run['firstMismatch'].get(metric, run['frames'] + 1) > end and run['frames'] >= end,
-                  f'Imported mid-release camera or player state changed through {end}: {metric}')
+    check(second['first'] == 1 and second['last'] == second['frames'] == 703, 'Missing second Bee Blader updates')
+    for expected, metrics in [
+            (703, ('position', 'velocity', 'playerController', 'camera', 'hp', 'motionCameraHP', 'rng')),
+            (31, ('importedBeeImpactPresent', 'importedBeeImpactLifetime')),
+            (30, ('importedBeeImpactMotion', 'importedBeeImpactAnimation', 'importedBeeImpactRetention')),
+            (258, ('busterPresent', 'busterMotion')),
+            (33, ('ballPresent', 'ballMotionControl')),
+            (357, ('beeBladerPresent', 'beeBladerMotionControl')),
+            (218, ('beeRoundsPresent', 'beeRoundsMotionControl')),
+            (391, ('actorsPresent', 'actorRoster', 'actorPositions'))]:
+        for metric in metrics:
+            check(second['exact'].get(metric) == expected, f'Second Bee Blader regression: {metric}')
     floor = result['clips'][2]['runs']['paced2']
-    check(floor['exact']['camera'] == floor['frames'], 'Falling road camera differs after release')
-    check(floor['exact']['actorsPresent'] == floor['exact']['actorPositions'] == 236,
-          'Falling road mapped positions differ with reference pacing')
-    check(floor['frames'] == 1108 and floor['exact']['hp'] == 1108, 'Falling road health regression')
+    check(floor['first'] == 1 and floor['last'] == floor['frames'] == 1108, 'Incomplete falling road clip')
+    for expected, metrics in [
+            (1108, ('position', 'velocity', 'playerController', 'camera', 'hp', 'motionCameraHP', 'rng')),
+            (17, ('importedBeeImpactPresent', 'importedBeeImpactLifetime')),
+            (16, ('importedBeeImpactMotion', 'importedBeeImpactAnimation', 'importedBeeImpactRetention')),
+            (267, ('busterPresent', 'busterPositions', 'busterMotion')),
+            (236, ('actorsPresent', 'actorPositions', 'actorRoster')),
+            (736, ('highwayPresent', 'highwayCount', 'highwayAllocation', 'highwayPosition',
+                   'highwayControl', 'highwayVelocity', 'highwayState')),
+            (490, ('highwayEffectPresent', 'highwayEffectMotion', 'highwayDebrisVelocity', 'highwayEffectAnimation'))]:
+        for metric in metrics:
+            check(floor['exact'].get(metric) == expected and metric not in floor['firstMismatch'],
+                  f'Falling road regression: {metric} at {floor["firstMismatch"].get(metric)}')
 
 
 def main():

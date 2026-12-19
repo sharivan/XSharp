@@ -5,6 +5,7 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Parity;
 using XSharp.Gameplay.X1;
 using XSharp.Gameplay.X2;
 using XSharp.Math.Fixed;
@@ -15,11 +16,16 @@ namespace XSharp.Bosses.X1;
 // $82:8E72. Both projectiles share the owner's sheet and the $1428 pool.
 internal sealed class BeeBladerShot : Enemy
 {
+    // Rev 1 $82:8EB3 scales both $86:EE87 direction words by eight.
+    private static readonly int RoundHorizontal = X1JammingerData.Horizontal(20) * 8;
+    private static readonly int RoundUpward = X1JammingerData.Upward(20) * 8;
     private EntityReference<BeeBlader> owner;
     private bool missile;
     private int age, impact, turn;
     private byte angle;
     private int horizontal, upward;
+
+    internal byte? RoundPhase => missile ? null : (byte)(Spawning ? 0 : impact == 0 ? 2 : 4);
 
     internal static void Fire(BeeBlader ship, Vector position, bool missile)
     {
@@ -37,7 +43,11 @@ internal sealed class BeeBladerShot : Enemy
         if (slots != null)
         {
             if (slots.TryReserveUntilDeath(shot, out var slot))
+            {
                 shot.Origin = slot.ApplyFractions(position);
+                if (!missile && BeeBlader.UsesX1Timing)
+                    shot.Velocity = RoundVelocity(slots.Pool, shot.Index, initialize: false);
+            }
             else
                 shot.Kill();
         }
@@ -62,7 +72,12 @@ internal sealed class BeeBladerShot : Enemy
         HitResponse = missile ? HitResponse.ACCEPT : HitResponse.IGNORE;
         ContactDamage = missile ? 2 : 1;
         if (!missile && BeeBlader.UsesX1Timing)
+        {
             CheckTouchingEntities = false;
+            var pool = Engine.UseOriginalObjectSlots
+                ? SnesObjectPoolController.GetOrCreate(Engine, 0x1428, 64, 8).Pool : null;
+            Velocity = RoundVelocity(pool, Index, initialize: true);
+        }
         Health = 1;
         impact = age = turn = 0;
         angle = 24;
@@ -74,6 +89,23 @@ internal sealed class BeeBladerShot : Enemy
     protected override Box GetHitbox() => missile ? new(-7, -3, 14, 6) : new(-1, -9, 10, 10);
     protected override void DoPhysics() { }
 
+    // $82:B9E0 sets only the integer muzzle coordinates. The speed words are
+    // replaced at initialization and retained through impact and $82:83A3.
+    internal static Vector RoundVelocity(ContentObjectSlotPool? pool, int index, bool initialize)
+    {
+        if (pool != null && pool.TryGetOwnedSlot(index, out _))
+        {
+            if (!initialize)
+                return new(FixedSingle.FromSubpixels(unchecked((short)pool.ReadRetainedWord(index, 0x1A))),
+                    FixedSingle.FromSubpixels(-unchecked((short)pool.ReadRetainedWord(index, 0x1C))));
+            pool.WriteRetainedWord(index, 0x1A, unchecked((ushort)RoundHorizontal));
+            pool.WriteRetainedWord(index, 0x1C, unchecked((ushort)RoundUpward));
+        }
+        return initialize
+            ? new Vector(FixedSingle.FromSubpixels(RoundHorizontal), FixedSingle.FromSubpixels(-RoundUpward))
+            : Vector.NULL_VECTOR;
+    }
+
     // Rev 1 $82:8E8C initializes without moving. $82:8F01 moves, checks
     // contact ($84:9B03), then resolves the terrain ($84:91BE).
     internal static X1TerrainResult AdvanceRound(Vector origin, bool initialize, Action<Vector>? checkPlayer,
@@ -81,12 +113,10 @@ internal sealed class BeeBladerShot : Enemy
     {
         if (initialize)
             return new(origin, 0, 0, 0, 255, 0);
-        int sx = X1JammingerData.Horizontal(20) * 8;
-        int sy = X1JammingerData.Upward(20) * 8;
-        var moved = origin + new Vector(FixedSingle.FromSubpixels(sx), FixedSingle.FromSubpixels(-sy));
+        var moved = origin + new Vector(FixedSingle.FromSubpixels(RoundHorizontal), FixedSingle.FromSubpixels(-RoundUpward));
         checkPlayer?.Invoke(moved);
         return X1EnemyTerrain.Resolve(moved, (ushort)origin.X.Floor(), (ushort)origin.Y.Floor(),
-            (short)sy, 0, 255, false, new(4, -4, 5, 5, 0), terrain);
+            (short)RoundUpward, 0, 255, false, new(4, -4, 5, 5, 0), terrain);
     }
 
     private void CheckRoundContact(Vector moved)

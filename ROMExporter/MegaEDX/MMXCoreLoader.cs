@@ -410,6 +410,10 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
                                 writer.AddEntity("boss_door", props);
                                 break;
 
+                            case 0x09 when Type == 0 && Level == 0:
+                                ExportHighwayCollapse(new Vector(info.xpos, info.ypos), info.eventSubId);
+                                break;
+
                             case 0x0B:
                                 writer.AddEntity("heart_tank", props);
                                 break;

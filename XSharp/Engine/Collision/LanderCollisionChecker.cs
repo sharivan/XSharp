@@ -161,8 +161,12 @@ public class LanderCollisionChecker : PixelCollisionChecker
 
     public bool MoveContactFloor(FixedSingle maxDistance)
     {
-        for (FixedSingle distance = FixedSingle.ZERO; distance <= maxDistance; distance += STEP_SIZE, TestBox += STEP_DOWN_VECTOR)
+        // A sweep can intersect a slope that the foot probes reject. Leave
+        // the box at the last tested pixel, never one step past the request.
+        for (FixedSingle distance = FixedSingle.ZERO; distance <= maxDistance; distance += STEP_SIZE)
         {
+            if (distance > 0)
+                TestBox += STEP_DOWN_VECTOR;
             if (ComputeLandedState().CanBlockTheMove(Direction.DOWN))
                 return true;
         }
@@ -173,11 +177,8 @@ public class LanderCollisionChecker : PixelCollisionChecker
     public bool TryMoveContactFloor(FixedSingle maxDistance)
     {
         var lastBox = TestBox;
-        for (FixedSingle distance = FixedSingle.ZERO; distance <= maxDistance; distance += STEP_SIZE, TestBox += STEP_DOWN_VECTOR)
-        {
-            if (ComputeLandedState().CanBlockTheMove(Direction.DOWN))
-                return true;
-        }
+        if (MoveContactFloor(maxDistance))
+            return true;
 
         TestBox = lastBox;
         return false;

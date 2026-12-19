@@ -187,12 +187,9 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
         if (Alive && !MarkedToRemove && State == LemonState.EXPLODING && UsesX1Impact)
         {
             Damage = 0;
+            ushort address = X1ShotAddress;
             Kill();
-            if (Engine.FindFreeX1SmallEffectSlot(Engine.UseOriginalObjectSlots ? 31 : MAX_ENTITIES) is int slot)
-            {
-                X1LemonImpact impact = Engine.Entities.Create<X1LemonImpact>(new { Origin = pendingImpact ?? Origin, NativeSlot = slot });
-                impact.Spawn();
-            }
+            X1LemonImpact.Emit(pendingImpact ?? Origin, address);
             return;
         }
         base.OnFrame();

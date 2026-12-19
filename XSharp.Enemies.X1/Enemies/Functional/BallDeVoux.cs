@@ -21,6 +21,8 @@ public sealed class BallDeVoux : OriginalAnimatedEnemy
     public override EnemyDefinition Definition => Data;
     internal BallDeVouxMotion Motion { get; private set; } = null!;
     private byte terrainBelow, terrainSide;
+    private bool submitted;
+    public override bool OwnsWeaponCollisionPass => SpawnOnCameraColumn && Engine.UpdatePlayerPhysicsBeforeActors;
     protected override FixedSingle LegacyHealthScale => 1;
     [Precache]
     internal static void Precache()
@@ -40,6 +42,7 @@ public sealed class BallDeVoux : OriginalAnimatedEnemy
     protected override void InitializeOriginalControl()
     {
         terrainBelow = terrainSide = 0;
+        submitted = false;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         Motion = new(Origin, unchecked((byte) Subtype), unchecked((ushort) (Engine.Player?.Origin.X.Floor() ?? Origin.X.Floor())));
         OriginalAnimation = Motion.Animation;
@@ -47,7 +50,10 @@ public sealed class BallDeVoux : OriginalAnimatedEnemy
     }
     protected override void ThinkOriginalControl()
     {
-        Motion.Advance(Resolve, CollisionAt);
+        // X1 US 1.1 $82:D1E5 dispatches $82:D232 alone on the first update.
+        // The newly selected fall or roll routine runs on the next dispatch.
+        if (!SpawnOnCameraColumn || ControllerAge != 1)
+            Motion.Advance(Resolve, CollisionAt);
         Origin = Motion.Origin;
         Direction = Motion.Facing;
         Velocity = (FixedSingle.FromSubpixels(Motion.Horizontal), FixedSingle.FromSubpixels(-Motion.Upward));
@@ -57,8 +63,13 @@ public sealed class BallDeVoux : OriginalAnimatedEnemy
             if (box.IsOverlaping(player.Hitbox.RoundOriginToFloor()))
                 Hurt(player, ContactDamage);
         }
-        if (Motion.SelfDestruct)
+        // $84:9B43 checks the moved shot and body with the previous $0E.
+        // $82:80B4 writes the new viewport submission only after that test.
+        if (OwnsWeaponCollisionPass && submitted)
+            CheckOriginalWeapons();
+        if (!MarkedToRemove && Motion.SelfDestruct)
             Break();
+        submitted = SpawnOnCameraColumn && !MarkedToRemove && InX1Viewport();
     }
     private X1TerrainResult Resolve(BallDeVouxTerrainQuery q)
     {

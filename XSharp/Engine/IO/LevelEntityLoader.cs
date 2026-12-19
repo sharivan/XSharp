@@ -17,6 +17,9 @@ internal static class LevelEntityLoader
         ["npc_zero_x1"] = (engine, _, origin) =>
             engine.Content.TryCreateEntity("npc_zero_x1", engine, origin, out var npc)
                 ? npc : throw new InvalidDataException("Zero requires the X1 content module."),
+        ["func_collapsing_road"] = (engine, _, origin) =>
+            engine.Content.TryCreateEntity("func_collapsing_road", engine, origin, out var road)
+                ? road : throw new InvalidDataException("Collapsing roads require the X1 enemy content module."),
         ["prop_highway_car"] = (engine, _, origin) =>
             engine.Content.TryCreateEntity("prop_highway_car", engine, origin, out var car)
                 ? car : throw new InvalidDataException("Highway traffic requires the X1 enemy content module."),

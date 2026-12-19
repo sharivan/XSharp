@@ -9,11 +9,18 @@ public sealed class X1EnemiesModule : IGameContentModule
     public void Register(EnemyContentRegistry registry)
     {
         X1EnemyRoster.Register(registry);
+        registry.RegisterX1EffectImporter<HighwayCollapseEffect>(0x22, HighwayCollapseEffect.ImportImpact);
         registry.RegisterEntityFactory("npc_zero_x1", (engine, origin) =>
         {
             var npc = engine.Entities.Create<XSharp.NPCs.X1.Zero>(new { Origin = origin }).Target;
             npc.Place(respawnable: false);
             return npc;
+        });
+        registry.RegisterEntityFactory("func_collapsing_road", (engine, origin) =>
+        {
+            HighwayCollapse road = engine.Entities.Create<HighwayCollapse>(new { Origin = origin });
+            road.Place(respawnable: false);
+            return road;
         });
         registry.RegisterEntityFactory("prop_highway_car", (engine, origin) =>
         {

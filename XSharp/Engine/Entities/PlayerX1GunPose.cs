@@ -21,6 +21,15 @@ public partial class Player
     {
         if (Physics is not StrictMegaManXPhysicsProfile)
             return null;
+        // $81:84BE fires before jump release and before $81:8516 ticks
+        // the animation. $AF:A3BE and $AF:A46F both use four updates per
+        // flag (0, 1, then 2 repeating). Launch consumes the first update.
+        // Walking launches immediately, other ground jumps prepare first.
+        if (jumping && !WallJumping && (NormalJumping || GoingUp))
+        {
+            int elapsed = jumpingFrames - (immediateWalkingJump ? 0 : 1);
+            return X1ArmBusterControl.GunPose(1, (byte)(elapsed < 4 ? 0 : elapsed < 8 ? 1 : 2));
+        }
         // $81:8567 uses base 4 before testing floor contact. Both fall
         // sequences ($AF:A3D1 and $AF:A47A) hold flags 0, 1 and 2 for
         // four updates apiece and repeat their last frame.

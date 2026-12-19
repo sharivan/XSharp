@@ -117,6 +117,50 @@ public partial class MMXCoreLoader
         return ForegroundWrites(patch, (short)ReadWord(record + 6), (short)ReadWord(record + 8));
     }
 
+    // X1 Intro type 00/09. Single sections select one patch. Joined
+    // sections choose again at release, after neighboring edits can run.
+    private void ExportHighwayCollapse(Vector origin, int form)
+    {
+        string section = form switch
+        {
+            0 => "LowerLeft", 1 => "UpperLeft", 2 => "UpperRight",
+            3 => "Center", 4 => "RightEnd", 5 => "LeftEnd",
+            _ => throw new InvalidDataException("Unknown highway section.")
+        };
+        int x = origin.X.Floor(), y = origin.Y.Floor();
+        string source = $"intro_road_{x}_{y}";
+        var piece = writer.AddEntity("func_collapsing_road", new
+        {
+            origin, targetname = source, Section = section, SpawnOnNear = true,
+            SpawnOnCameraColumn = true, Respawnable = false
+        });
+        int left = x - (form switch { 3 => 64, 4 => 96, _ => 32 });
+        int top = y - (form < 3 ? 32 : 34);
+        int table = (int)Snes2pc(0x04B8A2);
+        int choices = (int)Snes2pc(0x06DA39);
+        piece.Outputs = form switch
+        {
+            < 3 => [Patch("Single", form)],
+            3 => [Patch("Open", 3), Patch("Right", 4), Patch("Left", 7), Patch("Both", 8)],
+            4 => [Patch("Open", 3), Patch("Left", 7), Patch("LeftPair", 9)],
+            _ => [Patch("Open", 3), Patch("Right", 4), Patch("RightPair", 6)]
+        };
+
+        object Patch(string variant, int selector)
+        {
+            int number = rom[choices + selector];
+            int patch = (int)Snes2pc(0x040000 | ReadWord(table + rom[table] + 2 * number));
+            string target = $"{source}_{variant}";
+            var id = new Guid(SHA256.HashData(Encoding.UTF8.GetBytes($"X1/{Level}/{target}")).AsSpan(0, 16));
+            writer.AddEntity("env_map_patch", new
+            {
+                origin = new Vector(left, top) - XSharp.Engine.Consts.WORLD_OFFSET,
+                targetname = target, Variant = variant, MapReplacements = ForegroundWrites(patch, 0, 0)
+            });
+            return new { id, output = "OnCollapse", target, input = "ApplyVariant", once = true };
+        }
+    }
+
     private void ExportBeeBlader(Vector origin, int index)
     {
         // $82:BB10 doubles the placement index for $82:E5DA. The falling

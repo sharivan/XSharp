@@ -33,6 +33,7 @@ public interface IGameContentModule
     void Register(EnemyContentRegistry registry);
 }
 
+public delegate Sprite X1EffectImporter(BaseEngine engine, int slot, ReadOnlySpan<byte> record);
 public delegate Sprite OriginalObjectFactory(BaseEngine engine, ushort subtype, Vector origin);
 public sealed record RegisteredObjectPlacement(OriginalGame Game, ushort EventId, ushort? Subtype);
 
@@ -48,6 +49,20 @@ public sealed class EnemyContentRegistry
     private Dictionary<(OriginalGame Game, string Id), Func<BaseEngine, Entity>> gameControllers = [];
     private Dictionary<string, Func<BaseEngine, Vector, Entity>> namedEntities = new(StringComparer.Ordinal);
     private Dictionary<OriginalGame, Func<BaseEngine, Entities.Enemies.Enemy, bool>> cameraAdmissions = [];
+
+    // Optional adapters are registered once with the content module.
+    // Device resets may repeat asset preparation without changing these.
+    private Dictionary<byte, (Type Actor, X1EffectImporter Import)> x1EffectImporters = [];
+
+    public void RegisterX1EffectImporter<T>(byte kind, X1EffectImporter importer) where T : Sprite, IX1SmallPoolEffect
+    {
+        ArgumentNullException.ThrowIfNull(importer);
+        if (!x1EffectImporters.TryAdd(kind, (typeof(T), importer)))
+            throw new InvalidOperationException($"An importer already exists for X1 effect {kind:X2}.");
+    }
+
+    internal X1EffectImporter GetX1EffectImporter(byte kind, IReadOnlySet<Type> prepared) =>
+        x1EffectImporters.TryGetValue(kind, out var entry) && prepared.Contains(entry.Actor) ? entry.Import : null;
 
     /// <summary>Reserve a camera-spawned enemy before any of its child controllers run.</summary>
     public void RegisterCameraEnemyAdmission(OriginalGame game, Func<BaseEngine, Entities.Enemies.Enemy, bool> admit)
@@ -108,7 +123,19 @@ public sealed class EnemyContentRegistry
         ArgumentNullException.ThrowIfNull(module);
         if (string.IsNullOrWhiteSpace(module.Id) || modules.Contains(module.Id))
             throw new InvalidOperationException("The module ID is empty or already registered.");
-        var staged = new EnemyContentRegistry { factories = new(factories), subtypeFactories = new(subtypeFactories), legacyTypes = new(legacyTypes), levelControllers = new(levelControllers), playerWeapons = new(playerWeapons), playerEffects = new(playerEffects), gameControllers = new(gameControllers), namedEntities = new(namedEntities), cameraAdmissions = new(cameraAdmissions) };
+        var staged = new EnemyContentRegistry
+        {
+            factories = new(factories),
+            subtypeFactories = new(subtypeFactories),
+            legacyTypes = new(legacyTypes),
+            levelControllers = new(levelControllers),
+            playerWeapons = new(playerWeapons),
+            playerEffects = new(playerEffects),
+            gameControllers = new(gameControllers),
+            namedEntities = new(namedEntities, namedEntities.Comparer),
+            cameraAdmissions = new(cameraAdmissions),
+            x1EffectImporters = new(x1EffectImporters)
+        };
         staged.modules.UnionWith(modules);
         staged.modules.Add(module.Id);
         module.Register(staged);
@@ -121,6 +148,7 @@ public sealed class EnemyContentRegistry
         gameControllers = staged.gameControllers;
         namedEntities = staged.namedEntities;
         cameraAdmissions = staged.cameraAdmissions;
+        x1EffectImporters = staged.x1EffectImporters;
         modules.Clear();
         modules.UnionWith(staged.modules);
     }

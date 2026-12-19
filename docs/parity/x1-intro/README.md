@@ -1828,3 +1828,99 @@ earlier discrepancies in the second Bee run are a semi-charged shot at
 presence matches over the full clip relative to the pinned route. The
 falling road has 13 fewer logical observations. These counts are retained
 for diagnosis. The checks cover the stated prefixes and camera only.
+
+### Second Bee Blader and falling highway
+
+The extra X1 jump pose depends on the animation clock **before** motion.
+The shot at sample 106 of the second clip crosses a frame boundary.
+$81:84BE submits the shot before $81:8516 advances the animation. The
+$AF:A3BE and $AF:A46F sequences spend four updates on each of the
+first two flags. A walking launch consumes its first update immediately.
+The audit checks 738 jumping updates and 12 launches over the seven
+Intro captures. The calibrated pose is limited to strict X1 physics.
+
+Ball De Voux dispatches only setup at $82:D1E5 on its first update.
+The weapon pass sees the last submitted body before deciding whether
+to submit it again. This changes the kill on sample 173, the drop
+decision and the random stream. $82:B9E0 leaves speed words intact on
+reservation. $82:8E8C sets them without integrating and $82:8F01 moves
+the round. Pending births therefore include the old slot speeds.
+
+During the falling road approach a failed floor sweep could advance
+one pixel beyond the last tested point. Both floor probes now stop
+at the requested limit. The speculative probe still restores the
+original box on failure. X1 $84:9242 and $84:979E reject the extra
+downward reach and the tangent foot sample in a fall. The strict
+profile keeps the integrated fraction and velocity at the tangent.
+The adjacent inputs at samples 201–205 and 221–224 cover both sides
+of contact in `X1FallingRoadSlopeTests.cs`.
+
+#### Level data and presentation
+
+Rebuild both the editable project and the binary with
+`python tools/levels/regenerate_levels.py --game X1 --stage 0`.
+Type $00 event $09 exports ten named `func_collapsing_road` placements.
+The six section names describe their function. Export resolves the
+foreground edits from $86:DA39 and $84:B8A2. Each of the 22 connections
+sends the selected variant to an `env_map_patch` on collapse. The
+runtime source must already have an identifier before the project
+passes through the editor.
+
+* $82:E727–EAC3 initializes the plate, samples supports and starts a
+  30-update warning. The release checks nearby material again. A
+  joined section can fall when its last support is removed.
+* $84:9C0E and $86:DA55 compare integer centers and include the edges.
+  $82:E79A applies gravity before motion. $84:AB81 transfers only the
+  change in whole pixels to an unsupported rider. $84:AB56 checks
+  lateral contact again against $86:DA5A.
+* $82:EA5C draws one pattern from $86:DA5F before reserving pieces.
+  $82:F618 handles stationary impacts. $82:F63E integrates debris on
+  hidden updates too. The alternating draw turn controls retirement.
+* The detached slab draws eight cached foreground cells. Chips use
+  8×8 regions of the two opaque middle rows. This is a visual
+  approximation of sheet $37. The seven impact frames reuse existing
+  smoke components arranged according to sheet $17. Pixel equivalence
+  of the falling art has not been established.
+
+#### Saved state and audit boundaries
+
+The item and terrain pool starts at $1628 and holds 16 records of 48
+bytes. $00:DD61 preserves the two fractional bytes when overwriting
+integer coordinates. The first empty record still contains 52/256 px
+in Y. The next owner of this slot inherits it.
+
+The loaded decks also have a hidden $22/04 impact in the $1928 small
+effect bank. The importer resumes its existing cursor and countdown
+without charging an extra tick. The two impacts retire on samples 31
+and 17 respectively. $82:8398 preserves motion and position bytes on
+retirement. On sample 347 of the third movie, the first road fragment
+inherits $C0 and $88 from the previous owner of $1948. The auditor
+checks the old owner through retirement separately from subsequent
+emissions. This adapter currently restores initialized stationary
+impacts only. It cannot restore an arbitrary collapse already underway.
+
+The independent, reference-paced runs measure 703 and 1,108 input
+samples. Additional checks cover 736 samples with road sections,
+490 with road effects and 267 with buster shots on the falling road.
+The active road check combines position, pending state, mode, timer
+and speed per plate. Uninitialized records have no new mode or speed.
+The small effect check includes native slot, visibility, image,
+timer and cursor. These measurements do not certify the initial
+snapshot, every object, graphical equivalence or unpaced timing.
+
+#### Buster impact records
+
+At $81:A2C4 the call to $84:A524 writes only integer coordinates and
+stores the source shot address at +$1A in the $09/01 effect. $81:F001
+ticks $AF:AE57 immediately. The three images are submitted for four,
+two and one updates. The scene trace records the managed cursor after
+render. Its last value stays at six. The TAScar audit distinguishes
+these impacts by slot, source, position and animation, including all
+37 samples containing impacts in the paced run.
+
+The first two encounters still show small-effect allocation differences.
+The opening needs more effect coverage from sample 1389. The second
+encounter lacks the independent rotor from sample 328, followed by
+impact slot differences from sample 371. In the latter run all 258
+samples containing buster projectiles agree in position and motion.
+Impact records are separate actors and still require verification.

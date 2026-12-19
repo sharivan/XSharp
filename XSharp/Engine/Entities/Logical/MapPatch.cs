@@ -19,6 +19,16 @@ public sealed class MapPatch : LogicalEntity
         _ = Parse(MapReplacements);
     }
 
+    /// <summary>Optional name selected by a source that can request different terrain edits.</summary>
+    [Property] public string Variant { get; set; } = "";
+
+    [Input]
+    public void ApplyVariant(string variant)
+    {
+        if (string.Equals(Variant, variant, StringComparison.OrdinalIgnoreCase))
+            Apply();
+    }
+
     [Input]
     public void Apply() => ApplyWithXOffset(0);
 

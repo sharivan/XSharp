@@ -48,7 +48,20 @@ internal static partial class Program
             {
                 type = e.GetType().Name, e.Index, e.Alive, e.Spawning, e.MarkedToRemove,
                 effectSlot = (e as IX1SmallPoolEffect)?.NativeSlot,
+                sourceShot = (e as XSharp.Engine.Entities.Effects.X1LemonImpact)?.SourceShot,
                 gunVolt = e is XSharp.Engine.Entities.Enemies.GunVolt.GunVolt gun ? gun.OriginalControl : null,
+                highway = e is XSharp.Enemies.X1.HighwayCollapse { Motion: { } road } ? new
+                {
+                    road.Mode, road.Delay
+                } : null,
+                highwayEffect = e is XSharp.Enemies.X1.HighwayCollapseEffect { Motion: { } fx } effect ? new
+                {
+                    effect.Imported, fx.Sheet, fx.Attributes, fx.Palette, fx.Debris, fx.Variant, fx.Image, fx.Timer, fx.Visible, fx.Gravity, fx.Cursor, fx.AnimationFlags
+                } : null,
+                ball = e is XSharp.Enemies.X1.BallDeVoux { Motion: { } roll } ? new
+                {
+                    mode = roll.Mode, remaining = roll.Animation.Remaining
+                } : null,
                 bee = e is XSharp.Bosses.X1.BeeBlader { Motion: { } m } ? new
                 {
                     phase = (int)m.Phase, m.Step, m.Timer, m.Recoil
@@ -68,6 +81,7 @@ internal static partial class Program
                 {
                     Jamminger j => (byte?)j.OriginalControl.Phase,
                     Spiky spiky => spiky.OriginalControl.Phase,
+                    XSharp.Bosses.X1.BeeBladerShot shot => shot.RoundPhase,
                     _ => null
                 },
                 subphase = e is Jamminger actor ? (byte?)actor.OriginalControl.Subphase : null

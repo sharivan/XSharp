@@ -4,6 +4,9 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities;
 
+/// <summary>Placements sharing the X1 item and terrain object pool.</summary>
+public interface IX1StageObject { }
+
 /// <summary>Stream proximity placements from the bands exposed by camera movement.</summary>
 public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
 {
@@ -63,8 +66,10 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
             // first free enemy slot, leaving both subpixels from its owner.
             if (entity.UseX1CameraEventSlot)
             {
-                var enemies = SnesObjectPoolController.GetOrCreate(Engine, 0x0E68, 64, 15);
-                if (!enemies.TryReserveUntilDeath(entity, out var slot))
+                var pool = entity is IX1StageObject
+                    ? SnesObjectPoolController.GetOrCreate(Engine, 0x1628, 48, 16)
+                    : SnesObjectPoolController.GetOrCreate(Engine, 0x0E68, 64, 15);
+                if (!pool.TryReserveUntilDeath(entity, out var slot))
                     continue;
                 entity.CameraEventSlotAddress = slot.Address;
                 entity.Origin = slot.ApplyFractions(position);

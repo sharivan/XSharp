@@ -60,6 +60,10 @@ public abstract class BusterWeapon : Weapon, INativeWeaponAttack
 
     private EntityReference<SnesObjectPoolController> x1ShotPool;
 
+    protected ushort X1ShotAddress =>
+        x1ShotPool?.Target is { Pool.UsesNativeSlots: true } shots && shots.Pool.TryGetOwnedSlot(Index, out var slot)
+            ? slot.Address : (ushort)0;
+
     protected bool UsesX1ShotSlot => Engine.UseOriginalObjectSlots &&
         (this is X1FullCharge || this is BusterSemiCharged { InitialX1GunPose: not null } ||
          this is BusterLemon { InitialX1GunPose: not null } && Profile is MegaManXBusterProfile);

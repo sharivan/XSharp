@@ -23,6 +23,20 @@ class ScriptRoundtripTests(unittest.TestCase):
         with zipfile.ZipFile(buffer) as compiled:
             tool.validate_script_outputs(self.runtime, compiled, "X1/11")
 
+    def test_runtime_outputs_have_resolvable_sources_before_editor_import(self):
+        # The editor can synthesize ids. The binary loaded by a game has no such pass.
+        packages = tool.ROOT / "XSharp.LevelSandbox/Assets/Levels"
+        for path in sorted(packages.glob("*/*.xlevel")):
+            with zipfile.ZipFile(path) as archive:
+                entities = json.loads(archive.read("entities/entities.json"))
+            for entity in entities:
+                if not entity.get("Outputs"):
+                    continue
+                names = [v for k, v in entity["Properties"].items() if k.lower() == "targetname"]
+                with self.subTest(level=path.stem, game=path.parent.name, source=entity["ClassName"]):
+                    self.assertTrue(entity.get("EditorId") or any(
+                        isinstance(v, str) and v.strip() for v in names))
+
     def test_editor_metadata_and_explicit_output_defaults_do_not_change_connections(self):
         self.crossing["EditorId"] = "d2b7702c-c39c-4cc7-a46d-1bb6401b2607"
         self.crossing["Properties"]["origin"] = {"x": 2816, "y": 624}

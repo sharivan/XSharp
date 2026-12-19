@@ -1,6 +1,7 @@
 using XSharp.Bosses.X1;
 using XSharp.Engine;
 using XSharp.Engine.Content;
+using XSharp.Engine.Parity;
 using XSharp.Gameplay.X2;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -10,6 +11,35 @@ namespace XSharp.Tests;
 
 public sealed class IntroBeeBladerTests
 {
+    [Fact]
+    public void PendingBurstRoundKeepsThePreviousSlotSpeedsUntilInitialization()
+    {
+        // Intro Rev 1 $1428: a Crusher head precedes the first round at 2064.
+        var pool = new ContentObjectSlotPool(0x1428, 64, 8, true);
+        Assert.True(pool.TryAllocate(1, out _));
+        pool.WriteRetainedWord(1, 0x1C, 0x0200);
+        pool.Release(1, new Vector(1936, 323.75));
+        Assert.True(pool.TryAllocate(2, out var slot));
+        Assert.Equal(0x1428, slot.Address);
+        var muzzle = slot.ApplyFractions((2752, 357));
+        Assert.Equal(new Vector(2752, 357.75), muzzle);
+        Assert.Equal(new Vector(0, -2), BeeBladerShot.RoundVelocity(pool, 2, initialize: false));
+
+        var velocity = BeeBladerShot.RoundVelocity(pool, 2, initialize: true);
+        Assert.Equal(new Vector(-11.28125, 11.28125), velocity);
+        Assert.Equal(0xF4B8, pool.ReadRetainedWord(2, 0x1A));
+        Assert.Equal(0xF4B8, pool.ReadRetainedWord(2, 0x1C));
+        var impact = BeeBladerShot.AdvanceRound(muzzle, false, null, p => p.Y >= 368 ? (byte)0x34 : (byte)0);
+        Assert.Equal(new Vector(2753.71875, 366.03125), impact.Origin);
+        pool.Release(2, impact.Origin);
+
+        // The next owner inherits both words along with both fractions.
+        Assert.True(pool.TryAllocate(3, out var recycled));
+        Assert.Equal(slot.Address, recycled.Address);
+        Assert.Equal(new Vector(2750.71875, 354.03125), recycled.ApplyFractions((2750, 354)));
+        Assert.Equal(velocity, BeeBladerShot.RoundVelocity(pool, 3, initialize: false));
+    }
+
     [Theory]
     [InlineData(2299, 32, 0, 697536, 81144, 0x5A3B, 0x5A3B, 0, 0, 0)]
     [InlineData(2303, 36, 2, 697024, 81336, 0x7F71, 0x75E0, 0x96, 2733, 301)]
