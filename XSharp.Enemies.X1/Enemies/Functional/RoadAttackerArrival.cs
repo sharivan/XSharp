@@ -33,6 +33,7 @@ internal sealed partial class RoadAttackerPassenger : Enemy
         _ = shared.Read(shared.Table, false);
         _ = XSharp.Objects.X1.NativeRideArmorData.PunchDamage;
         Engine.PrecacheEntityAssets<IntroStunShot>();
+        Engine.PrecacheEntityAssets<XSharp.Objects.X1.RideArmorDust>();
         var palette = Engine.PrecachePalette(Sheet, Colors);
         var sheet = Engine.CreateSpriteSheet(Sheet, true, true);
         sheet.CurrentPalette = palette;

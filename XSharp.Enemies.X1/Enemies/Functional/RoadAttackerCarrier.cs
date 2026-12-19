@@ -2,6 +2,8 @@ using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Gameplay.X1;
+using XSharp.Engine.Levels;
+using XSharp.Objects.X1;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X1;
@@ -198,8 +200,9 @@ public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver,
     private const int InitialX = 7040, InitialY = 256;
     private int startup, retired;
     private X1HorizontalShakeControl arrivalShake = new();
+    private SteppedShakeControl landingShake = new();
     private bool arrivalRequested, approaching;
-    public Vector CameraShakeOffset => new(arrivalShake.Offset, 0);
+    public Vector CameraShakeOffset => new(arrivalShake.Offset, landingShake.Offset);
     private Vector initialBackground;
     public bool ControlsBackground => startup > 0;
     public bool BackgroundVisible => startup > 2 * PageLoadTicks;
@@ -300,6 +303,7 @@ public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver,
         motion = null;
         activated = arrivalRequested = approaching = false;
         arrivalShake = new();
+        landingShake = new();
         lockedLeft = -1;
         panLockedView = closingBounds = false;
         anchor = null;
@@ -318,6 +322,7 @@ public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver,
             return;
 
         arrivalShake.Advance();
+        landingShake.Advance();
         int x = player.Origin.X.Floor();
         if (!activated)
         {
@@ -366,6 +371,7 @@ public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver,
         }
         bool held = motion.HoldingPlayer;
         bool landed = motion.Passenger?.Landed == true;
+        bool landingImpact = motion.Passenger is { Phase: 0x24, Step: 2, Landed: true };
         int previous = motion.Step;
         bool occupied = motion.Phase == 10 && previous == 0 &&
             Engine.Entities.OfType<RoadAttacker>().Any(car => !car.MarkedToRemove && (car.Alive || car.Spawning));
@@ -408,6 +414,14 @@ public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver,
                 body.AdvanceCombat(this, player, SampleRoad);
             else
                 body.Sync(motion.Passenger);
+            if (landingImpact)
+            {
+                // $83:D667 consumes the previous update's floor contact.
+                Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X1, 0x39, "Intro armor landing", body.GetType().FullName);
+                landingShake.Begin(10, 2, 1);
+                landingShake.Advance();
+                RideArmorDust.EmitPair(body);
+            }
         }
         if (!landed && motion.Passenger?.Landed == true)
             PassengerLanded?.Invoke(this);
@@ -428,6 +442,10 @@ public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver,
         }
         if (motion.CameraLeft >= 0 && lockedLeft < 0)
         {
+            // $88:95C6 requests right-facing via $0C11. The first held
+            // update publishes it without changing the retained walking speed.
+            if (player.EncounterHeld)
+                player.Direction = Direction.RIGHT;
             lockedLeft = motion.CameraLeft;
             var bounds = Engine.CameraConstraintsBox;
             publishedLeft = bounds.Left.Floor();

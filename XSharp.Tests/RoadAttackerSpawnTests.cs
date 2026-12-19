@@ -1,4 +1,5 @@
 using Moq.Protected;
+using RideArmorDust = XSharp.Objects.X1.RideArmorDust;
 using XSharp.Graphics.X1;
 using XSharp.NPCs.X1;
 using Dialogue = XSharp.Engine.Entities.HUD.Dialogue;
@@ -1674,6 +1675,13 @@ public partial class CommonEnemyIntegrationTests
         var passengerType = typeof(RoadAttackerPassenger);
         Get<Dictionary<string, PrecacheAction>>("precacheActions")[passengerType.AssemblyQualifiedName!] =
             new(passengerType) { Called = true };
+        var smokeSheet = new MemorySheet();
+        smokeSheet.AddFrameSquence("Smoke").AddFrame(0, 0, 14, 14, 5);
+        Get<Dictionary<string, int>>("spriteSheetsByName")["Smoke"] = Get<List<SpriteSheet>>("spriteSheets").Count;
+        Get<List<SpriteSheet>>("spriteSheets").Add(smokeSheet);
+        Get<Dictionary<string, int>>("precachedPalettesByName")["SmokePalette"] = 0;
+        var dust = typeof(RideArmorDust);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[dust.AssemblyQualifiedName!] = new(dust) { Called = true };
         var shot = typeof(IntroStunShot);
         Get<Dictionary<string, PrecacheAction>>("precacheActions")[shot.AssemblyQualifiedName!] = new(shot) { Called = true };
     }
@@ -2052,8 +2060,10 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(6976, engine.CameraConstraintsBox.Left.Floor());
         foreach (var car in cars)
             car.Kill();
+        player.Direction = Direction.LEFT;
         Advance();
         Advance();
+        Assert.Equal(Direction.LEFT, player.Direction);
         engine.Camera.SetOrigin((7318, 384), false);
         engine.Camera.FocusOn = player;
         var trace = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "handoff-camera.csv"))
@@ -2065,6 +2075,7 @@ public partial class CommonEnemyIntegrationTests
             engine.Camera.PostThink();
             engine.NotifyCameraUpdated();
             var bounds = engine.CameraConstraintsBox;
+            Assert.Equal(Direction.RIGHT, player.Direction);
             Assert.True(engine.Camera.Left.Floor() == row[2],
                 $"Clip {row[0]} frame {row[1]} expected left {row[2]}, got {engine.Camera.Left}");
             Assert.Equal(row[3], bounds.Left.Floor());
@@ -2100,8 +2111,19 @@ public partial class CommonEnemyIntegrationTests
         enemySlots.Pool.Release(5000, new Vector(FixedSingle.FromSubpixels(244), FixedSingle.FromSubpixels(38)));
         PreparePassenger();
         var entryEvents = new List<string>();
+        var landingSounds = new List<XSharp.Engine.Sound.NativeSoundRequest>();
+        engine.NativeSoundRequested += sound =>
+        {
+            if (sound.Command == 0x39)
+                landingSounds.Add(sound);
+        };
+        int touchdown = -1;
         carrier.PassengerLanded += _ =>
         {
+            touchdown = arrivalTicks;
+            Assert.Empty(landingSounds);
+            Assert.Empty(engine.Entities.OfType<RideArmorDust>());
+            engine.RNG.UpdateSeed(53943); // Before $83:CD6C in the captured landing.
             Assert.True(player.InputLocked);
             Assert.Equal(landingY - 34, carrier.PassengerOrigin.Y.Floor());
             var actor = Assert.Single(engine.Entities.OfType<RoadAttackerPassenger>());
@@ -2125,6 +2147,14 @@ public partial class CommonEnemyIntegrationTests
             if (arrivals == 1 && player.InputLocked)
                 arrivalTicks++;
             Advance();
+            // $83:D667 consumes contact one update later. The first camera
+            // tick masks the pulse, so the first offset is two ticks after contact.
+            if (arrivals == 1 && player.InputLocked)
+            {
+                int age = touchdown < 0 ? -1 : arrivalTicks - touchdown;
+                int expected = age is 2 or 4 or 6 or 8 ? 2 : 0;
+                Assert.Equal(new Vector(0, expected), carrier.CameraShakeOffset);
+            }
             if (!encounter && entryEvents.Count == 2)
             {
                 var armor = Assert.Single(engine.Entities.OfType<RoadAttackerPassenger>());
@@ -2145,6 +2175,16 @@ public partial class CommonEnemyIntegrationTests
                 var box = actor.CurrentAnimation.CurrentFrameBoundingBox;
                 Assert.Equal(pose == 1 ? 43 : 34, (box.Bottom - box.Origin.Y).Floor());
             }
+        }
+        Assert.Equal(missingRoad ? 0 : 1, landingSounds.Count);
+        var dust = engine.Entities.OfType<RideArmorDust>().OrderBy(p => p.NativeSlot).ToArray();
+        Assert.Equal(missingRoad ? 0 : 2, dust.Length);
+        if (!missingRoad)
+        {
+            Assert.Equal(26775, engine.RNG.Value);
+            int x = carrier.BossOrigin.X.Floor();
+            Assert.Equal(new Vector(x + 15, landingY - 2), dust[0].Origin);
+            Assert.Equal(new Vector(x - 15, landingY - 2), dust[1].Origin);
         }
         Assert.Equal(!encounter && !missingRoad, fighting);
         Assert.Equal(missingRoad ? new[] { 0, 1 } : new[] { 0, 1, 5, 0, 2, 3, 4, 3, 2 }, poses);

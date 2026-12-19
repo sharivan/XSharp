@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from compare_x1_intro import SIZE, audio_transfers, audit_trace, compare
+from compare_x1_intro import SIZE, audio_transfers, audit_arrival, audit_trace, capture_motion, compare
 
 
 class IntroTests(unittest.TestCase):
@@ -14,6 +14,35 @@ class IntroTests(unittest.TestCase):
 
     def score(self):
         return compare([self.row], self.native, self.scene, 1, 1, iter([json.dumps(self.trace)]), 3)
+
+    def test_landing_uses_logic_ticks_only_for_the_unpaced_run(self):
+        scene = bytearray(402 * SIZE)
+        rows = [dict(cameraX=0, cameraY=0, actors='') for _ in range(401)]
+        for i in range(1, 402):
+            scene[i*SIZE + 0xB9C] = (i-1) & 255  # One repeated clock at the start.
+        frame = memoryview(scene)[378*SIZE:379*SIZE]
+        frame[0x1E50] = 2
+        frame[0x1928] = 1
+        frame[0x1932] = 9
+        frame[0x192D] = 42
+        frame[0x1930] = 60
+        rows[376].update(cameraY=2, actors='RideArmorDust:42:60')
+        self.assertEqual(audit_arrival(rows, scene, reference_clock=False),
+                         dict(landingCamera=26, landingDust=26))
+        self.assertEqual(audit_arrival(rows, scene, reference_clock=True),
+                         dict(landingCamera=24, landingDust=24))
+
+    def test_capture_motion_includes_attachment_and_last_pre_rescue_row(self):
+        native = [dict(self.native[1], logic_counter=max(i-1, 0) % 256) for i in range(1549)]
+        rows = [self.row.copy() for _ in range(1548)]
+        self.assertEqual(capture_motion(rows, native, reference_clock=True), 767)
+        rows[780]['x65536'] += 1
+        rows[-1]['cameraX'] += 1
+        rows[800]['alive'] = 'False'
+        self.assertEqual(capture_motion(rows, native, reference_clock=True), 765)
+        self.assertEqual(capture_motion(rows, native, reference_clock=False), 765)
+        rows[780]['x65536'] -= 1
+        self.assertEqual(capture_motion(rows, native, reference_clock=False), 766)
 
     def test_upload_keeps_the_entry_and_return_separate_from_repeated_clocks(self):
         scene = bytearray(6 * SIZE)

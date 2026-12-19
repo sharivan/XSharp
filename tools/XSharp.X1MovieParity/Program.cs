@@ -35,11 +35,11 @@ internal static partial class Program
                 return 0;
             }
             bool checkReload = args is ["--intro-check-reload", _, _, _, "0", "0"];
-            bool intro = checkReload || args is ["--intro" or "--intro-paced", _, _, _, _, _];
-            bool paced = intro && args[0] == "--intro-paced";
+            bool intro = checkReload || args is ["--intro" or "--intro-paced" or "--intro-clock", _, _, _, _, _];
             string introRoot = intro ? Path.GetFullPath(args[1]) : "";
             int first = intro ? int.Parse(args[4], CultureInfo.InvariantCulture) : 0;
             int last = intro ? int.Parse(args[5], CultureInfo.InvariantCulture) : 0;
+            int paceUntil = !intro ? 0 : args[0] switch { "--intro-paced" => 5, "--intro-clock" => last + 1, _ => 0 };
             if (intro)
             {
                 string dir = Path.Combine(introRoot, args[4]);
@@ -97,7 +97,7 @@ internal static partial class Program
             if (checkReload)
                 return CheckIntroReload(engine);
             if (intro)
-                return IntroSeries(engine, introRoot, output, first, last, paced);
+                return IntroSeries(engine, introRoot, output, first, last, paceUntil);
             var initial=rows[startFrame];var player=engine.Player;
             if (verifyReady)
             {

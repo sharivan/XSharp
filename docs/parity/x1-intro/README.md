@@ -1044,6 +1044,57 @@ soles at actor Y + 34. The DX9 regression checks indexed pixels against
 the project sheet, including the transparent background. This does not
 establish pixel parity with a composited SNES frame.
 
+### Passenger landing, facing and the encounter clock
+
+The carrier writes $40 to $0C11 at $88:95C6 before calling $84:9FEB.
+In the last road segment the player sprite still shows $22 at $0BB9 on
+input 478. The first held update at 479 shows $62. X turns right even
+when walking left into the event. The horizontal register stays at
+−256 in 1/256 pixels per update. The carrier now requests that facing
+on the first locked camera update. The other cinematic holds keep their
+own direction.
+
+On the Vile recording, floor contact is set on 376. On 377, $83:D667
+reads bit 2 of $2B, selects step 4, requests sound $39 and calls
+$84:A341 with A=10, X=2 and Y=1. The vertical camera routine $80:E184
+decrements the duration and toggles the phase before applying the offset.
+$1E7A is already 9 and $1E85 is $80 on 377. The four +2 px pulses at
+378, 380, 382 and 384 move the rendered view only.
+
+$83:CD6C uses the same logic as the playable vehicle, including two
+mud probes at $83:CDEA. Each successful $82:82D3 allocation draws
+once via $84:9086. The two $09/00 effects at $1968 and $1988 have
+integer origins (7505,446) and (7475,446) on 377 through 400. Both
+are absent on 401. Skipping the draws selected a different opening
+attack. The separate $10/0B effect at $1948 allocated by $83:CD41
+and the fractional bytes of the effect slots remain unverified in
+XSharp. The particle check compares integer origins and lifetimes.
+
+The additional `clock4` diagnostic supplies the $0B9C cadence throughout
+clips 4–6, including uploads. It consumes all inputs and records every
+video sample. It cannot reproduce changes inside an update, including
+control release on 637 during the $24 upload. The controller first
+differs at 628. Stored player speed first differs at 782 on capture.
+The first two shots now travel right. Actor HP falls from 127 to
+126 and 125 on 680 and 691 in the original, but on 681 and 692 in
+XSharp. Their slots also persist an extra update. With this external
+clock the RNG and carrier position match through 1168, mapped actor
+integer positions through 1302, X position through 1548 and the camera
+through 1674. These are separate prefix checks, not whole-scene parity.
+
+In `paced4` the encounter still runs one update per input. The first
+pulse is therefore on 367, eleven updates ahead of the original video.
+The first capture displacement is on 762 instead of 783, after another
+ten repeated samples during cue $24. The old stationary position through
+782 came from missing the hits and taking a different attack path.
+This changes the unpaced encounter motion count from 760 to 740 of
+3107 and the combined motion, camera and HP count from 756 to 732.
+The regression retains the video prefixes up to the first real change
+and checks both runs against the reference by logic tick for all 26
+landing samples (376–401) and all 767 player position and camera
+samples from attachment through the pre-rescue dialogue (782–1548).
+No waits, input edits or recorded positions are injected into the game.
+
 ### Combat and capture
 
 `encounter-opening.csv` covers all 352 video samples of clip 6 from

@@ -67,12 +67,12 @@ internal static partial class Program
     // --intro <capture root> <level> <empty output> <first clip> <last clip>
     // The first scene anchors the player once. No subsequent state, actor or
     // cadence information is fed back into the simulation at clip boundaries.
-    private static int IntroSeries(ReplayEngine engine, string root, string output, int first, int last, bool paced)
+    private static int IntroSeries(ReplayEngine engine, string root, string output, int first, int last, int paceUntil)
     {
         Require(first >= 0 && first <= 5 && last >= first && last <= 6, "Invalid Intro clip range");
         // Native checkpoint 2 in the carrier sequence has no exported starting
         // point. The host warmed checkpoint 1, then imports the actual pose.
-        Require(engine.CurrentLevel == 0 && (!paced || first < 5), "Unsupported Intro stage or clock range");
+        Require(engine.CurrentLevel == 0 && (paceUntil == 0 || first < paceUntil), "Unsupported Intro stage or clock range");
         using var writer = new StreamWriter(Path.Combine(output, "engine.csv"));
         writer.WriteLine("clip,frame,x65536,y65536,vx65536,vy65536,state,hp,cameraX,cameraY,rng,alive,actors");
         using var trace = new StreamWriter(new GZipStream(File.Create(Path.Combine(output, "scene.jsonl.gz")),
@@ -119,10 +119,9 @@ internal static partial class Program
 
             for (int frame = start + 1; frame <= movie.FrameCount; frame++)
             {
-                // Use the reference cadence only before the carrier encounter.
-                // Keep the simulation alive across the handoff. The counter is
-                // not the player clock during the scripted Vile sequence.
-                if (paced && clip < 5 && scene[frame*8192+0xB9C] == scene[(frame-1)*8192+0xB9C])
+                // --intro-clock also paces the encounter for diagnosis. It
+                // cannot model changes within a tick (e.g. an SPC call returning).
+                if (clip < paceUntil && scene[frame*8192+0xB9C] == scene[(frame-1)*8192+0xB9C])
                     Require(engine.Demo.TryResolveInput(XSharp.Engine.Keys.NONE, out _), "Missing held input");
                 else
                     BaseEngine.RunSingleFrame();

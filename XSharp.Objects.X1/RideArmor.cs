@@ -212,7 +212,7 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, IPlayerUpd
             Control.State == RideArmorState.Dismount && !Control.Mounted)
             landingShake.Begin(10, 2, 1);
         if (Control.LandingThisFrame)
-            EmitLandingDust();
+            RideArmorDust.EmitPair(this);
         landingShake.Advance();
         foreach (byte command in Control.SoundCommands)
             Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X1, command, "Ride Armor " + Control.State,
@@ -244,29 +244,6 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, IPlayerUpd
         if (Rider != null && Control.PunchActive)
             Punch();
     }
-    private void EmitLandingDust()
-    {
-        var layout = Engine.World.ForegroundLayout;
-        int x = Origin.X.Floor(), y = Origin.Y.Floor();
-        // $83:CDEA suppresses dust in mud. $83:CD6C allocates before drawing
-        // each independent horizontal offset, right first and then left.
-        if (layout.GetMapFrom((x, y + 34))?.CollisionData == CollisionData.MUD ||
-            layout.GetMapFrom((x, y + 16))?.CollisionData == CollisionData.MUD)
-            return;
-        for (int sign = 1; sign >= -1; sign -= 2)
-        {
-            if (Engine.FindFreeX1SmallEffectSlot(Engine.UseOriginalObjectSlots ? 31 : Consts.MAX_ENTITIES) is not int slot)
-                return;
-            int offset = 8 + (Random.NextValue() & 7);
-            RideArmorDust dust = Engine.Entities.Create<RideArmorDust>(new
-            {
-                Origin = new Vector(x + sign * offset, y + 32), NativeSlot = slot, Layer
-            });
-            dust.NativeSlot = slot;
-            dust.Spawn();
-        }
-    }
-
     private void Punch()
     {
         int index = (Control.Animation.Flags & 48) >> 4;
@@ -518,4 +495,27 @@ public sealed class RideArmorDust : Smoke, IX1SmallPoolEffect
 {
     public int NativeSlot { get; set; }
     public override bool InitializeInCurrentUpdate => true;
+
+    public static void EmitPair(Sprite armor)
+    {
+        var layout = Engine.World.ForegroundLayout;
+        int x = armor.Origin.X.Floor(), y = armor.Origin.Y.Floor();
+        // $83:CDEA suppresses dust in mud. $83:CD6C allocates before drawing
+        // each independent horizontal offset, right first and then left.
+        if (layout.GetMapFrom((x, y + 34))?.CollisionData == CollisionData.MUD ||
+            layout.GetMapFrom((x, y + 16))?.CollisionData == CollisionData.MUD)
+            return;
+        for (int sign = 1; sign >= -1; sign -= 2)
+        {
+            if (Engine.FindFreeX1SmallEffectSlot(Engine.UseOriginalObjectSlots ? 31 : Consts.MAX_ENTITIES) is not int slot)
+                return;
+            int offset = 8 + (armor.Random.NextValue() & 7);
+            RideArmorDust dust = Engine.Entities.Create<RideArmorDust>(new
+            {
+                Origin = new Vector(x + sign * offset, y + 32), NativeSlot = slot, armor.Layer
+            });
+            dust.NativeSlot = slot;
+            dust.Spawn();
+        }
+    }
 }

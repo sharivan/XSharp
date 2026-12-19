@@ -19,7 +19,7 @@ HOST = ROOT / 'tools/XSharp.X1MovieParity/bin/Release/net9.0-windows7.0/XSharp.X
 ACTORS = {**PLACEMENTS, 0x12: 'RoadAttackerBody', 0x1B: 'RoadAttackerClamp',
           0x32: 'RoadAttackerPassenger', 0x33: 'Zero'}
 RUNS = [('chain', 0, 6), *[(f'local{i}', i, i) for i in range(1, 5)], ('cars', 5, 6),
-        *[(f'paced{i}', i, i) for i in (0, 1, 2)], ('paced4', 4, 6)]
+        *[(f'paced{i}', i, i) for i in (0, 1, 2)], ('paced4', 4, 6), ('clock4', 4, 6)]
 
 
 def check(ok, message):
@@ -37,6 +37,8 @@ def replay(captures, output):
     startup.wShowWindow = 0
     for name, first, last in RUNS:
         mode = '--intro-paced' if name.startswith('paced') else '--intro'
+        if name == 'clock4':
+            mode = '--intro-clock'
         subprocess.run([str(HOST), mode, str(captures), str(LEVEL), str(output / name), str(first), str(last)],
                        cwd=ROOT, startupinfo=startup, check=True, timeout=600)
 
@@ -192,6 +194,50 @@ PLAYER_CONTROLLERS = {
 }
 
 
+def audit_arrival(rows, scene, *, reference_clock):
+    # $83:D667 consumes floor contact on the next logic update. The same
+    # landing occurs earlier in video time when the host runs every input.
+    tick = camera_matches = dust_matches = 0
+    for frame in range(1, 402):
+        data = memoryview(scene)[frame*SIZE:(frame+1)*SIZE]
+        if data[0xB9C] != scene[(frame-1)*SIZE+0xB9C]:
+            tick += 1
+        row = rows[(frame if reference_clock else tick) - 1]
+        if frame < 376:
+            continue
+        camera = tuple(int(row[k]) for k in ('cameraX', 'cameraY'))
+        native_view = tuple(int.from_bytes(data[n:n+2], 'little') for n in (0x1E4D, 0x1E50))
+        camera_matches += int(camera == native_view)
+        dust = Counter()
+        for slot in range(0x1928, 0x1D08, 32):
+            effect = data[slot:slot+32]
+            if effect[0] and effect[10] == 9 and effect[11] == 0:
+                dust[int.from_bytes(effect[5:7], 'little'), int.from_bytes(effect[8:10], 'little')] += 1
+        observed = Counter()
+        for actor in filter(None, row['actors'].split(';')):
+            kind, x, y = actor.split(':')
+            if kind == 'RideArmorDust':
+                observed[int(x), int(y)] += 1
+        dust_matches += int(observed == dust)
+    return dict(landingCamera=camera_matches, landingDust=dust_matches)
+
+
+def capture_motion(rows, native, *, reference_clock):
+    # Compare from attachment to the pre-rescue dialogue. Count only
+    # position and camera here. Stored speed is measured separately.
+    tick = matches = 0
+    for i in range(1, 1549):
+        tick += int(native[i]['logic_counter'] != native[i-1]['logic_counter'])
+        if i < 782:
+            continue
+        row = rows[(i if reference_clock else tick) - 1]
+        if (row['alive'] == 'True' and int(row['x65536']) == 256 * native[i]['x']
+                and int(row['y65536']) == 256 * native[i]['y']
+                and int(row['cameraX']) == native[i]['camera_x'] and int(row['cameraY']) == native[i]['camera_y']):
+            matches += 1
+    return matches
+
+
 def compare(rows, native, scene, first, last, trace, clip):
     # Frame zero and any aligned start are never scored.
     check([int(r['frame']) for r in rows] == list(range(first, last + 1)), 'Missing or reordered input')
@@ -317,6 +363,10 @@ def score(captures, groups, traces):
             if i not in by_clip:
                 continue
             runs[name] = compare(by_clip[i], native, scene, first, last, traces[name], i)
+            if label == 'Vile' and name in ('clock4', 'paced4'):
+                runs[name]['arrivalByLogicTick'] = audit_arrival(by_clip[i], scene, reference_clock=name == 'clock4')
+                runs[name]['capturePositionAndCameraByLogicTick'] = capture_motion(
+                    by_clip[i], native, reference_clock=name == 'clock4')
         clip = dict(clip=i, movie=source['movie'], runs=runs)
         if label == 'Vile':
             clip['audioTransfers'] = audio_transfers(scene)
@@ -385,9 +435,20 @@ def check_regressions(result):
     ], 'Vile audio upload observations changed')
     encounter = result['clips'][6]['runs']['paced4']
     for metric, prefix in [('carrierPosition', 49), ('rng', 49), ('actorPositions', 199),
-                           ('camera', 377), ('playerController', 616), ('motion', 617), ('position', 782)]:
+                           ('camera', 366), ('playerController', 616), ('motion', 617), ('position', 761)]:
         check(encounter['exact'].get(metric, 0) > 0 and encounter['firstMismatch'].get(metric, 3108) > prefix,
               f'Encounter regression: {metric}')
+    clock = result['clips'][6]['runs']['clock4']
+    for run in (clock, encounter):
+        check(run['arrivalByLogicTick'] == dict(landingCamera=26, landingDust=26),
+              'Landing camera or dust regression on the original logic clock')
+        check(run['capturePositionAndCameraByLogicTick'] == 767,
+              'Capture movement or camera drift after attachment')
+    for metric, prefix in [('camera', 1674), ('rng', 1168), ('playerController', 627), ('position', 1548),
+                           ('motionCameraHP', 781), ('actorPositions', 1302), ('carrierPosition', 1168),
+                           ('busterMotion', 680)]:
+        check(clock['exact'].get(metric, 0) > 0 and clock['firstMismatch'].get(metric, 3108) > prefix,
+              f'Clock-paced encounter regression: {metric}')
     floor = result['clips'][2]['runs']['paced2']
     check(floor['exact']['actorsPresent'] == floor['exact']['actorPositions'] == 236,
           'Falling road mapped positions differ with reference pacing')
