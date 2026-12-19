@@ -16,6 +16,8 @@ from x1_intro_portraits import audit_portraits, expected_portraits
 from x1_highway import audit_highway
 from x1_spiky import audit_spiky
 from x1_intro_ready import check_ready_prefix
+from x1_health_drops import audit_health_drops
+from x1_intro_pulse import audit_hurt_pulses
 from x1_bomb_carrier import audit_bomb_carrier
 from x1_password_screen import PasswordScreenAudit, post_stage
 from x1_lemon_impacts import audit_lemon_impacts
@@ -701,6 +703,20 @@ def audit_graphics(sample, frame):
     return correct, correct and actual.get('Tiles') == frame[0x1F25]
 
 
+def audit_walking(entities, frame):
+    """Compare the active $04/02 script row, pose and remaining countdown."""
+    x = frame[0xBA8:0xBE8]
+    actual = next((e.get('walk') for e in entities if e['type'] == 'Player'), None)
+    if not x[1] or x[2:4] != b'\x04\x02':
+        return None if actual is None else False
+    entry = x[15] & 15
+    base = (x[23] & 127) - entry
+    if base not in (3, 13) or entry >= 10:
+        raise ValueError(f'Unexpected walking image {x[23]} at offset {entry}')
+    index = (0, 1, 3, 6, 9, 12, 14, 16, 19, 22)[entry]
+    return actual == dict(index=index, ticks=x[19], shooting=base == 13)
+
+
 def compare(rows, native, scene, first, last, trace, clip, *, imported=False, graphics=False):
     # Keep import checks separate from the following controller updates.
     check([int(r['frame']) for r in rows] == list(range(first, last + 1)), 'Missing or reordered input')
@@ -762,6 +778,27 @@ def compare(rows, native, scene, first, last, trace, clip, *, imported=False, gr
                 else:
                     counts[label] += 1
         logical, hidden, present, matches = audit_trace(sample, clip, j, frame)
+        entities = sample['entities']
+        walk = audit_walking(entities, frame)
+        if walk is not None:
+            counts['walkPresent'] += 1
+            counts['walkPose'] += int(walk)
+            if not walk:
+                diff.setdefault('walkPose', j)
+        occupied, visible, errors = audit_hurt_pulses(entities, frame)
+        counts['hurtPulsePresent'] += occupied
+        counts['hurtPulseVisible'] += visible
+        if errors:
+            diff.setdefault('hurtPulseState', j)
+        else:
+            counts['hurtPulseState'] += occupied
+        health = audit_health_drops(entities, frame)
+        if health is not None:
+            counts['hpDropPresent'] += 1
+            for metric, matched in health.items():
+                counts[metric] += int(matched)
+                if not matched:
+                    diff.setdefault(metric, j)
         if clip in (2, 3):
             for label, (active, good) in (
                     ('explosion', audit_small_explosions(sample['entities'], frame, visibility=True)),
@@ -1087,6 +1124,14 @@ def check_highway_ticks(traces, restored, scenes):
             count += 1
             obj = json.loads(sample)
             check(obj['frame'] == frame and obj['clip'] == clip, f'Highway sample missing at {clip}:{frame}')
+            if clip == 0 and frame == 867:
+                # The pickup masks the last column of the exploding body.
+                orders = [e['sprite'].get('crusherOrder') for e in obj['entities']
+                          if e['type'] == 'Crusher' and e['sprite'].get('crusherOrder') is not None]
+                hp = [d['order'] for e in obj['entities'] if e['type'] == 'BigHealthRecover'
+                      for d in e['recovery'].get('draws') or ()]
+                check(len(orders) == len(hp) == 1 and orders[0] < hp[0],
+                      'Health pickup must cover the exploding Crusher')
             tick = obj['gameplayTick']
             # The two READY handoff samples use their own teleport clock.
             if dispatch <= frame <= last_dispatch:
@@ -1423,6 +1468,14 @@ def check_regressions(result):
         check(exact.get('highwayLightPresent') == exact.get('highwayLightOccupancy') ==
               exact.get('highwayLightState') == live,
               f'Highway light record changed at segment {clip}')
+        for expected, fields in (
+                ((1558, 333, 520, 185, 445, 156, 17)[clip], ('walkPresent', 'walkPose')),
+                ((34, 34, 0, 0, 51, 0, 2)[clip], ('hurtPulsePresent', 'hurtPulseState')),
+                ((32, 32, 0, 0, 48, 0, 0)[clip], ('hurtPulseVisible',)),
+                ({0: 244, 5: 3}.get(clip, 0), ('hpDropPresent', 'hpDropMotion', 'hpDropPose', 'hpDropDraw'))):
+            for field in fields:
+                check(exact.get(field, 0) == expected and field not in continuous_run['firstMismatch'],
+                      f'Intro presentation regression in {clip}: {field}')
         wheels = {0: 115, 2: 7}.get(clip, 0)
         check(exact.get('spikyPresent', 0) == exact.get('spikyState', 0) == wheels and
               'spikyState' not in continuous_run['firstMismatch'],

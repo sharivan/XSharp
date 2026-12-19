@@ -89,6 +89,9 @@ internal sealed partial class RoadAttackerPassenger : ICapturePausePolicy
             }
             capture.Advance(terrain);
             CapturedControl.AdvanceCapture(capture.Ready);
+            // $81:8F27 checks the same animation bit as normal recoil.
+            if (CapturedControl is { Mode: IntroPlayerControl.Phase.Stun, Step: 2, Flags: 1 })
+                XSharp.Engine.Entities.Effects.X1HurtPulse.Emit();
         }
         bool center = Combat.Phase == 0x1A && Combat.Step == 0;
         Combat.Advance((capture?.Position ?? player.Origin).X.Floor(), player.Health.Ceil(), capture?.Ready == true,

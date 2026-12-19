@@ -105,8 +105,17 @@ public partial class Player
                     break;
             }
         }
+        // $81:83F4 requests walking and returns before the $81:956A
+        // pose timer on the last preparation tick. Charge and fire still run.
+        if (Shooting && UsesStrictX1BusterControl && PreWalking &&
+            CurrentAnimation is { Animating: true } step && step.CurrentFrame == step.SequenceLength - 1)
+            return;
         if (Shooting && ++shotFrameCounter > Consts.SHOT_DURATION)
         {
+            // $81:8421 selects the firing script before $81:954F switches
+            // rows and preserves +$13, even on the first tick after landing.
+            if (UsesStrictX1BusterControl && WalkingOnly && !initializeWalkingAfterTransition && x1WalkGunRemaining == 0)
+                x1WalkGunRemaining = X1FiringWalkDurations[x1WalkGunFrame];
             Shooting = false;
             RefreshAnimation();
         }

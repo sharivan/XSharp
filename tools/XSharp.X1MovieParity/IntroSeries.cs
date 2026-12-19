@@ -88,6 +88,11 @@ internal static partial class Program
             {
                 type = e.GetType().Name, e.Index, e.Alive, e.Spawning, e.MarkedToRemove,
                 effectSlot = (e as IX1SmallPoolEffect)?.NativeSlot,
+                pulse = e is XSharp.Engine.Entities.Effects.X1HurtPulse pulse
+                    ? new { pulse.Image, pulse.Remaining, pulse.Cursor, pulse.Flags } : null,
+                walk = e is Player walker && walker.X1WalkingPresentationIndex is int pose
+                    ? new { index = pose, ticks = walker.X1WalkingPresentationTicks,
+                        shooting = walker.CurrentAnimation.FrameSequenceName == "ShootWalking" } : null,
                 highwayLight = e is XSharp.Engine.Entities.Logical.HighwayLight light ? light.Control : null,
                 bombCarrier = e is XSharp.Engine.Entities.Enemies.BombBeen.BombBeen { Spawning: false } carrier ? new
                 {
@@ -170,6 +175,7 @@ internal static partial class Program
                 {
                     s.Visible, s.CurrentAnimationIndex, frame = s.CurrentAnimation?.CurrentFrame,
                     busterDraws = engine.BusterDraws(s), beeOrder = engine.BeeOrder(s),
+                    crusherOrder = s is XSharp.Enemies.X1.Crusher ? engine.SubmissionOrder(s) : null,
                     beePalette = s is XSharp.Bosses.X1.BeeBlader or XSharp.Bosses.X1.BeeBladerRotor or XSharp.Bosses.X1.BeeBladerShot ? s.PaletteName : null,
                     vx = s.Velocity.X.RawValue, vy = -s.Velocity.Y.RawValue, hp = s.Health.RawValue
                 } : null,

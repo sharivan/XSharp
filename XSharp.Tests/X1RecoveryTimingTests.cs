@@ -35,6 +35,65 @@ public partial class CommonEnemyIntegrationTests
             slots.Pool.VacantRecord(0)[28..]));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X1RecoveryHealthHoldsItsFlightImageAndStartsItsPulseAfterSettling(bool large)
+    {
+        PrepareEventSpawning();
+        PrepareBusterSheet();
+        Floor();
+        Target().Origin = (20, 160);
+        var type = large ? typeof(BigHealthRecover) : typeof(SmallHealthRecover);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        Item drop = large ? engine.DropBigHealthRecover((151, 103), 240) : engine.DropSmallHealthRecover((151, 103), 240);
+        drop.UseX1RecoveryMotion = true;
+        engine.spawnedEntities.Remove(drop);
+        FinishSpawn(drop);
+        for (int tick = 0; tick < 80; ++tick)
+        {
+            TickRecoveryActor(drop);
+            Assert.Equal(tick != 1, drop.Visible && !drop.InvisibleOnNextFrame);
+            int age = drop.DurationFrameCounter;
+            // $82:E407 leaves the flight pose on the settlement tick.
+            // $82:E46E selects the first two-tick cell, consuming one tick.
+            Assert.Equal(age >= 3 ? 1 : 0, drop.CurrentAnimationIndex);
+            Assert.Equal(age >= 3 ? (age - 3) % 8 : 0, drop.CurrentAnimation.CurrentFrame);
+            if (age == 20)
+            {
+                int lastImage = drop.CurrentAnimation.CurrentFrame;
+                engine.Camera.SetOrigin((128 + 151 + 65, 112), false);
+                TickRecoveryActor(drop);
+                Assert.False(drop.Animating);
+                Assert.Equal(lastImage, drop.CurrentAnimation.CurrentFrame);
+                Assert.True(drop.InvisibleOnNextFrame);
+                return;
+            }
+        }
+        Assert.Fail("The recovery never reached its supported animation.");
+    }
+
+    [Theory]
+    [InlineData(-32, true)]
+    [InlineData(-33, false)]
+    [InlineData(287, true)]
+    [InlineData(288, false)]
+    public void X1RecoveryTestsTheDrawWindowWithoutDiscardingTheDrop(int x, bool shown)
+    {
+        var drop = DropIntroAmmo(false, out _, out _);
+        engine.spawnedEntities.Remove(drop);
+        FinishSpawn(drop);
+        engine.Camera.SetOrigin((128 + 151 - x, 112), false);
+        TickRecoveryActor(drop);
+        Assert.Equal(shown, drop.Visible && !drop.InvisibleOnNextFrame);
+        TickRecoveryActor(drop);
+        Assert.True(drop.InvisibleOnNextFrame);
+        engine.Camera.SetOrigin((128, 112), false);
+        TickRecoveryActor(drop);
+        Assert.True(drop.Visible && !drop.InvisibleOnNextFrame);
+        Assert.False(drop.MarkedToRemove);
+    }
+
     private BigAmmoRecover DropIntroAmmo(bool grounded, out Player player, out SnesObjectPoolController slots)
     {
         PrepareEventSpawning();

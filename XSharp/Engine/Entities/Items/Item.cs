@@ -85,14 +85,16 @@ public abstract class Item : Sprite
     {
         if (Collected || collectionCarrier is not null)
             return;
-        // $81:DEC3 selects the first pose. $81:DF21 launches without
-        // advancing it. Both updates precede the first call to $84:8EEA.
-        if (this is BigAmmoRecover or SmallAmmoRecover)
-            Animating = resumedX1Recovery || FrameCounter > 1;
+        // $82:E34E selects the health flight pose. Neither the rise nor
+        // the fall calls $84:8EEA. Ammo starts cycling after $81:DF21.
+        bool health = this is BigHealthRecover or SmallHealthRecover;
+        Animating = health ? DurationFrameCounter > 2 : resumedX1Recovery || FrameCounter > 1;
         if (FrameCounter == 0 && !resumedX1Recovery)
             return;
         if (KillOnOffscreen && !IsInLiveArea(VectorKind.ORIGIN))
         {
+            // $82:806E branches to retirement before the animation call.
+            Animating = false;
             KillOnNextFrame();
             return;
         }
@@ -116,8 +118,7 @@ public abstract class Item : Sprite
             if (rising && Velocity.Y >= 0)
             {
                 // $81:DF51 switches to falling before the animation call.
-                if (this is BigAmmoRecover or SmallAmmoRecover)
-                    Animating = false;
+                Animating = false;
                 Velocity = Vector.NULL_VECTOR;
                 return;
             }
@@ -133,7 +134,10 @@ public abstract class Item : Sprite
             Velocity = Vector.NULL_VECTOR;
         if ((terrain.Contact & 4) != 0)
         {
-            if (settling)
+            // $82:E407 records contact but leaves the drop in its flight
+            // pose. $82:E46E selects the supported script one update later.
+            // The shared idle sequence already omits that first spent tick.
+            if (health ? DurationFrameCounter == 2 : settling)
                 OnLanded();
             // $81:DFD0 probes the floor without integrating the stored
             // vertical speed. It clears that register only on support loss.
@@ -156,7 +160,11 @@ public abstract class Item : Sprite
         else
         {
             if (grounded)
+            {
                 Velocity = Vector.NULL_VECTOR;
+                if (health)
+                    Animating = false;
+            }
             DurationFrameCounter = 0;
         }
 
@@ -170,7 +178,10 @@ public abstract class Item : Sprite
         base.OnPostRender();
         // $81:DF21 returns after setting launch speed, before the draw
         // call. OnPostRender sees the incremented controller frame.
-        if (UseX1RecoveryMotion && !resumedX1Recovery && FrameCounter == 2 && collectionCarrier is null)
+        // $82:80B4 also suppresses draws outside the inner viewport.
+        // $82:806E uses a wider rectangle for retirement.
+        if (UseX1RecoveryMotion && collectionCarrier is null &&
+            ((!resumedX1Recovery && FrameCounter == 2) || !InX1Viewport()))
             InvisibleOnNextFrame = true;
     }
 

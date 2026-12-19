@@ -41,6 +41,24 @@ now starts from its saved resource task via the production partial BK2
 importer. [Stage opening](stage-opening.md) checks samples 0 to 233 separately.
 [Crusher submissions](crusher-visibility.md) cover the body and head
 display flags, including setup, offscreen and retirement updates.
+The [overlap on update 867](crusher-visibility.md#overlap-on-update-867)
+checks the body and HP draw order. The continuous replay checks the
+247 health pickup observations, [walking poses](player-pose.md) on
+3,214 active updates and [hurt pulses](intro-pulse.md) in 121 occupied
+small slots, including nine hidden observations. These are controller
+and submission checks. See the separate atlas comparisons for sampled
+pixels and occlusion.
+
+The counts above use `transfers0` in [slot-replay.json](slot-replay.json).
+All 9,342 scene trace records match the corresponding save/restore run.
+The other timing modes still have differences. For example, the plain
+`chain` run first diverges on walking and charge presentation at 494 in
+clip 0. Independent `local1`, `local2` and `local4` first differ on
+walking at 613, 399 and 582 in their respective clips. The Vile release
+pulse differs at 765 on `local6`, `cars` and `paced4` after a music
+transfer difference at 49. These runs remain diagnostic. The exact
+comparisons cover the specified controllers, not the complete scene.
+
 Gameplay metrics cover frames 234 to 2415. The other local starts also
 use the production partial importer. Clips 5 and
 6 warm checkpoint 1 because checkpoint 2 is unavailable in the exported

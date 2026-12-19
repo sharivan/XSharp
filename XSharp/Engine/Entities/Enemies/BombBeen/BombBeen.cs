@@ -1,5 +1,7 @@
 ﻿using XSharp.Engine.Graphics;
+using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -70,52 +72,9 @@ public class BombBeen : Enemy, IFSMEntity<BombBeenState>
         spriteSheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource("Sprites.Enemies.X1.Bomb Been.png");
         spriteSheet.CurrentPalette = palette;
 
-        var sequence = spriteSheet.AddFrameSquence("Flying");
-        sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
-        sequence.Hitbox = HITBOX;
-        sequence.AddFrame(4, 17, 110, 3, 25, 40, 1, true);
-        sequence.AddFrame(8, 14, 55, 4, 36, 38, 1);
-        sequence.AddFrame(7, 13, 5, 5, 35, 36, 1);
+        AddCarrierFrames(spriteSheet);
 
-        sequence = spriteSheet.AddFrameSquence("DroppingBombs");
-        sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
-        sequence.Hitbox = HITBOX;
-        sequence.AddFrame(4, 17, 110, 3, 25, 40, 1);
-        sequence.AddFrame(8, 14, 55, 4, 36, 38, 1);
-        sequence.AddFrame(7, 13, 5, 5, 35, 36, 1);
-        sequence.AddFrame(4, 17, 110, 3, 25, 40, 1);
-        sequence.AddFrame(8, 14, 55, 4, 36, 38, 1);
-        sequence.AddFrame(7, 13, 5, 5, 35, 36, 1);
-        sequence.AddFrame(4, 17, 110, 3, 25, 40, 1);
-        sequence.AddFrame(8, 14, 55, 4, 36, 38, 1);
-        sequence.AddFrame(7, 13, 5, 5, 35, 36, 1);
-        sequence.AddFrame(4, 17, 255, 2, 25, 41, 1);
-        sequence.AddFrame(8, 14, 200, 3, 36, 39, 1);
-        sequence.AddFrame(7, 13, 150, 4, 35, 37, 1);
-        sequence.AddFrame(4, 17, 255, 2, 25, 41, 1);
-        sequence.AddFrame(8, 14, 200, 3, 36, 39, 1);
-        sequence.AddFrame(7, 13, 150, 4, 35, 37, 1);
-        sequence.AddFrame(4, 17, 255, 2, 25, 41, 1);
-        sequence.AddFrame(8, 14, 200, 3, 36, 39, 1);
-        sequence.AddFrame(7, 13, 150, 4, 35, 37, 1); // total of 18 frames here
-        sequence.AddFrame(4, 17, 400, 2, 25, 42, 1, true); // loop point here
-        sequence.AddFrame(8, 14, 345, 3, 36, 40, 1);
-        sequence.AddFrame(7, 13, 296, 4, 33, 38, 1); // bombs start to drop after 9 frames from the loop point above
-
-        sequence = spriteSheet.AddFrameSquence("PostDroppingBombs");
-        sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
-        sequence.Hitbox = HITBOX;
-        sequence.AddFrame(4, 17, 255, 2, 25, 41, 1);
-        sequence.AddFrame(8, 14, 200, 3, 36, 39, 1);
-        sequence.AddFrame(7, 13, 150, 4, 35, 37, 1);
-        sequence.AddFrame(4, 17, 255, 2, 25, 41, 1);
-        sequence.AddFrame(8, 14, 200, 3, 36, 39, 1);
-        sequence.AddFrame(7, 13, 150, 4, 35, 37, 1);
-        sequence.AddFrame(4, 17, 255, 2, 25, 41, 1);
-        sequence.AddFrame(8, 14, 200, 3, 36, 39, 1);
-        sequence.AddFrame(7, 13, 150, 4, 35, 37, 1); // total of 9 frames
-
-        sequence = spriteSheet.AddFrameSquence("BombDropped");
+        var sequence = spriteSheet.AddFrameSquence("BombDropped");
         sequence.OriginOffset = -BOMB_HITBOX.Origin - BOMB_HITBOX.Mins;
         sequence.Hitbox = BOMB_HITBOX;
         sequence.AddFrame(0, 0, 433, 0, 10, 12, 1);
@@ -161,6 +120,139 @@ public class BombBeen : Enemy, IFSMEntity<BombBeenState>
             Engine.PrecacheEntityAssets(blast);
             AddBlastFrames(spriteSheet, Engine.GetSpriteSheetByName(BlastSheet));
         }
+    }
+
+    // $8E:A924 reuses the same outer wing tile ($23) as $8E:A7F2 and
+    // $8E:A885. The old sheet stops two columns early on the open bay.
+    // Restore the two missing rows from pose 5 on the temporary source.
+    private static void RestoreWingTip(ITexture source, int fromX, int toX, int top)
+    {
+        if (source == null || source.Width < toX + 2 || source.Height < top + 2)
+            return;
+
+        var data = source.LockRectangle();
+        try
+        {
+            for (int y = top; y < top + 2; ++y)
+            {
+                var row = data.DataPointer + y * data.Pitch;
+                Marshal.WriteInt64(row, toX * sizeof(int), Marshal.ReadInt64(row, fromX * sizeof(int)));
+            }
+        }
+        finally { source.UnlockRectangle(); }
+    }
+
+    internal static void AddCarrierFrames(SpriteSheet sheet)
+    {
+        RestoreWingTip(sheet.CurrentTexture, 183, 329, 23);
+        SpriteSheet.FrameSequence Sequence(string name)
+        {
+            var result = sheet.AddFrameSquence(name);
+            result.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
+            result.Hitbox = HITBOX;
+            return result;
+        }
+
+        var sequence = Sequence("Flying");
+        sequence.AddFrame(4, 17, 110, 3, 25, 40, 1, true);
+        sequence.AddFrame(8, 14, 55, 4, 36, 38, 1);
+        sequence.AddFrame(7, 13, 5, 5, 35, 36, 1);
+        var dropping = Sequence("DroppingBombs");
+        for (int i = 0; i < 9; i++)
+            dropping.Add(sequence[i % 3]);
+        sequence = dropping;
+        sequence.AddFrame(4, 17, 255, 2, 25, 41, 1);
+        sequence.AddFrame(8, 14, 200, 3, 36, 39, 1);
+        sequence.AddFrame(7, 13, 150, 4, 35, 37, 1);
+        var closing = Sequence("PostDroppingBombs");
+        for (int i = 0; i < 9; i++)
+        {
+            var frame = sequence[9 + i % 3];
+            closing.Add(frame);
+            if (i >= 3)
+                sequence.Add(frame);
+        }
+        sequence.AddFrame(4, 17, 400, 2, 25, 42, 1, true);
+        sequence.AddFrame(8, 14, 345, 3, 36, 40, 1);
+        sequence.AddFrame(7, 13, 296, 4, 35, 38, 1);
+        for (int i = 0; i < 9; ++i)
+            PrepareParts(sheet, sequence[i / 3 * 9 + i % 3], i);
+    }
+
+    // Assembly $24 at $8D:8BBB. The normal path draws one composed pose.
+    // At the last column, $80:D76A rejects a whole part by its anchor.
+    // Some part rectangles overlap. Crop the flattened sheet at the
+    // seams so a rejected wing cannot leak through the head behind it.
+    private static void PrepareParts(SpriteSheet sheet, SpriteSheet.Frame pose, int image)
+    {
+        var parts = new List<X1SpritePieces.Part>();
+        var src = pose.SourceBox;
+        void Part(int x, int y, int size, int left, int top, int right, int bottom)
+        {
+            var crop = new Box(src.Origin,
+                (System.Math.Max(left, src.Mins.X.Floor()), System.Math.Max(top, src.Mins.Y.Floor())),
+                (System.Math.Min(right, src.Maxs.X.Floor()), System.Math.Min(bottom, src.Maxs.Y.Floor())));
+            var part = sheet.AddFrame(crop, pose.Hitbox);
+            part.SourceBox = crop;
+            parts.Add(new(part, x, y, size));
+        }
+
+        void Full(int x, int y, int size) => Part(x, y, size, x, y, x + size, y + size);
+
+        switch (image % 3)
+        {
+            case 0:
+                Full(9, -32, 8);
+                Full(1, -24, 8);
+                Full(9, -24, 8);
+                Full(1, -16, 8);
+                Full(-9, -19, 8);
+                Full(-9, -27, 8);
+                Full(-11, -24, 8);
+                Full(5, -8, 8);
+                Part(-11, -16, 16, -11, -16, -2, -13);
+                Part(-11, -16, 16, -11, -13, 5, 0);
+                break;
+            case 1:
+                Full(-9, -16, 8);
+                Full(-9, -24, 8);
+                Full(-17, -14, 8);
+                Full(-17, -22, 8);
+                Full(17, -9, 8);
+                Full(9, -9, 8);
+                Full(9, -25, 16);
+                Full(1, -17, 8);
+                Part(-11, -23, 8, -8, -23, -5, -15);
+                Full(5, -7, 8);
+                Part(-11, -15, 16, -8, -15, 5, -10);
+                Part(-11, -15, 16, -9, -10, 5, -9);
+                Part(-11, -15, 16, -11, -9, 5, 1);
+                break;
+            case 2:
+                Full(18, -9, 8);
+                Full(10, -9, 8);
+                Part(2, -9, 8, 2, -9, 10, -8);
+                Part(2, -9, 8, 6, -8, 10, -6);
+                Part(-17, -8, 8, -17, -8, -9, -7);
+                Part(-17, -8, 8, -17, -7, -11, 0);
+                Full(-11, -24, 8);
+                Part(5, -8, 8, 5, -8, 9, -6);
+                Part(5, -8, 8, 5, -6, 10, 0);
+                Full(-11, -16, 16);
+                break;
+        }
+
+        int offset = image % 3 == 1 ? 1 : 0;
+        if (image < 3)
+            Full(-7, offset, 16);
+        else
+        {
+            Full(-7, offset, 8);
+            Full(1, offset, 8);
+            Full(-7, offset + 8, 8);
+            Full(1, offset + 8, 8);
+        }
+        pose.X1Pieces = new X1SpritePieces(parts.ToArray());
     }
 
     internal static void AddBlastFrames(SpriteSheet sheet, SpriteSheet source)

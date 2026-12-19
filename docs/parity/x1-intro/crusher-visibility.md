@@ -70,9 +70,42 @@ coordinates in the indicated normal-speed PNG.
 
 For initialization rows, image 4 is the early patrol pose incorrectly
 shown by the old engine. Native image bytes are stale until script
-selection. Whole-screen comparison with XSharp is
-still open. The final three differing texels remain
-unclassified.
+selection. Whole-screen comparison with XSharp is still open.
+
+## Overlap on update 867
+
+The health pickup in slot `$1628` is centered at (182, 48). Its right
+edge covers (188, 46), (188, 47) and (188, 48) of the Crusher at
+(201, 48). The RGB555 components there are (3, 3, 3) instead of the
+uncovered body's (5, 5, 5). Compositing the 124 opaque pickup pixels
+after the 748 body pixels matches all 869 unique positions in sample
+868. The continuous engine replay checks this submission order. The
+[image test](../../../tools/parity/test_x1_intro_opening_pixels.py)
+compares the two atlas projections with the normal-speed PNG.
+
+## Pickup controller
+
+In USA Rev 1, `$82:E34E` selects `$AF:AC9A` (large HP, image 2)
+or `$AF:ACAD` (small HP, image 6). Initialization submits a sprite.
+Launch at `$82:E3AC` does not. The rise, descent and settlement at
+`$82:E407` retain the same image and countdown. In contrast, ammunition
+runs its animation in the air after launch at `$81:DF21`.
+
+On the following supported dispatch, `$82:E46E` selects `$AF:AC9F`
+(images 3, 4, 5, 4) or `$AF:ACB2` (7, 8, 9, 8). The first call to
+`$84:8EEA` immediately spends one of the two ticks. The first movie
+shows the flight cell on update 1227 and the supported cells on
+1228, 1229, 1231, 1233 and 1235. All 124 then 148 opaque pixels per
+pose match their respective next video samples.
+
+`$82:80B4` tests draw eligibility within −32..287 horizontally and
+−16..239 vertically. The wider retirement test at `$82:806E` leaves
+the slot alive beyond that area. On update 1361 the outgoing slot
+retains its last pose and remaining tick. It is free on 1362.
+The [comparison](../../../tools/parity/x1_health_drops.py) checks
+pickup position, stored speed, collection, pose, draw crop and pivot.
+The supplied movies exercise large HP. [Engine tests](../../../XSharp.Tests/X1RecoveryTimingTests.cs)
+also cover small HP and the horizontal visibility boundaries.
 
 [Engine regressions](../../../XSharp.Tests/CrusherVisibilityTests.cs)
 exercise the first carrier and head submissions, the crossing at

@@ -10,7 +10,7 @@ public sealed class X1SpritePieces
     internal readonly record struct Part(SpriteSheet.Frame Frame, int X, int Y, int Size);
     internal readonly Part[] Parts;
 
-    private X1SpritePieces(Part[] parts) => Parts = parts;
+    internal X1SpritePieces(Part[] parts) => Parts = parts;
 
     // $80:D76A rejects a whole OBJ based on its transformed top left.
     internal static bool Submitted(int x, int y, int width, int height) =>

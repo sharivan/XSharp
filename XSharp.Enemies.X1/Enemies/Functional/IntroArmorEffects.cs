@@ -114,6 +114,11 @@ public sealed partial class RoadAttackerCarrier
     // $81:8F27 invokes $81:9C70 on bit 0 of the release animation.
     private void EmitReleaseEffect()
     {
+        if (Engine.UseOriginalObjectSlots && Engine.CurrentGame == OriginalGame.X1)
+        {
+            XSharp.Engine.Entities.Effects.X1HurtPulse.Emit();
+            return;
+        }
         if (NextEffectSlot() is not int slot)
             return;
         var pulse = Engine.Entities.Create<IntroReleasePulse>().Target;
@@ -124,8 +129,8 @@ public sealed partial class RoadAttackerCarrier
     }
 }
 
-// $81:F0D7. Effect 0B/00 initializes without drawing, follows X once,
-// then retires because the release state ($2E) is not $1E.
+// Keep the previous release-only placeholder for old saves and profiles
+// without native slots. The original state check at $86:DC64 expects $0E.
 internal sealed class IntroReleasePulse : Entity, IX1SmallPoolEffect
 {
     public int NativeSlot { get; set; }

@@ -25,7 +25,10 @@ class IntroTests(unittest.TestCase):
         for clip, group, key in [(0, 'opening', 'samples'), (0, 'opening', 'forcedBlank'),
                                  (0, 'opening', 'enabled'), (0, 'exact', 'crusherImage'),
                                  (0, 'exact', 'crusherHeadVisibility'), (2, 'exact', 'bombCarrierState'),
-                                 (2, 'exact', 'bombCarrierImage'), (2, 'exact', 'bombCarrierMotion')]:
+                                 (2, 'exact', 'bombCarrierImage'), (2, 'exact', 'bombCarrierMotion'),
+                                 (0, 'exact', 'hpDropDraw'), (5, 'exact', 'hpDropPose'),
+                                 (2, 'exact', 'walkPose'), (5, 'exact', 'walkPresent'),
+                                 (4, 'exact', 'hurtPulseVisible'), (6, 'exact', 'hurtPulseState')]:
             with self.subTest(key=key):
                 target = report['clips'][clip]['runs']['transfers0'][group]
                 target[key] -= 1

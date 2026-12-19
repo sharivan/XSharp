@@ -2015,6 +2015,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 if (TakingDamage)
                 {
                     TakingDamageFrameCounter++;
+                    if (Physics is StrictMegaManXPhysicsProfile && X1HurtPulse.Triggered(TakingDamageFrameCounter))
+                        X1HurtPulse.Emit();
                 }
                 else
                 {

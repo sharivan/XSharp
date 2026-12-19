@@ -6,6 +6,19 @@ namespace XSharp.Engine.Entities;
 
 public partial class Player
 {
+    // The two atlas rows repeat the same ten poses at identical offsets.
+    // $AF:A39E and $AF:A424 give those poses different durations. Use
+    // the clock shared with the gun and DMA calculations without changing
+    // animation events, physical contact boxes or the input timing.
+    private static System.ReadOnlySpan<byte> WalkAtlasFrames => [0, 1, 3, 6, 9, 12, 14, 16, 19, 22];
+
+    public byte? X1WalkingPresentationTicks => Physics is StrictMegaManXPhysicsProfile &&
+        WalkingOnly && !initializeWalkingAfterTransition && x1WalkGunRemaining != 0
+        ? x1WalkGunRemaining : null;
+
+    public int? X1WalkingPresentationIndex =>
+        X1WalkingPresentationTicks.HasValue ? WalkAtlasFrames[x1WalkGunFrame] : null;
+
     public override Palette Palette
     {
         get => Camouflaged ? Engine.GetPaletteByName(StingCloak.CloakPalette) :
@@ -43,7 +56,12 @@ public partial class Player
             return;
         if (TryGetNativeArmorPose(out var pose) && Engine.RenderNativePlayerArmor(animation, target, pose))
             return;
-        if (!Engine.RenderPlayerArmor(animation, target))
+        int? poseFrame = animation == CurrentAnimation ? X1WalkingPresentationIndex : null;
+        if (Engine.RenderPlayerArmor(animation, target, poseFrame ?? animation.CurrentFrame))
+            return;
+        if (poseFrame.HasValue)
+            animation.RenderFrame(target, poseFrame.Value);
+        else
             base.RenderAnimation(target, animation);
     }
 }

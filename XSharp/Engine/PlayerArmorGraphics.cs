@@ -182,15 +182,15 @@ public abstract partial class BaseEngine
         }
     }
 
-    internal bool RenderPlayerArmor(Animation animation, IRenderTarget target)
+    internal bool RenderPlayerArmor(Animation animation, IRenderTarget target, int frameIndex)
     {
         var equipment = PlayerArmorEquipment;
         if (equipment.Parts == ArmorParts.None)
             return false;
         var sequence = animation.SpriteSheet.GetFrameSequence(animation.FrameSequenceName);
-        if (animation.CurrentFrame < 0 || animation.CurrentFrame >= sequence.Count)
+        if (frameIndex < 0 || frameIndex >= sequence.Count)
             return false;
-        return RenderPlayerArmor(animation, target, sequence[animation.CurrentFrame]);
+        return RenderPlayerArmor(animation, target, sequence[frameIndex]);
     }
 
     private bool RenderPlayerArmor(Animation animation, IRenderTarget target, SpriteSheet.Frame frame)

@@ -43,7 +43,55 @@ checks initialized records by position, velocity, HP, phase, active
 timer, decision history, aim and salvo when active, image and visibility.
 The uninterrupted `transfers0` run matched all three carrier checks on
 224 of 224 occupied samples, including the offscreen release on 760.
-The final rendered pixels still need independent verification.
+
+## Carrier pixels on the falling floor
+
+Assembly $24 resolves through `$8D:8BBB`. The wing tip on poses 2,
+5 and 8 uses tile $23 at (+18, −9) in `$8E:A7F2`, `$8E:A885` and
+`$8E:A924`. The old pose 8 had only three of the seven opaque texels
+from this tile. During precache the engine reuses the two missing
+columns from pose 5 on the temporary texture. The PNG is unchanged.
+All nine prepared poses now account for the same 4,254 opaque texels
+and palette indices as the static composition of graphics page $21.
+Two opaque sky-colored pixels per pose have no match in the indexed
+palette and correctly remain transparent.
+
+The normal-speed [clip 2 reference](frame-advance-falling-floor.json)
+shows the four white wing pixels at offsets (+19..20, −5..−4) on
+samples 728, 731, 734, 737 and 740. For example the next displayed
+image, 729, has RGB555 (23, 23, 27) at (19..20, 11..12) after the
+highway subtraction of (7, 7, 3).
+
+`$80:D76A` rejects an OBJ starting in the final screen column. The
+carrier uses the composed frame until a part reaches that column.
+Some native rectangles overlap. Cropping at their seams prevents the
+already composed wing from showing through an adjacent part that
+still draws. This removed 9, 6, 7, 2 and 9 unwanted pixels on samples
+404, 468, 665, 672 and 804 respectively, without erasing the rest of
+the column.
+
+The [pixel regression](../../../tools/parity/test_x1_bomb_pixels.py)
+uses the ordered normal-speed image hashes, camera and slot coordinates,
+highway light level and flash palette. With `XSHARP_TEST_X1_INTRO_VIDEO`
+set to the directory containing `2/normal`, run
+`python -B -m unittest tools.parity.test_x1_bomb_pixels`.
+It counts each visible carrier submission once, omitting repeated
+logic samples and fully clipped poses. Of 195 on-screen submissions,
+187 match at every projected opaque pixel. The other eight include
+foreground or weapon overlays in the original video.
+
+| WRAM sample | Carrier slot | Differing pixels | Visible overlay |
+| --- | --- | ---: | --- |
+| 408 | $0E68 | 42 | Roadside light pole |
+| 481 | $0E68 | 13 | Shot across the palette flash |
+| 482–486 | $0E68 | 56, 45, 55, 46, 26 | Impact spark |
+| 674 | $0EA8 | 6 | Blue projectile |
+
+The raw total is **71,181 of 71,470 pixels**. The test keeps all 289
+differences in the counts and checks their distribution by sample
+and slot. This compares the isolated carrier projected onto the
+recorded view. It does not establish compositing order or GPU output
+for the whole scene.
 
 ## Allocation and motion
 

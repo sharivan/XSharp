@@ -9,6 +9,43 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    [Theory]
+    [InlineData(0, 246, -25, -5)] // $8E:A798, wing omitted but face remains
+    [InlineData(2, 250, -8, -9)]
+    [InlineData(1, 264, -16, -10)]
+    [InlineData(2, 245, -7, null)]
+    public void BombBeenRightEdgeTestsNativePartsBeforeTheComposedCrop(int image, int x, int hiddenY, int? visibleY)
+    {
+        using var sheet = new MemorySheet();
+        BombBeen.AddCarrierFrames(sheet);
+        var pose = sheet.GetFrameSequence("Flying")[image];
+        var pieces = pose.X1Pieces;
+        Assert.NotNull(pieces);
+        Assert.True(pieces.NeedsSplit(x, 256, false));
+        bool Covers(int screenX, int originX, int y) => pieces.Parts.Any(part =>
+            X1SpritePieces.Submitted(originX + part.X, 48 + part.Y, 256, 224) &&
+            part.Frame.SourceBox.Mins.X <= screenX - originX && screenX - originX < part.Frame.SourceBox.Maxs.X &&
+            part.Frame.SourceBox.Mins.Y <= y && y < part.Frame.SourceBox.Maxs.Y);
+        Assert.False(Covers(255, x, hiddenY));
+        Assert.True(Covers(254, x - 1, hiddenY));
+        if (visibleY.HasValue)
+            Assert.True(Covers(255, x, visibleY.Value));
+    }
+
+    [Fact]
+    public void BombBeenOpenBayIncludesTheFullOuterWing()
+    {
+        using var sheet = new MemorySheet();
+        BombBeen.AddCarrierFrames(sheet);
+        var sequence = sheet.GetFrameSequence("DroppingBombs");
+        Assert.Equal(21, sequence.Count);
+        Assert.Equal(18, sequence.LoopFromFrame);
+        Assert.Equal(21, sequence[20].SourceBox.Maxs.X.Floor());
+        Assert.Equal(sequence[11].SourceBox.Maxs.X, sequence[20].SourceBox.Maxs.X);
+        Assert.Same(sheet.GetFrameSequence("Flying")[2], sequence[8]);
+        Assert.Same(sequence[11], sheet.GetFrameSequence("PostDroppingBombs")[8]);
+    }
+
     private BombBeen PrepareBombCarrier(int x = 4528, int playerX = 4300)
     {
         PrepareEventSpawning();

@@ -462,7 +462,10 @@ internal static partial class Program
         }
 
         internal int? BeeOrder(Sprite sprite) =>
-            sprite is XSharp.Bosses.X1.BeeBlader or XSharp.Bosses.X1.BeeBladerRotor or XSharp.Bosses.X1.BeeBladerShot &&
+            sprite is XSharp.Bosses.X1.BeeBlader or XSharp.Bosses.X1.BeeBladerRotor or XSharp.Bosses.X1.BeeBladerShot
+                ? SubmissionOrder(sprite) : null;
+
+        internal int? SubmissionOrder(Sprite sprite) =>
             submitted.TryGetValue(sprite.FadingControl, out var draws) ? draws[0].Order : null;
 
         internal object[]? BusterDraws(Sprite sprite) =>

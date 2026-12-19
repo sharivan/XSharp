@@ -147,7 +147,14 @@ full capture test reads all PNGs and memory digests.
 
 Run `python -B -m unittest discover -s tools/parity -p test_x1_intro_opening_pixels.py`
 with the same video directory to check the [READY region](../parity/x1-intro/stage-opening.md)
-and [Crusher entry and destruction](../parity/x1-intro/crusher-visibility.md).
+and [Crusher entry, destruction and overlapping HP drops](../parity/x1-intro/crusher-visibility.md).
+The continuous comparison also checks the order of the overlapping
+sprites, active walking poses and their remaining ticks, and visible
+and hidden [hurt pulse records](../parity/x1-intro/intro-pulse.md).
+Run `python -B -m unittest discover -s tools/parity -p test_x1_bomb_pixels.py`
+for the [Bomb Been wing and screen edge](../parity/x1-intro/bomb-been.md).
+These image tests project the existing atlases onto the normal-speed
+reference. Their results apply only to the sampled poses and regions.
 The Direct3D 11 and OpenGL tests in `CameraPresentationProductionTests` need
 `XSHARP_TEST_GRAPHICS_HOST` and `XSHARP_TEST_X1_INTRO_CAPTURES`. They compare
 the rendered region against that reference digest on updates 104 through 234.
