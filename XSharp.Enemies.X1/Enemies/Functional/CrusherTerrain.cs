@@ -4,19 +4,22 @@ namespace XSharp.Enemies.X1;
 
 internal static class CrusherTerrain
 {
-    internal static void BreakGround(Vector origin, Func<Vector, byte> tile, Action<Vector, int> set)
+    internal static (int Columns, int Neighbors) BreakGround(Vector origin, Func<Vector, byte> tile, Action<Vector, int> set)
     {
         // $82:89B9 (USA Rev 1) opens the right column before the left.
         // Each provisional map must already be visible to the adjacent probes.
+        int columns = 0, neighbors = 0;
         var center = origin.RoundToFloor() + (0, 24);
         BreakColumn(center + (8, 0));
         BreakColumn(center + (-8, 0));
+        return (columns, neighbors);
 
         void BreakColumn(Vector point)
         {
             byte code = tile(point);
             if (code < 0x34)
                 return;
+            columns++;
             int flags = code == 0x35 ? 8 : 0;
             set(point, flags != 0 ? 0x304 : 0x307);
 
@@ -37,6 +40,7 @@ internal static class CrusherTerrain
             {
                 // $82:8B62 rebuilds a broken neighbor from its own three
                 // solid edges, without propagating to the next broken map.
+                neighbors++;
                 int flags = code == 0x10 ? 8 : 0;
                 if (tile(neighbor + (16, 0)) >= 0x34) flags |= 1;
                 if (tile(neighbor + (-16, 0)) >= 0x34) flags |= 4;

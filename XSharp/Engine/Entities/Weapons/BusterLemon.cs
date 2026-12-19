@@ -20,12 +20,13 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
     private bool pendingDashReflection;
     private long reflectionSetupFrame = -1;
 
-    /// <summary>Spawn-only native gun attachment captured at the firing request.
+    /// <summary>Native gun attachment captured at the firing request. Its presence
+    /// also selects X1 shot-slot motion and impact handling after a restore.
     /// Direct callers may retain an explicitly supplied world origin.</summary>
-    [field: XSharp.Serialization.NotSerializable]
+    [field: XSharp.Serialization.NamedSnapshotOnly]
     public byte? InitialX1GunPose { get; set; }
 
-    [XSharp.Serialization.NotSerializable]
+    [XSharp.Serialization.NamedSnapshotOnly]
     private long? nativeInitializationFrame;
 
     protected override XSharp.Engine.Content.PlayerWeaponKind Kind => XSharp.Engine.Content.PlayerWeaponKind.Lemon;

@@ -1,5 +1,6 @@
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Timing;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -48,8 +49,15 @@ internal sealed class CrusherDebrisMotion
     }
 }
 
-internal sealed class CrusherDebris : Sprite, IX1MovingPoolEffect
+internal sealed class CrusherDebris : Sprite, IX1MovingPoolEffect, IX1HighwayController
 {
+    void IX1HighwayController.Measure(ref X1HighwayMainWork work, int x)
+    {
+        work.Debris(Visible, FrameCounter == 0 ? NativeSlot : null);
+        if (Visible)
+            work.Submit(Crusher.Parts(Motion.Image), x);
+    }
+
     public int NativeSlot { get; private set; }
     public override int ControllerPriority => 200 + NativeSlot;
     public override bool UpdateAfterCamera => true;

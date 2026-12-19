@@ -160,20 +160,24 @@ python -B tools/parity/compare_x1_intro.py $env:XSHARP_TEST_X1_INTRO_CAPTURES $o
 ```
 
 * `transfers0` accepts one input per video tick after the READY handoff.
-  Before this change the first motion divergence was at 494. There is
-  now one decoder hold through 1399. Restoring during every one of the
-  first three queues preserves all 2,182 recorded scene samples and the
-  entire player trace. Save continuity also covers samples where the
+  The first timing mismatch moved from 494 to 1400 after accounting for
+  decoding, then to 2325 after accounting for Crusher encounters. The
+  first 47 waits comprise two decoder tails and 45 main-task overruns.
+  Restoring during every one of the first four queues and with the
+  first pending main task preserves all 2,182 recorded scene samples
+  and the entire player trace. Save continuity also covers samples where the
   simulation has already diverged from the console.
 * `main0` and `main2` are diagnostics. They supply the original main-task
-  waits using the preceding `$0B9D` flag. The separate decoder runs on
+  waits still missing from the engine using the preceding `$0B9D` flag.
+  When the engine itself requested the wait it consumes the input once
+  through the usual path. The separate decoder runs on
   engine inputs and decides for itself whether its last poll overran.
   The group, descriptor, busy bit and tile count agree on all 60 and 42
   active samples respectively. This isolates the decoder from unrelated
   work that postpones a gameplay update. The externally paced tests
   cannot establish autonomous parity.
 
-### First outstanding main-task delay
+### Main-task work during Crusher encounters
 
 At 1399 the stack words at `$013A`, `$0136` and `$0134` are `$9AA5`,
 `$D58D` and `$D637`. The OAM pass has reached the Gun Volt slot at
@@ -181,7 +185,8 @@ At 1399 the stack words at `$013A`, `$0136` and `$0134` are `$9AA5`,
 The cursor at `$8E:DB47` has consumed 22 of them, leaving 15. The next
 video interval catches the interrupted OBJ horizontal check at
 `$80:D7A7`. At 1400 the console resumes this work before another stage
-dispatch. XSharp advances gameplay instead.
+dispatch. The timing option consumes the video input without advancing
+any controller, RNG, animation or the camera.
 
 This pass also includes two terrain operations by Crusher and a new
 burst of six debris slots alongside six older pieces. These hidden
@@ -189,7 +194,103 @@ controllers and the allocator still cost time. At 1399 the six searches
 from `$82:82D3` pass 92 occupied slots in total. At 1395 they pass 69.
 The earlier update completed with 68 drawn parts compared with 65 at
 1399. A threshold on visible parts alone cannot explain the delay.
-The model still needs controller, allocation and OAM work between polls.
+At 1395 and 1399 the head at X=1808 opens both columns using
+`$82:89B9`. The right column is provisionally replaced before the left.
+The first time only that right column needs a second pass. The next time
+`$82:8AE0` also finds the two damaged cells above the new cut. Each
+`$82:8B62` rebuild reads three neighbors via `$84:90A0`, writes the map
+via `$84:9111` and checks whether it needs uploading via `$80:B8C1`.
+Even though both hits are off the left edge and queue zero map bytes,
+they have different costs. The terrain routine reports the actual work,
+including a partial break and any previously broken neighbors.
+
+The opt-in model estimates extra work in master clocks over an ordinary
+stage dispatch. It shares the 267,500 clock budget with the decoder.
+These rates are calibrated estimates, not instruction timings. The OAM
+loop visits even clipped entries. The estimate uses the assembly counts
+from `$8D:8000` and a linear approximation of horizontal clipping on
+large poses. This is independent of renderer visibility on the host.
+Each occupied position visited during a particle reservation costs about
+140 clocks, and an existing chip costs about 1,525 before submission.
+The controller terms also account for patrol terrain, active drilling,
+links and weapon collision scans. A previous player DMA request costs
+256 clocks per tile. The prior request and pending wait survive a save.
+The work does not accumulate across idle frames.
+
+The patrol branch at `$82:97A0` first runs after setup. The extra carrier
+moving through the right margin, Gun Volt's 37 parts, the pellets and
+their impacts account for the second cluster. Later updates alternate
+between hidden and submitted chips as the camera crosses foreground and
+background columns. A missed dispatch need not interrupt OBJ assembly.
+At 1629 and 1632 it can also be the scheduler tail. The model checks
+total estimated work instead of the return address.
+
+The 45 main-task waits in this interval are an in-sample check. The
+other six captures lack a matching Crusher encounter. No controller
+reads recorded holds, a frame index or console RAM to make this decision.
+These rates do not establish cycle accuracy on other routes.
+
+### Save continuity during the drill
+
+The save just before the first main-task wait includes a body, the head
+and seven links. Restoring the motion of each actor by value left the
+links alive after the head retired. Once all references have resolved,
+the body and links now rejoin the head's controller. The body also uses
+that controller's animation cursor again.
+
+Two pellets already in flight lost their stored horizontal speed on
+impact at 1407 and 1411. The original slots at `$1228` and `$1268`
+retain `+$0600` at offset `+$1A` in routine `$08` before retirement.
+`$81:A2C4` does not advance a pellet again during that transfer.
+The initial attachment is still needed to select this path. Named saves
+now retain the attachment, its initialization tick and each link's head
+reference. The legacy positional layout stays unchanged. Older saves
+that omitted these data cannot recover them unambiguously.
+
+### Small explosion viewport
+
+The second recording creates a hidden `$02/05` burst at 656. Initialization
+at `$81:EE97` submits the image through `$82:80B4`, retaining the slot even
+when the image falls outside the draw window. On later updates `$81:EEB2`
+tests the new scroll and retires it if still outside. At native size the
+window relative to camera top left is [-32, 288) by [-16, 240). The slot
+is free at 657. This check runs after the camera only for original X1 slots.
+
+### Next main-task delay
+
+At 2324 the first Bee Blader's falling road section enters the drawing
+queue. The current model does not cover work from that collapsing
+section. The first unmatched video boundary is 2325.
+
+### Remaining deck impact reservations
+
+The post-camera small-explosion comparison in the externally paced runs
+matches slot, integer position and visibility on 91/91 first-encounter
+samples and 88/91 second-encounter samples containing a burst. The latter
+differ at 665, 673 and 681. The positions and visibility match, but a
+burst takes slot 0 instead of 2, 1 and 1 respectively. This occurs after
+the deck lands and is separate from the first clock mismatch.
+
+The original uses two stationary effects even though the player does not
+see them on these routes. At `$82:E6C1` and `$82:E6C6` the deck calls
+`$82:E6D4` with initial flags `$00` and `$40`. Each call independently
+reserves an effect through `$82:82D3`, copies the integer coordinates and
+sets `$22/03`. The final wreck impact at `$82:BB7A` reserves one `$22/04`
+at body X and Y + 16. Animation at `$82:F618` continues outside the
+extended draw window tested by `$82:808F`.
+
+| Recording | First sample | Position | Addresses | Logic updates |
+| --- | ---: | --- | --- | ---: |
+| First deck | 2386 | 2672, 616 | `$1968`, `$1988` | 29 |
+| First wreck | 2411 | 2708, 592 | `$1928` | 35 |
+| Second deck | 659 | 3312, 616 | `$1928`, `$1988` | 29 |
+| Second wreck | 685 | 3348, 592 | `$1948` | 35 |
+
+The second deck repeats sample 659. Both captures cross a movie boundary
+before all effects retire. The existing import checks cover stationary
+effects already present in the next saved state. Creation from the
+live deck and wreck is still missing. Neither the entry image checks nor
+the restored controller tests certify this part of the sequence.
 
 ## Group 7 needs the intermediate polls
 

@@ -6,6 +6,10 @@ using System.Reflection;
 
 namespace XSharp.Serialization;
 
+/// <summary>Field added after the legacy positional layout was frozen.</summary>
+[AttributeUsage(AttributeTargets.Field)]
+public sealed class NamedSnapshotOnlyAttribute : Attribute { }
+
 /// <summary>Stable field/event identity for snapshots that must survive a rename.</summary>
 [AttributeUsage(AttributeTargets.Field | AttributeTargets.Event)]
 public sealed class SnapshotMemberAttribute : Attribute

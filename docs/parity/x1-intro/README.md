@@ -140,8 +140,8 @@ The [highway graphics scheduler](highway-graphics.md) models groups 1 through
 [splitters](splitter-retirement.md) that request those transfers. The
 [charge clock](../x1-charge-admission.md) also runs during the spawn beam.
 The autonomous opening matches the tracked controller, motion, camera,
-charge and graphics fields through sample 1399 after the READY handoff.
-At 1400 the original still has a pending main task. See the scheduler notes
+charge and graphics fields through sample 2324 after the READY handoff.
+At 2325 the first falling deck still has a pending main task. See the scheduler notes
 for the difference between this test and the externally paced diagnostics.
 
 See [video and logic clocks](video-holds.md) for 110 repeated logic samples

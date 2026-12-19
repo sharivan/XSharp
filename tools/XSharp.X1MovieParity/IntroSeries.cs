@@ -239,6 +239,7 @@ internal static partial class Program
                 frame++;
             }
             var restored = new HashSet<byte>();
+            bool restoredMainTask = false;
             var restoredGroups = new HashSet<int>();
             void RoundTrip()
             {
@@ -256,9 +257,9 @@ internal static partial class Program
                     // Departure handlers still run when the stage clock stops.
                     int offset = frame * 8192;
                     bool exiting = scene[offset + 0x1F9B] == 4 && scene[offset + 0xBAA] is 0x1A or 0x18;
-                    // --intro-main-clock supplies only pending main-task
-                    // boundaries. Decoder overruns must come from the engine.
-                    if (mainClock && scene[offset-8192+0xB9D] == 0xFF ||
+                    // Supply only outstanding main-task boundaries. An engine
+                    // wait must consume the input itself, exactly once.
+                    if (mainClock && !engine.PendingX1MainTask && scene[offset-8192+0xB9D] == 0xFF ||
                         clip < paceUntil && !exiting && scene[offset+0xB9C] == scene[offset-8192+0xB9C])
                         ConsumeHeldInput();
                     else
@@ -273,6 +274,13 @@ internal static partial class Program
                             "Snapshot lost the pending music command");
                         Console.WriteLine($"Restored suspended music command ${command:X2}");
                     }
+                    if (snapshots && engine.PendingX1MainTask && !restoredMainTask)
+                    {
+                        RoundTrip();
+                        Require(engine.PendingX1MainTask, "Snapshot lost the pending main task");
+                        restoredMainTask = true;
+                        Console.WriteLine("Restored pending main task");
+                    }
                     if (snapshots && engine.HighwayGraphicsSample is { Busy: true, Group: > 0 } sample &&
                         restoredGroups.Add(sample.Group))
                     {
@@ -281,7 +289,7 @@ internal static partial class Program
                     }
                 }
                 if (snapshots && clip == 0)
-                    Require(restoredGroups.IsSupersetOf([1, 2, 3]), "Missing highway snapshots");
+                    Require(restoredMainTask && restoredGroups.IsSupersetOf([1, 2, 3, 4]), "Missing highway snapshots");
                 if (snapshots && clip == 6)
                     Require(restored.SetEquals([0x23, 0x24, 0x25, 0x26]), "Missing suspended controller snapshots");
             }

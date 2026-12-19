@@ -138,8 +138,9 @@ does not say when a task yields or how much work remains before VBlank.
 The [carrier transfer model](README.md#autonomous-transfer-timing) now
 accounts for all 40 repeated samples in clip 6 from the requested music
 and graphics work. The [highway model](highway-graphics.md) accounts for
-an early decoder overrun at sample 494 in clip 0. The main task still
-overruns independently at 1400. Clips 0–5 require a broader model of task
+decoder overruns at 494 and 1882 in clip 0 and 45 missed main-task
+dispatches during the Crusher encounters. The first unmatched wait is
+at 2325 during the Bee Blader deck collapse. Clips 0–5 require a broader model of task
 progress and available CPU budget, including variable decoder work,
 actor and OAM work, NMI transfers and audio acknowledgements. Preserve
 the distinction between sampling the controller, resuming a task and

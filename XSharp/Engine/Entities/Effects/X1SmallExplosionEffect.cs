@@ -1,5 +1,6 @@
 using System;
 using System.Buffers.Binary;
+using XSharp.Engine.Content;
 using XSharp.Math.Fixed;
 
 namespace XSharp.Engine.Entities.Effects;
@@ -55,4 +56,35 @@ internal sealed class X1SmallExplosionEffect : ExplosionEffect, IX1SmallPoolEffe
 
     public int NativeSlot { get; set; } = -1;
     public override bool InitializeInCurrentUpdate => Engine.UpdatePlayerPhysicsBeforeActors;
+    public override bool UpdateAfterCamera => Engine.UseOriginalObjectSlots && Engine.CurrentGame == OriginalGame.X1;
+
+    // $81:EE97 submits the first image through $82:80B4 but leaves a
+    // hidden burst allocated until the next small-effect pass.
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();
+        if (UpdateAfterCamera)
+            Visible = InDrawWindow();
+    }
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (!UpdateAfterCamera)
+            return;
+
+        // $81:EEB2 tests the new scroll before advancing the animation.
+        Visible = InDrawWindow();
+        if (!Visible)
+            Kill();
+    }
+
+    private bool InDrawWindow()
+    {
+        if (Engine.Camera is not { } camera)
+            return true;
+        var view = Engine.WorldCameraLeftTop;
+        return !OutsideX1Viewport(Origin.X.Floor() - view.X.Floor(), Origin.Y.Floor() - view.Y.Floor(),
+            camera.Width.Floor(), camera.Height.Floor());
+    }
 }

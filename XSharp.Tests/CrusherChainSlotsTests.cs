@@ -28,6 +28,37 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
+    public void RestoredHeadRetiresItsCarrierAndAllSevenLinksTogether()
+    {
+        var body = PrepareCrusher();
+        int frame = AttemptCrusherChain(body);
+        var head = Assert.Single(engine.Entities.OfType<CrusherHead>());
+        var links = engine.Entities.OfType<CrusherChain>().ToArray();
+        Assert.Equal(7, links.Length);
+
+        // Each entity's named members deserialize by value. The links may be
+        // enumerated before the carrier, so rebinding must not depend on order.
+        using var stream = new MemoryStream();
+        using var serializer = new XSharp.Serialization.BinarySerializer(stream);
+        serializer.WriteSnapshotHeader();
+        serializer.WriteObject(head.Motion);
+        stream.Position = 0;
+        Assert.True(serializer.ReadSnapshotHeader());
+        head.Motion = Assert.IsType<CrusherMotion>(serializer.ReadObject());
+        Assert.NotSame(head.Motion, body.Motion);
+        foreach (IEntitySnapshotListener link in links)
+            link.OnSnapshotRestored();
+        ((IEntitySnapshotListener)body).OnSnapshotRestored();
+        Assert.Same(head.Motion, body.Motion);
+        Assert.All(links, link => Assert.Same(head.Motion, link.Motion));
+
+        head.Motion.Despawn();
+        StepCrusher(frame + 1);
+        Assert.True(body.MarkedToRemove || !body.Alive);
+        Assert.All(links, link => Assert.True(link.MarkedToRemove || !link.Alive));
+    }
+
+    [Fact]
     public void CrusherLinksKeepTheirOwnFractionsAndReserveTheFirstSevenSmallSlots()
     {
         engine.UseOriginalObjectSlots = true;

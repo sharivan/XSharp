@@ -7,6 +7,53 @@ namespace XSharp.Tests;
 public sealed class SnapshotSchemaTests
 {
     [Serializable]
+    public sealed class LegacyShot
+    {
+        [SnapshotMember("vx")] public int Velocity = 123;
+    }
+
+    [Serializable]
+    public sealed class CurrentShot
+    {
+        [NamedSnapshotOnly] public byte? Pose;
+        [NamedSnapshotOnly] public long? SpawnFrame;
+        [SnapshotMember("vx")] public int Velocity;
+    }
+
+    private sealed class ShotReader(Stream stream) : BinarySerializer(stream)
+    {
+        public override Type ResolveTypeName(string name) =>
+            name == typeof(LegacyShot).AssemblyQualifiedName ? typeof(CurrentShot) : base.ResolveTypeName(name);
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void ShotAdditionsPreserveLegacyLayoutAndRoundTripWithMetadata(bool named, bool currentWriter)
+    {
+        using var bytes = new MemoryStream();
+        using (var writer = new BinarySerializer(new BinaryWriter(bytes, System.Text.Encoding.UTF8, true)))
+        {
+            if (named) writer.WriteSnapshotHeader();
+            if (currentWriter)
+                writer.WriteObject(new CurrentShot { Pose = 0, SpawnFrame = 456, Velocity = 123 });
+            else
+                writer.WriteObject(new LegacyShot());
+            writer.WriteInt(0x12345678);
+        }
+        bytes.Position = 0;
+        using var reader = new ShotReader(bytes);
+        Assert.Equal(named, reader.ReadSnapshotHeader());
+        var shot = Assert.IsType<CurrentShot>(reader.ReadObject());
+        Assert.Equal(named && currentWriter ? (byte?)0 : null, shot.Pose);
+        Assert.Equal(named && currentWriter ? (long?)456 : null, shot.SpawnFrame);
+        Assert.Equal(123, shot.Velocity);
+        Assert.Equal(0x12345678, reader.ReadInt());
+    }
+
+    [Serializable]
     public sealed class RemovedPayload { public int Value = 51; }
     [Serializable]
     public sealed class OldState

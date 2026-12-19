@@ -2,6 +2,7 @@ using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Timing;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
@@ -9,8 +10,16 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X1;
 
-internal sealed class CrusherHead : Enemy
+internal sealed class CrusherHead : Enemy, IX1HighwayController
 {
+    void IX1HighwayController.Measure(ref X1HighwayMainWork work, int x)
+    {
+        work.Head(Motion.HeadPhase == 4 && Motion.HeadStep is 4 or 6);
+        // Allocation and $82:85C4 initialization do not submit a head.
+        if (FrameCounter >= 3 && Visible && InX1Viewport())
+            work.Submit(Crusher.Parts(Motion.HeadAnimation.Frame), x);
+    }
+
     internal CrusherMotion Motion = null!;
     // The head can outlive its carrier and its entity slot.
     internal bool NativeCarrier;
@@ -127,6 +136,7 @@ internal sealed class CrusherHead : Enemy
                 return false;
             }
             var link = links[i] = Engine.Entities.Create<CrusherChain>().Target;
+            link.Head = Engine.Entities.GetReferenceTo(this);
             link.Motion = Motion;
             link.Part = count - 1 - i;
             link.NativeSlot = slot;
@@ -145,7 +155,8 @@ internal sealed class CrusherHead : Enemy
             !string.Equals(source.GetString(), Crusher.Data.Art.RomSha1, StringComparison.OrdinalIgnoreCase))
             return;
         var layout = Engine.World.ForegroundLayout;
-        CrusherTerrain.BreakGround(origin, CrusherServices.Tile, Set);
+        var edits = CrusherTerrain.BreakGround(origin, CrusherServices.Tile, Set);
+        Engine.RecordX1HighwayBreak(edits.Columns, edits.Neighbors);
         void Set(Vector point, int id)
         {
             if (layout.GetSceneFrom(point) != null)
@@ -195,8 +206,24 @@ internal sealed class CrusherHead : Enemy
     }
 }
 
-internal sealed class CrusherChain : Sprite, IX1SmallPoolEffect
+internal sealed class CrusherChain : Sprite, IX1SmallPoolEffect, IX1HighwayController, IEntitySnapshotListener
 {
+    [XSharp.Serialization.NamedSnapshotOnly]
+    internal EntityReference<CrusherHead> Head;
+
+    void IEntitySnapshotListener.OnSnapshotRestored()
+    {
+        if (Head?.Target is { Motion: { } shared })
+            Motion = shared;
+    }
+
+    void IX1HighwayController.Measure(ref X1HighwayMainWork work, int x)
+    {
+        work.Link();
+        if (Visible)
+            work.Submit(Crusher.Parts(animation.Frame), x);
+    }
+
     internal CrusherMotion Motion = null!;
     internal int Part;
     public int NativeSlot { get; internal set; }
@@ -277,8 +304,14 @@ internal sealed class CrusherChain : Sprite, IX1SmallPoolEffect
 
 /// <summary>Small pool10/sub0 selects Crusher assembly20/script3. This is a silent
 /// non-damaging transient, not enemy-projectile10 or a copy of the carrier.</summary>
-internal sealed class CrusherBurst : Sprite, IX1SmallPoolEffect
+internal sealed class CrusherBurst : Sprite, IX1SmallPoolEffect, IX1HighwayController
 {
+    void IX1HighwayController.Measure(ref X1HighwayMainWork work, int x)
+    {
+        if (Visible)
+            work.Submit(Crusher.Parts(animation.Frame), x);
+    }
+
     public int NativeSlot { get; private set; }
     public override bool InitializeInCurrentUpdate => true;
     public override bool UpdateAfterCamera => true;

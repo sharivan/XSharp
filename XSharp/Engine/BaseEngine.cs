@@ -2245,7 +2245,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         playbacking = Demo.Mode is DemoMode.Playback or DemoMode.Completed;
         // NMI reads the controller during transfers. The mapped key history,
         // gameplay clock and RNG only advance at the next full stage update.
-        if (pendingMusic != null || missedDispatches != 0)
+        if (PendingX1MainTask || pendingMusic != null || missedDispatches != 0)
             return AdvanceX1Transfer();
         AdvanceNativePauseMusic();
 
@@ -4132,6 +4132,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         }
 
         serializer.Resolve();
+        foreach (var listener in Entities.OfType<IEntitySnapshotListener>())
+            listener.OnSnapshotRestored();
         RestorePlayerArmorRuntime(armorRuntimeState);
         RestorePlayerBusterRuntime(busterRuntimeState);
         RestoreBusterChargeSoundRuntime(chargeAudioState);

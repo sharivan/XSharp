@@ -866,8 +866,23 @@ def check_highway_prefix(run):
     for field in ('position', 'velocity', 'playerController', 'camera', 'hp', 'rng', 'trafficMotion',
                   'trafficAnimation', 'smokeSlotMotion', 'actorPositions', 'busterMotion', 'gunVoltControl',
                   'splitterState', 'graphicsQueue', 'graphicsTiles', 'chargeOccupancy', 'chargeImage', 'chargePose'):
-        check(run['exact'].get(field, 0) and run['firstMismatch'].get(field, 2416) >= 1400,
+        check(run['exact'].get(field, 0) and run['firstMismatch'].get(field, 2416) >= 2325,
               f"Intro highway transfer changed {field} at {run['firstMismatch'].get(field)}")
+
+    # Keep the unassisted run accountable for hidden and submitted work,
+    # including controllers whose lifetime ends before the first Bee.
+    for count, fields in (
+            (628, ('crusherMotionHP',)), (640, ('crusherHeadMotionHP',)),
+            (225, ('gunVoltPositionHP', 'gunVoltControl')),
+            (451, ('crusherDebrisAllocation', 'crusherDebrisPosition', 'crusherDebrisVelocity',
+                   'crusherDebrisAnimation', 'crusherDebrisTimer', 'crusherDebrisVisibility')),
+            (249, ('crusherChainAllocation', 'crusherChainPosition', 'crusherChainAnimation',
+                   'crusherChainVisibility')),
+            (46, ('crusherBurstAllocation', 'crusherBurstPosition', 'crusherBurstAnimation',
+                  'crusherBurstVisibility'))):
+        for field in fields:
+            check(run['exact'].get(field) == count and field not in run['firstMismatch'],
+                  f'Autonomous Crusher encounter regression: {field}')
 
 
 def check_highway_ticks(traces, restored, scene):
@@ -883,13 +898,13 @@ def check_highway_ticks(traces, restored, scene):
         check(obj['frame'] == frame and obj['clip'] == 0, f'Highway sample missing at {frame}')
         tick = obj['gameplayTick']
         # The two READY handoff samples use their own teleport clock.
-        if 236 <= frame < 1400:
+        if 236 <= frame < 2325:
             expected = (scene[frame * SIZE + 0xB9C] - scene[(frame-1) * SIZE + 0xB9C]) % 256
             check(expected in (0, 1) and tick - prior == expected, f'Highway dispatch mismatch at {frame}')
             true_holds += int(expected == 0)
         prior = tick
     check(next(traces, None) is None and next(restored, None) is None, 'Extra highway sample')
-    return dict(firstDispatch=236, lastDispatch=1399, holds=true_holds, snapshotSamples=count)
+    return dict(firstDispatch=236, lastDispatch=2324, holds=true_holds, snapshotSamples=count)
 
 
 def check_transfer_ticks(traces, restored, native, last_gameplay):
@@ -1160,7 +1175,7 @@ def check_regressions(result):
     clock = result['clips'][6]['runs']['clock4']
     highway = result['clips'][0]['runs']['transfers0']
     check_highway_prefix(highway)
-    check(highway['timing'] == dict(firstDispatch=236, lastDispatch=1399, holds=1, snapshotSamples=2182),
+    check(highway['timing'] == dict(firstDispatch=236, lastDispatch=2324, holds=47, snapshotSamples=2182),
           'Incomplete autonomous highway timing check')
     for clip, expected, splitters in [(0, 60, 1119), (2, 42, 697)]:
         main = result['clips'][clip]['runs'][f'main{clip}']

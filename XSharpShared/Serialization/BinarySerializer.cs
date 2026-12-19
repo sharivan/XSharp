@@ -1186,6 +1186,9 @@ public partial class BinarySerializer : Serializer, IDisposable
         return false;
     }
 
+    private static bool SkipPositionalField(FieldInfo field) =>
+        field.IsDefined(typeof(NotSerializableAttribute)) || field.IsDefined(typeof(NamedSnapshotOnlyAttribute));
+
     protected override void OnFieldDeserialized(FieldInfo field, object instance, string name, object value)
     {
         if (value == null && Future != null)
@@ -1317,8 +1320,7 @@ public partial class BinarySerializer : Serializer, IDisposable
                     var fields = type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
                     foreach (var field in fields)
                     {
-                        var attribute = Attribute.GetCustomAttribute(field, typeof(NotSerializableAttribute));
-                        if (attribute != null)
+                        if (SkipPositionalField(field))
                             continue;
 
                         string name = field.Name;
@@ -1433,8 +1435,7 @@ public partial class BinarySerializer : Serializer, IDisposable
                     var fields = type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
                     foreach (var field in fields)
                     {
-                        var attribute = Attribute.GetCustomAttribute(field, typeof(NotSerializableAttribute));
-                        if (attribute != null)
+                        if (SkipPositionalField(field))
                             continue;
 
                         string name = field.Name;

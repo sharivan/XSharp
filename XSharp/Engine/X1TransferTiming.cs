@@ -6,6 +6,7 @@ using System.Text.Json;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Enemies.GunVolt;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Timing;
 
@@ -20,6 +21,12 @@ public interface IX1MusicTransferClient
 
 /// <summary>Traffic using the X1 small-effects pass and a vehicle-sized OBJ list.</summary>
 public interface IX1HighwayTraffic { }
+
+/// <summary>Optional X1 content contributes work without an engine dependency on its assembly.</summary>
+public interface IX1HighwayController
+{
+    void Measure(ref X1HighwayMainWork work, int x);
+}
 
 public abstract partial class BaseEngine
 {
@@ -44,6 +51,15 @@ public abstract partial class BaseEngine
 
     public X1GraphicsSample HighwayGraphicsSample { get; private set; }
     private X1HighwayGraphics highwayGraphics;
+    private X1HighwayMainWork terrainWork;
+    private int priorHighwayTiles;
+    public bool PendingX1MainTask { get; private set; }
+
+    public void RecordX1HighwayBreak(int columns, int neighbors)
+    {
+        if (TimeX1Transfers && CurrentLevel == 0)
+            terrainWork.BreakTerrain(columns, neighbors);
+    }
 
     private bool TimeX1Transfers => UseX1TransferTiming && CurrentGame == OriginalGame.X1 &&
         PlayerPhysics is StrictMegaManXPhysicsProfile && UpdatePlayerPhysicsBeforeActors;
@@ -59,20 +75,42 @@ public abstract partial class BaseEngine
     private void FinishX1HighwayGraphics()
     {
         HighwayGraphicsSample = default;
-        if (!highwayGraphics.Active)
-            return;
-        if (!TimeX1Transfers || Player == null || Camera == null)
+        var main = terrainWork;
+        terrainWork = default;
+        if (!TimeX1Transfers || CurrentLevel != 0 || Player == null || Camera == null)
         {
+            priorHighwayTiles = 0;
             highwayGraphics = default;
             return;
         }
         int columns = X1HighwayWork.ChangedColumns(lastCameraLeftTop.X.Floor(), Camera.Left.Floor());
         var (parts, tiles) = Player.X1HighwayPose();
+        main.Submit(parts, Player.Origin.X.Floor() - Camera.Left.Floor());
+        int left = Camera.Left.Floor();
         int cars = 0, smoke = 0, shots = 0;
         foreach (var entity in aliveEntities)
         {
             if (entity.MarkedToRemove || !entity.Alive)
                 continue;
+            int x = entity.Origin.X.Floor() - left;
+            switch (entity)
+            {
+                case IX1HighwayController controller:
+                    controller.Measure(ref main, x);
+                    break;
+                case GunVolt gun:
+                    main.GunVolt(gun.OriginalControl.Image, x);
+                    break;
+                case BusterLemon:
+                    main.Shot(1, x);
+                    break;
+                case BusterSemiCharged semi:
+                    main.Shot(semi.Hitting || semi.Exploding ? 6 : 8, x);
+                    break;
+                case X1LemonImpact or X1SmallExplosionEffect:
+                    main.Submit(4, x);
+                    break;
+            }
             if (entity is IX1HighwayTraffic)
                 cars++;
             else if (entity is X1BossSmoke { UpdateAfterCamera: true })
@@ -83,6 +121,11 @@ public abstract partial class BaseEngine
                 tiles += shot.X1TransferTiles;
             }
         }
+        PendingX1MainTask = main.Overruns(columns, priorHighwayTiles);
+        priorHighwayTiles = tiles;
+        if (PendingX1MainTask || !highwayGraphics.Active)
+            return;
+
         var work = new X1HighwayWork(columns, parts, Player.X1BusterChargeState.Phase >= 4,
             Player.Falling, cars, smoke, shots, tiles);
         highwayGraphics = highwayGraphics.Advance(work, out var sample, out bool overrun);
@@ -91,7 +134,8 @@ public abstract partial class BaseEngine
             missedDispatches++;
     }
 
-    private sealed record TransferState(MusicCall Call, int MissedDispatches, X1HighwayGraphics Graphics = default);
+    private sealed record TransferState(MusicCall Call, int MissedDispatches, X1HighwayGraphics Graphics = default,
+        int PriorTiles = 0, bool MainTask = false);
     private MusicCall pendingMusic;
     private int missedDispatches;
     private Entity activeTransferClient;
@@ -170,6 +214,11 @@ public abstract partial class BaseEngine
     // update (world, camera, PostThink and outputs) must finish exactly once.
     private bool AdvanceX1Transfer()
     {
+        if (PendingX1MainTask)
+        {
+            PendingX1MainTask = false;
+            return false;
+        }
         if (pendingMusic is not { } call)
         {
             if (highwayGraphics.Active)
@@ -203,12 +252,16 @@ public abstract partial class BaseEngine
     {
         pendingMusic = null;
         missedDispatches = 0;
+        priorHighwayTiles = 0;
+        PendingX1MainTask = false;
+        terrainWork = default;
         highwayGraphics = default;
         HighwayGraphicsSample = default;
     }
 
-    internal string CaptureX1Transfers() => pendingMusic == null && missedDispatches == 0 && !highwayGraphics.Active ? null :
-        JsonSerializer.Serialize(new TransferState(pendingMusic, missedDispatches, highwayGraphics));
+    internal string CaptureX1Transfers() => pendingMusic == null && missedDispatches == 0 && !highwayGraphics.Active &&
+        priorHighwayTiles == 0 && !PendingX1MainTask ? null :
+        JsonSerializer.Serialize(new TransferState(pendingMusic, missedDispatches, highwayGraphics, priorHighwayTiles, PendingX1MainTask));
 
     internal void RestoreX1Transfers(string data)
     {
@@ -218,7 +271,8 @@ public abstract partial class BaseEngine
             return;
         }
         var state = JsonSerializer.Deserialize<TransferState>(data);
-        if (state == null || state.MissedDispatches is < 0 or > 1 || !state.Graphics.IsValid())
+        if (state == null || state.MissedDispatches is < 0 or > 1 || !state.Graphics.IsValid() ||
+            (uint)state.PriorTiles > 255 || state.MainTask && (state.Call != null || state.MissedDispatches != 0))
             throw new InvalidDataException("Invalid X1 transfer clock.");
         if (state.Call is { } call)
         {
@@ -234,6 +288,9 @@ public abstract partial class BaseEngine
                 throw new InvalidDataException("Invalid suspended X1 controller pass.");
         }
         HighwayGraphicsSample = default;
+        terrainWork = default;
+        priorHighwayTiles = state.PriorTiles;
+        PendingX1MainTask = state.MainTask;
         highwayGraphics = state.Graphics;
         pendingMusic = state.Call;
         missedDispatches = state.MissedDispatches;

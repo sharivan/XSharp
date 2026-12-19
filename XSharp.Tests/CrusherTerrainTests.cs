@@ -23,12 +23,12 @@ public sealed class CrusherTerrainTests
         }
         void Set(Vector point, int map) => maps[(point.X.Floor() & ~15, point.Y.Floor() & ~15)] = map;
 
-        CrusherTerrain.BreakGround((1808, 351.5), Tile, Set);
+        Assert.Equal((2, 1), CrusherTerrain.BreakGround((1808, 351.5), Tile, Set));
         Assert.Equal(2, maps.Count);
         Assert.Equal(0x300, maps[(1792, 368)]);
         Assert.Equal(0x302, maps[(1808, 368)]);
 
-        CrusherTerrain.BreakGround((1808, 367), Tile, Set);
+        Assert.Equal((2, 3), CrusherTerrain.BreakGround((1808, 367), Tile, Set));
         Assert.Equal(4, maps.Count);
         Assert.Equal(0x303, maps[(1792, 368)]);
         Assert.Equal(0x305, maps[(1808, 368)]);
@@ -57,7 +57,7 @@ public sealed class CrusherTerrainTests
             writes.Add((key.Item1, key.Item2, map));
         }
 
-        CrusherTerrain.BreakGround((56.75, 40.75), Tile, Set);
+        Assert.Equal((1, 4), CrusherTerrain.BreakGround((56.75, 40.75), Tile, Set));
         Assert.Equal(new[]
         {
             (64, 64, 0x307),

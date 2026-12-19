@@ -6,6 +6,7 @@ using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Timing;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -13,8 +14,32 @@ namespace XSharp.Enemies.X1;
 
 /// <summary>X1 body0F with its separately damageable hostile-pool09 head.
 /// The shared source-derived model retains their signals and independent lifetimes.</summary>
-public sealed class Crusher : OriginalAnimatedEnemy
+public sealed class Crusher : OriginalAnimatedEnemy, IX1HighwayController, IEntitySnapshotListener
 {
+    void IEntitySnapshotListener.OnSnapshotRestored()
+    {
+        // Snapshot members are stored by value. The head can outlive its
+        // carrier, so its copy is authoritative for the linked assembly.
+        if (headReference?.Target is { Motion: { } shared })
+            Motion = shared;
+        if (Motion != null)
+            OriginalAnimation = Motion.BodyAnimation;
+    }
+
+    // Number of OBJ entries at the start of each assembly in sheet $20.
+    internal static int Parts(int image)
+    {
+        ReadOnlySpan<byte> counts = [12, 9, 8, 9, 16, 13, 12, 13, 16, 13, 12, 13, 2, 2, 2, 7, 2, 1, 1, 1, 1, 1, 4, 4, 7, 8, 9];
+        return (uint)image < counts.Length ? counts[image] : 0;
+    }
+
+    void IX1HighwayController.Measure(ref X1HighwayMainWork work, int x)
+    {
+        work.Carrier(Motion.Patrolling);
+        if (ControllerAge >= 2 && Visible && InX1Viewport())
+            work.Submit(Parts(Motion.BodyAnimation.Frame), x);
+    }
+
     public static EnemyDefinition Data { get; } = new(typeof(Crusher), new(EnemyMotion.Wave, Health: 4, Damage: 4), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
     internal CrusherMotion Motion { get; private set; } = null!;

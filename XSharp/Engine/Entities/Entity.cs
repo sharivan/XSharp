@@ -19,6 +19,12 @@ public interface ILinkedSpawn
     IEnumerable<Entity> SpawnCompanions { get; }
 }
 
+/// <summary>Reconnect shared runtime objects once every entity reference in a snapshot resolves.</summary>
+public interface IEntitySnapshotListener
+{
+    void OnSnapshotRestored();
+}
+
 public enum TouchingKind
 {
     VECTOR,

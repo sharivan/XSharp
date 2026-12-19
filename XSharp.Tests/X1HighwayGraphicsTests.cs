@@ -6,6 +6,68 @@ namespace XSharp.Tests;
 
 public sealed class X1HighwayGraphicsTests
 {
+    [Fact]
+    public void BreakingTheLowerLayerCanMissTheDispatchWithFewerVisibleParts()
+    {
+        // USA Rev 1. Two neighboring drill impacts share the same pair of
+        // carriers, offscreen chain and Gun Volt. The first finishes despite
+        // submitting three more OBJ. The second rebuilds the damaged row above.
+        var work = new X1HighwayMainWork();
+        work.Submit(8, 128);
+        work.Carrier(false);
+        work.Head(true);
+        work.Carrier(false);
+        work.Head(false);
+        work.Submit(13, 140);
+        work.Submit(1, 140);
+        work.GunVolt(0, 235);
+        for (int i = 0; i < 7; ++i)
+            work.Link();
+        work.Shot(1, 160);
+        work.Submit(4, 220);
+
+        var upper = work;
+        upper.Submit(4, 220);
+        upper.BreakTerrain(2, 1);
+        foreach (int slot in new[] { 9, 10, 11, 12, 13, 14 })
+            upper.Debris(false, slot);
+        Assert.False(upper.Overruns(0, 29));
+
+        var lower = work;
+        lower.Shot(1, 175);
+        lower.BreakTerrain(2, 3);
+        foreach (int slot in new[] { 7, 15, 16, 17, 18, 19 })
+        {
+            lower.Debris(false, null);
+            lower.Debris(false, slot);
+        }
+        Assert.True(lower.Overruns(0, 31));
+        Assert.True(lower.Clocks(0, 31) > upper.Clocks(0, 29));
+    }
+
+    [Fact]
+    public void OffscreenSearchAndCullingCostTimeButDoNotEnableTheModelByThemselves()
+    {
+        var work = new X1HighwayMainWork();
+        for (int i = 0; i < 4; ++i)
+            work.GunVolt(0, 128);
+        Assert.False(work.Overruns(0, 0));
+        work.Carrier(false);
+        Assert.True(work.Overruns(0, 0));
+
+        var clipped = new X1HighwayMainWork();
+        clipped.Submit(13, 267);
+        Assert.True(clipped.Clocks(0, 0) > 0);
+        var visible = new X1HighwayMainWork();
+        visible.Submit(13, 128);
+        Assert.True(clipped.Clocks(0, 0) < visible.Clocks(0, 0));
+        var crowded = clipped;
+        clipped.Debris(false, 0);
+        crowded.Debris(false, 20);
+        Assert.Equal(20 * 140, crowded.Clocks(0, 0) - clipped.Clocks(0, 0));
+        Assert.Equal(27 * 256, crowded.Clocks(0, 27) - crowded.Clocks(0, 0));
+    }
+
     // USA Rev 1 group 1. The sequence begins on the column crossing.
     // Each item is the pose part count, prior actor workload and new
     // player tile request. The overrun is not supplied to the scheduler.

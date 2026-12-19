@@ -7,13 +7,15 @@ namespace XSharp.Engine.Timing;
 public readonly record struct X1HighwayWork(int Columns, int PlayerParts, bool Charging, bool Falling,
     int Traffic, int Exhaust, int FullShots, int TileRequests)
 {
+    internal const int DispatchBudget = 267500;
+
     // $80:B5FE compares 8-pixel columns of the foreground and half-speed background.
     public static int ChangedColumns(int previous, int current) =>
         ((previous >> 3) == (current >> 3) ? 0 : 1) + ((previous >> 4) == (current >> 4) ? 0 : 1);
 
     // Rates estimated from the decoder progress on adjacent sweeps. One
     // controller can consume time even when every OBJ is horizontally culled.
-    internal int Available => System.Math.Max(0, 267500 - 22500 * Columns - 2000 * PlayerParts
+    internal int Available => System.Math.Max(0, DispatchBudget - 22500 * Columns - 2000 * PlayerParts
         - (Charging ? 20000 : 0) - (Falling ? 8000 : 0) - 31000 * Traffic - 6500 * Exhaust - 12000 * FullShots);
 }
 
