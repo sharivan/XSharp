@@ -137,6 +137,14 @@ reach the framebuffer. With `XSHARP_TEST_ROM_X1_REV1` and the numbered
 captures, the suite checks the invisible color controller across all
 seven movies even if the PNG sequences are unavailable.
 
+For a full visual capture audit, set `XSHARP_TEST_X1_INTRO_VIDEO` to
+a directory with subdirectories `0` through `6`. Each contains `normal`
+and `stepped` from the same BK2. Set `XSHARP_TEST_X1_INTRO_CAPTURES`
+to the corresponding numbered legacy captures. Run
+`python -B -m unittest discover -s tools/parity -p test_x1_intro_video.py`.
+The small receipt test runs even without those external files. Only the
+full capture test reads all PNGs and memory digests.
+
 When `Iceless.bk2` is present under `%ProgramFiles%/BizHawk/Movies` (or
 `XSHARP_TEST_MOVIES`), the runner additionally executes the muted production
 engine using the retained original trace and the imported level. No emulator,

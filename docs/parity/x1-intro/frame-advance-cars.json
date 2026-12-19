@@ -1,0 +1,41 @@
+{
+  "movie_sha256": "91B17A980A160000248CFDC1636E4E4DC5AE009CF7B638E89679374A72D06BA8",
+  "rom_sha1": "C65216760BA99178100A10D98457CF11496C2097",
+  "core": "BSNESv115+",
+  "frames": 489,
+  "movie": "X1 Intro Stage (cars before Vile).bk2",
+  "memory_sha256": "3CEA2B2268669C3CDEA07FC4DA30D35D675F83A053AA089B47FC68D94F7FF2A7",
+  "scene_sha256": "90C4E91FD20074D07F3623E8AA3F40490013E98F64B589A3F25E866BD8D2335C",
+  "trace_sha256": "046C5D39C8FF711FA614DCA5E937C2458C0DA6FE917368ED0B2D9DB66BBD6EC4",
+  "samplesIncludingInitial": 490,
+  "domains": [
+    "WRAM:131072",
+    "VRAM:65536",
+    "CGRAM:512",
+    "OAM:544"
+  ],
+  "distinctImages": 489,
+  "orderedImageDigestSHA256": "0F13109245DEF351DDB016CF72372AE36DCC4488E51FE84BBC9170F02B21ABE6",
+  "legacy": {
+    "images": 9,
+    "matching": 5,
+    "otherMatchingIndices": {
+      "132": [
+        131
+      ],
+      "300": [
+        299
+      ],
+      "340": [
+        338
+      ],
+      "370": [
+        368
+      ]
+    },
+    "sceneMatches": true,
+    "traceMatches": true
+  },
+  "normalSeconds": 64.667,
+  "steppedSeconds": 67.194
+}

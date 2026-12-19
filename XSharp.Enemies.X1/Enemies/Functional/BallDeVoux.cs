@@ -13,6 +13,10 @@ namespace XSharp.Enemies.X1;
 /// animation-driven ball travel. Detailed original-stage calibration is deferred.</summary>
 public sealed class BallDeVoux : OriginalAnimatedEnemy
 {
+    public override byte? OriginalObjectPalette => Engine is { CurrentGame: XSharp.Engine.Content.OriginalGame.X1, CurrentLevel: 0 }
+        ? PaletteName == "flashingPalette" ? (byte)0 : (byte)5
+        : null;
+
     public static EnemyDefinition Data
     {
         get;

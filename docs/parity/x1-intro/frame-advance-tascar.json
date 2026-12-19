@@ -1,0 +1,68 @@
+{
+  "movie_sha256": "0561BFAA1E6C987FA71737F56362BA09328DFA2D37EA03701C038FF36BD19A87",
+  "rom_sha1": "C65216760BA99178100A10D98457CF11496C2097",
+  "core": "BSNESv115+",
+  "frames": 1170,
+  "movie": "X1 Intro Stage (TAScar).bk2",
+  "memory_sha256": "C9EA045BDD80DC09955001E85B075A622975DC9D5DA16A44750A127E8C01FF70",
+  "scene_sha256": "D63522F20FFC95D50FB3F56DF5A3223A59F6CF039E717976E5969784D2080EA1",
+  "trace_sha256": "77AC1D4A7BB6CC143CC51179F6E06B980DAE42CC5B37A57AA2FAD64AAEED2072",
+  "samplesIncludingInitial": 1171,
+  "domains": [
+    "WRAM:131072",
+    "VRAM:65536",
+    "CGRAM:512",
+    "OAM:544"
+  ],
+  "distinctImages": 1165,
+  "orderedImageDigestSHA256": "D591091FA7482D8EC640BBCCC81A53B9FF3422B20085CFFF7AA11C41693008BD",
+  "legacy": {
+    "images": 19,
+    "matching": 6,
+    "otherMatchingIndices": {
+      "132": [
+        131
+      ],
+      "300": [
+        299
+      ],
+      "340": [
+        338
+      ],
+      "370": [
+        368
+      ],
+      "616": [
+        614
+      ],
+      "658": [
+        656
+      ],
+      "691": [
+        689
+      ],
+      "766": [
+        764
+      ],
+      "820": [
+        818
+      ],
+      "912": [
+        911
+      ],
+      "985": [
+        983
+      ],
+      "1042": [
+        1040
+      ],
+      "1104": [
+        1103
+      ]
+    },
+    "sceneMatches": true,
+    "traceMatches": true
+  },
+  "normalSeconds": 139.533,
+  "steppedSeconds": 143.71
+}

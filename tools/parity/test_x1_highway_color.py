@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 import unittest
 
+from compare_x1_intro import audit_highway_light
 from audit_x1_highway_color import advance, audit, audit_video, check_image, check_sample, read_anchors
 
 
@@ -33,6 +34,19 @@ class HighwayColorTests(unittest.TestCase):
         self.frame[0xBCF] = 6
         self.slot = memoryview(self.frame)[0x1D08:0x1D18]
         self.slot[:] = bytes.fromhex('01 00 00 00 00 6F 13 05 00 00 11 00 00 00 00 00')
+
+    def test_replay_checks_logical_lifetime_and_invisible_scratch_state(self):
+        light = dict(Phase=0, Level=0, Left=4975, Gap=5, Wait=0, Parameter=0)
+        actor = dict(type='HighwayLight', Alive=True, MarkedToRemove=False, highwayLight=light)
+        self.assertEqual((True, True), audit_highway_light([actor], self.frame))
+        self.assertEqual((False, False), audit_highway_light([], self.frame))
+        self.assertEqual((False, False), audit_highway_light([actor, actor], self.frame))
+        light['Gap'] += 1
+        self.assertEqual((True, False), audit_highway_light([actor], self.frame))
+        self.slot[:] = bytes(16)
+        self.assertEqual((False, False), audit_highway_light([actor], self.frame))
+        actor['MarkedToRemove'] = True
+        self.assertIsNone(audit_highway_light([actor], self.frame))
 
     def test_revision_checked_before_using_the_table(self):
         with self.assertRaises(ValueError):

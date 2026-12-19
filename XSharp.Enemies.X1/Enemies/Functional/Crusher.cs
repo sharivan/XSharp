@@ -16,6 +16,8 @@ namespace XSharp.Enemies.X1;
 /// The shared source-derived model retains their signals and independent lifetimes.</summary>
 public sealed class Crusher : OriginalAnimatedEnemy, IX1HighwayController, IEntitySnapshotListener
 {
+    public override byte? OriginalObjectPalette => PaletteName == "flashingPalette" ? (byte)0 : (byte)5;
+
     void IEntitySnapshotListener.OnSnapshotRestored()
     {
         // Snapshot members are stored by value. The head can outlive its

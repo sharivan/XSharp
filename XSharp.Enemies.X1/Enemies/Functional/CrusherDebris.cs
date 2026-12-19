@@ -51,6 +51,8 @@ internal sealed class CrusherDebrisMotion
 
 internal sealed class CrusherDebris : Sprite, IX1GravityPoolEffect, IX1HighwayController
 {
+    public override byte? OriginalObjectPalette => 5;
+
     byte IX1GravityPoolEffect.StoredGravity => CrusherDebrisMotion.Gravity;
 
     void IX1HighwayController.Measure(ref X1HighwayMainWork work, int x)

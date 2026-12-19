@@ -18,6 +18,11 @@ public enum BombBeenBombState
 
 public class BombBeenBomb : Sprite, IFSMEntity<BombBeenBombState>
 {
+    // The blast switches from assembly $24 to $25 and bypasses OBJ color math.
+    public override byte? OriginalObjectPalette => Engine is { CurrentGame: OriginalGame.X1, CurrentLevel: 0 }
+        ? PaletteName == BombBeen.BlastSheet ? (byte)2 : (byte)6
+        : null;
+
     #region Precache
     [Precache]
     internal static void Precache()

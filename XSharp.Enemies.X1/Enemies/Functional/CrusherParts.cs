@@ -12,6 +12,8 @@ namespace XSharp.Enemies.X1;
 
 internal sealed class CrusherHead : Enemy, IX1HighwayController
 {
+    public override byte? OriginalObjectPalette => PaletteName == "flashingPalette" ? (byte)0 : (byte)5;
+
     void IX1HighwayController.Measure(ref X1HighwayMainWork work, int x)
     {
         work.Head(Motion.HeadPhase == 4 && Motion.HeadStep is 4 or 6);
@@ -208,6 +210,8 @@ internal sealed class CrusherHead : Enemy, IX1HighwayController
 
 internal sealed class CrusherChain : Sprite, IX1SmallPoolEffect, IX1HighwayController, IEntitySnapshotListener
 {
+    public override byte? OriginalObjectPalette => 5;
+
     [XSharp.Serialization.NamedSnapshotOnly]
     internal EntityReference<CrusherHead> Head;
 
@@ -306,6 +310,8 @@ internal sealed class CrusherChain : Sprite, IX1SmallPoolEffect, IX1HighwayContr
 /// non-damaging transient, not enemy-projectile10 or a copy of the carrier.</summary>
 internal sealed class CrusherBurst : Sprite, IX1SmallPoolEffect, IX1HighwayController
 {
+    public override byte? OriginalObjectPalette => 5;
+
     void IX1HighwayController.Measure(ref X1HighwayMainWork work, int x)
     {
         if (Visible)

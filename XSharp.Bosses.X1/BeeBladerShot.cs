@@ -18,6 +18,8 @@ namespace XSharp.Bosses.X1;
 // $82:8E72. Both projectiles share the owner's sheet and the $1428 pool.
 internal sealed class BeeBladerShot : Enemy
 {
+    public override byte? OriginalObjectPalette => 4;
+
     // Rev 1 $82:8EB3 scales both $86:EE87 direction words by eight.
     private static readonly int RoundHorizontal = X1JammingerData.Horizontal(20) * 8;
     private static readonly int RoundUpward = X1JammingerData.Upward(20) * 8;

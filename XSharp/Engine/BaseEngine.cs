@@ -1276,6 +1276,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (PauseMenu?.SettingsEnabled == true)
             PrecacheNativeSettingsPresentation();
         PrecacheHUDLayoutImages();
+        PrepareHighwayLighting();
         if (clock.IsRunning) simulationClock.Reset();
     }
 
@@ -1464,6 +1465,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     private void ClearEntities()
     {
+        DisposeHighwayLighting();
         liveStage?.Clear();
         Entities.Clear();
         aliveEntities.Clear();
@@ -3149,6 +3151,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         DisposeResource(whitePixelTexture);
         DisposeResource(blackPixelTexture);
         DisposeResource(stageTexture);
+        DisposeHighwayLighting();
         DisposeSnesColorComposition();
         DisposeScanlineScroll();
 
@@ -3329,6 +3332,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             if (!RenderGigaColorWorld())
             {
+                BeginHighwayLighting();
                 bool lower = drawDownLayer && GameplayLayerVisible("foreground");
                 bool actors = drawSprites && GameplayLayerVisible("actors");
                 bool upper = drawUpLayer && GameplayLayerVisible("foreground");
@@ -3364,7 +3368,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         }
         finally
         {
-            RenderBackgroundPalette = null;
+            RenderBackgroundPalette = RenderForegroundPalette = null;
+            highwayIntensity = null;
             renderingShakenWorld = false;
         }
 

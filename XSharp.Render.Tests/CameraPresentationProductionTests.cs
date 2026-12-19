@@ -7,6 +7,9 @@ using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Games;
+using XSharp.Engine.Entities.Logical;
+using XSharp.Engine.Graphics;
+using Pixel = XSharp.Graphics.Color;
 using XSharp.Engine.Levels;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed.Geometry;
@@ -44,6 +47,7 @@ public sealed class CameraPresentationProductionTests
         }
         public GameKeys Input { get; set; }
         public bool Observe { get; set; }
+        public Action<FadingControl, Palette>? InspectColors { get; set; }
         public Vector PresentedPlayer { get; private set; }
         public Vector PresentedCamera { get; private set; }
         protected override GameKeys ReadFrameInput(out bool nextFrame) { nextFrame = true; return Input; }
@@ -56,6 +60,7 @@ public sealed class CameraPresentationProductionTests
         {
             base.RenderSprite(texture, palette, fading, box, transform, repeatX, repeatY);
             SpriteDraws?.Add((texture, fading, box.LeftTop));
+            InspectColors?.Invoke(fading, palette);
         }
         public override bool TryRenderRegion(XSharp.Graphics.ITexture texture, XSharp.Engine.Graphics.Palette palette,
             FadingControl fading, Box source, Vector position, XSharp.Math.Geometry.Matrix transform)
@@ -124,6 +129,62 @@ public sealed class CameraPresentationProductionTests
         });
     }
 
+    private static void CheckSubtraction(Palette source, Palette displayed, int level)
+    {
+        if (level == 0)
+        {
+            Assert.Same(source, displayed);
+            return;
+        }
+        Assert.NotSame(source, displayed);
+        var original = new Pixel[source.Capacity];
+        var actual = new Pixel[source.Capacity];
+        source.CopyColors(original);
+        displayed.CopyColors(actual);
+        Assert.Contains(original, pixel => pixel.A != 0);
+        for (int i = 0; i < original.Length; i++)
+        {
+            var pixel = original[i];
+            if (pixel.A == 0)
+                Assert.Equal(0, actual[i].A);
+            else
+            {
+                uint rgb = XSharp.Graphics.Snes.SnesTileRenderer.SubtractFixedColor((uint)pixel.ToBgra(),
+                    level, level, level >> 1);
+                Assert.Equal((rgb & 0xFFFFFF) | ((uint)pixel.A << 24), (uint)actual[i].ToBgra());
+            }
+        }
+    }
+
+    [HostTheory]
+    [InlineData("direct3d11")]
+    [InlineData("opengl")]
+    public void HighwayLightAffectsOnlyForegroundAndHighObjectBanks(string driver)
+    {
+        RunHost(driver, "00", engine =>
+        {
+            var light = engine.Entities.OfType<HighwayLight>().Single();
+            var seen = new HashSet<int>();
+            engine.Player.GodMode = true;
+            engine.Input = GameKeys.RIGHT;
+            engine.InspectColors = (owner, palette) =>
+            {
+                if (owner != engine.Player.FadingControl)
+                    return;
+                int level = light.Control.Level;
+                if (!seen.Add(level))
+                    return;
+                Assert.Same(engine.Player.Palette, palette);
+                Assert.Same(engine.BackgroundPalette, engine.World.BackgroundLayout.Palette);
+                CheckSubtraction(engine.ForegroundPalette, engine.World.ForegroundLayout.Palette, level);
+            };
+            for (int i = 0; i < 280 && seen.Count < 8; i++)
+                BaseEngine.RunSingleFrame();
+            Assert.Equal(Enumerable.Range(0, 8), seen.Order());
+            Assert.Same(engine.ForegroundPalette, engine.World.ForegroundLayout.Palette);
+        });
+    }
+
     [RotorTheory]
     [InlineData("direct3d11")]
     [InlineData("opengl")]
@@ -138,6 +199,19 @@ public sealed class CameraPresentationProductionTests
             engine.Camera.FocusOn = engine.Player;
             engine.Entities.OfType<CameraEventSpawner>().Single().RestartScan();
             engine.Input = GameKeys.RIGHT;
+            bool checkedLighting = false;
+            engine.InspectColors = (owner, palette) =>
+            {
+                if (checkedLighting)
+                    return;
+                var body = engine.Entities.OfType<BeeBlader>().FirstOrDefault(s => s.FadingControl == owner);
+                if (body == null)
+                    return;
+                var light = engine.Entities.OfType<HighwayLight>().Single();
+                Assert.Equal(7, light.Control.Level);
+                CheckSubtraction(body.Palette.UnshadedSource!, palette, 7);
+                checkedLighting = true;
+            };
             bool heardRotor = false;
             engine.NativeSoundRequested += request =>
                 heardRotor |= request is { Game: OriginalGame.X1, Command: 0x1C, Source: "BeeBladerRotor" };
@@ -171,6 +245,7 @@ public sealed class CameraPresentationProductionTests
                 }
             }
             Assert.Equal(4, images.Count);
+            Assert.True(checkedLighting);
             Assert.True(heardRotor, $"{driver}: missing Bee Blader rotor sound request.");
             Assert.True(checkedEdge, $"{driver}: never observed Bee Blader body image zero.");
         });

@@ -13,6 +13,38 @@ public sealed class X1SpikyControlTests
     {
         var c=new X1SpikyControl();c.Initialize((100,109),(200,109),sample??Floor);return c;
     }
+    [Theory]
+    [InlineData(624, 368, 0, 0, 0x34, 364, 4)]
+    [InlineData(3936, 342, 0xC0, 0x58, 0, 342, 0)]
+    public void FirstHighwayDispatchClassifiesTheResolvedSurfaceBeforeRolling(
+        int x, int y, byte fractionX, byte fractionY, byte tile, int resolvedY, byte contact)
+    {
+        var wheel = new X1SpikyControl();
+        var startX = FixedSingle.FromPixelsAndSubPixels(x, fractionX);
+        var startY = FixedSingle.FromPixelsAndSubPixels(y, fractionY);
+        wheel.Initialize((startX, startY), (x - 100, y), p => p.Phase == 3 ? tile : (byte)0);
+        Assert.Equal(new Vector(startX, FixedSingle.FromPixelsAndSubPixels(resolvedY, fractionY)), wheel.Origin);
+        Assert.Equal(2, wheel.Phase);
+        Assert.Equal(0, wheel.Subphase);
+        Assert.Equal(contact, wheel.Contact);
+        Assert.Equal(tile, wheel.Below);
+        Assert.Equal(5, wheel.Grade);
+        Assert.Equal(3, wheel.Animation.Remaining);
+    }
+
+    [Fact]
+    public void InitialSlopeContactSelectsSlopeModeWithoutAnExtraRoll()
+    {
+        byte Slope(X1TerrainSample p) => p.Phase == 3 ? (byte)1 : (byte)0;
+        var wheel = Body(Slope);
+        Assert.Equal(1, wheel.Grade);
+        Assert.Equal(2, wheel.Subphase);
+        Assert.Equal(0, wheel.SlopePhase);
+        var atContact = wheel.Origin;
+        wheel.Advance(Slope);
+        Assert.Equal(atContact, wheel.Origin);
+        Assert.Equal(2, wheel.SlopePhase);
+    }
     [Fact]
     public void FlatRollingRetainsTheConstantNativeSpeedAndFrameProgram()
     {
@@ -47,7 +79,8 @@ public sealed class X1SpikyControlTests
     public void SlopesUseTheirOwnAccelerationAndAdvanceAnimationTwice(byte tile,byte grade,int acceleration)
     {
         byte Terrain(X1TerrainSample p)=>p.Phase==3?tile:(byte)0;
-        var c=Body(Terrain);c.Advance(Terrain);Assert.Equal(grade,c.Grade);Assert.Equal((byte)2,c.Subphase);
+        // Approach the slope from flat terrain. Initial contact is covered separately.
+        var c=Body();c.Advance(Terrain);Assert.Equal(grade,c.Grade);Assert.Equal((byte)2,c.Subphase);
         Vector position=c.Origin;c.Advance(Terrain);
         Assert.Equal(position,c.Origin);Assert.Equal((byte)2,c.SlopePhase);Assert.Equal(1,c.Animation.Remaining);
         c.Advance(Terrain);Assert.Equal(384+acceleration,c.Horizontal);

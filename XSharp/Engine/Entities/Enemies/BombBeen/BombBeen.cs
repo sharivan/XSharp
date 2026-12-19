@@ -15,6 +15,10 @@ public enum BombBeenState
 
 public class BombBeen : Enemy, IFSMEntity<BombBeenState>
 {
+    public override byte? OriginalObjectPalette => Engine is { CurrentGame: XSharp.Engine.Content.OriginalGame.X1, CurrentLevel: 0 }
+        ? PaletteName == "flashingPalette" ? (byte)0 : (byte)6
+        : null;
+
     #region StaticFields
     public static readonly Color[] PALETTE =
     [

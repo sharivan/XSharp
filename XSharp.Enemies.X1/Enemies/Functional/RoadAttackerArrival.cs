@@ -13,6 +13,8 @@ namespace XSharp.Enemies.X1;
 // handle a pose selected before the factory activates the sprite.
 internal sealed partial class RoadAttackerPassenger : Enemy
 {
+    public override byte? OriginalObjectPalette => PaletteName == "flashingPalette" ? (byte)0 : (byte)4;
+
     internal const string Sheet = "X1IntroPassenger";
     private const int InitialArmorHealth = 127; // $83:CF8B
     private int frame;

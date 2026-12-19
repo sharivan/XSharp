@@ -14,6 +14,8 @@ namespace XSharp.Enemies.X1;
 /// <summary>X1 Intro driver, moving platform and stopped chassis.</summary>
 public sealed partial class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1BusterTarget, IPlayerUpdateObserver, IPlayerSolidContactSource, IX1HighwayController, IEntitySnapshotListener
 {
+    public override byte? OriginalObjectPalette => PaletteName == "flashingPalette" ? (byte)0 : (byte)4;
+
     void IEntitySnapshotListener.OnSnapshotRestored()
     {
         // Both fields are stored by value. The controller advances Wheels
@@ -419,6 +421,15 @@ public sealed partial class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, 
 
 internal sealed class RoadAttackerBody : Sprite
 {
+    // $81:DCE0 copies the wheels' attributes, including the palette selected
+    // by the current damage pass. Do not cache a flash in the body snapshot.
+    public override byte? OriginalObjectPalette => Owner?.Target?.OriginalObjectPalette;
+    public override Palette Palette
+    {
+        get => Owner?.Target?.Palette ?? base.Palette;
+        set => base.Palette = value;
+    }
+
     internal EntityReference<RoadAttacker> Owner;
     internal XSharp.Engine.Parity.SnesObjectSlot Slot;
     public override int ControllerPriority => 200;
@@ -465,6 +476,8 @@ internal sealed class RoadAttackerBody : Sprite
 /// stage graphics, not a pose from the Road Attacker assembly.</summary>
 internal sealed class RoadAttackerShot : OriginalAnimatedEnemy, IX1HighwayController
 {
+    public override byte? OriginalObjectPalette => 0;
+
     void IX1HighwayController.Measure(ref X1HighwayMainWork work, int x) => work.RoadShot(x);
 
     public RoadAttackerShot()

@@ -9,6 +9,8 @@ namespace XSharp.Enemies.X1;
 // $82:A0DE. The clamp stays attached to the carrier after releasing the car.
 internal sealed class RoadAttackerClamp : Sprite
 {
+    public override byte? OriginalObjectPalette => 5;
+
     internal EntityReference Carrier;
     internal XSharp.Engine.Parity.SnesObjectSlot Slot;
     private int tick;

@@ -54,7 +54,7 @@ public sealed class BeeBlader : Engine.Entities.Enemies.Minibosses.BeeBlader.Bee
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
-        Engine.PrecachePalette(IntroPalette, IntroColors());
+        Engine.PrecachePalette(IntroPalette, IntroColors()).UnshadedSource = Engine.GetPaletteByName(Data.Key);
         Engine.PrecacheEntityAssets<BeeBladerShot>();
         Engine.PrecacheEntityAssets<BeeBladerDeck>();
         Engine.PrecacheEntityAssets<BeeBladerRotor>();

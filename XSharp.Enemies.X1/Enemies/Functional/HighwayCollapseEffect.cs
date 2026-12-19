@@ -7,6 +7,8 @@ namespace XSharp.Enemies.X1;
 
 internal sealed class HighwayCollapseEffect : Sprite, IX1GravityPoolEffect, IX1HighwayController
 {
+    public override byte? OriginalObjectPalette => Motion == null ? null : Motion.Debris ? (byte)7 : (byte)2;
+
     void IX1HighwayController.Measure(ref XSharp.Engine.Timing.X1HighwayMainWork work, int x)
     {
         if (work.CollapsingRoad)
@@ -118,7 +120,7 @@ internal sealed class HighwayCollapseEffect : Sprite, IX1GravityPoolEffect, IX1H
         int corner = (Motion.Image - 1) % 3;
         var source = new Box(sourceMap % 32 * 16 + (corner & 1) * 8,
             sourceMap / 32 * 16 + (corner >> 1) * 8, 8, 8);
-        Engine.TryRenderRegion(Engine.ForegroundTilemap, Engine.ForegroundPalette, FadingControl,
+        Engine.TryRenderRegion(Engine.ForegroundTilemap, Engine.World.ForegroundLayout.Palette, FadingControl,
             source, Origin.RoundToFloor() - (4, 4), XSharp.Math.Geometry.Matrix.Scaling((float)Engine.DrawScale));
     }
 

@@ -15,6 +15,10 @@ public enum SpikyState
 
 public class Spiky : Enemy, IFSMEntity<SpikyState>
 {
+    public override byte? OriginalObjectPalette => Engine is { CurrentGame: XSharp.Engine.Content.OriginalGame.X1, CurrentLevel: 0 }
+        ? PaletteName == "flashingPalette" ? (byte)0 : (byte)4
+        : null;
+
     #region StaticFields
     public static readonly Color[] PALETTE =
     [

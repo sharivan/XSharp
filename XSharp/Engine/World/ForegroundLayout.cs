@@ -9,7 +9,7 @@ namespace XSharp.Engine.World;
 
 public class ForegroundLayout : Layout
 {
-    public override Palette Palette => Engine.ForegroundPalette;
+    public override Palette Palette => Engine.RenderForegroundPalette ?? Engine.ForegroundPalette;
 
     public override ITexture Tilemap => Engine.ForegroundTilemap;
 

@@ -50,6 +50,7 @@ public sealed class X1SpikyControl
         Destruction = SuppressDrop = false; Alive = true; Visible = false; Airborne = 255;
         Terrain((ushort) (x >> 8), (ushort) (y >> 8), sample);
         Select(0);
+        UpdateSlope();
     }
     public void ShedShell()
     {
@@ -82,13 +83,19 @@ public sealed class X1SpikyControl
             Animate();
         }
         if (!Alive) return;
-        Grade = ClassifySlope();
-        if (!Bare && Grade < 4 && SlopePhase == 0) Subphase = 2;
+        UpdateSlope();
         // Native8490A0 reuses the last terrain offsets at the corrected origin.
         if (sample(new(0, (ushort) ((x >> 8) + probeX), (ushort) ((y >> 8) + probeY))) == 0x3F)
         {
             SuppressDrop = true; BeginDestruction();
         }
+    }
+    private void UpdateSlope()
+    {
+        // USA Rev 1 $82:9C2F runs after both the initialization and motion
+        // handlers. A wheel placed on a slope enters it on its next update.
+        Grade = ClassifySlope();
+        if (!Bare && Grade < 4 && SlopePhase == 0) Subphase = 2;
     }
     private void Roll(Func<X1TerrainSample, byte> sample)
     {

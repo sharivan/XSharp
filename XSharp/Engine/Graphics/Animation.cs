@@ -335,6 +335,7 @@ public class Animation : IIndexedNamedFactoryItem, IRenderable
             transform *= Matrix.Translation(-origin3) * Matrix.Scaling((float) Scale) * Matrix.Translation(origin3);
 
         var engine = BaseEngine.Engine;
+        var palette = engine.WorldSpritePalette(Sprite);
         if (frame.X1Pieces is { } assembly && !engine.Editing && rotation == 0 &&
             Scale == FixedSingle.ONE && RepeatX == 1 && RepeatY == 1)
         {
@@ -350,13 +351,13 @@ public class Animation : IIndexedNamedFactoryItem, IRenderable
                     var part = assembly.Parts[i];
                     var (x, y) = X1SpritePieces.Offset(part, mirror, Flipped || Sprite.UpsideDown);
                     if (X1SpritePieces.Submitted((int)point.X + x, (int)point.Y + y, width, height))
-                        engine.RenderSprite(part.Frame.Texture, Sprite.Palette, Sprite.FadingControl,
+                        engine.RenderSprite(part.Frame.Texture, palette, Sprite.FadingControl,
                             origin + part.Frame.BoundingBox.LeftTop, transform);
                 }
                 return;
             }
         }
-        engine.RenderSprite(texture, Sprite.Palette, Sprite.FadingControl, drawBox.LeftTop, transform, RepeatX, RepeatY);
+        engine.RenderSprite(texture, palette, Sprite.FadingControl, drawBox.LeftTop, transform, RepeatX, RepeatY);
     }
 
     internal void OnDeviceReset()

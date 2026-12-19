@@ -1,0 +1,70 @@
+{
+  "movie_sha256": "33B7F1F19346CD393A9AC55B123B589ADD7D301B1310FCF2CF74E4E7AD3344E9",
+  "rom_sha1": "C65216760BA99178100A10D98457CF11496C2097",
+  "core": "BSNESv115+",
+  "frames": 3107,
+  "movie": "X1 Intro Stage (Vile).bk2",
+  "memory_sha256": "B025945D848E95977CD9B548E56081A0A3B6223B9B4D21C10C95CC869405F44A",
+  "scene_sha256": "7C79004BA3A4BF712CAA5E0E7AA2AFF28DA40F618EACAE27368AA1E003D4DE7F",
+  "trace_sha256": "C80DB2AAAF586D8795BAB883BF4B78FEE10059B349C1290601D7B54CCC479DEC",
+  "samplesIncludingInitial": 3108,
+  "domains": [
+    "WRAM:131072",
+    "VRAM:65536",
+    "CGRAM:512",
+    "OAM:544"
+  ],
+  "distinctImages": 1988,
+  "orderedImageDigestSHA256": "7D01565A9CB55E2DBB0CEDB53224EB941823CDA39B62650D3FA559BA531418E0",
+  "legacy": {
+    "images": 27,
+    "matching": 14,
+    "otherMatchingIndices": {
+      "300": [
+        298,
+        299
+      ],
+      "340": [
+        338,
+        339
+      ],
+      "370": [
+        368
+      ],
+      "658": [
+        656
+      ],
+      "691": [
+        689
+      ],
+      "766": [
+        764
+      ],
+      "820": [
+        818
+      ],
+      "912": [
+        911
+      ],
+      "985": [
+        983
+      ],
+      "1042": [
+        1040
+      ],
+      "1182": [
+        1181
+      ],
+      "1540": [
+        1538
+      ],
+      "1695": [
+        1694
+      ]
+    },
+    "sceneMatches": true,
+    "traceMatches": true
+  },
+  "normalSeconds": 278.306,
+  "steppedSeconds": 380.443
+}

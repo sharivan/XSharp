@@ -23,6 +23,10 @@ public enum JammingerSubState
 
 public class Jamminger : Enemy, IFSMEntity<JammingerState, JammingerSubState>
 {
+    public override byte? OriginalObjectPalette => Engine is { CurrentGame: XSharp.Engine.Content.OriginalGame.X1, CurrentLevel: 0 }
+        ? PaletteName == "flashingPalette" ? (byte)0 : (byte)5
+        : null;
+
     #region StaticFields
     public static readonly Color[] PALETTE =
     [

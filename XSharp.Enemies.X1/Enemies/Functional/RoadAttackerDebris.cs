@@ -13,6 +13,8 @@ namespace XSharp.Enemies.X1;
 // X1 small effect 0F, $81:F36E. Uses the car's sheet without enemy AI or contact.
 internal sealed class RoadAttackerDebris : Sprite, IX1MovingPoolEffect, IX1HighwayController
 {
+    public override byte? OriginalObjectPalette => 4;
+
     void IX1HighwayController.Measure(ref X1HighwayMainWork work, int x) =>
         work.RoadDebris(x, Image, Visible, FrameCounter == 0 ? NativeSlot : null);
 

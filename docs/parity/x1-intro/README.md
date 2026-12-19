@@ -2279,15 +2279,21 @@ not consistently save time.
 
 | Movie | Matching samples including initial state | Distinct PNGs | Normal seconds | Stepped seconds | Old images at wrong index |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [Second Bee Blader](frame-advance.json) | 704 | 691 | 86.399 | 72.535 | See entrance windows above |
+| [First Bee Blader](frame-advance-first-bee.json) | 2,416 | 2,144 | 190.113 | 288.613 | 16 of 27 |
+| [Second Bee Blader](frame-advance.json) | 704 | 691 | 86.399 | 72.535 | 7 of 13 |
 | [Falling floor](frame-advance-falling-floor.json) | 1,109 | 1,105 | 129.065 | 145.687 | 13 of 19 |
 | [Jamminger](frame-advance-jamminger.json) | 350 | 343 | 36.011 | 75.928 | 3 of 7 |
+| [TAScar](frame-advance-tascar.json) | 1,171 | 1,165 | 139.533 | 143.710 | 13 of 19 |
+| [Cars before Vile](frame-advance-cars.json) | 490 | 489 | 64.667 | 67.194 | 4 of 9 |
+| [Vile](frame-advance-vile.json) | 3,108 | 1,988 | 278.306 | 380.443 | 13 of 27 |
 
-Across the three runs, all 2,163 PNGs and all four memory domains
-matched at their corresponding indices. Normal playback took 251.475 s
-in aggregate and the stepped runs took 294.150 s. These wall times
-include startup and file writes. Use stepping for control over sampling
-and keep normal playback as the timing reference.
+All 9,348 PNG pairs and the four memory domain hashes matched at their
+corresponding indices, including frame zero of each movie. This counts
+the shared boundaries of adjacent clips twice. Loading the movies,
+hashing the memory and writing every PNG took a combined 924.094 s in
+normal mode and 1,174.110 s in stepped mode. Some runs shared the host
+with other tests. These are sums of per-process times, not a controlled
+speed benchmark. Keep normal playback as the visual timing reference.
 
 Use the same capture commands with the corresponding movie. To audit the
 earlier sampled PNGs, supply their folder as well. For example, the falling
@@ -2298,19 +2304,23 @@ python -B tools/parity/compare_frame_advance.py normal stepped --legacy "$env:XS
 ```
 
 The optional legacy check records every matching alternative index for
-each mismatch. It leaves ambiguous matches unresolved. The two sparse
-captures had six images one update behind and ten images two updates
-behind. Their entire low WRAM streams and CSVs still match. Use the new
-normal captures for image timing. The falling floor repeats on 378, 647,
+each mismatch. Of 121 sparse images from unthrottled playback, 69 differed
+from their nominal index. Of these, 23 matched only the preceding image
+and 44 matched only the image two frames earlier. Two in Vile matched
+more than one earlier frame. All seven low WRAM streams and CSVs still
+match. Use the normal captures for image timing. The falling floor
+repeats on 378, 647,
 742 and 829 are genuine in both modes. The video clock advances while
 the logic counter and VRAM, CGRAM and OAM stay unchanged.
 
 ### Earlier evidence
 
-* Full normal and stepped runs now cover clips 1, 2 and 3. For clips
-  0 and 4 through 6 use unthrottled evidence for CPU and slot analysis
-  only. Capture any unverified visual interval at normal speed before
-  making timing claims.
+* [The seven-movie check](../../../tools/parity/test_x1_intro_video.py)
+  verifies the normal and stepped runs against the ordered digests and
+  checks the old captures separately. Supply the two directories described
+  in [regression testing](../../development/regression-testing.md).
+  This validates the capture path on BizHawk 2.11 with BSNESv115+.
+  It does not certify a full emulator state or whole-scene XSharp parity.
 * Repeated the Penguin camera run in [the camera notes](../../physics-camera-presentation.md)
   on Snes9x at 100% with frame skipping disabled. All 27 camera PNGs and
   `camera-presentation.csv` were byte-identical to the committed files, even
@@ -2366,6 +2376,38 @@ own scroll. Substituting only the current color registers fails at all
 seven changes. A single filter over the entire output would shade BG2
 incorrectly. The existing Bee Blader palette also has its own shading.
 
-This checks the native reference and capture alignment. The general
-layer and OBJ composition in XSharp, and the controller's player-death
-branch, still require separate verification.
+### Runtime lighting and controller checks
+
+The level exporter reads the 16 anchors from the source table. All three
+checkpoint events share one persistent `env_highway_light`. Its `Anchors`
+property holds the sorted pixel coordinates. The engine scans after
+camera movement and skips the inactive player slot before spawn. A zero
+HP value there would otherwise put the controller in its death phase for
+the entire stage. A mid-stage import restores the scratch words as well
+as the intensity and phase.
+
+The continuous replay compares the 16 bytes of this controller in all
+8,922 gameplay samples from the teleport handoff to teardown. It checks
+that the controller is absent in the 186 password samples. The same
+replay checks the [Spiky controller and animation](spiky.md) in 115
+samples in the opening movie and seven in the falling floor movie.
+These counts exclude the title and READY sequence.
+
+XSharp prepares transient palettes at level precache. During the world
+pass it subtracts from both foreground priorities and the
+[reviewed OBJ banks](object-palettes.md) in the range 4 to 7. Background
+and HUD draws retain their colors. The Bee Blader uses its original
+source colors before subtraction so the legacy Intro palette does not
+receive the effect twice. The render targets are rebuilt on device reset
+and discarded on teardown. Their colors are derived from the controller
+and source palette revision. They are not serialized as independent assets.
+
+The production SDL tests exercise both Direct3D 11 and OpenGL. They
+check all eight levels at submission, verify the player and BG2 use
+their original palettes, and check the Bee Blader body against one
+subtraction from its unshaded colors. The two entrance windows still
+match the expected body and rotor draw order and projected poses.
+
+The death path has synthetic tests and still needs an original capture.
+The movie checks distinguish controller state, submitted palettes and
+native frame images. Full scene pixel equivalence is still unverified.

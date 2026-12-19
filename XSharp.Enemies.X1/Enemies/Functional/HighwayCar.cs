@@ -13,6 +13,14 @@ public enum HighwayCarModel { Standard, Compact, Damaged }
 [Entity("prop_highway_car")]
 public sealed class HighwayCar : Sprite, IX1MovingPoolEffect, IX1HighwayTraffic
 {
+    public override byte? OriginalObjectPalette => Model switch
+    {
+        HighwayCarModel.Standard => 5,
+        HighwayCarModel.Compact => 6,
+        HighwayCarModel.Damaged => 7,
+        _ => null
+    };
+
     public HighwayCarModel Model { get; set; }
     public int SpeedSubpixels { get; set; } = 512;
     public bool DrawBehindPlayer { get; set; }

@@ -13,6 +13,8 @@ namespace XSharp.Enemies.X1;
 [NativeSoundGame(OriginalGame.X1)]
 public sealed class HighwayCollapse : Sprite, IX1StageObject, IPlayerUpdateObserver, IPlayerSolidContactSource, IX1HighwayController
 {
+    public override byte? OriginalObjectPalette => 7;
+
     void IX1HighwayController.Measure(ref XSharp.Engine.Timing.X1HighwayMainWork work, int x)
     {
         if (work.CollapsingRoad && Motion != null)
@@ -70,7 +72,7 @@ public sealed class HighwayCollapse : Sprite, IX1StageObject, IPlayerUpdateObser
         {
             int id = surface[i];
             if (id >= 0)
-                Engine.TryRenderRegion(Engine.ForegroundTilemap, Engine.ForegroundPalette, FadingControl,
+                Engine.TryRenderRegion(Engine.ForegroundTilemap, Engine.World.ForegroundLayout.Palette, FadingControl,
                     new Box(id % 32 * 16, id / 32 * 16, 16, 16), corner + CellOffset(i), transform);
         }
     }

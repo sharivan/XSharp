@@ -1,0 +1,77 @@
+{
+  "movie_sha256": "C2F0ED20BDD67B85FE3E4C8A5FAEE170A1D08396CB8EB467AD4E7A658A362E2B",
+  "rom_sha1": "C65216760BA99178100A10D98457CF11496C2097",
+  "core": "BSNESv115+",
+  "frames": 2415,
+  "movie": "X1 Intro Stage (ultil first Bee Blade).bk2",
+  "memory_sha256": "82E9563067DF394F6928F73DD04BF6D3182E085413145C7C362340DBC2C94F13",
+  "scene_sha256": "08388FA9F09A5D6A8BB9003FA6067364FE365C0BB362E44A84296840C2DFD2E8",
+  "trace_sha256": "E8BE881E2FB6036FE87BF4E29C5B149428586FEC4A54A23F65B73E6984C17560",
+  "samplesIncludingInitial": 2416,
+  "domains": [
+    "WRAM:131072",
+    "VRAM:65536",
+    "CGRAM:512",
+    "OAM:544"
+  ],
+  "distinctImages": 2144,
+  "orderedImageDigestSHA256": "86BC5BF6E0ED302E745609333E3B2CE785188D28567F01A37D30EC9DAF99E49B",
+  "legacy": {
+    "images": 27,
+    "matching": 11,
+    "otherMatchingIndices": {
+      "300": [
+        299
+      ],
+      "340": [
+        338
+      ],
+      "370": [
+        368
+      ],
+      "616": [
+        614
+      ],
+      "658": [
+        656
+      ],
+      "691": [
+        689
+      ],
+      "766": [
+        764
+      ],
+      "820": [
+        818
+      ],
+      "912": [
+        911
+      ],
+      "985": [
+        983
+      ],
+      "1042": [
+        1040
+      ],
+      "1104": [
+        1103
+      ],
+      "1182": [
+        1181
+      ],
+      "1416": [
+        1415
+      ],
+      "1540": [
+        1538
+      ],
+      "1695": [
+        1694
+      ]
+    },
+    "sceneMatches": true,
+    "traceMatches": true
+  },
+  "normalSeconds": 190.113,
+  "steppedSeconds": 288.613
+}

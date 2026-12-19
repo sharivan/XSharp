@@ -18,6 +18,11 @@ public enum GunVoltState
 
 public class GunVolt : Enemy, IFSMEntity<GunVoltState>
 {
+    // $82:D9EF restores the bank selected on setup from +$33 before damage.
+    public override byte? OriginalObjectPalette => Engine is { CurrentGame: XSharp.Engine.Content.OriginalGame.X1, CurrentLevel: 0 }
+        ? PaletteName == "flashingPalette" ? (byte)0 : Engine.ObjectTile switch { 1 => (byte)5, 3 => (byte)4, _ => null }
+        : null;
+
     // $82:DA58 compares the event against PLAYER X, not the camera center.
     public override bool CanSpawnFromProximity()
     {

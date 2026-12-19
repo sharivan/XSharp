@@ -27,6 +27,9 @@ public abstract class Palette : IDisposable, ISerializable
         protected set;
     }
 
+    /// <summary>Original colors for a palette with fixed lighting already baked in.</summary>
+    public Palette UnshadedSource { get; set; }
+
     public int Width => Texture.Width;
 
     public int Height => Texture.Height;

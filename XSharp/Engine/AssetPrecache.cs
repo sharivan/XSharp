@@ -178,6 +178,7 @@ public abstract partial class BaseEngine
         if (PlayerArmor.BodyPaletteName is { } armorPalette && GetPaletteByName(armorPalette) == null)
             throw new InvalidOperationException($"Armor palette '{armorPalette}' must be declared in level precache.");
         ApplyInitialWeaponOptions();
+        PrepareHighwayLighting();
         LevelAssetsPrecached = true;
     }
 }

@@ -487,9 +487,8 @@ Two earlier discrepancies were invisible in a standalone import.
   and $28/$58 for later projectiles. Losing those bytes changed the
   Road Attacker comparison starting at TAScar 243. The new check covers
   287 bomb observations, including launch, fractional position, flight
-  speed, stationary fuse, blast and retirement. It groups planted phases
-  together. Blink cadence and unused speed words after landing remain
-  outside this comparison.
+  speed, stationary fuse, blast and retirement. The [Bomb Been audit](bomb-been.md)
+  also checks the blink cadence and the retained velocity words after landing.
 * `$80:D4EA` scans $0E68 before $0EA8. During both deliveries
   `$81:DA96/$81:DAC8` read the carrier's **current** position. A recycled
   engine index could move the car first. The relative error matched the

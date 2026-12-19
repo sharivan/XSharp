@@ -70,6 +70,7 @@ internal static partial class Program
             {
                 type = e.GetType().Name, e.Index, e.Alive, e.Spawning, e.MarkedToRemove,
                 effectSlot = (e as IX1SmallPoolEffect)?.NativeSlot,
+                highwayLight = e is XSharp.Engine.Entities.Logical.HighwayLight light ? light.Control : null,
                 bomb = e is XSharp.Engine.Entities.Enemies.BombBeen.BombBeenBomb bomb ? new
                 {
                     phase = bomb.OriginalPhase, image = bomb.OriginalImage,
@@ -101,6 +102,12 @@ internal static partial class Program
                 beeRotor = e is XSharp.Bosses.X1.BeeBladerRotor rotor ? new
                 {
                     rotor.OwnerAddress, rotor.Motion.Phase, rotor.Motion.Image, rotor.Motion.SoundTimer, rotor.Motion.Gravity
+                } : null,
+                spiky = e is Spiky { OriginalControl: { } wheel } ? new
+                {
+                    wheel.Phase, wheel.Subphase, wheel.SlopePhase, wheel.Grade, wheel.Contact, wheel.Below,
+                    wheel.Side, wheel.Airborne, wheel.Gravity, wheel.DeathCounter, wheel.Horizontal, wheel.Upward,
+                    wheel.Right, wheel.Alive, wheel.Visible, wheel.Destruction, wheel.SuppressDrop, wheel.Animation
                 } : null,
                 gunVolt = e is XSharp.Engine.Entities.Enemies.GunVolt.GunVolt gun ? gun.OriginalControl : null,
                 highway = e is XSharp.Enemies.X1.HighwayCollapse { Motion: { } road } ? new

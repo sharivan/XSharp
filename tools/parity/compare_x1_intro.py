@@ -12,6 +12,7 @@ import subprocess
 from audit_x1_intro import CLIPS, SIZE, extract
 from audit_x1_lifetimes import PLACEMENTS
 from x1_highway import audit_highway
+from x1_spiky import audit_spiky
 from x1_password_screen import PasswordScreenAudit, post_stage
 from x1_lemon_impacts import audit_lemon_impacts
 from x1_bee_rotor import audit_bee_rotor
@@ -644,6 +645,24 @@ def audit_charge(entities, frame):
     return len(native) == len(actual), [p[2:] for p in native] == [p[2:] for p in actual], native == actual
 
 
+def audit_highway_light(entities, frame):
+    """Check all 16 bytes, including scratch words on holds and table boundaries."""
+    slots = [i for i in range(0x1D08, 0x1E08, 16) if frame[i] and frame[i+10] == 0x11]
+    lights = [e.get('highwayLight') for e in entities if e['type'] == 'HighwayLight'
+              and (e['Alive'] or e['Spawning']) and not e['MarkedToRemove']]
+    if not (slots or lights):
+        return None
+    if len(slots) != 1 or len(lights) != 1 or lights[0] is None:
+        return False, False
+    light = lights[0]
+    state = bytearray(16)
+    state[0], state[1], state[4] = 1, light['Phase'], light['Level']
+    state[5:7] = light['Left'].to_bytes(2, 'little')
+    state[7:9] = light['Gap'].to_bytes(2, 'little')
+    state[9:12] = bytes((light['Wait'], 0x11, light['Parameter']))
+    return True, state == frame[slots[0]:slots[0]+16]
+
+
 def audit_splitters(entities, frame):
     """All dynamic lines, including a reserved slot before its first controller update."""
     native = sorted((int.from_bytes(frame[i+5:i+7], 'little'), int.from_bytes(frame[i+8:i+10], 'little'),
@@ -686,6 +705,7 @@ def compare(rows, native, scene, first, last, trace, clip, *, imported=False, gr
         for prefix, names, observation in (
                 ('charge', ('Occupancy', 'Image', 'Pose'), audit_charge(sample['entities'], frame)),
                 ('splitter', ('Occupancy', 'State'), audit_splitters(sample['entities'], frame)),
+                ('highwayLight', ('Occupancy', 'State'), audit_highway_light(sample['entities'], frame)),
                 ('graphics', ('Queue', 'Tiles'), audit_graphics(sample, frame) if graphics else None)):
             if observation is not None:
                 counts[prefix + 'Present'] += 1
@@ -821,6 +841,12 @@ def compare(rows, native, scene, first, last, trace, clip, *, imported=False, gr
             counts['roadShellsSample'] += int(equal)
             if not equal:
                 diff.setdefault('roadShellsSample', j)
+        wheels, equal = audit_spiky(sample['entities'], frame)
+        if wheels or not equal:
+            counts['spikyPresent'] += wheels
+            counts['spikyState'] += wheels if equal else 0
+            if not equal:
+                diff.setdefault('spikyState', j)
         if clip == 2:
             bombs, equal = audit_bomb_motion(sample['entities'], frame)
             counts['bombsPresent'] += bombs
@@ -1319,6 +1345,16 @@ def check_regressions(result):
     highway = result['clips'][0]['runs']['transfers0']
     second_highway = result['clips'][1]['runs']['transfers0']
     check_highway_prefix(highway)
+    for clip, live in enumerate((2182, 703, 1108, 349, 1170, 489, 2921)):
+        continuous_run = result['clips'][clip]['runs']['transfers0']
+        exact = continuous_run['exact']
+        check(exact.get('highwayLightPresent') == exact.get('highwayLightOccupancy') ==
+              exact.get('highwayLightState') == live,
+              f'Highway light record changed at segment {clip}')
+        wheels = {0: 115, 2: 7}.get(clip, 0)
+        check(exact.get('spikyPresent', 0) == exact.get('spikyState', 0) == wheels and
+              'spikyState' not in continuous_run['firstMismatch'],
+              f'Spiky controller or animation changed at segment {clip}')
     for run in (highway, second_highway):
         check(not run['firstMismatch'], f"Autonomous highway regression: {run['firstMismatch']}")
     arrivals = result['clips'][1]['runs']

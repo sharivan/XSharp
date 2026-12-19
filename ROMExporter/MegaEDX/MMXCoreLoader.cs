@@ -1,4 +1,5 @@
 ﻿using System.Dynamic;
+using System.Globalization;
 using XSharp.Engine.Collision;
 using XSharp.Exporter.Map;
 using XSharp.Graphics;
@@ -363,6 +364,7 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
             );
         }
 
+        bool highwayLightAdded = false;
         foreach (List<EventInfo> list in eventTable)
         {
             foreach (EventInfo info in list)
@@ -423,7 +425,22 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
                     }
 
                     case 0x01:
-                        if (Type == 0 && Level == 0 && info.eventId == 0x21)
+                        if (Type == 0 && Level == 0 && info.eventId == 0x19)
+                        {
+                            // $82:F0D9 (Rev 1) checks for an existing $11 via $84:A20A.
+                            // The checkpoint entrances share one persistent controller.
+                            if (highwayLightAdded)
+                                break;
+
+                            // Both USA revisions read the same sixteen foreground positions.
+                            int table = (int)Snes2pc(0x86E4BC);
+                            props.origin = new Vector(info.xpos, info.ypos);
+                            props.Anchors = string.Join(" ", Enumerable.Range(0, 16)
+                                .Select(i => ReadWord(table + 2 * i).ToString(CultureInfo.InvariantCulture)));
+                            writer.AddEntity("env_highway_light", props);
+                            highwayLightAdded = true;
+                        }
+                        else if (Type == 0 && Level == 0 && info.eventId == 0x21)
                         {
                             // X1 $82:F54D (rev 1.0). The model and lane are independent.
                             int lane = info.eventSubId & 7;
