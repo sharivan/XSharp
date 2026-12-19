@@ -1051,8 +1051,8 @@ samples. It supplies the action signals and a substitute escape anchor.
 The default armor controller issues the first request on capture.
 The rescue controller calls the second input with the live NPC.
 
-The graphics wait at $88:963C depends on the transfer queue. XSharp
-models the observed 33 updates. $88:9773 places actor $32 at integer
+The graphics wait at $88:963C depends on the transfer queue. The
+[decode model](arrival-decode.md) predicts 33 updates from seven pages. $88:9773 places actor $32 at integer
 ship X, Y minus 64 before the bob. On clip 6 frame 211 this is
 (7490, 256). After 232 updates the ship ascends for 180 updates.
 handoff.csv joins clip 5 frames 477..489 and clip 6 frames 1..623.
@@ -1104,7 +1104,46 @@ Only the diagnostic replay uses recorded timing. At each music request
 it samples the pending live update while the original call stack remains
 present, then samples the completed update at return. The comparator
 independently checks the cue and call interval on all 37 in-call samples.
-No waits or recorded actor states are added to normal gameplay.
+The diagnostic does not introduce waits or recorded actor states into normal gameplay.
+
+### Autonomous transfer timing
+
+The `transfers6` regression uses the independent Vile import and enables
+`sv_x1_transfer_timing` under strict X1 physics. Unlike `clock6`, it has
+no clock or call-stack input from later reference samples. The engine
+estimates work from the [music payloads](music-clock.md) and the
+[graphics queue](arrival-decode.md). Both models are calibrated to this
+encounter. The option defaults to off. See [Sandbox startup](../../demos.md#optional-x1-intro-transfer-timing).
+
+Each admitted video sample consumes input. During an upload the engine
+retains the caller, the pending controller order and the entities whose
+motion has already been applied. On return it starts the prepared music,
+resumes the caller and finishes that update exactly once. The two first
+uploads also miss a dispatch after return. A graphics overrun instead
+delays the next dispatch after the current one completes. Neither wait
+pushes player input, advances the RNG or starts another logic update.
+Host pauses and presentation-only frames consume no video samples.
+
+* Across the first 2,719 video transitions, the update counter advances
+  2,679 times. All 40 repeated samples agree with the original. The
+  graphics tail accounts for one, the four audio transfers for 39.
+* Mapped player state, position, stored velocity, HP, camera, RNG and
+  carrier position agree through 2,921. The comparison includes 2,509
+  occupied actor samples, 1,805 passenger position/HP samples, 47 shot
+  samples, 37 observations inside music calls and 202 exit updates.
+* The original changes scenes at 2,922. XSharp replaces the level at
+  that point. The camera Y and subsequent RNG differ. The comparison
+  retains all 186 post-teleport samples. The 2,921 of 3,107 result is
+  specific to motion, camera and HP. Many logical and invisible entities
+  still have no native semantic mapping.
+* The separate `snapshots6` run stops input playback, restores a fresh
+  XSharp snapshot inside each of the four calls and continues from the
+  next input. It must reproduce the complete CSV and all 3,108 scene
+  observations from `transfers6`, including the initial state. Only
+  the uninterrupted run supplies the autonomous score.
+
+Regenerate older run directories for the two extra replays and the
+`gameplayTick` trace field. The original capture directories are unchanged.
 
 ### Passenger descent and release
 

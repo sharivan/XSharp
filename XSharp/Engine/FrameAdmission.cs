@@ -18,8 +18,8 @@ public abstract partial class BaseEngine
     private bool IsRecoveryWeaponHeld(Entity entity) =>
         (x3LateWeaponPass ? x3RecoveryStarted : x3RecoveryReleased) && IsPlayerWeapon(entity);
 
-    // Current-update admission is ephemeral: snapshots are taken after completed
-    // updates, and the next update starts with an empty admission override.
+    // Start each video sample with an empty admission override. A suspended
+    // controller pass restores its pending admission data on the return sample.
     internal void BeginEntityUpdateFrame()
     {
         holdPlayerForCurrentUpdate = false;

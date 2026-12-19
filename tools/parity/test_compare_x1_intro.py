@@ -5,7 +5,7 @@ from pathlib import Path
 import unittest
 
 from compare_x1_intro import (SIZE, audio_transfers, audit_arrival, audit_arrival_effects, audit_jump_guns,
-                              audit_trace, audit_video_holds, capture_motion, check_continuation, compare)
+                              audit_trace, audit_video_holds, capture_motion, check_continuation, check_transfer_ticks, compare)
 
 
 class IntroTests(unittest.TestCase):
@@ -26,6 +26,17 @@ class IntroTests(unittest.TestCase):
                 check_continuation([row], [start, dict(other, **change)])
         with self.assertRaisesRegex(ValueError, 'Incomplete arrival comparison'):
             check_continuation([row], [start])
+
+    def test_transfer_clock_detects_moved_waits_and_snapshots_even_at_equal_durations(self):
+        samples = [json.dumps(dict(frame=i, clip=6, gameplayTick=t)) for i, t in enumerate((10, 11, 11, 12))]
+        native = [dict(logic_counter=t) for t in (255, 0, 0, 1)]
+        self.assertEqual(check_transfer_ticks(iter(samples), iter(samples), native, 3),
+                         dict(dispatches=2, holds=1, snapshotSamples=4))
+        native[2]['logic_counter'] = 1
+        with self.assertRaisesRegex(ValueError, 'dispatch mismatch at 2'):
+            check_transfer_ticks(iter(samples), iter(samples), native, 3)
+        with self.assertRaisesRegex(ValueError, 'snapshot changed the scene at 1'):
+            check_transfer_ticks(iter(samples), iter([samples[0], samples[2]]), native, 3)
 
     def test_video_holds_check_the_preceding_task_and_the_actual_clock(self):
         rows = [None, dict(frame=1, lag=0)]

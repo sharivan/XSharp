@@ -24,7 +24,7 @@ HOST = ROOT / 'tools/XSharp.X1MovieParity/bin/Release/net9.0-windows7.0/XSharp.X
 # Type $1A scrolls a background, $3C is a HUD portrait. Neither is a world sprite.
 ACTORS = {**PLACEMENTS, 0x12: 'RoadAttackerBody', 0x1B: 'RoadAttackerClamp',
           0x32: 'RoadAttackerPassenger', 0x33: 'Zero'}
-RUNS = [('chain', 0, 6), *[(f'local{i}', i, i) for i in range(1, 5)], ('cars', 5, 6), ('local6', 6, 6), ('clock6', 6, 6),
+RUNS = [('chain', 0, 6), *[(f'local{i}', i, i) for i in range(1, 5)], ('cars', 5, 6), ('local6', 6, 6), ('clock6', 6, 6), ('transfers6', 6, 6),
         *[(f'paced{i}', i, i) for i in (0, 1, 2)], ('paced4', 4, 6), ('clock4', 4, 6)]
 
 
@@ -41,10 +41,14 @@ def replay(captures, output):
     startup = subprocess.STARTUPINFO()
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     startup.wShowWindow = 0
-    for name, first, last in RUNS:
+    for name, first, last in [*RUNS, ('snapshots6', 6, 6)]:
         mode = '--intro-paced' if name.startswith('paced') else '--intro'
         if name in ('clock4', 'clock6'):
             mode = '--intro-clock'
+        if name == 'transfers6':
+            mode = '--intro-transfers'
+        if name == 'snapshots6':
+            mode = '--intro-transfer-snapshots'
         subprocess.run([str(HOST), mode, str(captures), str(LEVEL), str(output / name), str(first), str(last)],
                        cwd=ROOT, startupinfo=startup, check=True, timeout=600)
 
@@ -808,6 +812,26 @@ def check_continuation(continuous, standalone):
     return len(continuous)
 
 
+def check_transfer_ticks(traces, restored, native, last_gameplay):
+    """Validate autonomous gameplay admissions and the independent snapshot continuation."""
+    prior = None
+    holds = 0
+    for i, row in enumerate(native):
+        sample = next(traces, None)
+        check(sample is not None and sample == next(restored, None),
+              f'Intro transfer snapshot changed the scene at {i}')
+        data = json.loads(sample)
+        check(data['frame'] == i and data['clip'] == 6, f'Missing transfer sample {i}')
+        tick = data['gameplayTick']
+        if 0 < i <= last_gameplay:
+            expected = (row['logic_counter'] - native[i - 1]['logic_counter']) % 256
+            check(expected in (0, 1) and tick - prior == expected, f'Intro transfer dispatch mismatch at {i}')
+            holds += int(expected == 0)
+        prior = tick
+    check(next(traces, None) is None and next(restored, None) is None, 'Extra transfer sample')
+    return dict(dispatches=last_gameplay - holds, holds=holds, snapshotSamples=len(native))
+
+
 def report(captures, output):
     groups = defaultdict(dict)
     for name, first, last in RUNS:
@@ -824,6 +848,12 @@ def report(captures, output):
         results = score(captures, groups, traces)
         for trace in traces.values():
             check(next(trace, None) is None, 'Extra scene records')
+    live, saved = output / 'transfers6', output / 'snapshots6'
+    check(sha(live / 'engine.csv') == sha(saved / 'engine.csv'), 'Snapshot altered the transfer replay')
+    with (captures / '6/frames.csv').open(encoding='utf-8-sig') as stream:
+        native = [dict(logic_counter=int(row['logic_counter'])) for row in csv.DictReader(stream)]
+    with gzip.open(live / 'scene.jsonl.gz') as trace, gzip.open(saved / 'scene.jsonl.gz') as restored:
+        results[6]['runs']['transfers6']['timing'] = check_transfer_ticks(trace, restored, native, 2719)
     return dict(level=sha(LEVEL), wholeSceneParity=False, clips=results)
 
 
@@ -1008,7 +1038,7 @@ def check_regressions(result):
         run = result['clips'][segment]['runs'][name]
         check(run['continuationUpdates'] == run['frames'] == (489 if segment == 5 else 3107),
               f'Incomplete continuation check: {segment} {name}')
-    for name, segment in (('cars', 5), ('local6', 6), ('clock6', 6)):
+    for name, segment in (('cars', 5), ('local6', 6), ('clock6', 6), ('transfers6', 6)):
         run = result['clips'][segment]['runs'][name]
         initial = run['initial']
         check(initial['first'] == initial['last'] == 0 and initial['frames'] == 1 and
@@ -1042,6 +1072,24 @@ def check_regressions(result):
         check(encounter['exact'].get(metric, 0) > 0 and encounter['firstMismatch'].get(metric, 3108) > prefix,
               f'Encounter regression: {metric}')
     clock = result['clips'][6]['runs']['clock4']
+    autonomous = result['clips'][6]['runs']['transfers6']
+    check(autonomous['timing'] == dict(dispatches=2679, holds=40, snapshotSamples=3108),
+          'Missing autonomous X1 clock or save/restore observations')
+    check_vile_flashes(autonomous)
+    for count, metrics in [
+            (37, ('musicUploadPresent', 'musicUploadCue')),
+            (47, ('busterPresent', 'busterMotion')),
+            (104, ('armPresent', 'armMotionVisibility')),
+            (202, ('exitPresent', 'exitController', 'exitPose')),
+            (413, ('boardingClampPresent', 'boardingClampMotionImage')),
+            (495, ('smokePresent', 'smokeCount', 'smokeVelocity', 'smokePosition', 'smokeSlotMotion', 'smokeAllocation')),
+            (1805, ('passengerPresent', 'passengerPositionHP')),
+            (1938, ('rescueAnimationPresent', 'rescueAnimation')),
+            (1939, ('rescuePresent', 'rescueController')),
+            (2509, ('actorsPresent', 'actorPositions', 'actorRoster'))]:
+        for metric in metrics:
+            check(autonomous['exact'].get(metric) == count and metric not in autonomous['firstMismatch'],
+                  f'Autonomous carrier transfer regression: {metric}')
     check_vile_flashes(clock)
     for run in (clock, encounter):
         check(run['arrivalByLogicTick'] == dict(landingCamera=26, landingDust=26),

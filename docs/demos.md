@@ -106,8 +106,23 @@ also restore a carrier in flight or holding X before passenger deployment,
 the stopped unloaded Road Attacker pair, supported temporary big ammo,
 road fragments and ongoing small explosions when present. A held player
 requires the corresponding carrier and its prepared assets. Later portions
-of the fight need separate adapters. The first music upload in Vile still
-has different timing in autonomous playback.
+of the fight need separate adapters.
+
+### Optional X1 Intro transfer timing
+
+With strict X1 physics, run `sv_x1_transfer_timing 1` before the carrier
+encounter or before `playdemo`. To enable it at startup set
+`XSHARP_CVAR_SV_X1_TRANSFER_TIMING=1`. The default is 0. The setting
+models four music uploads and the passenger graphics queue. It does
+not change playback speed or require original ROM data at runtime.
+During a wait the engine consumes a video input but preserves the last
+gameplay input for button edge detection. A request already in progress
+finishes even if the setting changes. XSharp demos record the initial
+setting and reject an incompatible playback configuration.
+
+For the Vile movie the [timing comparison](parity/x1-intro/README.md#autonomous-transfer-timing)
+covers the encounter through teleport. Other causes of slow frames in
+the Intro and the next scene still require separate analysis.
 
 Load the same game and stage in the Sandbox, configure the desired profile and wait until the player stands still. Use `playdemo "movie.bk2" partial` for an initialized standing, walking or ladder start. The importer sets position, subpixels, velocity, facing, HP, camera and RNG before input row zero. It also reads X1 camera limits when valid, the walking restart timer and charge fields. The import replaces the four armor slots and sets the session HP capacity override before restoring the recorded HP. Use `set player_max_health 0` to return to normal capacity progression. Other inventory, most active entities and pending events remain from the current session. It cannot guarantee identical simulation. Other startup phases, riding and unsupported actions need separate adapters. A failed validation leaves playback idle.
 

@@ -118,7 +118,8 @@ internal static partial class Program
         };
         trace.WriteLine(JsonSerializer.Serialize(new
         {
-            clip, frame, upload, rescuePlayer, engine.GameplayBrightness, exitPhase = player?.VictoryPhase.ToString(),
+            clip, frame, upload, gameplayTick = engine.FrameCounter, rescuePlayer,
+            engine.GameplayBrightness, exitPhase = player?.VictoryPhase.ToString(),
             exitWait = player?.VictoryTimer, entities
         }));
     }
@@ -126,7 +127,7 @@ internal static partial class Program
     // --intro <capture root> <level> <empty output> <first clip> <last clip>
     // The first scene anchors the player once. No subsequent state, actor or
     // cadence information is fed back into the simulation at clip boundaries.
-    private static int IntroSeries(ReplayEngine engine, string root, string output, int first, int last, int paceUntil)
+    private static int IntroSeries(ReplayEngine engine, string root, string output, int first, int last, int paceUntil, bool snapshots)
     {
         Require(first >= 0 && last >= first && last <= 6, "Invalid Intro clip range");
         // Native checkpoint 2 in the carrier sequence has no exported starting
@@ -184,7 +185,7 @@ internal static partial class Program
             {
                 RequireMutedOutput(engine);
                 Require(engine.Demo.Position == frame, $"Input not consumed at {clip}/{frame}");
-                TraceScene(trace, engine, clip, frame, upload);
+                TraceScene(trace, engine, clip, frame, upload ?? engine.PendingX1MusicCommand);
                 var p = engine.Player;
                 var view = engine.WorldCameraLeftTop.RoundToFloor();
                 var actors = engine.Entities.OfType<Sprite>().Where(s => (s.Alive || s.Spawning) && !s.MarkedToRemove &&
@@ -234,6 +235,7 @@ internal static partial class Program
                 RecordSample();
                 frame++;
             }
+            var restored = new HashSet<byte>();
             engine.NativeMusicRequested += DuringUpload;
             try
             {
@@ -247,7 +249,22 @@ internal static partial class Program
                     else
                         BaseEngine.RunSingleFrame();
                     RecordSample();
+                    // Separate save/load regression. The autonomous comparison
+                    // never restores state after the one-time movie import.
+                    if (snapshots && engine.PendingX1MusicCommand is byte command && restored.Add(command))
+                    {
+                        var host = (IDemoStateHost)engine;
+                        var state = host.CaptureDemoState();
+                        engine.Demo.StopPlayback();
+                        host.RestoreDemoState(state);
+                        engine.Demo.StartInputPlayback(movie, frame);
+                        Require(engine.PendingX1MusicCommand == command && engine.UseX1TransferTiming,
+                            "Snapshot lost the pending music command");
+                        Console.WriteLine($"Restored suspended music command ${command:X2}");
+                    }
                 }
+                if (snapshots)
+                    Require(restored.SetEquals([0x23, 0x24, 0x25, 0x26]), "Missing suspended controller snapshots");
             }
             finally
             {

@@ -1,6 +1,7 @@
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Timing;
 using XSharp.Gameplay.X1;
 using XSharp.Engine.Levels;
 using XSharp.Objects.X1;
@@ -22,6 +23,8 @@ internal sealed partial class RoadCarrierMotion
     internal Vector Arrival;
     internal bool Finished;
     private int transferTicks;
+    internal bool DecoderOverran => Step == 8 &&
+        X1TransferBudget.ArrivalOverruns(X1TransferBudget.ArrivalUpdates - transferTicks);
     internal RoadAttackerArrival Passenger;
     internal bool HoldingPlayer => Phase == 10 && Step >= 4 &&
         (Step < 10 || Passenger is { Ready: false, Aborted: false });
@@ -122,8 +125,8 @@ internal sealed partial class RoadCarrierMotion
                 if (distance is >= -8 and < 8)
                 {
                     Step = 8;
-                    // Recorded transfer delay in Vile, excluding repeated clocks.
-                    transferTicks = 33;
+                    // Group 8 starts decoding on this update, before the next stage dispatch.
+                    transferTicks = X1TransferBudget.ArrivalUpdates;
                 }
                 x8 += Horizontal;
                 break;
@@ -191,7 +194,7 @@ internal sealed partial class RoadCarrierMotion
 }
 
 [Entity("logic_road_attacker_carrier")]
-public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver, IBackgroundScrollSource, ICameraShakeSource
+public sealed partial class RoadAttackerCarrier : Entity, IX1MusicTransferClient, ICameraUpdateObserver, IBackgroundScrollSource, ICameraShakeSource
 {
     private RoadCarrierMotion motion;
     // $88:93BA..9438 hides BG2 while it streams two adjacent pages.
@@ -402,8 +405,10 @@ public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver,
         // $88:9474 applies the vertical offset after dispatch on even $0B9C ticks.
         motion.Advance(x, (player.X1LogicPhase & 1) == 0, () => Engine.RNG.NextValue(), Emit, retired, SampleRoad,
             occupied, new CarrierSignals(targetX, recall, boarded, departureClear));
-        if (previous == 4 && motion.Step == 6)
-            Engine.PlayNativeMusic(XSharp.Engine.Content.OriginalGame.X1, 0x23);
+        if (motion.DecoderOverran)
+            Engine.MissX1GraphicsDispatch(this);
+        if (previous == 4 && motion.Step == 6 && Engine.RequestX1IntroMusic(this, 0x23))
+            return;
         var previousOrigin = Origin;
         Origin = motion.Position;
         if (!held && motion.HoldingPlayer)
@@ -450,21 +455,57 @@ public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver,
         if (held && !motion.HoldingPlayer)
         {
             // $83:D6D2 blocks on the upload before $84:A003 releases X.
-            if (motion.Passenger?.Ready == true)
-                Engine.PlayNativeMusic(XSharp.Engine.Content.OriginalGame.X1, 0x24);
-            player.EndEncounterHold(this);
-            EncounterReady?.Invoke(this);
-            // Explicit map outputs can supply their own encounter controller.
-            available = anchor?.Target is { MarkedToRemove: false } actor && (actor.Alive || actor.Spawning);
-            if (available)
-                ReleasePassenger();
-            else if (passenger?.Target is { MarkedToRemove: false } armor)
-            {
-                armor.BeginCombat(motion.Passenger);
-                TrackEncounter(armor);
-                available = true;
-            }
+            if (motion.Passenger?.Ready == true && Engine.RequestX1IntroMusic(this, 0x24))
+                return;
+            available = ReleasePlayer(player);
         }
+        FinishHandoff(player, previous, available);
+    }
+
+    // An index can still resolve to a carrier in a stale or damaged save.
+    // Verify the suspended phase before allowing it to resume the call.
+    bool IX1MusicTransferClient.CanResumeMusicTransfer(byte command) =>
+        Alive && !MarkedToRemove && motion is { Phase: 10 } && command switch
+        {
+            0x23 => motion.Step == 6 && motion.HoldingPlayer,
+            0x24 => motion.Passenger is { Ready: true } && !motion.HoldingPlayer,
+            0x25 => rescue is { AllyPhase: 10, AllyStep: 4 },
+            0x26 => rescue is { AllyPhase: 6, AllyStep: 6 },
+            _ => false
+        };
+
+    void IX1MusicTransferClient.OnMusicTransferred(byte command)
+    {
+        if (command == 0x23)
+        {
+            // This transition only advances the carrier timer and vertical bob.
+            Origin = motion.Position;
+            FinishHandoff(Engine.Player, 4, false);
+        }
+        else if (command == 0x24)
+            FinishHandoff(Engine.Player, motion.Step, ReleasePlayer(Engine.Player));
+        // The rescue cues have no outstanding movement or ownership change.
+    }
+
+    private bool ReleasePlayer(Player player)
+    {
+        player.EndEncounterHold(this);
+        EncounterReady?.Invoke(this);
+        // Explicit map outputs can supply their own encounter controller.
+        if (anchor?.Target is { MarkedToRemove: false } actor && (actor.Alive || actor.Spawning))
+            ReleasePassenger();
+        else if (passenger?.Target is { MarkedToRemove: false } armor)
+        {
+            armor.BeginCombat(motion.Passenger);
+            TrackEncounter(armor);
+        }
+        else
+            return false;
+        return true;
+    }
+
+    private void FinishHandoff(Player player, int previous, bool available)
+    {
         if (motion.CameraLeft >= 0 && lockedLeft < 0)
         {
             // $88:95C6 requests right-facing via $0C11. The first held

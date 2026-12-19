@@ -35,7 +35,9 @@ internal static partial class Program
                 return 0;
             }
             bool checkReload = args is ["--intro-check-reload", _, _, _, "0", "0"];
-            bool intro = checkReload || args is ["--intro" or "--intro-paced" or "--intro-clock", _, _, _, _, _];
+            bool snapshots = args is ["--intro-transfer-snapshots", _, _, _, _, _];
+            bool transfers = snapshots || args is ["--intro-transfers", _, _, _, _, _];
+            bool intro = checkReload || transfers || args is ["--intro" or "--intro-paced" or "--intro-clock", _, _, _, _, _];
             string introRoot = intro ? Path.GetFullPath(args[1]) : "";
             int first = intro ? int.Parse(args[4], CultureInfo.InvariantCulture) : 0;
             int last = intro ? int.Parse(args[5], CultureInfo.InvariantCulture) : 0;
@@ -94,10 +96,13 @@ internal static partial class Program
             RequireMutedOutput(engine);
             for(int i=0;i<420;i++)BaseEngine.RunSingleFrame();
             Require(engine.CurrentGame==OriginalGame.X1&&engine.CurrentLevel==rows[startFrame]["stage"]&&engine.Player.Alive&&!engine.Player.NoClip&&!engine.Player.GodMode,"Wrong initial host/player configuration");
+            engine.Console.Enqueue($"sv_x1_transfer_timing {(transfers ? 1 : 0)}");
+            engine.Console.AdvanceFrame();
+            Require(engine.UseX1TransferTiming == transfers, "Transfer timing setting was not applied");
             if (checkReload)
                 return CheckIntroReload(engine);
             if (intro)
-                return IntroSeries(engine, introRoot, output, first, last, paceUntil);
+                return IntroSeries(engine, introRoot, output, first, last, paceUntil, snapshots);
             var initial=rows[startFrame];var player=engine.Player;
             if (verifyReady)
             {

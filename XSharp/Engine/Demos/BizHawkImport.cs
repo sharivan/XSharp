@@ -151,6 +151,7 @@ namespace XSharp.Engine
 
         internal void ApplyBizHawkStart(BizHawkStart start, Vector position)
         {
+            ResetX1Transfers();
             var player = Player;
             int cameraY = start.CameraY;
             SnesObjectPoolController enemies = null;

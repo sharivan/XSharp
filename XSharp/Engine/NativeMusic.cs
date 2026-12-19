@@ -31,6 +31,11 @@ public abstract partial class BaseEngine
     public bool PlayNativeMusic(OriginalGame game, byte command)
     {
         NativeMusicRequested?.Invoke(game, command);
+        return PlayPreparedNativeMusic(game, command);
+    }
+
+    private bool PlayPreparedNativeMusic(OriginalGame game, byte command)
+    {
         if (WaveStreamUtil == null || soundChannels == null || soundChannels.Count <= 3)
             return false;
         var name = MusicName(game, command);

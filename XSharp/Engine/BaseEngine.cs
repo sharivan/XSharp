@@ -2152,17 +2152,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                     earlyPostThinkEntities.Add(entity);
                 }
             }
-        foreach (var entity in aliveEntities.OrderBy(Priority))
-            if (CanUpdateGameplayEntity(entity) && entity != Player && entity != Camera && (x3LateWeaponPass || !IsPlayerWeapon(entity)) && !entity.UpdateAfterCamera && CanUpdate(entity))
-            {
-                entity.DoFrame();
-                if (UpdatePlayerPhysicsBeforeActors && IsPlayerWeapon(entity))
-                {
-                    entity.PostThink();
-                    earlyPostThinkEntities.Add(entity);
-                }
-            }
-        InitializeLateSpawns(CanUpdate);
+        DispatchRemainingActors(aliveEntities.OrderBy(Priority), initialFreeze, spritesFrozen);
     }
 
     /// <summary>Optional content phase after the camera has consumed completed actor motion.</summary>
@@ -2233,9 +2223,13 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         consolePressedButtons = Keys.NONE;
         lastDemoInput = keys;
         demoFramePending = Demo.Active;
-        AdvanceNativePauseMusic();
         recording = Demo.Mode == DemoMode.Recording;
         playbacking = Demo.Mode is DemoMode.Playback or DemoMode.Completed;
+        // NMI reads the controller during transfers. The mapped key history,
+        // gameplay clock and RNG only advance at the next full stage update.
+        if (pendingMusic != null || missedDispatches != 0)
+            return AdvanceX1Transfer();
+        AdvanceNativePauseMusic();
 
         // READY holds the world. The two teleport dispatches advance X1's
         // logic phase even though ordinary controllers have not started yet.
@@ -2379,7 +2373,16 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                     AdvanceEntityControllers(spritesFrozen: false);
                 }
             }
+        }
+        return FinishGameplayUpdate();
+    }
 
+    private bool FinishGameplayUpdate()
+    {
+        if (pendingMusic != null)
+            return false;
+        if (!loadingLevel)
+        {
             World?.OnFrame();
             if (CrystalHunterAllowsUpdate(Camera)) Camera?.DoFrame();
 
@@ -2743,6 +2746,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         paused = false;
         ResetNativePauseTransition();
         ResetHeadImpactShake();
+        ResetX1Transfers();
         SceneBrightness = frameBrightnessLimit = 15;
         lock (this)
         {
@@ -4073,11 +4077,14 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         string stageLayoutsState = null;
         string consoleState = null, outputState = null, pauseMenuState = null, armorRuntimeState = null, busterRuntimeState = null, busterTrailState = null, techniqueRuntimeState = null, chargeAudioState = null, godRecoveryState = null;
+        string transferState = null;
         int restoredSceneBrightness = 15;
         while (reader.BaseStream.CanSeek && reader.BaseStream.Position < reader.BaseStream.Length)
         {
             string extension = serializer.ReadString(false), payload = serializer.ReadString(false);
-            if (extension == "xsharp-stage-layouts:v1")
+            if (extension == "xsharp-x1-transfers:v1")
+                transferState = payload;
+            else if (extension == "xsharp-stage-layouts:v1")
                 stageLayoutsState = payload;
             else if (extension == "xsharp-console:v1")
                 consoleState = payload;
@@ -4112,6 +4119,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         RestorePlayerGodRecoveryRuntime(godRecoveryState);
         RestoreNativeBusterTrails(busterTrailState);
         SceneBrightness = restoredSceneBrightness;
+        RestoreX1Transfers(transferState);
         if (pauseMenuState != null)
             RestoreNativePauseMenuSnapshot(pauseMenuState);
         else
@@ -4361,6 +4369,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             serializer.WriteString("xsharp-pause-menu:v8", false);
             serializer.WriteString(nativeMenuState, false);
+        }
+        if (CaptureX1Transfers() is { } transferState)
+        {
+            serializer.WriteString("xsharp-x1-transfers:v1", false);
+            serializer.WriteString(transferState, false);
         }
         if (SceneBrightness != 15)
         {
@@ -6956,6 +6969,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 ["XSharpCommonAudioProfile"] = CommonAudio.Name,
                 ["XSharpPhysics"] = PlayerPhysics.Name,
                 ["XSharpOriginalObjectSlots"] = UseOriginalObjectSlots ? "1" : "0",
+                ["XSharpX1TransferTiming"] = UseX1TransferTiming ? "1" : "0",
                 ["PAL"] = "0"
             };
             if (LOAD_ROM && !string.IsNullOrEmpty(ROMPath))

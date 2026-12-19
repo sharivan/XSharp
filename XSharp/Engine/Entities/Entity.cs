@@ -1026,6 +1026,12 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
         if (doThink)
             OnThink();
 
+        if (Engine?.AwaitingMusicReturn(this) != true)
+            CompleteThink();
+    }
+
+    internal void CompleteThink()
+    {
         if (!Alive || MarkedToRemove)
             return;
 

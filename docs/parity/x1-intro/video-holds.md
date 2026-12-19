@@ -135,8 +135,10 @@ zero false positives. They require original scheduler state. They do not
 provide an autonomous scheduling rule for XSharp. A BK2 input log alone
 does not say when a task yields or how much work remains before VBlank.
 
-An autonomous model would need to track task progress and the available
-CPU budget across video boundaries, including variable decoder work,
+The [carrier transfer model](README.md#autonomous-transfer-timing) now
+accounts for all 40 repeated samples in clip 6 from the requested music
+and graphics work. Clips 0–5 still require a broader model of task
+progress and available CPU budget, including variable decoder work,
 actor and OAM work, NMI transfers and audio acknowledgements. Preserve
 the distinction between sampling the controller, resuming a task and
 beginning a new stage update. Validate those boundaries against the
