@@ -2079,7 +2079,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     }
 
     private Entity[] CameraParticipants() => aliveEntities.Where(e =>
-        (e is ICameraUpdateObserver or ChangeDynamicPropertyTrigger) && CanUpdateGameplayEntity(e)).ToArray();
+        (e is ICameraUpdateObserver or ChangeDynamicPropertyTrigger or CameraLockTrigger { X1RegionIndex: not null }) &&
+        CanUpdateGameplayEntity(e)).ToArray();
 
     private void RetireX1Splitters(Entity[] participants)
     {
@@ -2087,9 +2088,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         // but before $80:9119 scans newly exposed columns. Only drain these
         // removals here. Other queued deaths keep their usual lifetime.
         foreach (var entity in participants)
-            if (entity is ChangeDynamicPropertyTrigger splitter &&
-                splitter.TryRetireForCamera() && removedEntities.Remove(splitter))
-                RemoveEntity(splitter);
+            if ((entity is ChangeDynamicPropertyTrigger splitter && splitter.TryRetireForCamera() ||
+                 entity is CameraLockTrigger region && region.TryRetireForCamera()) && removedEntities.Remove(entity))
+                RemoveEntity(entity);
     }
 
     internal void NotifyCameraUpdated()

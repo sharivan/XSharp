@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Linq;
 
 namespace XSharp.Engine.Demos;
@@ -83,6 +84,44 @@ public sealed class DemoMovie
         InitialFrame = initialFrame;
         Headers = new ReadOnlyDictionary<string, string>(headers == null
             ? new Dictionary<string, string>() : headers.ToDictionary(pair => pair.Key, pair => pair.Value));
+    }
+
+    /// <summary>Replay consecutive recordings as a single input stream, importing only the first core state.</summary>
+    internal static DemoMovie JoinBizHawkInputs(IEnumerable<DemoMovie> clips)
+    {
+        ArgumentNullException.ThrowIfNull(clips);
+        using var iterator = clips.GetEnumerator();
+        if (!iterator.MoveNext())
+            throw new InvalidDataException("Expected at least one BizHawk recording.");
+        var first = iterator.Current;
+
+        // Read and validate every segment before the controller captures or changes
+        // the live world. The constructor bounds the aggregate number of inputs.
+        IEnumerable<Keys> Inputs()
+        {
+            int segment = 0;
+            do
+            {
+                segment++;
+                var clip = iterator.Current;
+                if (clip is not { Source: DemoSource.BizHawk, Start: DemoStart.CoreState, BizHawk: not null, FrameCount: > 0 })
+                    throw new InvalidDataException($"Segment {segment} requires a supported BizHawk state and at least one input.");
+                if (clip.BizHawk.Game != first.BizHawk.Game || clip.BizHawk.Stage != first.BizHawk.Stage ||
+                    clip.Core != first.Core || !string.Equals(clip.Headers.GetValueOrDefault("SHA1"),
+                        first.Headers.GetValueOrDefault("SHA1"), StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException($"Segment {segment} uses a different stage, ROM or core.");
+                foreach (var input in clip.frames)
+                    yield return input;
+            } while (iterator.MoveNext());
+        }
+
+        return new DemoMovie(Inputs(), first?.Headers)
+        {
+            Source = DemoSource.BizHawk,
+            Start = DemoStart.CoreState,
+            StartEntry = first.StartEntry,
+            BizHawk = first.BizHawk
+        };
     }
 
     internal static void ValidateKeys(Keys keys)

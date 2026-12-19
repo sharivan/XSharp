@@ -91,7 +91,12 @@ internal static class Program
         string levelAssets = Path.Combine(AppContext.BaseDirectory, "Assets", "Levels");
         string levelPath = levelArg != null ? Path.GetFullPath(levelArg, callerDirectory) : Path.Combine(levelAssets, game, $"{stage:D2}.xlevel");
         var level = XSharp.Engine.Levels.LevelDefinition.FromFile(levelPath);
-        XSharp.Engine.Games.GameManager manager = new XSharp.Engine.Games.LevelTestGameManager(level) { InitialCheckpoint = checkpoint };
+        bool originalSlots = args.Contains("--original-object-slots", StringComparer.OrdinalIgnoreCase);
+        XSharp.Engine.Games.GameManager manager = new XSharp.Engine.Games.LevelTestGameManager(level)
+        {
+            InitialCheckpoint = checkpoint,
+            ShowX1IntroPassword = originalSlots
+        };
         const string armorOption = "--armor=";
         const string armorProfileOption = "--armor-profile-asset=";
         string armorPartsArgument = args.FirstOrDefault(arg => arg.StartsWith(armorOption, StringComparison.OrdinalIgnoreCase));
@@ -133,7 +138,7 @@ internal static class Program
 #if LEVEL_SANDBOX
                 engine.ConsoleCheatsByDefault = true;
                 // Allocation policy is captured when the level creates its pools.
-                engine.UseOriginalObjectSlots = args.Contains("--original-object-slots", StringComparer.OrdinalIgnoreCase);
+                engine.UseOriginalObjectSlots = originalSlots;
 #endif
                 foreach (string package in assetPackages)
                     engine.RegisterAssetAssembly(System.Reflection.Assembly.LoadFrom(package));

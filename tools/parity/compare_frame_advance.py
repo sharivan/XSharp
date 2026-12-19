@@ -89,6 +89,21 @@ def compare_legacy(legacy, normal):
                 traceMatches=digest(legacy / 'frames.csv') == normal['trace_sha256'])
 
 
+def repeated_images(images, fields, rows):
+    """Separate a held display from a repeated memory sample, ignoring the frame number."""
+    video = [i for i, field in enumerate(fields) if field.partition(':')[0] in ('VRAM', 'CGRAM', 'OAM')]
+    repeats = changed = video_changed = 0
+    for i in range(1, len(rows)):
+        if images[str(i)] != images[str(i - 1)]:
+            continue
+        repeats += 1
+        before, after = rows[i - 1], rows[i]
+        changed += before[1:] != after[1:]
+        video_changed += any(before[k] != after[k] for k in video)
+    return dict(repeatedImages=repeats, repeatedWithMemoryChange=changed,
+                repeatedWithVideoMemoryChange=video_changed)
+
+
 def compare(normal, stepped, reference=None, *, legacy=None):
     a, fields, rows = validate(normal, 'normal')
     b, columns, other = validate(stepped, 'frame-advance')
@@ -118,6 +133,9 @@ def compare(normal, stepped, reference=None, *, legacy=None):
         for key, value in result.items():
             if reference.get(key) != value:
                 raise ValueError(f'Frame advance reference changed: {key}')
+    # Derived diagnostics keep old receipts valid. Their inputs (image order
+    # and domain trace) are already verified against the recorded digests.
+    result.update(repeated_images(a['screen_sha256'], fields, rows))
     # Elapsed times include emulator startup and file I/O. Report them separately.
     return dict(result, normalSeconds=a['emulator_seconds'], steppedSeconds=b['emulator_seconds'])
 

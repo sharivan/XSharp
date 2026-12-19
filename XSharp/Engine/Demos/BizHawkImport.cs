@@ -214,10 +214,21 @@ namespace XSharp.Engine
                 if (entityCameraShakeOffset != Vector.NULL_VECTOR)
                     Camera.SetOrigin(Camera.Origin - entityCameraShakeOffset, false);
                 X1DropImport.Restore(this, ram, SpawnImportedActor);
+                RestoreX1CameraLocks(ram);
             }
             RestartImportedCameraEvents(restored);
             if (enemies != null && start.PlayerInitialized)
                 RestoreX1DynamicLines(ram);
+            RefreshImportedHudOrigins();
+        }
+
+        // The restored camera replaces the checkpoint before the first
+        // gameplay tick. Re-anchor meters without advancing HUD controllers.
+        internal void RefreshImportedHudOrigins()
+        {
+            foreach (var hud in Entities.OfType<Entities.HUD.HUD>())
+                if (hud.Alive && !hud.MarkedToRemove && !IsInterfaceEntity(hud))
+                    hud.RefreshScreenOrigin();
         }
 
         internal void RestoreX1DynamicLines(ReadOnlySpan<byte> ram)
@@ -230,16 +241,9 @@ namespace XSharp.Engine
             for (int address = 0x1D08; address < 0x1E08 && lines.Count > 0; address += 16)
             {
                 var record = ram.Slice(address, 16);
-                int kind = record[10] - 0x15;
-                if (record[0] == 0 || record[1] != 2 || record[2] is not (0 or 2) || kind is < 0 or > 5)
+                if (record[0] == 0 || record[1] != 2 || record[2] is not (0 or 2))
                     continue;
-                var orientation = kind < 3 ? SplitterTriggerOrientation.VERTICAL : SplitterTriggerOrientation.HORIZONTAL;
-                int x = BinaryPrimitives.ReadUInt16LittleEndian(record[5..]);
-                int y = BinaryPrimitives.ReadUInt16LittleEndian(record[8..]);
-                int values = record[11];
-                var line = lines.FirstOrDefault(e => e.PixelOrigin.X == x && e.PixelOrigin.Y == y &&
-                    e.Orientation == orientation && e.Property == (DynamicProperty)(kind % 3) &&
-                    e.Forward == (values & 15) && e.Backward == (values >> 4));
+                var line = MatchX1DynamicLine(lines, record);
                 if (line == null)
                     continue;
                 lines.Remove(line);
@@ -305,6 +309,7 @@ namespace XSharp.Engine.Entities
             {
                 WalkingResumeUpdatesRemaining = ram[0xBF7];
                 AlignX1LogicClock(ram[0xB9C]);
+                RestoreX1StandPresentation(slot);
                 if (Physics is StrictMegaManXPhysicsProfile && slot[2] == 0 && slot[3] == 0 && slot[0x17] is >= 3 and <= 0x16)
                     x1RequestImage = slot[0x17];
                 if (WalkingOnly && Physics is StrictMegaManXPhysicsProfile && slot[3] == 2 &&

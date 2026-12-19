@@ -25,12 +25,35 @@ means it was not observed in the segment. Only the enemy pool is covered.
 | 5 | 489 | Cars before Vile |
 | 6 | 3107 | Vile sequence, including unclassified slots |
 
+## Single-session playback
+
+The [Sandbox command](../../demos.md#consecutive-bizhawk-recordings)
+loads the seven recordings as one input stream. At each join the parity
+host checks the original 8 KiB WRAM boundary, the cumulative input index
+and whether playback should still be active. The running simulation
+receives only the first saved start and the 9,341 input rows. The console
+does not read the reference traces. Each of the six shared boundaries
+contributes one observation, giving 9,342 samples with the opening state.
+
+The independent snapshot run still starts a separate input session at
+each boundary. It saves and restores the engine during gameplay and the
+password screen. The test requires identical CSV data and compares every
+scene trace record between the two runs. This checks continuity through
+the console, including graphics queues and invisible actors. The traces
+only cover the fields recorded by the host.
+
 ## Presentation checks on the seven clips
 
 The continuous transfer-timed run checks the following observations in
 [slot-replay.json](slot-replay.json). Each count refers to a specific
 controller or draw decision. Several actors can be active on one frame.
 
+* [Standing poses](player-stand.md) compare the script cursor, countdown,
+  image and atlas cell across 1,565 stationary observations.
+* [Camera controllers](camera-locks.md) check 2,112 locks and 2,382
+  dynamic lines including allocation, first update and retirement.
+* [Imported effects](explosion-import.md) check visibility at sample zero
+  before the camera can affect the next submission.
 * [Movement requests](player-request.md) retain the outgoing pose for
   64 controller transitions, plus one imported initial pose checked
   separately in the second movie.
@@ -52,10 +75,11 @@ controller or draw decision. Several actors can be active on one frame.
 
 All seven segments of `transfers0` passed these checks with
 `sv_x1_transfer_timing 1`. The same run with save/restore produced an
-identical scene trace. Comparing the 22 runs with the preceding report,
-only 11 existing counts changed, all in `hiddenObservations`.
-In the continuous run this includes 403 offscreen wheel samples in
-TAScar and 42 in Cars before Vile. The separate `chain` run advances
+identical scene trace. Relative to the earlier 22-run report, changes to
+existing metrics were confined to 54 logical entity counts (the event
+pool and streamed locks) and three hidden entity counts (imported bursts).
+The continuous run includes 403 offscreen wheel samples in TAScar and
+42 in Cars before Vile. The separate `chain` run advances
 through a held update at sample 494 in the first clip. Its smoke and
 traffic diverge there and the shot records subsequently diverge too.
 The separate `cars`, `local6` and `paced4` runs first differ in the new
@@ -96,7 +120,12 @@ All 9,342 scene trace records match the corresponding save/restore run.
 The other timing modes still have differences. For example, the plain
 `chain` run first diverges on walking and charge presentation at 494 in
 clip 0. Independent `local1`, `local2` and `local4` first differ on
-walking at 613, 399 and 582 in their respective clips. The Vile release
+walking at 613, 399 and 582 in their respective clips. The independent
+untimed runs also diverge on the stationary pose at 605 in `local1`
+and on camera event slots at 508 in `local2` and 626 in `local4`.
+The first stationary pose difference in `cars`, `local6` and `paced4`
+is at 50 in the Vile segment, following the first audio transfer.
+The Vile release
 pulse differs at 765 on `local6`, `cars` and `paced4` after a music
 transfer difference at 49. These runs remain diagnostic. The exact
 comparisons cover the specified controllers, not the complete scene.
@@ -2411,8 +2440,14 @@ not consistently save time.
 
 All 9,348 PNG pairs and the four memory domain hashes matched at their
 corresponding indices, including frame zero of each movie. This counts
-the shared boundaries of adjacent clips twice. Loading the movies,
-hashing the memory and writing every PNG took a combined 924.094 s in
+the shared boundaries of adjacent clips twice. In both modes, the final
+image and all four domain hashes also matched the next initial sample
+at every one of the six joins. The regression suite checks these joins
+separately with `XSHARP_TEST_X1_INTRO_VIDEO`. It compares exported
+domains and screens, without claiming equality of unobserved internal
+CPU, audio or coprocessor state.
+
+Loading the movies, hashing the memory and writing every PNG took a combined 924.094 s in
 normal mode and 1,174.110 s in stepped mode. Some runs shared the host
 with other tests. These are sums of per-process times, not a controlled
 speed benchmark. Keep normal playback as the visual timing reference.
@@ -2494,6 +2529,13 @@ including each initial state. The combined process times are 1,081.245
 seconds at normal speed and 1,316.130 seconds with frame advance.
 Other tasks ran concurrently. This comparison supports the use of
 single stepping for inspection without establishing a speed advantage.
+
+Across the nine recordings, 1,507 of 10,750 input steps left the displayed
+image identical to the preceding image. At least one observed memory domain
+changed on every one of these steps. VRAM, CGRAM or OAM changed on 88 of
+them. The comparator counts adjacent repeats inside each recording and
+excludes the frame index from the memory comparison. Dropping such rows
+based on a repeated screenshot would lose state changes.
 
 ### Checking visual timing against the fixed-color controller
 

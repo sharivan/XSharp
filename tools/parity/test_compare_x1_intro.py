@@ -30,6 +30,9 @@ class IntroTests(unittest.TestCase):
                                  (3, 'exact', 'airPose'), (5, 'exact', 'busterSlotState'),
                                  (0, 'exact', 'carDrawState'), (4, 'exact', 'roadChassisState'),
                                  (5, 'exact', 'requestPose'), (6, 'exact', 'vilePoseState'),
+                                 (1, 'exact', 'lockState'), (2, 'exact', 'lockPresent'),
+                                 (3, 'exact', 'cameraEventState'), (4, 'exact', 'cameraEventPresent'),
+                                 (5, 'exact', 'standPose'), (6, 'exact', 'standPresent'),
                                  (6, 'exact', 'vilePoseDrawFlag'),
                                  (4, 'exact', 'semiDraw'), (6, 'exact', 'trafficEffectState'),
                                  (0, 'exact', 'trafficEffectVisible'), (0, 'exact', 'busterSlots'),
@@ -150,12 +153,21 @@ class IntroTests(unittest.TestCase):
             '0102040100371cefb901010074fb8100002400021ca807820000000090fc3700'
             'a5d8371cb90113d80000060400103500')
         impact = dict(type='X1SmallExplosionEffect', MarkedToRemove=False, effectSlot=1,
-                      x=0x1c7e40 * 256, y=0x1b37c * 256, FrameCounter=19, sprite=dict(frame=20))
+                      x=0x1c7e40 * 256, y=0x1b37c * 256, FrameCounter=19, sprite=dict(frame=20, Visible=True))
         item = dict(type='BigAmmoRecover', MarkedToRemove=False,
                     x=0x1c3700 * 256, y=0x1b9ef * 256, sprite=dict(frame=2))
         actors = [impact, item]
         self.assertEqual(audit_arrival_effects(actors, ram),
                          {'explosion': (True, True), 'ammo': (True, True)})
+        # Imported before the checkpoint view is replaced, both Vile bursts
+        # still need to reflect the recorded OBJ submission at sample zero.
+        impact['sprite']['Visible'] = False
+        self.assertEqual(audit_arrival_effects(actors, ram)['explosion'], (True, False))
+        ram[0x1948 + 14] &= 0x7F
+        self.assertEqual(audit_arrival_effects(actors, ram)['explosion'], (True, True))
+        impact['sprite']['Visible'] = True
+        self.assertEqual(audit_arrival_effects(actors, ram)['explosion'], (True, False))
+        ram[0x1948 + 14] |= 0x80
         impact['effectSlot'] = 2
         self.assertEqual(audit_arrival_effects(actors, ram)['explosion'], (True, False))
         ram[0x1629] = 4

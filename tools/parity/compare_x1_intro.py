@@ -13,6 +13,8 @@ from audit_x1_intro import CLIPS, SIZE, extract
 from audit_x1_lifetimes import PLACEMENTS
 from x1_intro_air import audit_air
 from x1_intro_request import audit_request
+from x1_intro_stand import audit_stand
+from x1_intro_locks import audit_camera_events, audit_locks
 from x1_highway_cars import audit_cars
 from x1_road_chassis import audit_chassis
 from x1_vile_poses import audit_vile_poses
@@ -628,7 +630,7 @@ def audit_arrival_effects(entities, frame):
                     (cursor - 0xA819) // 3 * 2 + 2 - rec[19]] += 1
     drops = Counter((e['x'], e['y'], e['sprite']['frame']) for e in entities
                     if e['type'] == 'BigAmmoRecover' and not e['MarkedToRemove'])
-    return {'explosion': audit_small_explosions(entities, frame),
+    return {'explosion': audit_small_explosions(entities, frame, visibility=True),
             'ammo': (bool(pickups or drops), pickups == drops)}
 
 
@@ -770,12 +772,22 @@ def compare(rows, native, scene, first, last, trace, clip, *, imported=False, gr
         logical, hidden, present, matches = audit_trace(sample, clip, j, frame)
         entities = sample['entities']
         for action, pose in (('walk', audit_walking(entities, frame)), ('air', audit_air(entities, frame)),
-                             ('request', audit_request(entities, frame))):
+                             ('stand', audit_stand(entities, frame)), ('request', audit_request(entities, frame))):
             if pose is not None:
                 counts[action + 'Present'] += 1
                 counts[action + 'Pose'] += int(pose)
                 if not pose:
                     diff.setdefault(action + 'Pose', j)
+        locks, aligned = audit_locks(entities, frame)
+        counts['lockPresent'] += locks
+        counts['lockState'] += int(aligned)
+        if not aligned:
+            diff.setdefault('lockState', j)
+        events, aligned = audit_camera_events(entities, frame)
+        counts['cameraEventPresent'] += events
+        counts['cameraEventState'] += int(aligned)
+        if not aligned:
+            diff.setdefault('cameraEventState', j)
         cars, car_errors = audit_cars(entities, frame, b)
         chassis, paired = audit_chassis(entities, frame)
         passengers, drawn, pose_errors = audit_vile_poses(entities, frame, held_oam.get(j))
@@ -1482,10 +1494,24 @@ def check_regressions(result):
     for clip, live in enumerate((2182, 703, 1108, 349, 1170, 489, 2921)):
         continuous_run = result['clips'][clip]['runs']['transfers0']
         exact = continuous_run['exact']
+        for name, run in result['clips'][clip]['runs'].items():
+            if 'initial' not in run:
+                continue
+            observed = run['initial']['exact']
+            for metric, expected in (
+                    ('lockState', 1), ('cameraEventState', 1),
+                    ('lockPresent', 2 if clip in (1, 2) else 0),
+                    ('cameraEventPresent', (0, 2, 2, 1, 0, 0, 0)[clip]),
+                    ('standPresent', int(clip in (5, 6))), ('standPose', int(clip in (5, 6)))):
+                check(observed.get(metric, 0) == expected, f'Initial {metric} changed in {clip}/{name}')
         check(exact.get('highwayLightPresent') == exact.get('highwayLightOccupancy') ==
               exact.get('highwayLightState') == live,
               f'Highway light record changed at segment {clip}')
         for expected, fields in (
+                ((136, 114, 0, 6, 332, 223, 754)[clip], ('standPresent', 'standPose')),
+                ((1078, 804, 230, 0, 0, 0, 0)[clip], ('lockPresent',)),
+                ((2209, 804, 988, 80, 413, 0, 0)[clip], ('cameraEventPresent',)),
+                (continuous_run['frames'], ('lockState', 'cameraEventState')),
                 ((366, 175, 588, 156, 267, 67, 0)[clip], ('airPresent', 'airPose')),
                 ((14, 8, 0, 2, 18, 19, 3)[clip], ('requestPresent', 'requestPose')),
                 (408 if clip == 0 else 0, ('carDrawPresent', 'carDrawState')),

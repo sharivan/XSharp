@@ -35,7 +35,11 @@ class HistoricalVideoTests(unittest.TestCase):
             with self.subTest(clip=name):
                 folder = Path(VIDEO) / name
                 receipt = json.loads((ROOT / name / 'frame-advance.json').read_bytes())
-                compare(folder / 'normal', folder / 'stepped', receipt)
+                result = compare(folder / 'normal', folder / 'stepped', receipt)
+                repeats, video = {'iceless': (254, 23), 'penguin-stage-begin': (182, 10)}[name]
+                self.assertEqual(repeats, result['repeatedImages'])
+                self.assertEqual(repeats, result['repeatedWithMemoryChange'])
+                self.assertEqual(video, result['repeatedWithVideoMemoryChange'])
                 video = json.loads((folder / 'normal/metadata.json').read_bytes())['screen_sha256']
                 self.assertEqual(video['300'], receipt['normalImage300Sha256'])
                 archived = digest(ROOT / name / path)

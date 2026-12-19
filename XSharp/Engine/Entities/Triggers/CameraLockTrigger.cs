@@ -15,16 +15,36 @@ public class CameraLockTrigger : BaseTrigger
     /// Null keeps an authored lock permanently resident.</summary>
     [Property] public Vector? CameraEntryOffset { get; set; }
 
+    // Index into the stage's camera region table, for restoring a live
+    // controller after its position bytes have become a table pointer.
+    internal byte? X1RegionIndex { get; set; }
+
     protected override void OnThink()
     {
         base.OnThink();
-        if (!SpawnOnNear || !SpawnOnCameraColumn || !CameraEntryOffset.HasValue) return;
+        if (!SpawnOnNear || !SpawnOnCameraColumn || !CameraEntryOffset.HasValue || X1RegionIndex.HasValue) return;
         // X3 03:DDF3 runs after the player test. Both axes use 384 pixels,
         // including the bottom edge of the original 256-pixel scroll page.
-        var box = Hitbox;
-        int x = Engine.Camera.Left.Floor(), y = Engine.Camera.Top.Floor();
-        if (box.Right < x - 64 || box.Left >= x + 320 || box.Bottom < y - 64 || box.Top >= y + 320)
+        if (OutsideCameraRegion(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor()))
             RetireForProximity();
+    }
+
+    private bool OutsideCameraRegion(int x, int y)
+    {
+        var box = Hitbox;
+        return box.Right < x - 64 || box.Left >= x + 320 || box.Bottom < y - 64 || box.Top >= y + 320;
+    }
+
+    internal bool TryRetireForCamera()
+    {
+        // X1 $81:F722 uses the newly scrolled position, including shake.
+        if (!X1RegionIndex.HasValue || !Alive || MarkedToRemove)
+            return false;
+        var scroll = Engine.WorldCameraLeftTop;
+        if (!OutsideCameraRegion(scroll.X.Floor(), scroll.Y.Floor()))
+            return false;
+        RetireForProximity();
+        return true;
     }
 
     public IEnumerable<Vector> Constraints => constraints;

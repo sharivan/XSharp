@@ -11,6 +11,7 @@ namespace XSharp.Engine.Entities.Effects;
 internal sealed class X1SmallExplosionEffect : ExplosionEffect, IX1SmallPoolEffect
 {
     private int? importedAge;
+    [XSharp.Serialization.NotSerializable] private bool? importedVisibility;
 
     // $AF:A85D, small effect $02/$05. The last $80 marker retires the
     // object. Resolve the image as well as the timer before taking its slot.
@@ -39,6 +40,7 @@ internal sealed class X1SmallExplosionEffect : ExplosionEffect, IX1SmallPoolEffe
         burst.Origin = (FixedSingle.FromPixelsAndSubPixels(BinaryPrimitives.ReadUInt16LittleEndian(record[5..]), record[4]),
             FixedSingle.FromPixelsAndSubPixels(BinaryPrimitives.ReadUInt16LittleEndian(record[8..]), record[7]));
         burst.importedAge = age;
+        burst.importedVisibility = (record[0x0E] & 0x80) != 0;
         return burst;
     }
 
@@ -63,8 +65,11 @@ internal sealed class X1SmallExplosionEffect : ExplosionEffect, IX1SmallPoolEffe
     protected override void OnPostSpawn()
     {
         base.OnPostSpawn();
+        // Import activates this slot before replacing the checkpoint camera.
+        // The saved sample already contains the result of $82:80B4.
         if (UpdateAfterCamera)
-            Visible = InDrawWindow();
+            Visible = importedVisibility ?? InDrawWindow();
+        importedVisibility = null;
     }
 
     protected override void OnThink()

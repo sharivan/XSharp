@@ -32,6 +32,66 @@ public class DemoMovieTests
         writer.Write(value);
     }
 
+    private static DemoMovie SavedMovie(byte stage, string input)
+    {
+        const int offset = 0x2F048;
+        byte[] state = new byte[offset + 8192];
+        "ActivatedWaterboxHost_v1"u8.CopyTo(state);
+        ReadOnlySpan<byte> timing = [6,1,0,0,84,5,0,0,225,0,0,0,0,0,0,0,6,1,0,0,84,5,0,0];
+        timing.CopyTo(state.AsSpan(offset - timing.Length));
+        state[offset + 0x1F7A] = stage;
+        using var stream = Foreign(input);
+        using (var archive = new ZipArchive(stream, ZipArchiveMode.Update, true))
+        {
+            archive.GetEntry("Header.txt")!.Delete();
+            archive.GetEntry("Core")!.Delete();
+            Write(archive, "Header.txt", "MovieVersion BizHawk v2.0.0\nPlatform SNES\nCore BSNESv115+\n" +
+                "SHA1 C65216760BA99178100A10D98457CF11496C2097\nStartsFromSavestate True\n");
+            using var compressed = archive.CreateEntry("Core.bin.zst").Open();
+            using var codec = new ZstdSharp.Compressor();
+            compressed.Write(codec.Wrap(state));
+        }
+        stream.Position = 0;
+        return Bk2MovieFile.Read(stream);
+    }
+
+    [Fact]
+    public void ConsecutiveMoviesKeepOnlyTheFirstStartAndConsumeOneInputPerTick()
+    {
+        var a = SavedMovie(0, "|..|...R........|\n|..|...R........|");
+        var b = SavedMovie(0, "|..|..L.........|");
+        var movie = DemoMovie.JoinBizHawkInputs([a, b]);
+        Assert.Equal(DemoSource.BizHawk, movie.Source);
+        Assert.Equal(DemoStart.CoreState, movie.Start);
+        Assert.Same(a.BizHawk, movie.BizHawk);
+        Assert.Equal(3, movie.FrameCount);
+        var session = new DemoSession();
+        session.BeginPlayback(movie, inputsOnly: true);
+        foreach (var key in new[] { Keys.RIGHT, Keys.RIGHT, Keys.LEFT })
+        {
+            Assert.Equal(DemoMode.Playback, session.Mode);
+            Assert.True(session.TryResolveInput(Keys.JUMP, out var actual));
+            Assert.Equal(key, actual);
+        }
+        Assert.Equal(DemoMode.Completed, session.Mode);
+        Assert.False(session.TryResolveInput(Keys.JUMP, out _));
+        Assert.Equal(3, session.Position);
+    }
+
+    [Fact]
+    public void RejectIncompatibleContinuationsBeforeAnyInputsCanPlay()
+    {
+        var first = SavedMovie(0, "|..|............|");
+        var differentStage = SavedMovie(1, "|..|............|");
+        var native = new DemoMovie([Keys.NONE], initialState: [1], engineBuild: Guid.NewGuid());
+        using var unsupported = Foreign("|..|............|");
+        Assert.Throws<InvalidDataException>(() => DemoMovie.JoinBizHawkInputs([first, first, differentStage]));
+        Assert.Throws<InvalidDataException>(() => DemoMovie.JoinBizHawkInputs([first, native]));
+        Assert.Throws<InvalidDataException>(() => DemoMovie.JoinBizHawkInputs([native, first]));
+        Assert.Throws<InvalidDataException>(() => DemoMovie.JoinBizHawkInputs([first, Bk2MovieFile.Read(unsupported)]));
+        Assert.Throws<InvalidDataException>(() => DemoMovie.JoinBizHawkInputs([]));
+    }
+
     [Theory]
     [InlineData(0xAF7C, 2, 127)]
     [InlineData(0xAF9A, 10, 107)]

@@ -685,6 +685,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
         encounterHoldOwner = Engine.Entities.GetReferenceTo(owner);
         encounterControllerSpeed = controllerVelocity;
+        if (Physics is StrictMegaManXPhysicsProfile && Shooting && !x1StandHeld)
+            x1StandResumeTimer = (byte)(Consts.SHOT_DURATION - shotFrameCounter);
         CancelBusterCharge();
         EndFiringPose();
         ResetExternalVelocity();
@@ -1688,6 +1690,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         if (EncounterHeld || HoldDoorLanding || CrossingBossDoor && doorLanding)
         {
+            if (EncounterHeld)
+                AdvanceX1StandPresentation();
             base.OnThink();
             return;
         }
@@ -1788,6 +1792,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             {
                 SetStandState(0, false);
                 skipIdleTransitionMotion = true;
+                x1StandScript = StandScript.None;
+                x1StandResumeTimer = 0;
             }
             else
             {
@@ -2731,6 +2737,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             UpdateWeaponInput();
             x1ControllerGunPose = null;
             AdvanceX1GunClock();
+            AdvanceX1StandPresentation();
 
             if (PressedStart)
                 Engine.PauseGame();

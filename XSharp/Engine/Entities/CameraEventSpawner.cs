@@ -43,6 +43,17 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
 
     public void OnCameraUpdated() => Scan(null);
 
+    internal static SnesObjectPoolController IntroEventSlots(BaseEngine engine)
+    {
+        // $80:D39B visits sixteen controllers. The highway light is already
+        // resident when the first moving column exposes a trigger.
+        var events = SnesObjectPoolController.GetOrCreate(engine, 0x1D08, 16, 16, Content.OriginalGame.X1);
+        if (events.Pool.IsVacant(0) && engine.Entities.OfType<Logical.HighwayLight>()
+            .FirstOrDefault(e => (e.Spawning || e.Alive) && !e.MarkedToRemove) is { } light)
+            events.TryReserveUntilDeath(light, out _);
+        return events;
+    }
+
     private void Scan(System.Predicate<Entity> include)
     {
         var bands = scanner.Step((ushort) Engine.Camera.Left.Floor(), (ushort) Engine.Camera.Top.Floor());
@@ -62,10 +73,18 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
             entity.Origin = position;
             if (!entity.CanSpawnFromProximity())
                 continue;
-            // X1's camera events overwrite the integer coordinates of the
-            // first free enemy slot, leaving both subpixels from its owner.
-            if (entity.UseX1CameraEventSlot)
+            if (Engine.UseOriginalObjectSlots && Engine.CurrentGame == Content.OriginalGame.X1 && Engine.CurrentLevel == 0 &&
+                entity is Triggers.CameraLockTrigger { X1RegionIndex: not null } or Triggers.ChangeDynamicPropertyTrigger)
             {
+                // $00 locks and $15..1A splitters compete for the same free
+                // entry. Their coordinates are not actor subpixels.
+                if (!IntroEventSlots(Engine).TryReserveUntilDeath(entity, out var slot)) continue;
+                entity.CameraEventSlotAddress = slot.Address;
+            }
+            else if (entity.UseX1CameraEventSlot)
+            {
+                // X1 replaces the integer coordinates of the first free
+                // actor slot, retaining both subpixels from its owner.
                 var pool = entity is IX1StageObject
                     ? SnesObjectPoolController.GetOrCreate(Engine, 0x1628, 48, 16)
                     : SnesObjectPoolController.GetOrCreate(Engine, 0x0E68, 64, 15);

@@ -108,6 +108,33 @@ road fragments and ongoing small explosions when present. A held player
 requires the corresponding carrier and its prepared assets. Later portions
 of the fight need separate adapters.
 
+### Consecutive BizHawk recordings
+
+Use `playdemo "first.bk2" partial "next.bk2" "last.bk2"` for recordings made
+one after another in the same stage. Supply the paths in recording order.
+The console reads every input log before importing the first start. Each
+recording needs a supported BizHawk core state and at least one input. The
+game, ROM hash, stage and core must agree. The combined limit is 2,000,000
+inputs. XSharp recordings keep their separate snapshot and command timeline.
+
+A boundary consumes no additional update. XSharp keeps the running camera,
+entities, pending transfers and input history. Subsequent saved states are
+used only for compatibility checks. A BK2 file has no guaranteed ending
+state, so the console cannot detect an omitted section or an overlap. The
+parity test independently checks the low WRAM at each boundary against
+the reference captures.
+
+For the complete X1 Intro, launch LevelSandbox with `XSHARP_PLAYER=x1-strict`
+and `--game=X1 --stage=0 --checkpoint=0 --original-object-slots`. This slot
+option also lets the Sandbox show the Intro password after the rescue.
+Wait for X to stand still, then enter each line in the console. Use
+`stop` to return to live input after playback.
+
+```text
+sv_x1_transfer_timing 1
+playdemo "C:\Program Files\BizHawk\Movies\X1 Intro Stage (ultil first Bee Blade).bk2" partial "C:\Program Files\BizHawk\Movies\X1 Intro Stage (ultil second Bee Blade).bk2" "C:\Program Files\BizHawk\Movies\X1 Intro Stage (falling floor area).bk2" "C:\Program Files\BizHawk\Movies\X1 Intro Stage (Jamminger area).bk2" "C:\Program Files\BizHawk\Movies\X1 Intro Stage (TAScar).bk2" "C:\Program Files\BizHawk\Movies\X1 Intro Stage (cars before Vile).bk2" "C:\Program Files\BizHawk\Movies\X1 Intro Stage (Vile).bk2"
+```
+
 ### Optional X1 Intro transfer timing
 
 With strict X1 physics, run `sv_x1_transfer_timing 1` before the carrier

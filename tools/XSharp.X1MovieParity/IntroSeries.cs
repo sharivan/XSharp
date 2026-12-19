@@ -83,12 +83,16 @@ internal static partial class Program
     {
         // Include logical entities and invisible actors. Preserve pending births
         // and removals separately from the live set, irrespective of visibility.
+        var events = engine.Entities.OfType<SnesObjectPoolController>()
+            .FirstOrDefault(c => c.StartAddress == 0x1D08 && c.Pool.UsesNativeSlots);
         var shots = engine.Entities.OfType<SnesObjectPoolController>()
             .FirstOrDefault(c => c.StartAddress == 0x1228 && c.Pool.UsesNativeSlots);
         var entities = engine.Entities.Where(e => e.Alive || e.Spawning || e.MarkedToRemove)
             .Select(e => new
             {
                 type = e.GetType().Name, e.Index, e.Alive, e.Spawning, e.MarkedToRemove,
+                cameraEventSlot = events != null && events.Pool.TryGetOwnedSlot(e.Index, out var ownedEvent)
+                    ? (int?)ownedEvent.Address : null,
                 effectSlot = (e as IX1SmallPoolEffect)?.NativeSlot,
                 shotSlot = e is XSharp.Engine.Entities.Weapons.BusterWeapon && shots != null &&
                     shots.Pool.TryGetOwnedSlot(e.Index, out var ownedShot) ? (int?)ownedShot.Address : null,
@@ -96,6 +100,9 @@ internal static partial class Program
                     ? new { puff.Image, puff.Remaining, puff.Cursor, puff.Flags, Mirrored = puff.CurrentAnimation?.Mirrored } : null,
                 armorTrail = e is XSharp.Enemies.X1.IntroArmorTrail trail
                     ? new { trail.Jump, trail.Image, trail.Remaining, trail.Cursor, trail.Flags } : null,
+                stand = e is Player idle && idle.X1StandPresentation is { } standPose
+                    ? new { image = standPose.Image, ticks = standPose.Ticks, sequence = standPose.Sequence,
+                        index = standPose.Index, cursor = standPose.Cursor } : null,
                 request = e is Player mover && mover.X1RequestPresentation is { } requestPose
                     ? new { image = requestPose.Image, sequence = requestPose.Sequence, index = requestPose.Index } : null,
                 vilePose = e is XSharp.Enemies.X1.RoadAttackerPassenger armor ? new
@@ -259,6 +266,18 @@ internal static partial class Program
         using var trace = new StreamWriter(new GZipStream(File.Create(Path.Combine(output, "scene.jsonl.gz")),
             CompressionLevel.Fastest));
         engine.ObserveIntroSprites = true;
+        // Exercise the user-facing path for continuous runs. Snapshot runs
+        // deliberately keep independent, per-clip playback sessions.
+        bool continuous = first < last && !snapshots;
+        int consumed = 0;
+        if (continuous)
+        {
+            string PathFor(int i) => "\"" + Path.Combine(root, i.ToString(CultureInfo.InvariantCulture), "source.bk2") + "\"";
+            var continuations = Enumerable.Range(first + 1, last - first).Select(PathFor);
+            engine.Console.Enqueue($"playdemo {PathFor(first)} partial {string.Join(' ', continuations)}");
+            engine.Console.AdvanceFrame();
+            Require(engine.Demo.Mode == DemoMode.Playback && engine.Demo.Position == 0, "Continuous Intro import failed");
+        }
         byte[]? previous = null;
         for (int clip = first; clip <= last; clip++)
         {
@@ -276,16 +295,19 @@ internal static partial class Program
                 movie.BizHawk.LowRam.Span.SequenceEqual(scene.AsSpan(0,8192)), $"Invalid Intro snapshot {clip}");
             Require(previous == null || previous.AsSpan().SequenceEqual(scene.AsSpan(0,8192)), "Broken Intro boundary");
             previous = scene[^8192..];
-            if (clip == first)
-                engine.Demo.StartPartialPlayback(movie);
-            else
-                engine.Demo.StartInputPlayback(movie);
+            if (!continuous)
+            {
+                if (clip == first)
+                    engine.Demo.StartPartialPlayback(movie);
+                else
+                    engine.Demo.StartInputPlayback(movie);
+            }
 
             int frame = 1;
             void RecordSample(byte? upload = null)
             {
                 RequireMutedOutput(engine);
-                Require(engine.Demo.Position == frame, $"Input not consumed at {clip}/{frame}");
+                Require(engine.Demo.Position == consumed + frame, $"Input not consumed at {clip}/{frame}");
                 TraceScene(trace, engine, clip, frame, upload ?? engine.PendingX1MusicCommand);
                 var p = engine.Player;
                 var view = engine.WorldCameraLeftTop.RoundToFloor();
@@ -448,7 +470,14 @@ internal static partial class Program
             {
                 engine.NativeMusicRequested -= DuringUpload;
             }
-            engine.Demo.StopPlayback();
+            if (continuous)
+            {
+                consumed += movie.FrameCount;
+                Require(engine.Demo.Mode == (clip == last ? DemoMode.Completed : DemoMode.Playback),
+                    $"Unexpected playback boundary at segment {clip}");
+            }
+            if (!continuous || clip == last)
+                engine.Demo.StopPlayback();
             // The recording ends on the password. Exercise dismissal separately
             // from the recorded inputs and never include it in scored playback.
             if (snapshots && clip == 6)

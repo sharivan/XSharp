@@ -145,12 +145,19 @@ internal static class LevelEntityLoader
         var markers = new Dictionary<(Vector, int), CheckpointActivation>();
         // Match the exported placement, leaving hand-authored splitters local to their touch boxes.
         var streamed = new HashSet<(Vector, Entities.Triggers.DynamicProperty, Entities.Triggers.SplitterTriggerOrientation)>();
+        var introRegions = new Dictionary<Vector, byte>();
         if (package.NativeControllersEnabled && package.Entries.TryGetValue("events/native.json", out var events))
             foreach (var record in events.EnumerateArray())
             {
                 if (record.GetProperty("type").GetInt32() != 2)
                     continue;
                 int eventId = record.GetProperty("id").GetInt32();
+                if (eventId == 0 && package.Game == Content.OriginalGame.X1 && package.Stage == 0)
+                {
+                    var position = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                    introRegions[position] = record.GetProperty("subtype").GetByte();
+                    continue;
+                }
                 if (eventId == 2 && package.Game == Content.OriginalGame.X1)
                 {
                     gates.Add((new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32()),
@@ -420,7 +427,18 @@ internal static class LevelEntityLoader
                 var extensions = properties.GetProperty("extensions").EnumerateArray().Select(JsonLevelLoader.Position).ToArray();
                 Vector? offset = properties.TryGetProperty("CameraEntryOffset", out var entry) && entry.ValueKind != JsonValueKind.Null
                     ? JsonLevelLoader.Position(entry) : null;
-                result.Add(engine => ApplyMetadata(engine.AddCameraLockTrigger(bounds, extensions, offset), properties, editorTarget, outputIdentity));
+                // The Intro's placement is the rounded-up middle pixel of the
+                // region. Keep authored regions with no matching event resident.
+                Vector marker = new(bounds.Center.X.Ceil(), bounds.Center.Y.Ceil());
+                bool native = introRegions.Remove(marker, out var region);
+                result.Add(engine =>
+                {
+                    bool stream = native && engine.UseOriginalObjectSlots;
+                    var trigger = engine.AddCameraLockTrigger(bounds, extensions, stream ? marker - bounds.Origin : offset);
+                    if (stream)
+                        trigger.Target.X1RegionIndex = region;
+                    ApplyMetadata(trigger, properties, editorTarget, outputIdentity);
+                });
             }
             else if (name == "env_palette_animation")
             {
