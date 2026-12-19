@@ -46,6 +46,16 @@ public sealed class Crusher : OriginalAnimatedEnemy
         terrainBelow = terrainSide = 0;
         bool right = (Subtype & 64) != 0;
         headReference = null;
+        // $82:96AF calls $84:A1D5. Each other occupied type $0F record
+        // contributes two, including pending births. The heads use another pool.
+        if (SpawnOnCameraColumn && HasTwoOtherBodies())
+        {
+            Motion = new(Origin, right);
+            OriginalAnimation = Motion.BodyAnimation;
+            Motion.Despawn();
+            RetireForProximity();
+            return;
+        }
         var pool = Engine.UseOriginalObjectSlots && Engine.CurrentGame == OriginalGame.X1
             ? SnesObjectPoolController.GetOrCreate(Engine, 0x1428, 64, 8).Pool : null;
         if (pool?.HasFree == false || Engine.Entities.Count >= Consts.MAX_ENTITIES - 1)
@@ -70,9 +80,24 @@ public sealed class Crusher : OriginalAnimatedEnemy
         head.Origin = Motion.HeadOrigin;
         head.Spawn();
     }
+    private bool HasTwoOtherBodies()
+    {
+        int others = 0;
+        foreach (var entity in Engine.Entities)
+            if (entity is Crusher body && body != this && !body.MarkedToRemove &&
+                (body.Alive || body.Spawning) && ++others == 2)
+                return true;
+        return false;
+    }
+
+    public override bool OwnsWeaponCollisionPass => SpawnOnCameraColumn && Engine.UpdatePlayerPhysicsBeforeActors;
     protected override bool AutomaticallyRetireOffscreen => false;
     protected override void ThinkOriginalControl()
     {
+        // $82:969D only creates the two records. $82:9773 sets up patrol
+        // on the next dispatch, and $82:97A0 first moves on the one after.
+        if (ControllerAge == 1 && SpawnOnCameraColumn && Motion.BodyAlive)
+            return;
         if (Motion.Retiring)
         {
             Motion.Despawn();
@@ -81,6 +106,11 @@ public sealed class Crusher : OriginalAnimatedEnemy
         }
         if (KillOnOffscreen && Engine.Camera is { } camera)
             Motion.CheckViewport(camera.Left.Floor(), camera.Top.Floor(), camera.Width.Floor(), camera.Height.Floor());
+        if (!Motion.BodyAlive)
+        {
+            Kill();
+            return;
+        }
         Motion.AdvanceBody(Resolve, CrusherServices.Tile,
             (p, row) => CrusherServices.Explode(this, p, row), CrusherBurst.Emit, (Engine.FrameCounter & 1) != 0);
         // The head pool runs first. Refresh the attached pose after the
@@ -91,7 +121,16 @@ public sealed class Crusher : OriginalAnimatedEnemy
         Direction = Motion.Facing;
         Velocity = (FixedSingle.FromSubpixels(Motion.BodyHorizontal), FixedSingle.FromSubpixels(-Motion.BodyUpward));
         if (!Motion.BodyAlive)
-            Kill();
+        {
+            // $82:9928 emits the explosion but leaves the slot in routine
+            // 4 until $82:9937 dispatches on the following tick.
+            ContactDamage = 0;
+            Visible = false;
+            if (!SpawnOnCameraColumn)
+                Kill();
+        }
+        else if (OwnsWeaponCollisionPass && !Motion.Retiring)
+            CheckOriginalWeapons();
     }
     private X1TerrainResult Resolve(CrusherTerrainQuery q)
     {

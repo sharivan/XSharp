@@ -129,6 +129,7 @@ internal sealed class CrusherMotion
             BodyPhase = 6;
         }
     }
+    internal bool HeadInitialized => headInitialized;
     internal bool Retiring { get; private set; }
 
     // $82:9710 checks $82:806E before dispatching the body. Both pools

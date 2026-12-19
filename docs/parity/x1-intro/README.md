@@ -1717,3 +1717,38 @@ velocity and 683 HP matches (previously 1,895, 1,877 and 786). Clip 0 in
 the chain has 277 roster matches instead of 352. Clip 1 in the chain
 has 173 controller and velocity matches and no HP matches (previously
 290, 291 and 155). These are not gains in whole-movie parity.
+
+### Crusher allocation and dispatch (USA 1.1)
+
+The active X1 camera event at $82:969D initializes a carrier. Its call
+to $84:A1D5 scans the 15 enemy slots, counts other occupied records of
+the same type in units of two and rejects a count of four or more.
+Pending bodies count. The $09 heads use a separate pool. The first
+pair appears as pending on 829. Initialization on 830 allocates the
+heads. Patrol setup at $82:9773 on 831 writes speed -192/256 and a
+32-tick timer. Only $82:97A0 on 832 integrates that speed. The third
+record appears on 851 and is rejected on 852, with no head allocation.
+
+The head checks the moved weapon slots at $82:8608 before the body
+dispatches its own state and calls $84:9B43. A lethal attached-head
+hit schedules phase 6 on the body. $82:9928 explodes and rolls row 3,
+then $82:9937 releases the slot one dispatch later. At 866 and 867
+the two heads are hit in succession. The next two carriers inherit
+fractions .75 and .5 from the released slots. At 896 the second head
+used a recycled engine index below its parent's iteration cursor. The
+old spawn queue discarded this birth without initializing it. The
+queue now drains nested births in slot order, including earlier slots,
+while leaving menu entries for their layout.
+
+Opening with reference pacing, relative to 65ef2ea6:
+
+* First mapped actor position mismatch moves from 831 to 1188. The new
+  body check includes both fractional coordinates, both velocity words
+  and HP, including removal routine 4. It first differs at 1186.
+* The spurious player damage at 917 is gone. First controller and HP
+  mismatch is 2095. Velocity first differs on 2096 and position on 2097.
+  Camera first differs on 1396, RNG on 1187 and buster motion on 1572.
+* The continuous run still differs on 494. Subsequent paths change,
+  including deaths. It loses controller matches in clips 0 (1805 to
+  1599), 2 (690 to 431) and 5 (453 to 241). These comparisons do not
+  establish whole-scene equivalence.

@@ -23,6 +23,20 @@ class IntroTests(unittest.TestCase):
         self.native[1]['substate'] = 6
         self.assertEqual(self.score()['firstMismatch']['playerController'], 1)
 
+    def test_crusher_motion_includes_fraction_and_retiring_slot(self):
+        z = memoryview(self.scene)[SIZE+0xEA8:SIZE+0xEE8]
+        z[0], z[1], z[10], z[39] = 1, 4, 15, 4
+        z[4], z[26], z[27] = 128, 64, 255
+        body = dict(type='Crusher', Spawning=False, MarkedToRemove=False,
+                    x=32768, y=0, sprite=dict(vx=-49152, vy=0, hp=4 << 16, Visible=False))
+        self.trace['entities'].append(body)
+        self.assertEqual(self.score()['exact']['crusherMotionHP'], 1)
+        body['x'] = 0
+        self.assertEqual(self.score()['firstMismatch']['crusherMotionHP'], 1)
+        body['x'] = 32768
+        body['MarkedToRemove'] = True
+        self.assertEqual(self.score()['firstMismatch']['crusherMotionHP'], 1)
+
     def test_gunvolt_requires_hp_and_attack_phase_even_if_hidden(self):
         z = memoryview(self.scene)[SIZE+0xEA8:SIZE+0xEE8]
         z[0], z[1], z[10], z[19], z[23], z[39] = 1, 4, 0x29, 3, 0x80, 0x82

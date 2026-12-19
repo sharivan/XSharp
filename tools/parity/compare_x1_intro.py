@@ -288,6 +288,22 @@ def audit_effect(entities, frame, name, kind, assembly=None, image=True):
         return native == actual
 
 
+def audit_crusher(entities, frame):
+    # Compare the body pool separately from the hostile head pool. Routine
+    # four still occupies a slot even though the body is no longer drawn.
+    slots = [frame[i:i+64] for i in range(0x0E68, 0x1228, 64)
+             if frame[i] and frame[i+10] == 0x0F and frame[i+1]]
+    actors = [e for e in entities if e['type'] == 'Crusher' and not e['Spawning'] and not e['MarkedToRemove']]
+    if not slots and not actors:
+        return None
+    native = Counter((int.from_bytes(z[4:7], 'little') * 256, int.from_bytes(z[7:10], 'little') * 256,
+                      int.from_bytes(z[26:28], 'little', signed=True) * 256,
+                      int.from_bytes(z[28:30], 'little', signed=True) * 256, (z[39] & 127) * 65536)
+                     for z in slots)
+    actual = Counter((e['x'], e['y'], e['sprite']['vx'], e['sprite']['vy'], e['sprite']['hp']) for e in actors)
+    return native == actual
+
+
 def audit_gunvolt(entities, frame):
     # Pending placements still contain the previous owner's work bytes.
     bodies = [frame[i:i+64] for i in range(0x0E68, 0x1228, 64)
@@ -383,6 +399,12 @@ def compare(rows, native, scene, first, last, trace, clip):
                 counts[metric] += int(match)
                 if not match:
                     diff.setdefault(metric, j)
+        crusher = audit_crusher(sample['entities'], frame)
+        if crusher is not None:
+            counts['crusherPresent'] += 1
+            counts['crusherMotionHP'] += int(crusher)
+            if not crusher:
+                diff.setdefault('crusherMotionHP', j)
         gun = audit_gunvolt(sample['entities'], frame)
         if gun:
             counts['gunVoltPresent'] += 1
@@ -578,7 +600,7 @@ def score(captures, groups, traces):
 def check_regressions(result):
     # Enforce only demonstrated equalities. Never bless a specific mismatch.
     intro = result['clips'][0]['runs']['paced0']
-    for run_name, last in [('chain', 493), ('paced0', 916)]:
+    for run_name, last in [('chain', 493), ('paced0', 1395)]:
         run = result['clips'][0]['runs'][run_name]
         for metric in ('playerController', 'motionCameraHP'):
             check(run['first'] == 234 and run['exact'].get(metric, 0) >= last - 233 and
@@ -588,11 +610,12 @@ def check_regressions(result):
         check(intro['exact'].get(metric) == 220, f'Highway traffic regression: {metric}')
     for metric in ('smokePresent', 'smokeCount', 'smokeAllocation', 'smokeSlotMotion'):
         check(intro['exact'].get(metric) == 105, f'Highway exhaust regression: {metric}')
-    for metric, prefix in [('gunVoltPositionHP', 633), ('gunVoltControl', 633),
-                           ('actorPositions', 830), ('rng', 919)]:
+    for metric, prefix in [('gunVoltPositionHP', 1569), ('gunVoltControl', 1653),
+                           ('crusherMotionHP', 1185), ('actorPositions', 1187), ('rng', 1186),
+                           ('position', 2096), ('velocity', 2095), ('playerController', 2094), ('hp', 2094)]:
         check(intro['exact'].get(metric, 0) >= 64 and
               intro['firstMismatch'].get(metric, intro['last'] + 1) > prefix,
-              f'First GunVolt regression: {metric} at {intro["firstMismatch"].get(metric)}')
+              f'Opening actor regression: {metric} at {intro["firstMismatch"].get(metric)}')
     # At video sample 494 the original holds $0B9C at 65. The ordinary
     # replay consumes that input as a gameplay update. Gate the common prefix.
     chain = result['clips'][0]['runs']['chain']
@@ -609,7 +632,7 @@ def check_regressions(result):
           f"Jamminger motion, state or image mismatch at {section['firstMismatch'].get('jammingerSample')}")
     check(section['exact'].get('busterPresent') == section['exact'].get('busterMotion') == 123,
           'Jamminger buster regression')
-    for index, name, prefix in [(0, 'paced0', 919), (2, 'local2', 417),
+    for index, name, prefix in [(0, 'paced0', 1571), (2, 'local2', 417),
                                 (2, 'paced2', 467), (5, 'cars', 159)]:
         run = result['clips'][index]['runs'][name]
         check(run['exact'].get('busterMotion', 0) > 0 and

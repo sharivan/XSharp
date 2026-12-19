@@ -19,6 +19,7 @@ internal sealed class CrusherHead : Enemy
     // Attached heads are retired by their carrier. Detached heads are independent.
     protected override bool AutomaticallyRetireOffscreen => Motion is { BodyAlive: false };
     public override int ControllerPriority => -1;
+    public override bool OwnsWeaponCollisionPass => Owner?.Target?.OwnsWeaponCollisionPass == true;
     [Precache]
     internal static void Precache()
     {
@@ -47,11 +48,14 @@ internal sealed class CrusherHead : Enemy
         base.OnThink();
         if (initializedFrame == Engine.FrameCounter)
             return;
+        bool initializing = !Motion.HeadInitialized;
         Motion.AdvanceHead(Resolve, CrusherServices.Tile, () => Engine.RNG.NextValue(), AllocateChains, BreakTerrain,
             (p, row) => CrusherServices.Explode(this, p, row), InHeadViewport());
         Sync();
         if (!Motion.HeadAlive)
             Kill();
+        else if (!initializing && OwnsWeaponCollisionPass && Motion.HeadHealth > 0)
+            CheckOriginalWeapons();
     }
     private bool InHeadViewport()
     {

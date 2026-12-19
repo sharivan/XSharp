@@ -37,6 +37,40 @@ public partial class CommonEnemyIntegrationTests
         CompleteSpawns();
     }
     [Fact]
+    public void PlacedCrusherAllocatesThenInitializesPatrolBeforeMoving()
+    {
+        var body = PrepareCrusher();
+        body.SpawnOnCameraColumn = true;
+        var start = body.Origin;
+        StepCrusher(1);
+        Assert.Equal(start, body.Origin);
+        Assert.Equal(0, body.Motion.BodyHorizontal);
+        StepCrusher(2);
+        Assert.Equal(start, body.Origin);
+        Assert.Equal(-192, body.Motion.BodyHorizontal);
+        StepCrusher(3);
+        Assert.Equal(start.X - XSharp.Math.Fixed.FixedSingle.FromSubpixels(192), body.Origin.X);
+    }
+
+    [Fact]
+    public void PlacedCrusherRejectsAThirdBodyBeforeAllocatingItsHead()
+    {
+        var first = PrepareCrusher();
+        first.SpawnOnCameraColumn = true;
+        var second = engine.Entities.Create<Crusher>().Target;
+        var third = engine.Entities.Create<Crusher>().Target;
+        second.SpawnOnCameraColumn = third.SpawnOnCameraColumn = true;
+        second.Spawn();
+        CompleteSpawns();
+        third.Spawn();
+        CompleteSpawns();
+        Assert.True(third.MarkedToRemove);
+        Assert.Equal(2, engine.Entities.OfType<CrusherHead>().Count());
+        Assert.False(first.MarkedToRemove);
+        Assert.False(second.MarkedToRemove);
+    }
+
+    [Fact]
     public void CrusherLiveCarrierCreatesOneIndependentHeadAndSevenSilentOwnFrameLinks()
     {
         var body = PrepareCrusher();

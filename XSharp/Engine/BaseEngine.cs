@@ -1976,6 +1976,27 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         }
     }
 
+    internal void CompleteGameplaySpawns()
+    {
+        // OnSpawn may queue a child in a recycled slot below the current
+        // cursor. Finish the current pass in slot order, then drain any
+        // missed births. Menu layouts own their pending entries.
+        bool processed;
+        do
+        {
+            processed = false;
+            foreach (var added in spawnedEntities)
+            {
+                if (IsInterfaceEntity(added))
+                    continue;
+                CompleteEntitySpawn(added);
+                spawnedEntities.Remove(added);
+                processed = true;
+            }
+        }
+        while (processed && spawnedEntities.Count != 0);
+    }
+
     // Keep initial and mid-update activation identical, including render-layer and partition membership.
     private void CompleteEntitySpawn(Entity added)
     {
@@ -2306,11 +2327,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         if (!loadingLevel)
         {
-            foreach (var added in spawnedEntities)
-                if (!IsInterfaceEntity(added)) CompleteEntitySpawn(added);
-            var pendingMenus = spawnedEntities.Where(IsInterfaceEntity).ToArray();
-            spawnedEntities.Clear();
-            foreach (var pendingMenu in pendingMenus) spawnedEntities.Add(pendingMenu);
+            CompleteGameplaySpawns();
 
             Player?.PushKeys(keys);
 
