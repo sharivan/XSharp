@@ -1,0 +1,201 @@
+{
+  "schema": "mmx1-penguin-rematch-research-v1",
+  "rom_sha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "rom_sha256": "3E1209F473BFF8CD4BCBF71D071E7F8DF17A2D564E9A5C4C427EE8198CEBB615",
+  "scope": "X1 USA v1.0 Chill Penguin in Sigma Fortress II. Event pools, room handoff, encounter and exit. Full original-frame parity unverified.",
+  "evidence": [
+    "docs/bosses/encounters/X1-PenguinRematch.md",
+    "tests/XSharp.LevelSmoke/PenguinRematchSmoke.cs"
+  ],
+  "symbols": [
+    {
+      "name": "PenguinRematch.CameraEvent",
+      "address": "80:DD5F",
+      "kind": "Code",
+      "bytes": 75,
+      "encoding": "65816",
+      "description": "Use the low type nibble to allocate a record and write integer coordinates.",
+      "sha256": "64D4B1900B7466D699B6DD5AC2F71D0666B7F80E79124D7D7AE85A7D4F578E1A"
+    },
+    {
+      "name": "PenguinRematch.PoolDispatch",
+      "address": "82:82AC",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816",
+      "description": "Object, effect, controller and enemy allocation table.",
+      "sha256": "901C22C8B8E09D65C9F96627F74FA66E70436DDE8C6ACBE35EDB6113062C76D3"
+    },
+    {
+      "name": "PenguinRematch.Effects",
+      "address": "82:82D3",
+      "kind": "Code",
+      "bytes": 26,
+      "encoding": "65816",
+      "description": "Type 1 searches 31 effect records at $1928, stride $20.",
+      "sha256": "D0F02B27EAAF79DC38014D776F51EF0F2C97C4587B50AD81D65141994D802937"
+    },
+    {
+      "name": "PenguinRematch.Enemies",
+      "address": "82:8321",
+      "kind": "Code",
+      "bytes": 26,
+      "encoding": "65816",
+      "description": "Type 3 searches 15 enemy records at $0E68, stride $40.",
+      "sha256": "5EF13407FEFDC5FED9ECB5866897993CE83AED5E66EB195A8A8B63679DD1D87B"
+    },
+    {
+      "name": "PenguinRematch.Palette",
+      "address": "82:F9DA",
+      "kind": "Code",
+      "bytes": 56,
+      "encoding": "65816",
+      "description": "Check for another instance in the effect pool.",
+      "sha256": "79E44B9FB2590207CC410DDA74D97705A038E69E11DBE224877A8BA40CB9A216"
+    },
+    {
+      "name": "PenguinRematch.Call",
+      "address": "80:F9D1",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816",
+      "description": "Enemy 02 calls the Chill Penguin state machine.",
+      "sha256": "A261F99F8D82D0FC5175F46BC6B434F913ECED5A561DB14164FCAB10AFD64EC9"
+    },
+    {
+      "name": "PenguinRematch.ClearFlag",
+      "address": "84:AAD3",
+      "kind": "Code",
+      "bytes": 25,
+      "encoding": "65816",
+      "description": "Stages 09 and above ignore the regular Maverick clear bit.",
+      "sha256": "7B57409C5B2A423D261A14A2B16DEDA8102B524758C2D232EC1182410849AD6A"
+    },
+    {
+      "name": "PenguinRematch.Dispatch",
+      "address": "81:B50C",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816",
+      "description": "Initialization, introduction, fight and defeat.",
+      "sha256": "ABA7DAC49697809DA56EAD3381698189F6FC8A518A06CD2A98FCC15B249017A9"
+    },
+    {
+      "name": "PenguinRematch.Wait",
+      "address": "81:B519",
+      "kind": "Code",
+      "bytes": 94,
+      "encoding": "65816",
+      "description": "Lock control, count 60 updates including initialization and select pose sequence 07.",
+      "sha256": "43A430EC4D8405AABA457C6EAB34D6C5213FAFA4302E0F8C4727D368CBC68937"
+    },
+    {
+      "name": "PenguinRematch.Entrance",
+      "address": "81:B577",
+      "kind": "Code",
+      "bytes": 110,
+      "encoding": "65816",
+      "description": "Fall, land, pose and request object 12 for the lever.",
+      "sha256": "067C5034990B964BE629E511E8502AB557909D2A53FAD73E0A4D98E724127C52"
+    },
+    {
+      "name": "PenguinRematch.Health",
+      "address": "81:B5E5",
+      "kind": "Code",
+      "bytes": 58,
+      "encoding": "65816",
+      "description": "Increment on odd ticks until 32 HP, request music 1E and release on next update.",
+      "sha256": "40D7A91FC4C28E5CA22BA1E4174579E45C3FC636CA114FBFF9C5856C7E4B5314"
+    },
+    {
+      "name": "PenguinRematch.Defeat",
+      "address": "81:BB4D",
+      "kind": "Code",
+      "bytes": 41,
+      "encoding": "65816",
+      "description": "Return to fortress music 1B and request F5/03 after the common defeat sequence.",
+      "sha256": "295875963A3B2E34F4366A89387E2B1D523AB8EEFC7A3E94A42F40502E945A20"
+    },
+    {
+      "name": "PenguinRematch.Gate",
+      "address": "87:F797",
+      "kind": "Code",
+      "bytes": 90,
+      "encoding": "65816",
+      "description": "Check checkpoint and scan the 15 enemy slots before arming the delay.",
+      "sha256": "41CA32E3B99F09A66E4A4D8789F59E404645DBB4B12327BECA98B4FD89DA8D0B"
+    },
+    {
+      "name": "PenguinRematch.Open",
+      "address": "87:F7F1",
+      "kind": "Code",
+      "bytes": 175,
+      "encoding": "65816",
+      "description": "Replace three maps at intervals 60, 10, 10. Set the scroll maximum and respawn point.",
+      "sha256": "BF4D06EFEF27A43A7B4A79AFCE53A5A6A07E2E8D643BB5FB57903E29485FC7A2"
+    },
+    {
+      "name": "PenguinRematch.PaletteEvent",
+      "address": "85:A068",
+      "kind": "Data",
+      "bytes": 7,
+      "encoding": "type,y16le,id,variant,x16le with flags",
+      "description": "Type 1 event 33, program 19, at (128,1664).",
+      "sha256": "3B0ADA013B2961E14D69D6A2B6AF5963DB2C173D6D8E525C08B958FA11201544"
+    },
+    {
+      "name": "PenguinRematch.DoorEvent",
+      "address": "85:A11C",
+      "kind": "Data",
+      "bytes": 7,
+      "encoding": "type,y16le,id,variant,x16le with flags",
+      "description": "Type 0 door 07 at (1528,1383).",
+      "sha256": "476E63A25167E830E9D5425114A5F1DA52A1B4EC951EC35473B1DC5374A5018B"
+    },
+    {
+      "name": "PenguinRematch.BossEvent",
+      "address": "85:A12C",
+      "kind": "Data",
+      "bytes": 7,
+      "encoding": "type,y16le,id,variant,x16le with flags",
+      "description": "Type 3 enemy 02 at (1744,1288).",
+      "sha256": "C418E682D3E93B1B77373EAD91F3B599EC6FE5275DB587759B7761090A99BE7A"
+    },
+    {
+      "name": "PenguinRematch.GateEvent",
+      "address": "85:A134",
+      "kind": "Data",
+      "bytes": 7,
+      "encoding": "type,y16le,id,variant,x16le with flags",
+      "description": "Type 2 gate 02, row 0, at (1784,1416).",
+      "sha256": "C2BBA89A70CDAEE5FDCADE440EDAA68FFDF0B63BA86CB63FC6A9AB4398D6D070"
+    },
+    {
+      "name": "PenguinRematch.Maps",
+      "address": "86:E41A",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "3 x u16le",
+      "description": "Foreground replacement maps for gate row 0.",
+      "sha256": "F83F849F36D103BD8FA07D1C4C5F4C72301F91FE7B6C42932DF1A7984BDAD36A"
+    },
+    {
+      "name": "PenguinRematch.Scroll",
+      "address": "86:E444",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Camera left maximum after gate row 0 opens.",
+      "sha256": "A1F386A0ECB061B3C46A038616212779858BA7258B2ECCB818A64986C97282DA"
+    },
+    {
+      "name": "PenguinRematch.Checkpoint",
+      "address": "86:E452",
+      "kind": "Data",
+      "bytes": 1,
+      "encoding": "u8",
+      "description": "Respawn point after gate row 0 opens.",
+      "sha256": "4BF5122F344554C53BDE2EBB8CD2B7E3D1600AD631C385A5D7CCE23C7785459A"
+    }
+  ]
+}

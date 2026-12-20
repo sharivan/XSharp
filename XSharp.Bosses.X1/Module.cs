@@ -2,6 +2,7 @@ using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies.Bosses.Bosspider;
+using XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin;
 
 namespace XSharp.Bosses.X1;
 
@@ -32,6 +33,15 @@ public sealed class X1BossesModule : IGameContentModule
             room?.Spawn();
             return room;
         });
+        registry.Register(OriginalGame.X1, 0x02, (engine, variant, origin) =>
+        {
+            if (engine.CurrentStage != 10)
+                return engine.AddChillPenguin(origin)?.Target;
+
+            PenguinRematch body = engine.Entities.Create<PenguinRematch>(new { Origin = origin, SpawnOnCameraColumn = true });
+            body?.Place(respawnable: false);
+            return body;
+        }, typeof(ChillPenguin));
         registry.Register(OriginalGame.X1, 0x07, (engine, variant, origin) =>
         {
             if (engine.CurrentStage != 11)

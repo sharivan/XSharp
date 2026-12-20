@@ -82,6 +82,14 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
                 if (!IntroEventSlots(Engine).TryReserveUntilDeath(entity, out var slot)) continue;
                 entity.CameraEventSlotAddress = slot.Address;
             }
+            else if (entity is Logical.PaletteAnimation && entity.UseX1CameraEventSlot)
+            {
+                // X1 $80:DD5F -> $82:82D3. Event type 1 shares the effect
+                // pool with debris. It must never hold a fortress gate shut.
+                if (Engine.FindFreeX1SmallEffectSlot(31) is not int index) continue;
+                Engine.RetainX1SmallEffectPosition(entity, index);
+                entity.CameraEventSlotAddress = (ushort)(0x1928 + index * 32);
+            }
             else if (entity.UseX1CameraEventSlot)
             {
                 // X1 replaces the integer coordinates of the first free
