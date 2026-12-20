@@ -18,6 +18,7 @@ public partial class LadderGapPhysicsTests
             get; private set;
         }
 
+        [field: XSharp.Serialization.NotSerializable]
         public EntityIOContext ReceivedContext
         {
             get; private set;

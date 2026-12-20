@@ -20,7 +20,7 @@ a new contact on the next check.
 | --- | --- |
 | `trigger_once` | Fires once per spawn and disables itself. The caller remains available for queued outputs. Enable cannot replenish a consumed activation. |
 | `trigger_multiple` | Fires on entry and while occupied. Wait in seconds defaults to 0.2 and is shared across occupants. Leaving and returning cannot shorten it. Zero allows one activation per update. A negative value allows only the first activation. |
-| `trigger_hurt` | Applies Damage (default 1 HP) on entry and at DamageInterval (default 0.5 seconds) for each occupant independently. Armor and immunity apply. OnTrigger requires an actual loss of health. Leaving clears that occupant's timer. |
+| `trigger_hurt` | Applies Damage (default 1 HP) on entry and at DamageInterval (default 0.5 seconds) for each occupant independently. Armor and immunity apply. Negative values heal. OnTrigger requires an actual change in health. Leaving clears that occupant's timer. |
 | `trigger_teleport` | Attempts once per entry. Target selects the first matching entity and takes precedence over the optional Destination vector. A missing or invalid destination logs one warning per instance and produces no successful activation. |
 | `trigger_teleport_relative` | Once per entry, moves the actor to the world-space center of the trigger hitbox plus TeleportOffset. Clears motion. |
 
@@ -28,6 +28,28 @@ Intervals round up to whole simulation ticks with a minimum of one tick.
 These rules apply to the five authored volumes above. Camera locks, splitters
 and other specialized triggers retain their own activation rules. A boss door's
 Toggle continues to operate the door.
+
+## Damage and healing
+
+The Source SDK [hurt trigger](https://github.com/ValveSoftware/source-sdk-2013/blob/3e957b70b167929f120360115d359d1ecb4c1699/src/game/server/triggers.cpp#L613-L840)
+informs the damage model and the two actor-specific outputs. XSharp keeps its
+per-occupant timers and pulse units for existing levels.
+
+* Set DamagePerSecond to true for a rate. A rate of 3 and a half-second
+  interval apply 1.5 HP immediately and again every 30 ticks. Each pulse
+  uses the rounded interval. Differences of cumulative fixed-point totals
+  preserve the configured rate even with an interval of one tick.
+* Normal keeps the strength constant. DoubleForgiveness doubles positive
+  strength after a successful pulse up to DamageCap (default 20, never below
+  the base strength). Occupants hit on the same tick get the same strength.
+  More than three seconds without a successful hit resets the progression.
+  The SetDamage input changes the base value and restarts progression
+  without shortening an existing cooldown.
+* Healing respects player health capacity and boss maximum health. Other
+  sprites require an explicit positive HealingLimit. Dead actors stay dead.
+* A health change fires OnHurtPlayer for the player or OnHurt for another
+  sprite, followed by OnTrigger. The affected actor is the activator.
+  Immunity and healing at full health produce no damage or healing output.
 
 ## Player currents
 
@@ -48,6 +70,12 @@ OnTrigger and the activation count reflect each accepted nonzero push,
 including the first contact. A stopped player can start moving and receive
 the current without leaving it first. A blocked motion can still count as
 a push because the collision solver runs after the force is added.
+
+Set PushOnce for a [single impulse](https://github.com/ValveSoftware/source-sdk-2013/blob/3e957b70b167929f120360115d359d1ecb4c1699/src/game/server/triggers.cpp#L2109-L2118).
+The first eligible nonzero push adds to stored velocity and disables the
+trigger. The entity remains available as the caller of delayed outputs.
+Enable cannot grant another impulse in the same spawn. Continuous currents
+remain the default.
 
 ## Occupancy and TouchTest
 

@@ -20,6 +20,14 @@ public class TriggerPush : EntryTrigger
     [Property] public Vector Push { get; set; }
     [Property] public bool OnlyMoving { get; set; }
 
+    /// <summary>Apply a single impulse to stored velocity instead of a continuous external force.</summary>
+    [Property]
+    public bool PushOnce
+    {
+        get => GetConfigurationValue(nameof(PushOnce), false);
+        set => SetConfigurationValue(nameof(PushOnce), value);
+    }
+
     [Property]
     public PushExclusions ExcludedStates
     {
@@ -41,7 +49,7 @@ public class TriggerPush : EntryTrigger
 
     protected override bool Activate(Entity entity)
     {
-        if (entity is not Player player || Push == Vector.NULL_VECTOR || player.Health <= 0 ||
+        if ((PushOnce && Triggers != 0) || entity is not Player player || Push == Vector.NULL_VECTOR || player.Health <= 0 ||
             player.NoClip || player.Dying || player.PlayerSpawning || player.Teleporting ||
             player.CrossingBossDoor || player.IsCaptured || player.MountedVehicle != null ||
             player.Static || (OnlyMoving && player.Velocity == Vector.NULL_VECTOR))
@@ -54,7 +62,15 @@ public class TriggerPush : EntryTrigger
             ((excluded & PushExclusions.Ladder) != 0 && player.OnLadder))
             return false;
 
-        player.AddExternalVelocity(Push);
+        if (PushOnce) player.Velocity += Push;
+        else player.AddExternalVelocity(Push);
         return true;
+    }
+
+    protected override void OnTrigger(Entity entity)
+    {
+        // Retain the caller for queued outputs, just like trigger_once.
+        if (PushOnce) Disable();
+        base.OnTrigger(entity);
     }
 }
