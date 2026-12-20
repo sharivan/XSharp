@@ -1060,6 +1060,9 @@ internal static class Program
         var stormChannel = engine.GetSoundChannelByIndex(5);
         if (storm.Command != 0x73 || storm.ChannelIndex != 5 || !stormChannel.Playing || stormChannel.Stream.LoopPoint >= 0)
             throw new InvalidOperationException("Penguin snowstorm must request one finite clip per activation.");
+        // Serialization can take longer than a finite clip under load.
+        // Join only the output worker so the saved stream stays active.
+        stormChannel.StopPlayer();
         using (var stormState = new MemoryStream())
         {
             using (var writer = new BinaryWriter(stormState, System.Text.Encoding.UTF8, true))
@@ -1070,7 +1073,7 @@ internal static class Program
         }
         boss = (XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguin) engine.Boss;
         mist = mistProperty.GetValue(boss)!;
-        if (!stormChannel.Playing || !stormChannel.Stream.Source.Names.Contains("Native/X1/Common/73"))
+        if (!stormChannel.Playing || !stormChannel.OutputPending || !stormChannel.Stream.Source.Names.Contains("Native/X1/Common/73"))
             throw new InvalidOperationException("Restoring an active snowstorm lost its native source.");
         stopMist.Invoke(mist, null);
         stopMist.Invoke(mist, null);
@@ -1088,6 +1091,7 @@ internal static class Program
         var channel = engine.GetSoundChannelByIndex(5);
         if (breath.Command != 0x72 || breath.ChannelIndex != 5 || !channel.Playing || channel.Stream.LoopPoint >= 0)
             throw new InvalidOperationException("Native Penguin breath must use a finite prepared clip on its sustained channel.");
+        channel.StopPlayer();
         using var saved = new MemoryStream();
         using (var writer = new BinaryWriter(saved, System.Text.Encoding.UTF8, true))
             engine.Serialize(writer);
@@ -1095,7 +1099,7 @@ internal static class Program
         using (var reader = new BinaryReader(saved, System.Text.Encoding.UTF8, true))
             engine.Deserialize(reader);
         boss = (XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguin) engine.Boss;
-        if (!channel.Playing || !channel.Stream.Source.Names.Contains("Native/X1/Common/72"))
+        if (!channel.Playing || !channel.OutputPending || !channel.Stream.Source.Names.Contains("Native/X1/Common/72"))
             throw new InvalidOperationException("Save-state restoration lost the native breath.");
         boss.Die();
         if (channel.Playing || sounds.Count != soundCount)

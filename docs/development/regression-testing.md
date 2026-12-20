@@ -37,6 +37,13 @@ without an audio device. Explicit environment paths take precedence and the
 runner restores the process environment afterward. Missing external fixtures
 are reported as unavailable coverage, not as passes.
 
+The muted `--penguin-native-audio` save checks use the regular sound channel
+and stop only its output worker before serializing the finite storm and
+breath cues. The logical stream stays active. On restore the test requires
+the original source, active stream and a restarted output worker. A slow
+save can otherwise outlast the clip before the serializer reaches the
+channel. This fixture checks continuation, not real-time playback duration.
+
 ## Complete BizHawk movie parity
 
 A movie qualifies only when **every** state agrees exactly from frame zero
