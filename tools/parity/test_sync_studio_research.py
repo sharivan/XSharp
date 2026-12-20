@@ -14,6 +14,10 @@ class StudioResearch(unittest.TestCase):
         for name in ("physics.md", "reverse-engineering-coverage.md", "demos.md",
                      "player-weapon-energy.md", "development/player-armors.md",
                      "development/player-weapons.md", "development/weapon-gameplay-regressions.md",
+                     "editor-native-keyvalues.md", "scriver-port.md", "level-assets.md",
+                     "stage-layouts.md", "tile-definitions.md", "session-player-inventory.md",
+                     "profile-asset-assemblies.md", "development/goal-status-2026-12-11.md",
+                     "development/goal-status-2026-12-19.md", "development/encounter-validation-2026-12-19.json",
                      "development/configurable-capsules-and-dialogues.md"):
             self.assertEqual(mirror.MIRROR / name, entries.get(Path("docs") / name), name)
         self.assertNotIn(Path("docs/development/commit-attribution.md"), entries)
@@ -42,6 +46,7 @@ class StudioResearch(unittest.TestCase):
         for game, name, expected in [
             ("X2", "mmx2-intro-hatch", 22),
             ("X2", "mmx2-flame-stag", 80),
+            ("X2", "mmx2-wire-sponge", 95),
             ("X3", "mmx3-room-doors", 27),
             ("X3", "mmx3-neon-tiger", 106),
         ]:

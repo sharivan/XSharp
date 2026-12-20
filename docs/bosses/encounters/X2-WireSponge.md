@@ -1,5 +1,8 @@
 # Wire Sponge | X2 room integration
 
+For current results see the [stage 02 integration](../review/wire-sponge/README.md).
+The following notes outline the original integration plan.
+
 Static review of the supplied X2 USA image `637079014421563283CDED6AEAA0604597B2E33C`, level packages and C# controllers.
 The entry hook supplies a concrete candidate for the external landing signal left open in `review/X2-WireSponge.md`.
 

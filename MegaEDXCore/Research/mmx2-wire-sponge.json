@@ -1,0 +1,872 @@
+{
+  "schema": "mmx2-wire-sponge-research-v1",
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "rom_sha256": "F3246755F608A1E1DC9C848B61DA3B824C7853B29B3BE40DF6FC7F2793A887ED",
+  "scope": "Read-only symbols for X2 USA event $23, hostile $10 and small $1F, covering stage 02 and the rematch path. SHA-256 values identify exact headerless ROM spans. These static observations do not establish native visual, audio or full encounter parity.",
+  "evidence": [
+    "docs/bosses/encounters/X2-WireSponge.md",
+    "docs/bosses/review/X2-WireSponge.md",
+    "docs/bosses/review/wire-sponge/Timing.md",
+    "XSharp.Tests/X2WireSpongeAnimationTests.cs",
+    "XSharp.Tests/X2WireSpongeControlTests.cs",
+    "XSharp.Tests/X2WireSpongeSplitTests.cs"
+  ],
+  "symbols": [
+    {
+      "name": "WireSponge.EventPointer",
+      "address": "00:FBD4",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Event $23 dispatch word in bank $00.",
+      "sha256": "765258F1E8A7F0997410CC4B739A95AB287235D08350ED285C5A742CBD160F48"
+    },
+    {
+      "name": "WireSponge.EventStub",
+      "address": "00:FD0D",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Call the bank $04 body dispatcher.",
+      "sha256": "EEC20CB0F162EE06B736681F9FCD38D6925C1455D4FA260F6FE39718CA689548"
+    },
+    {
+      "name": "WireSponge.Event",
+      "address": "06:A391",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u8-pair",
+      "description": "Group $3E and graphics slot $45 for event $23.",
+      "sha256": "85A7763754AEF2211D4FBBFD1E9B17521858F8025678D5B086E60F8CFBD18264"
+    },
+    {
+      "name": "WireSponge.Body",
+      "address": "04:9A29",
+      "kind": "Code",
+      "bytes": 23,
+      "encoding": "65816-entry",
+      "description": "Dispatch Wire Sponge by body state for the ordinary room and rematch.",
+      "sha256": "7C4CB02DE5326E3424B21F8EC2639EA103BD79F7080D842CABCAB4A15BAC56EE"
+    },
+    {
+      "name": "WireSponge.Entry",
+      "address": "04:9A40",
+      "kind": "Code",
+      "bytes": 56,
+      "encoding": "65816-entry",
+      "description": "Check stage route and $1FC5 bit 6. Request room setup and select bank $58.",
+      "sha256": "772775F29754511D2626AD7846644FFA8E3E8EBCC88FE98E2CC6DB61C69976A1"
+    },
+    {
+      "name": "WireSponge.Load",
+      "address": "04:9A78",
+      "kind": "Code",
+      "bytes": 162,
+      "encoding": "65816-entry",
+      "description": "Wait for $0040, mask camera coordinates with $1F00 and add 208 or 192 to X.",
+      "sha256": "C05680EBA36CFC26AA0EE21874D77F759268A74A093C17E247B0293D29110D93"
+    },
+    {
+      "name": "WireSponge.EntryChain",
+      "address": "04:9B1A",
+      "kind": "Code",
+      "bytes": 150,
+      "encoding": "65816-entry",
+      "description": "Request an entry hook and up to eleven links at different offsets.",
+      "sha256": "4C6496865EC73745D6E093B97C5879EC565B27EB25BEE3CFA6386DD8B73EED40"
+    },
+    {
+      "name": "WireSponge.Drop",
+      "address": "04:9BB0",
+      "kind": "Code",
+      "bytes": 68,
+      "encoding": "65816-entry",
+      "description": "Move down two pixels and admit floor contact after the 20-count guard.",
+      "sha256": "BFDA5DB897CE123F0A62B865122C252566FB4DD8EE471624F8CB9B86BF136585"
+    },
+    {
+      "name": "WireSponge.Landing",
+      "address": "04:9BF4",
+      "kind": "Code",
+      "bytes": 32,
+      "encoding": "65816-entry",
+      "description": "Hold selector $0D at age 18 until the hook writes the end bit.",
+      "sha256": "048A9D6E8CEF02A8E103B4827D837F99FF9C32C50482B7AF5612B6A31D96FB03"
+    },
+    {
+      "name": "WireSponge.Introduction",
+      "address": "04:9C14",
+      "kind": "Code",
+      "bytes": 51,
+      "encoding": "65816-entry",
+      "description": "Hold idle and pose for 20 and 60 ticks before selector $11.",
+      "sha256": "7B652FDDC13064619EB0FC58EC3BF81CBF3965122AA2941F82E1F494F61116C7"
+    },
+    {
+      "name": "WireSponge.Fill",
+      "address": "04:9C47",
+      "kind": "Code",
+      "bytes": 69,
+      "encoding": "65816-entry",
+      "description": "Increment health every two updates. Release the player after the bar fills.",
+      "sha256": "F0CFC1FA9285515E4346904213D80F3E9E7B618CA26F05C72337A910A1310A95"
+    },
+    {
+      "name": "WireSponge.Combat",
+      "address": "04:9C8C",
+      "kind": "Code",
+      "bytes": 209,
+      "encoding": "65816-entry",
+      "description": "Run the action before contact and weapon scans. Select recoil or defeat.",
+      "sha256": "B9FDDD4DC9C6A7C5F2BA56754C2249830BE46A99EAC454D2C0F926B0039FF3D9"
+    },
+    {
+      "name": "WireSponge.DispatchTable",
+      "address": "04:9D5D",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "u16le-table",
+      "description": "Action destinations selected by even state offsets.",
+      "sha256": "475CD5515614860E17954E7B5F1C264BE53BCC1328D0CBA7C34461B1310B3C17"
+    },
+    {
+      "name": "WireSponge.Choose",
+      "address": "04:9D6B",
+      "kind": "Code",
+      "bytes": 113,
+      "encoding": "65816-entry",
+      "description": "Choose a distance row and reject the ceiling action at four active seeds.",
+      "sha256": "C459327BBE31028177E1094536AC9AA114A74BF54E0DAE0BB29D33F6E0273DF7"
+    },
+    {
+      "name": "WireSponge.Jump",
+      "address": "04:9DDC",
+      "kind": "Code",
+      "bytes": 197,
+      "encoding": "65816-entry",
+      "description": "Crouch, integrate the jump and change selectors during descent and landing.",
+      "sha256": "14536A298AAB3D39A6F1CBF8E5CF3CC7D0DB6AA11C965240D2D2D6201B969160"
+    },
+    {
+      "name": "WireSponge.Throw",
+      "address": "04:9EA1",
+      "kind": "Code",
+      "bytes": 186,
+      "encoding": "65816-entry",
+      "description": "Prepare a ground or airborne hook throw.",
+      "sha256": "06F878D9D7B8485CED1D816F758B961B52C1F9BB7A3AEB74CB0060853C2E78B8"
+    },
+    {
+      "name": "WireSponge.Cast",
+      "address": "04:9F5B",
+      "kind": "Code",
+      "bytes": 168,
+      "encoding": "65816-entry",
+      "description": "Request the pull hook and links, then wait for acknowledgement.",
+      "sha256": "E310A76D1D4396E343A9FA7F1362AB9E7371ECE2278B82298D3F480308011529"
+    },
+    {
+      "name": "WireSponge.Pull",
+      "address": "04:A003",
+      "kind": "Code",
+      "bytes": 117,
+      "encoding": "65816-entry",
+      "description": "Accelerate along the chain and clamp speed after motion.",
+      "sha256": "8C2F6BDCD05707C4B9289826A57E7384FE071F2189BBB7F114C357C36820D36E"
+    },
+    {
+      "name": "WireSponge.Brake",
+      "address": "04:A078",
+      "kind": "Code",
+      "bytes": 199,
+      "encoding": "65816-entry",
+      "description": "Brake or reverse on wall contact and return to the floor.",
+      "sha256": "4522BCE76F1564FAFA1B0D4D8C71BF7A9456482E28DCF89669DEEFE32E7BF382"
+    },
+    {
+      "name": "WireSponge.Guard",
+      "address": "04:A13F",
+      "kind": "Code",
+      "bytes": 290,
+      "encoding": "65816-entry",
+      "description": "Rotate the guard hook, cast and wait for the returning hook.",
+      "sha256": "133905B2169C7082666AF06B09B87956E8E615EA6104BB1590AAE67895CC0AF4"
+    },
+    {
+      "name": "WireSponge.Ceiling",
+      "address": "04:A261",
+      "kind": "Code",
+      "bytes": 279,
+      "encoding": "65816-entry",
+      "description": "Request ceiling hook and links and wait for attachment.",
+      "sha256": "4646917D82144FA487E04AD023ADFB98151796C0F248F30AEA6A9813D4473897"
+    },
+    {
+      "name": "WireSponge.Ascend",
+      "address": "04:A378",
+      "kind": "Code",
+      "bytes": 213,
+      "encoding": "65816-entry",
+      "description": "Rise while linked, update the chain and alternate ceiling positions.",
+      "sha256": "8B1C2FCCE5341E6241AAAB39A2896B5F3B1001DF650A9AA7B942622B7AFF290F"
+    },
+    {
+      "name": "WireSponge.Seed",
+      "address": "04:A44D",
+      "kind": "Code",
+      "bytes": 90,
+      "encoding": "65816-entry",
+      "description": "Allocate a hostile seed and update the active count on success.",
+      "sha256": "35FF982D843FD8140DB18270EC9FA519C48A4EEFBFE61D050944003B519A4918"
+    },
+    {
+      "name": "WireSponge.Release",
+      "address": "04:A4A7",
+      "kind": "Code",
+      "bytes": 73,
+      "encoding": "65816-entry",
+      "description": "Release the chain, drop and retract.",
+      "sha256": "FF1DB0F122ADA5E2712916066E6C751E2F13F4462180FEC68BCE4C01F6FE91D1"
+    },
+    {
+      "name": "WireSponge.Charge",
+      "address": "04:A4F0",
+      "kind": "Code",
+      "bytes": 126,
+      "encoding": "65816-entry",
+      "description": "Start the reflective charge and build the storm.",
+      "sha256": "17E733A7C84BB864E1E8F37F1CF19021DAE9939A859D4D019D9AB29256AD4CD1"
+    },
+    {
+      "name": "WireSponge.Flash",
+      "address": "04:A56E",
+      "kind": "Code",
+      "bytes": 73,
+      "encoding": "65816-entry",
+      "description": "Queue cue $29 on marked steps and request a small flash.",
+      "sha256": "25D28245CBE771EDFF933B839BDC498872B817C1362A301A3F58A2FDCDF66273"
+    },
+    {
+      "name": "WireSponge.Storm",
+      "address": "04:A5B7",
+      "kind": "Code",
+      "bytes": 69,
+      "encoding": "65816-entry",
+      "description": "Queue cue $2B and request the storm actor.",
+      "sha256": "D0651AEC9CB38FC765491F838A2966AF41AC2A0574FB7211EC74FA9AA000F29F"
+    },
+    {
+      "name": "WireSponge.Strike",
+      "address": "04:A5FC",
+      "kind": "Code",
+      "bytes": 112,
+      "encoding": "65816-entry",
+      "description": "Repeat lightning every 20 updates and enter boosted mode.",
+      "sha256": "B9F7906895FC392DC0E6476D38D89FAB03095628D5D9949EFBE677EF19CEA046"
+    },
+    {
+      "name": "WireSponge.Recoil",
+      "address": "04:A66C",
+      "kind": "Code",
+      "bytes": 121,
+      "encoding": "65816-entry",
+      "description": "Apply weakness knockback and restore standing bounds.",
+      "sha256": "CB98F1030601672643E38F74B8BA37E951B83F0783922F127A0CACA5DCD99CE2"
+    },
+    {
+      "name": "WireSponge.Defeat",
+      "address": "04:A6E5",
+      "kind": "Code",
+      "bytes": 80,
+      "encoding": "65816-entry",
+      "description": "Cancel children and select the split only on lethal column $0B.",
+      "sha256": "32201B79093E53C3E66AD19A568018596404AD2F43FB4126EDA8A55E64C92F41"
+    },
+    {
+      "name": "WireSponge.Clear",
+      "address": "04:A735",
+      "kind": "Code",
+      "bytes": 34,
+      "encoding": "65816-entry",
+      "description": "Award the weapon or set rematch bit 1 in $1FD9.",
+      "sha256": "2376727ECF7D99E89809B83691CE45F1EBC3A9360930648F3C68B2AD778FB493"
+    },
+    {
+      "name": "WireSponge.Split",
+      "address": "04:A757",
+      "kind": "Code",
+      "bytes": 74,
+      "encoding": "65816-entry",
+      "description": "Start selector $12, negate horizontal speed and await shared freeze completion.",
+      "sha256": "985261970D062631E1C4C2CB8082565036DA3E39716C743DB735410B79CD8693"
+    },
+    {
+      "name": "WireSponge.SplitFall",
+      "address": "04:A7A1",
+      "kind": "Code",
+      "bytes": 55,
+      "encoding": "65816-entry",
+      "description": "Apply gravity $40 and resolve terrain without floor lookahead.",
+      "sha256": "E3239BADB578CE899CFCF1F97DE8B9C4AF73F6473F29CEF15EF9F73A9D308CE7"
+    },
+    {
+      "name": "WireSponge.SplitHold",
+      "address": "04:A7D8",
+      "kind": "Code",
+      "bytes": 133,
+      "encoding": "65816-entry",
+      "description": "Wait 30 updates, select $18 and request debris variants $52 and $53.",
+      "sha256": "D48065036B9BD3ECF1164011992264ECB20E74F3377B9F3326CC90D0B27D9413"
+    },
+    {
+      "name": "WireSponge.SplitCut",
+      "address": "04:A85D",
+      "kind": "Code",
+      "bytes": 85,
+      "encoding": "65816-entry",
+      "description": "On terminal $18 select $1A and allocate the detached half.",
+      "sha256": "BAAAB57B3E4BDBCCFFF11E05CE2AE34F9AB3CC8033EA6DC6F5B4D4403502387F"
+    },
+    {
+      "name": "WireSponge.SplitDrift",
+      "address": "04:A8B2",
+      "kind": "Code",
+      "bytes": 33,
+      "encoding": "65816-entry",
+      "description": "Drift by 1/16 pixel. At zero select $1B and clear $7F:CD94.",
+      "sha256": "19F0EEB0D38FECB7C6C0BB9E7F0F980DFEC117AA0119A9B6D8B5B95F69B27E83"
+    },
+    {
+      "name": "WireSponge.SplitExplosion",
+      "address": "04:A8D3",
+      "kind": "Code",
+      "bytes": 26,
+      "encoding": "65816-entry",
+      "description": "Run the shared explosion while continuing drift and animation.",
+      "sha256": "8FE21E705ACE16FF92863B78EA9858182D050DDA5C6B18FF7C8E4ABEDEA7EA90"
+    },
+    {
+      "name": "WireSponge.HitFlash",
+      "address": "04:A8ED",
+      "kind": "Code",
+      "bytes": 28,
+      "encoding": "65816-entry",
+      "description": "Update palette and decrement the 60-count hit timer, including the hit tick.",
+      "sha256": "09E370FF489826BDAF5E257A5E5854ACDE3CFBE48E7CAA3D9A02147DCA52491E"
+    },
+    {
+      "name": "WireSponge.ClimbReroll",
+      "address": "04:A909",
+      "kind": "Code",
+      "bytes": 29,
+      "encoding": "65816-entry",
+      "description": "Check for a new climb decision every ten updates.",
+      "sha256": "EA7DCDA61617277F27375014FC4FD43166088D40A0A86C53A5EBA9211845DB41"
+    },
+    {
+      "name": "WireSponge.Volley",
+      "address": "04:A926",
+      "kind": "Code",
+      "bytes": 67,
+      "encoding": "65816-entry",
+      "description": "Check player side, active seeds, volley count and release countdown.",
+      "sha256": "BC4F8DF5B79E1DA2119D15BC41B4C95E01F087272451016999B41CFC862D6099"
+    },
+    {
+      "name": "WireSponge.LightningSpawn",
+      "address": "04:A969",
+      "kind": "Code",
+      "bytes": 71,
+      "encoding": "65816-entry",
+      "description": "Consume offset attempts outside camera-relative X in [8,248).",
+      "sha256": "EA8242C6F28EF8D6EA3465D917F11B615580DD3211B0506D11749B4D436D3C34"
+    },
+    {
+      "name": "WireSponge.ScreenEffect",
+      "address": "04:A9B0",
+      "kind": "Code",
+      "bytes": 30,
+      "encoding": "65816-entry",
+      "description": "Set the screen effect request and its timer.",
+      "sha256": "DCE6579B3A1D385596B178C5A5A51DACDCA7965A3D366946B0EDEFABC73F941A"
+    },
+    {
+      "name": "WireSponge.Standing",
+      "address": "06:C989",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "contact-record",
+      "description": "Standing contact and terrain bounds, half extents 17 by 25.",
+      "sha256": "0517EBA530714194C37ED875D28DC90129F97C15DE69BEFB6CC79643266B93AB"
+    },
+    {
+      "name": "WireSponge.PullShape",
+      "address": "06:C993",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "contact-record",
+      "description": "Offset pull contact bounds with standing terrain probes.",
+      "sha256": "C26F65B0491F1A11A2A16C07D11E9A7D5469F8D9241D711B6814B73888CCFAAC"
+    },
+    {
+      "name": "WireSponge.CeilingShape",
+      "address": "06:C99D",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "contact-record",
+      "description": "Ceiling bounds with mirrored one-pixel X offset.",
+      "sha256": "C1C95F64B550C3FEACA578C17A83DE5B81A5E5FCF114FB4E2CCA61256D71DA98"
+    },
+    {
+      "name": "WireSponge.Near",
+      "address": "06:C9A7",
+      "kind": "Data",
+      "bytes": 16,
+      "encoding": "u8-table",
+      "description": "Near action weights indexed by a random nibble.",
+      "sha256": "4F1F7175FD882E2E1A33495F6CB138B4984E3D653FBF50E75897DBD4662E72D0"
+    },
+    {
+      "name": "WireSponge.Far",
+      "address": "06:C9B8",
+      "kind": "Data",
+      "bytes": 15,
+      "encoding": "u8-table",
+      "description": "Far action weights. Index 15 reaches the first byte of launch speeds.",
+      "sha256": "68A1884BE4947532AF451DF8E1E762371ACD6A309747A6B239ED7C158B5DEE97"
+    },
+    {
+      "name": "WireSponge.Launch",
+      "address": "06:C9C7",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "s16le-table",
+      "description": "Vertical launch speeds in 8.8 units.",
+      "sha256": "A3ABD0DDFB73D38D7E845E79B8A19EAE0CC9A5BF4BE111D4F3EDE288DEC9D133"
+    },
+    {
+      "name": "WireSponge.Offsets",
+      "address": "06:C9CF",
+      "kind": "Data",
+      "bytes": 16,
+      "encoding": "s16le-table",
+      "description": "Candidate horizontal lightning offsets.",
+      "sha256": "4CF0C0F178653E8D57F7F21F55074B21A39834CD636B30D4FF1291F2551377EC"
+    },
+    {
+      "name": "WireSponge.ChargeData",
+      "address": "06:C9DF",
+      "kind": "Data",
+      "bytes": 7,
+      "encoding": "u8-table",
+      "description": "Data at the end of the body parameter region.",
+      "sha256": "3EA09B3E90DC6F1387FFDEADEF1A5D2CECBF4324778D29077B936C6F2410F2C8"
+    },
+    {
+      "name": "WireSponge.ShieldRow",
+      "address": "06:F456",
+      "kind": "Data",
+      "bytes": 38,
+      "encoding": "u8-table",
+      "description": "Receiver zero reflects all 38 weapon columns during charge.",
+      "sha256": "A61BD42203F34827F7BEE68CAF7550577E4BE7958356C8D2E717B7A56A18F826"
+    },
+    {
+      "name": "WireSponge.NormalRow",
+      "address": "06:F560",
+      "kind": "Data",
+      "bytes": 38,
+      "encoding": "u8-table",
+      "description": "Receiver nine takes 2 and 5 from weakness columns $0B and $14.",
+      "sha256": "F8BED0745D9062E7274DA03C37097F8F2D07268079B245944BF894BFE06B3DD9"
+    },
+    {
+      "name": "WireSponge.HostilePointer",
+      "address": "00:FA57",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Hostile $10 dispatch word.",
+      "sha256": "1081483CB330685F9BC4F3B2F81E009D512B71C6335B4AF9F65CA78080E2D547"
+    },
+    {
+      "name": "WireSponge.HostileStub",
+      "address": "00:FAE8",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Call bank $03 for hostile $10.",
+      "sha256": "17210FDA44EEE808C92A52153D0DF9F5B896F6EB7FAB0AD9D5F288073474F4E5"
+    },
+    {
+      "name": "WireSponge.Hostile",
+      "address": "03:D5C9",
+      "kind": "Code",
+      "bytes": 22,
+      "encoding": "65816-entry",
+      "description": "Dispatch hostile $10 by role, covering hooks, seed and storm effects.",
+      "sha256": "DA7E8B60C17EE42B8897F6BC7AAFF38FD4CD32A6AAE24CBF88E959968D4B03A9"
+    },
+    {
+      "name": "WireSponge.PullHook",
+      "address": "03:D5DF",
+      "kind": "Code",
+      "bytes": 208,
+      "encoding": "65816-entry",
+      "description": "Launch the pull hook and set the contact signal.",
+      "sha256": "AC65CAB630061284E5A5E0DC2129FC12F83488090554AFDAF62BF4B9C954E0A0"
+    },
+    {
+      "name": "WireSponge.GuardHook",
+      "address": "03:D6AF",
+      "kind": "Code",
+      "bytes": 447,
+      "encoding": "65816-entry",
+      "description": "Orbit, interrupt, launch and return the guard hook.",
+      "sha256": "5B3ED59FD574E09C9C02054EE5A478E1BB05539844806A4D02FB34659443C405"
+    },
+    {
+      "name": "WireSponge.CeilingHook",
+      "address": "03:D86E",
+      "kind": "Code",
+      "bytes": 250,
+      "encoding": "65816-entry",
+      "description": "Handle ceiling attachment and return.",
+      "sha256": "4D73C0F15C19650278A6886F7E7F31C44BFDAB3AD814E3BB9299E3158EE06F94"
+    },
+    {
+      "name": "WireSponge.EntryHook",
+      "address": "03:D968",
+      "kind": "Code",
+      "bytes": 80,
+      "encoding": "65816-entry",
+      "description": "Initialize the entry hook for the descending body.",
+      "sha256": "E964DAD82DDC84B4A5D8F231E252F9738CEAB5BE1C0A496821B4AE64CF385D8A"
+    },
+    {
+      "name": "WireSponge.EntrySignal",
+      "address": "03:D9B8",
+      "kind": "Code",
+      "bytes": 74,
+      "encoding": "65816-entry",
+      "description": "When hook Y exceeds body Y minus 41, snap to the body and set owner +$0F to $80.",
+      "sha256": "CA52B2D4968566806E00EA02AAE725F1041320EF9A7F1717C44C72C0667B643F"
+    },
+    {
+      "name": "WireSponge.EntryFinish",
+      "address": "03:DA02",
+      "kind": "Code",
+      "bytes": 37,
+      "encoding": "65816-entry",
+      "description": "Hold and finish with selector $23.",
+      "sha256": "E608A1B34AF9CAAB60EE337DCBB797E1EDA8EA37B275D7751444B8B1D3098E7D"
+    },
+    {
+      "name": "WireSponge.SeedLaunch",
+      "address": "03:DA27",
+      "kind": "Code",
+      "bytes": 236,
+      "encoding": "65816-entry",
+      "description": "Aim a speed-six seed with gravity $40, five HP and contact damage two.",
+      "sha256": "3A478DDEDE6BEBAA72DA317F7DB2696F03938AD3397100371163997C21BB40F6"
+    },
+    {
+      "name": "WireSponge.SeedGrowth",
+      "address": "03:DB13",
+      "kind": "Code",
+      "bytes": 62,
+      "encoding": "65816-entry",
+      "description": "Request small growth actors after attachment.",
+      "sha256": "314BCC911155EC14F2FE9E869490F163A8D998CB9A5DE6FFA8363683AAF9BE9E"
+    },
+    {
+      "name": "WireSponge.SeedTracking",
+      "address": "03:DB51",
+      "kind": "Code",
+      "bytes": 242,
+      "encoding": "65816-entry",
+      "description": "Track growth and choose directional poses.",
+      "sha256": "FB429A603DE0231A8DE68A185E221A082B8A8A1CD03A8591675613ACE41C093B"
+    },
+    {
+      "name": "WireSponge.StormActor",
+      "address": "03:DC43",
+      "kind": "Code",
+      "bytes": 90,
+      "encoding": "65816-entry",
+      "description": "Initialize and advance the storm actor.",
+      "sha256": "09151EF333BDC7C8FE6418F0CC369F99FA632255BB4B149F330C770E215153D0"
+    },
+    {
+      "name": "WireSponge.Burst",
+      "address": "03:DC9D",
+      "kind": "Code",
+      "bytes": 81,
+      "encoding": "65816-entry",
+      "description": "Advance a burst and resolve its contact.",
+      "sha256": "988AF2039F33621AA08A14A1335FE7BE9011402674EB42CCDDA87ADAE28DA998"
+    },
+    {
+      "name": "WireSponge.Lightning",
+      "address": "03:DCEE",
+      "kind": "Code",
+      "bytes": 90,
+      "encoding": "65816-entry",
+      "description": "Advance selector $24 and choose bounds from the current flags.",
+      "sha256": "09151EF333BDC7C8FE6418F0CC369F99FA632255BB4B149F330C770E215153D0"
+    },
+    {
+      "name": "WireSponge.Cancel",
+      "address": "03:DD48",
+      "kind": "Code",
+      "bytes": 11,
+      "encoding": "65816-entry",
+      "description": "Test the shared cancellation flag at $7F:CD93.",
+      "sha256": "79145D81553155CDDD2F5BCA492203B71E921CF34F7FFF4087813B521E33F3E8"
+    },
+    {
+      "name": "WireSponge.Sparks",
+      "address": "03:DD53",
+      "kind": "Code",
+      "bytes": 86,
+      "encoding": "65816-entry",
+      "description": "Allocate a small spark for the storm.",
+      "sha256": "250075B92172495DED979B563832EBDC003E8D3532017CFFA2265F53A3B66BC5"
+    },
+    {
+      "name": "WireSponge.SeedBounds",
+      "address": "06:DF3D",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "contact-record",
+      "description": "Seed contact and terrain dimensions.",
+      "sha256": "0A97756590413AD865F1DF4CD3ED50B5360EB3A3A762557112E5F3A9AE3276A5"
+    },
+    {
+      "name": "WireSponge.BurstBounds",
+      "address": "06:DF47",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "contact-record",
+      "description": "Burst contact dimensions.",
+      "sha256": "EC65702751869F73365AB29B5BA6045833CD2AE60F3DBEADC22CD074CF43DC49"
+    },
+    {
+      "name": "WireSponge.LightningBounds",
+      "address": "06:DF4C",
+      "kind": "Data",
+      "bytes": 44,
+      "encoding": "contact-table",
+      "description": "Lightning bounds addressed by low selector bits.",
+      "sha256": "FFB113DE71021FAF29A73B360AE4DDEA1FDB9790101DF534B45E454C4B97BDED"
+    },
+    {
+      "name": "WireSponge.Angles",
+      "address": "06:DF78",
+      "kind": "Data",
+      "bytes": 128,
+      "encoding": "u8-table",
+      "description": "Seed orientation lookup.",
+      "sha256": "BC7CF39569B7DF1056CC37676BB5EA09A50BE6A0BC79F3F96F5AB40393C259E6"
+    },
+    {
+      "name": "WireSponge.GrowthAngles",
+      "address": "06:EA59",
+      "kind": "Data",
+      "bytes": 128,
+      "encoding": "u8-table",
+      "description": "Growth orientation lookup.",
+      "sha256": "53AF360A50939703751231D0917B4E93B780F437EA5C9B2D05A6689D45C61993"
+    },
+    {
+      "name": "WireSponge.SmallPointer",
+      "address": "00:F691",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Small $1F dispatch word.",
+      "sha256": "AF3A38D9D6A2E81E02E54065F1CAACF28B4882CEDFB895C1E701FD8D39E6F0E2"
+    },
+    {
+      "name": "WireSponge.SmallStub",
+      "address": "00:F772",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Call bank $03 for small $1F.",
+      "sha256": "67304FCD85010D745476CEA33029A51012CB55B1045AEF6540C88E42584D1DFF"
+    },
+    {
+      "name": "WireSponge.Small",
+      "address": "03:ECBE",
+      "kind": "Code",
+      "bytes": 21,
+      "encoding": "65816-entry",
+      "description": "Dispatch small $1F actors by role.",
+      "sha256": "733F35AA9BC8E631300814BA21DDF05AC6DAA59FFC0E83221CD7E9E4C89437FF"
+    },
+    {
+      "name": "WireSponge.PullLink",
+      "address": "03:ECD3",
+      "kind": "Code",
+      "bytes": 205,
+      "encoding": "65816-entry",
+      "description": "Position a pull link between hook and owner.",
+      "sha256": "F6566F0F4FA6C9CD9C93624A75F236EC364A33912D353408BA9E8FA2B3FAF98A"
+    },
+    {
+      "name": "WireSponge.GuardLink",
+      "address": "03:EDA0",
+      "kind": "Code",
+      "bytes": 232,
+      "encoding": "65816-entry",
+      "description": "Update guard chain segments through orbit, release and return.",
+      "sha256": "EC27D176C42F25C1579CC3C77CEEC382ECB7AD73B5915FF83E17CF545DA1A99B"
+    },
+    {
+      "name": "WireSponge.CeilingLink",
+      "address": "03:EE88",
+      "kind": "Code",
+      "bytes": 256,
+      "encoding": "65816-entry",
+      "description": "Position and retract ceiling chain segments.",
+      "sha256": "FDAC94D7C90B78CFA9B10B3A88ABE3587929DEDED24A4169CD1215A36DE70446"
+    },
+    {
+      "name": "WireSponge.EntryLink",
+      "address": "03:EF88",
+      "kind": "Code",
+      "bytes": 116,
+      "encoding": "65816-entry",
+      "description": "Position the links used during entry.",
+      "sha256": "D3404843E9900549EE9AB27DDBA1CE6865769246D66B770138E1CBD63DD6DA50"
+    },
+    {
+      "name": "WireSponge.Growth",
+      "address": "03:EFFC",
+      "kind": "Code",
+      "bytes": 330,
+      "encoding": "65816-entry",
+      "description": "Select growth poses and propagate release through the chain.",
+      "sha256": "72E7E3A7F6BE131D2497A82C89108E1507181E96401C95D842AD1724712364F2"
+    },
+    {
+      "name": "WireSponge.GrowthEnd",
+      "address": "03:F146",
+      "kind": "Code",
+      "bytes": 32,
+      "encoding": "65816-entry",
+      "description": "Retire links and release the root seed count.",
+      "sha256": "80E68749C81DA93F347535F632C0D8F498B57564F674CECCF40D4C00E45BAC04"
+    },
+    {
+      "name": "WireSponge.FlashActor",
+      "address": "03:F166",
+      "kind": "Code",
+      "bytes": 52,
+      "encoding": "65816-entry",
+      "description": "Initialize and advance the small flash.",
+      "sha256": "91894C0B622DF72241C0412A27D4EBDDA7C548F27B87A83A89F22A94C6B12DAB"
+    },
+    {
+      "name": "WireSponge.Aura",
+      "address": "03:F19A",
+      "kind": "Code",
+      "bytes": 82,
+      "encoding": "65816-entry",
+      "description": "Initialize and advance the charging aura.",
+      "sha256": "6615B1301918B607FFEE891A20B21CD12B6EC1BF5D927672BE7A2E49DC7099B8"
+    },
+    {
+      "name": "WireSponge.Fragment",
+      "address": "03:F1EC",
+      "kind": "Code",
+      "bytes": 75,
+      "encoding": "65816-entry",
+      "description": "Hold selector $19 until $7F:CD94 clears, then run $1C.",
+      "sha256": "7461A9C5246260911A71107DA7B9FEBC3D53DC56FADB57693919A16541A6FF4C"
+    },
+    {
+      "name": "WireSponge.DebrisPointer",
+      "address": "00:F6A9",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Small $2B dispatch word.",
+      "sha256": "3112C6675F2F0CC2A837565AE8687DC8D5D5602824696CFCC026EDBFA7BFEF24"
+    },
+    {
+      "name": "WireSponge.DebrisStub",
+      "address": "00:F7AE",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Call bank $01 for debris.",
+      "sha256": "8B0F247997046AB633F3F42F3D1240E625A7D99A06619016E32329D8F0ABA21A"
+    },
+    {
+      "name": "WireSponge.Debris",
+      "address": "01:F068",
+      "kind": "Code",
+      "bytes": 209,
+      "encoding": "65816-entry",
+      "description": "Read debris descriptor and flicker based on the small actor slot.",
+      "sha256": "3A384726A73761B0719E07D49344B40C272B0FC511DFE4C3A9EEDC2FC2A46A23"
+    },
+    {
+      "name": "WireSponge.DebrisRecords",
+      "address": "06:EC80",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "u8-records",
+      "description": "Variants $52 and $53 use group $3E selectors $14 and $15.",
+      "sha256": "A342D153125E47829E5C894026D90A1FE0E12383FF13EA9F4A26A28774D15521"
+    },
+    {
+      "name": "WireSponge.Subtract",
+      "address": "00:D919",
+      "kind": "Code",
+      "bytes": 33,
+      "encoding": "65816-entry",
+      "description": "Subtract gravity and horizontal acceleration before integrating.",
+      "sha256": "E90E347483CDAF043EFE3159F3B3C73D540D8477E1F60166E4A59180BE1CA4D6"
+    },
+    {
+      "name": "WireSponge.Accelerate",
+      "address": "00:D93A",
+      "kind": "Code",
+      "bytes": 29,
+      "encoding": "65816-entry",
+      "description": "Subtract gravity and add horizontal acceleration before integrating.",
+      "sha256": "D43F9C8388CB7A773E96EB0DFC3B11D28674115134B865C01B5BA3F4C8BAD9C0"
+    },
+    {
+      "name": "WireSponge.SmallPool",
+      "address": "00:DA97",
+      "kind": "Code",
+      "bytes": 26,
+      "encoding": "65816-entry",
+      "description": "Search forty small slots starting at $1818, stride 32.",
+      "sha256": "06490CB45C081E65A108240B02DBC22C8FA026826261CD86A86BEBF48084F9F8"
+    },
+    {
+      "name": "WireSponge.ScriptPointer",
+      "address": "2F:A0BA",
+      "kind": "Data",
+      "bytes": 3,
+      "encoding": "u24le",
+      "description": "Group $3E animation selector table.",
+      "sha256": "68D09042E721629E0C4EF30EBA36C687423F7DE51886B80C78654E1C5D290094"
+    },
+    {
+      "name": "WireSponge.Scripts",
+      "address": "2F:E932",
+      "kind": "Data",
+      "bytes": 774,
+      "encoding": "animation-group",
+      "description": "54 relative selector offsets, duration, flags, pose and signed loop deltas.",
+      "sha256": "581F200BC6F922BC15A4D7D976954B5CDF1ED1D96D23A56F47AC5302B3B02A0A"
+    }
+  ],
+  "source_project": "XSharp"
+}

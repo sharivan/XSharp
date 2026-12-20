@@ -21,6 +21,8 @@ public sealed class WireSpongeControl
         Seed, Flash, Storm, Lightning, Aura
     }
 
+    public readonly record struct Hit(byte Health, byte Weapon, bool FacingRight);
+
     public readonly record struct Spawn(Child Role, ushort X, ushort? Y, byte Count = 1);
 
     public readonly record struct Contacts(bool Wall = false, bool Floor = false, bool Ceiling = false,
@@ -32,10 +34,12 @@ public sealed class WireSpongeControl
         bool Loading = false, bool Marker = false, bool End = false, byte Clock = 0,
         Func<WireSpongeControl, Contacts>? Resolve = null, Func<byte>? NextRandom = null,
         byte LinkSignal = 0, byte ActiveSeeds = 0, bool MainSlot = true, byte SmallSlots = 11,
-        byte? RemainingHealth = null, byte Weapon = 0, bool HitFacingRight = false, bool DefeatComplete = false);
+        byte? RemainingHealth = null, byte Weapon = 0, bool HitFacingRight = false, bool DefeatComplete = false,
+        Func<Hit?>? ResolveHit = null);
 
     public sealed class Effects
     {
+        public byte Cue { get; internal set; }
         public bool RequestEntry { get; internal set; }
         public bool ReleasePlayer { get; internal set; }
         public bool RestartAnimation { get; internal set; }
@@ -63,6 +67,10 @@ public sealed class WireSpongeControl
     public byte Timer { get; private set; }
     public byte LinkCount { get; private set; }
     public byte HitTime { get; private set; }
+    public WireSpongeContact.Shape CurrentShape { get; private set; }
+    public bool Flight { get; private set; }
+    public bool ChargingShield => State is >= Phase.Charging and <= Phase.Recover;
+    public int WeaponDamageRow => WireSpongeContact.Receiver(HitTime, ChargingShield);
     public int BoostTime { get; private set; }
 
     private readonly bool cleared;
@@ -108,21 +116,24 @@ public sealed class WireSpongeControl
                 Recoil(input, effects);
 
             // $9CE7 dispatches weapons after the selected action.
-            if (input.RemainingHealth is { } hp)
+            var accepted = input.ResolveHit?.Invoke();
+            if (accepted == null && input.RemainingHealth is byte hp)
+                accepted = new Hit(hp, input.Weapon, input.HitFacingRight);
+            if (accepted is { } hit)
             {
-                Health = (byte) (hp & 127);
+                Health = (byte) (hit.Health & 127);
                 lowHealth |= Health < 10;
                 if (Health == 0)
                 {
-                    FacingRight = input.HitFacingRight;
-                    split = input.Weapon == 0x0B;
+                    FacingRight = hit.FacingRight;
+                    split = hit.Weapon == 0x0B;
                     State = Phase.Defeat;
                     return effects;
                 }
                 HitTime = 60;
-                if (input.Weapon is 0x0B or 0x14)
+                if (WireSpongeContact.IsWeakness(hit.Weapon))
                 {
-                    FacingRight = input.HitFacingRight;
+                    FacingRight = hit.FacingRight;
                     State = Phase.Recoil;
                     effects.CancelChildren = true;
                 }
@@ -169,6 +180,7 @@ public sealed class WireSpongeControl
             XRaw = (x << 8) | (XRaw & 255);
         if (contacts.CorrectedY is { } y)
             YRaw = (y << 8) | (YRaw & 255);
+        if (contacts.Floor) Flight = false;
         return contacts;
     }
 
@@ -207,6 +219,7 @@ public sealed class WireSpongeControl
                 }
                 if (Move(input, 0).Floor && Timer == 0)
                 {
+                    LinkCount = 0;
                     effects.ReleaseLinks = true;
                     VelocityY = 0;
                     Set(13, effects);
@@ -297,6 +310,7 @@ public sealed class WireSpongeControl
             State = Phase.Charge;
             return;
         }
+        CurrentShape = WireSpongeContact.Shape.Standing;
         int distance = System.Math.Abs(Delta(input.PlayerX));
         do
             State = SelectAttack(distance, Draw(input));
@@ -308,6 +322,7 @@ public sealed class WireSpongeControl
         switch (State)
         {
             case Phase.Jump:
+                Flight = true;
                 FacingRight = Delta(input.PlayerX) < 0;
                 VelocityX = (short) (FacingRight ? 0x199 : -0x199);
                 VelocityY = 0x55E;
@@ -337,13 +352,17 @@ public sealed class WireSpongeControl
                 break;
             case Phase.Landed:
                 if (input.End)
+                {
+                    Flight = false;
                     State = Phase.Choose;
+                }
                 break;
         }
     }
 
     private void Fall(Input input, Effects effects)
     {
+        Flight = true;
         var contacts = Move(input, 64);
         if (contacts.Floor)
         {
@@ -361,10 +380,12 @@ public sealed class WireSpongeControl
         switch (State)
         {
             case Phase.Throw:
+                Flight = true;
                 FacingRight = Delta(input.PlayerX) < 0;
                 VelocityX = 0;
                 if (unchecked((ushort) (X + (FacingRight ? 160 : -160) - input.CameraX - 16)) < 224)
                 {
+                    Flight = false;
                     State = Phase.Choose;
                     effects.AdvanceAnimation = false;
                     return;
@@ -405,6 +426,7 @@ public sealed class WireSpongeControl
                 if (input.LinkSignal == 0)
                     break;
                 State = Phase.Pull;
+                CurrentShape = WireSpongeContact.Shape.Pull;
                 VelocityX = (short) (side * 0x200);
                 Set(7, effects);
                 break;
@@ -428,6 +450,7 @@ public sealed class WireSpongeControl
                 if (input.End)
                 {
                     State = Phase.Rebound;
+                    CurrentShape = WireSpongeContact.Shape.Standing;
                     Set(9, effects);
                     VelocityX = (short) (System.Math.Abs((int) VelocityX) < 512 ? 0 : -VelocityX);
                 }
@@ -448,6 +471,7 @@ public sealed class WireSpongeControl
         switch (State)
         {
             case Phase.Spin:
+                Flight = false;
                 FacingRight = Delta(input.PlayerX) < 0;
                 if (!input.MainSlot)
                 {
@@ -491,6 +515,7 @@ public sealed class WireSpongeControl
         switch (State)
         {
             case Phase.Climb:
+                Flight = true;
                 FacingRight = Delta(input.PlayerX) < 0;
                 VelocityX = VelocityY = 0;
                 seedWait = volleys = 0;
@@ -511,6 +536,7 @@ public sealed class WireSpongeControl
                 Links(input, effects, Child.CeilingLinks, FacingRight ? -7 : 7, -38);
                 Set(12, effects);
                 State = Phase.AwaitHook;
+                CurrentShape = WireSpongeContact.Shape.Ceiling;
                 break;
             case Phase.AwaitHook:
                 if (input.LinkSignal != 0)
@@ -579,6 +605,7 @@ public sealed class WireSpongeControl
                 State = Phase.Drop;
                 goto case Phase.Drop;
             case Phase.Drop:
+                Flight = true;
                 if (Move(input, 64).Floor)
                 {
                     Set(13, effects);
@@ -587,7 +614,10 @@ public sealed class WireSpongeControl
                 break;
             case Phase.Retract:
                 if (input.LinkSignal == 2)
+                {
+                    CurrentShape = WireSpongeContact.Shape.Standing;
                     State = Phase.Choose;
+                }
                 effects.AdvanceAnimation = !input.Marker;
                 break;
         }
@@ -621,6 +651,8 @@ public sealed class WireSpongeControl
         switch (State)
         {
             case Phase.Charge:
+                Flight = false;
+                effects.Cue = 0x74;
                 Set(16, effects);
                 Timer = 72;
                 State = Phase.Charging;
@@ -642,12 +674,16 @@ public sealed class WireSpongeControl
                     Set(52, effects);
                     effects.AdvanceAnimation = false;
                 }
-                else if (input.Marker && input.SmallSlots != 0)
-                    SpawnAt(effects, Child.Flash, 0, 0);
+                else if (input.Marker)
+                {
+                    effects.Cue = 0x29;
+                    if (input.SmallSlots != 0) SpawnAt(effects, Child.Flash, 0, 0);
+                }
                 break;
             case Phase.Storm:
                 if (input.End)
                 {
+                    effects.Cue = 0x2B;
                     State = Phase.Strike;
                     if (input.MainSlot)
                     {
@@ -660,6 +696,7 @@ public sealed class WireSpongeControl
             case Phase.Strike:
                 if (--Timer != 0)
                     break;
+                effects.Cue = 0x2B;
                 Timer = 20;
                 if (input.MainSlot)
                 {
@@ -709,6 +746,7 @@ public sealed class WireSpongeControl
             VelocityY = 0x221;
             Set(18, effects);
             State = Phase.Knockback;
+            CurrentShape = WireSpongeContact.Shape.Standing;
         }
         var contacts = Move(input, 64);
         if (contacts.Floor)

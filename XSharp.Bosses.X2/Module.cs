@@ -15,6 +15,12 @@ public sealed class X2BossesModule : IGameContentModule
             body?.Place(respawnable: false);
             return body;
         }, typeof(OverdriveOstrich));
+        registry.Register(OriginalGame.X2, 0x23, (engine, variant, origin) =>
+        {
+            // Stage 12 needs teleporter admission rather than a second-door event.
+            if (variant != 0 || engine.CurrentStage == 12) return null;
+            return engine.CreateBoss<WireSponge>(origin)?.Target;
+        }, typeof(WireSponge));
         registry.Register(OriginalGame.X2, 0x38, (engine, variant, origin) =>
         {
             // Stage 12 needs teleporter admission rather than a second-door event.

@@ -40,8 +40,7 @@ Fractions are retained. The input clock is the shared logic counter. Supply
 one fresh shared draw per `NextRandom` call, including rejected draws.
 The host supplies script flags $40 and $80 as `Marker` and `End` before each
 update. Apply `RestartAnimation` with the current selector, then honor
-`AdvanceAnimation`. The source of the end signal during the landing hold
-still needs a linked-actor trace.
+`AdvanceAnimation`. The [entry hook](wire-sponge/Hooks.md) writes the end signal at $03:D9B8..D9D7.
 
 `Children` groups consecutive links by count. A missing Y indicates the
 caller only wrote X. Main slot availability, small slot capacity, live
@@ -52,5 +51,5 @@ Only supply `DefeatComplete` when that sequence reaches the room handoff.
 
 The optional source test pins the body and tables with `XSHARP_TEST_ROM_X2`.
 The remaining tests use deterministic host inputs, including a save during
-a suspended climb. No registration, child simulation, room scripting,
-animation playback, effects, sound or whole-fight parity is claimed.
+a suspended climb. See the [stage integration](wire-sponge/README.md) for the
+room, child actors and regressions. Whole-fight parity remains open.

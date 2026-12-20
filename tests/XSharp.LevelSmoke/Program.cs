@@ -93,7 +93,7 @@ internal static class Program
                     host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X1Strict;
                     host.EquipArmor(ArmorParts.Arms, new(OriginalGame.X1));
                 }
-                if (args.Contains("--weapon-switch") || args.Contains("--breakables") || args.Contains("--spin-wheel") || args.Contains("--strike-chain") || args.Contains("--speed-burner") || args.Contains("--crystal-hunter") || args.Contains("--flame-stag") || args.Contains("--ostrich-rocket"))
+                if (args.Contains("--weapon-switch") || args.Contains("--breakables") || args.Contains("--spin-wheel") || args.Contains("--strike-chain") || args.Contains("--speed-burner") || args.Contains("--crystal-hunter") || args.Contains("--wire-sponge") || args.Contains("--flame-stag") || args.Contains("--ostrich-rocket"))
                 {
                     host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X2;
                     host.EquipArmor(ArmorParts.Arms, new(OriginalGame.X2));
@@ -556,6 +556,8 @@ internal static class Program
                 return TunnelRhinoSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--room-doors"))
                 return RoomDoorSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
+            if (args.Contains("--wire-sponge"))
+                return WireSpongeSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--flame-stag"))
                 return FlameStagSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--neon-tiger"))
