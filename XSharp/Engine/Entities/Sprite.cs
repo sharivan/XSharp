@@ -539,7 +539,11 @@ public abstract partial class Sprite : Entity, IRenderable
 
     public RightTriangle LandedSlope => CheckCollisionWithWorld && WorldCollider.LandedOnSlope ? WorldCollider.LandedSlope : CheckCollisionWithSolidSprites && SpriteCollider.LandedOnSlope ? SpriteCollider.LandedSlope : RightTriangle.EMPTY;
 
-    public bool Underwater => !NoClip && (CheckCollisionWithWorld && WorldCollider.Underwater || CheckCollisionWithSolidSprites && SpriteCollider.Underwater);
+    protected static bool InDynamicWater(Vector position) =>
+        Engine?.Boss is { Alive: true, MarkedToRemove: false } and IDynamicWaterSource source && source.IsSubmerged(position);
+
+    public bool Underwater => !NoClip && (CheckCollisionWithWorld && (WorldCollider.Underwater || InDynamicWater(Origin)) ||
+        CheckCollisionWithSolidSprites && SpriteCollider.Underwater);
 
     public bool CanGoOutOfMapBounds
     {

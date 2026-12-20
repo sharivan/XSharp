@@ -11,6 +11,7 @@ public sealed class X2BubbleCrabControlTests
 
     private sealed class Host : IHost
     {
+        public bool HasBarrierSlot { get; set; } = true;
         public byte Roll;
         public int Draws, Moves, Requests;
         public byte Contact = 4;
@@ -221,6 +222,26 @@ public sealed class X2BubbleCrabControlTests
                 (resumed.Current, resumed.Substate, resumed.Frame, resumed.Remaining));
         }
         Assert.Equal(Move.WalkLeft, crab.Current);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AbsentOrRemovedBarrierCannotLeaveTheBodyInvulnerable(bool removed)
+    {
+        var (crab, host) = Battle();
+        if (removed)
+            Raise(crab, host);
+        host.HasBarrierSlot = false;
+        host.Roll = 10;
+        Steps(crab, host, 20);
+        Assert.False(crab.BodyProtected);
+        Assert.False(crab.BarrierActive);
+        Assert.Equal(0, crab.BarrierHealth);
+        Assert.Equal(BarrierMode.Hidden, crab.Barrier);
+        host.Weapon = new Hit(29, false, 10);
+        crab.Advance(Room, host);
+        Assert.Equal(29, crab.Health);
     }
 
     private static void Raise(BubbleCrabControl crab, Host host)

@@ -1,0 +1,1240 @@
+{
+  "schema": "mmx2-bubble-crab-research-v1",
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "rom_sha256": "F3246755F608A1E1DC9C848B61DA3B824C7853B29B3BE40DF6FC7F2793A887ED",
+  "scope": "Read-only symbols for X2 USA event $1E, barrier, water, shots and helpers in stage 03 and the rematch path. SHA-256 values identify exact headerless ROM spans. These static observations do not establish native visual, audio or full encounter parity.",
+  "evidence": [
+    "docs/bosses/encounters/X2-BubbleCrab.md",
+    "docs/bosses/review/X2-BubbleCrab.md",
+    "docs/bosses/review/bubble-crab/Timing.md",
+    "XSharp.Tests/X2BubbleCrabAnimationTests.cs",
+    "XSharp.Tests/X2BubbleCrabControlTests.cs"
+  ],
+  "symbols": [
+    {
+      "name": "BubbleCrab.BodyPointer",
+      "address": "00:FBCA",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Dispatch word for event $1E.",
+      "sha256": "1AA5FC21A845A9FEBAD0A630726EA3E20D9D4A81F978C24FA2F745AB070E1EB3"
+    },
+    {
+      "name": "BubbleCrab.BodyStub",
+      "address": "00:FCF4",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Call the handler for event $1E.",
+      "sha256": "8E27DF924A2EB73D86C407AF154A4F2739912FB3B41F8C97CF35A306FE5C5CE0"
+    },
+    {
+      "name": "BubbleCrab.SummonPointer",
+      "address": "00:FBD8",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Dispatch word for event $25.",
+      "sha256": "E054C14945646F9EB56EC2014C38E608DFF8A50D4BF8035E0409A73676A5807C"
+    },
+    {
+      "name": "BubbleCrab.SummonStub",
+      "address": "00:FD17",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Call the handler for event $25.",
+      "sha256": "18D1CCF44BF2A1FCCBC7E82A666C76E8F955BDF42421546CD77E35E6B38598E6"
+    },
+    {
+      "name": "BubbleCrab.ShotPointer",
+      "address": "00:FA49",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Dispatch word for hostile $09.",
+      "sha256": "DE4CE85D7A6009E303C8CFCB3D7AC194A32FE9F33111FCD218D6346D44409EC3"
+    },
+    {
+      "name": "BubbleCrab.ShotStub",
+      "address": "00:FAC5",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Call the handler for hostile $09.",
+      "sha256": "E967BD93B5CCE5148C24B28644294326C6404D877A4C8EE5B8D9A42185884636"
+    },
+    {
+      "name": "BubbleCrab.WaterPointer",
+      "address": "00:F68B",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Dispatch word for small $1C.",
+      "sha256": "C07366B7484C0C17097E83B7184088D6AD8EAA3DF0D555DDC37F5E504B1DA033"
+    },
+    {
+      "name": "BubbleCrab.WaterStub",
+      "address": "00:F763",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Call the handler for small $1C.",
+      "sha256": "06585A41B208E87C136D54EE55A8E0BE1EBA44100C168CAF85950DAC4A4310F2"
+    },
+    {
+      "name": "BubbleCrab.StageEvent",
+      "address": "29:E286",
+      "kind": "Data",
+      "bytes": 7,
+      "encoding": "level-event",
+      "description": "Stage 03 event 155 triggers the boss encounter.",
+      "sha256": "A34DEB7A6BD13818B079553CB2FE64E94CE8E41D5844D9C7FB13DCC1406AA8DE"
+    },
+    {
+      "name": "BubbleCrab.RematchEvent",
+      "address": "29:FD64",
+      "kind": "Data",
+      "bytes": 7,
+      "encoding": "level-event",
+      "description": "Stage 12 event 7 places the rematch.",
+      "sha256": "309529E59371B93C204442CA67DF4A433C5A4E8B72C1E6B219BFA2865607686A"
+    },
+    {
+      "name": "BubbleCrab.BodyDescriptor",
+      "address": "06:A387",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u8-pair",
+      "description": "Assembly $33 and slot $31 for event $1E.",
+      "sha256": "EB1E33E8A81B697B75855AF6BFCDBCBF7CBBDE9F94962CEAEC1ED8AF21F5A50F"
+    },
+    {
+      "name": "BubbleCrab.SummonDescriptor",
+      "address": "06:A395",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u8-pair",
+      "description": "Assembly $33 and slot $31 for event $25.",
+      "sha256": "EB1E33E8A81B697B75855AF6BFCDBCBF7CBBDE9F94962CEAEC1ED8AF21F5A50F"
+    },
+    {
+      "name": "BubbleCrab.Body",
+      "address": "07:C09D",
+      "kind": "Code",
+      "bytes": 34,
+      "encoding": "65816-entry",
+      "description": "Dispatch event $1E between body and barrier roles.",
+      "sha256": "FB075D7756FA7516B2A126B811DCBC905CABE90D39D3354B57E555FFE747E8E9"
+    },
+    {
+      "name": "BubbleCrab.Entry",
+      "address": "07:C0BF",
+      "kind": "Code",
+      "bytes": 61,
+      "encoding": "65816-entry",
+      "description": "Check rematch before $1FBD bit 6. Request bank $5D and the ordinary stage task.",
+      "sha256": "BCF02ED86578705014E26AFC3F7FD81BF1D7F8AEA1B3FC4A7266372BB43DE1AB"
+    },
+    {
+      "name": "BubbleCrab.Load",
+      "address": "07:C0FC",
+      "kind": "Code",
+      "bytes": 71,
+      "encoding": "65816-entry",
+      "description": "Wait for task completion and initialize the normal receiver.",
+      "sha256": "6B91CCB13EDFF0D16C1A58214817D17CDDC1BA0468139EA339CB4BDA32BC23ED"
+    },
+    {
+      "name": "BubbleCrab.Place",
+      "address": "07:C143",
+      "kind": "Code",
+      "bytes": 64,
+      "encoding": "65816-entry",
+      "description": "Mask the live camera page and add 208 to X and 64 to rematch Y.",
+      "sha256": "6CE3761BBA296D66CBEDF5A65D5C257D8D6BF8D2961FA6385365CA208DD2D010"
+    },
+    {
+      "name": "BubbleCrab.AllocateBarrier",
+      "address": "07:C183",
+      "kind": "Code",
+      "bytes": 28,
+      "encoding": "65816-entry",
+      "description": "Request linked event $1E variant 2.",
+      "sha256": "00D96D32C45DB7D1A9AD7F4C912D0D46BADCA5E7FC0FC15499EF988B26C9254A"
+    },
+    {
+      "name": "BubbleCrab.AllocateWater",
+      "address": "07:C19F",
+      "kind": "Code",
+      "bytes": 21,
+      "encoding": "65816-entry",
+      "description": "Request small actor $1C variant 4 to control the waterline.",
+      "sha256": "93255AB05F0CDFCF80150178B8B3E1A80C09C92B48A583C2060A7F9FCE04C259"
+    },
+    {
+      "name": "BubbleCrab.DropDispatch",
+      "address": "07:C1B4",
+      "kind": "Code",
+      "bytes": 26,
+      "encoding": "65816-entry",
+      "description": "Select entry movement by substate.",
+      "sha256": "BB4AB989F8FFB0D2428C77406D8E6A8B6B5CB2B5B9E9A635EC9D2849ED621A9E"
+    },
+    {
+      "name": "BubbleCrab.Drop",
+      "address": "07:C1CE",
+      "kind": "Code",
+      "bytes": 47,
+      "encoding": "65816-entry",
+      "description": "Wait for ground with a zero pre-decrement counter.",
+      "sha256": "13AB246D1A86F54B681123784D52F2E9AEA9C2E1340D517927CF49FFFFE7A5A6"
+    },
+    {
+      "name": "BubbleCrab.Landing",
+      "address": "07:C1FD",
+      "kind": "Code",
+      "bytes": 19,
+      "encoding": "65816-entry",
+      "description": "Select $03 on terminal $07 and advance once.",
+      "sha256": "674CD30FBDF52B0EC005CDFD1747A73046A836E834DF045BCD8169E4C946E72F"
+    },
+    {
+      "name": "BubbleCrab.Challenge",
+      "address": "07:C210",
+      "kind": "Code",
+      "bytes": 57,
+      "encoding": "65816-entry",
+      "description": "Play cue $75 and request the landing effect after terminal $03.",
+      "sha256": "36CFE38304F857A64A93D0C70B7D08A2557A784EACEA56BADBC843FE5E9F7171"
+    },
+    {
+      "name": "BubbleCrab.Delay",
+      "address": "07:C249",
+      "kind": "Code",
+      "bytes": 17,
+      "encoding": "65816-entry",
+      "description": "Wait 80 updates before health ticks.",
+      "sha256": "7F728B0980D5E63570F66BDD4A550AFFF694EA9392945749ECCB50F1E1C15FC3"
+    },
+    {
+      "name": "BubbleCrab.Fill",
+      "address": "07:C25A",
+      "kind": "Code",
+      "bytes": 69,
+      "encoding": "65816-entry",
+      "description": "Add health every two updates, then release the player and store the arena anchor.",
+      "sha256": "8AD2B0AC12A69A4797A53B5FF97578F774A61A224B8F8B4E5E053D5F44B6A224"
+    },
+    {
+      "name": "BubbleCrab.Combat",
+      "address": "07:C29F",
+      "kind": "Code",
+      "bytes": 80,
+      "encoding": "65816-entry",
+      "description": "Run the body action and choose gravity from the new position.",
+      "sha256": "6518D98C65E8855B048B6453A49496E571EE0CAB7667C7CEB0687CDEDF3B8766"
+    },
+    {
+      "name": "BubbleCrab.Contact",
+      "address": "07:C2EF",
+      "kind": "Code",
+      "bytes": 80,
+      "encoding": "65816-entry",
+      "description": "Offer player contact before the weapon scan.",
+      "sha256": "E478DF89F4EC7D1CC31F94ADADD4E6639917242DFA69E28557B322620EBD51E3"
+    },
+    {
+      "name": "BubbleCrab.Defeat",
+      "address": "07:C33F",
+      "kind": "Code",
+      "bytes": 52,
+      "encoding": "65816-entry",
+      "description": "Select a hurt pose, cancel helpers and start the defeat service.",
+      "sha256": "0B00E4399E4ADABDE2E99F5D20C95D0DBCD3DB03FA33F467D3AFB9D496098F7B"
+    },
+    {
+      "name": "BubbleCrab.DispatchTable",
+      "address": "07:C373",
+      "kind": "Data",
+      "bytes": 26,
+      "encoding": "u16le-table",
+      "description": "Thirteen body action targets indexed by even offsets.",
+      "sha256": "55311F606D835E664381C219C617661A0215F878D3505C103344F35BFFDF73EB"
+    },
+    {
+      "name": "BubbleCrab.Choose",
+      "address": "07:C38D",
+      "kind": "Code",
+      "bytes": 47,
+      "encoding": "65816-entry",
+      "description": "Preserve region-comparison carry when addressing movement weights.",
+      "sha256": "301721136BD588A7BACA29607FE8D35AC0774C578C39642E8BFA94CF81A345AD"
+    },
+    {
+      "name": "BubbleCrab.WalkCenter",
+      "address": "07:C3BC",
+      "kind": "Code",
+      "bytes": 74,
+      "encoding": "65816-entry",
+      "description": "Walk toward the center.",
+      "sha256": "89D686FB452B311D4B1DCDF61DC78081EE9B4FC3DB985E2E66A20721261E530C"
+    },
+    {
+      "name": "BubbleCrab.WalkLeft",
+      "address": "07:C406",
+      "kind": "Code",
+      "bytes": 54,
+      "encoding": "65816-entry",
+      "description": "Walk left.",
+      "sha256": "B49F71D36A5EE8F834C8BAD14B82210291442090B6C0F27CE3B02B48DCF058EF"
+    },
+    {
+      "name": "BubbleCrab.WalkRight",
+      "address": "07:C43C",
+      "kind": "Code",
+      "bytes": 98,
+      "encoding": "65816-entry",
+      "description": "Walk right.",
+      "sha256": "9B9012035F2E6FDF074C7FEA18D15A24156625E2BD7B93018957665286FD2004"
+    },
+    {
+      "name": "BubbleCrab.JumpCenter",
+      "address": "07:C49E",
+      "kind": "Code",
+      "bytes": 75,
+      "encoding": "65816-entry",
+      "description": "Jump toward the center with initial upward speed $0630.",
+      "sha256": "C75DA156414D9CAB1DF6AFFE9EABBE7925568ACD1A4878351302CE54E3CF8473"
+    },
+    {
+      "name": "BubbleCrab.Vertical",
+      "address": "07:C4E9",
+      "kind": "Code",
+      "bytes": 48,
+      "encoding": "65816-entry",
+      "description": "Jump without horizontal speed.",
+      "sha256": "BAC3FEC95EC0D7A6870DBC291A38F95DCD1308A47CFC0CB6D548DB5D8EB7DD90"
+    },
+    {
+      "name": "BubbleCrab.JumpLeft",
+      "address": "07:C519",
+      "kind": "Code",
+      "bytes": 55,
+      "encoding": "65816-entry",
+      "description": "Jump with horizontal speed minus two.",
+      "sha256": "864633F870F2DEC18318662436AC4A2604B63C362228F45B7F725D35C567DA92"
+    },
+    {
+      "name": "BubbleCrab.JumpRight",
+      "address": "07:C550",
+      "kind": "Code",
+      "bytes": 52,
+      "encoding": "65816-entry",
+      "description": "Jump with horizontal speed plus two.",
+      "sha256": "9AFE2C14F38844909D817B5C190236A6BB47A38BF810B5D5287B449B92A20D27"
+    },
+    {
+      "name": "BubbleCrab.JumpGate",
+      "address": "07:C584",
+      "kind": "Code",
+      "bytes": 45,
+      "encoding": "65816-entry",
+      "description": "Wait for terminal $04 unless guard jump bypasses the gate.",
+      "sha256": "DA1FFC63826207C16AA38F88768181F1913DBBE4BA5642100969E7291EE3FE40"
+    },
+    {
+      "name": "BubbleCrab.Rise",
+      "address": "07:C5B1",
+      "kind": "Code",
+      "bytes": 92,
+      "encoding": "65816-entry",
+      "description": "Integrate rising motion and switch the barrier to fall.",
+      "sha256": "2E56720337B4B37B2EAF814AAFB02399CFC701711D64C504A4C8DA8DC6CD83B7"
+    },
+    {
+      "name": "BubbleCrab.Fall",
+      "address": "07:C60D",
+      "kind": "Code",
+      "bytes": 65,
+      "encoding": "65816-entry",
+      "description": "Handle ground contact and start landing distortion.",
+      "sha256": "7F0FA4444F09AD82B8867D18A26277EAD51E602E6B93B029D5F706C54C48D871"
+    },
+    {
+      "name": "BubbleCrab.EndJump",
+      "address": "07:C64E",
+      "kind": "Code",
+      "bytes": 24,
+      "encoding": "65816-entry",
+      "description": "Disable vertical distortion after the landing marker.",
+      "sha256": "3D0FF3E2099532007E412EEB85090373740C88F236C834D29B2B4A7E2D2662E0"
+    },
+    {
+      "name": "BubbleCrab.Guard",
+      "address": "07:C666",
+      "kind": "Code",
+      "bytes": 84,
+      "encoding": "65816-entry",
+      "description": "Expand the contact bounds and command a burst.",
+      "sha256": "2CDB759770C7F7B32679FC55D69D44F35B5A9CB9E71D324696E4648287311D38"
+    },
+    {
+      "name": "BubbleCrab.GuardJump",
+      "address": "07:C6BA",
+      "kind": "Code",
+      "bytes": 48,
+      "encoding": "65816-entry",
+      "description": "Launch a vertical jump retaining the expanded bounds.",
+      "sha256": "675BE36B5AD4F2D46E10E630EC449C9625D58644E077536F0BD75BB64D1B55EC"
+    },
+    {
+      "name": "BubbleCrab.Hurt",
+      "address": "07:C6EA",
+      "kind": "Code",
+      "bytes": 97,
+      "encoding": "65816-entry",
+      "description": "Recoil and choose a grounded or airborne hurt selector.",
+      "sha256": "C273778DBFA5F90DC1A48C69847363DB5B1DA9D5EEC02AB7318DD2311C2B5013"
+    },
+    {
+      "name": "BubbleCrab.HurtEnd",
+      "address": "07:C74B",
+      "kind": "Code",
+      "bytes": 31,
+      "encoding": "65816-entry",
+      "description": "Route weapon column $0A to the long dash on recovery.",
+      "sha256": "887A7F8DEE954CB67EB130C30FE6AA9CEE88CFAF5E181CDD445B50B8A9D355F7"
+    },
+    {
+      "name": "BubbleCrab.Special",
+      "address": "07:C76A",
+      "kind": "Code",
+      "bytes": 42,
+      "encoding": "65816-entry",
+      "description": "Draw the secondary action even when barrier formation must precede it.",
+      "sha256": "985C2470C42DB7581600143FB6A98A0E5A7890E0D19A1D49F2034C4FE2DBB59D"
+    },
+    {
+      "name": "BubbleCrab.Windup",
+      "address": "07:C794",
+      "kind": "Code",
+      "bytes": 43,
+      "encoding": "65816-entry",
+      "description": "Face the player and select $0A.",
+      "sha256": "3E8EF928D5C670F1106722CF88AF429658D10ED76DC73BD2E986B02D116F1B7B"
+    },
+    {
+      "name": "BubbleCrab.CreateShot",
+      "address": "07:C7BF",
+      "kind": "Code",
+      "bytes": 68,
+      "encoding": "65816-entry",
+      "description": "On terminal $0A select $0B and try to allocate hostile $09.",
+      "sha256": "427063C854695D7A161A0DF0BAE1A9C80E0AA6819695F002F30637C251F8C4B4"
+    },
+    {
+      "name": "BubbleCrab.AwaitShot",
+      "address": "07:C803",
+      "kind": "Code",
+      "bytes": 26,
+      "encoding": "65816-entry",
+      "description": "Wait for the linked shot secondary state before selecting $0C.",
+      "sha256": "22CA2B11F2269D89C73A7173892299ED13EF3F687F16946AE43E6922F605C2F5"
+    },
+    {
+      "name": "BubbleCrab.ShotEnd",
+      "address": "07:C81D",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816-entry",
+      "description": "Return to decisions after terminal $0C.",
+      "sha256": "2C21152A5155F4A46103B22838E00645907B9269E1E3E3FCDB6DB25AF0895A4E"
+    },
+    {
+      "name": "BubbleCrab.Dash",
+      "address": "07:C82A",
+      "kind": "Code",
+      "bytes": 86,
+      "encoding": "65816-entry",
+      "description": "Select the 32 or 21 count dash and command the horizontal wave.",
+      "sha256": "699A3788B5502A843F914DF91CC7C74C4FF8D4FBEB7AC47CF4F6FF5097794DF6"
+    },
+    {
+      "name": "BubbleCrab.DashMove",
+      "address": "07:C880",
+      "kind": "Code",
+      "bytes": 33,
+      "encoding": "65816-entry",
+      "description": "Decrement before integrating dash velocity.",
+      "sha256": "6FAA85F74477700E69821F3DD8897562F1200F295E9EB42EFA3FE7F7A1B4DDAC"
+    },
+    {
+      "name": "BubbleCrab.SummonGate",
+      "address": "07:C8A1",
+      "kind": "Code",
+      "bytes": 53,
+      "encoding": "65816-entry",
+      "description": "Require at most two existing helpers. Pick the spread below eight HP.",
+      "sha256": "6D5A09F70085EF19D1620D75CF581DFEB94542C3911CD97D2CC50CFB06A8C4C2"
+    },
+    {
+      "name": "BubbleCrab.ClearSummons",
+      "address": "07:C8D6",
+      "kind": "Code",
+      "bytes": 41,
+      "encoding": "65816-entry",
+      "description": "Wait for terminal $0F and for previous summons to clear.",
+      "sha256": "A7941F7B6D0EB289160C5D2AFB6EAAB3B4F077B4842AE04393B3B0500CC5D1CD"
+    },
+    {
+      "name": "BubbleCrab.SummonWave",
+      "address": "07:C8FF",
+      "kind": "Code",
+      "bytes": 100,
+      "encoding": "65816-entry",
+      "description": "Attempt three spawns at global frame multiples of 16.",
+      "sha256": "7708185BA6C56E7C7E01DAFDFB2563B84F8B25A88AFB4691F2294B79E2DB612C"
+    },
+    {
+      "name": "BubbleCrab.SummonEnd",
+      "address": "07:C963",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816-entry",
+      "description": "Return to decisions after one post-volley update.",
+      "sha256": "040BF879E230861D924637C62D65621D959FEAF033AB6E44728227635AB8AA09"
+    },
+    {
+      "name": "BubbleCrab.SpreadWindup",
+      "address": "07:C970",
+      "kind": "Code",
+      "bytes": 16,
+      "encoding": "65816-entry",
+      "description": "Select $0F and clear previous summons.",
+      "sha256": "E6CD93EB14B57F15D57EFC80A1F05C77B2FA7D6F2AE75BB6DB93D15EC71E2971"
+    },
+    {
+      "name": "BubbleCrab.Spread",
+      "address": "07:C980",
+      "kind": "Code",
+      "bytes": 93,
+      "encoding": "65816-entry",
+      "description": "Attempt five projectiles using the vector table.",
+      "sha256": "42C567E9BB3144E7433D418E8CD3B3AD8F9F7983B84BF99903FD22186CCFB9D4"
+    },
+    {
+      "name": "BubbleCrab.SpreadEnd",
+      "address": "07:C9DD",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816-entry",
+      "description": "Return to decisions after one post-volley update.",
+      "sha256": "040BF879E230861D924637C62D65621D959FEAF033AB6E44728227635AB8AA09"
+    },
+    {
+      "name": "BubbleCrab.RaiseBarrier",
+      "address": "07:C9EA",
+      "kind": "Code",
+      "bytes": 64,
+      "encoding": "65816-entry",
+      "description": "On bit 6 of $0E activate protection and cue $71.",
+      "sha256": "73BE503C7F53034373ABE8271F02EB82F98E712D032B4AD70FFE75303B52757A"
+    },
+    {
+      "name": "BubbleCrab.EndBarrierPose",
+      "address": "07:CA2A",
+      "kind": "Code",
+      "bytes": 19,
+      "encoding": "65816-entry",
+      "description": "Clear the wave and return to decisions on bit 7.",
+      "sha256": "A7723FAEFDC627D408E4EC5C0F5C7B3B93E2706EC1DFE781B56052D14033FF8C"
+    },
+    {
+      "name": "BubbleCrab.DefeatEffect",
+      "address": "07:CA3D",
+      "kind": "Code",
+      "bytes": 20,
+      "encoding": "65816-entry",
+      "description": "Advance the hurt pose and run the shared defeat sequence.",
+      "sha256": "3C6C04402FE49A533427039E83229BC4F07BC612DB1F5D104FB04D6C77B5D3A8"
+    },
+    {
+      "name": "BubbleCrab.Clear",
+      "address": "07:CA51",
+      "kind": "Code",
+      "bytes": 31,
+      "encoding": "65816-entry",
+      "description": "Finish the stage or set rematch bit two.",
+      "sha256": "15D3B22EA0A7D0EF47832D835B91B87E02E54C427C8F7C05D75342752DE038B8"
+    },
+    {
+      "name": "BubbleCrab.Flash",
+      "address": "07:CA70",
+      "kind": "Code",
+      "bytes": 36,
+      "encoding": "65816-entry",
+      "description": "Decrement the hit counter on the accepted turn.",
+      "sha256": "2BB433F3F9BC1C846036EC4074BBA60BAC6C925515E9A6144DF79A1B096E8A27"
+    },
+    {
+      "name": "BubbleCrab.Effect",
+      "address": "07:CA94",
+      "kind": "Code",
+      "bytes": 53,
+      "encoding": "65816-entry",
+      "description": "Allocate a small $1C effect with signed offsets.",
+      "sha256": "AA76F8896E11AEDDD88E84F155535DD5A4594CE7891149D592426739CE50E498"
+    },
+    {
+      "name": "BubbleCrab.Command",
+      "address": "07:CAC9",
+      "kind": "Code",
+      "bytes": 23,
+      "encoding": "65816-entry",
+      "description": "Change vertical mode only while the barrier status equals two.",
+      "sha256": "5516409043841939A1FD7426C477B57609AFE157726616C4F9AEC0E2BDE73982"
+    },
+    {
+      "name": "BubbleCrab.GuardCue",
+      "address": "07:CAE0",
+      "kind": "Code",
+      "bytes": 24,
+      "encoding": "65816-entry",
+      "description": "Play cue $72 on even global frames while guarding.",
+      "sha256": "F577D16A26C7BA90C1ECF2BDA9A91526DAD3EA5C7FCE45F8E2A4DE80ED5C4F98"
+    },
+    {
+      "name": "BubbleCrab.Barrier",
+      "address": "07:CAF8",
+      "kind": "Code",
+      "bytes": 10,
+      "encoding": "65816-entry",
+      "description": "Dispatch the linked barrier.",
+      "sha256": "DD71E69EDBC02CB9586EEBF8D958A5139C93F7B14A48F7E8E4BF9A99F3D97A08"
+    },
+    {
+      "name": "BubbleCrab.BarrierLoad",
+      "address": "07:CB02",
+      "kind": "Code",
+      "bytes": 108,
+      "encoding": "65816-entry",
+      "description": "Set receiver eleven, bind the background layer and copy transfer templates.",
+      "sha256": "3819DE51726E4DD9FE27C30F0D58DC62B1F4AF96741E44050AAB6B3F227E28C3"
+    },
+    {
+      "name": "BubbleCrab.BarrierFollow",
+      "address": "07:CB6E",
+      "kind": "Code",
+      "bytes": 106,
+      "encoding": "65816-entry",
+      "description": "Copy integer body position, resolve contact and dispatch distortion.",
+      "sha256": "ED2D92E479B4F5C338EFAC7A0C9C981D98039A77AF36A0F8D621A9869251F4CC"
+    },
+    {
+      "name": "BubbleCrab.Stable",
+      "address": "07:CBD8",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816-entry",
+      "description": "Disable the vertical transfer without removing the barrier.",
+      "sha256": "5A51A7083C4670A88E402AFE43ED9CBEEE09D87A48295FF26153E70B9437F635"
+    },
+    {
+      "name": "BubbleCrab.Rest",
+      "address": "07:CBDC",
+      "kind": "Code",
+      "bytes": 25,
+      "encoding": "65816-entry",
+      "description": "Use the first ground ramp.",
+      "sha256": "74D51F8A0FA52DE7B9E21795C31D4D883E795A41F82BA572E94E51396B64A7AA"
+    },
+    {
+      "name": "BubbleCrab.Land",
+      "address": "07:CBF5",
+      "kind": "Code",
+      "bytes": 27,
+      "encoding": "65816-entry",
+      "description": "Start at index twelve of the ground ramp.",
+      "sha256": "7D3DD95522C282A04347430A3FCA98D2001CEA2F86EC59B7A146273C89944742"
+    },
+    {
+      "name": "BubbleCrab.BarrierRise",
+      "address": "07:CC10",
+      "kind": "Code",
+      "bytes": 25,
+      "encoding": "65816-entry",
+      "description": "Start at the beginning of the airborne ramp.",
+      "sha256": "6195841588E1A347B0A0EE04918E32299DB14FAB48D332F126F29BC116EC6051"
+    },
+    {
+      "name": "BubbleCrab.BarrierFall",
+      "address": "07:CC29",
+      "kind": "Code",
+      "bytes": 47,
+      "encoding": "65816-entry",
+      "description": "Reverse the rising index and return to the ground mode near the end.",
+      "sha256": "62FA4703CAB5620C3B63703D996C867A8A24EE6395054F1D0822803CB7250EDB"
+    },
+    {
+      "name": "BubbleCrab.GroundStep",
+      "address": "07:CC58",
+      "kind": "Code",
+      "bytes": 26,
+      "encoding": "65816-entry",
+      "description": "Hold the last ground coefficient before a $FF sentinel.",
+      "sha256": "55C994B892B4046B63B7E5B232E877C6549B9BAD8ED11E5477652DF1C0D1BEBC"
+    },
+    {
+      "name": "BubbleCrab.AirStep",
+      "address": "07:CC72",
+      "kind": "Code",
+      "bytes": 26,
+      "encoding": "65816-entry",
+      "description": "Hold the last air coefficient before a $FF sentinel.",
+      "sha256": "BCA178D9D5FF7123DCDDAD51B308AAD2B8F73150764DE5385662A9BE993800F8"
+    },
+    {
+      "name": "BubbleCrab.Burst",
+      "address": "07:CC8C",
+      "kind": "Code",
+      "bytes": 96,
+      "encoding": "65816-entry",
+      "description": "Increase the mask by four until protection is cleared.",
+      "sha256": "02A567D75494F6A1BF4D89EFCF5AA6055BCE924FFA8BDA5160B45E31AD825AD5"
+    },
+    {
+      "name": "BubbleCrab.Form",
+      "address": "07:CCEC",
+      "kind": "Code",
+      "bytes": 89,
+      "encoding": "65816-entry",
+      "description": "Start at 46, set 35 HP, enable protection and decrement before drawing.",
+      "sha256": "13EE33CBD2BFF3DF7FFAF91592B4445CB49500D384E07EB1698ED3400576480B"
+    },
+    {
+      "name": "BubbleCrab.GroundScroll",
+      "address": "07:CD45",
+      "kind": "Code",
+      "bytes": 153,
+      "encoding": "65816-entry",
+      "description": "Generate symmetric vertical scroll bands from the ground coefficient.",
+      "sha256": "D9D06358250F2D36B6A5A1CDBEF63760F4D19151DED5F1FD96A94201E99C3938"
+    },
+    {
+      "name": "BubbleCrab.AirScroll",
+      "address": "07:CDDE",
+      "kind": "Code",
+      "bytes": 153,
+      "encoding": "65816-entry",
+      "description": "Reverse the vertical ramps when airborne.",
+      "sha256": "A8CA0E18B96950CFB6E8FBFBCBB9174330E0F61F3C858BC8C20626F989F42F46"
+    },
+    {
+      "name": "BubbleCrab.Wave",
+      "address": "07:CE77",
+      "kind": "Code",
+      "bytes": 91,
+      "encoding": "65816-entry",
+      "description": "Read sixteen signed offsets per phase and emit seven scanlines per band.",
+      "sha256": "CC98CDF3D721A65F23242B5BCFF952528B8BE45DF4F05547529DA90499742A0B"
+    },
+    {
+      "name": "BubbleCrab.VerticalTransfer",
+      "address": "07:CED2",
+      "kind": "Code",
+      "bytes": 90,
+      "encoding": "65816-entry",
+      "description": "Place vertical bands around body Y.",
+      "sha256": "8F99DC667DA3A0D42BF8F087CA93F94C530ECEE5B305694EB6324E7C6E556D3D"
+    },
+    {
+      "name": "BubbleCrab.HorizontalTransfer",
+      "address": "07:CF2C",
+      "kind": "Code",
+      "bytes": 90,
+      "encoding": "65816-entry",
+      "description": "Place horizontal bands around body Y.",
+      "sha256": "62949C6E4A462DB743116F4B8682C0557A835C3988595165BE63F95FE1E03AA2"
+    },
+    {
+      "name": "BubbleCrab.VerticalPadding",
+      "address": "07:CF86",
+      "kind": "Code",
+      "bytes": 55,
+      "encoding": "65816-entry",
+      "description": "Break long vertical runs into legal transfer counts.",
+      "sha256": "1EC74465BB22F7A3D95D8E2DBA00EEE01CEBDC0238DBB416808FF604862E6F6F"
+    },
+    {
+      "name": "BubbleCrab.HorizontalPadding",
+      "address": "07:CFBD",
+      "kind": "Code",
+      "bytes": 55,
+      "encoding": "65816-entry",
+      "description": "Break long horizontal runs into legal transfer counts.",
+      "sha256": "EC0E1051EFC0B98B2368DEA987DF00848FA4B9077F5D4779AB70B38AFD9D46FC"
+    },
+    {
+      "name": "BubbleCrab.Mask",
+      "address": "07:CFF4",
+      "kind": "Code",
+      "bytes": 141,
+      "encoding": "65816-entry",
+      "description": "Select the inner region of the 96-line barrier surface.",
+      "sha256": "CBAC0FF426E8708D5CC842FC281F6DEEA2423D3FCDDA1B39CFDA768677972DAC"
+    },
+    {
+      "name": "BubbleCrab.BarrierPalette",
+      "address": "07:D081",
+      "kind": "Code",
+      "bytes": 53,
+      "encoding": "65816-entry",
+      "description": "Copy the palette selected by barrier status.",
+      "sha256": "46186DB98FC519AB8CCCCD4B35E0BACC58B7DEF26A6E87AFF72C078232834CB0"
+    },
+    {
+      "name": "BubbleCrab.Shot",
+      "address": "07:E5D0",
+      "kind": "Code",
+      "bytes": 14,
+      "encoding": "65816-entry",
+      "description": "Dispatch hostile $09 variants zero, four and six.",
+      "sha256": "AA61C48E08FCB08245F553BE0EF4C17772BAF0F7507FDA69BB58C7449436407B"
+    },
+    {
+      "name": "BubbleCrab.Linked",
+      "address": "07:E5DE",
+      "kind": "Code",
+      "bytes": 94,
+      "encoding": "65816-entry",
+      "description": "Create the 12 HP forming shot at owner X plus or minus 14.",
+      "sha256": "919143A12E5EC2B116D4D162CF6FF1FD97D13DE4EC98C059888A950413FE196B"
+    },
+    {
+      "name": "BubbleCrab.ShotAction",
+      "address": "07:E63C",
+      "kind": "Code",
+      "bytes": 14,
+      "encoding": "65816-entry",
+      "description": "Run the linked shot action and draw.",
+      "sha256": "00CCD0A168C405BB051C93CE3D84B3D07A5E97B6B3E1861447814E68465ACAE5"
+    },
+    {
+      "name": "BubbleCrab.Detach",
+      "address": "07:E64A",
+      "kind": "Code",
+      "bytes": 63,
+      "encoding": "65816-entry",
+      "description": "Launch on terminal $18, apply a second horizontal offset and select $19.",
+      "sha256": "ADACDB5A3E0744B84D0D82F2648F3EBEE3C8AC060B70D06D67C5E2C3BF64DF86"
+    },
+    {
+      "name": "BubbleCrab.ShotFlight",
+      "address": "07:E689",
+      "kind": "Code",
+      "bytes": 31,
+      "encoding": "65816-entry",
+      "description": "Apply upward acceleration, contact and offscreen tests.",
+      "sha256": "0F5094BAB125B380FF7E9BEB89FFE5DB72F161587CE417269E09B4F5A97AFD81"
+    },
+    {
+      "name": "BubbleCrab.ShotPop",
+      "address": "07:E6A8",
+      "kind": "Code",
+      "bytes": 38,
+      "encoding": "65816-entry",
+      "description": "Play $17 before removal.",
+      "sha256": "52C61F8096888E0D750D7861F45C690955710D1F9C9F775D3F30D0C97BD0844B"
+    },
+    {
+      "name": "BubbleCrab.SpreadShot",
+      "address": "07:E6CE",
+      "kind": "Code",
+      "bytes": 87,
+      "encoding": "65816-entry",
+      "description": "Initialize variant four with selector $13.",
+      "sha256": "8C6D29E62805006159F33ADBBAF67E8D171CCE4CF1C2340B5F37D375B5AB3406"
+    },
+    {
+      "name": "BubbleCrab.Bounce",
+      "address": "07:E725",
+      "kind": "Code",
+      "bytes": 100,
+      "encoding": "65816-entry",
+      "description": "Reverse each impacted velocity axis and test contact.",
+      "sha256": "E5FE67A1B82F023D18EEDD84224E2C755EADAE59C230709844399B67B7292B97"
+    },
+    {
+      "name": "BubbleCrab.SpreadRemove",
+      "address": "07:E789",
+      "kind": "Code",
+      "bytes": 9,
+      "encoding": "65816-entry",
+      "description": "Spawn the destruction effect and retire the shot.",
+      "sha256": "4AE2294BE061D90851BAC5858241EA01E4965F55C456E50E830CBFA36080997C"
+    },
+    {
+      "name": "BubbleCrab.SummonShield",
+      "address": "07:E792",
+      "kind": "Code",
+      "bytes": 88,
+      "encoding": "65816-entry",
+      "description": "Initialize variant six with selector $14 and protect the owner.",
+      "sha256": "FEDB8F19286EDC4BD56BDD5069D169696E56BCBFB0759A3F23B9714A40B493AE"
+    },
+    {
+      "name": "BubbleCrab.ShieldFollow",
+      "address": "07:E7EA",
+      "kind": "Code",
+      "bytes": 64,
+      "encoding": "65816-entry",
+      "description": "Copy owner position and clear protection on break or cancellation.",
+      "sha256": "A9C23B33C78FE51E3830E68B4FAD291B0A9475C5955DEAB9922D11A748499A01"
+    },
+    {
+      "name": "BubbleCrab.ShieldRemove",
+      "address": "07:E82A",
+      "kind": "Code",
+      "bytes": 14,
+      "encoding": "65816-entry",
+      "description": "Decrement the active helper count and retire.",
+      "sha256": "7A462CB3E5CDFF858AA4D11C634D1AA6960F551CDFAC45EAD7134456DB754E92"
+    },
+    {
+      "name": "BubbleCrab.Summon",
+      "address": "04:A9CE",
+      "kind": "Code",
+      "bytes": 57,
+      "encoding": "65816-entry",
+      "description": "Reserve a linked hostile $09 variant six or retire immediately.",
+      "sha256": "2D9DAF42ECCBC8616B584B7BEA343A597DBA89080A6D212461B11215B8346CB0"
+    },
+    {
+      "name": "BubbleCrab.SummonLoad",
+      "address": "04:AA07",
+      "kind": "Code",
+      "bytes": 82,
+      "encoding": "65816-entry",
+      "description": "Initialize three HP and selector $13.",
+      "sha256": "346DE6439D4202EAC9FA0F375C4158D9CC0A4532EC70F0CB5ACF986F3FB041E8"
+    },
+    {
+      "name": "BubbleCrab.SummonAction",
+      "address": "04:AA59",
+      "kind": "Code",
+      "bytes": 64,
+      "encoding": "65816-entry",
+      "description": "Run the helper and resolve player and weapon collisions.",
+      "sha256": "BB6B6A8B742098AE4A55B58D7AFE61E428C312166252F2C229600853B0D4F460"
+    },
+    {
+      "name": "BubbleCrab.Surface",
+      "address": "04:AA99",
+      "kind": "Code",
+      "bytes": 70,
+      "encoding": "65816-entry",
+      "description": "Rise until reaching the waterline, then calculate the horizontal target speed.",
+      "sha256": "C194254545C62D9FB20E2553A166304954FF3F174E8BF19A5BAFEE0080A0B2C6"
+    },
+    {
+      "name": "BubbleCrab.Float",
+      "address": "04:AADF",
+      "kind": "Code",
+      "bytes": 30,
+      "encoding": "65816-entry",
+      "description": "Follow the waterline during the 64-count movement.",
+      "sha256": "D916E350D7CD9F4FE083AA2F5E6A0E56854FFA5C683F3B4755B0A9AC8E729EDA"
+    },
+    {
+      "name": "BubbleCrab.Hold",
+      "address": "04:AAFD",
+      "kind": "Code",
+      "bytes": 14,
+      "encoding": "65816-entry",
+      "description": "Remain on the surface until the bubble is lost.",
+      "sha256": "725E4F83559955A33182883AD7CE6DF5009972BF97C6D1EAA278AAC392A2B8C1"
+    },
+    {
+      "name": "BubbleCrab.Chase",
+      "address": "04:AB0B",
+      "kind": "Code",
+      "bytes": 83,
+      "encoding": "65816-entry",
+      "description": "Project a velocity toward the player and advance the unprotected helper.",
+      "sha256": "78B3F36255F38BF9AFB27241021ABE70A557E5479F79642700AC72741BF02327"
+    },
+    {
+      "name": "BubbleCrab.SummonRemove",
+      "address": "04:AB5E",
+      "kind": "Code",
+      "bytes": 9,
+      "encoding": "65816-entry",
+      "description": "Run the destruction effect and remove the helper.",
+      "sha256": "F2F1CD98EB8C98C3744CEAFDE40AA0DB1054768C45293B68123E43AB5845A925"
+    },
+    {
+      "name": "BubbleCrab.Water",
+      "address": "04:D924",
+      "kind": "Code",
+      "bytes": 11,
+      "encoding": "65816-entry",
+      "description": "Dispatch the small $1C visual and water controller roles.",
+      "sha256": "13BEDAA506166C1449E5428A0AE888F79CC0DA0CB8F00FFE34C9AFBF698DC056"
+    },
+    {
+      "name": "BubbleCrab.Splash",
+      "address": "04:D92F",
+      "kind": "Code",
+      "bytes": 50,
+      "encoding": "65816-entry",
+      "description": "Select a splash animation from the variant.",
+      "sha256": "2E3D96AE74D4EDB0E377A281B00CF74377E308B2D6CF499A7145B67FD052A5CD"
+    },
+    {
+      "name": "BubbleCrab.SplashEnd",
+      "address": "04:D961",
+      "kind": "Code",
+      "bytes": 16,
+      "encoding": "65816-entry",
+      "description": "Remove the effect when the terminal flag is already set.",
+      "sha256": "5A0D8CEEB1BD54A7D8FD1C5982C5122F8824E5EC58EA2F0C730C5E894CBF09FD"
+    },
+    {
+      "name": "BubbleCrab.Waterline",
+      "address": "04:D971",
+      "kind": "Code",
+      "bytes": 57,
+      "encoding": "65816-entry",
+      "description": "Initialize at camera top plus 240.",
+      "sha256": "501F70AA030CDA7C7DF414509AB3BAF2785D138D46A14C5D97494405AB94FD82"
+    },
+    {
+      "name": "BubbleCrab.WaterWait",
+      "address": "04:D9AA",
+      "kind": "Code",
+      "bytes": 48,
+      "encoding": "65816-entry",
+      "description": "Read a target index, speed offset and dwell duration.",
+      "sha256": "342EE0779B8318B90B96B3490959534D47507111A95B6425C55DD2D2DD1A0952"
+    },
+    {
+      "name": "BubbleCrab.WaterMove",
+      "address": "04:D9DA",
+      "kind": "Code",
+      "bytes": 89,
+      "encoding": "65816-entry",
+      "description": "Stop on the selected relative height or update $1F40 after motion.",
+      "sha256": "E2E08CF5DC687C97C356CE34144EF94B80F6EA1982875138AAA01196A665124B"
+    },
+    {
+      "name": "BubbleCrab.NormalBounds",
+      "address": "06:C644",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "contact-record",
+      "description": "Body normal contact and terrain bounds.",
+      "sha256": "FB32731AFAE381B70879BD266E08270F869C808932A6E99B14B9003BAADF240A"
+    },
+    {
+      "name": "BubbleCrab.GuardBounds",
+      "address": "06:C64E",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "contact-record",
+      "description": "Guard expands combat bounds and retains the normal terrain probes.",
+      "sha256": "571DECCA22053D57C61D83818992203B135C43C575087A21A5121A69E6B512EF"
+    },
+    {
+      "name": "BubbleCrab.BarrierBounds",
+      "address": "06:C6A0",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "contact-record",
+      "description": "Barrier half extents of 28 pixels.",
+      "sha256": "3569C8123DD88C3E20C528A9A8DE73A663E75DC020E2FB766876C3ED0495EBB5"
+    },
+    {
+      "name": "BubbleCrab.SummonBounds",
+      "address": "06:C9F0",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "contact-record",
+      "description": "Summon centered one pixel above origin.",
+      "sha256": "1C3618FD4EDA3D24AB8C8E674702A65D7682AE771016819A5ED986ECC79A4970"
+    },
+    {
+      "name": "BubbleCrab.LinkedBounds",
+      "address": "06:DEB6",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "contact-record",
+      "description": "Linked shot half extents 14 by 9.",
+      "sha256": "108B3ABA76514D8721C990023C0666FF257ABD248D962F394D9764FFDE0DB7D7"
+    },
+    {
+      "name": "BubbleCrab.SpreadBounds",
+      "address": "06:DEC0",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "contact-record",
+      "description": "Spread shot half extents 8 by 6.",
+      "sha256": "1C3618FD4EDA3D24AB8C8E674702A65D7682AE771016819A5ED986ECC79A4970"
+    },
+    {
+      "name": "BubbleCrab.ShieldBounds",
+      "address": "06:DECA",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "contact-record",
+      "description": "Summon bubble half extents of 12 pixels.",
+      "sha256": "A52A3ECAEACDA8C6DBEFF5696411063581337F60879D803D9AC8E1568F463DE2"
+    },
+    {
+      "name": "BubbleCrab.Movement",
+      "address": "06:C658",
+      "kind": "Data",
+      "bytes": 32,
+      "encoding": "u8-table",
+      "description": "Movement weights in two 16-entry rows.",
+      "sha256": "8A6B38A1E83696EA1DF30AFDF20877E776052F78FA5F906F07914C3263BD269B"
+    },
+    {
+      "name": "BubbleCrab.SpecialWeights",
+      "address": "06:C678",
+      "kind": "Data",
+      "bytes": 16,
+      "encoding": "u8-table",
+      "description": "Secondary action weights.",
+      "sha256": "096B2FFC5EF6560AAC982F98344C15603E4715C5475A3374FEE125BE27D2D42F"
+    },
+    {
+      "name": "BubbleCrab.Vectors",
+      "address": "06:C688",
+      "kind": "Data",
+      "bytes": 24,
+      "encoding": "s16le-pairs",
+      "description": "Six signed velocity pairs. The volley uses five.",
+      "sha256": "58FBD8AF62AF5C3C9AACEB352CFBB594F3022BCD2F3EDB13BDA318B409C7EC89"
+    },
+    {
+      "name": "BubbleCrab.Transfer",
+      "address": "06:C6AA",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "hdma-templates",
+      "description": "Channel descriptors for vertical and horizontal scroll.",
+      "sha256": "437B6EF39EF11D20B873261DDA6732377B7A465D836C50AABA461BACD83807F3"
+    },
+    {
+      "name": "BubbleCrab.Ground",
+      "address": "06:C6B8",
+      "kind": "Data",
+      "bytes": 33,
+      "encoding": "u8-table",
+      "description": "Rest and landing coefficients with $FF terminators.",
+      "sha256": "59D033807FD4F3C784C0F05D428F77FBC30DB15A3BDC5E8047F0091C69A116B1"
+    },
+    {
+      "name": "BubbleCrab.Air",
+      "address": "06:C6D9",
+      "kind": "Data",
+      "bytes": 30,
+      "encoding": "u8-table",
+      "description": "Rise and fall coefficients with $FF terminators.",
+      "sha256": "6D7A8D56D48A563A9CC5A4C9BC67046BE751F9AD7C53737CE841A5BB220957C5"
+    },
+    {
+      "name": "BubbleCrab.Offsets",
+      "address": "06:C6F7",
+      "kind": "Data",
+      "bytes": 256,
+      "encoding": "s8-table",
+      "description": "Sixteen phases of signed horizontal scanline offsets.",
+      "sha256": "E4DB95486A290F7410E81A478977F7EB5746F30DCF420B480443CEAC0ECB0869"
+    },
+    {
+      "name": "BubbleCrab.Targets",
+      "address": "06:C9FA",
+      "kind": "Data",
+      "bytes": 32,
+      "encoding": "u16le-table",
+      "description": "Four groups of camera-relative summon targets.",
+      "sha256": "E32528FDF4B368829411807287B70418D943B2D32F5AB1373BD30AEED36F4663"
+    },
+    {
+      "name": "BubbleCrab.EffectSelectors",
+      "address": "06:EA05",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u8-table",
+      "description": "Small $1C selectors $15 and $16.",
+      "sha256": "B600378FFE502EA8CFE690619C96B8FB51F512E5194D873E6E94D74AED7DBBF9"
+    },
+    {
+      "name": "BubbleCrab.WaterSteps",
+      "address": "06:EA09",
+      "kind": "Data",
+      "bytes": 64,
+      "encoding": "water-records",
+      "description": "Sixteen waterline target, speed and delay records.",
+      "sha256": "0C1FA3ABC1ACB03F3C0FFF5680250A3EC4E9B1A29E60F88D4B0DA09A373B52B2"
+    },
+    {
+      "name": "BubbleCrab.Heights",
+      "address": "06:EA49",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "u8-table",
+      "description": "Camera-relative water target heights.",
+      "sha256": "9D470076EED232870CBB90468AB64DED77F94EC7FF5D6C021484B141D06F6EB2"
+    },
+    {
+      "name": "BubbleCrab.Speeds",
+      "address": "06:EA53",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "s16le-table",
+      "description": "Three waterline speed magnitudes.",
+      "sha256": "92793366EAA3B2BB96E515BC6F540388AB9B70C6B96ACE91C5356A7567B7025F"
+    },
+    {
+      "name": "BubbleCrab.NormalRow",
+      "address": "06:F53A",
+      "kind": "Data",
+      "bytes": 38,
+      "encoding": "u8-table",
+      "description": "Receiver eight takes three or four from wheel hits.",
+      "sha256": "DDC1405128920A765EC435237B9B5B73983BFD24746927E3DF1922CC08226629"
+    },
+    {
+      "name": "BubbleCrab.BarrierRow",
+      "address": "06:F5AC",
+      "kind": "Data",
+      "bytes": 38,
+      "encoding": "u8-table",
+      "description": "Receiver eleven takes 127 from both wheel columns.",
+      "sha256": "7FF79C42C5E089A120B55B5B5350B48D0528A9D2CB8FD59B6662AF3EECA4BA72"
+    },
+    {
+      "name": "BubbleCrab.ScriptPointer",
+      "address": "2F:A099",
+      "kind": "Data",
+      "bytes": 3,
+      "encoding": "u24le",
+      "description": "Group $33 animation selector table.",
+      "sha256": "159FBA6950FB7289B6E3B43EB42B3E184D42B3F7FF21C4DA8D75D18A0FF85122"
+    },
+    {
+      "name": "BubbleCrab.Scripts",
+      "address": "2F:E045",
+      "kind": "Data",
+      "bytes": 480,
+      "encoding": "animation-group",
+      "description": "27 relative selector offsets, duration, flags, pose and signed loop deltas.",
+      "sha256": "0A111D1245830F0BA008DB5938408822FE52B3B6DE0A0C7F584ECA7894E70CC4"
+    }
+  ],
+  "source_project": "XSharp"
+}

@@ -33,6 +33,7 @@ public sealed class BubbleCrabControl
     /// <summary>All allocation, sound, collision and shared scene work stays outside this controller.</summary>
     public interface IHost
     {
+        bool HasBarrierSlot => true;
         byte NextRandom();
         Terrain Resolve(int previousX, int previousY, int movedX, int movedY, short upward, bool right);
         bool TouchPlayer(Receiver receiver);
@@ -64,63 +65,27 @@ public sealed class BubbleCrabControl
     public BarrierMode Barrier { get; private set; }
     public byte BarrierHealth { get; private set; }
     public byte Animation { get; private set; }
-    public byte Remaining { get; private set; }
-    public byte Frame => Scripts[Animation][pose].Frame;
-    public bool Marker => pose == Scripts[Animation].Length - 1;
+    public int AnimationAge { get; private set; }
+    public byte Remaining => BubbleCrabAnimation.Remaining(0x33, Animation, AnimationAge);
+    public byte Frame => BubbleCrabAnimation.Pose(0x33, Animation, AnimationAge);
+    public bool Marker => BubbleCrabAnimation.Terminal(0x33, Animation, AnimationAge);
+    public bool Flight => airborne;
     public bool Rematch { get; private set; }
     private bool stageCleared, airborne, touched;
     private byte lastWeapon, pattern;
-    private int pose, left, barrierTimer;
+    private int left, barrierTimer;
 
     public static BubbleCrabControl Start(bool rematch = false, bool cleared = false, bool right = false,
         byte fractionX = 0, byte fractionY = 0) =>
         new() { Rematch = rematch, stageCleared = cleared, Right = right, X = fractionX, Y = fractionY };
 
-    // $2F:A099 -> $2F:E045. Only used program timing and pose indices. All final
-    // entries carry the end marker. Program 14 also has an earlier activation marker.
-    private readonly record struct Pose(byte Duration, byte Frame);
-    private static readonly Dictionary<byte, Pose[]> Scripts = new()
-    {
-        [0] = [new(16, 0)],
-        [1] = [new(4, 1), new(4, 2), new(4, 3), new(4, 4)],
-        [2] = [new(2, 10), new(2, 11), new(2, 12)],
-        [3] = [new(2, 0), new(2, 10), new(2, 11), new(2, 12), new(2, 10), new(2, 11), new(2, 12),
-            new(2, 10), new(2, 11), new(2, 12), new(10, 10), new(6, 0), new(12, 8), new(6, 9),
-            new(12, 7), new(5, 0), new(4, 5), new(5, 6), new(36, 5), new(1, 5)],
-        [4] = [new(16, 0), new(6, 10), new(1, 10)],
-        [5] = [new(16, 13)],
-        [6] = [new(16, 14)],
-        [7] = [new(3, 10), new(4, 5), new(3, 6), new(15, 5), new(1, 5)],
-        [8] = [new(2, 13), new(2, 15), new(2, 16)],
-        [9] = [new(2, 17), new(2, 18), new(2, 14)],
-        [10] = [new(16, 0), new(8, 8), new(4, 9), new(5, 7), new(4, 21), new(3, 7),
-            new(5, 19), new(31, 20), new(1, 20)],
-        [11] = [new(7, 20), new(7, 22)],
-        [12] = [new(9, 20), new(9, 19), new(11, 7), new(3, 9), new(15, 0), new(1, 0)],
-        [14] = [new(8, 10), new(7, 23), new(31, 24), new(1, 24)],
-        [15] = [new(16, 0), new(5, 9), new(8, 23), new(9, 24), new(14, 6), new(8, 5), new(13, 6), new(1, 6)],
-        [17] = [new(8, 25), new(9, 26), new(1, 26)],
-        [18] = [new(9, 5), new(5, 6)],
-        [26] = [new(6, 61), new(8, 62), new(1, 62)]
-    };
-
     private void Select(byte script)
     {
         Animation = script;
-        pose = 0;
-        Remaining = Scripts[script][0].Duration;
+        AnimationAge = 0;
     }
 
-    private void Animate()
-    {
-        if (--Remaining != 0)
-            return;
-        if (!Marker)
-            pose++;
-        else if (Animation is 1 or 2 or 8 or 9 or 11 or 18)
-            pose = 0;
-        Remaining = Scripts[Animation][pose].Duration;
-    }
+    private void Animate() => AnimationAge = BubbleCrabAnimation.Advance(0x33, Animation, AnimationAge);
 
     private void Move(IHost host, bool gravity = true, bool ascending = false)
     {
@@ -138,6 +103,7 @@ public sealed class BubbleCrabControl
         X = result.X & 0xFFFFFF;
         Y = result.Y & 0xFFFFFF;
         Contacts = result.Contacts;
+        if ((Contacts & 4) != 0) airborne = false;
     }
 
     public void Advance(Input input, IHost host)
@@ -246,6 +212,8 @@ public sealed class BubbleCrabControl
 
     private void Battle(Input input, IHost host)
     {
+        if (BarrierActive && !host.HasBarrierSlot)
+            ReleaseBarrier();
         if (!input.PlayerAlive)
             BodyProtected = true;
         switch (Current)
@@ -408,6 +376,7 @@ public sealed class BubbleCrabControl
                     Command(BarrierMode.Fall);
                 break;
             case 6:
+                airborne = true;
                 Move(host);
                 if ((Contacts & 4) != 0)
                 {
@@ -616,12 +585,17 @@ public sealed class BubbleCrabControl
 
     private void RaiseBarrier(IHost host)
     {
+        if (!host.HasBarrierSlot)
+        {
+            SetAction(Action.Decide);
+            return;
+        }
         if (Substate == 0)
         {
             Substate = 2;
             Select(14);
         }
-        if (Substate == 2 && pose == 2)
+        if (Substate == 2 && BubbleCrabAnimation.Marker(0x33, Animation, AnimationAge))
         {
             Substate = 4;
             BodyProtected = BarrierActive = BarrierEffect = true;
@@ -677,11 +651,15 @@ public sealed class BubbleCrabControl
                 barrierTimer = 2;
             barrierTimer += 4;
             if (barrierTimer >= 48)
-            {
-                Barrier = BarrierMode.Hidden;
-                BarrierActive = BodyProtected = false;
-                barrierTimer = 0;
-            }
+                ReleaseBarrier();
         }
+    }
+
+    private void ReleaseBarrier()
+    {
+        Barrier = BarrierMode.Hidden;
+        BarrierActive = BodyProtected = BarrierEffect = false;
+        BarrierHealth = 0;
+        barrierTimer = 0;
     }
 }

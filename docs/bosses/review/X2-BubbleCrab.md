@@ -2,8 +2,8 @@
 
 The source is the supplied X2 USA image with SHA-1 `637079014421563283CDED6AEAA0604597B2E33C`.
 The body and barrier use the two branches of event `1E` at `07:C09D`. The controller
-has no dependency on a renderer, ROM loader or active engine. This is a static
-adaptation for an optional host. It does not register a fight in either stage.
+has no dependency on a renderer, ROM loader or active engine. The [stage 03 host](bubble-crab/README.md)
+now connects this controller to the second door. Stage 12 admission is pending.
 
 ## Dispatch and evidence
 

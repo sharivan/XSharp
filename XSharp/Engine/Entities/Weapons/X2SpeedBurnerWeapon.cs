@@ -113,7 +113,7 @@ public sealed class X2SpeedBurnerWeapon : Weapon,INativeWeaponAttack,IX2SpeedBur
     public override void Reflect(){if(!Charged){fire.Hit();Damage=0;}PlayReflectionSound();}
     protected override void DoPhysics(){}
     bool IX2SpeedBurnerTerrain.IsWater(Vector position)=>Water(position);
-    private bool Water(Vector position)=>Material(position) is 0x0D or 0x0E;
+    private bool Water(Vector position) => InDynamicWater(position) || Material(position) is 0x0D or 0x0E;
     private byte Material(Vector position)
     {
         var layout=Engine.World.ForegroundLayout;position+=Consts.WORLD_OFFSET;
