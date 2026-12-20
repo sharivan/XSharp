@@ -33,6 +33,7 @@ public sealed class ClearGate : LogicalEntity
     {
         foreach (var actor in Engine.Entities)
         {
+            if (Engine.IsInterfaceEntity(actor)) continue;
             if (actor is SnesObjectPoolController { StartAddress: 0x0E68, SlotSize: 64, Capacity: 15 } slots
                 && slots.Pool.FreeCount < slots.Capacity)
                 return true;
@@ -45,7 +46,7 @@ public sealed class ClearGate : LogicalEntity
     protected override void OnThink()
     {
         base.OnThink();
-        if (!Enabled) return;
+        if (!Enabled || Engine.IsInterfaceEntity(this)) return;
         var bounds = Engine.CameraConstraintsBox;
         if (delay == 0)
         {

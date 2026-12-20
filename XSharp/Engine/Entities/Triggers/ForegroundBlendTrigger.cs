@@ -12,7 +12,8 @@ public sealed class ForegroundBlendTrigger : PlayerCrossingTrigger
     {
         if (target is not Player) return;
         foreach (var entity in Engine.AliveEntities)
-            if (entity is ForegroundBlend { MarkedToRemove: false } blend)
+            if (entity is ForegroundBlend { Alive: true, MarkedToRemove: false } blend &&
+                ReferenceEquals(Engine.EntityLayout(this), Engine.EntityLayout(blend)))
                 blend.Active = side == SplitterTriggerDirection.FORWARD ? BlendForward : BlendBackward;
         base.OnSplitterTriggerEvent(target, side);
     }

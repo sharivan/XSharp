@@ -17,6 +17,7 @@ public class PlayerCrossingTrigger : SplitterTrigger
     protected override void OnThink()
     {
         base.OnThink();
+        if (Engine.IsInterfaceEntity(this)) return;
         if (Enabled && Engine.Player is { Alive: true } player)
             ObserveSide(player);
         if (KillOnOffscreen && !IsInLiveArea(VectorKind.ORIGIN))

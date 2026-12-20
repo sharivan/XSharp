@@ -44,7 +44,8 @@ public class BackgroundLayout : Layout
         IBackgroundScrollSource scroll = null;
         foreach (var entity in Engine.Entities)
         {
-            if (!entity.Alive || entity.MarkedToRemove || entity is not IBackgroundScrollSource { ControlsBackground: true } source)
+            if (!entity.Alive || entity.MarkedToRemove || entity is not IBackgroundScrollSource { ControlsBackground: true } source ||
+                Engine.IsInterfaceEntity(entity))
                 continue;
             scroll = source;
             if (source is not XSharp.Engine.Entities.Logical.BackgroundFollow) break;

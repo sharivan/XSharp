@@ -20,7 +20,7 @@ public abstract partial class BaseEngine
     private void PrepareHighwayLighting()
     {
         DisposeHighwayLighting();
-        highwayLight = Entities.OfType<HighwayLight>().FirstOrDefault();
+        highwayLight = Entities.OfType<HighwayLight>().FirstOrDefault(light => !IsInterfaceEntity(light));
         if (highwayLight == null)
             return;
 
@@ -46,7 +46,7 @@ public abstract partial class BaseEngine
 
     private void BeginHighwayLighting()
     {
-        if (highwayLight is not { Enabled: true, Alive: true, MarkedToRemove: false })
+        if (highwayLight is not { Enabled: true, Alive: true, MarkedToRemove: false } || IsInterfaceEntity(highwayLight))
             return;
 
         int level = highwayLight.Control.Level;

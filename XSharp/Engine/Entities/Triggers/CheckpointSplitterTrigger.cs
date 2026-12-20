@@ -62,7 +62,7 @@ public class CheckpointSplitterTrigger : SplitterTrigger
     {
         base.OnSplitterTriggerEvent(obj, direction);
 
-        if (obj is not Player || Checkpoint == null) return;
+        if (obj is not Player || Checkpoint == null || Engine.IsInterfaceEntity(this)) return;
 
         if (direction == CheckpointDirection)
         {

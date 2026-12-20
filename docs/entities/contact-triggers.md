@@ -303,6 +303,26 @@ cannot be inferred reliably.
 `XSharp.Tests/LogicalControllerLifetimeTests.cs` exercises respawn, synchronous
 callbacks, manual rearm, queue restoration, capacity and layout transfers.
 
+## Stage effects and layout boundaries
+
+Layouts may contain the same entity classes. The gameplay camera scans only
+gameplay placements, including when it restarts after a scene transfer.
+An interface checkpoint cannot consume one of the native event slots.
+Mounted-player contacts respect layout ownership just like ordinary contacts.
+Moving a camera lock back to gameplay allows it to see the rider again.
+
+Camera markers, automatic player crossings and checkpoint updates cannot
+drive the map from a menu. Background scroll and foreground blend crossings
+affect controllers in their own layout. Menu controllers do not take over
+the world's scrolling, parallax, tile bank, lighting or color blending.
+Palette program deduplication is local to each layout. A menu animation
+can write to the layout's own prepared tile palette. When the grid borrows
+a gameplay palette, its animation clock still advances but cannot modify
+the borrowed colors.
+
+See `StageEffectsTests` and `PlayerVehiclePhysicsTests` for slot ownership,
+trigger transfers, palette writes and the mounted camera lock regression.
+
 ## Regression scope
 
 `XSharp.Tests/VolumeTriggerTests.cs` checks registration and unambiguous I/O

@@ -55,7 +55,7 @@ public abstract partial class BaseEngine
         if (sceneryPlanes.Count == 0 || BackgroundPalette == null) return;
         foreach (var entity in aliveEntities)
         {
-            if (entity is not ParallaxPlane { Alive: true, Enabled: true, MarkedToRemove: false } plane)
+            if (entity is not ParallaxPlane { Alive: true, Enabled: true, MarkedToRemove: false } plane || IsInterfaceEntity(entity))
                 continue;
             if (plane.BackgroundDarkness > 0 && sceneryPlanes.TryGetValue((plane.Image, true), out var data))
                 RenderBackgroundPalette = SubtractSceneryColors(data.Colors, plane.BackgroundDarkness);

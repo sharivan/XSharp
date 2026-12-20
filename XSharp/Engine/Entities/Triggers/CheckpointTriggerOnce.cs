@@ -81,7 +81,7 @@ public class CheckpointTriggerOnce : Trigger
     {
         base.OnThink();
         var mode = Activation;
-        if (mode == CheckpointActivation.Touch || Triggered) return;
+        if (mode == CheckpointActivation.Touch || Triggered || Engine.IsInterfaceEntity(this)) return;
         if (Checkpoint == null || Engine.CurrentCheckpoint?.Point >= Checkpoint.Point)
         {
             Kill();
@@ -111,7 +111,7 @@ public class CheckpointTriggerOnce : Trigger
 
     protected override bool Activate(Entity entity)
     {
-        if (Triggered || entity is not Player player || Checkpoint == null)
+        if (Triggered || entity is not Player player || Checkpoint == null || Engine.IsInterfaceEntity(this))
             return false;
 
         RememberCheckpoint();

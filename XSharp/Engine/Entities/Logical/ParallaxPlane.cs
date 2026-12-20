@@ -75,7 +75,7 @@ public sealed class ParallaxPlane : LogicalEntity, IBackgroundScrollSource
         {
             bool wasActive = Active;
             Advance(player.Origin.X.Floor(), Engine.Camera.LeftTop);
-            if (!wasActive && Active && BackgroundTileBank >= 0)
+            if (!wasActive && Active && BackgroundTileBank >= 0 && !Engine.IsInterfaceEntity(this))
                 Engine.BackgroundTile = BackgroundTileBank;
         }
     }

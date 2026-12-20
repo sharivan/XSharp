@@ -41,7 +41,7 @@ public class ChangeDynamicPropertyTrigger : SplitterTrigger
     protected override void OnThink()
     {
         base.OnThink();
-        if (!Streamed)
+        if (!Streamed || Engine.IsInterfaceEntity(this))
             return;
 
         if (Enabled && Engine.Player is { Alive: true } player)
@@ -85,7 +85,7 @@ public class ChangeDynamicPropertyTrigger : SplitterTrigger
     {
         base.OnSplitterTriggerEvent(obj, direction);
 
-        if (obj is not Player)
+        if (obj is not Player || Engine.IsInterfaceEntity(this))
             return;
 
         switch (direction)

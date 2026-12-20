@@ -22,7 +22,8 @@ public sealed class CameraIntro : LogicalEntity
 
     internal bool TryBegin()
     {
-        if (!Alive || !Enabled || MarkedToRemove || Engine.CurrentCheckpoint?.Point != StartPoint ||
+        if (!Alive || !Enabled || MarkedToRemove || Engine.IsInterfaceEntity(this) ||
+            Engine.CurrentCheckpoint?.Point != StartPoint ||
             DestinationPoint == StartPoint || DestinationPoint < 0 || DestinationPoint >= Engine.Checkpoints.Count ||
             PixelsPerFrame <= 0)
             return false;
@@ -37,7 +38,7 @@ public sealed class CameraIntro : LogicalEntity
     protected override void OnThink()
     {
         base.OnThink();
-        if (!Playing) return;
+        if (!Playing || Engine.IsInterfaceEntity(this)) return;
         Checkpoint destination = Engine.Checkpoints[DestinationPoint];
         int target = destination.CameraPos.X.Floor();
         cameraX = Step(cameraX, target, PixelsPerFrame);
@@ -50,9 +51,9 @@ public sealed class CameraIntro : LogicalEntity
         Engine.CurrentCheckpoint = destination;
         Engine.Camera.LeftTop = destination.CameraPos;
         foreach (var driver in Engine.Entities.OfType<BackgroundFollow>())
-            driver.Reset();
+            if (!Engine.IsInterfaceEntity(driver)) driver.Reset();
         foreach (var scanner in Engine.Entities.OfType<CameraEventSpawner>())
-            scanner.RestartScan();
+            if (!Engine.IsInterfaceEntity(scanner)) scanner.RestartScan();
         Kill();
         Engine.ShowReadyHUD();
     }

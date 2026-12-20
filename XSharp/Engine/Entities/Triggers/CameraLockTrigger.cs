@@ -22,7 +22,8 @@ public class CameraLockTrigger : BaseTrigger
     protected override void OnThink()
     {
         base.OnThink();
-        if (!SpawnOnNear || !SpawnOnCameraColumn || !CameraEntryOffset.HasValue || X1RegionIndex.HasValue) return;
+        if (!SpawnOnNear || !SpawnOnCameraColumn || !CameraEntryOffset.HasValue || X1RegionIndex.HasValue ||
+            Engine.IsInterfaceEntity(this)) return;
         // X3 03:DDF3 runs after the player test. Both axes use 384 pixels,
         // including the bottom edge of the original 256-pixel scroll page.
         if (OutsideCameraRegion(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor()))
@@ -69,7 +70,7 @@ public class CameraLockTrigger : BaseTrigger
     {
         // X3 $00:DA23 skips ordinary camera slots under the door hold.
         // X2's next room also requests a different scroll from the hatch.
-        if (player.CrossingBossDoor && player.DoorHoldsCameraTriggers)
+        if (Engine.IsInterfaceEntity(this) || (player.CrossingBossDoor && player.DoorHoldsCameraTriggers))
             return;
         ApplyLimitsEvent?.Invoke(this, player);
         var edges = (MinimumX.HasValue ? CameraConstraintEdges.Left : 0) |

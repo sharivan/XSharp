@@ -16,7 +16,8 @@ public sealed class BackgroundScrollTrigger : PlayerCrossingTrigger
         if (target is not Player) return;
         foreach (var entity in Engine.Entities)
         {
-            if (entity is not BackgroundFollow { Alive: true, MarkedToRemove: false } follow) continue;
+            if (entity is not BackgroundFollow { Alive: true, MarkedToRemove: false } follow ||
+                !ReferenceEquals(Engine.EntityLayout(this), Engine.EntityLayout(follow))) continue;
             if (side == SplitterTriggerDirection.FORWARD) follow.Change(ForwardOffset, ForwardMode);
             else follow.Change(BackwardOffset, BackwardMode);
         }

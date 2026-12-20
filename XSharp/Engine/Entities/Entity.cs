@@ -1005,7 +1005,8 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
             }
             else Engine.partition.Query(resultSet, TouchingBox, this, childs, !CheckTouchingWithDeadEntities);
 
-            if (TracksMountedPlayer && Engine.Player is { MountedVehicle: not null } rider)
+            if (TracksMountedPlayer && Engine.Player is { MountedVehicle: not null } rider &&
+                ReferenceEquals(Engine.EntityLayout(this), Engine.EntityLayout(rider)))
                 resultSet.Add(rider);
 
             foreach (var entity in touchingEntities)

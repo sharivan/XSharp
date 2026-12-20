@@ -19,7 +19,7 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
 
     internal static void Ensure(BaseEngine engine)
     {
-        if (engine.Entities.OfType<CameraEventSpawner>().Any())
+        if (engine.Entities.OfType<CameraEventSpawner>().Any(scanner => !engine.IsInterfaceEntity(scanner)))
             return;
         engine.Entities.Create<CameraEventSpawner>().Target.Spawn();
     }
@@ -49,17 +49,19 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
         // resident when the first moving column exposes a trigger.
         var events = SnesObjectPoolController.GetOrCreate(engine, 0x1D08, 16, 16, Content.OriginalGame.X1);
         if (events.Pool.IsVacant(0) && engine.Entities.OfType<Logical.HighwayLight>()
-            .FirstOrDefault(e => e.Spawning && !e.MarkedToRemove) is { } light)
+            .FirstOrDefault(e => e.Spawning && !e.MarkedToRemove && !engine.IsInterfaceEntity(e)) is { } light)
             light.ReserveController(events);
         return events;
     }
 
     private void Scan(System.Predicate<Entity> include)
     {
+        if (Engine.IsInterfaceEntity(this)) return;
         var bands = scanner.Step((ushort) Engine.Camera.Left.Floor(), (ushort) Engine.Camera.Top.Floor());
         if (bands.Length == 0)
             return;
-        var candidates = Engine.Entities.Where(e => e.SpawnOnCameraColumn && e.SpawnOnNear && !e.Alive && !e.Spawning && (include == null || include(e)));
+        var candidates = Engine.Entities.Where(e => e.SpawnOnCameraColumn && e.SpawnOnNear && !e.Alive && !e.Spawning &&
+            !Engine.IsInterfaceEntity(e) && (include == null || include(e)));
         foreach (var entity in CameraEventScanner.InScanOrder(bands, candidates, static e =>
             ((ushort) e.ProximitySpawnOrigin.X.Floor(), (ushort) e.ProximitySpawnOrigin.Y.Floor())))
         {

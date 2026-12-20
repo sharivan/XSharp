@@ -35,11 +35,11 @@ public sealed class SceneTransferTrigger : PlayerCrossingTrigger
         camera.LastOrigin = camera.Origin;
         Relocate(player, delta);
         foreach (var entity in Engine.Entities)
-            if (entity is Weapon { Alive: true, MarkedToRemove: false, Parent: null } shot && shot.Shooter == player)
+            if (entity is Weapon { Alive: true, MarkedToRemove: false, Parent: null } shot && shot.Shooter == player && !Engine.IsInterfaceEntity(shot))
                 Relocate(shot, delta);
 
         foreach (var scanner in Engine.Entities.OfType<CameraEventSpawner>())
-            scanner.RestartScan();
+            if (!Engine.IsInterfaceEntity(scanner)) scanner.RestartScan();
         base.OnSplitterTriggerEvent(target, side);
     }
 

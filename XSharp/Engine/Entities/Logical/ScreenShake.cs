@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Levels;
 using XSharp.Math.Fixed;
@@ -37,18 +36,36 @@ public sealed class ScreenShake : LogicalEntity, ICameraShakeSource
     [Input] public void StopShake() { clock = new(); visiblePulse = false; }
     protected override void OnSpawn()
     {
-        base.OnSpawn(); clock = new(); visiblePulse = false; KillOnOffscreen = false; CheckTouchingEntities = false;
-        if (StartOnSpawn) StartShake();
+        StopShake();
+        KillOnOffscreen = CheckTouchingEntities = false;
+        base.OnSpawn();
     }
+    protected override void FireSpawnOutput()
+    {
+        // Apply the default after Enabled is resolved, before synchronous map callbacks.
+        if (StartOnSpawn) StartShake();
+        base.FireSpawnOutput();
+    }
+    private long SourceTick()
+    {
+        var layout = Engine.EntityLayout(this);
+        foreach (var candidate in Engine.Entities)
+            if (candidate is ILogicClockSource clockSource && candidate.Alive && !candidate.MarkedToRemove &&
+                ReferenceEquals(layout, Engine.EntityLayout(candidate)))
+                return clockSource.LogicCounter;
+        return SimulationFrame;
+    }
+
     protected override void OnThink()
     {
         base.OnThink();
         if (!Enabled) return;
-        long tick = UseSourceLogicClock ? Engine.Entities.OfType<ILogicClockSource>()
-            .Where(source => source is Entity { Alive: true, MarkedToRemove: false }).FirstOrDefault()?.LogicCounter ?? SimulationFrame : SimulationFrame;
-        if (RepeatInterval > 0 && (tick + ClockOffset) % RepeatInterval == 0 &&
-            Engine.Player is { Alive: true } player && player.Origin.X < MaximumPlayerX)
-            StartShake();
+        if (RepeatInterval > 0 && Engine.Player is { Alive: true, MarkedToRemove: false } player &&
+            player.Origin.X < MaximumPlayerX && ReferenceEquals(Engine.EntityLayout(this), Engine.EntityLayout(player)))
+        {
+            long tick = UseSourceLogicClock ? SourceTick() : SimulationFrame;
+            if ((tick + ClockOffset) % RepeatInterval == 0) StartShake();
+        }
         // The stage actor requests first; the following camera pass consumes
         // the initial decrement/toggle in this same simulation update.
         clock.Advance();

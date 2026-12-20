@@ -280,6 +280,24 @@ update. The background continues its own scroll, without that horizontal shake.
 The importer emits one `env_background_scroll` and one configured `env_shake`;
 the renderer contains no Gator stage-number check.
 
+### Controller and layout regression
+
+`StageEffectsTests` loads the actual `env_background_scroll` and `env_shake`
+placements from X2/08 through the level loader. It puts another logic clock
+in a menu before the gameplay clock and checks the resulting background
+coordinates and shake offsets on all 1,058 rows of
+`docs/parity/native-level-animation/gator-presentation.csv`. The stage issues 16
+requests. A separate boundary check rejects a request at player X = 3840.
+The capture supplies player X, prior camera Y, logic counter and the low five
+random bits derived from each recorded request duration. The test checks the
+number of RNG draws and the visible pulse sequence. It does not establish
+the global RNG schedule, pixel output or whole-scene movie parity.
+
+StartOnSpawn now initializes the shake after the enable state is known and
+before synchronous spawn handlers. A StartShake or StopShake in such a handler
+takes effect immediately. Source clock selection and periodic player checks
+stay in the controller's own layout.
+
 ### Gator timed scenery palette
 
 The shake and scroll update at `03:EA4B` is separate from type 2 selector

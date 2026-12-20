@@ -24,7 +24,8 @@ public sealed class CameraGroup : LogicalEntity
 
     public override bool CanSpawnFromProximity()
         => base.CanSpawnFromProximity() && !Engine.Entities.OfType<CameraGroup>()
-            .Any(other => other != this && other.Members == Members && (other.Alive || other.Spawning));
+            .Any(other => other != this && other.Members == Members && (other.Alive || other.Spawning) &&
+                !other.MarkedToRemove && ReferenceEquals(Engine.EntityLayout(this), Engine.EntityLayout(other)));
 
     protected override void OnSpawn()
     {
@@ -36,7 +37,8 @@ public sealed class CameraGroup : LogicalEntity
     }
 
     private Breakable Find(string name)
-        => Engine.Entities.GetEntitiesByTargetName(name)?.OfType<Breakable>().FirstOrDefault(b => b.SpawnWithGroup);
+        => Engine.Entities.GetEntitiesByTargetName(name)?.OfType<Breakable>().FirstOrDefault(b => b.SpawnWithGroup &&
+            ReferenceEquals(Engine.EntityLayout(this), Engine.EntityLayout(b)));
 
     protected override void OnThink()
     {

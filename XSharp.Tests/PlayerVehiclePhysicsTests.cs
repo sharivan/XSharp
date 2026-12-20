@@ -66,8 +66,10 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Null(player.DashSparkEffect);
     }
 
-    [Fact]
-    public void MountedPlayerCrossesCameraLockWithoutEnablingCombatContacts()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void MountedPlayerCrossesCameraLockWithoutEnablingCombatContacts(bool startInMenu)
     {
         var (player, vehicle) = EjectPlayer(PlayerPhysicsProfile.FromName("x1"), 0x178);
         Set("player", engine.Entities.GetReferenceTo<Player>(player));
@@ -87,6 +89,14 @@ public sealed partial class LadderGapPhysicsTests
         gate.DoFrame();
         Assert.Equal((FixedSingle)256, engine.CameraConstraintsBox.Top);
         player.Origin = (260, 256);
+        if (startInMenu)
+        {
+            var menu = engine.Stage.CreateLayout("settings");
+            menu.Attach(gate);
+            gate.DoFrame();
+            Assert.Equal((FixedSingle)256, engine.CameraConstraintsBox.Top);
+            menu.Detach(gate);
+        }
         gate.DoFrame();
         Assert.Equal((FixedSingle)32, engine.CameraConstraintsBox.Top);
     }

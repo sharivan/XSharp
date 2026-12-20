@@ -112,7 +112,8 @@ public sealed class PaletteAnimation : LogicalEntity
             Kill();
             return;
         }
-        if (Engine.Entities.OfType<PaletteAnimation>().Any(e => e != this && e.Alive && !e.MarkedToRemove && e.Program == Program)) Kill();
+        if (Engine.Entities.OfType<PaletteAnimation>().Any(e => e != this && e.Alive && !e.MarkedToRemove && e.Program == Program &&
+            ReferenceEquals(Engine.EntityLayout(this), Engine.EntityLayout(e)))) Kill();
     }
     protected override void OnThink()
     {
@@ -138,7 +139,16 @@ public sealed class PaletteAnimation : LogicalEntity
             else Kill();
             return;
         }
-        var foreground = Engine.ForegroundPalette; var background = Engine.BackgroundPalette;
+        var foreground = Engine.ForegroundPalette;
+        var background = Engine.BackgroundPalette;
+        if (Engine.EntityLayout(this) is { } layout)
+        {
+            // The interface grid may borrow a gameplay palette for rendering.
+            // Only a private palette may be animated on the menu clock.
+            var local = layout.Tiles.Palette;
+            if (ReferenceEquals(local, foreground) || ReferenceEquals(local, background)) local = null;
+            foreground = background = local;
+        }
         if (AffectForeground && (changed || foreground != lastForeground || foregroundRevision != foreground?.LevelColorRevision))
             Apply(foreground);
         if (AffectBackground && (!AffectForeground || background != foreground) &&

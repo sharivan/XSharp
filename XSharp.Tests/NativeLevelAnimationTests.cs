@@ -547,7 +547,7 @@ public sealed class NativeLevelAnimationTests
             if (Enumerable.Range(0, 3).Any(game => !File.Exists(RomPath(game)))) Skip = "Provide the supported source ROMs; offline clock/fixture checks still run.";
         }
     }
-    private static string Root
+    internal static string Root
     {
         get
         {
