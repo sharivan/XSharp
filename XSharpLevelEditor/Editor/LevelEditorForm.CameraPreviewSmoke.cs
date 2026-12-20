@@ -110,6 +110,16 @@ public partial class LevelEditorForm
         project.Entities.Add(target);
         Need(CameraPreview.ResolveTarget(project, vertical, "door_*").Single() == target && CameraPreview.ResolveTarget(project, vertical, "@" + target.Id.ToString("N")).Single() == target, "Output relationship resolution failed.");
         Need(!CameraPreview.ResolveTarget(project, vertical, "!activator").Any() && !CameraPreview.ResolveTarget(project, vertical, "missing").Any(), "Dynamic or missing targets produced invented arrows.");
+        var anchor = new ProjectEntity { ClassName = "info_landmark", Properties = new() { ["targetname"] = "entrance" } };
+        var exit = new ProjectEntity { ClassName = "info_teleport_destination", Properties = new() { ["targetname"] = "door_b" } };
+        var teleport = new ProjectEntity { ClassName = "trigger_teleport", Properties = new() { ["target"] = "door_*", ["Landmark"] = "entrance" } };
+        project.Entities.AddRange([anchor, exit, teleport]);
+        var links = form.entitySprites!.ReferenceTargets(teleport, project).ToArray();
+        Need(links.Length == 2 && links.Contains(target) && links.Contains(anchor), "Teleport must link its first target and landmark.");
+        teleport.Properties["target"] = "!caller";
+        teleport.Properties["Landmark"] = "!activator";
+        Need(!form.entitySprites.ReferenceTargets(teleport, project).Any(), "Runtime teleport references must not draw static links.");
+        project.Entities.RemoveRange(project.Entities.Count - 3, 3);
         vertical.Outputs.Add(new() { Output = "OnTrigger", Target = "door_a", Input = "Trigger" });
         canvas.SelectedEntity = vertical.Id; canvas.ViewAt(80, 100);
         var foreground = canvas.Layer!; var foregroundOffset = canvas.Offset;

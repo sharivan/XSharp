@@ -3,6 +3,7 @@ using XSharp.Engine;
 using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Entities.Triggers;
 using XSharp.Engine.Sound;
+using XSharp.Math.Fixed.Geometry;
 
 internal static class EntityOutputSmoke
 {
@@ -70,10 +71,68 @@ internal static class EntityOutputSmoke
         }
         finally { if (File.Exists(movie)) File.Delete(movie); }
         CheckUserLoad();
-        Console.WriteLine("Entity I/O passed full restore, 40-frame BK2 replay and explicit user load with trigger occupancy, global counters and muted channels.");
+        CheckTeleportPlayback();
+        Console.WriteLine("Entity I/O passed full restore, 40-frame BK2 replay and explicit user load with trigger occupancy, global counters and muted channels. Landmark and relative teleport playback also passed.");
         return 0;
 
         MathCounter Counter(string name) => engine.Entities.OfType<MathCounter>().Single(c => c.TargetName == name);
+
+        void CheckTeleportPlayback()
+        {
+            // Keep both exits inside the same volumes. Re-entering every frame
+            // would hide lost contacts or a second teleport after a restore.
+            var player = engine.Player;
+            player.Static = true;
+            var start = player.Origin;
+            var bounds = new Box(start, (-32, -32), (32, 32));
+            TeleportLandmark marker = engine.Entities.Create<TeleportLandmark>(new
+            {
+                TargetName = "io_anchor", Origin = start - (5, 7)
+            });
+            marker.Spawn();
+            TriggerTeleport entry = engine.Entities.Create<TriggerTeleport>(new
+            {
+                Landmark = "io_anchor", Destination = (Vector?)(start + (4, -1)), StartDisabled = true
+            });
+            entry.Hitbox = bounds;
+            entry.Spawn();
+            TriggerTeleportRelative relative = engine.Entities.Create<TriggerTeleportRelative>(new
+            {
+                TargetName = "io_relative", TeleportOffset = new Vector(-8, 6), StartDisabled = true
+            });
+            relative.Hitbox = bounds;
+            relative.Spawn();
+            BaseEngine.RunSingleFrame();
+            entry.AddOutput("OnTrigger io_relative:Enable::0.1:1");
+            entry.Enable();
+            string path = Path.Combine(Path.GetTempPath(), $"xsharp-teleport-{Guid.NewGuid():N}.bk2");
+            try
+            {
+                engine.Demo.StartRecording(path);
+                var expected = RunTransfers();
+                engine.Demo.StopRecording();
+                engine.Demo.StartPlayback(path);
+                if (!expected.SequenceEqual(RunTransfers()))
+                    throw new InvalidOperationException("Teleport position or contact count diverged on playback.");
+                engine.Demo.StopPlayback();
+            }
+            finally { if (File.Exists(path)) File.Delete(path); }
+
+            (Vector, uint, uint)[] RunTransfers()
+            {
+                var first = engine.Entities.OfType<TriggerTeleport>().Single(t => t.Landmark == "io_anchor");
+                var second = engine.Entities.OfType<TriggerTeleportRelative>().Single(t => t.TargetName == "io_relative");
+                var trace = new (Vector, uint, uint)[16];
+                for (int i = 0; i < trace.Length; i++)
+                {
+                    BaseEngine.RunSingleFrame();
+                    trace[i] = (engine.Player.Origin, first.Triggers, second.Triggers);
+                }
+                if (!trace.Contains((start + (9, 6), 1u, 0u)) || trace[^1] != (start + (-8, 6), 1u, 1u))
+                    throw new InvalidOperationException($"Expected one landmark and one relative transfer. Observed {string.Join(", ", trace)}.");
+                return trace;
+            }
+        }
 
         void CheckUserLoad()
         {

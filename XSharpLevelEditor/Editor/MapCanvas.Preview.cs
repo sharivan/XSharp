@@ -217,7 +217,8 @@ internal sealed partial class MapCanvas
         using var pen = new Pen(Color.LimeGreen, 1.5f / Zoom);
         using var arrow = new AdjustableArrowCap(4, 5); pen.CustomEndCap = arrow;
         foreach (var source in Document.Project.Entities)
-            foreach (var target in source.Outputs.Select(o => o.Target).Concat(EntitySprites?.ReferenceSelectors(source, Document.Project) ?? []).SelectMany(selector => CameraPreview.ResolveTarget(Document.Project, source, selector)).DistinctBy(e => e.Id))
+            foreach (var target in source.Outputs.SelectMany(o => CameraPreview.ResolveTarget(Document.Project, source, o.Target))
+                .Concat(EntitySprites?.ReferenceTargets(source, Document.Project) ?? []).DistinctBy(e => e.Id))
             {
                 if (source.Id != selected && target.Id != selected) continue;
                 var a = EntityCenter(source); var b = EntityCenter(target);

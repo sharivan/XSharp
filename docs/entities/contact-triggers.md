@@ -2,7 +2,7 @@
 
 ## Building a contact volume
 
-Set the entity origin and Hitbox in the level editor. The four contact volumes
+Set the entity origin and Hitbox in the level editor. The five contact volumes
 below use Activators flags. Player (1) is the default. Add Enemies (2) or
 OtherSprites (4) to include other sprites. AllSprites (7) combines the three.
 Non-sprite logic entities do not activate a volume.
@@ -22,9 +22,10 @@ a new contact on the next check.
 | `trigger_multiple` | Fires on entry and while occupied. Wait in seconds defaults to 0.2 and is shared across occupants. Leaving and returning cannot shorten it. Zero allows one activation per update. A negative value allows only the first activation. |
 | `trigger_hurt` | Applies Damage (default 1 HP) on entry and at DamageInterval (default 0.5 seconds) for each occupant independently. Armor and immunity apply. OnTrigger requires an actual loss of health. Leaving clears that occupant's timer. |
 | `trigger_teleport` | Attempts once per entry. Target selects the first matching entity and takes precedence over the optional Destination vector. A missing or invalid destination logs one warning per instance and produces no successful activation. |
+| `trigger_teleport_relative` | Once per entry, moves the actor to the world-space center of the trigger hitbox plus TeleportOffset. Clears motion. |
 
 Intervals round up to whole simulation ticks with a minimum of one tick.
-These rules apply to the four authored volumes above. Camera locks, splitters
+These rules apply to the five authored volumes above. Camera locks, splitters
 and other specialized triggers retain their own activation rules. A boss door's
 Toggle continues to operate the door.
 
@@ -62,17 +63,43 @@ XSharp retains its own two-dimensional collision rules and contact update order.
 `XSharp.Tests/TriggerOccupancyTests.cs` exercises multiple occupants, callback
 order, slot reuse, disabled queries and restored I/O identities.
 
-## Teleport example
+## Teleport destinations and landmarks
 
 Place `info_teleport_destination` at the intended exit and give it the
 targetname `upper_exit`. Set Target on `trigger_teleport` to `upper_exit`.
 The marker has no solid geometry. Alternatively leave Target empty and
 set Destination to a world position such as `{"x":210,"y":110}`.
 
-The actor's current and previous origin both become the exit position.
-PreserveVelocity defaults to false, clearing the sprite's velocity and external
-velocity. A mounted player is skipped to avoid separating the rider from the
-vehicle. The map author is responsible for a clear exit and any camera changes.
+For a seamless transfer, place an `info_landmark` at the entrance and put its
+targetname in Landmark. Each entry resolves both names again and adds the
+actor's displacement from the landmark to the exit. For example, entering
+at (90, 90) with a landmark at (69, 98) and an exit at (210, 110) places the
+actor at (231, 102). A resolved landmark preserves facing, velocity and
+external velocity. A missing landmark gives a warning and uses the ordinary
+exit. An unresolved Target prevents transfer even if Destination is set.
+
+For ordinary exits PreserveVelocity defaults to false. XSharp uses the actor
+origin directly and clears both velocities unless preservation is requested.
+During Target and Landmark lookup, !caller and !activator both name the
+touching actor. !self names the trigger. OnTrigger still uses the trigger
+as caller and the actor as activator. The editor draws links to the first
+matching target and landmark when it can resolve them statically.
+
+Use `trigger_teleport_relative` for a fixed exit attached to the volume.
+For a hitbox centered at (96, 96) and TeleportOffset (140, -48), every
+entry lands at (236, 48), regardless of where the actor entered. Moving
+the trigger moves the exit. See the [Source SDK teleport handlers](https://github.com/ValveSoftware/source-sdk-2013/blob/3e957b70b167929f120360115d359d1ecb4c1699/src/game/server/triggers.cpp#L2198-L2321).
+
+Both volumes update the actor's current and previous origin together and
+skip mounted players to keep the rider and vehicle together. The map author
+is responsible for a clear exit and any camera changes. An exit within the
+same volume requires leaving before another transfer.
+
+TeleportTriggerTests covers level properties, moving markers, lookup,
+momentum, fractional coordinates and binary snapshots. LevelSmoke --entity-io
+records and replays a 16-frame transfer between overlapping volumes connected
+by a delayed OnTrigger output. It compares positions and activation counts
+on each frame.
 
 ## Initial enable state
 
