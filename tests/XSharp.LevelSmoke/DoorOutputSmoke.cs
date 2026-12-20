@@ -46,7 +46,18 @@ internal static class DoorOutputSmoke
         for (int i = 0; i < 20; i++)
             BaseEngine.RunSingleFrame();
         Send("Unlock");
+        void CancelEntry(XSharp.Engine.Entities.Triggers.BaseTrigger source, XSharp.Engine.Entities.Entity actor)
+        {
+            if (actor == engine.Player) source.Disable();
+        }
+        door.StartTriggerEvent += CancelEntry;
         input(Keys.RIGHT);
+        WaitFor(() => !door.Enabled);
+        Check(BossDoorState.READY, 5, 5, engine.Player.Index);
+        if (engine.Player.CrossingBossDoor)
+            throw new InvalidOperationException("Cancelled contact started a door crossing.");
+        door.StartTriggerEvent -= CancelEntry;
+        door.Enable();
         WaitFor(() => door.State == BossDoorState.OPENING);
         Check(BossDoorState.OPENING, 6, 1, door.Index);
         input(Keys.NONE);

@@ -62,7 +62,7 @@ public class CheckpointSplitterTrigger : SplitterTrigger
     {
         base.OnSplitterTriggerEvent(obj, direction);
 
-        if (obj is not Player || Checkpoint == null || !CanAffectGameplay(obj)) return;
+        if (obj is not Player || Checkpoint == null || !IsCurrentCrossing(obj, direction) || !CanAffectGameplay(obj)) return;
 
         if (direction == CheckpointDirection)
         {

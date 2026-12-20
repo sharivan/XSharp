@@ -1054,6 +1054,8 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
 
             foreach (Entity entity in resultSet)
             {
+                // A previous contact may have disabled this volume.
+                if (!CheckTouchingEntities) break;
                 if (entity is not Sprite { IsWorldGeometry: true } && (CheckTouchingWithDeadEntities || entity.Alive && !entity.MarkedToRemove) && CheckTouching(entity))
                 {
                     if (!Alive || MarkedToRemove)

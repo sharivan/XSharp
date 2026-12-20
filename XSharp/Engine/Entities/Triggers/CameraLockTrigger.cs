@@ -66,16 +66,19 @@ public class CameraLockTrigger : BaseTrigger
     [Output("OnApplyLimits")]
     public event TriggerEvent ApplyLimitsEvent;
 
-    private void ApplyLimits(Player player)
+    // X3 $00:DA23 skips ordinary camera slots under the door hold.
+    // X2's next room also requests a different scroll from the hatch.
+    private bool CanApplyLimits(Player player, bool requireContact) =>
+        CanContinueTrigger(player, requireContact) && CanAffectGameplay(player) &&
+        !(player.CrossingBossDoor && player.DoorHoldsCameraTriggers);
+
+    private void ApplyLimits(Player player, bool requireContact)
     {
-        // X3 $00:DA23 skips ordinary camera slots under the door hold.
-        // X2's next room also requests a different scroll from the hatch.
-        if (!CanAffectGameplay(player) || (player.CrossingBossDoor && player.DoorHoldsCameraTriggers))
-            return;
+        if (!CanApplyLimits(player, requireContact)) return;
         if (ApplyLimitsEvent != null)
         {
             ApplyLimitsEvent(this, player);
-            if (!CanAffectGameplay(player)) return;
+            if (!CanApplyLimits(player, requireContact)) return;
         }
         var edges = (MinimumX.HasValue ? CameraConstraintEdges.Left : 0) |
             (MaximumX.HasValue ? CameraConstraintEdges.Right : 0) |
@@ -98,17 +101,19 @@ public class CameraLockTrigger : BaseTrigger
 
     protected override void OnStartTrigger(Entity obj)
     {
+        bool contact = IsTouching(obj);
         base.OnStartTrigger(obj);
         if (obj is Player player)
-            ApplyLimits(player);
+            ApplyLimits(player, contact);
     }
 
     protected override void OnTrigger(Entity obj)
     {
+        bool contact = IsTouching(obj);
         base.OnTrigger(obj);
 
         if (ReapplyWhileTouching && obj is Player player)
-            ApplyLimits(player);
+            ApplyLimits(player, contact);
     }
 
     public void AddConstraint(Vector constraint)

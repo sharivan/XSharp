@@ -329,7 +329,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
     {
         base.OnTrigger(entity);
         // A player can enter above the admission threshold, then fall into it.
-        if (SinglePanel && AutoCross && entity is Player && !crossing && Enabled)
+        if (SinglePanel && AutoCross && entity is Player && !crossing && CanContinueTrigger(entity, requireContact: true))
             OnStartTrigger(entity);
     }
 
@@ -353,7 +353,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         }
         base.OnStartTrigger(entity);
 
-        if (entity is Player player && !Locked && State == BossDoorState.READY)
+        if (entity is Player player && !Locked && State == BossDoorState.READY && CanContinueTrigger(player, requireContact: true))
         {
             touchActivator = Engine.EntityOutputs.CaptureEntityIdentity(player);
             if (!AutoCross)

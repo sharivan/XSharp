@@ -85,7 +85,7 @@ public class ChangeDynamicPropertyTrigger : SplitterTrigger
     {
         base.OnSplitterTriggerEvent(obj, direction);
 
-        if (obj is not Player || !CanAffectGameplay(obj))
+        if (obj is not Player || !IsCurrentCrossing(obj, direction) || !CanAffectGameplay(obj))
             return;
 
         switch (direction)

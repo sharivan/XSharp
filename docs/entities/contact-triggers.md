@@ -438,6 +438,31 @@ menu schedules an exit on the gameplay clock. The host records a BK2
 after the transfer. It checks twelve updates in both runs, with one
 increment on the sixth update and no restored contact.
 
+## Interrupting a contact during a synchronous callback
+
+A physical contact may end inside OnStartTouch, StartTriggerEvent,
+TriggerEvent or a more specific callback. If either participant is marked
+for removal, the trigger stops the pending contact action. Disable clears
+the contact even when followed immediately by Enable. EndTouch followed
+by StartTouch creates a simulated occupant. Only a later physical check
+can turn it into a teleport or another physical action.
+
+- Camera locks check the original contact and the door hold again after
+  OnApplyLimits and before writing the camera edges.
+- Removing a splitter observation during a callback cancels the remaining
+  directional notification or the pending checkpoint or palette change.
+  Re-entry establishes the next baseline.
+- Disabling a door during StartTriggerEvent leaves it ready and keeps
+  player input available. A new contact can open it after Enable.
+
+This applies to callbacks that run before the action. The engine does
+not retract already queued outputs or undo completed damage. In particular
+a one-shot volume can still disable itself and report its accepted action.
+
+TriggerInterruptionTests exercises these cases with real contact passes.
+The muted --door-outputs check also interrupts the final door in X1/08,
+re-enables it, then checks the normal crossing before and after a save.
+
 ## Stage effects and layout boundaries
 
 Layouts may contain the same entity classes. The gameplay camera scans only

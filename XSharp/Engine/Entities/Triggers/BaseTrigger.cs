@@ -213,7 +213,7 @@ public abstract class BaseTrigger : Entity, IEnableDisable
             ForgetSimulatedContact(entity);
         else
             ReportEntry(entity, true);
-        if (Enabled && touchingEntities.Contains(entity))
+        if (CanContinueTrigger(entity, requireContact: true))
             OnStartTrigger(entity);
     }
 
@@ -223,17 +223,23 @@ public abstract class BaseTrigger : Entity, IEnableDisable
             (entity.contactTriggers ??= new()).Set(Index);
         bool first = added && OnStartTouchAll != null && touchingEntities.Count == 1;
         base.OnStartTouch(entity);
-        if (first && touchingEntities.Contains(entity)) OnStartTouchAll?.Invoke(this, entity);
+        if (first && Enabled && !MarkedToRemove && !entity.MarkedToRemove && touchingEntities.Contains(entity))
+            OnStartTouchAll?.Invoke(this, entity);
     }
 
     protected override void OnTouching(Entity entity)
     {
         base.OnTouching(entity);
 
-        if (RepeatWhileTouching && touchingEntities.Contains(entity)) TryTrigger(entity);
+        if (RepeatWhileTouching && CanContinueTrigger(entity, requireContact: true)) TryTrigger(entity);
     }
 
-    // A synchronous output can move either participant before the stage effect runs.
+    // A synchronous callback may end the contact and immediately enable the
+    // volume again. A new simulated entry cannot resume a physical action.
+    protected bool CanContinueTrigger(Entity actor, bool requireContact) =>
+        Enabled && !MarkedToRemove && !actor.MarkedToRemove &&
+        (!requireContact || IsTouching(actor) && !IsSimulatedContact(actor));
+
     protected bool CanAffectGameplay(Entity actor) =>
         !Engine.IsInterfaceEntity(this) && !Engine.IsInterfaceEntity(actor);
 
@@ -245,7 +251,8 @@ public abstract class BaseTrigger : Entity, IEnableDisable
 
     protected void TryTrigger(Entity entity)
     {
-        if (Enabled && (MaxTriggers == 0 || Triggers < MaxTriggers) && Activate(entity))
+        if (Enabled && !MarkedToRemove && !entity.MarkedToRemove &&
+            (MaxTriggers == 0 || Triggers < MaxTriggers) && Activate(entity))
         {
             Triggers++;
             OnTrigger(entity);
