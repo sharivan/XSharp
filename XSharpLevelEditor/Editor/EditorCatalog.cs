@@ -49,6 +49,7 @@ internal static class EditorCatalog
                 "func_bk_elevator" => "BoomerKuwangerElevator",
                 "enemy_metall_c15" => "MetallC15",
                 "sub_tank" => "SubTankItem",
+                "trigger_checkpoint" => "CheckpointTriggerOnce",
                 _ => ""
             };
             if (corrected.Length != 0)
@@ -77,7 +78,13 @@ internal static class EditorCatalog
                 defaults["sound"] = "";
             if (name == "boss_door")
                 defaults["secondDoor"] = false;
-            result.Add(new(name, name, name.StartsWith("enemy_") ? "Legacy enemies" : name.StartsWith("boss_") ? "Bosses" : "Engine", EntitySchema.Describe(name, type ?? typeof(Entity)), defaults));
+            var schema = EntitySchema.Describe(name, type ?? typeof(Entity));
+            if (name == "trigger_checkpoint")
+            {
+                // This package form already has a numeric id. Do not expose a second destination.
+                schema = schema with { Properties = schema.Properties.Where(p => p.Name != "Checkpoint").ToArray() };
+            }
+            result.Add(new(name, name, name.StartsWith("enemy_") ? "Legacy enemies" : name.StartsWith("boss_") ? "Bosses" : "Engine", schema, defaults));
         }
         foreach (var assembly in assemblies.Where(a => a.GetName().Name!.StartsWith("XSharp.Enemies.")))
             foreach (var type in assembly.GetTypes())

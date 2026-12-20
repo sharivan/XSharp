@@ -161,10 +161,24 @@ internal sealed class EntityInspector(MapDocument document, Guid id, EntityClass
             });
         }
     }
+    private sealed class CheckpointChoices(MapDocument document, bool required) : StringConverter
+    {
+        public override bool GetStandardValuesSupported(ITypeDescriptorContext? context) => true;
+        public override bool GetStandardValuesExclusive(ITypeDescriptorContext? context) => required;
+        public override StandardValuesCollection GetStandardValues(ITypeDescriptorContext? context) =>
+            new(Enumerable.Range(0, document.Project.Checkpoints.Count)
+                .Select(i => i.ToString(CultureInfo.InvariantCulture)).ToArray());
+    }
+
     private sealed class Field(EntityInspector owner, string name, string category, Type? type, bool readOnly = false, PropertyInfo? property = null)
         : PropertyDescriptor(name, [new CategoryAttribute(category), new DescriptionAttribute(property == null ? name : property.PropertyType.Name + "; Reset removes the override and restores the engine default.")])
     {
         private readonly string name = name;
+        private bool IsPointId => name == "id" && owner.Entity.ClassName == "trigger_checkpoint";
+        public override string DisplayName => IsPointId ? "Checkpoint" : base.DisplayName;
+        public override TypeConverter Converter => IsPointId || property?.PropertyType == typeof(Checkpoint)
+            ? new CheckpointChoices(owner.document, IsPointId)
+            : base.Converter;
         public override Type ComponentType => typeof(EntityInspector);
         public override object? GetEditor(Type editorBaseType)
         {
@@ -178,7 +192,7 @@ internal sealed class EntityInspector(MapDocument document, Guid id, EntityClass
         public override bool IsReadOnly => readOnly;
         public override bool CanResetValue(object component)
         {
-            return !readOnly && name is not "X" and not "Y" && owner.Entity.Properties.Any(p => p.Key.Equals(name, StringComparison.OrdinalIgnoreCase));
+            return !readOnly && !IsPointId && name is not "X" and not "Y" && owner.Entity.Properties.Any(p => p.Key.Equals(name, StringComparison.OrdinalIgnoreCase));
         }
 
         public override bool ShouldSerializeValue(object component)
@@ -239,7 +253,13 @@ internal sealed class EntityInspector(MapDocument document, Guid id, EntityClass
             }
             Type? target = property?.PropertyType;
             Type? scalar = target == null ? null : Nullable.GetUnderlyingType(target) ?? target;
-            if (scalar == typeof(bool))
+            if (IsPointId)
+            {
+                if (!ushort.TryParse(text, out ushort point) || point >= owner.document.Project.Checkpoints.Count)
+                    throw new ArgumentOutOfRangeException(name);
+                node = JsonValue.Create((int)point);
+            }
+            else if (scalar == typeof(bool))
                 node = JsonValue.Create(Convert.ToBoolean(value, CultureInfo.InvariantCulture));
             else if (scalar?.IsEnum == true || target == typeof(string) || typeof(Entity).IsAssignableFrom(target ?? typeof(object)) || name == "targetname")
                 node = JsonValue.Create(text);

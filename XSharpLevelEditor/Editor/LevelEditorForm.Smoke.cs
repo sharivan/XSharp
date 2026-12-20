@@ -28,6 +28,10 @@ public partial class LevelEditorForm
             ProjectTemplate.Create(path, "Editor smoke", 32, 16);
             using var form = new LevelEditorForm(null, new RecentProjectStore(Path.Combine(root, "recent-projects.json")));
             form.catalog = EditorCatalog.Load();
+            var checkpointSchema = form.catalog.Single(c => c.ClassName == "trigger_checkpoint").Schema!;
+            Need(checkpointSchema.Outputs.Any(o => o.Name == "OnTrigger") && checkpointSchema.Inputs.Any(i => i.Name == "Enable")
+                && checkpointSchema.Properties.Any(p => p.Name == "StartDisabled")
+                && !checkpointSchema.Properties.Any(p => p.Name == "Checkpoint"), "Checkpoint trigger I/O or destination schema is incorrect.");
             form.FilterCatalog();
             form.LoadProject(path);
             Need(form.canvas.Tool == MapTool.Select, "Select is not the initial tool.");
@@ -300,6 +304,24 @@ public partial class LevelEditorForm
         document.Undo();
         form.RefreshDocument();
         Need(document.Project.Checkpoints.Count == 2, "Checkpoint remove was not undoable.");
+        foreach (string className in new[] { "trigger_checkpoint", "trigger_checkpoint_once", "trigger_checkpoint_splitter" })
+        {
+            bool imported = className == "trigger_checkpoint";
+            var marker = new ProjectEntity { ClassName = className };
+            if (imported) marker.Properties["id"] = 0;
+            document.AddEntity(marker);
+            var inspector = new EntityInspector(document, marker.Id, form.catalog.Single(item => item.ClassName == className).Schema);
+            string key = imported ? "id" : "Checkpoint";
+            var field = inspector.GetProperties()[key]!;
+            Need(field.Converter.GetStandardValues()!.Cast<string>().SequenceEqual(new[] { "0", "1" }) &&
+                field.Converter.GetStandardValuesExclusive() == imported, "Checkpoint choices do not match the level.");
+            field.SetValue(inspector, "1");
+            var point = document.Project.Entities.Single(e => e.Id == marker.Id).Properties[key]!;
+            Need(point.ToString() == "1" && (!imported || point.GetValue<int>() == 1 && !field.CanResetValue(inspector)),
+                "Checkpoint selection did not persist in the expected format.");
+            document.Undo();
+            document.Undo();
+        }
         form.settingsSelection = new("checkpoint", 1);
         form.RefreshDocument();
         var checkpoint = (LevelSettingsInspector) form.inspector.SelectedObject!;

@@ -64,6 +64,7 @@ public class CheckpointTriggerOnce : Trigger
     public CheckpointTriggerOnce()
     {
         TouchingKind = TouchingKind.VECTOR;
+        MaxTriggers = 1;
     }
 
     private void RememberCheckpoint()
@@ -93,9 +94,8 @@ public class CheckpointTriggerOnce : Trigger
             bool past = vertical ? player.Origin.Y.Floor() > Origin.Y.Floor() : player.Origin.X.Floor() > Origin.X.Floor();
             if (past == (mode is CheckpointActivation.PastX or CheckpointActivation.PastY))
             {
-                RememberCheckpoint();
-                Engine.RecordRespawnCheckpoint(Checkpoint);
-                Kill();
+                TryTrigger(player);
+                if (Triggered) Kill();
                 return;
             }
         }
@@ -103,18 +103,33 @@ public class CheckpointTriggerOnce : Trigger
             RetireForProximity();
     }
 
-    protected override void OnStartTrigger(Entity obj)
-    {
-        base.OnStartTrigger(obj);
+    // Axis markers are evaluated by OnThink, even outside their editor rectangle.
+    protected override bool CheckTouching(Entity entity) =>
+        Activation == CheckpointActivation.Touch && entity is Player && base.CheckTouching(entity);
 
-        if (!Triggered && obj is Player && Activation == CheckpointActivation.Touch && Checkpoint != null)
+    protected override bool RepeatWhileTouching => false;
+
+    protected override void OnStartTrigger(Entity entity)
+    {
+        base.OnStartTrigger(entity);
+        TryTrigger(entity);
+    }
+
+    protected override bool Activate(Entity entity)
+    {
+        if (Triggered || entity is not Player player || Checkpoint == null)
+            return false;
+
+        RememberCheckpoint();
+        if (Activation != CheckpointActivation.Touch)
+            Engine.RecordRespawnCheckpoint(Checkpoint);
+        else
         {
-            RememberCheckpoint();
             Engine.CurrentCheckpoint = Checkpoint;
-            // Crossing the X1 checkpoint updates the respawn location.
-            // The active camera locks survive until the next lock trigger.
-            if (obj is Player { Physics: StrictMegaManXPhysicsProfile })
+            // X1 retains the active lock until the next camera trigger.
+            if (player.Physics is StrictMegaManXPhysicsProfile)
                 Engine.CameraConstraintsBox = LastCameraConstraintBox;
         }
+        return true;
     }
 }

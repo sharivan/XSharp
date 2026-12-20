@@ -16,14 +16,6 @@ public enum TriggerActivators
 /// <summary>Authored volumes fire on entry. Subsequent contacts use each volume's own policy.</summary>
 public abstract class EntryTrigger : BaseTrigger
 {
-    // Keep TriggerEvent available to existing projects and CLR subscribers.
-    [Output("OnTrigger"), XSharp.Serialization.NotSerializable]
-    public event TriggerEvent Activated
-    {
-        add => TriggerEvent += value;
-        remove => TriggerEvent -= value;
-    }
-
     protected override void OnStartTrigger(Entity entity)
     {
         base.OnStartTrigger(entity);

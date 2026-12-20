@@ -96,19 +96,27 @@ public static class LevelSettingsEditor
     public static void RemoveCheckpoint(MapDocument document, int id)
     {
         Edit(document, "Remove checkpoint", p =>
-    {
-        foreach (var entity in p.Entities.Where(e => e.ClassName == "trigger_checkpoint"))
         {
-            int target = (int) Number(entity.Properties["id"], -1);
-            if (target == id)
-                throw new InvalidDataException("A checkpoint trigger still uses this checkpoint. Reassign or remove that trigger first.");
-            if (target > id)
-                entity.Properties["id"] = target - 1;
-        }
-        p.Checkpoints.RemoveAt(id);
-        for (int i = id; i < p.Checkpoints.Count; i++)
-            p.Checkpoints[i]!["id"] = i;
-    });
+            foreach (var entity in p.Entities)
+            {
+                string? key = entity.ClassName switch
+                {
+                    "trigger_checkpoint" => "id",
+                    "trigger_checkpoint_once" or "trigger_checkpoint_splitter" =>
+                        entity.Properties.Select(pair => pair.Key).FirstOrDefault(k => k.Equals("Checkpoint", StringComparison.OrdinalIgnoreCase)),
+                    _ => null
+                };
+                if (key == null || !ushort.TryParse(entity.Properties[key]?.ToString(), out var target))
+                    continue; // Named references are independent of the checkpoint list.
+                if (target == id)
+                    throw new InvalidDataException("A checkpoint trigger still uses this checkpoint. Reassign or remove that trigger first.");
+                if (target > id)
+                    entity.Properties[key] = target - 1;
+            }
+            p.Checkpoints.RemoveAt(id);
+            for (int i = id; i < p.Checkpoints.Count; i++)
+                p.Checkpoints[i]!["id"] = i;
+        });
     }
 
     public static void SetBounds(MapDocument document, int? checkpoint, Guid? trigger, CameraRegion region)

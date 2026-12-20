@@ -140,6 +140,37 @@ ControllerStartupTests covers timer, branch, relay, counter, script,
 palette controller and contact volume startup. The output tests bind the
 controllers to a counter before finishing the deferred spawn.
 
+## Checkpoint destinations and outputs
+
+The LevelEditor offers the current list of checkpoint numbers in the
+Checkpoint field. The imported `trigger_checkpoint` stores the selection
+as its required numeric id. The editor shows the inputs and outputs of
+the trigger that records progress. The destination is a separate entity.
+
+For `trigger_checkpoint_once` and `trigger_checkpoint_splitter`, choose a
+number or enter a selector for a named Checkpoint. A decimal point number
+on a Checkpoint reference indexes the map checkpoint list, independently
+of entity slots. Deleting a checkpoint renumbers higher references in the
+same undo step. Reassign references to the point being deleted first.
+Named references are unaffected.
+
+The once trigger records progress before emitting OnTrigger. The player
+is the activator. Touch activation requires player entry. Imported axis
+markers use the integer player coordinate on the configured side, even
+outside the editor rectangle, and preserve the active camera limits.
+Neither an unrelated occupant nor remaining inside generates repeated
+notifications. A disabled marker cannot record progress. An axis marker
+that is already reached or superseded retires without emitting OnTrigger.
+
+OnTrigger is the map alias of TriggerEvent on base triggers. For a
+splitter, use OnForward or OnBackward to react to side changes. OnTrigger
+on a splitter is the repeated contact signal and can fire without a crossing.
+
+StreamedCheckpointTests checks the recorded point, activation count,
+activator and queued output for all four axis comparisons and ordinary
+entry. ProjectTests covers deletion, undo and named references. The editor
+self-test exercises the selection and the serialized value of each form.
+
 ## Controller checks
 
 * `logic_gate` evaluates AND, OR, NOT (input A), NAND, NOR, XOR and XNOR.

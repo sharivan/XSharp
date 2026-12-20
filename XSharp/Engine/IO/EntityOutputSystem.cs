@@ -193,6 +193,10 @@ public sealed partial class EntityOutputSystem
 
     public Entity ResolveReference(EntityDataReference reference, EntityIOContext context)
     {
+        // Map checkpoints have a stable point number and do not normally have a targetname.
+        if (reference.Type == typeof(Checkpoint) && ushort.TryParse(reference.Target, out ushort point))
+            return engine.Checkpoints != null && point < engine.Checkpoints.Count ? engine.Checkpoints[point].Target : null;
+
         var entity = Selector.FindFirst(reference.Target, context);
         if (entity != null && !reference.Type.IsInstanceOfType(entity))
             throw new InvalidDataException("An entity reference has the wrong class.");
@@ -293,12 +297,11 @@ public sealed partial class EntityOutputSystem
             try
             {
                 // A startup property has a searching entity, but no event caller or activator.
-                var target = Selector.FindFirst(link.Target, new EntityIOContext(owner, null, null));
+                var property = owner.GetType().GetProperty(link.Property)
+                    ?? throw new InvalidDataException("Entity reference has a missing property.");
+                var target = ResolveReference(new(link.Target, property.PropertyType), new EntityIOContext(owner, null, null));
                 if (target == null)
                     continue;
-                var property = owner.GetType().GetProperty(link.Property);
-                if (property == null || !property.PropertyType.IsInstanceOfType(target))
-                    throw new InvalidDataException("Entity reference has the wrong property/class.");
                 owner.ApplyLevelProperty(link.Property, target);
             }
             catch (Exception error) { engine.LogError(error.GetBaseException().Message, "Entity property link"); }

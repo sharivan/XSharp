@@ -396,6 +396,25 @@ public sealed class ProjectTests : IDisposable
         Assert.Throws<InvalidDataException>(() => LevelSettingsEditor.RemoveCheckpoint(d, 2));
         Assert.Equal(before, d.Project.Checkpoints.ToJsonString());
     }
+    [Theory]
+    [InlineData("trigger_checkpoint_once", "Checkpoint")]
+    [InlineData("trigger_checkpoint_splitter", "checkpoint")]
+    public void CheckpointReferenceFollowsRenumberingAndNamedTargetsArePreserved(string name, string key)
+    {
+        var d = New();
+        LevelSettingsEditor.AddCheckpoint(d);
+        LevelSettingsEditor.AddCheckpoint(d);
+        d.AddEntity(new ProjectEntity { ClassName = name, Properties = new() { [key] = "2" } });
+        d.AddEntity(new ProjectEntity { ClassName = name, Properties = new() { [key] = "next_room" } });
+        LevelSettingsEditor.RemoveCheckpoint(d, 1);
+        Assert.Equal("1", d.Project.Entities[0].Properties[key]!.ToString());
+        Assert.Equal("next_room", d.Project.Entities[1].Properties[key]!.ToString());
+        Assert.Throws<InvalidDataException>(() => LevelSettingsEditor.RemoveCheckpoint(d, 1));
+        d.Undo();
+        Assert.Equal("2", d.Project.Entities[0].Properties[key]!.ToString());
+        Assert.Equal(3, d.Project.Checkpoints.Count);
+    }
+
     [Fact]
     public void CameraTriggerBoundsKeepLegacyKeyExtensionsAndAuthoredPositionAligned()
     {

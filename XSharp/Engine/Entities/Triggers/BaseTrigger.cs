@@ -14,6 +14,14 @@ public abstract class BaseTrigger : Entity, IEnableDisable
     [Output]
     public event TriggerEvent TriggerEvent;
 
+    // Keep TriggerEvent available to existing projects and CLR subscribers.
+    [Output("OnTrigger"), XSharp.Serialization.NotSerializable]
+    public event TriggerEvent Activated
+    {
+        add => TriggerEvent += value;
+        remove => TriggerEvent -= value;
+    }
+
     [Output]
     public event TriggerEvent StopTriggerEvent;
 

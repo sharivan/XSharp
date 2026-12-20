@@ -1,5 +1,6 @@
 using System.Text.Json;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Entities.Triggers;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.IO;
@@ -134,6 +135,7 @@ public partial class CommonEnemyIntegrationTests
         trigger.DoFrame();
         Assert.Equal(current, engine.CurrentCheckpoint.Point);
         Assert.False(trigger.Triggered);
+        Assert.Equal(0u, trigger.Triggers);
     }
 
     [Fact]
@@ -176,7 +178,73 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(1, engine.CurrentCheckpoint.Point);
     }
 
-    private CheckpointTriggerOnce PrepareCheckpointTrigger(int? parameter, int current, int x = 100, int y = 100)
+    [Theory]
+    [InlineData(null, 110, 100)]
+    [InlineData(1, 110, 350)]
+    [InlineData(0x81, 95, 350)]
+    [InlineData(0x41, 350, 110)]
+    [InlineData(0xC1, 350, 95)]
+    public void CheckpointSignalFiresExactlyWhenProgressIsRecorded(int? parameter, int x, int y)
+    {
+        var field = PrepareCheckpointTrigger(parameter, 0, connectOutput: true);
+        var player = engine.Player;
+        player.CheckTouchingEntities = true;
+        var timer = Assert.Single(engine.Entities.OfType<LogicalTimer>());
+        FinishSpawn(timer);
+        if (parameter.HasValue)
+            Assert.Single(engine.Entities.OfType<CameraEventSpawner>()).OnCameraUpdated();
+        FinishSpawn(field);
+        var hits = new List<(Entity Actor, int Point)>();
+        field.TriggerEvent += (_, actor) => hits.Add((actor, engine.CurrentCheckpoint.Point));
+        void Step()
+        {
+            player.Origin = (x, y);
+            player.UpdatePartition(true);
+            field.PreThink();
+            field.DoFrame();
+            engine.EntityOutputs.Drain();
+        }
+        field.Disable();
+        Step();
+        Assert.False(field.Triggered);
+        field.Enable();
+        Step();
+        Assert.True(field.Triggered);
+        Assert.Equal((player, 1), Assert.Single(hits));
+        Assert.Equal(1u, field.Triggers);
+        Assert.Equal(1, timer.TickCounter);
+        if (parameter.HasValue) return;
+        Step();
+        field.Disable();
+        field.Enable();
+        Step();
+        Step();
+        Assert.Single(hits);
+        Assert.Equal(1, timer.TickCounter);
+    }
+
+    [Theory]
+    [InlineData("trigger_checkpoint_once", "1")]
+    [InlineData("trigger_checkpoint_splitter", "2")]
+    public void AuthoredCheckpointLinksResolveNumericPointFromPackage(string name, string point)
+    {
+        PrepareCheckpointTrigger(null, 0);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[typeof(CheckpointSplitterTrigger).AssemblyQualifiedName!] =
+            new(typeof(CheckpointSplitterTrigger)) { Called = true };
+        var fixture = LevelPackageTests.Fixture();
+        fixture["entities/entities.json"].AsArray().Add(JsonSerializer.SerializeToNode(new
+        {
+            ClassName = name, Properties = new { targetname = "authored", Checkpoint = point, origin = new { x = 100, y = 100 } }
+        }));
+        using var archive = LevelPackageTests.Archive(fixture);
+        foreach (var action in LevelEntityLoader.Prepare(LevelPackage.Read(archive))) action(engine);
+        var field = Assert.Single(engine.Entities.Where(e => e.TargetName == "authored"));
+        FinishSpawn(field);
+        var actual = field is CheckpointTriggerOnce once ? once.Checkpoint : ((CheckpointSplitterTrigger)field).Checkpoint;
+        Assert.Same(engine.Checkpoints[int.Parse(point)].Target, actual);
+    }
+
+    private CheckpointTriggerOnce PrepareCheckpointTrigger(int? parameter, int current, int x = 100, int y = 100, bool connectOutput = false)
     {
         PrepareEventSpawning();
         Target();
@@ -195,10 +263,25 @@ public partial class CommonEnemyIntegrationTests
             fixture["events/native.json"] = JsonSerializer.SerializeToNode(new[] {
                 new { type = 2, id = 0x0B, x, y, subtype = parameter.Value }
             })!;
-        fixture["entities/entities.json"].AsArray().Add(JsonSerializer.SerializeToNode(new
+        var entities = fixture["entities/entities.json"].AsArray();
+        var marker = JsonSerializer.SerializeToNode(new
         {
             ClassName = "trigger_checkpoint", Properties = new { id = 1, origin = new { x, y } }
-        }));
+        })!;
+        entities.Add(marker);
+        if (connectOutput)
+        {
+            Get<Dictionary<string, PrecacheAction>>("precacheActions")[typeof(LogicalTimer).AssemblyQualifiedName!] =
+                new(typeof(LogicalTimer)) { Called = true };
+            marker["EditorId"] = Guid.NewGuid().ToString();
+            marker["Outputs"] = JsonSerializer.SerializeToNode(new[] {
+                new { id = Guid.NewGuid(), output = "OnTrigger", target = "sink", input = "Increment", parameter = "1" }
+            });
+            entities.Add(JsonSerializer.SerializeToNode(new
+            {
+                ClassName = "logic_timer", Properties = new { targetname = "sink", Interval = 300 }
+            }));
+        }
         using var archive = LevelPackageTests.Archive(fixture);
         foreach (var action in LevelEntityLoader.Prepare(LevelPackage.Read(archive))) action(engine);
         return Assert.Single(engine.Entities.OfType<CheckpointTriggerOnce>());
