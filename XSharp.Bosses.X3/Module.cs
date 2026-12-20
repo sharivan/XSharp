@@ -39,5 +39,10 @@ public sealed class X3BossesModule : IGameContentModule
             if (variant != 0 || engine.CurrentStage == 12) return null;
             return engine.CreateBoss<CrushCrawfish>(origin)?.Target;
         }, typeof(CrushCrawfish));
+        registry.Register(OriginalGame.X3, 0x55, (engine, variant, origin) =>
+        {
+            if (variant != 0 || engine.CurrentStage == 12) return null;
+            return engine.CreateBoss<TunnelRhino>(origin)?.Target;
+        }, typeof(TunnelRhino));
     }
 }

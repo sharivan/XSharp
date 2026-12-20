@@ -13,7 +13,7 @@ internal static class X3DynamicBossAtlas
     private sealed record Frame(int Left, int Top, int Width, int Height, int OriginX, int OriginY);
 
     internal static void Precache(BaseEngine engine, string name, string body, int eventId,
-        int graphics, int palette, int bodyGroup, int poses, int shots)
+        int graphics, int palette, int bodyGroup, int poses, int shots, string? fixedRow = null)
     {
         var sheet = engine.CreateSpriteSheet(name, true, true);
         Load("Body", body, bodyGroup, poses);
@@ -40,6 +40,7 @@ internal static class X3DynamicBossAtlas
                 var colors = art.Palette.Select(c => new Color(c[0], c[1], c[2], c[3])).ToArray();
                 colors[0] = Color.Transparent;
                 sheet.CurrentPalette = engine.PrecachePalette(name, colors);
+                if (fixedRow != null) engine.PrecachePalette(fixedRow, colors);
             }
             var sequence = sheet.AddFrameSquence(sequenceName);
             sheet.CurrentTexture = engine.CreateImageTextureFromEmbeddedResource(assembly, $"Enemies.{asset}.png");

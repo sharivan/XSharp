@@ -6,7 +6,7 @@ namespace XSharp.Bosses.X3;
 /// <summary>X3 event 55. One Tick dispatches one body update. The host supplies
 /// world probes, accepted weapon damage and random bytes in consumption order.</summary>
 [XSharp.Serialization.Serializable]
-public sealed class TunnelRhinoControl
+public sealed partial class TunnelRhinoControl
 {
     public enum Phase
     {
@@ -16,6 +16,8 @@ public sealed class TunnelRhinoControl
         SpreadStart, Spread, SpreadEnd, RushStart, RushWindup, Rush, RushImpact,
         RushEnd, Stagger, RushStagger, Defeated, Dismissed
     }
+
+    public readonly record struct Terrain(bool Ground, bool Wall, Vector Correction, bool Ceiling = false);
 
     public readonly record struct Input
     {
@@ -29,6 +31,13 @@ public sealed class TunnelRhinoControl
         public bool PlayerGrounded { get; init; }
         public bool PlayerBusy { get; init; }
         public bool PaletteBusy { get; init; }
+        public bool RequestMusic { get; init; }
+        public int FrameCounter { get; init; }
+        // Live callbacks take precedence over the injected values below.
+        public Func<Vector, Terrain>? Probe { get; init; }
+        public Func<Vector, bool>? Overlap { get; init; }
+        public Func<int, (int Weapon, int Damage)>? ResolveHit { get; init; }
+        public Func<int>? NextRandom { get; init; }
         public bool Ground { get; init; }
         public bool Wall { get; init; }
         public Vector Correction { get; init; }
@@ -51,6 +60,11 @@ public sealed class TunnelRhinoControl
         public bool RestorePalette { get; internal set; }
         public int ShakeTicks { get; internal set; }
         public int RandomReads { get; internal set; }
+        public int EntryCommand { get; internal set; }
+        public int? Music { get; internal set; }
+        public List<int> Sounds { get; } = [];
+        public bool DashEffect { get; internal set; }
+        public Vector DashEffectOrigin { get; internal set; }
         public List<Drill> Drills { get; } = [];
     }
 
@@ -70,25 +84,59 @@ public sealed class TunnelRhinoControl
     private bool brake, forceWall, wallContact, holdingPlayer;
     private int normalReceiver, speed;
 
-    // Control markers only, from assembly 25 at $3F:B8D8. The update reads
-    // markers first and advances the selected script once on the way out.
-    public bool FireMarker => Selector switch
-    {
-        5 => SelectorAge is >= 32 and < 36,
-        7 => SelectorAge is >= 6 and < 10,
-        _ => false
-    };
+    // $3F:B8D8, assembly $25. Every last step has bit 7. Its signed
+    // displacement loops to the start or holds the last pose.
+    private readonly record struct Step(int Duration, int Pose, bool Fire = false);
 
-    public bool EndMarker => Selector switch
+    private static readonly Step[][] Scripts =
+    [
+        [new(255, 0)],
+        [new(6, 0), new(4, 1), new(4, 2), new(6, 5)],
+        [new(3, 6), new(3, 7), new(3, 8), new(3, 9)],
+        [new(2, 6), new(2, 7), new(2, 8), new(2, 9)],
+        [new(6, 5), new(4, 2), new(4, 1), new(6, 0)],
+        [new(4, 5), new(4, 10), new(4, 4), new(6, 11), new(4, 23), new(4, 37), new(6, 23),
+         new(4, 13, true), new(4, 14), new(4, 13), new(8, 15), new(6, 16), new(6, 17),
+         new(6, 4), new(6, 3), new(7, 0)],
+        [new(6, 0), new(4, 3), new(4, 4), new(6, 12), new(4, 24), new(4, 38), new(6, 24)],
+        [new(6, 24), new(4, 18, true), new(4, 19), new(4, 18), new(8, 20), new(6, 21),
+         new(6, 22), new(6, 12), new(6, 4), new(6, 3), new(6, 0)],
+        [new(255, 1)],
+        [new(255, 25)],
+        [new(255, 25)],
+        [new(6, 0), new(4, 1), new(4, 2), new(6, 5), new(2, 6), new(2, 7), new(2, 8), new(2, 9),
+         new(2, 6), new(2, 7), new(2, 8), new(2, 9), new(2, 6), new(2, 7), new(2, 8), new(2, 9),
+         new(4, 5), new(4, 10), new(4, 3), new(4, 4), new(4, 11), new(4, 23), new(4, 37), new(4, 23), new(255, 11)],
+        [new(3, 26), new(3, 27), new(3, 28)],
+        [new(3, 29), new(3, 30), new(3, 31)],
+        [new(3, 32), new(3, 33), new(3, 34)],
+        [new(3, 35), new(3, 36)]
+    ];
+
+    private static int StepIndex(int selector, int age)
     {
-        1 or 4 => SelectorAge >= 14,
-        2 => SelectorAge >= 9,
-        3 => SelectorAge >= 6,
-        5 or 11 => SelectorAge >= 76,
-        6 => SelectorAge >= 28,
-        7 => SelectorAge >= 56,
-        _ => true
-    };
+        var steps = Scripts[selector];
+        for (int i = 0; i < steps.Length - 1; i++)
+            if ((age -= steps[i].Duration) < 0)
+                return i;
+        return steps.Length - 1;
+    }
+
+    public static int GetFrame(int selector, int age) => Scripts[selector][StepIndex(selector, age)].Pose;
+
+    public static int AdvanceSelector(int selector, int age)
+    {
+        int duration = 0;
+        foreach (var step in Scripts[selector])
+            duration += step.Duration;
+        if (++age < duration)
+            return age;
+        return selector is 2 or 3 or 5 or 6 or 7 or >= 12 ? 0 : duration - Scripts[selector][^1].Duration;
+    }
+
+    public int Frame => GetFrame(Selector, SelectorAge);
+    public bool FireMarker => Scripts[Selector][StepIndex(Selector, SelectorAge)].Fire;
+    public bool EndMarker => StepIndex(Selector, SelectorAge) == Scripts[Selector].Length - 1;
 
     public TunnelRhinoControl() { }
     public TunnelRhinoControl(Vector placement) => Origin = placement;
@@ -108,6 +156,9 @@ public sealed class TunnelRhinoControl
                 else if (!input.Rematch || input.PlayerState == 0)
                 {
                     output.LockPlayer = true;
+                    output.EntryCommand = 0x5D;
+                    if (input.RequestMusic)
+                        output.Music = 0x27;
                     State = Phase.WaitForPlayer;
                 }
                 return output;
@@ -116,7 +167,7 @@ public sealed class TunnelRhinoControl
                     return output;
                 // $02:E13F runs before the camera-relative relocation.
                 Face(input.Player);
-                Origin = (input.Camera.X.Floor() + 208, input.Camera.Y.Floor() - 32);
+                Origin = input.Camera.RoundToFloor() + new Vector(208, -32) + (Origin - Origin.RoundToFloor());
                 StoredVelocity = (0, 3);
                 ContactDamage = 3;
                 normalReceiver = Receiver = 0x18;
@@ -125,14 +176,10 @@ public sealed class TunnelRhinoControl
                 break;
             case Phase.Drop:
                 Origin += StoredVelocity;
-                if (Origin.Y.Floor() > input.Camera.Y.Floor() + 152)
+                if (Origin.Y.Floor() > input.Camera.Y.Floor() + 152 && Probe(input, output).Ground)
                 {
-                    Probe(input, output);
-                    if (input.Ground)
-                    {
-                        State = Phase.Landing;
-                        TicksLeft = 20;
-                    }
+                    State = Phase.Landing;
+                    TicksLeft = 20;
                 }
                 break;
             case Phase.Landing:
@@ -159,12 +206,15 @@ public sealed class TunnelRhinoControl
                 {
                     Health++;
                     output.HealthPulse = true;
+                    output.Sounds.Add(0x15);
                 }
                 else
                 {
                     State = Phase.ChargeStart;
                     TicksLeft = 30;
                     output.ReleasePlayer = true;
+                    if (input.RequestMusic)
+                        output.Music = 0x1A;
                 }
                 break;
             default:
@@ -174,15 +224,14 @@ public sealed class TunnelRhinoControl
                 Fight(input, output);
                 if (!holdingPlayer && input.PlayerState == 0x1E)
                     output.ReleasePlayer = true;
-                if (input.Damage > 0)
-                    React(input, output);
+                // $3F:E7A7 checks the new receiver and corrected position.
+                var (weapon, damage) = input.ResolveHit?.Invoke(Receiver) ?? (input.Weapon, input.Damage);
+                if (damage > 0)
+                    React(weapon, damage, output);
                 break;
         }
 
-        SelectorAge++;
-        int loop = Selector switch { 2 => 12, 3 => 8, 5 => 83, 6 => 34, 7 => 62, _ => 0 };
-        if (SelectorAge == loop)
-            SelectorAge = 0;
+        SelectorAge = AdvanceSelector(Selector, SelectorAge);
         return output;
     }
 
@@ -202,11 +251,30 @@ public sealed class TunnelRhinoControl
         StoredVelocity = (FixedSingle.FromSubpixels(speed), StoredVelocity.Y);
     }
 
-    private void Probe(Input input, Output output)
+    private Terrain Probe(Input input, Output output)
     {
         output.ProbeTerrain = true;
-        Origin += input.Correction;
-        wallContact = input.Wall;
+        var terrain = input.Probe?.Invoke(Origin) ?? new Terrain(input.Ground, input.Wall, input.Correction);
+        Origin += terrain.Correction;
+        wallContact = terrain.Wall;
+        return terrain;
+    }
+
+    private static int RandomByte(Input input, Output output)
+    {
+        output.RandomReads++;
+        return input.NextRandom?.Invoke() ?? (output.RandomReads == 1 ? input.Roll : input.SecondRoll);
+    }
+
+    private void Move(Input input, Output output)
+    {
+        Origin += (StoredVelocity.X, 0);
+        // $3F:EC7D checks the frame counter before any contact correction.
+        if ((input.FrameCounter & 3) == 0)
+        {
+            output.DashEffect = true;
+            output.DashEffectOrigin = Origin;
+        }
     }
 
     private void Fight(Input input, Output output)
@@ -221,10 +289,7 @@ public sealed class TunnelRhinoControl
                     Face(input.Player);
                 SetSpeed(FacingRight ? 1024 : -1024);
                 if (!brake && (speed < 0) == RightHalf)
-                {
-                    output.RandomReads++;
-                    brake = (input.Roll & 1) != 0;
-                }
+                    brake = (RandomByte(input, output) & 1) != 0;
                 else
                     brake = false;
                 State = Phase.Windup;
@@ -238,7 +303,7 @@ public sealed class TunnelRhinoControl
                 }
                 break;
             case Phase.Charge:
-                Origin += (StoredVelocity.X, 0);
+                Move(input, output);
                 if (forceWall || !brake)
                 {
                     Probe(input, output);
@@ -248,16 +313,18 @@ public sealed class TunnelRhinoControl
                         State = Phase.Impact;
                         TicksLeft = 60;
                         output.ShakeTicks = 50;
+                        output.Sounds.Add(0x49);
                     }
                 }
                 else if ((speed < 0) != RightHalf)
                 {
                     State = Phase.Brake;
                     Select(5);
+                    output.Sounds.Add(0x72);
                 }
                 break;
             case Phase.Brake:
-                Origin += (StoredVelocity.X, 0);
+                Move(input, output);
                 if (speed != 0)
                     SetSpeed(speed > 0 ? speed - 64 : speed + 64);
                 else if (OutstandingDrills != 0)
@@ -364,6 +431,7 @@ public sealed class TunnelRhinoControl
                         Emit(input, output, DrillKind.Spread, i);
                     // $3F:EA83 writes three even when $EC1A runs out of slots.
                     OutstandingDrills = 3;
+                    output.Sounds.Add(0x70);
                     State = Phase.SpreadEnd;
                 }
                 break;
@@ -392,8 +460,8 @@ public sealed class TunnelRhinoControl
                 break;
             case Phase.Rush:
                 output.RotatePalette = true;
-                Origin += (StoredVelocity.X, 0);
-                if (input.OverlapsPlayer)
+                Move(input, output);
+                if (input.Overlap?.Invoke(Origin) ?? input.OverlapsPlayer)
                     Emit(input, output, DrillKind.Carry, 0);
                 Probe(input, output);
                 if (wallContact)
@@ -401,6 +469,7 @@ public sealed class TunnelRhinoControl
                     State = Phase.RushImpact;
                     TicksLeft = 60;
                     output.ShakeTicks = 60;
+                    output.Sounds.Add(0x49);
                 }
                 break;
             case Phase.RushEnd:
@@ -447,11 +516,9 @@ public sealed class TunnelRhinoControl
         }
         else
         {
-            output.RandomReads++;
-            if ((input.Roll & 3) != 0)
+            if ((RandomByte(input, output) & 3) != 0)
             {
-                output.RandomReads++;
-                brake = (input.SecondRoll & 1) != 0;
+                brake = (RandomByte(input, output) & 1) != 0;
                 State = Phase.ChargeStart;
                 return;
             }
@@ -460,9 +527,9 @@ public sealed class TunnelRhinoControl
         State = OutstandingDrills == 0 ? Phase.VolleyStart : Phase.ChargeStart;
     }
 
-    private void React(Input input, Output output)
+    private void React(int weapon, int damage, Output output)
     {
-        Health = System.Math.Max(0, Health - input.Damage);
+        Health = System.Math.Max(0, Health - damage);
         if (Health == 0)
         {
             State = Phase.Defeated;
@@ -470,7 +537,7 @@ public sealed class TunnelRhinoControl
             Select(10);
             return;
         }
-        if (input.Weapon is 0x07 or 0x10 or 0x18 or 0x21)
+        if (TunnelRhinoContact.IsWeakness(weapon))
         {
             TicksLeft = 30;
             Select(10);
@@ -481,6 +548,7 @@ public sealed class TunnelRhinoControl
             }
             State = Phase.Stagger;
         }
+        output.Sounds.Add(0x21);
         FlashTicks = 60;
         Receiver = 1;
     }
@@ -502,153 +570,5 @@ public sealed class TunnelRhinoControl
     {
         if (OutstandingDrills != 0)
             OutstandingDrills--;
-    }
-
-    public enum DrillKind { Line, Spread, Carry }
-    public enum DrillEffect { None, Pulse, MovePlayer, Release, Retire }
-
-    public readonly record struct DrillInput
-    {
-        public bool OwnerDefeated { get; init; }
-        public bool Offscreen { get; init; }
-        public bool Ground { get; init; }
-        public bool Wall { get; init; }
-        public bool Terrain { get; init; }
-        public Vector Correction { get; init; }
-        public bool DestroyedByHit { get; init; }
-    }
-
-    /// <summary>Projectile 26, $08:AB9B. A Release result decrements the
-    /// owner's drill count. Carry and owner-defeat removal bypass that path.</summary>
-    [XSharp.Serialization.Serializable]
-    public sealed class Drill
-    {
-        private enum Step { Created, Init, Separate, Travel, Embedded, Carry, Removed }
-
-        public DrillKind Kind { get; private set; }
-        public int Number { get; private set; }
-        public Vector Origin { get; private set; }
-        public Vector Velocity => (FixedSingle.FromSubpixels(vx), FixedSingle.FromSubpixels(-vy));
-        public int Selector { get; private set; }
-        public int Health { get; private set; }
-        public bool Removed => step == Step.Removed;
-
-        private bool right;
-        private Step step;
-        private int vx, vy, separate, wait, pulse;
-
-        public Drill() { }
-
-        internal Drill(DrillKind kind, int number, Vector origin, bool facingRight)
-        {
-            Kind = kind;
-            Number = number;
-            Origin = origin;
-            right = facingRight;
-        }
-
-        public DrillEffect Tick(DrillInput input = default)
-        {
-            if (Removed)
-                return DrillEffect.None;
-            if (step == Step.Created)
-            {
-                step = Step.Init;
-                return DrillEffect.None;
-            }
-            if (input.OwnerDefeated)
-                return Remove(false);
-
-            switch (step)
-            {
-                case Step.Init:
-                    Initialize();
-                    break;
-                case Step.Separate:
-                    if (separate != 0)
-                    {
-                        separate--;
-                        Origin += Velocity;
-                    }
-                    else if (--wait == 0)
-                    {
-                        vy = 0;
-                        Selector = 12;
-                        step = Step.Travel;
-                    }
-                    break;
-                case Step.Travel:
-                    if (Kind == DrillKind.Line && vx is not (1024 or -1024))
-                        vx += right ? 64 : -64;
-                    Origin += Velocity + input.Correction;
-                    if (input.Terrain || input.Ground || input.Wall)
-                    {
-                        if (Kind == DrillKind.Line)
-                            vx = right ? 0x50 : -0xB0;
-                        else
-                        {
-                            // $08:AE47 shifts the native, positive-up Y register.
-                            vx >>= 2;
-                            vy >>= 2;
-                        }
-                        step = Step.Embedded;
-                    }
-                    break;
-                case Step.Embedded:
-                    Origin += Velocity;
-                    if (input.Offscreen || input.DestroyedByHit)
-                        return Remove(true);
-                    return (pulse++ & 31) == 0 ? DrillEffect.Pulse : DrillEffect.None;
-                case Step.Carry:
-                    vy = unchecked((short) (vy - 64));
-                    Origin += Velocity + input.Correction;
-                    if (input.Ground)
-                        return Remove(false);
-                    if (input.Wall)
-                        vx = 0;
-                    return DrillEffect.MovePlayer;
-            }
-            return input.DestroyedByHit && Kind != DrillKind.Carry ? Remove(true) : DrillEffect.None;
-        }
-
-        private void Initialize()
-        {
-            switch (Kind)
-            {
-                case DrillKind.Line:
-                    Origin = (Origin.X + (right ? 46 : -46), AddLow(Origin.Y.Floor(), -8));
-                    separate = Number == 3 ? 0 : 16;
-                    wait = Number == 3 ? 160 : 96;
-                    vy = Number switch { 1 => -256, 2 => 256, _ => 0 };
-                    Health = 18;
-                    Selector = 15;
-                    step = Step.Separate;
-                    break;
-                case DrillKind.Spread:
-                    // $86:EFD6, $86:EFE7 and the velocity pairs at $86:E18E.
-                    (int x, int y, vx, vy) = Number switch
-                    {
-                        3 => (-18, -24, -361, 361),
-                        2 => (14, -24, 361, 361),
-                        _ => (right ? 40 : -40, -8, right ? 512 : -512, 0)
-                    };
-                    Origin += (x, y);
-                    Health = 16;
-                    Selector = 11 + Number;
-                    step = Step.Travel;
-                    break;
-                case DrillKind.Carry:
-                    vx = right ? 256 : -256;
-                    vy = 1024;
-                    step = Step.Carry;
-                    break;
-            }
-        }
-
-        private DrillEffect Remove(bool release)
-        {
-            step = Step.Removed;
-            return release ? DrillEffect.Release : DrillEffect.Retire;
-        }
     }
 }

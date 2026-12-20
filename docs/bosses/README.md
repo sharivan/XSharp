@@ -26,8 +26,9 @@ the controller tests. [Blast Hornet](encounters/X3-BlastHornet.md) on stage
 01, [Blizzard Buffalo](encounters/X3-BlizzardBuffalo.md) on stage 02,
 [Gravity Beetle](review/gravity-beetle/README.md) on stage 03,
 [Toxic Seahorse](review/toxic-seahorse/README.md) on stage 04,
-[Volt Catfish](review/volt-catfish/README.md) on stage 05 and
-[Crush Crawfish](review/crush-crawfish/README.md) on stage 06 use the optional
+[Volt Catfish](review/volt-catfish/README.md) on stage 05,
+[Crush Crawfish](review/crush-crawfish/README.md) on stage 06 and
+[Tunnel Rhino](review/tunnel-rhino/README.md) on stage 07 use the optional
 X3 module with packaged checkpoint tests.
 
 ### Playable encounter inventory
@@ -36,11 +37,11 @@ X3 module with packaged checkpoint tests.
 | --- | --- | --- |
 | [X1](X1.md) | Chill Penguin, Bosspider | Bee Blader (miniboss) and the scripted Vile encounter in the Intro. First-form Sigma has incomplete combat. |
 | [X2](X2.md) | Overdrive Ostrich (including stage 12) | Pararoid S-38, Sea Canthller and Chop Register use the enemy module. |
-| [X3](X3.md) | Blast Hornet, Blizzard Buffalo, Gravity Beetle, Toxic Seahorse, Volt Catfish, Crush Crawfish | Stage 12 rematch routing remains open. |
+| [X3](X3.md) | Blast Hornet, Blizzard Buffalo, Gravity Beetle, Toxic Seahorse, Volt Catfish, Crush Crawfish, Tunnel Rhino | Stage 12 rematch routing remains open. |
 
-These nine integrated fights count each opponent once. Eight are stage Mavericks
-(8 of 24, or 33.3%) and one is a fortress boss. Seven belong to the
-23-controller batch below. The other 16 controllers need stage integration.
+These ten integrated fights count each opponent once. Nine are stage Mavericks
+(9 of 24, or 37.5%) and one is a fortress boss. Eight belong to the
+23-controller batch below. The other 15 controllers need stage integration.
 The table describes coverage in the Sandbox. The single-stage demo retains
 its own content scope. Each inventory details missing actions or presentation
 work. See the [Intro handoff](../parity/x1-intro/handoff.md) for the separate

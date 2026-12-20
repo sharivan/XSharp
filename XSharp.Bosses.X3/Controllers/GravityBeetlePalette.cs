@@ -26,28 +26,12 @@ public sealed partial class GravityBeetlePalette
             case Phase.Dashing:
             case Phase.DashStop:
                 // $13:F5D8/F608/F668 call $F7DA before checking the end marker.
-                ushort last = colors[15];
-                Array.Copy(colors, 1, colors, 2, 14);
-                colors[1] = last;
+                X3RushPalette.Rotate(colors);
                 break;
             case Phase.RestoringPalette:
                 // $13:F67A -> $F800 -> $02:E016. Carry clears only if all
                 // 16 words compared equal BEFORE any component moved.
-                bool matched = true;
-                for (int i = 0; i < colors.Length; i++)
-                {
-                    int source = colors[i], goal = Original[i];
-                    if (source == goal)
-                        continue;
-                    matched = false;
-                    for (int shift = 0; shift <= 10; shift += 5)
-                    {
-                        int delta = ((goal >> shift) & 31) - ((source >> shift) & 31);
-                        source += System.Math.Sign(delta) << shift;
-                    }
-                    colors[i] = (ushort)source;
-                }
-                return matched;
+                return X3RushPalette.Restore(colors, Original);
             case Phase.Interrupted:
             case Phase.Defeated:
                 // $13:F75D and $13:F795 copy the entire saved row immediately.

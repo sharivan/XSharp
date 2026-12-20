@@ -1,5 +1,6 @@
 using XSharp.Bosses.X3;
 using XSharp.Math.Fixed;
+using XSharp.Tools.Enemies;
 using Xunit;
 using Vector = XSharp.Math.Fixed.Geometry.Vector;
 using static XSharp.Bosses.X3.TunnelRhinoControl;
@@ -8,6 +9,245 @@ namespace XSharp.Tests;
 
 public class X3TunnelRhinoControlTests
 {
+    private sealed class SourceFactAttribute : FactAttribute
+    {
+        public SourceFactAttribute()
+        {
+            if (!File.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")))
+                Skip = "Set XSHARP_TEST_ROM_X3 to the supplied X3 image.";
+        }
+    }
+
+    [SourceFact]
+    public void RushRotatesOnlyVisibleColorsAndFinishesOneTickAfterTheLastComponent()
+    {
+        var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        var row = new TunnelRhinoPalette();
+        int maxDistance = 0;
+        for (int i = 0; i < 16; i++)
+            Assert.Equal(rom.Number(0x0CE628 + 2 * i, 2), row[i]);
+        Assert.False(row.Advance(Phase.RushStart));
+        Assert.Equal(rom.Number(0x0CE628, 2), row[0]);
+        for (int i = 1; i < 16; i++)
+        {
+            int source = rom.Number(0x0CE628 + 2 * (i == 1 ? 15 : i - 1), 2);
+            int goal = rom.Number(0x0CE628 + 2 * i, 2);
+            Assert.Equal(source, row[i]);
+            for (int shift = 0; shift <= 10; shift += 5)
+                maxDistance = System.Math.Max(maxDistance, System.Math.Abs(((goal >> shift) & 31) - ((source >> shift) & 31)));
+        }
+        for (int i = 0; i < maxDistance; i++) Assert.True(row.Advance(Phase.RushEnd));
+        Assert.False(row.Advance(Phase.RushEnd));
+        for (int i = 0; i < 16; i++)
+            Assert.Equal(rom.Number(0x0CE628 + 2 * i, 2), row[i]);
+    }
+
+    [SourceFact]
+    public void BodyAndDrillScriptsMatchEveryPoseDurationThroughTheFirstEndMarker()
+    {
+        var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        Assert.Equal("B226F7EC59283B05C1E276E2F433893F45027CAC", rom.Sha1);
+        const int table = 0x3FB8D8;
+        for (int selector = 0; selector < 16; selector++)
+        {
+            int script = table + rom.Number(table + 2 * selector, 2);
+            int age = 0;
+            for (int address = script; ; address += 3)
+            {
+                int duration = rom.Number(address);
+                int flags = rom.Number(address + 1);
+                int pose = rom.Number(address + 2);
+                int start = age;
+                for (int tick = 0; tick < duration; tick++)
+                {
+                    Assert.Equal(start + tick, age);
+                    Assert.Equal(pose, GetFrame(selector, age));
+                    age = AdvanceSelector(selector, age);
+                }
+                if ((flags & 0x80) == 0)
+                    continue;
+                // Selector 1 transitions on the first marked step, before the duplicate.
+                if (selector != 1)
+                {
+                    int target = address + 3 + unchecked((short)rom.Number(address + 3, 2));
+                    Assert.Equal(target == script ? 0 : start, age);
+                }
+                break;
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(0, 255, 0, 0)]
+    [InlineData(1, 20, 14, 5)]
+    [InlineData(2, 12, 0, 9)]
+    [InlineData(3, 8, 0, 9)]
+    [InlineData(4, 20, 14, 0)]
+    [InlineData(5, 83, 0, 0)]
+    [InlineData(6, 34, 0, 24)]
+    [InlineData(7, 62, 0, 0)]
+    [InlineData(8, 255, 0, 1)]
+    [InlineData(9, 255, 0, 25)]
+    [InlineData(10, 255, 0, 25)]
+    [InlineData(11, 331, 76, 11)]
+    [InlineData(12, 9, 0, 28)]
+    [InlineData(13, 9, 0, 31)]
+    [InlineData(14, 9, 0, 34)]
+    [InlineData(15, 6, 0, 36)]
+    public void AnimationAdvancesThroughTheLastPoseThenLoopsOrHolds(int selector, int duration, int restart, int last)
+    {
+        int age = 0;
+        for (int i = 0; i < duration - 1; i++)
+            Assert.Equal(i + 1, age = AdvanceSelector(selector, age));
+        Assert.Equal(last, GetFrame(selector, age));
+        Assert.Equal(restart, AdvanceSelector(selector, age));
+    }
+
+    [Fact]
+    public void EntrySamplesFloorAtMovedPositionAndIssuesAudioOncePerMilestone()
+    {
+        var body = new TunnelRhinoControl((160, 128));
+        var gated = new Input { RequestMusic = true, TransitionBusy = true };
+        var admitted = body.Tick(gated);
+        Assert.Equal(0x5D, admitted.EntryCommand);
+        Assert.Equal(0x27, admitted.Music);
+        Assert.Null(body.Tick(gated).Music);
+        body.Tick(new Input { PlayerGrounded = true });
+        Assert.Equal(1, body.Frame);
+        Advance(body, 61);
+        body.Tick(new Input
+        {
+            Probe = point =>
+            {
+                Assert.Equal(new Vector(208, 154), point);
+                return new Terrain(true, false, (0, -1));
+            }
+        });
+        Assert.Equal(new Vector(208, 153), body.Origin);
+        Advance(body, 21);
+        Assert.Equal(1, body.SelectorAge);
+        Assert.Equal(0, body.Frame);
+        Advance(body, 67);
+        Assert.Equal(37, body.Frame);
+        Advance(body, 8);
+        Assert.Equal(11, body.Frame);
+        body.Tick();
+        for (int i = 1; i <= 32; i++)
+        {
+            Assert.Empty(body.Tick(gated).Sounds);
+            Assert.Equal(0x15, Assert.Single(body.Tick(gated).Sounds));
+            Assert.Equal(i, body.Health);
+        }
+        Assert.Null(body.Tick(gated).Music);
+        Assert.Equal(0x1A, body.Tick(gated).Music);
+        Assert.Null(body.Tick(gated).Music);
+    }
+
+    [Fact]
+    public void LiveInputsSampleRushOverlapBeforeWallAndResolveWeaponsAfterCorrection()
+    {
+        var body = Active();
+        var hit = body.Tick(new Input { Weapon = 7, Damage = 21 });
+        Assert.Equal(0x21, Assert.Single(hit.Sounds));
+        Assert.Equal(25, body.Frame);
+        Advance(body, 29);
+        int reads = 0;
+        var input = new Input
+        {
+            Player = (250, 153),
+            NextRandom = () => ++reads,
+            ResolveHit = receiver =>
+            {
+                Assert.Equal(0x0D, receiver);
+                return default;
+            }
+        };
+        body.Tick(input with { ResolveHit = null });
+        Assert.Equal(Phase.RushStart, body.State);
+        Assert.Equal(0, reads);
+        body.Tick(input);
+        Advance(body, 14);
+        int step = 0;
+        var impact = body.Tick(input with
+        {
+            FrameCounter = 4,
+            FreeSlots = 1,
+            Overlap = point =>
+            {
+                Assert.Equal(0, step++);
+                Assert.Equal(new Vector(213, 153), point);
+                return true;
+            },
+            Probe = point =>
+            {
+                Assert.Equal(1, step++);
+                Assert.Equal(new Vector(213, 153), point);
+                return new Terrain(false, true, (-2, 0));
+            },
+            ResolveHit = receiver =>
+            {
+                Assert.Equal(2, step++);
+                Assert.Equal(0x0D, receiver);
+                Assert.Equal(new Vector(211, 153), body.Origin);
+                return default;
+            }
+        });
+        Assert.Equal(3, step);
+        Assert.Equal(60, impact.ShakeTicks);
+        Assert.Equal(0x49, Assert.Single(impact.Sounds));
+        Assert.True(impact.DashEffect);
+        Assert.Equal(new Vector(213, 153), impact.DashEffectOrigin);
+        Assert.Equal(input.Player, Assert.Single(impact.Drills).Origin);
+        Advance(body, 60 + 13);
+        body.Tick(input with { PaletteBusy = true });
+        body.Tick(input with
+        {
+            ResolveHit = receiver =>
+            {
+                Assert.Equal(0x18, receiver);
+                return (0, 1);
+            }
+        });
+        Assert.Equal(10, body.Health);
+        Assert.Equal(1, body.Receiver);
+    }
+
+    [Fact]
+    public void ChargeCorrectsBeforeHitAndConsumesOnlyRequestedRandomBytes()
+    {
+        var body = Active();
+        var bytes = new Queue<int>(new[] { 0, 3, 1 });
+        var input = new Input { NextRandom = bytes.Dequeue, FrameCounter = 3 };
+        Assert.Equal(1, body.Tick(input).RandomReads);
+        Advance(body, 14);
+        var impact = body.Tick(input with
+        {
+            Probe = point => new Terrain(false, true, (1, 0)),
+            ResolveHit = receiver =>
+            {
+                Assert.Equal(0x18, receiver);
+                Assert.Equal(new Vector(205, 153), body.Origin);
+                return (0, 1);
+            }
+        });
+        Assert.False(impact.DashEffect);
+        Assert.Equal(new[] { 0x49, 0x21 }, impact.Sounds);
+        Advance(body, 59);
+        Assert.Equal(1, body.FlashTicks);
+        body.Tick(input with
+        {
+            ResolveHit = receiver =>
+            {
+                Assert.Equal(0x18, receiver);
+                return default;
+            }
+        });
+        Advance(body, 30);
+        Assert.Equal(2, body.Tick(input).RandomReads);
+        Assert.Empty(bytes);
+        Assert.Equal(0, body.Tick(input).RandomReads);
+    }
+
     private static void Advance(TunnelRhinoControl body, int count)
     {
         for (int i = 0; i < count; i++)
@@ -105,6 +345,25 @@ public class X3TunnelRhinoControlTests
         Assert.Equal(Phase.ChargeStart, body.State);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ImpactRestrainsWallSlideUntilLandingOrTimeout(bool ground)
+    {
+        var body = Active();
+        StartCharge(body, false);
+        body.Tick(new Input { Wall = true });
+        Assert.Equal(Phase.Impact, body.State);
+        Assert.False(body.Tick(new Input { PlayerState = 0x10 }).LockPlayer);
+        Assert.True(body.Tick(new Input { PlayerState = 0x12 }).LockPlayer);
+        Assert.False(body.Tick(new Input { PlayerState = 0x1E }).ReleasePlayer);
+        if (!ground)
+            while (body.TicksLeft > 1)
+                Assert.False(body.Tick(new Input { PlayerState = 0x1E }).ReleasePlayer);
+        Assert.True(body.Tick(new Input { PlayerState = 0x1E, PlayerGrounded = ground }).ReleasePlayer);
+        Assert.False(body.Tick().ReleasePlayer);
+    }
+
     [Fact]
     public void WallImpactWaitsForRecoveryAndUsesTwoIndependentDecisionRolls()
     {
@@ -144,7 +403,9 @@ public class X3TunnelRhinoControlTests
         Advance(body, 20);
         Assert.Equal(new Vector(128, 153), body.Origin);
         Assert.Equal(Phase.Charge, body.State);
-        Assert.False(body.Tick(new Input { Wall = true }).ProbeTerrain);
+        var brake = body.Tick(new Input { Probe = _ => throw new System.InvalidOperationException() });
+        Assert.False(brake.ProbeTerrain);
+        Assert.Equal(0x72, Assert.Single(brake.Sounds));
         Assert.Equal(Phase.Brake, body.State);
         Assert.Equal(new Vector(124, 153), body.Origin);
         body.Tick();
@@ -161,6 +422,8 @@ public class X3TunnelRhinoControlTests
         body.Tick();
         Assert.True(body.FireMarker);
         var result = body.Tick(new Input { FreeSlots = slots });
+        Assert.Equal(0x70, Assert.Single(result.Sounds));
+        Assert.Equal(13, body.Frame);
         Assert.Equal(count, result.Drills.Count);
         Assert.Equal(3, body.OutstandingDrills);
         Assert.Equal(Phase.SpreadEnd, body.State);

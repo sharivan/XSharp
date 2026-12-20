@@ -155,18 +155,22 @@ public sealed class X3DynamicSpriteTilesTests
     }
 
     [X3RomFact]
-    public void CrushCrawfishRecipeRegeneratesTheEmbeddedAtlas()
+    public void CrushCrawfishRecipeRegeneratesTheEmbeddedAtlas() => CheckAtlas(0x54, "CrushCrawfish");
+
+    [X3RomFact]
+    public void TunnelRhinoRecipeRegeneratesTheEmbeddedAtlas() => CheckAtlas(0x55, "TunnelRhino");
+
+    private static void CheckAtlas(int eventId, string name)
     {
         string path = Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!;
-        string fixtures = Path.Combine(AppContext.BaseDirectory, "Fixtures", "CrushCrawfish");
+        string fixtures = Path.Combine(AppContext.BaseDirectory, "Fixtures", name);
         var temp = Directory.CreateTempSubdirectory();
         try
         {
             string packets = Path.Combine(temp.FullName, "packets");
-            new EnemyExtractorService().Extract(new ExtractionOptions([path], packets, [0x54], AllPalettes: true));
+            new EnemyExtractorService().Extract(new ExtractionOptions([path], packets, [eventId], AllPalettes: true));
             Assert.Equal(1, RuntimeArtExporter.Export(packets, Path.Combine(fixtures, "runtime-art.json"),
                 temp.FullName, RomImage.Load(path)));
-            const string name = "CrushCrawfish";
             Assert.Equal(File.ReadAllBytes(Path.Combine(fixtures, name + ".png")),
                 File.ReadAllBytes(Path.Combine(temp.FullName, name + ".png")));
             Assert.Equal(File.ReadAllText(Path.Combine(fixtures, name + ".json")).ReplaceLineEndings(),
@@ -176,6 +180,43 @@ public sealed class X3DynamicSpriteTilesTests
         {
             temp.Delete(true);
         }
+    }
+
+    [X3RomFact]
+    public void TunnelRhinoAndDrillsShareAllSixStaticUploads()
+    {
+        var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        Assert.Equal(0x8CE628, SpriteExtractor.ReadPalette(rom, 0x3E).Address);
+        var uploads = X3StageSpriteUploads.Read(rom, 0x1D, 0x1000);
+        Assert.Equal(6, uploads.Count);
+        for (int i = 0; i < uploads.Count; i++)
+            Assert.Equal(new X3StageSpriteUpload(0x88DA00 + 3 * i, 0x400 * i, 0x400, 0x7000 + 0x200 * i), uploads[i]);
+
+        var data = GraphicsDecoder.Decompress(rom.RawBytes, rom.Offset(0x1EC284), 0x1800, "x3");
+        Assert.Equal(0x146F, data.ConsumedBytes);
+        var tiles = GraphicsDecoder.Tiles4Bpp(data.Bytes);
+        var (table, frames) = SpriteExtractor.Frames(rom, 0x25);
+        Assert.Equal(0x0D9035, table);
+        Assert.Equal(39, frames.Count);
+        var body = new HashSet<int>();
+        var drills = new HashSet<int>();
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        foreach (var pose in frames)
+        {
+            Assert.All(pose.Parts, part => Assert.Equal(0, part.Flags & 0x0E));
+            var used = pose.Index is >= 26 and <= 36 ? drills : body;
+            foreach (int index in Indices(pose))
+            {
+                used.Add(index);
+                hash.AppendData(tiles[index]);
+            }
+        }
+        Assert.Equal(165, body.Count);
+        Assert.Equal(32, drills.Count);
+        Assert.Equal(new[] { 96, 97, 112, 113, 159 }, body.Intersect(drills).Order());
+        Assert.Equal(Enumerable.Range(0, 192), body.Union(drills).Order());
+        Assert.Equal("03E8E115370314F4545CBB952573DB93A7B00E62A7FB39C02531B0B7CD29DBA7",
+            Convert.ToHexString(hash.GetHashAndReset()));
     }
 
     [X3RomFact]
