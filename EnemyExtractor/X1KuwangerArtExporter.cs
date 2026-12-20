@@ -14,17 +14,29 @@ public static class X1MandrillArtExporter
         X1BossArtExporter.Export(rom, output, "Mandrill", "mandrill", 6, 7, 0x8A, 0x1D2, 0x91, 0x8DA51D, 31, 19, 0xAFDE6B);
 }
 
+public static class X1ArmadilloArtExporter
+{
+    public static void Export(RomImage rom, string output)
+    {
+        X1BossArtExporter.Export(rom, output, "Armadillo", "armadillo", 3, 8, 0x5D, 0x120, 0x62,
+            0x8D9B1E, 33, 23, 0xAFCCB8, slot: 0x50, paletteBytes: 128);
+        X1BossArtExporter.Export(rom, output, "ArmadilloBall", "armadillo", 3, 8, 0x5E, 0x120, 0x63,
+            0x8D9B81, 17, 7, 0xAFCE13, slot: 0x60, paletteBytes: 32, rematch: 0x1EE);
+    }
+}
+
 internal static class X1BossArtExporter
 {
     internal static void Export(RomImage rom, string output, string name, string option, int stage, int load,
-        int gfx, int paletteIndex, int assemblyId, int table, int frames, int selectors, int directory)
+        int gfx, int paletteIndex, int assemblyId, int table, int frames, int selectors, int directory,
+        int slot = 0x40, int paletteBytes = 64, int? rematch = null)
     {
         if (rom.Sha1 != "449A00631208FBCC8D58209E66D0D488674B7FB1")
             throw new InvalidDataException($"Unsupported {name} ROM revision.");
 
         var record = SpriteExtractor.ResourceContexts(rom)[gfx].Single(r => r.Level == stage && r.LoadSet == load);
-        if (record.PaletteIndex != paletteIndex || rom.Number(record.RecordAddress + 5) != 64)
-            throw new InvalidDataException($"Expected two adjacent {name} palettes.");
+        if (record.PaletteIndex != paletteIndex || rom.Number(record.RecordAddress + 5) != slot)
+            throw new InvalidDataException($"Unexpected {name} palette assignment.");
         var palette = SpriteExtractor.ReadPalette(rom, record.PaletteIndex);
         int graphics = rom.Profile.Graphics + record.GraphicsId * 5;
         byte[] raw = GraphicsDecoder.Decompress(rom.Data.ToArray(), rom.Offset(rom.Number(graphics + 2, 3)),
@@ -61,7 +73,14 @@ internal static class X1BossArtExporter
                 data.AppendLine("        " + string.Join(", ", row.Select(b => $"0x{b:X2}")) + ",");
             data.AppendLine("    ];");
         }
-        Bytes("Palettes", rom.Read(palette.Address, 64));
+        Bytes("Palettes", rom.Read(palette.Address, paletteBytes));
+        if (rematch is int second)
+        {
+            var other = SpriteExtractor.ResourceContexts(rom)[gfx].Single(r => r.Level == 11 && r.LoadSet == 1);
+            if (other.PaletteIndex != second || rom.Number(other.RecordAddress + 5) != slot)
+                throw new InvalidDataException($"Unexpected {name} fortress palette assignment.");
+            Bytes("Rematch", SpriteExtractor.ReadPalette(rom, second).Raw);
+        }
         Bytes("Scripts", program.Bytes);
         data.AppendLine("}");
         Directory.CreateDirectory(output);

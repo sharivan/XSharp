@@ -125,6 +125,8 @@ try {
         $previousBuster = $env:XSHARP_BUSTER
         try {
             foreach ($case in @(
+                'X1/03 2 armadillo'
+                'X1/11 0 armadillo'
                 'X1/06 2 mandrill'
                 'X1/11 2 mandrill'
                 'X1/07 2 kuwanger'

@@ -44,13 +44,13 @@ X3 module with packaged checkpoint tests.
 
 | Game | Integrated stage or fortress fights | Other encounters with gameplay code |
 | --- | --- | --- |
-| [X1](X1.md) | Chill Penguin, [Spark Mandrill](review/spark-mandrill/README.md) (06 and 11), [Boomer Kuwanger](review/boomer-kuwanger/README.md) (07 and 09), Bosspider | Bee Blader (miniboss) and the scripted Vile encounter in the Intro. First-form Sigma has incomplete combat. |
+| [X1](X1.md) | Chill Penguin, [Armored Armadillo](review/armored-armadillo/README.md) (03 and 11), [Spark Mandrill](review/spark-mandrill/README.md) (06 and 11), [Boomer Kuwanger](review/boomer-kuwanger/README.md) (07 and 09), Bosspider | Bee Blader (miniboss) and the scripted Vile encounter in the Intro. First-form Sigma has incomplete combat. |
 | [X2](X2.md) | Morph Moth (01), Wire Sponge (02), Bubble Crab (03), Flame Stag (04), Magna Centipede (05), Crystal Snail (06), Overdrive Ostrich (including stage 12), Wheel Gator (08) | Pararoid S-38, Sea Canthller and Chop Register use the enemy module. |
 | [X3](X3.md) | Blast Hornet, Blizzard Buffalo, Gravity Beetle, Toxic Seahorse, Volt Catfish, Crush Crawfish, Tunnel Rhino, Neon Tiger | Stage 12 rematch routing remains open. |
 
-These twenty integrated fights count each opponent once. Nineteen are stage Mavericks
-(19 of 24, or 79.2%) and one is a fortress boss. Eighteen belong to the
-23-controller batch below. The other five controllers need stage integration.
+These twenty-one integrated fights count each opponent once. Twenty are stage Mavericks
+(20 of 24, or 83.3%) and one is a fortress boss. Nineteen belong to the
+23-controller batch below. The other four controllers need stage integration.
 The table describes coverage in the Sandbox. The single-stage demo retains
 its own content scope. Each inventory details missing actions or presentation
 work. See the [Intro handoff](../parity/x1-intro/handoff.md) for the separate

@@ -4,7 +4,7 @@ The supplied X1 USA image has SHA1 `449A00631208FBCC8D58209E66D0D488674B7FB1`.
 The catalog's event `14` reaches `80:FA2B` and then `83:B144` via the
 `80:F8F3` directory. Projectile `04` uses a separate directory at `80:F793`
 and reaches `83:B93B` through `80:F808`. The controller is independent of
-the legacy boss class. It does not register an actor or load the image.
+the legacy boss class. The [optional X1 module](armored-armadillo/README.md) now supplies the host.
 
 ## Reviewed behavior
 
@@ -21,7 +21,7 @@ the legacy boss class. It does not register an actor or load the image.
 Marker ages come from the durations and control flags selected by `83:B9C8`
 and advanced by `84:8EEA`. Assembly 62 selectors 12 and 5 in decimal issue
 fire at 24 and turn at 28, with a 40-update cycle. The counter releases at
-100. The landing transition takes 25 advances while armored and 29 after
+108. Selector 14 contains 22 four-update records before the 20-update hold. The landing transition takes 25 advances while armored and 29 after
 armor loss. The ball uses assembly 63. These ages describe logic markers only.
 
 ## Integration boundary
@@ -42,6 +42,6 @@ armor loss. The ball uses assembly 63. These ages describe logic markers only.
   allocation pressure, defense and counter, damage, armor loss, projectile
   retirement and scalar snapshot continuation. A snapshot omits external
   position, slot state and RNG.
-- Stage 03 and 11 room handoff, the reported optional skip, live collision order,
-  animation rendering, sounds, debris, engine serialization and scene replay
-  remain unverified. No entry in the movie parity registry is implied.
+- Both packaged encounters exercise door ownership, actions, sound requests,
+  armor fragments and save restoration. See the [integration results](armored-armadillo/README.md)
+  for what remains unverified. Neither case qualifies as a verified movie.

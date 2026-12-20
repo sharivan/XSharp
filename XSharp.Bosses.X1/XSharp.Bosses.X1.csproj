@@ -11,5 +11,7 @@
     <EmbeddedResource Include="Assets/Sprites/Enemies/Bosses/X1/Bosspider.png" />
     <EmbeddedResource Include="Assets/Sprites/Enemies/Bosses/X1/Kuwanger.png" LogicalName="XSharp.Bosses.X1.Assets.Kuwanger.png" />
     <EmbeddedResource Include="Assets/Sprites/Enemies/Bosses/X1/Mandrill.png" LogicalName="XSharp.Bosses.X1.Assets.Mandrill.png" />
+    <EmbeddedResource Include="Assets/Sprites/Enemies/Bosses/X1/Armadillo.png" LogicalName="XSharp.Bosses.X1.Assets.Armadillo.png" />
+    <EmbeddedResource Include="Assets/Sprites/Enemies/Bosses/X1/ArmadilloBall.png" LogicalName="XSharp.Bosses.X1.Assets.ArmadilloBall.png" />
   </ItemGroup>
 </Project>

@@ -36,7 +36,22 @@ public readonly record struct ArmoredArmadilloInput(
     bool OddGameplayTick = false, bool ClearedStage = false, bool Refight = false,
     ArmoredArmadilloThreat? Threat = null, byte GuardRoll = 0, byte DecisionRoll = 0,
     ArmoredArmadilloWeapon Weapon = ArmoredArmadilloWeapon.None, int OtherDamage = 0,
-    bool HitFromRight = false, int FreeShotSlots = 8);
+    bool HitFromRight = false, int FreeShotSlots = 8)
+{
+    internal IArmadilloFrame Frame { get; init; }
+    internal int Decide() => (Frame?.Draw() ?? DecisionRoll) & 15;
+    internal ArmoredArmadilloContacts Move(in ArmoredArmadilloResult step) => Frame?.Move(step) ?? Contacts;
+}
+
+// Per-update services. Roll impacts consume debris RNG before the decision,
+// while floor contacts in a ricochet consume the decision first.
+internal interface IArmadilloFrame
+{
+    byte Draw();
+    ArmoredArmadilloContacts Move(in ArmoredArmadilloResult step);
+    void Impact(int dx, int dy);
+    ArmoredArmadilloInput CheckWeapons(in ArmoredArmadilloInput input, in ArmoredArmadilloResult step);
+}
 
 /// <summary>Position uses 1/256 pixels with screen Y down. Stored velocity uses positive Y up.</summary>
 public readonly record struct ArmoredArmadilloShot(int X, int Y, int VelocityX, int VelocityY, bool Radial)
@@ -147,7 +162,7 @@ public sealed class ArmoredArmadilloControl
                 break;
             case StateId.VolleyStart:
                 output.UsedDecisionRoll = true;
-                int roll = input.DecisionRoll & 15;
+                int roll = input.Decide();
                 ShotsLeft = roll == 15 ? 5 : (roll & 3) switch { 1 => 5, 3 => 3, _ => 4 };
                 Pose(12, 5);
                 State = StateId.Volley;
@@ -176,6 +191,7 @@ public sealed class ArmoredArmadilloControl
                 else if (Delay != 0)
                     Delay--;
                 Push(ref output);
+                if (output.ProbeTerrain) input.Move(output);
                 if (--GuardTicks == 0)
                 {
                     State = !volley ? StateId.Wait :
@@ -193,7 +209,8 @@ public sealed class ArmoredArmadilloControl
                 break;
             case StateId.Counter:
                 Push(ref output);
-                if (++PoseAge == 100)
+                if (output.ProbeTerrain) input.Move(output);
+                if (++PoseAge == 108)
                 {
                     Fire(input, true, ref output);
                     Delay = 30;
@@ -215,13 +232,12 @@ public sealed class ArmoredArmadilloControl
         // $83:B30D decrements immunity before the weapon collision, even on an attack transition.
         if (Invulnerability != 0)
             Invulnerability--;
-        Hit(input, ref output);
+        Hit(input.Frame?.CheckWeapons(input, output) ?? input, ref output);
         return output;
     }
 
     private void EnterRoom(in ArmoredArmadilloInput input, ref ArmoredArmadilloResult output)
     {
-        bool floor = (input.Contacts & ArmoredArmadilloContacts.Floor) != 0;
         switch (State)
         {
             case StateId.Admission:
@@ -243,7 +259,7 @@ public sealed class ArmoredArmadilloControl
                 break;
             case StateId.Drop:
                 Move(ref output);
-                if (floor)
+                if ((input.Move(output) & ArmoredArmadilloContacts.Floor) != 0)
                 {
                     VelocityY = (-VelocityY & 0xFFFF) >> 1;
                     RoundBounds = false;
@@ -258,7 +274,7 @@ public sealed class ArmoredArmadilloControl
                     Pose(2);
                 }
                 Move(ref output);
-                if (floor)
+                if ((input.Move(output) & ArmoredArmadilloContacts.Floor) != 0)
                 {
                     Pose(11);
                     State = StateId.Settle;
@@ -291,8 +307,6 @@ public sealed class ArmoredArmadilloControl
     // $83:B3E4. The rebound handler reads the floor latch without calling the terrain routine.
     private void Roll(in ArmoredArmadilloInput input, ref ArmoredArmadilloResult output)
     {
-        bool floor = (input.Contacts & ArmoredArmadilloContacts.Floor) != 0;
-        bool wall = (input.Contacts & ArmoredArmadilloContacts.Wall) != 0;
         switch (State)
         {
             case StateId.Jump:
@@ -305,6 +319,7 @@ public sealed class ArmoredArmadilloControl
             case StateId.Curl:
                 Face(input);
                 Move(ref output);
+                input.Move(output);
                 if (++PoseAge == 42)
                 {
                     Pose(0, ball: true);
@@ -315,7 +330,7 @@ public sealed class ArmoredArmadilloControl
             case StateId.BallDrop:
                 Face(input);
                 Move(ref output);
-                if (floor)
+                if ((input.Move(output) & ArmoredArmadilloContacts.Floor) != 0)
                 {
                     VelocityY = -VelocityY;
                     State = StateId.BallRebound;
@@ -325,7 +340,7 @@ public sealed class ArmoredArmadilloControl
                 Face(input);
                 Move(ref output);
                 output.ProbeTerrain = false;
-                if (floor)
+                if ((input.Move(output) & ArmoredArmadilloContacts.Floor) != 0)
                 {
                     VelocityX = Facing * 0x600;
                     VelocityY = 0;
@@ -334,8 +349,9 @@ public sealed class ArmoredArmadilloControl
                 break;
             case StateId.Roll:
                 Move(ref output, horizontalOnly: true);
-                if (wall)
+                if ((input.Move(output) & ArmoredArmadilloContacts.Wall) != 0)
                 {
+                    input.Frame?.Impact(Facing * 16, 0);
                     if (Uncurl(input, -System.Math.Sign(VelocityX), ref output))
                         return;
                     VelocityY = 3 * 0x169;
@@ -346,19 +362,31 @@ public sealed class ArmoredArmadilloControl
             case StateId.Ricochet:
                 Facing = System.Math.Sign(VelocityX);
                 Move(ref output, gravity: false);
+                var ricochet = input.Move(output);
+                bool floor = (ricochet & ArmoredArmadilloContacts.Floor) != 0;
                 if (floor && Uncurl(input, Facing, ref output))
+                {
+                    input.Frame?.Impact(0, 16);
                     return;
-                if (floor || (input.Contacts & ArmoredArmadilloContacts.Ceiling) != 0)
+                }
+                if (floor || (ricochet & ArmoredArmadilloContacts.Ceiling) != 0)
+                {
+                    input.Frame?.Impact(0, floor ? 16 : -16);
                     VelocityY = -VelocityY;
-                else if (wall)
+                }
+                else if ((ricochet & ArmoredArmadilloContacts.Wall) != 0)
+                {
+                    input.Frame?.Impact(Facing * 16, 0);
                     VelocityX = -VelocityX;
+                }
                 break;
             case StateId.Open:
                 RoundBounds = false;
                 Move(ref output);
-                if (wall)
+                var opening = input.Move(output);
+                if ((opening & ArmoredArmadilloContacts.Wall) != 0)
                     VelocityX = -VelocityX;
-                if (floor)
+                if ((opening & ArmoredArmadilloContacts.Floor) != 0)
                 {
                     Pose(11, 4);
                     State = StateId.Land;
@@ -366,6 +394,7 @@ public sealed class ArmoredArmadilloControl
                 break;
             case StateId.Land:
                 output.ProbeTerrain = true;
+                input.Move(output);
                 if (++PoseAge == (ArmorLost ? 29 : 25))
                     State = StateId.WaitStart;
                 break;
@@ -375,7 +404,7 @@ public sealed class ArmoredArmadilloControl
     private bool Uncurl(in ArmoredArmadilloInput input, int direction, ref ArmoredArmadilloResult output)
     {
         output.UsedDecisionRoll = true;
-        if ((input.DecisionRoll & 15) >= 6)
+        if ((input.Decide()) >= 6)
             return false;
         VelocityX = direction * 0x100;
         VelocityY = 0x506;
@@ -395,7 +424,7 @@ public sealed class ArmoredArmadilloControl
         else
         {
             output.UsedDecisionRoll = true;
-            int roll = input.DecisionRoll & 15;
+            int roll = input.Decide();
             bool nextVolley = System.Math.Abs(input.PlayerX - input.X) switch
             {
                 < 80 => roll != 5,
@@ -413,7 +442,7 @@ public sealed class ArmoredArmadilloControl
         if (ArmorLost || input.Threat is not { InRange: true })
             return false;
         output.ClaimedThreat = true;
-        if ((input.GuardRoll & 15) < 4)
+        if (((input.Frame?.Draw() ?? input.GuardRoll) & 15) < 4)
             return false;
         pushTicks = 0;
         GuardTicks = 30;
@@ -505,7 +534,7 @@ public sealed class ArmoredArmadilloControl
             case StateId.HurtFall:
             case StateId.ShockFall:
                 Move(ref output);
-                if ((input.Contacts & ArmoredArmadilloContacts.Floor) != 0)
+                if ((input.Move(output) & ArmoredArmadilloContacts.Floor) != 0)
                     State = State == StateId.ShockFall ?
                         StateId.ShockHold : StateId.HurtSlide;
                 if (Delay != 0)
@@ -522,6 +551,7 @@ public sealed class ArmoredArmadilloControl
             case StateId.ShockSlide:
             case StateId.HurtSlide:
                 Move(ref output, horizontalOnly: true);
+                input.Move(output);
                 if (Delay != 0)
                 {
                     Delay--;

@@ -1,0 +1,1195 @@
+{
+  "schema": "mmx1-armored-armadillo-research-v1",
+  "rom_sha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "rom_sha256": "3E1209F473BFF8CD4BCBF71D071E7F8DF17A2D564E9A5C4C427EE8198CEBB615",
+  "scope": "X1 USA v1.0 Armored Armadillo. Static spans and packaged encounters in 03 and 11. Full original-frame parity unverified.",
+  "evidence": [
+    "docs/bosses/encounters/X1-ArmoredArmadillo.md",
+    "docs/bosses/review/X1-ArmoredArmadillo.md",
+    "docs/bosses/review/armored-armadillo/README.md",
+    "XSharp.Tests/X1ArmoredArmadilloControlTests.cs",
+    "XSharp.Tests/X1ArmadilloAtlasTests.cs",
+    "tests/XSharp.LevelSmoke/ArmadilloSmoke.cs"
+  ],
+  "symbols": [
+    {
+      "name": "ArmoredArmadillo.FlashCall",
+      "address": "80:F4A7",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816",
+      "description": "Small effect 10 dispatch stub.",
+      "sha256": "CB1B9F64CAE81332BE97923372D07269067E28550544D9E53B66C46C6AB9DF17"
+    },
+    {
+      "name": "ArmoredArmadillo.ImpactCall",
+      "address": "80:F4F5",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816",
+      "description": "Small effect 22 dispatch stub.",
+      "sha256": "A8B897FD9B4485A776A06D95B273BB020200C9D8D702259852246C077952F3D8"
+    },
+    {
+      "name": "ArmoredArmadillo.RockCall",
+      "address": "80:F522",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816",
+      "description": "Small effect 2B dispatch stub.",
+      "sha256": "309C14FAF2433F3F0AAEDB71CD47A12A5198A905F6A705CF7DF81181C313BA9B"
+    },
+    {
+      "name": "ArmoredArmadillo.ShotCall",
+      "address": "80:F808",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816",
+      "description": "Enemy projectile 04 dispatch stub.",
+      "sha256": "0433B8ADBFE2850194FC4829EA0A8D9945C912A5A80F9671056C54EB6E8B25F2"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyCall",
+      "address": "80:FA2B",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816",
+      "description": "Enemy 14 dispatch stub.",
+      "sha256": "9EF6E5E3C39C54DA48ECBDF7EE7D0D9E5912D948D178567BE4B4AF37B7ECA03A"
+    },
+    {
+      "name": "ArmoredArmadillo.Muzzle",
+      "address": "82:ED9E",
+      "kind": "Code",
+      "bytes": 91,
+      "encoding": "65816",
+      "description": "Small effect 10 variant 0F.",
+      "sha256": "0DC49BED92149EA3386B1036EB6EEA58D3834E9319ED33DA2247C0E1D547FA89"
+    },
+    {
+      "name": "ArmoredArmadillo.Dust",
+      "address": "82:F611",
+      "kind": "Code",
+      "bytes": 38,
+      "encoding": "65816",
+      "description": "Small effect 22 variant zero.",
+      "sha256": "4E9A4311C20397D86378CFA3D96E197B68025EA3EF01EC691A45CC5746128225"
+    },
+    {
+      "name": "ArmoredArmadillo.Body",
+      "address": "83:B144",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816",
+      "description": "Enemy phase dispatch.",
+      "sha256": "F0751E161CDFE941D3584E87DBBC8B3A38BF969EC311602DA200A4DA6979A6FA"
+    },
+    {
+      "name": "ArmoredArmadillo.Admission",
+      "address": "83:B151",
+      "kind": "Code",
+      "bytes": 171,
+      "encoding": "65816",
+      "description": "Check stage completion, lock X and break the ceiling after 60 ticks.",
+      "sha256": "174288BFFEA08EE3801DF2D558401669626696EA73244B83B81B1AB409581C6F"
+    },
+    {
+      "name": "ArmoredArmadillo.Entrance",
+      "address": "83:B1FC",
+      "kind": "Code",
+      "bytes": 236,
+      "encoding": "65816",
+      "description": "Drop, rebound, settle, fill on odd ticks and wait ten ticks.",
+      "sha256": "05675619906FC8D57518E6C0460D3B61E99145023E428670F01E053047F8F79E"
+    },
+    {
+      "name": "ArmoredArmadillo.Combat",
+      "address": "83:B2E8",
+      "kind": "Code",
+      "bytes": 242,
+      "encoding": "65816",
+      "description": "Run the action, decrement immunity and check weapons before body contact.",
+      "sha256": "78EAC43FC0904AC86BB9BDC9C43BC25CC66D5A6470D2B80B4217756BE49A4A56"
+    },
+    {
+      "name": "ArmoredArmadillo.Actions",
+      "address": "83:B3DA",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "u16le[5]",
+      "description": "Combat handlers in bank 83.",
+      "sha256": "5AB40D0CF277AB86CFDA71113C3666383F2535E26B58B25FD2B93081FEE8AC5E"
+    },
+    {
+      "name": "ArmoredArmadillo.Roll",
+      "address": "83:B3E4",
+      "kind": "Code",
+      "bytes": 175,
+      "encoding": "65816",
+      "description": "Curl and rebound from the retained floor bit.",
+      "sha256": "7DBBD4019D2654D7DCFD8BE98B465F6F17D75EB5B3874E403F8AD87ADE2597D7"
+    },
+    {
+      "name": "ArmoredArmadillo.Wall",
+      "address": "83:B493",
+      "kind": "Code",
+      "bytes": 107,
+      "encoding": "65816",
+      "description": "First wall impact draws debris before the decision.",
+      "sha256": "31D55728505507ED61052355CDE08562BA47A72A4C7F2DB9DD5B13C46A5A3456"
+    },
+    {
+      "name": "ArmoredArmadillo.Ricochet",
+      "address": "83:B4FE",
+      "kind": "Code",
+      "bytes": 171,
+      "encoding": "65816",
+      "description": "On a floor, draw the decision before debris. Vertical contact wins.",
+      "sha256": "046D56B02AB2783024BE8AAF1B601F534118A104FD07A2E44CB0B35E6A15834C"
+    },
+    {
+      "name": "ArmoredArmadillo.Open",
+      "address": "83:B5A9",
+      "kind": "Code",
+      "bytes": 76,
+      "encoding": "65816",
+      "description": "Restore upright bounds and test the landing marker.",
+      "sha256": "F331A6E4745BBD0CDD02B2AE043790118A057EBFFEE3F58F8FB1F752553D0D9F"
+    },
+    {
+      "name": "ArmoredArmadillo.Wait",
+      "address": "83:B5F5",
+      "kind": "Code",
+      "bytes": 168,
+      "encoding": "65816",
+      "description": "Wait, test threats and choose by distance with a repeat limit.",
+      "sha256": "6CCA762F49C42182CE041EDFE1015F380DF06E19D400AC20E6A0EB6677FF8361"
+    },
+    {
+      "name": "ArmoredArmadillo.Volley",
+      "address": "83:B69D",
+      "kind": "Code",
+      "bytes": 231,
+      "encoding": "65816",
+      "description": "Spend a request before allocation and turn at the second marker.",
+      "sha256": "65E05259C009672ABF3CDAB69A56CC12AE57F5B51EF6A0907D784346B22F057A"
+    },
+    {
+      "name": "ArmoredArmadillo.Counter",
+      "address": "83:B784",
+      "kind": "Code",
+      "bytes": 162,
+      "encoding": "65816",
+      "description": "Guard response and descending eight-direction attack.",
+      "sha256": "25FAD351DEBC8C2C8A85479605737BBCCDEA71B148C1FE90848CE00536291E40"
+    },
+    {
+      "name": "ArmoredArmadillo.Shock",
+      "address": "83:B826",
+      "kind": "Code",
+      "bytes": 226,
+      "encoding": "65816",
+      "description": "Hit reactions, armor loss and shock cue.",
+      "sha256": "75F1819A2FC5776897D7C4A0BDE8E36C857C1DC95E5888A0A1B2A02CFAD3194B"
+    },
+    {
+      "name": "ArmoredArmadillo.Defeat",
+      "address": "83:B908",
+      "kind": "Code",
+      "bytes": 51,
+      "encoding": "65816",
+      "description": "Common defeat with fortress track 1C and F5 03.",
+      "sha256": "C93164A3D2AD4F094158B060F051FF6638E2080013C0AE6F544CD5FB08A614BB"
+    },
+    {
+      "name": "ArmoredArmadillo.Shot",
+      "address": "83:B93B",
+      "kind": "Code",
+      "bytes": 141,
+      "encoding": "65816",
+      "description": "Select straight or radial motion and test after movement.",
+      "sha256": "6DBB44007595EEBEC7F0B08EEDB47EDF868FF13EC1FAA661C3276BF6A6569640"
+    },
+    {
+      "name": "ArmoredArmadillo.Animation",
+      "address": "83:B9C8",
+      "kind": "Code",
+      "bytes": 54,
+      "encoding": "65816",
+      "description": "Select assembly 62 or 63.",
+      "sha256": "F6A02E8E934280F031EC19EA6A155902162DDEC002D95BE2E0CC511C4395E9E4"
+    },
+    {
+      "name": "ArmoredArmadillo.Uncurl",
+      "address": "83:B9FE",
+      "kind": "Code",
+      "bytes": 34,
+      "encoding": "65816",
+      "description": "Set the opening velocity.",
+      "sha256": "055B855E20B23D8FB7BCC8A827950312F81F5898D30D3E37650AD31D838F8422"
+    },
+    {
+      "name": "ArmoredArmadillo.Guard",
+      "address": "83:BA20",
+      "kind": "Code",
+      "bytes": 138,
+      "encoding": "65816",
+      "description": "Claim an in-range projectile before spending a guard sample.",
+      "sha256": "8BFE5100755FDB3BB560EEF9C8EB0774BB284A4FA287BE1256EE295C631CF635"
+    },
+    {
+      "name": "ArmoredArmadillo.Push",
+      "address": "83:BAAA",
+      "kind": "Code",
+      "bytes": 32,
+      "encoding": "65816",
+      "description": "Guard push and collision.",
+      "sha256": "F426BC9E70C3E32EFE343365A2915558A3B903551D5AA10F1C3F64F55654E3BE"
+    },
+    {
+      "name": "ArmoredArmadillo.Armor",
+      "address": "83:BACA",
+      "kind": "Code",
+      "bytes": 110,
+      "encoding": "65816",
+      "description": "Allocate five fragments in reverse order.",
+      "sha256": "F7063B5E995C225998D2BB35F4923E22E78CB3E82CE85154D12FDCD7DA3E5373"
+    },
+    {
+      "name": "ArmoredArmadillo.Debris",
+      "address": "83:BB38",
+      "kind": "Code",
+      "bytes": 154,
+      "encoding": "65816",
+      "description": "Draw one shared nibble, two per successful rock and then try impact 22.",
+      "sha256": "199BE3561EAC940FA9346F7084B123CDF37B7084FB2B025BC73C68F01C970182"
+    },
+    {
+      "name": "ArmoredArmadillo.Fragment",
+      "address": "83:F945",
+      "kind": "Code",
+      "bytes": 175,
+      "encoding": "65816",
+      "description": "Common small effect 2B.",
+      "sha256": "216BD56E6AE19CD44E6A79A75E2D1062B9394DC931C7FD6775F71FA40077177A"
+    },
+    {
+      "name": "ArmoredArmadillo.Palettes",
+      "address": "85:C2A0",
+      "kind": "Data",
+      "bytes": 128,
+      "encoding": "BGR555",
+      "description": "Body and counter rows 120 through 126.",
+      "sha256": "71460006EE0A0F36F58D987C0836588CCC5DA917B61F5F3CBA972EC44B33D01E"
+    },
+    {
+      "name": "ArmoredArmadillo.Rematch",
+      "address": "85:C320",
+      "kind": "Data",
+      "bytes": 32,
+      "encoding": "BGR555",
+      "description": "Ball, shot and rock palette 1EE.",
+      "sha256": "D1AA7C68D0C41AF6424904BD2FCB00C48D09D772F9DA79CBB7CFCFB5A70494E7"
+    },
+    {
+      "name": "ArmoredArmadillo.Tiles11",
+      "address": "86:B033",
+      "kind": "Data",
+      "bytes": 12,
+      "encoding": "OBJ load",
+      "description": "Fortress set 1 with alternate ball palette.",
+      "sha256": "D59F2F2EB790B931D9F238F10FE87FE68E7E09054EEE6313FE1E8EB3D627E490"
+    },
+    {
+      "name": "ArmoredArmadillo.Tiles03",
+      "address": "86:B58C",
+      "kind": "Data",
+      "bytes": 12,
+      "encoding": "OBJ load",
+      "description": "Mine set 8.",
+      "sha256": "597638FE173A5E861C8521B01C3BF0C6F9194408F1D1474A4BD20F9CC467A145"
+    },
+    {
+      "name": "ArmoredArmadillo.BallBoxes",
+      "address": "86:C945",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "s8,s8,u8,u8,u8",
+      "description": "Round damage and terrain bounds.",
+      "sha256": "5EC16CAB5570DFCC5B4631BDEB6E9CF27C92CA6BCCA8FD0A9CE2F25CF798EFB5"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyBoxes",
+      "address": "86:C94F",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "s8,s8,u8,u8,u8",
+      "description": "Upright damage and terrain bounds.",
+      "sha256": "54B828E85A74FEE8F13B46B0C56F6A9E2E07780AF9D73E41AC550A225C01A088"
+    },
+    {
+      "name": "ArmoredArmadillo.ShotBox",
+      "address": "86:C959",
+      "kind": "Data",
+      "bytes": 4,
+      "encoding": "s8,s8,u8,u8",
+      "description": "Projectile contact.",
+      "sha256": "948B9DD735F98C3B0F376A55E473D5BD61A0C7E445A40DBCCC2CD105F9C4B918"
+    },
+    {
+      "name": "ArmoredArmadillo.Animations",
+      "address": "86:C95D",
+      "kind": "Data",
+      "bytes": 19,
+      "encoding": "u8",
+      "description": "Armored and exposed selectors.",
+      "sha256": "4545FDF8CA23875F4C644520392D71BF50FA25666BF542E1BA2632BCECB7046D"
+    },
+    {
+      "name": "ArmoredArmadillo.Counts",
+      "address": "86:C970",
+      "kind": "Data",
+      "bytes": 16,
+      "encoding": "u8",
+      "description": "Volley size by low nibble.",
+      "sha256": "627541FE77544833AD3DB79758582FB477514F7CFE417699CF4B0316D42906E2"
+    },
+    {
+      "name": "ArmoredArmadillo.Choices",
+      "address": "86:C980",
+      "kind": "Data",
+      "bytes": 48,
+      "encoding": "u8",
+      "description": "Three distance bands.",
+      "sha256": "78FAB6E1A42A74515C023BE9CBE6E3ABF14A68140C1E9CA9C85CB50EED912F40"
+    },
+    {
+      "name": "ArmoredArmadillo.ArmorVectors",
+      "address": "86:C9B0",
+      "kind": "Data",
+      "bytes": 40,
+      "encoding": "s16le",
+      "description": "Offsets and velocities for five pieces.",
+      "sha256": "91148D32E7EE2BFEB8EDFA165590A25A39B9C87FB85D91EEBB856368F8C6FE9E"
+    },
+    {
+      "name": "ArmoredArmadillo.RockTypes",
+      "address": "86:C9D8",
+      "kind": "Data",
+      "bytes": 19,
+      "encoding": "u8",
+      "description": "Debris variants.",
+      "sha256": "D9CDDB60998AF3E32C7B02BE77A70F267AAE999E93A5B814191F84E4B769E09F"
+    },
+    {
+      "name": "ArmoredArmadillo.RockSpeeds",
+      "address": "86:C9EB",
+      "kind": "Data",
+      "bytes": 64,
+      "encoding": "s16le",
+      "description": "X and Y words for impact debris.",
+      "sha256": "23635B7E80149F2EACCD1BBDBB97856503891E3F24BC9475A7E4318260C25DEB"
+    },
+    {
+      "name": "ArmoredArmadillo.MuzzlePose",
+      "address": "86:DD5D",
+      "kind": "Data",
+      "bytes": 4,
+      "encoding": "u8[4]",
+      "description": "Muzzle flash in assembly 63.",
+      "sha256": "C5D1916895399C22CCB4C9226A20EF8EAA8892F79C5EC6B0DC687D9419D7EF34"
+    },
+    {
+      "name": "ArmoredArmadillo.EffectPoses",
+      "address": "86:E09D",
+      "kind": "Data",
+      "bytes": 48,
+      "encoding": "u8[4]",
+      "description": "Effect 2B descriptions for armor and debris.",
+      "sha256": "67F6BAF4ED0755CC22E36AE03665591C2D79845F8AFDD52209FF12CDEDE5002B"
+    },
+    {
+      "name": "ArmoredArmadillo.Protected",
+      "address": "86:EFB9",
+      "kind": "Data",
+      "bytes": 30,
+      "encoding": "u8",
+      "description": "Protected response row zero.",
+      "sha256": "37A80B24EEDFFCAEB70E529AD7E7A975B11DC28051C6995F493BCC40E80F4427"
+    },
+    {
+      "name": "ArmoredArmadillo.Damage",
+      "address": "86:F0A9",
+      "kind": "Data",
+      "bytes": 30,
+      "encoding": "u8",
+      "description": "Exposed response row 0B.",
+      "sha256": "98FFDD41D695A3623A31553ABD6A942774895644C1AE59C0BDACC3C7251F66C4"
+    },
+    {
+      "name": "ArmoredArmadillo.Gfx",
+      "address": "86:F8C8",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "u16le,u24le",
+      "description": "Graphics descriptors 5D and 5E.",
+      "sha256": "CD3659D37F91CCD3AB213200ED5D6238EE515934F45A74F255CD034C05A1F988"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyPoses",
+      "address": "8D:9B1E",
+      "kind": "Data",
+      "bytes": 99,
+      "encoding": "u24le",
+      "description": "Assembly directory.",
+      "sha256": "B44EDCCCDD595DF8138F1C99D45E486D190021FE7448258C74B480125479ACDB"
+    },
+    {
+      "name": "ArmoredArmadillo.BallPoses",
+      "address": "8D:9B81",
+      "kind": "Data",
+      "bytes": 51,
+      "encoding": "u24le",
+      "description": "Assembly directory.",
+      "sha256": "C8D9DBE67C525792B361FE3D95792036401A759D2BF654468178422D4A52F218"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyPose29",
+      "address": "8D:DE70",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 29.",
+      "sha256": "49185E5D8EA03BC85E7FD2BDEE12D5FBE021B21C1E6F64861DBA2D8C1AB738BD"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyPose00",
+      "address": "90:8B9A",
+      "kind": "Data",
+      "bytes": 105,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 0.",
+      "sha256": "4DDC3377949BBAAEFD4C40CA217482ED303772B774E30501CF5A6669C34D6469"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyPose01",
+      "address": "90:8C03",
+      "kind": "Data",
+      "bytes": 109,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 1.",
+      "sha256": "7490BD9908B3CFFE6E1BD27716A6A2ED8781598BE7A829528372E69474E3280E"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyPose02",
+      "address": "90:8C70",
+      "kind": "Data",
+      "bytes": 125,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 2.",
+      "sha256": "7D10F45575EA0A76B0D884A59D46C5788162900A0380FCE1DF510A10F0FB1550"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyPose03",
+      "address": "90:8CED",
+      "kind": "Data",
+      "bytes": 81,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 3.",
+      "sha256": "A740C67F6531A3B488FA7BBCE0CA7D68AA26BB710A4DD876FF42CBFA47F819BF"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyPose04",
+      "address": "90:8D3E",
+      "kind": "Data",
+      "bytes": 77,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 4.",
+      "sha256": "6986D97E3B0B8D7404326F1263E160A80E090E579B98B59EBBFB2188DC32A6E7"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyPose05",
+      "address": "90:8D8B",
+      "kind": "Data",
+      "bytes": 121,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 5.",
+      "sha256": "4167E65515F80FEB793F14DE95D7D62B90237480A7667D2F7FC8B44002966D53"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyPose06",
+      "address": "90:8E04",
+      "kind": "Data",
+      "bytes": 93,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 6.",
+      "sha256": "14C644B71B1D6C7EF43C02744A48F9E2D7BFD47239088C475E061539C893E4EB"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyPose07",
+      "address": "90:8E61",
+      "kind": "Data",
+      "bytes": 81,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 7.",
+      "sha256": "CC5CBC487481FD8F98879079F5EA9E817894CF7B54563E95640DF205D7DB74B1"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyPose08",
+      "address": "90:8EB2",
+      "kind": "Data",
+      "bytes": 125,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 8.",
+      "sha256": "D53E0AB5508663A540EA7A6EF0AADBC629FA1945C21A16C1B0B7C53E840E1907"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyPose09",
+      "address": "90:8F2F",
+      "kind": "Data",
+      "bytes": 121,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 9.",
+      "sha256": "D859585B3A9D4C0D1C01CBD00C48A048B3D44140531E7410AA9D1454A5B3D324"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyPose10",
+      "address": "90:8FA8",
+      "kind": "Data",
+      "bytes": 133,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 10.",
+      "sha256": "95A012E7A13246977CA884374DFF8FADAE858AD91F41EF9107C2CD82ADB84C7E"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyPose11",
+      "address": "90:902D",
+      "kind": "Data",
+      "bytes": 141,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 11.",
+      "sha256": "452C058FE4E66781400B1ED71458427A594822ABF7B7F3A622EEDFD9AE1D2796"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyPose12",
+      "address": "90:90BA",
+      "kind": "Data",
+      "bytes": 157,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 12.",
+      "sha256": "AED7A6E9B35EF1E000E55E20D895CAF9BCC94F0BE2521ADD7077F69F0F6546F1"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyPose13",
+      "address": "90:9157",
+      "kind": "Data",
+      "bytes": 153,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 13.",
+      "sha256": "4E150A80D3D577A62C2A3712A1DB13ABFECF390D732851A2DB5917161617B4C1"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyPose14",
+      "address": "90:91F0",
+      "kind": "Data",
+      "bytes": 149,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 14.",
+      "sha256": "CC3737BCF94C24B1A2475D31B97C23C49D61B9839342B9FB682D3F1DA47D6539"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyPose15",
+      "address": "90:9285",
+      "kind": "Data",
+      "bytes": 141,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 15.",
+      "sha256": "789177A9256A402509B4CEEF30A8CEE2EEF27C803F47BED10E7FBEF68A0D4125"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyPose16",
+      "address": "90:9312",
+      "kind": "Data",
+      "bytes": 149,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 16.",
+      "sha256": "CCA89291301EFA3ACE5EE9CF5289FB0843BBAA9C7B09D91546EAC7CED5A83129"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyPose17",
+      "address": "90:93A7",
+      "kind": "Data",
+      "bytes": 129,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 17.",
+      "sha256": "A563D26111F4CDF0322789C5FCD3510842D658E30D9612B683520D2D205C2F57"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyPose18",
+      "address": "90:9428",
+      "kind": "Data",
+      "bytes": 105,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 18.",
+      "sha256": "F642778A8A60193C61B6AB88275513272C5C4E6A3F610DCED682DC2DB90282EC"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyPose19",
+      "address": "90:9491",
+      "kind": "Data",
+      "bytes": 157,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 19.",
+      "sha256": "DE7547EF6BB6969579E460B2CF81232777B90D4B7B4BF84F8D4C9410F6B41213"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyPose20",
+      "address": "90:952E",
+      "kind": "Data",
+      "bytes": 153,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 20.",
+      "sha256": "04E8FC008EE2664145D6108B665AB511E71048BBB152230A3AA5928FAA4BC8CE"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyPose21",
+      "address": "90:95C7",
+      "kind": "Data",
+      "bytes": 173,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 21.",
+      "sha256": "5C67C47C8892F66736D1AAAEEAD958F14737A6C51049F9C4D6D55A5C042D0D03"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyPose22",
+      "address": "90:9674",
+      "kind": "Data",
+      "bytes": 121,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 22.",
+      "sha256": "56F30BB5A84B055511A638CFCC803F62B626E753256DB89EAA4B89232D07F2D1"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyPose23",
+      "address": "90:96ED",
+      "kind": "Data",
+      "bytes": 177,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 23.",
+      "sha256": "AAB62945573CCD5E563736D5CF30E74164B3F44B9F9E9891BAF638588DB32C24"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyPose24",
+      "address": "90:979E",
+      "kind": "Data",
+      "bytes": 161,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 24.",
+      "sha256": "F7CE365BEB6755EDC237F0BC3147547CE91A42911F2CFB484ED745100039F1E5"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyPose25",
+      "address": "90:983F",
+      "kind": "Data",
+      "bytes": 157,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 25.",
+      "sha256": "35C564DCFBC564E30CF56A9CA1A2FBC6FBB39C5436F648209A04D52CFE27E0C2"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyPose26",
+      "address": "90:98DC",
+      "kind": "Data",
+      "bytes": 33,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 26.",
+      "sha256": "45F1780299FB9294AF13A26CA9AC953FBB311056850629B18BEA5B20CC599B0E"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyPose27",
+      "address": "90:98FD",
+      "kind": "Data",
+      "bytes": 21,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 27.",
+      "sha256": "EEE683A2A2C7EB6D46285820D66E89596938C76B4636A431DC0CE6499816CEE0"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyPose28",
+      "address": "90:9912",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 28.",
+      "sha256": "E57A4FD837D0CE907E2F47E7A3C42A511E5F95EAC518879AE264DF7D0BFB7EB6"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyPose30",
+      "address": "90:9917",
+      "kind": "Data",
+      "bytes": 9,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 30.",
+      "sha256": "7E216F800E118D1DB17A2DD4B77C4DB0C8D32F0B55754BFF8E402D825EB449B9"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyPose31",
+      "address": "90:9920",
+      "kind": "Data",
+      "bytes": 141,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 31.",
+      "sha256": "41B9E6BFCD8F2171A1D6FC8547124770538719DFC2FE7BEBB79DB3AC0738EFFB"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyPose32",
+      "address": "90:99AD",
+      "kind": "Data",
+      "bytes": 197,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 32.",
+      "sha256": "04607128F8427E05A533F3B877BA1D05B2E406A2F0620E8F5BAF269091C0BC01"
+    },
+    {
+      "name": "ArmoredArmadillo.BallPose00",
+      "address": "90:9A72",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 0.",
+      "sha256": "7F2CD506E7B2EFFF0B0F575AB5B101C143D74E4BF66F893E56A12015BB548B45"
+    },
+    {
+      "name": "ArmoredArmadillo.BallPose01",
+      "address": "90:9A83",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 1.",
+      "sha256": "C0C26F226E1760291755DCFA6F5EE8367132175C0FF36E2EE25DEB2EEF5FFAF4"
+    },
+    {
+      "name": "ArmoredArmadillo.BallPose02",
+      "address": "90:9A94",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 2.",
+      "sha256": "8FE7C42C29BCDA98530925079069EB313A998B5F5F2E6791AF819C8323392261"
+    },
+    {
+      "name": "ArmoredArmadillo.BallPose03",
+      "address": "90:9AA5",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 3.",
+      "sha256": "15F9117C7E828F9F767D39551CA0D5E3DDF244C33EB8E35C340F9780DE1A23E9"
+    },
+    {
+      "name": "ArmoredArmadillo.BallPose04",
+      "address": "90:9AB6",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 4.",
+      "sha256": "92B074DE28DEBC7261ECD8470D79160D5833748D31DB9FA911DFBB1C4F639052"
+    },
+    {
+      "name": "ArmoredArmadillo.BallPose05",
+      "address": "90:9AC7",
+      "kind": "Data",
+      "bytes": 25,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 5.",
+      "sha256": "B70CEC9B0300D4BC19E6A323C953DF8A3AE177B8A33780250EB49139794C6520"
+    },
+    {
+      "name": "ArmoredArmadillo.BallPose06",
+      "address": "90:9AE0",
+      "kind": "Data",
+      "bytes": 25,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 6.",
+      "sha256": "2249428D530E2F70AD8B7AE77EEBEF1C7042D697E1ACAB4B78EA5A5B7EDBEF06"
+    },
+    {
+      "name": "ArmoredArmadillo.BallPose07",
+      "address": "90:9AF9",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 7.",
+      "sha256": "AB6205FB596962C0FEE03E72C7F192EAFBFB216E16A7A7A969B13E5CE933B9A8"
+    },
+    {
+      "name": "ArmoredArmadillo.BallPose08",
+      "address": "90:9B0A",
+      "kind": "Data",
+      "bytes": 25,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 8.",
+      "sha256": "9886012B563447BAF54EC6CF3D1EB395BC49FB220309114C0FD1ADDE8BCA80F3"
+    },
+    {
+      "name": "ArmoredArmadillo.BallPose09",
+      "address": "90:9B23",
+      "kind": "Data",
+      "bytes": 25,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 9.",
+      "sha256": "283F1CE35351CA28E6236BCC33529B0317CEF00C765B3F35CA6CC631D921ADBF"
+    },
+    {
+      "name": "ArmoredArmadillo.BallPose10",
+      "address": "90:9B3C",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 10.",
+      "sha256": "E46953D71FDB1CF622D9E00249491CA36F3E810F121A887FD40F919A986000F1"
+    },
+    {
+      "name": "ArmoredArmadillo.BallPose11",
+      "address": "90:9B4D",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 11.",
+      "sha256": "6F4CBD66F5FD9380F39D6664C1BAA238ECE020A30C6146B1B89B811ACDA692F7"
+    },
+    {
+      "name": "ArmoredArmadillo.BallPose12",
+      "address": "90:9B5E",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 12.",
+      "sha256": "77ACBC657B941E993B86C0B0321FBE73C8789387043F3CB2CAF6E93BBDACB9AB"
+    },
+    {
+      "name": "ArmoredArmadillo.BallPose13",
+      "address": "90:9B6F",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 13.",
+      "sha256": "D7D1EE81E0DA66FFFD6DA24B43814606E20E2039DC2CE037E9E3E67AAFE5A822"
+    },
+    {
+      "name": "ArmoredArmadillo.BallPose14",
+      "address": "90:9B80",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 14.",
+      "sha256": "53269B0D6871A87F1CF7E09B107E96C82C0B00376D1C24A1D43AE09C6EE694B4"
+    },
+    {
+      "name": "ArmoredArmadillo.BallPose15",
+      "address": "90:9B85",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 15.",
+      "sha256": "DC2C47F7DFD7629FC52C93BCBCF62523786301F4F01E87C5474CBC09E0DE1B5A"
+    },
+    {
+      "name": "ArmoredArmadillo.BallPose16",
+      "address": "90:9B8A",
+      "kind": "Data",
+      "bytes": 9,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 16.",
+      "sha256": "244973C1EF06A619BB1C2626995E11488FFF66B4F32A5B6681D0886EB21F519C"
+    },
+    {
+      "name": "ArmoredArmadillo.BodyScripts",
+      "address": "AF:CCB8",
+      "kind": "Data",
+      "bytes": 46,
+      "encoding": "u16le",
+      "description": "Relative selector offsets.",
+      "sha256": "761BE0EEC8B8CFA08C3646A1DF6F5883E9A938A6B51ACD932C79AA70217965E1"
+    },
+    {
+      "name": "ArmoredArmadillo.BodySelector00",
+      "address": "AF:CCE6",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 0 including its signed loop delta.",
+      "sha256": "6DF852A6CC91842DCE0CD5297E1B33C27075676393A1A390A9D2426091511E3D"
+    },
+    {
+      "name": "ArmoredArmadillo.BodySelector01",
+      "address": "AF:CCEB",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 1 including its signed loop delta.",
+      "sha256": "477F2DF4AE4CC7FED23781BE9A22869246A7AA9344B2DE74B4F1EF9A01228E1D"
+    },
+    {
+      "name": "ArmoredArmadillo.BodySelector02",
+      "address": "AF:CCF9",
+      "kind": "Data",
+      "bytes": 20,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 2 including its signed loop delta.",
+      "sha256": "F0718FA51633CA769ED30AF544F4997EEC613B3B4A16F912BA7B36A94E159DD8"
+    },
+    {
+      "name": "ArmoredArmadillo.BodySelector03",
+      "address": "AF:CD0D",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 3 including its signed loop delta.",
+      "sha256": "AF82BB210CA0FC61494EE11BD30D7107097EB19B77FAEE39A8888CBB6074E66A"
+    },
+    {
+      "name": "ArmoredArmadillo.BodySelector04",
+      "address": "AF:CD1B",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 4 including its signed loop delta.",
+      "sha256": "9AB7C3EB67EBF73CB9FAD48E276992A48B948A8668BAE5765D8E43F3587E8BF3"
+    },
+    {
+      "name": "ArmoredArmadillo.BodySelector05",
+      "address": "AF:CD2C",
+      "kind": "Data",
+      "bytes": 11,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 5 including its signed loop delta.",
+      "sha256": "CDF08508C9049332C015709A191038913FC171CE51701D90680ADCA7B001482E"
+    },
+    {
+      "name": "ArmoredArmadillo.BodySelector06",
+      "address": "AF:CD37",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 6 including its signed loop delta.",
+      "sha256": "50C47D87AF387244EC6FA4BE71AC55238216046AF04D2356384004B9C2BE1EF8"
+    },
+    {
+      "name": "ArmoredArmadillo.BodySelector07",
+      "address": "AF:CD3C",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 7 including its signed loop delta.",
+      "sha256": "5E990ABA7DDC2193962F12105153E25E7C819CA163B93259FCBEEA0F7D33B11E"
+    },
+    {
+      "name": "ArmoredArmadillo.BodySelector08",
+      "address": "AF:CD41",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 8 including its signed loop delta.",
+      "sha256": "DF8E761B7147D608A8278D4254ED34D8B3A834C5EE1DFCD98286AAC7693AAEDA"
+    },
+    {
+      "name": "ArmoredArmadillo.BodySelector09",
+      "address": "AF:CD4F",
+      "kind": "Data",
+      "bytes": 20,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 9 including its signed loop delta.",
+      "sha256": "99D64E67AC5F65D154080052CD551D6D35B619C150B3CC695F721EBDDC454759"
+    },
+    {
+      "name": "ArmoredArmadillo.BodySelector10",
+      "address": "AF:CD63",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 10 including its signed loop delta.",
+      "sha256": "8F5BE3D7A54F288B961FB8D2807D55507A880AAA55B6F6D2F9ECB821FE059570"
+    },
+    {
+      "name": "ArmoredArmadillo.BodySelector11",
+      "address": "AF:CD71",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 11 including its signed loop delta.",
+      "sha256": "5A2B9E09A5853243E92B1549A38716B9EAE6B1A3947CF9CEB97581468F3A4808"
+    },
+    {
+      "name": "ArmoredArmadillo.BodySelector12",
+      "address": "AF:CD82",
+      "kind": "Data",
+      "bytes": 11,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 12 including its signed loop delta.",
+      "sha256": "0BCC71893585C28B0AD397EC46A4A84A6069D3828DFB4D54316D1A6033C8DF3A"
+    },
+    {
+      "name": "ArmoredArmadillo.BodySelector13",
+      "address": "AF:CD8D",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 13 including its signed loop delta.",
+      "sha256": "54A3663D7A7005B088AE38FA279D437756A61E2BD304672597610AB1233AB6AA"
+    },
+    {
+      "name": "ArmoredArmadillo.BodySelector14",
+      "address": "AF:CD95",
+      "kind": "Data",
+      "bytes": 74,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 14 including its signed loop delta.",
+      "sha256": "E5B445FFC6202C095B9635111EB643BBE8387359FEDA3AA81A2EF6D594385F17"
+    },
+    {
+      "name": "ArmoredArmadillo.BodySelector15",
+      "address": "AF:CDDF",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 15 including its signed loop delta.",
+      "sha256": "1FFCC36054B72EF755F4F5E12010062E209A73F2F913E812166F927313C50F7D"
+    },
+    {
+      "name": "ArmoredArmadillo.BodySelector16",
+      "address": "AF:CDE4",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 16 including its signed loop delta.",
+      "sha256": "9BDEEF898EE8FD859CAC90633F3D32DB15E227AF8393C721546EDE90AFC1B25F"
+    },
+    {
+      "name": "ArmoredArmadillo.BodySelector17",
+      "address": "AF:CDE9",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 17 including its signed loop delta.",
+      "sha256": "9BDD12459CF071DDB9E7C9989CF8A148301E8A63B5DCF0056D1983C133634043"
+    },
+    {
+      "name": "ArmoredArmadillo.BodySelector18",
+      "address": "AF:CDEE",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 18 including its signed loop delta.",
+      "sha256": "809A1ACB14F064043D53FE5B49350F6F1286F8428AA725086C3BD45CBB3E96A6"
+    },
+    {
+      "name": "ArmoredArmadillo.BodySelector19",
+      "address": "AF:CDF3",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 19 including its signed loop delta.",
+      "sha256": "A78BD9E09EF0F11D3B351919BF1615F946086C9656B02108E4FCAA0AE6D7E171"
+    },
+    {
+      "name": "ArmoredArmadillo.BodySelector20",
+      "address": "AF:CDF8",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 20 including its signed loop delta.",
+      "sha256": "D1A07272549863C753C7E51971B6F72936D5339F4AEBFCAD4659F29A02A05C69"
+    },
+    {
+      "name": "ArmoredArmadillo.BodySelector21",
+      "address": "AF:CDFD",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 21 including its signed loop delta.",
+      "sha256": "1ABE5A09E819A32C9FAE6492800220D51701DCD1626297A4C962753658DEFC74"
+    },
+    {
+      "name": "ArmoredArmadillo.BodySelector22",
+      "address": "AF:CE0E",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 22 including its signed loop delta.",
+      "sha256": "8D77C449C2E55051CF2E4133B63DA3F5F7EFCE91C619CAC9360471907690854E"
+    },
+    {
+      "name": "ArmoredArmadillo.BallScripts",
+      "address": "AF:CE13",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "u16le",
+      "description": "Relative selector offsets.",
+      "sha256": "38FC9DEC7C05A35B431835F88ED26ED0806FE0056BC38324AF91BB55E90E4CA1"
+    },
+    {
+      "name": "ArmoredArmadillo.BallSelector00",
+      "address": "AF:CE21",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 0 including its signed loop delta.",
+      "sha256": "3C8479DD1AAF7738172FB21046CEAD923AE040D31176AE30998182E6344501A3"
+    },
+    {
+      "name": "ArmoredArmadillo.BallSelector01",
+      "address": "AF:CE2F",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 1 including its signed loop delta.",
+      "sha256": "0E926B56D01508CF761F1E77D3508D4009C31A1E0AB55A4E4B5C558FC6083516"
+    },
+    {
+      "name": "ArmoredArmadillo.BallSelector02",
+      "address": "AF:CE3D",
+      "kind": "Data",
+      "bytes": 11,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 2 including its signed loop delta.",
+      "sha256": "CDDC8E263F38B2656A1DE6D27D661381703205DF17F5E9AFCA7E39BA97FBAECE"
+    },
+    {
+      "name": "ArmoredArmadillo.BallSelector03",
+      "address": "AF:CE48",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 3 including its signed loop delta.",
+      "sha256": "6B5929D08BB89E96BACDB03436C91EBD1F92B22406C4934224C3819101A89B01"
+    },
+    {
+      "name": "ArmoredArmadillo.BallSelector04",
+      "address": "AF:CE56",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 4 including its signed loop delta.",
+      "sha256": "D184837111D2432517136E3F985D5ED3E17A120702B5EA0C741E644F35CF10E6"
+    },
+    {
+      "name": "ArmoredArmadillo.BallSelector05",
+      "address": "AF:CE5B",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 5 including its signed loop delta.",
+      "sha256": "D4C7D987939AB4A39455966AF97CF2CB6D941CC0540D2232D708C9FA52D88AC5"
+    },
+    {
+      "name": "ArmoredArmadillo.BallSelector06",
+      "address": "AF:CE60",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 6 including its signed loop delta.",
+      "sha256": "4100056ACC1039A6DB1109D82D0918B2BA518BDCAAE3FD832A10822E40C547AD"
+    }
+  ]
+}

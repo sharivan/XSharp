@@ -12,6 +12,7 @@ bool allPalettes = false;
 bool soundCalls = false;
 bool x1TerrainArt = false;
 bool x1SnowballArt = false;
+bool x1ArmadilloArt = false;
 bool x1MandrillArt = false;
 bool x1KuwangerArt = false;
 bool x1SnowShooterArt = false;
@@ -68,6 +69,10 @@ try
             case "--x1-tombot-art":
                 x1TombotArt = true;
                 break;
+            case "--x1-armadillo-art":
+                x1ArmadilloArt = true;
+                break;
+
             case "--x1-mandrill-art":
                 x1MandrillArt = true;
                 break;
@@ -244,6 +249,14 @@ try
             throw new ArgumentException("Tombot art requires --x1-tombot-art, one --rom and --output directory.");
         X1TombotArtExporter.Export(RomImage.Load(roms[0]), output);
         Console.WriteLine("Extracted native Tombot body/fragments OAM, palette and animation scripts.");
+        return 0;
+    }
+    if (x1ArmadilloArt)
+    {
+        if (roms.Count != 1 || output == null || args.Length != 5)
+            throw new ArgumentException("Armored Armadillo art requires --x1-armadillo-art, one --rom and --output directory.");
+        X1ArmadilloArtExporter.Export(RomImage.Load(roms[0]), output);
+        Console.WriteLine("Extracted Armadillo poses, palettes and animation scripts.");
         return 0;
     }
     if (x1MandrillArt)

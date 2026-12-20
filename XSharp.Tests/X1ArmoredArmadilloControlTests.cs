@@ -219,7 +219,8 @@ public class X1ArmoredArmadilloControlTests
         Assert.Equal(-0x200, boss.Step(Room).MoveX);
         Assert.Equal(-0x200, boss.Step(Room).MoveX);
         Assert.Equal(0, boss.Step(Room).MoveX);
-        Tick(boss, 96);
+        // $AF:CD95 selector 14 has 22 four-tick records and a 20-tick hold before the release marker.
+        Tick(boss, 104);
         Assert.Equal(State.Counter, boss.State);
         var burst = boss.Step(Room with { FreeShotSlots = capacity });
         Assert.True(burst.Fired);
