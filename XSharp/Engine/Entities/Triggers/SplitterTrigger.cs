@@ -101,9 +101,11 @@ public class SplitterTrigger : BaseTrigger
     protected override void OnTrigger(Entity entity)
     {
         base.OnTrigger(entity);
-        if (!ObserveOutsideTouch(entity))
+        if (!ObserveOutsideTouch(entity) && Engine.EntityLayout(this) == Engine.EntityLayout(entity))
             ObserveSide(entity);
     }
+
+    internal void ForgetObservedSide(Entity entity) => observedSides.Remove(entity.Index);
 
     internal void RestoreObservedSide(Entity entity, SplitterTriggerDirection side) =>
         observedSides[entity.Index] = side;

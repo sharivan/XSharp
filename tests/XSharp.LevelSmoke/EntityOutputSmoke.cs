@@ -72,10 +72,53 @@ internal static class EntityOutputSmoke
         finally { if (File.Exists(movie)) File.Delete(movie); }
         CheckUserLoad();
         CheckTeleportPlayback();
-        Console.WriteLine("Entity I/O passed full restore, 40-frame BK2 replay and explicit user load with trigger occupancy, global counters and muted channels. Teleports, activator filters and delayed simulated contact release also passed.");
+        CheckLayoutTransferPlayback();
+        Console.WriteLine("Entity I/O passed full restore, 40-frame BK2 replay and explicit user load with trigger occupancy, global counters and muted channels. Teleports, activator filters, simulated contact release and delayed layout exits also passed.");
         return 0;
 
         MathCounter Counter(string name) => engine.Entities.OfType<MathCounter>().Single(c => c.TargetName == name);
+
+        void CheckLayoutTransferPlayback()
+        {
+            // Keep the destination inactive. The queued exit still belongs to gameplay.
+            TriggerMultiple FindRemote() => engine.Entities.OfType<TriggerMultiple>().Single(t => t.TargetName == "io_remote");
+            var area = FindRemote();
+            var before = Counter("io_occupancy").Value;
+            area.AddOutput("OnEndTouchAll io_occupancy:Add:1:0.1:1");
+            area.StartTouch(new(area, engine.Player, engine.Player));
+            if (!area.IsTouching(engine.Player))
+                throw new InvalidOperationException("Expected a simulated contact before transfer.");
+            engine.Stage.CreateLayout("io.inactive").Attach(area);
+            string path = Path.Combine(Path.GetTempPath(), $"xsharp-layout-exit-{Guid.NewGuid():N}.bk2");
+            try
+            {
+                engine.Demo.StartRecording(path);
+                var expected = ObserveExit();
+                engine.Demo.StopRecording();
+                engine.Demo.StartPlayback(path);
+                if (!expected.SequenceEqual(ObserveExit()))
+                    throw new InvalidOperationException("Layout exit timing changed after BK2 restoration.");
+                engine.Demo.StopPlayback();
+            }
+            finally { if (File.Exists(path)) File.Delete(path); }
+
+            float[] ObserveExit()
+            {
+                var remote = FindRemote();
+                var counter = Counter("io_occupancy");
+                var trace = new float[12];
+                for (int i = 0; i < trace.Length; i++)
+                {
+                    if (remote.IsTouching(engine.Player) || remote.SimulatedContacts.Length != 0)
+                        throw new InvalidOperationException("A contact survived across layouts.");
+                    runFrame();
+                    trace[i] = counter.Value;
+                    if (trace[i] != before + (i < 5 ? 0 : 1))
+                        throw new InvalidOperationException($"Expected one exit on gameplay tick 6. Tick {i + 1} changed the counter by {trace[i] - before}.");
+                }
+                return trace;
+            }
+        }
 
         void CheckTeleportPlayback()
         {

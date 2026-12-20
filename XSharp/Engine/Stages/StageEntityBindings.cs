@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.HUD;
+using XSharp.Engine.Entities.Triggers;
 
 namespace XSharp.Engine.Stages;
 
@@ -38,6 +39,27 @@ public sealed partial class Stage
         binding.Layout == "gameplay" ? null : GetMenuLayout(binding.Layout) : entity is MenuHUD menu ? GetMenuLayout(menu.LayoutName) : null;
     internal long EntityFrame(Entity entity) => EntityLayout(entity)?.Frame ?? engine.FrameCounter;
 
+    private void TransferEntity(Entity entity, MenuLayout destination)
+    {
+        var previous = EntityLayout(entity);
+        if (ReferenceEquals(previous, destination)) return;
+
+        var source = previous?.Outputs ?? engine.LevelOutputs;
+        source.MoveControllerInputs(entity, destination?.Outputs ?? engine.LevelOutputs);
+        if (entity.contactTriggers == null && entity is not (BaseTrigger or Player)) return;
+
+        // The old output bindings still own the exit. Do not wait for another
+        // contact pass, which may never run while the layout is paused.
+        engine.WithEntityOutputs(source, () =>
+        {
+            engine.ReleaseTriggerContacts(entity);
+            if (entity is BaseTrigger volume) volume.EndLayoutContacts();
+            if (entity is Player)
+                foreach (var item in engine.Entities)
+                    if (item is SplitterTrigger line) line.ForgetObservedSide(entity);
+        });
+    }
+
     internal void AttachEntity(MenuLayout layout, Entity hud, string layer, int order)
     {
         ArgumentNullException.ThrowIfNull(hud);
@@ -45,7 +67,7 @@ public sealed partial class Stage
             throw new ArgumentException("The entity must belong to this stage's entity factory.", nameof(hud));
         if (!layout.Layers.Any(item => item.Name == layer)) throw new ArgumentException("Unknown menu layer.", nameof(layer));
         long previousFrame = EntityFrame(hud);
-        (EntityLayout(hud)?.Outputs ?? engine.LevelOutputs).MoveControllerInputs(hud, layout.Outputs);
+        TransferEntity(hud, layout);
         engine.partition?.Remove(hud);
         if (hud is MenuHUD menu)
         {
@@ -72,7 +94,7 @@ public sealed partial class Stage
             throw new ArgumentException("The entity must belong to this stage's entity factory.", nameof(entity));
         if (!layout.Layers.Any(item => item.Name == layer)) throw new ArgumentException("Unknown gameplay layer.", nameof(layer));
         long previousFrame = EntityFrame(entity);
-        EntityLayout(entity)?.Outputs.MoveControllerInputs(entity, engine.LevelOutputs);
+        TransferEntity(entity, null);
         entityBindings[entity] = new(layout.Name, layer, order);
         RebaseKillDeadline(entity, previousFrame, engine.FrameCounter);
         entity.OnLayoutClockChanged(previousFrame, engine.FrameCounter);

@@ -93,6 +93,7 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
     internal EntitySet<Entity> touchingEntities;
     // Reverse lookup derived from the volumes' serialized contact sets.
     [XSharp.Serialization.NotSerializable] internal XSharp.Util.BitSet contactTriggers;
+    [XSharp.Serialization.NotSerializable] internal bool releasingTriggerContacts;
     internal EntitySet<Entity> childs;
     private EntitySet<Entity> resultSet;
 
@@ -1041,6 +1042,11 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
                 {
                     if (!Alive || MarkedToRemove)
                         return;
+
+                    // A synchronous contact handler can move either participant
+                    // after this pass has collected its candidates.
+                    if (this is Triggers.BaseTrigger && Engine.EntityLayout(this) != Engine.EntityLayout(entity))
+                        continue;
 
                     touchingEntities.Add(entity);
                     OnStartTouch(entity);

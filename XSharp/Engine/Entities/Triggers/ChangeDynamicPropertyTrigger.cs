@@ -44,7 +44,7 @@ public class ChangeDynamicPropertyTrigger : SplitterTrigger
         if (!Streamed || Engine.IsInterfaceEntity(this))
             return;
 
-        if (Enabled && Engine.Player is { Alive: true } player)
+        if (Enabled && GameplayPlayer is { } player)
             ObserveSide(player);
 
         // All three games dispatch the side test before testing the camera margin.
@@ -85,7 +85,7 @@ public class ChangeDynamicPropertyTrigger : SplitterTrigger
     {
         base.OnSplitterTriggerEvent(obj, direction);
 
-        if (obj is not Player || Engine.IsInterfaceEntity(this))
+        if (obj is not Player || !CanAffectGameplay(obj))
             return;
 
         switch (direction)

@@ -18,7 +18,7 @@ public class PlayerCrossingTrigger : SplitterTrigger
     {
         base.OnThink();
         if (Engine.IsInterfaceEntity(this)) return;
-        if (Enabled && Engine.Player is { Alive: true } player)
+        if (Enabled && GameplayPlayer is { } player)
             ObserveSide(player);
         if (KillOnOffscreen && !IsInLiveArea(VectorKind.ORIGIN))
             RetireForProximity();

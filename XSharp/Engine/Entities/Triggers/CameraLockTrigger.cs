@@ -70,9 +70,13 @@ public class CameraLockTrigger : BaseTrigger
     {
         // X3 $00:DA23 skips ordinary camera slots under the door hold.
         // X2's next room also requests a different scroll from the hatch.
-        if (Engine.IsInterfaceEntity(this) || (player.CrossingBossDoor && player.DoorHoldsCameraTriggers))
+        if (!CanAffectGameplay(player) || (player.CrossingBossDoor && player.DoorHoldsCameraTriggers))
             return;
-        ApplyLimitsEvent?.Invoke(this, player);
+        if (ApplyLimitsEvent != null)
+        {
+            ApplyLimitsEvent(this, player);
+            if (!CanAffectGameplay(player)) return;
+        }
         var edges = (MinimumX.HasValue ? CameraConstraintEdges.Left : 0) |
             (MaximumX.HasValue ? CameraConstraintEdges.Right : 0) |
             (MinimumY.HasValue ? CameraConstraintEdges.Top : 0) |

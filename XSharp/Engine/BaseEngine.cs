@@ -5909,6 +5909,27 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         return false;
     }
 
+    // A layout transfer and a removal both end the actor's contacts in
+    // the old layout before its identity there becomes unavailable.
+    internal void ReleaseTriggerContacts(Entity entity)
+    {
+        if (entity.contactTriggers is not { } contacts || entity.releasingTriggerContacts)
+            return;
+
+        entity.releasingTriggerContacts = true;
+        try
+        {
+            // Preserve factory order. A callback may disable a later trigger.
+            for (int i = contacts.FirstSetBit(); i >= 0; i = contacts.FirstSetBit(i + 1))
+            {
+                contacts.Reset(i);
+                if (Entities[i] is BaseTrigger trigger && trigger != entity && trigger.Alive && !trigger.MarkedToRemove)
+                    trigger.EndContactWith(entity);
+            }
+        }
+        finally { entity.releasingTriggerContacts = false; }
+    }
+
     private void RemoveEntityCore(Entity entity, bool force)
     {
         // A parent can die after queuing a child but before its first update.
@@ -5919,19 +5940,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         else if (entity is Sprite sprite)
             RemoveFromRenderLayer(sprites[sprite.Layer], sprite);
 
-        // Contacts and per-occupant cooldowns use factory indices. Notify the
-        // surviving volumes while the outgoing actor still owns its slot.
-        if (entity.contactTriggers is { } contacts)
-        {
-            // Preserve factory order. A callback may disable a later trigger.
-            for (int i = contacts.FirstSetBit(); i >= 0; i = contacts.FirstSetBit(i + 1))
-            {
-                contacts.Reset(i);
-                if (Entities[i] is BaseTrigger trigger && trigger != entity && trigger.Alive && !trigger.MarkedToRemove)
-                    trigger.EndContactWith(entity);
-            }
-        }
-
+        ReleaseTriggerContacts(entity);
         entity.Cleanup();
         entity.Alive = false;
         entity.Dead = true;

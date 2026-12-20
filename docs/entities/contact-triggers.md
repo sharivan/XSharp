@@ -343,6 +343,35 @@ cannot be inferred reliably.
 `XSharp.Tests/LogicalControllerLifetimeTests.cs` exercises respawn, synchronous
 callbacks, manual rearm, queue restoration, capacity and layout transfers.
 
+## Moving contacts between layouts
+
+A contact belongs to one layout. Moving an occupant or the trigger itself
+to another layout ends the affected contacts before the binding changes,
+even if the source is paused and the destination never updates. The source
+layout receives the exit events and keeps its delayed outputs. Moving between
+layers of the same layout preserves contact.
+
+- A physical departure emits the normal exit and stop events. A simulated
+  departure emits the exit only. The last occupant also emits
+  `OnEndTouchAll`. A departure callback cannot add the departing actor back
+  through `StartTouch` during the release.
+- A transferred `trigger_multiple` keeps its activation count and shared
+  wait. A `trigger_hurt` removes only the departing actor's damage deadline.
+  Returning to the area starts a new contact on the next overlap check.
+- Splitters forget the previous side when they leave the layout. Moving the
+  player also invalidates samples held by camera-resident markers outside
+  a physical volume. A new sample establishes a side without inventing a
+  crossing. Menu coordinates cannot activate gameplay checkpoint markers.
+- A synchronous entry callback can move a participant before teleportation
+  or a camera update. The old contact can no longer apply the effect.
+
+`TriggerLayoutTransferTests` covers these transitions, including a move
+during a directional output. In the muted `--entity-io` smoke, the player
+occupies a remote trigger by input. Moving the trigger into an inactive
+menu schedules an exit on the gameplay clock. The host records a BK2
+after the transfer. It checks twelve updates in both runs, with one
+increment on the sixth update and no restored contact.
+
 ## Stage effects and layout boundaries
 
 Layouts may contain the same entity classes. The gameplay camera scans only

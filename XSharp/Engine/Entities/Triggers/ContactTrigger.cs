@@ -48,7 +48,7 @@ public abstract class EntryTrigger : BaseTrigger
     protected override void OnStartTrigger(Entity entity)
     {
         base.OnStartTrigger(entity);
-        TryTrigger(entity);
+        if (IsTouching(entity)) TryTrigger(entity);
     }
 }
 

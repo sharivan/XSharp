@@ -87,7 +87,7 @@ public class CheckpointTriggerOnce : Trigger
             Kill();
             return;
         }
-        if (Enabled && Engine.Player is { Alive: true } player)
+        if (Enabled && GameplayPlayer is { } player)
         {
             // Type 2/$0B compares the integer coordinate before testing the camera margin.
             bool vertical = mode is CheckpointActivation.PastY or CheckpointActivation.AtOrBeforeY;

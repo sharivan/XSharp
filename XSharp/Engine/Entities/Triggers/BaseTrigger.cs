@@ -102,7 +102,7 @@ public abstract class BaseTrigger : Entity, IEnableDisable
     {
         // Source uses the caller, not the original activator of a chain.
         if (!Enabled || endingContacts || context.Caller is not { Alive: true, MarkedToRemove: false } actor ||
-            actor == this || actor is Sprite { IsWorldGeometry: true } ||
+            actor == this || actor.releasingTriggerContacts || actor is Sprite { IsWorldGeometry: true } ||
             actor.Index < 0 || actor.Index >= Engine.Entities.Items.Count || Engine.Entities[actor.Index] != actor ||
             Engine.EntityLayout(actor) != Engine.EntityLayout(this) || !AcceptsSimulatedContact(actor))
             return;
@@ -130,7 +130,11 @@ public abstract class BaseTrigger : Entity, IEnableDisable
         SimulatedContacts = Array.FindAll(SimulatedContacts, index => index != actor.Index);
 
     [Input]
-    public void DisableAndEndTouch()
+    public void DisableAndEndTouch() => EndAllContacts(disable: true);
+
+    internal void EndLayoutContacts() => EndAllContacts(disable: false);
+
+    private void EndAllContacts(bool disable)
     {
         if (endingContacts) return;
         endingContacts = true;
@@ -141,7 +145,8 @@ public abstract class BaseTrigger : Entity, IEnableDisable
             for (int i = touchingEntities.TryGetFirstIndexNotNull(); i >= 0; i = touchingEntities.TryGetNextIndexNotNull(i + 1))
                 if (touchingEntities[i] is { } actor)
                     EndContactWith(actor);
-            Disable();
+            if (disable) Disable();
+            else ClearContacts(); // Also reset out-of-volume observations such as splitter sides.
         }
         finally { endingContacts = false; }
     }
@@ -208,7 +213,7 @@ public abstract class BaseTrigger : Entity, IEnableDisable
             ForgetSimulatedContact(entity);
         else
             ReportEntry(entity, true);
-        if (Enabled)
+        if (Enabled && touchingEntities.Contains(entity))
             OnStartTrigger(entity);
     }
 
@@ -218,15 +223,22 @@ public abstract class BaseTrigger : Entity, IEnableDisable
             (entity.contactTriggers ??= new()).Set(Index);
         bool first = added && OnStartTouchAll != null && touchingEntities.Count == 1;
         base.OnStartTouch(entity);
-        if (first) OnStartTouchAll?.Invoke(this, entity);
+        if (first && touchingEntities.Contains(entity)) OnStartTouchAll?.Invoke(this, entity);
     }
 
     protected override void OnTouching(Entity entity)
     {
         base.OnTouching(entity);
 
-        if (RepeatWhileTouching) TryTrigger(entity);
+        if (RepeatWhileTouching && touchingEntities.Contains(entity)) TryTrigger(entity);
     }
+
+    // A synchronous output can move either participant before the stage effect runs.
+    protected bool CanAffectGameplay(Entity actor) =>
+        !Engine.IsInterfaceEntity(this) && !Engine.IsInterfaceEntity(actor);
+
+    protected Player GameplayPlayer => Engine.Player is { Alive: true, MarkedToRemove: false } player &&
+        !Engine.IsInterfaceEntity(player) ? player : null;
 
     protected virtual bool RepeatWhileTouching => true;
     protected virtual bool Activate(Entity entity) => true;
