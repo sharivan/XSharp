@@ -88,14 +88,36 @@ public sealed class NativeCollectionTests
             ("05 - Sigma Intro 1.mp3", 16.418, 8.226),
             ("20 - Boss Battle.mp3", 57, 28.798),
             ("06 - Sigma Boss Battle.mp3", 55.348, 0.023),
-            ("28 - Sigma Battle.mp3", 35.020, 17.339)
+            ("28 - Sigma Battle.mp3", 35.020, 17.339),
+            ("30 - Sigma Battle 2.mp3", 105.582, 52.020)
         };
         foreach (var track in tracks)
         {
             using var sound = new PrecachedSound(track.File, track.File, factory.FromFile(Path.Combine(sounds, "OST", "X1", track.File)));
             using var helper = new SoundStreamHelper(sound,
                 factory.TimeToBytePosition(sound.Stream, track.Stop), factory.TimeToBytePosition(sound.Stream, track.Loop));
-            Assert.Equal(128, helper.Read(new byte[128], 0, 128));
+            CheckWrap(sound.Stream, helper);
+        }
+    }
+
+    internal static void CheckWrap(IWaveStream pcm, SoundStreamHelper helper)
+    {
+        int before = 37 * pcm.BlockAlign;
+        int after = 241 * pcm.BlockAlign;
+        byte[] expected = new byte[before + after];
+        pcm.Position = helper.StopPoint - before;
+        Assert.Equal(before, pcm.Read(expected, 0, before));
+        pcm.Position = helper.LoopPoint;
+        Assert.Equal(after, pcm.Read(expected, before, after));
+        foreach (int split in new[] { 0, before - pcm.BlockAlign, before, before + pcm.BlockAlign })
+        {
+            byte[] actual = new byte[expected.Length];
+            helper.Position = helper.StopPoint - before;
+            Assert.Equal(split, helper.Read(actual, 0, split));
+            Assert.Equal(actual.Length - split, helper.Read(actual, split, actual.Length - split));
+            Assert.Equal(expected, actual);
+            Assert.Equal(helper.LoopPoint + after, helper.Position);
+            Assert.True(helper.Playing);
         }
     }
 

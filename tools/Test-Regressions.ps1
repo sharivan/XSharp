@@ -78,7 +78,7 @@ try {
     }
     # Native menu/resource lifecycle tests use the host's existing assets rather
     # than duplicating regenerated audio into every test output directory.
-    foreach ($key in 'XSHARP_TEST_GRAPHICS_HOST','XSHARP_TEST_LEVEL_SMOKE') {
+    foreach ($key in 'XSHARP_TEST_GRAPHICS_HOST','XSHARP_TEST_LEVEL_SMOKE','XSHARP_TEST_NATIVE_DISTRIBUTION_HOST') {
         $saved[$key] = [Environment]::GetEnvironmentVariable($key, 'Process')
     }
     $graphicsHost = if ($saved['XSHARP_TEST_GRAPHICS_HOST']) { $saved['XSHARP_TEST_GRAPHICS_HOST'] } else {
@@ -87,6 +87,11 @@ try {
     $graphicsReady = (Test-Path -LiteralPath (Join-Path $graphicsHost 'Assets/Sounds/Native') -PathType Container)
     foreach ($game in 'X1','X2','X3') {
         $graphicsReady = $graphicsReady -and (Test-Path -LiteralPath (Join-Path $graphicsHost "XSharp.Assets.$game.dll") -PathType Leaf)
+    }
+    if ($graphicsReady -and -not $saved['XSHARP_TEST_NATIVE_DISTRIBUTION_HOST'] -and
+        (Test-Path -LiteralPath (Join-Path $graphicsHost 'Assets/Sounds/Native/X1/Music/manifest.json')) -and
+        (Get-ChildItem -LiteralPath (Join-Path $graphicsHost 'Assets/Sounds/Native/X1/Music') -Filter '*.mp3' -Recurse -File | Select-Object -First 1)) {
+        $env:XSHARP_TEST_NATIVE_DISTRIBUTION_HOST = $graphicsHost
     }
     $demoRoot = @('Debug', 'Release') | ForEach-Object {
         Join-Path $repo "XSharpDemo/bin/$_/net9.0-windows7.0"

@@ -1,6 +1,8 @@
 using System.Reflection;
+using System.Security.Cryptography;
 using System.Text.Json;
 using XSharp.Assets;
+using XSharp.Engine.Sound;
 using Xunit;
 
 namespace XSharp.Audio.Tests;
@@ -9,10 +11,71 @@ public sealed class NativeDistributionPackageTests
 {
     private sealed class DistributionAttribute : FactAttribute
     {
-        public DistributionAttribute()
+        public DistributionAttribute(bool requiresSource = false)
         {
             if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("XSHARP_TEST_NATIVE_DISTRIBUTION_HOST")))
                 Skip = "Set XSHARP_TEST_NATIVE_DISTRIBUTION_HOST to the MP3 Sandbox build directory.";
+            else if (requiresSource && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("XSHARP_TEST_NATIVE_AUDIO")))
+                Skip = "Set XSHARP_TEST_NATIVE_AUDIO to the canonical Native asset directory.";
+        }
+    }
+
+    [Distribution]
+    public void DistributedMusicWrapsOnTheExactDecodedPcmFrames()
+    {
+        string host = Environment.GetEnvironmentVariable("XSHARP_TEST_NATIVE_DISTRIBUTION_HOST")!;
+        var factory = new NAudioWaveStreamFactory();
+        foreach (string game in new[] { "X1", "X2", "X3" })
+        {
+            var manifest = AudioAssetManifest.Load(Path.Combine(host, "Assets", "Sounds", "Native", game, "Music", "manifest.json"));
+            var loops = manifest.Entries.Values.Where(e => e.Loop != null).ToArray();
+            Assert.NotEmpty(loops);
+            foreach (var entry in loops)
+            {
+                using var sound = new PrecachedSound("music", entry.FilePath, factory.FromFile(entry.FilePath), entry);
+                entry.ValidateContent(sound.Stream);
+                var range = entry.GetByteRange(sound.Stream);
+                Assert.Equal(sound.Stream.Length, range.Stop);
+                using var helper = new SoundStreamHelper(sound, range.Stop, range.Loop);
+                NativeCollectionTests.CheckWrap(sound.Stream, helper);
+            }
+        }
+    }
+
+    [Distribution(requiresSource: true)]
+    public void DistributedOstOmitsCoverArtAndPreservesTheEntireDecodedTrack()
+    {
+        string host = Environment.GetEnvironmentVariable("XSHARP_TEST_NATIVE_DISTRIBUTION_HOST")!;
+        string sources = Environment.GetEnvironmentVariable("XSHARP_TEST_NATIVE_AUDIO")!;
+        string directory = Path.Combine(host, "Assets", "Sounds", "OST", "X1");
+        var tracks = Directory.GetFiles(directory, "*.mp3");
+        Assert.NotEmpty(tracks);
+        int reduced = 0;
+        foreach (string path in tracks)
+        {
+            string original = Path.Combine(sources, "..", "OST", "X1", Path.GetFileName(path));
+            var source = File.ReadAllBytes(original);
+            var package = File.ReadAllBytes(path);
+            if (source.AsSpan(0, System.Math.Min(1024, source.Length)).IndexOf("APIC"u8) >= 0)
+            {
+                Assert.True(package.Length < source.Length, path);
+                reduced++;
+            }
+            else
+                Assert.Equal(source, package);
+            Assert.Equal(DecodedHash(original), DecodedHash(path));
+        }
+        Assert.True(reduced > 0);
+
+        static byte[] DecodedHash(string path)
+        {
+            using var pcm = new NAudioWaveStreamFactory().FromFile(path);
+            using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+            byte[] buffer = new byte[65536];
+            int read;
+            while ((read = pcm.Read(buffer, 0, buffer.Length)) > 0)
+                hash.AppendData(buffer, 0, read);
+            return hash.GetHashAndReset();
         }
     }
 

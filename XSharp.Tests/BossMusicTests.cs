@@ -188,6 +188,22 @@ public sealed class BossMusicTests : IDisposable
         Assert.Equal((@"OST\X1\05 - Sigma Intro 1.mp3", 16.418, 8.226), played.Single());
         typeof(Boss).GetMethod("OnPlayBossBattleOST", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(boss, null);
         Assert.Equal((@"OST\X1\28 - Sigma Battle.mp3", 35.020, 17.339), played.Last());
+        engine.StopBossBattleOST();
+        Assert.False(stream.Object.Playing);
+    }
+
+    [Fact]
+    public void WolfSigmaUsesItsOwnLongTrackAndStopsIndependentlyOfOtherMusic()
+    {
+        engine.PrecacheSound("Wolf Sigma Battle", @"OST\X1\30 - Sigma Battle 2.mp3");
+        engine.PlayWolfSigmaBatleOST();
+        Assert.Equal((@"OST\X1\30 - Sigma Battle 2.mp3", 105.582, 52.020), played.Single());
+        engine.StopBossBattleOST();
+        Assert.False(stream.Object.Playing);
+
+        engine.PlayOST("Boss Intro", 13, 6.328125);
+        engine.StopBossBattleOST();
+        Assert.True(stream.Object.Playing);
     }
 
     public void Dispose()

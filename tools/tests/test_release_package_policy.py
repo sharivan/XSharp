@@ -31,6 +31,59 @@ def pack_script(text):
 
 @unittest.skipUnless(shutil.which("dotnet"), "MSBuild is required")
 class IncrementalDemoMusicTests(unittest.TestCase):
+    def test_compact_ost_preserves_text_padding_audio_and_unknown_formats(self):
+        def size(n):
+            return bytes((n >> shift) & 127 for shift in (21, 14, 7, 0))
+
+        def frame(name, value):
+            return name + size(len(value)) + bytes(2) + value
+
+        def tag(body):
+            return b"ID3\x04\0\0" + size(len(body)) + body + b"mpeg payload"
+
+        title = frame(b"TIT2", b"title")
+        art = frame(b"APIC", b"x" * 17000)
+        other = frame(b"TPE1", b"artist") + bytes(20)
+        tracks = {
+            "covered": tag(title + art + other),
+            "bare": tag(title + other),
+            "multiple": tag(art + art),
+            "flagged": tag(art).replace(b"ID3\x04\0\0", b"ID3\x04\0\x40"),
+            "invalid": tag(art + b"junk"),
+            "truncated": tag(art)[:-32],
+            "other": b"unknown",
+        }
+        with tempfile.TemporaryDirectory(prefix="ost copies ") as tmp:
+            root = Path(tmp)
+            build = root / "build"
+            build.mkdir()
+            for name in ("AuthoredMusic.targets", "PrepareOstCopies.cs"):
+                shutil.copyfile(REPO / "build" / name, build / name)
+            source = root / "XSharp/Assets/Sounds/OST/X1"
+            source.mkdir(parents=True)
+            for key, data in tracks.items():
+                (source / (key + ".mp3")).write_bytes(data)
+            project = root / "test.proj"
+            project.write_text("""<Project>
+              <PropertyGroup><IntermediateOutputPath>obj/</IntermediateOutputPath></PropertyGroup>
+              <ItemGroup>
+                <_SourceItemsToCopyToOutputDirectory Include="$(MSBuildProjectDirectory)/XSharp/Assets/Sounds/OST/X1/*.mp3" />
+                <ResolvedFileToPublish Include="@(_SourceItemsToCopyToOutputDirectory)" />
+              </ItemGroup>
+              <Import Project="build/AuthoredMusic.targets" />
+              <Target Name="Check" DependsOnTargets="PrepareBuildOst;PreparePublishOst">
+                <Copy SourceFiles="@(_SourceItemsToCopyToOutputDirectory)" DestinationFolder="bin" />
+                <Copy SourceFiles="@(ResolvedFileToPublish)" DestinationFolder="publish" />
+              </Target>
+            </Project>""")
+            subprocess.run(["dotnet", "msbuild", str(project), "-target:Check", "-nologo"], check=True)
+            for key, data in tracks.items():
+                filename = key + ".mp3"
+                self.assertEqual((source / filename).read_bytes(), data)
+                for folder in ("bin", "publish"):
+                    expected = tracks["bare"] if key == "covered" else data
+                    self.assertEqual((root / folder / filename).read_bytes(), expected)
+
     def test_prunes_only_unchanged_fortress_copies_in_demo_outputs(self):
         project = REPO / "XSharpDemo/XSharpDemo.csproj"
         music = Path("Assets/Sounds/OST/X1")

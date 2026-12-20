@@ -96,4 +96,5 @@
     <MSBuild Projects="../build/PrunePenguinMusic.proj"
              Properties="DemoOutput=$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(PublishDir)'))" />
   </Target>
+  <Import Project="../build/AuthoredMusic.targets" />
 </Project>

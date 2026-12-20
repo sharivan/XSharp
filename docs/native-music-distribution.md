@@ -172,3 +172,61 @@ dotnet run --project tests/XSharp.LevelSmoke -c Release -- --penguin 2 "--conten
 dotnet run --project tests/XSharp.BosspiderSmoke -c Release
 python -m unittest tools.tests.test_release_package_policy
 ```
+
+## Authored music packaging and playback verification
+
+The ten older OST files use their own timing, separate from the extracted
+stage banks. Seven contain the same size ID3v2.4 APIC frame. Neither Windows
+host uses that cover art. `build/AuthoredMusic.targets` substitutes intermediate
+copies under each host's obj directory after its own file exclusions, for
+both build and publish. The original MP3s remain intact. The task drops
+only a single picture frame in a plain ID3v2.4 tag and updates its size.
+Text, padding, encoder delay metadata and MPEG audio are preserved. Other
+tag versions, flags, invalid sizes and multiple pictures pass through.
+
+| Host OST only | Tracks | Previous bytes | Current bytes | Saved |
+| --- | ---: | ---: | ---: | ---: |
+| Penguin Demo | 4 | 5,024,510 | 4,547,158 | 477,352 |
+| LevelSandbox | 10 | 17,696,224 | 14,354,760 | 3,341,464 |
+
+These are file sizes before archive compression. The Demo tracks form a
+subset of the Sandbox tracks. Whole-file SHA-256 of the decoded PCM from
+the engine's NAudio/NLayer backend matches for each source and package
+pair. The synthetic release-policy test checks metadata and unchanged audio
+bytes, including safe fallback when a tag cannot be rewritten.
+
+The authored Penguin file decodes to 89.808 seconds with the engine decoder.
+The stage loops at 83 seconds back to 50.152 seconds. The unused 6.808 seconds
+are shorter than one 32.848-second period. Keep them for full-file playback
+and saved positions. No new loop points were inferred from waveform similarity.
+
+An offline diagnostic found a large waveform step in X2 preset $29.
+The larger absolute channel difference from the last signed 16-bit sample
+to the first loop sample was 18,928 units in the installed MP3, about 39.7
+times the RMS first difference of the previous 100 ms across both channels.
+An independent FFmpeg stereo PCM16 decode measured 15,379 units (39.0 times
+RMS) in the source FLAC and 14,592 (49.81 times RMS) in the MP3. The step
+already exists before distribution. The decoder-dependent size warrants
+review but cannot establish a duplicated cycle or a new loop point.
+
+The Wolf Sigma battle entry point used the ordinary 63.240-second boss track
+with a 105.582-second end. Its existing 52.020 to 105.582 second range now
+uses track 30, already registered in the Sigma precache. Ending a battle also
+stops Jedi and Wolf Sigma cues when present, without stopping unrelated music.
+This checks the music entry points only. It does not establish encounter timing.
+
+For each of the 82 native loop entries (80 distinct MP3 paths) and eight
+authored ranges the tests compare 37 PCM frames before and 241 after the
+exclusive stop against direct decoded reads. One buffer crosses the boundary.
+Other reads split immediately before, at and after it. They check the exact
+cursor and active channel after wrapping. These checks verify transport,
+not whether the waveform itself has an audible transient or whether a shorter
+musical period is perceptually acceptable.
+
+```powershell
+$env:XSHARP_TEST_NATIVE_AUDIO = (Resolve-Path XSharp/Assets/Sounds/Native).Path
+$env:XSHARP_TEST_NATIVE_DISTRIBUTION_HOST = (Resolve-Path XSharp.LevelSandbox/bin/Release/net9.0-windows7.0).Path
+dotnet test XSharp.Audio.Tests -c Release --filter "FullyQualifiedName~NativeDistributionPackageTests|FullyQualifiedName~ExistingAuthoredMusicTimeRanges"
+dotnet test XSharp.Tests -c Release --filter FullyQualifiedName~BossMusicTests
+python -m unittest tools.tests.test_release_package_policy
+```

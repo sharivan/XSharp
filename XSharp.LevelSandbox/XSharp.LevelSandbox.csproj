@@ -63,4 +63,5 @@
     <Content Include="Assets/Levels/catalog.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <Import Project="../build/NativeAudioAssets.targets" />
+  <Import Project="../build/AuthoredMusic.targets" />
 </Project>

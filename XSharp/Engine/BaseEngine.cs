@@ -6236,9 +6236,16 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public void StopBossBattleOST()
     {
-        StopOST("Boss Battle");
-        if (precachedSoundsByName.ContainsKey("Sigma Boss Battle"))
-            StopOST("Sigma Boss Battle");
+        StopIfCached("Boss Battle");
+        StopIfCached("Sigma Boss Battle");
+        StopIfCached("Jedi Sigma Battle");
+        StopIfCached("Wolf Sigma Battle");
+
+        void StopIfCached(string name)
+        {
+            if (precachedSoundsByName.ContainsKey(name))
+                StopOST(name);
+        }
     }
 
     public void StopSound(int channelIndex)
@@ -6647,7 +6654,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public void PlayWolfSigmaBatleOST()
     {
-        PlayOST("Boss Battle", 105.582, 52.020);
+        PlayOST("Wolf Sigma Battle", 105.582, 52.020);
     }
 
     public void PlayVictorySound()

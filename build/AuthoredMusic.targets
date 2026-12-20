@@ -1,0 +1,42 @@
+<Project>
+  <UsingTask TaskName="PrepareOstCopies" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <Task>
+      <Code Type="Class" Language="cs" Source="$(MSBuildThisFileDirectory)PrepareOstCopies.cs" />
+    </Task>
+  </UsingTask>
+
+  <!-- Import after any host-specific exclusions. Only substitute input files
+       for this host, retaining TargetPath and RelativePath from the SDK. -->
+  <PropertyGroup>
+    <_OstSource>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '../XSharp/Assets/Sounds/OST/X1'))</_OstSource>
+  </PropertyGroup>
+  <Target Name="PrepareBuildOst" AfterTargets="GetCopyToOutputDirectoryItems" Condition="'$(DesignTimeBuild)' != 'true'">
+    <ItemGroup>
+      <_BuildTrack Include="@(_SourceItemsToCopyToOutputDirectory)"
+                   Condition="'%(Extension)' == '.mp3' and '%(RootDir)%(Directory)' == '$(_OstSource)'" />
+    </ItemGroup>
+    <PrepareOstCopies Tracks="@(_BuildTrack)" Cache="$(IntermediateOutputPath)ost" Condition="'@(_BuildTrack)' != ''">
+      <Output TaskParameter="Prepared" ItemName="_BuildCopy" />
+    </PrepareOstCopies>
+    <ItemGroup>
+      <_SourceItemsToCopyToOutputDirectory Remove="@(_BuildTrack)" />
+      <_SourceItemsToCopyToOutputDirectory Include="@(_BuildCopy)" />
+      <AllItemsFullPathWithTargetPath Remove="@(_BuildTrack)" />
+      <AllItemsFullPathWithTargetPath Include="@(_BuildCopy)" />
+    </ItemGroup>
+  </Target>
+  <Target Name="PreparePublishOst" AfterTargets="ComputeFilesToPublish" Condition="'$(DesignTimeBuild)' != 'true'">
+    <ItemGroup>
+      <_PublishTrack Include="@(ResolvedFileToPublish)"
+                     Condition="'%(Extension)' == '.mp3' and '%(RootDir)%(Directory)' == '$(_OstSource)'" />
+    </ItemGroup>
+    <PrepareOstCopies Tracks="@(_PublishTrack)" Cache="$(IntermediateOutputPath)ost" Condition="'@(_PublishTrack)' != ''">
+      <Output TaskParameter="Prepared" ItemName="_PublishCopy" />
+    </PrepareOstCopies>
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(_PublishTrack)" />
+      <ResolvedFileToPublish Include="@(_PublishCopy)" />
+    </ItemGroup>
+  </Target>
+</Project>
