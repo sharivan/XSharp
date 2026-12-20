@@ -26,7 +26,7 @@ public partial class CommonEnemyIntegrationTests
     [InlineData(0, 0, 1792)]
     public void X3CameraOverlapUsesSlotOrderAfterReuse(ushort wideSlot, ushort narrowSlot, int right)
     {
-        PrepareX3Locks();
+        PrepareCameraLocks();
         engine.Camera.SetOrigin(1664, 560, false);
         engine.CameraConstraintsBox = new Box(0, 0, 4096, 2048);
         Player player = engine.Entities.Create<Player>(new { Origin = new Vector(1600, 576) });
@@ -61,11 +61,13 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Theory]
-    [InlineData(0)]
-    [InlineData(15)]
-    public void X3DiagonalScanReservesHorizontalColumnBeforeVerticalStrip(int occupied)
+    [InlineData("X2", 0)]
+    [InlineData("X2", 15)]
+    [InlineData("X3", 0)]
+    [InlineData("X3", 15)]
+    public void CameraDiagonalScanReservesHorizontalColumnBeforeVerticalStrip(string game, int occupied)
     {
-        PrepareX3Locks();
+        PrepareCameraLocks(game: game);
         CameraLockTrigger Place(int x, int y) =>
             engine.AddCameraLockTrigger(new Box(x, y, 32, 32), [], Vector.NULL_VECTOR).Target;
         var vertical = Place(64, 260);
@@ -82,22 +84,22 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(occupied == 0 ? 0x1D38 : 0, vertical.CameraEventSlotAddress);
     }
 
-    private static System.IO.Compression.ZipArchive OpenX3CameraPackage(string stage,
+    private static System.IO.Compression.ZipArchive OpenCameraPackage(string stage, string game = "X3",
         [System.Runtime.CompilerServices.CallerFilePath] string source = "") =>
         System.IO.Compression.ZipFile.OpenRead(Path.Combine(Path.GetDirectoryName(source)!,
-            $"../XSharp.LevelSandbox/Assets/Levels/X3/{stage}.xlevel"));
+            $"../XSharp.LevelSandbox/Assets/Levels/{game}/{stage}.xlevel"));
 
     [Theory]
     [InlineData(3392, 1376, true)]
     [InlineData(4160, 1632, false)]
     public void X3CoincidentBackgroundAndPaletteMarkersCompeteForLastSlotInSourceOrder(int x, int y, bool backgroundFirst)
     {
-        using var zip = OpenX3CameraPackage("00");
+        using var zip = OpenCameraPackage("00");
         using var stream = zip.GetEntry("entities/entities.json")!.Open();
         using var entries = JsonDocument.Parse(stream);
         using var events = zip.GetEntry("events/native.json")!.Open();
         using var native = JsonDocument.Parse(events);
-        PrepareX3Locks(entries.RootElement.EnumerateArray().Where(row =>
+        PrepareCameraLocks(entries.RootElement.EnumerateArray().Where(row =>
             (row.GetProperty("ClassName").GetString() is "trigger_background_scroll" or "trigger_change_dynamic_property") &&
             JsonLevelLoader.Position(row.GetProperty("Properties").GetProperty("origin")) == new Vector(x, y)),
             native.RootElement);
@@ -119,13 +121,54 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(backgroundFirst ? 0 : 0x1E08, palette.CameraEventSlotAddress);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void X2CameraIntroAdmitsAtNativeMarkerThenRetiresUsingRectangle(bool limited)
+    {
+        using var zip = OpenCameraPackage("00", "X2");
+        using var stream = zip.GetEntry("entities/entities.json")!.Open();
+        using var entries = JsonDocument.Parse(stream);
+        PrepareCameraLocks(entries.RootElement.EnumerateArray().Where(row =>
+            row.GetProperty("ClassName").GetString() == "trigger_camera_lock"), game: "X2", limited: limited);
+        var region = Assert.Single(engine.Entities.OfType<CameraLockTrigger>(), r => r.Hitbox.Left == 1248);
+        var scanner = Assert.Single(engine.Entities.OfType<CameraEventSpawner>());
+        void Scroll(int left)
+        {
+            engine.Camera.SetOrigin(left + 128, 640, false);
+            scanner.OnCameraUpdated();
+        }
+        Scroll(1023);
+        Assert.False(region.Spawning);
+        Scroll(1024);
+        Assert.True(region.Spawning);
+        FinishSpawn(region);
+        Assert.Equal(new Vector(1280, 608), region.Origin);
+        Assert.Equal(new Vector(1280, 600), region.Hitbox.Center);
+        Assert.Equal(limited ? 0x1D18 : 0, region.CameraEventSlotAddress);
+        Scroll(1376);
+        region.PreThink();
+        region.DoFrame();
+        Assert.False(region.MarkedToRemove);
+        Scroll(1377);
+        region.PreThink();
+        region.DoFrame();
+        Assert.True(region.MarkedToRemove);
+        Assert.Equal(0, region.CameraEventSlotAddress);
+        FinishRemoval(region);
+        Scroll(1312);
+        Assert.False(region.Spawning);
+        Scroll(1311);
+        Assert.True(region.Spawning);
+    }
+
     [Fact]
     public void X3CameraTerrainEntranceFollowsFourLocksInTheSameColumn()
     {
-        using var zip = OpenX3CameraPackage("02");
+        using var zip = OpenCameraPackage("02");
         using var stream = zip.GetEntry("entities/entities.json")!.Open();
         using var entries = JsonDocument.Parse(stream);
-        PrepareX3Locks(entries.RootElement.EnumerateArray().Where(row =>
+        PrepareCameraLocks(entries.RootElement.EnumerateArray().Where(row =>
             row.GetProperty("ClassName").GetString() is "trigger_camera_lock" or "logic_camera_group"));
         var scanner = Assert.Single(engine.Entities.OfType<CameraEventSpawner>());
         engine.Camera.SetOrigin(1151 + 128, 660 + 128, false);
@@ -141,14 +184,15 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(0x1D58, column[4].CameraEventSlotAddress);
     }
 
-    private void PrepareX3Locks(IEnumerable<JsonElement>? rows = null, JsonElement? native = null)
+    private void PrepareCameraLocks(IEnumerable<JsonElement>? rows = null, JsonElement? native = null,
+        string game = "X3", bool limited = true)
     {
         PrepareEventSpawning();
-        engine.UseOriginalObjectSlots = true;
+        engine.UseOriginalObjectSlots = limited;
         foreach (var type in new[] { typeof(CameraLockTrigger), typeof(CameraGroup), typeof(ChangeDynamicPropertyTrigger), typeof(BackgroundScrollTrigger) })
             Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
         var fixture = LevelPackageTests.Fixture();
-        fixture["level.json"]["game"] = "X3";
+        fixture["level.json"]["game"] = game;
         if (native.HasValue)
             fixture["events/native.json"] = JsonSerializer.SerializeToNode(native.Value)!;
         fixture["entities/entities.json"].AsArray().Add(JsonSerializer.SerializeToNode(new
@@ -183,7 +227,7 @@ public partial class CommonEnemyIntegrationTests
     [InlineData(64, 225, true)]
     public void X3CameraLockUsesEntryPointForAdmissionAndWholeRegionForRetirement(int left, int top, bool retire)
     {
-        PrepareX3Locks();
+        PrepareCameraLocks();
         var region = Assert.Single(engine.Entities.OfType<CameraLockTrigger>());
         var scanner = Assert.Single(engine.Entities.OfType<CameraEventSpawner>());
         scanner.OnCameraUpdated();
@@ -214,7 +258,7 @@ public partial class CommonEnemyIntegrationTests
     [Fact]
     public void X3CameraSplittersAndTerrainCompeteWithLocksOnlyInTheSmallEventPool()
     {
-        PrepareX3Locks();
+        PrepareCameraLocks();
         var region = Assert.Single(engine.Entities.OfType<CameraLockTrigger>());
         var resident = engine.AddCameraLockTrigger(new Box(0, 0, 120, 64), []).Target;
         Assert.True(resident.Spawning);

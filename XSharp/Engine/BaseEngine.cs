@@ -2123,7 +2123,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             int priority = entity.ControllerPriority;
             if (priority != 0) return 19L * priority;
-            // X3 00:DB5D visits the 16 type-2 slots after ordinary actors.
+            // X2 00:D05E and X3 00:DB5D visit the 16 type-2 slots after ordinary actors.
             // A reused low slot must run before a surviving higher slot,
             // even with a player profile from another game.
             if (entity.CameraEventSlotAddress is >= 0x1D18 and < 0x1E18)

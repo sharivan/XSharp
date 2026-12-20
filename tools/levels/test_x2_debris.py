@@ -22,6 +22,28 @@ class DebrisTests(unittest.TestCase):
         self.assertEqual("2,4", settings["Properties"]["CheckpointMaterials"])
         self.assertEqual(["4", "6"], [o["parameter"] for o in line["Outputs"]])
 
+    def test_crossings_keep_their_slots_among_other_camera_markers(self):
+        from hooks import x2_debris
+
+        # Two crossings in one column with an unrelated enemy between them.
+        events = [dict(type=kind, id=code, x=64, y=y, subtype=0)
+                  for y, (kind, code) in enumerate(((2, 0), (2, 28), (3, 0), (2, 29), (2, 21), (2, 11)))]
+        rows = [dict(ClassName=name, Properties={}) for name in
+                ("trigger_camera_lock", "trigger_change_dynamic_property", "trigger_checkpoint")]
+        entries = {"level.json": b'{"id":"X2/06"}',
+                   "checkpoints/checkpoints.json": b'[]',
+                   "events/native.json": json.dumps(events).encode(),
+                   "entities/entities.json": json.dumps(rows).encode()}
+        x2_debris.apply(entries, ROOT)
+        first = entries.copy()
+        x2_debris.apply(entries, ROOT)
+        self.assertEqual(first, entries)
+        result = json.loads(entries["entities/entities.json"])
+        self.assertEqual(["trigger_camera_lock", "trigger_player_crossing", "trigger_player_crossing",
+                          "trigger_change_dynamic_property", "trigger_checkpoint", "env_debris_material"],
+                         [r["ClassName"] for r in result])
+        self.assertEqual(["Vertical", "Horizontal"], [r["Properties"]["orientation"] for r in result[1:3]])
+
     def test_debris_checkpoints_and_bidirectional_boundaries(self):
         expected = {0: [(4416, 624, "Vertical", 2, 0)], 3: [(704, 1488, "Vertical", 0, 5)],
                     6: [(4230, 944, "Horizontal", 4, 6)],

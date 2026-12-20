@@ -58,18 +58,39 @@ class NativeEventHandlersTests(unittest.TestCase):
                 self.assertEqual(code[125:128], call)
                 self.assertEqual(code[131:140], bytes.fromhex("69 20 00 85 00 C6 06 D0 F1"))
 
-    @unittest.skipUnless(ROMS["X3"].is_file(), "Provide the supported X3 ROM.")
-    def test_x3_camera_lock_dispatch_player_bounds_and_retirement(self):
-        rom = ROMS["X3"].read_bytes()
+    @unittest.skipUnless(ROMS["X2"].is_file(), "Provide the supported X2 ROM.")
+    def test_x2_camera_lock_dispatch_player_bounds_and_retirement(self):
+        rom = ROMS["X2"].read_bytes()
         rom = rom[len(rom) % 32768:]
+        allocator = struct.unpack_from("<H", rom, 0x5A75 + 2 * 2)[0]
+        self.assertEqual(allocator, 0xDACB)
+        self.assertEqual(rom[0x5ACB:0x5AE5], bytes.fromhex(
+            "C2 30 A2 18 1D BD 00 00 F0 2A 8A 18 69 10 00 AA E0 18 1E 90 F0 E2 20 A9 01 6B"))
+        self.check_camera_dispatch(rom, 0xD05E, 0xF838)
+        for address, length, digest in (
+            (0x02EB1C, 15, "46303ab5b468f2ffaee0c9a24d01480c34e02c98d4e500daf69a3619a76b8550"),
+            (0x02EB2B, 110, "7498d98f67fca84de57c4db9f0cbfacb83bb7bb57800580833eb3a70744b0a78"),
+            (0x02EB99, 80, "20db41fa38bda27970a6c99845d3985e864f055558798a9291c281983291aee0"),
+        ):
+            pc = (address >> 16) * 32768 + (address & 32767)
+            self.assertEqual(hashlib.sha256(rom[pc:pc + length]).hexdigest(), digest, hex(address))
+
+    def check_camera_dispatch(self, rom, first, table):
         # Standard and restricted type-2 passes both advance the direct page
         # by 16 from 1D18 through 1E08, calling the same event table.
-        for start, branch in ((0xDB5D, 0xF0), (0xDB7E, 0x10)):
+        for start, branch in ((first, 0xF0), (first + 33, 0x10)):
             pc = start & 32767
             dispatch = rom[pc:pc + 33]
             self.assertEqual(dispatch[:10], bytes.fromhex("C2 20 A9 18 1D 5B E2 30 A5 00"))
             self.assertEqual(dispatch[10], branch)
-            self.assertEqual(dispatch[16:30], bytes.fromhex("FC CF F6 C2 21 7B 69 10 00 C9 18 1E 90 E7"))
+            self.assertEqual(dispatch[16:30], struct.pack("<BH", 0xFC, table) +
+                             bytes.fromhex("C2 21 7B 69 10 00 C9 18 1E 90 E7"))
+
+    @unittest.skipUnless(ROMS["X3"].is_file(), "Provide the supported X3 ROM.")
+    def test_x3_camera_lock_dispatch_player_bounds_and_retirement(self):
+        rom = ROMS["X3"].read_bytes()
+        rom = rom[len(rom) % 32768:]
+        self.check_camera_dispatch(rom, 0xDB5D, 0xF6CF)
         for address, length, digest in (
             (0x03DD76, 15, "7e3a070299e5cc65c6617dcb1981b76e3f6c318ffef58609b2390b2f16aa52d0"),
             (0x03DD85, 110, "246dda0a1ad1feb9b4fb826cc851ac6779fb45e2c824b96c291465f1d165c04a"),

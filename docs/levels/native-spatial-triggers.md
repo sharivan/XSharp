@@ -19,6 +19,33 @@ pending spawn, re-entry into the freed slot and a Disk Boy shield created
 after its neighboring placement. Direct scripted enemies outside the
 camera reader still depend on their individual allocation paths.
 
+### X2 streamed camera locks and shared controller slots
+
+The same reader dispatches type 2 through 00:DA79 to 00:DACB. It scans
+16 records of 16 bytes from 1D18 through 1E08 for the first empty word.
+When all are occupied the reader skips the event. The standard pass at
+00:D05E and restricted pass at 00:D07F both walk those records in ascending
+order through the table at 00:F838. The restricted pass tests the sign
+bit of the state byte. The slot-order regression covers ordinary updates.
+
+Event 00 at 02:EB1C resolves its rectangle through 02:EBE9. The marker
+in the event stream controls admission. At 02:EB53 the integer player
+coordinates select which limits to write. At 02:EB99 the entire rectangle
+determines retirement, with the same asymmetric edges as X3 below. For
+example the first X2/00 marker is (1280,608), eight pixels below the
+rectangle center. With scroll Y at 512 the marker enters on rightward
+scroll from X=1023 to 1024. The rectangle ends at 1312, so it survives
+at X=1376 and leaves at 1377. Returning left exposes its column at 1311.
+
+The exporter writes relative markers for all 312 X2 camera locks.
+Regeneration checks their order alongside 162 dynamic splitters,
+32 checkpoints and six debris crossings in the package and recompiled
+project. X2/12 has none. The debris hook inserts crossings in source order
+even when two events share a column. The optional original slot limit
+applies to these streamed controllers. The camera bands and retirement
+test also apply with unlimited slots. Other native event types can still
+occupy slots in the original, so this is not a complete occupancy trace.
+
 ### Admission order during diagonal scrolling
 
 X1 00:DC61, X2 00:DC59 and X3 00:DE43 call their column readers at
@@ -123,9 +150,9 @@ occupied on a particular gameplay route.
 
 The exporter stores CameraEntryOffset relative to the region origin so
 moving the region in a project also moves its marker. Omitting the offset
-keeps the lock resident, including existing X1 and X2 projects. The X3
-package test reconstructs every marker from the offset and matches the
-original event coordinates including duplicates.
+keeps authored locks and legacy X2 projects resident. The X1 Intro has
+a separate native placement lookup. The X2 and X3 package tests reconstruct
+each marker and check the original coordinates and order, including duplicates.
 
 LevelSmoke --terrain-blocks checks both entrances of X3/02, the eight
 successive admissions, both scroll edges, retirement, and re-entry after

@@ -24,7 +24,7 @@ public class CameraLockTrigger : BaseTrigger
         base.OnThink();
         if (!SpawnOnNear || !SpawnOnCameraColumn || !CameraEntryOffset.HasValue || X1RegionIndex.HasValue ||
             Engine.IsInterfaceEntity(this)) return;
-        // X3 03:DDF3 runs after the player test. Both axes use 384 pixels,
+        // X2 02:EB99 and X3 03:DDF3 run after the player test. Both axes use 384 pixels,
         // including the bottom edge of the original 256-pixel scroll page.
         if (OutsideCameraRegion(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor()))
             RetireForProximity();

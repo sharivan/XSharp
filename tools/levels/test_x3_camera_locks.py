@@ -21,7 +21,7 @@ class CameraLocks(unittest.TestCase):
                 reordered = entities.copy()
                 reordered[a], reordered[b] = reordered[b], reordered[a]
                 with self.assertRaisesRegex(ValueError, "camera marker order mismatch"):
-                    tool.validate_x3_marker_order(events, reordered, 0)
+                    tool.validate_marker_order(events, reordered, "X3", 0)
 
     def test_x3_streamed_markers_follow_source_row_order(self):
         import regenerate_levels as tool
@@ -31,12 +31,12 @@ class CameraLocks(unittest.TestCase):
             with self.subTest(stage=stage), zipfile.ZipFile(root / f"{stage:02}.xlevel") as package:
                 events = json.loads(package.read("events/native.json"))
                 entities = json.loads(package.read("entities/entities.json"))
-                tool.validate_x3_marker_order(events, entities, stage)
+                tool.validate_marker_order(events, entities, "X3", stage)
                 if stage == 2:
                     index = next(i for i, e in enumerate(entities) if e["ClassName"] == "logic_camera_group")
                     entities.insert(0, entities.pop(index))
                     with self.assertRaisesRegex(ValueError, "camera marker order mismatch"):
-                        tool.validate_x3_marker_order(events, entities, stage)
+                        tool.validate_marker_order(events, entities, "X3", stage)
 
     def test_x3_overlapping_camera_edges(self):
         from itertools import combinations
@@ -65,19 +65,24 @@ class CameraLocks(unittest.TestCase):
                                       [(e.get("MinimumX"), e["MaximumX"]) for e in active])
         self.assertEqual((26, 10), (pairs, conflicts))
 
-    def test_x3_camera_entry_points_reconstruct_original_coordinates(self):
-        root = Path(__file__).resolve().parents[2] / "XSharp.LevelSandbox/Assets/Levels/X3"
-        for stage in range(15):
-            with self.subTest(stage=stage), zipfile.ZipFile(root / f"{stage:02}.xlevel") as package:
-                events = json.loads(package.read("events/native.json"))
-                expected = [(e["x"], e["y"]) for e in events if e["type"] == 2 and e["id"] == 0]
-                actual = []
-                for entry in json.loads(package.read("entities/entities.json")):
-                    if entry["ClassName"] != "trigger_camera_lock":
-                        continue
-                    props = entry["Properties"]
-                    box = props.get("boundingBox") or props["boudingBox"]
-                    self.assertIn("CameraEntryOffset", props)
-                    actual.append(tuple(int(box["origin"][key]) + int(props["CameraEntryOffset"][key])
-                                        for key in ("x", "y")))
-                self.assertCountEqual(expected, actual)
+    def test_camera_entry_points_reconstruct_original_coordinates(self):
+        import regenerate_levels as tool
+
+        root = Path(__file__).resolve().parents[2] / "XSharp.LevelSandbox/Assets/Levels"
+        for game, count in (("X2", 13), ("X3", 15)):
+            for stage in range(count):
+                with self.subTest(game=game, stage=stage), zipfile.ZipFile(root / game / f"{stage:02}.xlevel") as package:
+                    events = json.loads(package.read("events/native.json"))
+                    entities = json.loads(package.read("entities/entities.json"))
+                    expected = [(e["x"], e["y"]) for e in events if e["type"] == 2 and e["id"] == 0]
+                    actual = []
+                    for entry in entities:
+                        if entry["ClassName"] != "trigger_camera_lock":
+                            continue
+                        props = entry["Properties"]
+                        box = props.get("boundingBox") or props["boudingBox"]
+                        self.assertIn("CameraEntryOffset", props)
+                        actual.append(tuple(int(box["origin"][key]) + int(props["CameraEntryOffset"][key])
+                                            for key in ("x", "y")))
+                    self.assertEqual(expected, actual)
+                    tool.validate_marker_order(events, entities, game, stage)

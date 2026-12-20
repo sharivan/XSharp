@@ -109,12 +109,12 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
             else if (entity is Enemies.Enemy enemy && (Engine.UseOriginalObjectSlots && !Engine.Content.AdmitCameraEnemy(Engine, enemy)
                 || !TryReserveX3Enemy(enemy)))
                 continue;
-            else if (Engine.UseOriginalObjectSlots && Engine.CurrentGame == Content.OriginalGame.X3 &&
+            else if (Engine.UseOriginalObjectSlots && Engine.CurrentGame is Content.OriginalGame.X2 or Content.OriginalGame.X3 &&
                     entity is Logical.CameraGroup or Triggers.CameraLockTrigger or Triggers.ChangeDynamicPropertyTrigger
                         or Triggers.CheckpointTriggerOnce or Triggers.PlayerCrossingTrigger)
             {
-                // Type 2 controllers have a separate bank of 16 small slots.
-                var events = SnesObjectPoolController.GetOrCreate(Engine, 0x1D18, 16, 16, Content.OriginalGame.X3);
+                // Type 2 uses a separate bank of 16 controllers in both games.
+                var events = SnesObjectPoolController.GetOrCreate(Engine, 0x1D18, 16, 16, Engine.CurrentGame);
                 if (!events.TryReserveUntilDeath(entity, out var slot)) continue;
                 entity.CameraEventSlotAddress = slot.Address;
             }
