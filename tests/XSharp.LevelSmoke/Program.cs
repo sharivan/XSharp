@@ -487,6 +487,8 @@ internal static class Program
                 return BranchListenerSmoke.Run(engine);
             if (args.Contains("--line-output"))
                 return LineOutputSmoke.Run(engine);
+            if (args.Contains("--logic-case"))
+                return LogicCaseSmoke.Run(engine);
             if (args.Contains("--math-remap"))
                 return MathRemapSmoke.Run(engine);
             if (args.Contains("--authoring"))

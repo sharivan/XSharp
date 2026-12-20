@@ -31,6 +31,8 @@ public sealed record EntityIOValue(EntityIOValueKind Kind, string Json = null, s
     {
         if (value == null)
             return Null;
+        if (value is EntityIOValue payload)
+            return payload;
         if (value is Entity entity)
         {
             string handle = token(entity);

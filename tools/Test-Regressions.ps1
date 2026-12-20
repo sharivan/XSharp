@@ -126,6 +126,7 @@ try {
         try {
             foreach ($case in @(
                 'X1/08 2 entity-io'
+                'X1/08 2 logic-case'
                 'X1/02 2 chameleon'
                 'X1/11 0 chameleon'
                 'X1/05 1 eagle'

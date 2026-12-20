@@ -706,15 +706,24 @@ public sealed partial class EntityOutputSystem
             var parameters = method.GetParameters();
             if (parameters.Count(p => p.ParameterType == typeof(EntityIOContext)) > 1 ||
                 parameters.Count(p => p.ParameterType != typeof(EntityIOContext)) > 1 ||
-                parameters.Any(p => p.ParameterType != typeof(EntityIOContext) && !EntitySchema.Supported(p.ParameterType)))
+                parameters.Any(p => p.ParameterType != typeof(EntityIOContext) && !SupportsPayload(p.ParameterType)))
                 throw new InvalidDataException("Entity input requires at most one supported value and one EntityIOContext.");
             var args = parameters.Select(p => p.ParameterType == typeof(EntityIOContext) ? (object) context : ConvertPayload(payload, p.ParameterType, context, legacyValue)).ToArray();
             method.Invoke(target, args);
         });
     }
 
+    // A routing entity may inspect a textual projection while retaining the
+    // complete value for a forwarded output. This is not a map property type.
+    private static bool SupportsPayload(Type type) => type == typeof(EntityIOValue) || EntitySchema.Supported(type);
+
+    internal string PayloadText(EntityIOValue value) =>
+        (string) ConvertPayload(value, typeof(string), CurrentContext, false);
+
     private object ConvertPayload(EntityIOValue payload, Type type, EntityIOContext context, bool legacyValue)
     {
+        if (type == typeof(EntityIOValue))
+            return payload;
         bool entityType = typeof(Entity).IsAssignableFrom(type);
         if (payload.Kind == EntityIOValueKind.EntityHandle)
         {
@@ -855,7 +864,7 @@ public sealed partial class EntityOutputSystem
             if (caller < 0 && parameters.Length > 0 && value != 0 && activator != 0 && typeof(Entity).IsAssignableFrom(parameters[0].ParameterType))
                 caller = 0;
             if (value < 0)
-                value = Array.FindLastIndex(parameters, p => !typeof(Entity).IsAssignableFrom(p.ParameterType) && EntitySchema.Supported(p.ParameterType));
+                value = Array.FindLastIndex(parameters, p => !typeof(Entity).IsAssignableFrom(p.ParameterType) && SupportsPayload(p.ParameterType));
             if (activator < 0)
             {
                 // Existing delegates conventionally use (source, activator, value). New entity-valued
@@ -867,7 +876,7 @@ public sealed partial class EntityOutputSystem
                         break;
                     }
             }
-            if (value >= 0 && (value == caller || value == activator || !EntitySchema.Supported(parameters[value].ParameterType)) ||
+            if (value >= 0 && (value == caller || value == activator || !SupportsPayload(parameters[value].ParameterType)) ||
                 activator >= 0 && (activator == caller || !typeof(Entity).IsAssignableFrom(parameters[activator].ParameterType)) ||
                 caller >= 0 && !typeof(Entity).IsAssignableFrom(parameters[caller].ParameterType))
                 throw new InvalidDataException("Invalid entity output argument roles.");

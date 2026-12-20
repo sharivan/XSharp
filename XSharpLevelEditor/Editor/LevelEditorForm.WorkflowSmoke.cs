@@ -25,6 +25,16 @@ public partial class LevelEditorForm
         counterFields["startvalue"]!.ResetValue(counterView);
         Need(counterView.GetProperties()["InitialValue"] != null, "The canonical field should return after reset.");
 
+        var router = new LevelEditing.ProjectEntity { ClassName = "logic_case" };
+        counterDocument.AddEntity(router);
+        var caseSchema = form.Definition(router)?.Schema;
+        Need(caseSchema?.Inputs.Any(i => i.Name == "PickRandomShuffle") == true &&
+            caseSchema.Outputs.Any(o => o.Name == "OnCase16"), "Missing logic_case inputs or outputs.");
+        var caseView = new EntityInspector(counterDocument, router.Id, caseSchema);
+        caseView.GetProperties()["Case16"]!.SetValue(caseView, "Exit");
+        Need(counterDocument.Project.Entities.Single(e => e.Id == router.Id).Properties["Case16"]!.GetValue<string>() == "Exit",
+            "The final logic_case label was not stored as text.");
+
         var timer = document.Project.Entities.First(e => e.ClassName == "logic_timer");
         var view = new EntityInspector(document, timer.Id, form.Definition(timer)?.Schema);
         var fields = view.GetProperties();
