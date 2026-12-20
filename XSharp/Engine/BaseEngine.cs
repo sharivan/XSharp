@@ -5906,9 +5906,16 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         // Contacts and per-occupant cooldowns use factory indices. Notify the
         // surviving volumes while the outgoing actor still owns its slot.
-        foreach (var observer in aliveEntities)
-            if (observer is BaseTrigger trigger && trigger != entity && !trigger.MarkedToRemove)
-                trigger.EndContactWith(entity);
+        if (entity.contactTriggers is { } contacts)
+        {
+            // Preserve factory order. A callback may disable a later trigger.
+            for (int i = contacts.FirstSetBit(); i >= 0; i = contacts.FirstSetBit(i + 1))
+            {
+                contacts.Reset(i);
+                if (Entities[i] is BaseTrigger trigger && trigger != entity && trigger.Alive && !trigger.MarkedToRemove)
+                    trigger.EndContactWith(entity);
+            }
+        }
 
         entity.Cleanup();
         entity.Alive = false;

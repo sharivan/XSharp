@@ -88,6 +88,8 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
     private bool wasOutOfLiveArea;
 
     internal EntitySet<Entity> touchingEntities;
+    // Reverse lookup derived from the volumes' serialized contact sets.
+    [XSharp.Serialization.NotSerializable] internal XSharp.Util.BitSet contactTriggers;
     internal EntitySet<Entity> childs;
     private EntitySet<Entity> resultSet;
 
@@ -1117,10 +1119,12 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
 
     protected virtual void OnCleanup()
     {
-        foreach (Entity child in childs)
-            child.Parent = null;
-
-        childs.Clear();
+        if (childs.Count != 0)
+        {
+            foreach (Entity child in childs)
+                child.Parent = null;
+            childs.Clear();
+        }
         touchingEntities.Clear();
 
         Parent = null;

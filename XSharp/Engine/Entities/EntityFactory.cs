@@ -436,6 +436,11 @@ public class EntityFactory : IndexedNamedFactory<Entity>
             lastEntity = serializer.ReadEntityReference();
         }
         finally { restoringReferences = false; }
+
+        // A trigger may precede or follow its occupants in the snapshot.
+        foreach (var entity in entities)
+            if (entity is Triggers.BaseTrigger trigger)
+                trigger.RestoreContactIndex(this);
     }
 
     public override void Serialize(ISerializer output)

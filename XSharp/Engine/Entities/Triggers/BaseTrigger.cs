@@ -91,10 +91,34 @@ public abstract class BaseTrigger : Entity, IEnableDisable
     }
 
     // Disabled volumes do not see departures. Re-enabling starts a fresh contact.
-    protected virtual void ClearContacts() => touchingEntities.Clear();
+    protected virtual void ClearContacts()
+    {
+        if (touchingEntities.Count == 0) return;
+        foreach (var actor in touchingEntities)
+            actor.contactTriggers?.Reset(Index);
+        touchingEntities.Clear();
+    }
+
+    protected override void OnCleanup()
+    {
+        ClearContacts();
+        base.OnCleanup();
+    }
+
+    internal void RestoreContactIndex(EntityFactory factory)
+    {
+        for (int i = touchingEntities.TryGetFirstIndexNotNull(); i >= 0; i = touchingEntities.TryGetNextIndexNotNull(i + 1))
+        {
+            if (i < factory.Items.Count && factory[i] is { } actor)
+                (actor.contactTriggers ??= new()).Set(Index);
+            else
+                touchingEntities.Remove(i); // An older snapshot can retain an already freed slot.
+        }
+    }
 
     protected override void OnStartTouch(Entity entity)
     {
+        (entity.contactTriggers ??= new()).Set(Index);
         bool first = OnStartTouchAll != null && touchingEntities.Count == 1;
         base.OnStartTouch(entity);
         if (first) OnStartTouchAll?.Invoke(this, entity);
@@ -130,6 +154,7 @@ public abstract class BaseTrigger : Entity, IEnableDisable
 
     protected override void OnEndTouch(Entity entity)
     {
+        entity.contactTriggers?.Reset(Index);
         bool last = OnEndTouchAll != null && touchingEntities.Count == 0;
         base.OnEndTouch(entity);
         if (last) OnEndTouchAll?.Invoke(this, entity);
