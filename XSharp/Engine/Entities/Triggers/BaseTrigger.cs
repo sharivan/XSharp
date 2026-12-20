@@ -4,7 +4,7 @@ namespace XSharp.Engine.Entities.Triggers;
 
 public delegate void TriggerEvent(BaseTrigger source, Entity activator);
 
-public abstract class BaseTrigger : Entity
+public abstract class BaseTrigger : Entity, IEnableDisable
 {
     private Box hitbox = Box.EMPTY_BOX;
 
@@ -28,8 +28,24 @@ public abstract class BaseTrigger : Entity
     public bool Enabled
     {
         get => CheckTouchingEntities;
-        set => CheckTouchingEntities = value;
+        set
+        {
+            if (value == CheckTouchingEntities) return;
+            CheckTouchingEntities = value;
+            if (!value) ClearContacts();
+        }
     }
+
+    [Property]
+    public bool StartDisabled
+    {
+        get => GetConfigurationValue(nameof(StartDisabled), false);
+        set => SetConfigurationValue(nameof(StartDisabled), value);
+    }
+
+    [Input] public void Enable() => Enabled = true;
+    [Input] public void Disable() => Enabled = false;
+    [Input] public virtual void Toggle() => Enabled = !Enabled;
 
     public uint Triggers
     {
@@ -45,9 +61,15 @@ public abstract class BaseTrigger : Entity
         protected set;
     } = 0;
 
-    protected BaseTrigger()
+    protected override void OnSpawn()
     {
+        Triggers = 0;
+        if (StartDisabled) Disable();
+        base.OnSpawn();
     }
+
+    // Disabled volumes do not see departures. Re-enabling starts a fresh contact.
+    protected virtual void ClearContacts() => touchingEntities.Clear();
 
     protected override void OnStartTouch(Entity entity)
     {
@@ -61,7 +83,15 @@ public abstract class BaseTrigger : Entity
     {
         base.OnTouching(entity);
 
-        if (Enabled && (MaxTriggers == 0 || Triggers < MaxTriggers))
+        if (RepeatWhileTouching) TryTrigger(entity);
+    }
+
+    protected virtual bool RepeatWhileTouching => true;
+    protected virtual bool Activate(Entity entity) => true;
+
+    protected void TryTrigger(Entity entity)
+    {
+        if (Enabled && (MaxTriggers == 0 || Triggers < MaxTriggers) && Activate(entity))
         {
             Triggers++;
             OnTrigger(entity);

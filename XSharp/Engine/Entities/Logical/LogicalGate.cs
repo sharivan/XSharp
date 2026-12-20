@@ -19,25 +19,26 @@ public class LogicalGate : LogicalEntity
     [Output]
     public event LogicalGateValueEvent OutValue;
 
+    // Applying a map definition must not fire intermediate values while wiring the pins.
     [Property]
     public LogicalGateMode Mode
     {
         get => mode;
-        set => SetMode(value);
+        set { mode = value; Eval(); }
     }
 
     [Property]
     public bool InValueA
     {
         get => inValueA;
-        set => SetValueA(value);
+        set { inValueA = value; Eval(); }
     }
 
     [Property]
     public bool InValueB
     {
         get => inValueB;
-        set => SetValueB(value);
+        set { inValueB = value; Eval(); }
     }
 
     [Property]
@@ -61,6 +62,10 @@ public class LogicalGate : LogicalEntity
 
             case LogicalGateMode.OR:
                 Result = inValueA || inValueB;
+                break;
+
+            case LogicalGateMode.NOT:
+                Result = !inValueA;
                 break;
 
             case LogicalGateMode.NAND:
@@ -99,7 +104,7 @@ public class LogicalGate : LogicalEntity
         if (!Enabled)
             return;
 
-        Mode = type;
+        mode = type;
         EvalTest();
     }
 
@@ -119,7 +124,7 @@ public class LogicalGate : LogicalEntity
         if (!Enabled)
             return;
 
-        inValueA = value;
+        inValueB = value;
         EvalTest();
     }
 

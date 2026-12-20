@@ -8,9 +8,6 @@ public class TriggerPush : BaseTrigger
     [Property] public Vector Push { get; set; }
     [Property] public bool OnlyMoving { get; set; }
 
-    [Input] public void Enable() => Enabled = true;
-    [Input] public void Disable() => Enabled = false;
-
     protected override bool CheckTouching(Entity entity)
     {
         if (entity is not Player player)

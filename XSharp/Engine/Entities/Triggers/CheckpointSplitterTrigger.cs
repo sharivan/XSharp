@@ -52,30 +52,36 @@ public class CheckpointSplitterTrigger : SplitterTrigger
         private set;
     }
 
-    public CheckpointSplitterTrigger()
+    protected override void OnSpawn()
     {
+        lastCheckpoint = null;
+        base.OnSpawn();
     }
 
     protected override void OnSplitterTriggerEvent(Entity obj, SplitterTriggerDirection direction)
     {
         base.OnSplitterTriggerEvent(obj, direction);
 
-        if (obj is Player)
+        if (obj is not Player || Checkpoint == null) return;
+
+        if (direction == CheckpointDirection)
         {
-            if (direction == CheckpointDirection)
-            {
-                LastObjectTile = Engine.ObjectTile;
-                LastBackgroundTile = Engine.BackgroundTile;
-                LastPalette = Engine.Palette;
-                LastCheckpoint = Engine.CurrentCheckpoint;
-                LastCameraConstraintBox = Engine.CameraConstraintsBox;
-                Engine.CurrentCheckpoint = Checkpoint;
-            }
-            else
-            {
-                Engine.SetCheckpoint(LastCheckpoint, LastObjectTile, LastBackgroundTile, LastPalette);
-                Engine.CameraConstraintsBox = LastCameraConstraintBox;
-            }
+            if (Engine.CurrentCheckpoint == Checkpoint) return;
+            LastObjectTile = Engine.ObjectTile;
+            LastBackgroundTile = Engine.BackgroundTile;
+            LastPalette = Engine.Palette;
+            LastCheckpoint = Engine.CurrentCheckpoint;
+            LastCameraConstraintBox = Engine.CameraConstraintsBox;
+            Engine.CurrentCheckpoint = Checkpoint;
+            return;
         }
+
+        // A reverse-first crossing has no saved state. Do not roll back a
+        // newer checkpoint installed by another trigger, either.
+        var previous = LastCheckpoint;
+        lastCheckpoint = null;
+        if (previous == null || Engine.CurrentCheckpoint != Checkpoint) return;
+        Engine.SetCheckpoint(previous, LastObjectTile, LastBackgroundTile, LastPalette);
+        Engine.CameraConstraintsBox = LastCameraConstraintBox;
     }
 }

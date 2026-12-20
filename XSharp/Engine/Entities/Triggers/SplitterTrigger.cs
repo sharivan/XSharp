@@ -71,6 +71,12 @@ public class SplitterTrigger : BaseTrigger
         base.OnSpawn();
     }
 
+    protected override void ClearContacts()
+    {
+        base.ClearContacts();
+        observedSides.Clear();
+    }
+
     protected virtual bool ObserveOutsideTouch(Entity entity) => false;
 
     protected override void OnStartTrigger(Entity entity)

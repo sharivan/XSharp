@@ -218,7 +218,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
     public void Unlock() => Locked = false;
 
     [Input("Toggle")]
-    public void Toggle()
+    public override void Toggle()
     {
         if (Locked || crossing || Effect == null)
             return;

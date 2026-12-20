@@ -107,7 +107,7 @@ public class CheckpointTriggerOnce : Trigger
     {
         base.OnStartTrigger(obj);
 
-        if (!Triggered && obj is Player && Activation == CheckpointActivation.Touch)
+        if (!Triggered && obj is Player && Activation == CheckpointActivation.Touch && Checkpoint != null)
         {
             RememberCheckpoint();
             Engine.CurrentCheckpoint = Checkpoint;

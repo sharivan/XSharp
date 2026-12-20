@@ -23,8 +23,11 @@ public class LogicalBranch : LogicalEntity
         set => SetValue(value);
     }
 
-    public LogicalBranch()
+    protected override void OnPostSpawn()
     {
+        base.OnPostSpawn();
+        // A disabled input rejects changes, but must retain the map's configured value.
+        value = GetConfigurationValue(nameof(Value), value);
     }
 
     [Input]

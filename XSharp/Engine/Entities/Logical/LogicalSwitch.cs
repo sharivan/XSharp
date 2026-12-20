@@ -65,8 +65,11 @@ public class LogicalSwitch : LogicalEntity
         set => SetValue(value);
     }
 
-    public LogicalSwitch()
+    protected override void OnPostSpawn()
     {
+        base.OnPostSpawn();
+        // A disabled input rejects changes, but must retain the map's configured value.
+        value = GetConfigurationValue(nameof(Value), value);
     }
 
     [Input]
