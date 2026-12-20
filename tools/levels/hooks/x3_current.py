@@ -28,8 +28,10 @@ def apply(entries, repo):
         motor = target + "_motor"
         receiver, = [e for e in entities if e["ClassName"] == "func_breakable"
                      and e["Properties"].get("targetname") == motor]
-        patch, = [output for output in receiver["Outputs"] if output["input"] == "Apply"]
-        receiver["Outputs"] = [{"id": str(uuid.uuid5(uuid.NAMESPACE_URL, "xsharp/X3/04/" + motor)),
-                                "output": "OnBreak", "target": target, "input": "Disable", "parameter": ""},
-                               patch]
+        for event, suffix in (("OnBreak", ""), ("OnRestoreBroken", "/restore")):
+            action, = [o for o in receiver["Outputs"] if o["input"] == "Apply" and o["output"] == event]
+            key_id = str(uuid.uuid5(uuid.NAMESPACE_URL, "xsharp/X3/04/" + motor + suffix))
+            receiver["Outputs"] = [o for o in receiver["Outputs"] if o["id"] != key_id]
+            receiver["Outputs"].insert(receiver["Outputs"].index(action), {
+                "id": key_id, "output": event, "target": target, "input": "Disable", "parameter": ""})
     entries[key] = json.dumps(entities).encode()

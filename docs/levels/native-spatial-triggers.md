@@ -112,8 +112,32 @@ order. 03:C81A checks scroll 1E5D against the half-open range from
 06:E043 + 4 * group after the last allocation. Outside the range the
 next update retires the group at 03:C7E7. XSharp retires only the
 named placements and retains their outputs. Destroyed members stay
-absent and their map patches stay applied. Replay of broken flags at
-07:BAC5 is still pending.
+absent as damage receivers.
+
+### Destruction flags and re-entry
+
+07:B9D8 reads a 16-byte row at 06:BE51 + 16 * index. The word at +0C
+is the destruction mask for this stage. A fresh break at 07:BA73 sets
+the bit in 1FE0 with TSB, starts a four-update countdown at actor +36
+and then calls 07:BAC5. Initialization also calls 07:BAC5. When the
+bit is already set it writes the foreground through 02:C411 immediately
+and sets the state bytes at +01/+02 to 04/01. This bypasses the hit
+and the normal delay. The two motors use masks 1 and 2, matching 39:BB9F.
+
+The exporter reads DestructionMask for 23 placements across X3/01, 02,
+03, 04, 06 and 08. OnBreak retains the four-update delay. OnRestoreBroken
+reapplies the same patch without firing OnBreak. Both outputs switch off
+the corresponding current on X3/04. The dormant placement stores GroupBroken
+in its serialized parameters. Camera re-entry checks for a free enemy slot
+when native capacity is enabled. The partial BSNES importer restores the
+flagged placements before the first camera scan. Reload the stage first
+if the incoming state needs an intact block that has already been broken.
+
+Coverage is limited to latched destruction flags. Import treats them as
+settled even during the four-update window. The lifetime of the native
+noncolliding slot after initialization, including the retained countdown
+byte, is not simulated. 00:9B2E clears 1FE0 conditionally on 1FB6. The
+full set of checkpoint and death transitions still needs validation.
 
 With UseOriginalObjectSlots enabled on an X3 map, camera-spawned enemies
 and these terrain receivers share 15 slots at 0D18 (stride 40 hex).

@@ -7,6 +7,7 @@ using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Items;
+using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Entities.Triggers;
 using XSharp.Gameplay.X1;
 using XSharp.Math.Fixed;
@@ -43,6 +44,13 @@ namespace XSharp.Engine
             var bounds = World.ForegroundLayout.BoundingBox;
             if (position.X < bounds.Left || position.Y < bounds.Top || position.X >= bounds.Right || position.Y >= bounds.Bottom)
                 throw new InvalidDataException("The recorded player lies outside the current level.");
+            if (start.Game == OriginalGame.X3 && start.PlayerInitialized)
+            {
+                var flags = BinaryPrimitives.ReadUInt16LittleEndian(start.LowRam.Span[0x1FE0..]);
+                if (Entities.OfType<Breakable>().Any(b => b.SpawnWithGroup && b.GroupBroken &&
+                    b.DestructionMask != 0 && (flags & b.DestructionMask) == 0))
+                    throw new InvalidDataException("Reload the stage before importing a movie with intact terrain.");
+            }
             return position;
         }
 
@@ -216,10 +224,27 @@ namespace XSharp.Engine
                 X1DropImport.Restore(this, ram, SpawnImportedActor);
                 RestoreX1CameraLocks(ram);
             }
+            if (start.Game == OriginalGame.X3 && start.PlayerInitialized)
+                RestoreX3Terrain(ram);
             RestartImportedCameraEvents(restored);
             if (enemies != null && start.PlayerInitialized)
                 RestoreX1DynamicLines(ram);
             RefreshImportedHudOrigins();
+        }
+
+        // 07:BA7A latches the flag on a fresh break. On an already destroyed
+        // placement 07:BAC5 writes the map without replaying the weapon hit.
+        internal void RestoreX3Terrain(ReadOnlySpan<byte> ram)
+        {
+            if (CurrentGame != OriginalGame.X3) return;
+            int flags = BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1FE0..]);
+            if (flags == 0) return;
+            var blocks = Entities.OfType<Breakable>().Where(b => b.SpawnWithGroup &&
+                (flags & b.DestructionMask) != 0).ToArray();
+            if (blocks.Length == 0) return;
+            foreach (var block in blocks)
+                block.RestoreBroken();
+            EntityOutputs.Drain();
         }
 
         // The restored camera replaces the checkpoint before the first

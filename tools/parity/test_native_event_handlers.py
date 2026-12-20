@@ -165,7 +165,8 @@ class NativeEventHandlersTests(unittest.TestCase):
                         self.assertEqual(expected, dict(rule.split("=") for rule in props[name][field].split(";")))
                         if field == "WeaponDamage":
                             self.assertCountEqual(expected.keys(), props[name]["AcceptedWeapons"].split(","))
-                    x, y, box, dx, dy, patch, _, _, box2 = struct.unpack_from("<HHHhhBBHH", bank6, 0xBE51 + 16 * index)
+                    x, y, box, dx, dy, patch, _, mask, box2 = struct.unpack_from("<HHHhhBBHH", bank6, 0xBE51 + 16 * index)
+                    self.assertEqual(mask, props[name]["DestructionMask"])
                     self.assertEqual(props[name]["origin"], {"x": str(x), "y": str(y)})
                     for key, pointer in zip(("Bounds", "SecondaryBounds"), filter(None, (box, box2))):
                         cx, cy, w, h = struct.unpack_from("bbBB", bank6, pointer)

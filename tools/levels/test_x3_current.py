@@ -19,7 +19,11 @@ class CurrentTests(unittest.TestCase):
             self.assertEqual({"gravity_well:normal": "0", "gravity_well:charged": "0",
                               "ride_armor:punch": "16", "ride_armor:dash_punch": "16"},
                              dict(rule.split("=") for rule in props["WeaponDamage"].split(";")))
-            connection, patch = motor["Outputs"]
+            connection, patch, shutdown, restore = motor["Outputs"]
+            self.assertEqual(4, len({o["id"] for o in motor["Outputs"]}))
+            for original, restored in ((connection, shutdown), (patch, restore)):
+                self.assertEqual(("OnRestoreBroken", original["input"], original["target"], 0),
+                                 (restored["output"], restored["input"], restored["target"], restored.get("delay", 0)))
             self.assertEqual(("OnBreak", props["targetname"] + "_patch", "Apply", 4),
                              (patch["output"], patch["target"], patch["input"], patch["delay"] * 60))
             self.assertFalse(props["ReplaceMapOnBreak"])

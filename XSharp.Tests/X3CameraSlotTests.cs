@@ -9,10 +9,7 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void X3CameraEnemiesAndTerrainShareCapacityAndSkipFailedAllocations(bool bounded)
+    private Breakable[] PrepareTerrainGroup(bool bounded, int count)
     {
         PrepareEventSpawning();
         foreach (var type in new[] { typeof(Breakable), typeof(CameraGroup) })
@@ -24,12 +21,75 @@ public partial class CommonEnemyIntegrationTests
         using var archive = LevelPackageTests.Archive(fixture);
         Set("customLevel", new JsonLevelLoader(LevelPackage.Read(archive)));
         engine.Camera.SetOrigin(128, 128, false);
-        var actors = Enumerable.Range(0, 16).Select(i =>
+        return Enumerable.Range(0, count).Select(i =>
         {
             var actor = engine.Entities.Create<Breakable>(new { Origin = new Vector(50 + i, 128) }).Target;
             actor.Place();
             return actor;
         }).ToArray();
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void X3DestroyedTerrainReplaysOnlyItsRestoreOutputAndRespectsCapacity(bool bounded)
+    {
+        var actors = PrepareTerrainGroup(bounded, 15);
+        Breakable Block(string name, int mask, bool group = true)
+        {
+            var block = engine.Entities.Create<Breakable>(new
+            {
+                Origin = new Vector(160, 128), SpawnWithGroup = group, DestructionMask = mask
+            }).Target;
+            block.TargetName = name;
+            block.Place(false);
+            return block;
+        }
+        var first = Block("first", 1);
+        var second = Block("second", 0x100);
+        var intact = Block("intact", 2);
+        var unrelated = Block("unrelated", 1, false);
+        var entrance = engine.Entities.Create<CameraGroup>(new
+        {
+            Origin = new Vector(180, 128), Members = "first,second,intact", MinimumScrollX = 0, MaximumScrollX = 320
+        }).Target;
+        entrance.Place();
+        var outputs = new List<string>();
+        foreach (var block in new[] { first, second, intact, unrelated })
+        {
+            block.RestoredBroken += e => outputs.Add(e.TargetName);
+            block.Broken += _ => outputs.Add("break");
+        }
+        var ram = new byte[8192];
+        ram[0x1FE0] = ram[0x1FE1] = 1;
+        engine.RestoreX3Terrain(ram);
+        Assert.Equal(new[] { "first", "second" }, outputs);
+        Assert.False(intact.GroupBroken || unrelated.GroupBroken);
+        Assert.Single(engine.Entities.OfType<CameraEventSpawner>()).OnCameraUpdated();
+        FinishSpawn(entrance);
+        void Tick()
+        {
+            entrance.PreThink();
+            entrance.DoFrame();
+            entrance.PostThink();
+        }
+        outputs.Clear();
+        Tick();
+        Assert.Equal(bounded ? Array.Empty<string>() : new[] { "first" }, outputs);
+        actors[0].Kill();
+        Tick();
+        Assert.Equal("second", outputs.Last());
+        Assert.False(first.Spawning || second.Spawning || first.Alive || second.Alive);
+        Tick();
+        Assert.True(intact.Spawning);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void X3CameraEnemiesAndTerrainShareCapacityAndSkipFailedAllocations(bool bounded)
+    {
+        var actors = PrepareTerrainGroup(bounded, 16);
         Breakable Block(string name)
         {
             var block = engine.Entities.Create<Breakable>(new { Origin = new Vector(160, 128), SpawnWithGroup = true }).Target;

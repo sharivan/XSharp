@@ -33,11 +33,13 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
     }
 
     // X3 camera type 3 and 03:C837 both allocate from 02:D8A7.
+    internal static SnesObjectPoolController X3EnemySlots =>
+        SnesObjectPoolController.GetOrCreate(Engine, 0x0D18, 64, 15, Content.OriginalGame.X3);
+
     internal static bool TryReserveX3Enemy(Enemies.Enemy enemy)
     {
         if (!enemy.UseX3CameraEventSlot) return true;
-        var slots = SnesObjectPoolController.GetOrCreate(Engine, 0x0D18, 64, 15, Content.OriginalGame.X3);
-        if (!slots.TryReserveUntilDeath(enemy, out var slot)) return false;
+        if (!X3EnemySlots.TryReserveUntilDeath(enemy, out var slot)) return false;
         enemy.CameraEventSlotAddress = slot.Address;
         enemy.Origin = slot.ApplyFractions(enemy.ProximitySpawnOrigin);
         return true;

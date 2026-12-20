@@ -54,6 +54,9 @@ internal static class LevelAnimationSmoke
         var before = layout.GetMapFrom(point);
         var after = engine.ResolveLevelMap("ForegroundTilemap", 27);
         Require(before != after, "Missing intact terrain.");
+        int breaks = 0, restorations = 0;
+        block.Broken += _ => breaks++;
+        block.RestoredBroken += _ => restorations++;
         block.BreakInput();
         engine.EntityOutputs.Drain();
         for (int frame = 1; frame <= 4; frame++)
@@ -63,17 +66,22 @@ internal static class LevelAnimationSmoke
         }
         Move(1983, 640, 4);
         Require(blocks.Count(b => b.Alive) == 7, "Terrain retired before the exclusive right limit.");
+        Require(breaks == 1 && restorations == 0, "A fresh break also ran restoration.");
         Move(1984, 640, 4);
+        layout.SetMapLocal(point, before);
+        Require(layout.GetMapFrom(point) == before, "Could not reset the test cell before re-entry.");
         Require(!blocks.Any(b => b.Alive || b.Spawning), "Terrain remained outside its camera range.");
         Move(1151, 896, 2);
         Move(1152, 896, 14);
         Require(blocks.Count(b => b.Alive) == 7 && !block.Alive && layout.GetMapFrom(point) == after,
             "Re-entry restored broken terrain or lost intact receivers.");
+        Require(breaks == 1 && restorations == 1, "Re-entry fired a fresh break or missed restoration.");
         Move(1151, 896, 4);
         Require(!blocks.Any(b => b.Alive || b.Spawning), "Terrain remained below its inclusive left limit.");
         Move(1728, 640, 14);
         Require(blocks.Count(b => b.Alive) == 7 && !block.Alive, "Second entrance did not rearm intact terrain.");
-        Console.WriteLine("PASS X3/02 terrain group, resistance, delayed replacement and re-entry");
+        Require(breaks == 1 && restorations == 2, "Second entrance lost the shared destruction flag.");
+        Console.WriteLine("PASS X3/02 terrain group, resistance, delayed replacement and immediate re-entry restoration");
         return 0;
     }
 
@@ -129,7 +137,27 @@ internal static class LevelAnimationSmoke
                 Require(layout.GetMapFrom(cell.point) == (frame < 4 ? cell.before : cell.after),
                     $"Wrong motor tile at {cell.point} after {frame} updates.");
         }
-        Console.WriteLine("PASS X3 upper and lower current displacement and isolation");
+        // Import the other motor's flag without attacking it. Apply the scene
+        // before the first update and keep the lower motor disabled.
+        var upper = engine.Entities.OfType<Breakable>().Single(e => e.TargetName == "upper_current_motor");
+        var upperPoint = upper.Origin;
+        var replacement = engine.ResolveLevelMap("ForegroundTilemap", 15);
+        Require(upper.Alive && layout.GetMapFrom(upperPoint) != replacement, "Missing intact upper motor.");
+        int hits = 0;
+        upper.Broken += _ => hits++;
+        var ram = new byte[8192];
+        ram[0x1FE0] = 3;
+        var restore = typeof(BaseEngine).GetMethod("RestoreX3Terrain",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+            .CreateDelegate<Action<ReadOnlySpan<byte>>>(engine);
+        restore(ram);
+        Require(upper.GroupBroken && upper.MarkedToRemove && hits == 0 &&
+            fields.All(f => !f.Enabled) && layout.GetMapFrom(upperPoint) == replacement,
+            "The imported current motor did not immediately restore its foreground and switch off.");
+        Step(1136, 0);
+        Step(1152, 0);
+        Require(!upper.Alive && !upper.Spawning, "Restored motor is still accepting damage.");
+        Console.WriteLine("PASS X3 upper and lower current displacement, isolation and destroyed motor import");
         return 0;
     }
 

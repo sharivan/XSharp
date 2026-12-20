@@ -54,6 +54,10 @@ public partial class MMXCoreLoader
         block.RejectedWeapons = "Reflect";
         block.KillOnOffscreen = false;
         block.SpawnWithGroup = true;
+        int mask = ReadWord(record + 12);
+        if (mask == 0 || (mask & (mask - 1)) != 0)
+            throw new InvalidDataException($"Invalid terrain destruction mask for {name}.");
+        block.DestructionMask = mask;
         block.ReplaceMapOnBreak = false;
         // 07:BA27 checks the primary area first and switches to row 0F for the second.
         var policy = TerrainDamage(primary == 0 ? 15 : rom[stats + 4]);
@@ -66,8 +70,12 @@ public partial class MMXCoreLoader
         }
         string target = name + "_patch";
         var id = new Guid(SHA256.HashData(Encoding.UTF8.GetBytes($"X3/{Level}/{target}")).AsSpan(0, 16));
+        var restoreId = new Guid(SHA256.HashData(Encoding.UTF8.GetBytes($"X3/{Level}/{target}/restore")).AsSpan(0, 16));
         writer.AddEntity("func_breakable", props).Outputs =
-            [new { id, output = "OnBreak", target, input = "Apply", delay = 4.0 / 60 }];
+        [
+            new { id, output = "OnBreak", target, input = "Apply", delay = 4.0 / 60 },
+            new { id = restoreId, output = "OnRestoreBroken", target, input = "Apply", delay = 0.0 }
+        ];
         writer.AddEntity("env_map_patch", new { origin, targetname = target, MapReplacements = TerrainWrites(record) });
         return name;
     }

@@ -60,6 +60,31 @@ public class Breakable : Enemy
         }
     }
     private bool groupControlled;
+
+    /// <summary>Bit in the level's destruction flags. Zero keeps the ordinary one-shot lifecycle.</summary>
+    [Property]
+    public int DestructionMask
+    {
+        get => GetConfigurationValue(nameof(DestructionMask), 0);
+        set => SetConfigurationValue(nameof(DestructionMask), value);
+    }
+
+    public bool GroupBroken
+    {
+        get => GetConfigurationValue(nameof(GroupBroken), false);
+        private set => SetConfigurationValue(nameof(GroupBroken), value);
+    }
+
+    [Output("OnRestoreBroken"), XSharp.Serialization.NotSerializable] public event EntityEvent RestoredBroken;
+
+    internal void RestoreBroken()
+    {
+        GroupBroken = true;
+        Respawnable = true;
+        LeaveCameraGroup();
+        RestoredBroken?.Invoke(this);
+    }
+
     public override bool CanSpawnFromProximity() => !SpawnWithGroup && base.CanSpawnFromProximity();
     internal void LeaveCameraGroup()
     {
@@ -170,7 +195,9 @@ public class Breakable : Enemy
     protected override void DropItems() { }
     protected override void OnExplode()
     {
-        Respawnable = false;
+        // Keep the placement and its output bindings, never a live damage receiver.
+        Respawnable = SpawnWithGroup && DestructionMask != 0;
+        if (Respawnable) GroupBroken = true;
         if (ReplaceMapOnBreak)
         {
             var layout = Engine.World.ForegroundLayout; var position = Origin + Consts.WORLD_OFFSET;
