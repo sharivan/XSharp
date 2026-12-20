@@ -1,6 +1,7 @@
 using System.Text;
 using XSharp.Engine;
 using XSharp.Engine.Entities.Logical;
+using XSharp.Engine.Entities.Triggers;
 using XSharp.Engine.Sound;
 
 internal static class EntityOutputSmoke
@@ -27,6 +28,10 @@ internal static class EntityOutputSmoke
         power.Spawn();
         MathCounter result = engine.Entities.Create<MathCounter>(new { TargetName = "io_global_result" });
         result.Spawn();
+        TriggerMultiple volume = engine.Entities.Create<TriggerMultiple>(new { TargetName = "io_area", Activators = TriggerActivators.None });
+        volume.Spawn();
+        MathCounter occupancy = engine.Entities.Create<MathCounter>(new { TargetName = "io_occupancy" });
+        occupancy.Spawn();
         BaseEngine.RunSingleFrame();
         engine.EntityOutputs.Configure([new(Guid.NewGuid(), source.TargetName, "OnTimer", target.TargetName, "Increment", "7", 0.5, true)]);
         engine.EntityOutputs.Bind();
@@ -65,7 +70,7 @@ internal static class EntityOutputSmoke
         }
         finally { if (File.Exists(movie)) File.Delete(movie); }
         CheckUserLoad();
-        Console.WriteLine("Entity I/O passed full restore, 40-frame BK2 replay and explicit user load with global counters and muted channels.");
+        Console.WriteLine("Entity I/O passed full restore, 40-frame BK2 replay and explicit user load with trigger occupancy, global counters and muted channels.");
         return 0;
 
         MathCounter Counter(string name) => engine.Entities.OfType<MathCounter>().Single(c => c.TargetName == name);
@@ -112,6 +117,13 @@ internal static class EntityOutputSmoke
 
         void ScheduleQuery()
         {
+            // Queue the query before saving. The volume emits its reply only after
+            // the restore, exercising both the delayed input and the rebound output.
+            Counter("io_occupancy").SetValueNoFire(0);
+            var area = engine.Entities.OfType<TriggerMultiple>().Single(t => t.TargetName == "io_area");
+            area.AddOutput("OnNotTouching io_occupancy:Increment::0:1");
+            source.AddOutput("OnUser2 io_area:TouchTest::0.25:1");
+            source.FireUser2();
             var sender = Counter("io_requester");
             var score = Counter("io_query");
             sender.SetValueNoFire(0);
@@ -133,7 +145,7 @@ internal static class EntityOutputSmoke
                 if (i == 20) Counter("io_query").SetValue(6);
                 BaseEngine.RunSingleFrame();
                 var counter = engine.Entities.OfType<LogicalTimer>().Single(t => t.TargetName == "native_io_target");
-                rows.Add($"{engine.FrameCounter}:{engine.RNG.Value}:{counter.TickCounter}:{Counter("io_requester").Value}:{Counter("io_query").Value}:{engine.EntityOutputs.PendingCount}:{Counter("io_global_result").Value}");
+                rows.Add($"{engine.FrameCounter}:{engine.RNG.Value}:{counter.TickCounter}:{Counter("io_requester").Value}:{Counter("io_query").Value}:{engine.EntityOutputs.PendingCount}:{Counter("io_global_result").Value}:{Counter("io_occupancy").Value}");
                 for (int channel = 0; channel < 8; channel++)
                     if (engine.GetSoundChannelByIndex(channel) is not NAudioSoundChannel { Muted: true, OutputVolume: 0 })
                         throw new InvalidOperationException("A smoke channel became audible.");
@@ -141,6 +153,8 @@ internal static class EntityOutputSmoke
             var source = engine.Entities.OfType<LogicalTimer>().Single(t => t.TargetName == "native_io_source");
             source.FireUser1();
             long actualCounter = engine.Entities.OfType<LogicalTimer>().Single(t => t.TargetName == "native_io_target").TickCounter;
+            if (Counter("io_occupancy").Value != 1)
+                throw new InvalidOperationException("Expected a single reply to the delayed trigger occupancy query.");
             if (Counter("io_global_result").Value != 17)
                 throw new InvalidOperationException("Global counter or map activation diverged during restore.");
             if (Counter("io_requester").Value != 6)

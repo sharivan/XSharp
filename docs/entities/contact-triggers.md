@@ -28,6 +28,40 @@ These rules apply to the four authored volumes above. Camera locks, splitters
 and other specialized triggers retain their own activation rules. A boss door's
 Toggle continues to operate the door.
 
+## Occupancy and TouchTest
+
+Every BaseTrigger exposes these signals through the editor and entity I/O.
+They use the contacts already accepted by that trigger. A wait timer, a
+failed teleport or an invulnerable target can prevent OnTrigger without
+preventing a contact. For example, connect OnStartTouchAll to a light's
+Enable input and OnEndTouchAll to Disable to keep it lit while any eligible
+actor is inside.
+
+| Signal | When | Activator |
+| --- | --- | --- |
+| OnStartTouch | Each entry | Entering actor |
+| OnStartTouchAll | Immediately after the entry that changes the count from zero to one | Entering actor |
+| OnEndTouch | Each departure | Departing actor |
+| OnEndTouchAll | Immediately after the departure that leaves no contacts | Departing actor |
+| OnTouching | TouchTest with one or more contacts | Trigger |
+| OnNotTouching | TouchTest with no contacts | Trigger |
+
+The trigger is the caller. TouchTest reads the last contact pass without a
+new collision query. It produces exactly one response when enabled and none
+when disabled. OnTouching is an explicit query response, separate from the
+per-update CLR TouchingEvent. Disabling clears contacts silently in XSharp.
+
+A removed occupant leaves the volume before its entity slot is freed.
+A later occupant reusing the slot gets a fresh entry and damage interval.
+Queued outputs may still reach named targets after removal. As with other
+queued I/O, a deleted activator cannot be retargeted to the new occupant.
+
+The timing and roles come from [CBaseTrigger in the pinned Source SDK](https://github.com/ValveSoftware/source-sdk-2013/blob/3e957b70b167929f120360115d359d1ecb4c1699/src/game/server/triggers.cpp#L286-L301)
+and its [contact callbacks](https://github.com/ValveSoftware/source-sdk-2013/blob/3e957b70b167929f120360115d359d1ecb4c1699/src/game/server/triggers.cpp#L480-L556).
+XSharp retains its own two-dimensional collision rules and contact update order.
+`XSharp.Tests/TriggerOccupancyTests.cs` exercises multiple occupants, callback
+order, slot reuse, disabled queries and restored I/O identities.
+
 ## Teleport example
 
 Place `info_teleport_destination` at the intended exit and give it the

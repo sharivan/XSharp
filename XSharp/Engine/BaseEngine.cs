@@ -5904,6 +5904,12 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         else if (entity is Sprite sprite)
             RemoveFromRenderLayer(sprites[sprite.Layer], sprite);
 
+        // Contacts and per-occupant cooldowns use factory indices. Notify the
+        // surviving volumes while the outgoing actor still owns its slot.
+        foreach (var observer in aliveEntities)
+            if (observer is BaseTrigger trigger && trigger != entity && !trigger.MarkedToRemove)
+                trigger.EndContactWith(entity);
+
         entity.Cleanup();
         entity.Alive = false;
         entity.Dead = true;

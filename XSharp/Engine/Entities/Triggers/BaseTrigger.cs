@@ -17,6 +17,28 @@ public abstract class BaseTrigger : Entity, IEnableDisable
     [Output]
     public event TriggerEvent StopTriggerEvent;
 
+    [Output, XSharp.Serialization.NotSerializable]
+    public event TriggerEvent OnStartTouchAll;
+
+    [Output, XSharp.Serialization.NotSerializable]
+    public event TriggerEvent OnEndTouchAll;
+
+    [Output("OnTouching"), XSharp.Serialization.NotSerializable]
+    public event TriggerEvent Occupied;
+
+    [Output("OnNotTouching"), XSharp.Serialization.NotSerializable]
+    public event TriggerEvent Vacant;
+
+    // TouchTest queries the current contact list. Unlike a crossing, the trigger
+    // itself is both the caller and the activator of the response.
+    [Input]
+    public void TouchTest()
+    {
+        if (!Enabled) return;
+        if (touchingEntities.Count == 0) Vacant?.Invoke(this, this);
+        else Occupied?.Invoke(this, this);
+    }
+
     [Property]
     new public Box Hitbox
     {
@@ -73,7 +95,9 @@ public abstract class BaseTrigger : Entity, IEnableDisable
 
     protected override void OnStartTouch(Entity entity)
     {
+        bool first = OnStartTouchAll != null && touchingEntities.Count == 1;
         base.OnStartTouch(entity);
+        if (first) OnStartTouchAll?.Invoke(this, entity);
 
         if (Enabled)
             OnStartTrigger(entity);
@@ -98,9 +122,17 @@ public abstract class BaseTrigger : Entity, IEnableDisable
         }
     }
 
+    internal void EndContactWith(Entity entity)
+    {
+        if (touchingEntities.Contains(entity) && touchingEntities.Remove(entity))
+            OnEndTouch(entity);
+    }
+
     protected override void OnEndTouch(Entity entity)
     {
+        bool last = OnEndTouchAll != null && touchingEntities.Count == 0;
         base.OnEndTouch(entity);
+        if (last) OnEndTouchAll?.Invoke(this, entity);
 
         if (Enabled)
             OnStopTrigger(entity);
