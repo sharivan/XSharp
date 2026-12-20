@@ -1,0 +1,201 @@
+using XSharp.Engine;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Logical;
+using XSharp.Engine.IO;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public partial class LadderGapPhysicsTests
+{
+    private static void RespawnController(LogicalEntity controller)
+    {
+        controller.Respawnable = true;
+        controller.Kill();
+        controller.Cleanup();
+        controller.Spawn();
+        controller.NotifySpawn();
+        controller.PostSpawn();
+    }
+
+    [Fact]
+    public void LogicalControllerLifetimeRestartsOnceAndFrameTimerBeforeSpawnCallbacks()
+    {
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.RNG))!.SetValue(engine, new RNG(11));
+        var once = OutputEntity<LogicalRandom>("once");
+        once.Once = true;
+        Assert.NotEqual(0u, once.Trigger());
+        once.Disable();
+        once.Enable();
+        Assert.Equal(0u, once.Trigger());
+        uint draw = 0;
+        once.SpawnEvent += _ => draw = once.Trigger();
+        RespawnController(once);
+        Assert.NotEqual(0u, draw);
+        Assert.Equal(0u, once.Trigger());
+
+        var timer = OutputEntity<LogicalTimer>("timer");
+        timer.Interval = 4;
+        TickLogicTimer(timer, 3);
+        Assert.Equal(3, timer.TickCounter);
+        timer.SpawnEvent += _ => Assert.Equal(0, timer.TickCounter);
+        RespawnController(timer);
+        TickLogicTimer(timer, 4);
+        Assert.Equal(4, timer.TickCounter);
+        TickLogicTimer(timer, 1);
+        Assert.Equal(0, timer.TickCounter);
+    }
+
+    [Fact]
+    public void LogicalControllerLifetimeKeepsFirstTimerPulseAndRandomPeriodFromSpawn()
+    {
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.RNG))!.SetValue(engine, new RNG(11));
+        var timer = OutputEntity<IgnoredCustomEventTimer>("timer");
+        timer.UpDown = timer.UseRandomTime = true;
+        timer.LowerRandomBound = 0.1;
+        timer.UpperRandomBound = 0.3;
+        int draws = 0, lows = 0, highs = 0;
+        engine.RNG.Advanced += (_, _) => draws++;
+        timer.OnTimerLow += _ => lows++;
+        timer.OnTimerHigh += _ => highs++;
+        timer.SpawnEvent += _ => timer.FireTimer();
+        RespawnController(timer);
+        Assert.Equal((1, 1, 0), (draws, lows, highs));
+        TickLogicTimer(timer, timer.ScheduledFrames);
+        Assert.Equal((2, 1, 1), (draws, lows, highs));
+    }
+
+    [Fact]
+    public void LogicalControllerLifetimeKeepsShuffleDrawMadeInsideSpawn()
+    {
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.RNG))!.SetValue(engine, new RNG(11));
+        var router = OutputEntity<LogicalCase>("case");
+        var draws = new List<int>();
+        router.OnCase01 += _ => draws.Add(1);
+        router.OnCase02 += _ => draws.Add(2);
+        router.SpawnEvent += _ => router.PickRandomShuffle();
+        for (int i = 0; i < 16; i++)
+        {
+            RespawnController(router);
+            router.PickRandomShuffle();
+            Assert.NotEqual(draws[^2], draws[^1]);
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void LogicalControllerLifetimeRearmCannotUnlockAnotherTrigger(bool respawn)
+    {
+        var relay = OutputEntity<LogicalRelay>("relay");
+        var sink = OutputEntity<LogicalTimer>("sink");
+        var io = engine.EntityOutputs;
+        io.Configure([new(Guid.NewGuid(), "relay", "OnTrigger", "sink", "Increment", "1", 0.1)]);
+        io.Bind();
+        relay.Trigger();
+        OutputFrame(2);
+        if (respawn) RespawnController(relay);
+        else relay.EnableRefire();
+        relay.Trigger();
+        OutputFrame(7);
+        io.Drain();
+        Assert.Equal(1, sink.TickCounter);
+        Assert.True(relay.WaitingForRefire);
+        OutputFrame(9);
+        io.Drain();
+        Assert.Equal(2, sink.TickCounter);
+        Assert.False(relay.WaitingForRefire);
+    }
+
+    [Fact]
+    public void LogicalControllerLifetimeOnlyDiscardsPrivateCallsAcrossQueueRestore()
+    {
+        var relay = OutputEntity<LogicalRelay>("relay");
+        var io = engine.EntityOutputs;
+        io.Configure([]);
+        io.Bind();
+        relay.Trigger();
+        io.EnqueueInput("!self", "EnableRefire", EntityIOValue.Void, 0, new(relay, relay, relay));
+        var snapshot = io.Capture();
+        io.Reset();
+        io.Restore(snapshot);
+        Assert.Equal(2, io.PendingCount);
+        RespawnController(relay);
+        Assert.Equal(1, io.PendingCount);
+        relay.Trigger();
+        io.Drain();
+        Assert.False(relay.WaitingForRefire);
+    }
+
+    [Fact]
+    public void LogicalControllerLifetimeDiscardsStaleComparisonsAndBranchNotifications()
+    {
+        var multi = OutputEntity<LogicalMultiCompare>("multi");
+        var branch = OutputEntity<LogicalBranch>("branch");
+        var listener = OutputEntity<LogicalBranchListener>("listener");
+        var io = engine.EntityOutputs;
+        io.Configure([]);
+        io.Bind();
+        listener.Branch01 = branch;
+        branch.SetValue(true);
+        io.FireTextInput(new(branch, branch, branch, Guid.NewGuid()), "multi", "InputValue", "5");
+        Assert.Equal(2, io.PendingCount);
+        RespawnController(multi);
+        Assert.Equal(1, io.PendingCount);
+        RespawnController(listener);
+        Assert.Equal(0, io.PendingCount);
+    }
+
+    [Fact]
+    public void LogicalControllerLifetimeRearmFollowsItsOwnerWhileMapOutputsStayOnTheMapClock()
+    {
+        PrepareMenuHost();
+        var relay = OutputEntity<LogicalRelay>("relay");
+        var sink = OutputEntity<LogicalTimer>("sink");
+        var io = engine.EntityOutputs;
+        io.Configure([new(Guid.NewGuid(), "relay", "OnTrigger", "sink", "Increment", "1", 0.1)]);
+        io.Bind();
+        // OutputEntity already completed the spawn callbacks outside the game loop.
+        engine.spawnedEntities.Remove(relay);
+        OutputFrame(900);
+        relay.Trigger();
+        OutputFrame(902);
+        var menu = engine.Stage.CreateLayout("controls");
+        menu.Active = true;
+        menu.Attach(relay);
+        Assert.Equal(1, io.PendingCount);
+        Assert.Equal(1, menu.Outputs.PendingCount);
+        for (int i = 0; i < 4; i++) menu.Advance(Keys.NONE);
+        Assert.True(relay.WaitingForRefire);
+        menu.Advance(Keys.NONE);
+        Assert.False(relay.WaitingForRefire);
+        Assert.Equal(0, sink.TickCounter);
+        OutputFrame(906);
+        io.Drain();
+        Assert.Equal(1, sink.TickCounter);
+
+        menu.Outputs.FireTextInput("relay", "Trigger", "");
+        Assert.True(relay.WaitingForRefire);
+        menu.Detach(relay);
+        Assert.Equal(0, menu.Outputs.PendingCount);
+        io.Drain();
+        Assert.True(relay.WaitingForRefire);
+        OutputFrame(907);
+        io.Drain();
+        Assert.False(relay.WaitingForRefire);
+    }
+
+    [Fact]
+    public void LogicalControllerLifetimeFullQueueCannotJamARelay()
+    {
+        var relay = OutputEntity<LogicalRelay>("relay");
+        var io = engine.EntityOutputs;
+        for (int i = 0; i < 4096; i++)
+            io.EnqueueInput("!self", "Disable", EntityIOValue.Void, 1, new(relay, relay, relay));
+        relay.Trigger();
+        Assert.False(relay.WaitingForRefire);
+        Assert.Equal(4096, io.CancelEvents(relay));
+        relay.Trigger();
+        Assert.True(relay.WaitingForRefire);
+    }
+}

@@ -65,22 +65,30 @@ public class LogicalTimer : LogicalEntity
     public int ScheduledFrames
     {
         get => GetConfigurationValue(nameof(ScheduledFrames), 0);
-        private set => SetConfigurationValue(nameof(ScheduledFrames), value);
+        protected set => SetConfigurationValue(nameof(ScheduledFrames), value);
     }
 
     public bool NextHigh
     {
         get => GetConfigurationValue(nameof(NextHigh), false);
-        private set => SetConfigurationValue(nameof(NextHigh), value);
+        protected set => SetConfigurationValue(nameof(NextHigh), value);
     }
 
     protected override bool StartsEnabled => !StartDisabled;
 
+    protected override void OnSpawn()
+    {
+        TickCounter = 0;
+        if (ScheduledFrames != 0) ScheduledFrames = 0;
+        if (NextHigh) NextHigh = false;
+        base.OnSpawn();
+    }
+
     protected override void OnPostSpawn()
     {
         base.OnPostSpawn();
-        if (UpDown) NextHigh = false;
-        if (UseRandomTime || RefireTime != 0) ResetTimer();
+        // A synchronous spawn listener may already have fired and scheduled the next pulse.
+        if (ScheduledFrames == 0 && (UseRandomTime || RefireTime != 0)) ResetTimer();
     }
 
     private static int Frames(double seconds)

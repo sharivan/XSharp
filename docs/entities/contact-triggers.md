@@ -276,6 +276,33 @@ self-test exercises the selection and the serialized value of each form.
   the outbound crossing and its destination is still current. An initial
   return crossing or a missing checkpoint cannot clear progress.
 
+## Controller lifetime and delayed work
+
+A new spawn resets the one-shot latch of `logic_random`, the remaining
+shuffle choices of `logic_case`, and the elapsed time, period and alternating
+phase of `logic_timer` before synchronous spawn callbacks. A callback can
+consume the first choice or fire the low pulse. If it schedules a new period,
+post-spawn keeps that period without drawing another random number.
+Disabling and enabling a random controller does not reset its one-shot latch.
+
+The I/O queue marks internal relay rearming, delayed multi-comparison and
+branch listener notifications with their receiving controller. Killing that
+controller cancels its private work. Killing a branch still notifies surviving
+listeners. Manual EnableRefire retires the previous private rearm before the
+next trigger. CancelPending retains its broader caller-based semantics.
+A full queue reports a warning and cannot strand a relay waiting for a call
+that was never scheduled.
+
+Changing layouts moves private work with the controller, preserving the
+remaining delay against the destination clock. Authored actions stay on their
+original clock even when the map scheduled an identical input to !self.
+New queue snapshots preserve this distinction. Legacy snapshots without the
+marker retain their queued calls as ordinary actions because their origin
+cannot be inferred reliably.
+
+`XSharp.Tests/LogicalControllerLifetimeTests.cs` exercises respawn, synchronous
+callbacks, manual rearm, queue restoration, capacity and layout transfers.
+
 ## Regression scope
 
 `XSharp.Tests/VolumeTriggerTests.cs` checks registration and unambiguous I/O

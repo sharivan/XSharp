@@ -45,6 +45,7 @@ public sealed partial class Stage
             throw new ArgumentException("The entity must belong to this stage's entity factory.", nameof(hud));
         if (!layout.Layers.Any(item => item.Name == layer)) throw new ArgumentException("Unknown menu layer.", nameof(layer));
         long previousFrame = EntityFrame(hud);
+        (EntityLayout(hud)?.Outputs ?? engine.LevelOutputs).MoveControllerInputs(hud, layout.Outputs);
         engine.partition?.Remove(hud);
         if (hud is MenuHUD menu)
         {
@@ -71,6 +72,7 @@ public sealed partial class Stage
             throw new ArgumentException("The entity must belong to this stage's entity factory.", nameof(entity));
         if (!layout.Layers.Any(item => item.Name == layer)) throw new ArgumentException("Unknown gameplay layer.", nameof(layer));
         long previousFrame = EntityFrame(entity);
+        EntityLayout(entity)?.Outputs.MoveControllerInputs(entity, engine.LevelOutputs);
         entityBindings[entity] = new(layout.Name, layer, order);
         RebaseKillDeadline(entity, previousFrame, engine.FrameCounter);
         entity.OnLayoutClockChanged(previousFrame, engine.FrameCounter);

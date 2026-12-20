@@ -100,7 +100,7 @@ public class LogicalBranch : LogicalEntity
         foreach (var listener in Engine.Entities.OfType<LogicalBranchListener>().Where(listener =>
             io.Selector.CanTarget(listener) && (listener.Alive || listener.Spawning) &&
             ReferenceEquals(Engine.EntityLayout(this), Engine.EntityLayout(listener)) && listener.Observes(this)).ToArray())
-            io.EnqueueInput("!self", input, EntityIOValue.Void, 0, new(listener, this, this));
+            io.EnqueueControllerInput(input, 0, new(listener, this, this));
     }
 
     protected override void OnDeath()

@@ -50,7 +50,11 @@ public class LogicalRelay : LogicalEntity
     }
 
     [Input]
-    public void EnableRefire() => waitingForRefire = false;
+    public void EnableRefire()
+    {
+        (Engine.EntityLayout(this)?.Outputs ?? Engine.LevelOutputs).CancelControllerInputs(this);
+        waitingForRefire = false;
+    }
 
     [Input]
     public void CancelPending()
@@ -66,10 +70,9 @@ public class LogicalRelay : LogicalEntity
             return;
         OnTrigger?.Invoke(this, Engine.EntityOutputs.CurrentContext.Activator);
         if (RemoveAfterTrigger) Kill();
-        else if (!AllowFastRetrigger)
+        else if (!AllowFastRetrigger && !MarkedToRemove)
         {
-            waitingForRefire = true;
-            Engine.EntityOutputs.EnqueueInput("!self", nameof(EnableRefire), EntityIOValue.Void,
+            waitingForRefire = Engine.EntityOutputs.EnqueueControllerInput(nameof(EnableRefire),
                 Engine.EntityOutputs.GetMaxOutputDelay(this, nameof(OnTrigger)) + 0.001, new(this, this, this));
         }
     }

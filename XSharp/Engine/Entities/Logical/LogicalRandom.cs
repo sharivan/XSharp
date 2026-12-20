@@ -66,6 +66,12 @@ public class LogicalRandom : LogicalEntity
     {
     }
 
+    protected override void OnSpawn()
+    {
+        triggered = false;
+        base.OnSpawn();
+    }
+
     [Input]
     public uint Trigger()
     {

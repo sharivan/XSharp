@@ -39,6 +39,12 @@ public abstract class LogicalEntity : Entity, IEnableDisable
         base.OnSpawn();
     }
 
+    protected override void OnDeath()
+    {
+        (Engine.EntityLayout(this)?.Outputs ?? Engine.LevelOutputs).CancelControllerInputs(this);
+        base.OnDeath();
+    }
+
     public void SetEnabled(bool value)
     {
         if (enabled == value)

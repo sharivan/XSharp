@@ -52,9 +52,9 @@ public class LogicalCase : LogicalEntity
 
     protected override void OnSpawn()
     {
-        base.OnSpawn();
         remaining = 0;
         last = byte.MaxValue;
+        base.OnSpawn();
     }
 
     private (string Label, string Name, LogicalCaseEvent Fire) Slot(int index) => index switch

@@ -24,7 +24,8 @@ public sealed partial class EntityOutputSystem
 {
     // Value and Consumed remain readable for snapshots written before typed I/O.
     private sealed record Pending(long Frame, long Order, Guid Connection, string Caller, string Activator, string Value,
-        EntityIOValue Payload = null, string Searching = null, string DirectTarget = null, string DirectInput = null);
+        EntityIOValue Payload = null, string Searching = null, string DirectTarget = null, string DirectInput = null,
+        bool ControllerInput = false);
     private sealed record Identity(int Index, string Token);
     private sealed record AuthoredIdentity(Guid Id, int Index);
     private sealed record PropertyLink(string Owner, string Property, string Target);
@@ -489,16 +490,66 @@ public sealed partial class EntityOutputSystem
             value, Token(context.Self), target, input));
     }
 
+    // Private controller work belongs to one spawn. A map may independently
+    // queue the same public input with identical caller, target and payload.
+    internal bool EnqueueControllerInput(string input, double delay, EntityIOContext context)
+    {
+        if (pending.Count >= 4096)
+        {
+            WarnOnce($"controller-full|{input}", $"The entity output queue is full. Could not schedule {input}.");
+            return false;
+        }
+
+        Schedule(new(DueFrame(delay), checked(order++), Guid.Empty, Token(context.Caller), Token(context.Activator), null,
+            EntityIOValue.Void, Token(context.Self), "!self", input, ControllerInput: true));
+        return true;
+    }
+
+    internal void CancelControllerInputs(Entity owner)
+    {
+        if (pending.Count != 0 && identities.TryGetValue(owner, out string token))
+            pending.RemoveWhere(call => call.ControllerInput && call.Searching == token);
+    }
+
+    internal void MoveControllerInputs(Entity owner, EntityOutputSystem destination)
+    {
+        if (ReferenceEquals(this, destination) || pending.Count == 0 || !identities.TryGetValue(owner, out string token))
+            return;
+
+        var calls = pending.Where(call => call.ControllerInput && call.Searching == token).ToArray();
+        if (calls.Length == 0) return;
+        if (destination.pending.Count + calls.Length > 4096)
+            throw new InvalidOperationException("Cannot transfer controller inputs into a full layout queue.");
+
+        // Layouts have independent clocks and identity tables. Preserve remaining
+        // time and FIFO order, leaving authored outputs on their original clock.
+        string Remap(string identity) => destination.Token(Resolve(identity));
+        string next = destination.Token(owner);
+        long before = CurrentFrame, after = destination.CurrentFrame;
+        foreach (var call in calls)
+        {
+            destination.Schedule(call with
+            {
+                Frame = checked(after + System.Math.Max(0, call.Frame - before)),
+                Order = checked(destination.order++),
+                Searching = next,
+                Caller = Remap(call.Caller),
+                Activator = Remap(call.Activator)
+            });
+            pending.Remove(call);
+        }
+    }
+
     // Consult the queue itself so cancellation and save restoration cannot
     // leave an entity waiting for a self-input that no longer exists.
     internal void EnqueueSelfInputOnce(Entity owner, string input, Entity activator)
     {
         string token = Token(owner);
-        if (pending.Any(call => call.Frame <= CurrentFrame && call.Connection == Guid.Empty &&
-            call.Searching == token && call.Caller == token && call.DirectTarget == "!self" && call.DirectInput == input))
+        if (pending.Any(call => call.Frame <= CurrentFrame && call.ControllerInput &&
+            call.Searching == token && call.DirectInput == input))
             return;
 
-        EnqueueInput("!self", input, EntityIOValue.Void, 0, new(owner, activator, owner));
+        EnqueueControllerInput(input, 0, new(owner, activator, owner));
     }
 
     private void Schedule(Pending call)
@@ -853,6 +904,7 @@ public sealed partial class EntityOutputSystem
             (snapshot.Isolated ?? []).Any(id => !limits.ContainsKey(id)) || snapshot.Order is < 0 or long.MaxValue ||
             snapshot.Pending.Any(p => p == null || p.Frame < 0 || p.Order < 0 || p.Order >= snapshot.Order || (p.Value?.Length ?? 0) > 16384 ||
                 !ValidToken(p.Caller) || !ValidToken(p.Activator) || !ValidToken(p.Searching) ||
+                (p.ControllerInput && (p.Connection != Guid.Empty || p.DirectTarget != "!self" || p.Searching == null)) ||
                 (p.Connection == Guid.Empty ? string.IsNullOrWhiteSpace(p.DirectTarget) || string.IsNullOrWhiteSpace(p.DirectInput) || p.Payload == null : !limits.ContainsKey(p.Connection))) ||
             snapshot.Pending.Select(p => p.Order).Distinct().Count() != snapshot.Pending.Length ||
             snapshot.Consumed.Any(id => limits.GetValueOrDefault(id) != 1) ||
