@@ -3691,6 +3691,22 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             CompleteSceneMotion();
             return;
         }
+        // X2 $08:A60A integrates before $08:C31D reopens the floor probe.
+        // On the last countdown step the old foot can still be in the overhead
+        // slab. A swept collision from there would cancel the descending beam.
+        if (spawning && state == PlayerState.SPAWN && Physics is MegaManX2PhysicsProfile &&
+            SpawnCollisionDelay > 0 && CheckCollisionWithWorld && !NoClip && Velocity.Y > 0)
+        {
+            var foot = Origin.RoundToFloor() + (0, 16) + WORLD_OFFSET;
+            var layout = Engine.World.ForegroundLayout;
+            if (layout.GetMapFrom(foot)?.CollisionData.IsSolidBlock() == true &&
+                layout.GetMapFrom(foot + Velocity)?.CollisionData.IsSolid() == false)
+            {
+                PlaceWithoutCollision(Origin + Velocity);
+                WasLanded = false;
+                return;
+            }
+        }
         // X2 $08:9938..9946 tests the previous contact ($5E) before moving.
         // A wall acquired by this sweep can start a slide only on the next update.
         Direction wall = Physics.UseOriginalWallSlideTiming
@@ -4295,6 +4311,15 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (owner == null || CaptureOwner != owner)
             return false;
         ReleaseCaptureCore(true, releaseVelocity);
+        return true;
+    }
+
+    /// <summary>Drop the capture lock without replacing the new damage pose or its knockback.</summary>
+    public bool ReleaseCaptureOnHurt(Entity owner)
+    {
+        if (owner == null || CaptureOwner != owner || !TakingDamage)
+            return false;
+        ReleaseCaptureCore(false);
         return true;
     }
 

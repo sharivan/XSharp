@@ -1,0 +1,1698 @@
+{
+  "schema": "mmx2-crystal-snail-research-v1",
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "rom_sha256": "F3246755F608A1E1DC9C848B61DA3B824C7853B29B3BE40DF6FC7F2793A887ED",
+  "scope": "X2 USA event $1D, movement, rotation, player time gates, crystal capture, detached shell, damage and animation data. Hashes use the headerless supplied ROM. Static evidence only. No complete movie or rendering equivalence is claimed.",
+  "evidence": [
+    "docs/bosses/encounters/X2-CrystalSnail.md",
+    "docs/bosses/review/X2-CrystalSnail.md",
+    "docs/bosses/review/crystal-snail/Timing.md",
+    "XSharp.Tests/X2CrystalSnailControlTests.cs"
+  ],
+  "symbols": [
+    {
+      "name": "CrystalSnail.Tick",
+      "address": "00:CE8C",
+      "kind": "Code",
+      "bytes": 6,
+      "encoding": "65816-entry",
+      "description": "Increment the logic frame then reset the successful weapon allocation pulse.",
+      "sha256": "8FCA577329293AF94835223B09F786B3409E548BA181D6997AD9DD6B38C85320"
+    },
+    {
+      "name": "CrystalSnail.PlayerGate",
+      "address": "00:CE9F",
+      "kind": "Code",
+      "bytes": 9,
+      "encoding": "65816-entry",
+      "description": "Read $1F24 before invoking the player.",
+      "sha256": "CEDAF022FC32640A26813B6072F5B1DFD715E52D488D97B165F88878FF6CA8E0"
+    },
+    {
+      "name": "CrystalSnail.WeaponGate",
+      "address": "00:CEAB",
+      "kind": "Code",
+      "bytes": 31,
+      "encoding": "65816-entry",
+      "description": "Check $1F35 for pass order then $1F25 for the player weapon pools.",
+      "sha256": "35FE8626F87B3BA6711EE31DAB4BE22E3FAF1F8F8FEABCFED2125DC76CD27622"
+    },
+    {
+      "name": "CrystalSnail.EnemyShotGate",
+      "address": "00:CECA",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816-entry",
+      "description": "Enemy projectile slots use $1F26 independently of the player gates.",
+      "sha256": "55FFB4BDD02941B7D9DE696BCCBFB5528EB4E5391A38EBA26B312E52DE24BE1A"
+    },
+    {
+      "name": "CrystalSnail.LateWeaponGate",
+      "address": "00:CEF1",
+      "kind": "Code",
+      "bytes": 31,
+      "encoding": "65816-entry",
+      "description": "The alternate weapon pass uses the same $1F25 latch.",
+      "sha256": "43079F7B466E2225558F03A15932F31291530967D817227ED4DD95EADDC1687B"
+    },
+    {
+      "name": "CrystalSnail.WeaponPass",
+      "address": "00:D0A0",
+      "kind": "Code",
+      "bytes": 34,
+      "encoding": "65816-entry",
+      "description": "Scan the nine 64-byte player slots starting at $10D8.",
+      "sha256": "845C48B27EB1649631E7E6424224687FBBA10DE664627286E5930630DBA5DE3F"
+    },
+    {
+      "name": "CrystalSnail.PausedWeaponPass",
+      "address": "00:D0C2",
+      "kind": "Code",
+      "bytes": 46,
+      "encoding": "65816-entry",
+      "description": "Keep the negative status exception and draw active slots without motion.",
+      "sha256": "92E16872AD4DAD9C811DF0CE9E72569C1A5361499661E165F6977FB2F8532F74"
+    },
+    {
+      "name": "CrystalSnail.PausedSmallPass",
+      "address": "00:D124",
+      "kind": "Code",
+      "bytes": 41,
+      "encoding": "65816-entry",
+      "description": "Alternate path for 32-byte player effects at $0B48.",
+      "sha256": "E4638195A4361382BB57FF244C8083F5DE2B96B5675ED2CD41D6C654850CA916"
+    },
+    {
+      "name": "CrystalSnail.SmallPool",
+      "address": "00:DA97",
+      "kind": "Code",
+      "bytes": 26,
+      "encoding": "65816-entry",
+      "description": "Request a small actor for ejection or trail.",
+      "sha256": "06490CB45C081E65A108240B02DBC22C8FA026826261CD86A86BEBF48084F9F8"
+    },
+    {
+      "name": "CrystalSnail.ShotPool",
+      "address": "00:DB1C",
+      "kind": "Code",
+      "bytes": 26,
+      "encoding": "65816-entry",
+      "description": "Request a projectile slot.",
+      "sha256": "9B3DD3BA27F94CC7A9BDC7117E5AAA7E7F4553B3C7A4198AF163B762E580F8E4"
+    },
+    {
+      "name": "CrystalSnail.ShotPointers",
+      "address": "00:FA4D",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "u16le",
+      "description": "Dispatch words for $0B through $0D.",
+      "sha256": "BF83D7DAED3B0D9936FBBA75A7550CF9510E704E64E1C2B53322FF1508AEC72C"
+    },
+    {
+      "name": "CrystalSnail.CrystalStub",
+      "address": "00:FACF",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Invoke the crystal projectile handler.",
+      "sha256": "F3868E9506827733584D217F821EF2F32E40D5524BEB138F640DDA5430A6333B"
+    },
+    {
+      "name": "CrystalSnail.SlowStub",
+      "address": "00:FAD4",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Invoke the distortion handler.",
+      "sha256": "BD7C3338B152EC55606777EC27C3572C0F77298CBFF80D3B41BB6B3FD0429D42"
+    },
+    {
+      "name": "CrystalSnail.ShellStub",
+      "address": "00:FAD9",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Invoke the detached shell handler.",
+      "sha256": "ADBEED232BEA69404D9ADAA9BC040BA1F2B87A9D523B12E35D6C838407113CB0"
+    },
+    {
+      "name": "CrystalSnail.BodyPointer",
+      "address": "00:FBC8",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Boss event $1D dispatcher.",
+      "sha256": "6F7454A935BE2351B92A91CAB54EF329DD4A7810D9BA9B004576453E80EB06D8"
+    },
+    {
+      "name": "CrystalSnail.BodyStub",
+      "address": "00:FCEF",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Invoke the body controller.",
+      "sha256": "8415C70E8D22B9DF38D19940767F4C88C5FF45B815A02C0FD37482873B211156"
+    },
+    {
+      "name": "CrystalSnail.Distortion",
+      "address": "01:CEAE",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Screen effect $0C.",
+      "sha256": "986D9D31429BF53696BEABAA404B5C170D7F0DDB5F93AC4586B6CA67B2325C0B"
+    },
+    {
+      "name": "CrystalSnail.DistortionRoutes",
+      "address": "01:CEB3",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "u16le",
+      "description": "Seven distortion actor states.",
+      "sha256": "F0CEA9CA22288279E869611B1B1C5A676C0477BDFE955E9C327646325BD64BD7"
+    },
+    {
+      "name": "CrystalSnail.DistortionArm",
+      "address": "01:CEC1",
+      "kind": "Code",
+      "bytes": 11,
+      "encoding": "65816-entry",
+      "description": "Mark a negative slot and defer setup.",
+      "sha256": "56A14DC84FDF0B7ED23E67BD15E8F6DA79E88E5B035B44AFFF16B58B77D374E0"
+    },
+    {
+      "name": "CrystalSnail.DistortionSetup",
+      "address": "01:CECC",
+      "kind": "Code",
+      "bytes": 42,
+      "encoding": "65816-entry",
+      "description": "Initialize HDMA and a 180-turn lifetime.",
+      "sha256": "CA351776A659474A3F2E36D46FF9EA2858E53D1F08A9E03F0E6325A8CBFD8A2A"
+    },
+    {
+      "name": "CrystalSnail.DistortionBuffers",
+      "address": "01:CEF6",
+      "kind": "Code",
+      "bytes": 157,
+      "encoding": "65816-entry",
+      "description": "Alternate two scanline tables with camera-relative center.",
+      "sha256": "4A9E1796A9A7A1278B01DA27FBE360A38080644315E0DF6D400EBAD032031F11"
+    },
+    {
+      "name": "CrystalSnail.DistortionWave",
+      "address": "01:CF93",
+      "kind": "Code",
+      "bytes": 123,
+      "encoding": "65816-entry",
+      "description": "Expand offsets in both directions around the center rows.",
+      "sha256": "3B4E308723B457D40C3512A8859C531480B0ECAA7046F1C1EE33DCBA2ADC6E6E"
+    },
+    {
+      "name": "CrystalSnail.DistortionSeed",
+      "address": "01:D00E",
+      "kind": "Code",
+      "bytes": 44,
+      "encoding": "65816-entry",
+      "description": "Introduce opposite one-pixel displacements.",
+      "sha256": "DD5E44C5981B62B0F42B97E9F236F4ECA5D157CE6E89A1A32FB1CAF01696D3EF"
+    },
+    {
+      "name": "CrystalSnail.DistortionTick",
+      "address": "01:D03A",
+      "kind": "Code",
+      "bytes": 23,
+      "encoding": "65816-entry",
+      "description": "Flip buffers, decrement and release screen ownership.",
+      "sha256": "6016200BA4422D93181A070DC4009B90D4E932F7210808AFC0D5FEF0852D755B"
+    },
+    {
+      "name": "CrystalSnail.Crystal",
+      "address": "02:D9AD",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Projectile $0B.",
+      "sha256": "892D89B0DFAB7173A6D05EC1F06CE915D6383F4AFC4401826E8ABC8A6B1467CB"
+    },
+    {
+      "name": "CrystalSnail.CrystalRoutes",
+      "address": "02:D9B2",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "u16le",
+      "description": "Setup, active and retirement.",
+      "sha256": "9B9E2E044CED8F210A82A63484B2DEA47797CB8C263C0E657585D7711DEC9236"
+    },
+    {
+      "name": "CrystalSnail.CrystalSetup",
+      "address": "02:D9B8",
+      "kind": "Code",
+      "bytes": 108,
+      "encoding": "65816-entry",
+      "description": "Check availability, apply launch vector and select animation group $30.",
+      "sha256": "CF9500F8BF212F91F2EDC9D6B94BFA28433A09E26E59C9121BCBE8B82EB84663"
+    },
+    {
+      "name": "CrystalSnail.CrystalHit",
+      "address": "02:DA24",
+      "kind": "Code",
+      "bytes": 45,
+      "encoding": "65816-entry",
+      "description": "Only the first successful contact claims $1F55 and captures X.",
+      "sha256": "67873CDB097A6A3E7BE871820FA6F08D9881F9B2FDE274B025A03B0E2B1E5663"
+    },
+    {
+      "name": "CrystalSnail.CrystalStates",
+      "address": "02:DA51",
+      "kind": "Data",
+      "bytes": 12,
+      "encoding": "u16le",
+      "description": "Flight, floor, walls, capture and shatter.",
+      "sha256": "7612F8F1198710659037DB664CD0F12BB5EBA3E40A7C48BD2093096E5C76C775"
+    },
+    {
+      "name": "CrystalSnail.CrystalFlight",
+      "address": "02:DA5D",
+      "kind": "Code",
+      "bytes": 46,
+      "encoding": "65816-entry",
+      "description": "Check floor and both walls before gravity and the lifetime tick.",
+      "sha256": "7797A440BA278B7BBC46F8BCC4ABD617A84885EC97A7CA7C209A7FEEF6DDA86D"
+    },
+    {
+      "name": "CrystalSnail.CrystalFloor",
+      "address": "02:DA8B",
+      "kind": "Code",
+      "bytes": 33,
+      "encoding": "65816-entry",
+      "description": "Offset the crystal down eight pixels.",
+      "sha256": "EFF36E81BC2C1A8B70DCA54D599186932EA6457827261FEDC323D46701D140ED"
+    },
+    {
+      "name": "CrystalSnail.CrystalLeft",
+      "address": "02:DAAC",
+      "kind": "Code",
+      "bytes": 37,
+      "encoding": "65816-entry",
+      "description": "Adjust right and set horizontal flip.",
+      "sha256": "4CB22D8E4A5EEFB5877525024ED570D7B6242EB8F54297508C31B66978E58C45"
+    },
+    {
+      "name": "CrystalSnail.CrystalRight",
+      "address": "02:DAD1",
+      "kind": "Code",
+      "bytes": 37,
+      "encoding": "65816-entry",
+      "description": "Adjust left and clear flip.",
+      "sha256": "945ECDE0881DC410F77F621FFED26F6153CABE666B8C6F8838E4BC1DFA957AEB"
+    },
+    {
+      "name": "CrystalSnail.CaptiveGate",
+      "address": "02:DAF6",
+      "kind": "Code",
+      "bytes": 32,
+      "encoding": "65816-entry",
+      "description": "Clear $1F55 if the fight ended, X died or X left state $0E.",
+      "sha256": "FF78BBBD814A9EF53B34C181FE0CCEDC615287C8241F2A2FF4E10B5F9E8EE478"
+    },
+    {
+      "name": "CrystalSnail.CaptiveRoutes",
+      "address": "02:DB16",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "u16le",
+      "description": "Attach, wait, bounce and struggle.",
+      "sha256": "B8D997F6EBF9A7732FC560067EE41E1F7FE03820C0C6C57ECE7CF8B27D518BA3"
+    },
+    {
+      "name": "CrystalSnail.CaptiveStart",
+      "address": "02:DB1E",
+      "kind": "Code",
+      "bytes": 53,
+      "encoding": "65816-entry",
+      "description": "Copy player position and facing.",
+      "sha256": "27B265CA4C56235D77BE8B16C18A3BB4DAA360FB7BDE9E49D5712089051BEF1B"
+    },
+    {
+      "name": "CrystalSnail.CaptiveWait",
+      "address": "02:DB53",
+      "kind": "Code",
+      "bytes": 47,
+      "encoding": "65816-entry",
+      "description": "Command $1D then initialize the air or grounded path.",
+      "sha256": "07D64E7D87F5C0CDA1C9127251C76FF2ADA87D72EC0C0576BC0C60FC3BFB5468"
+    },
+    {
+      "name": "CrystalSnail.CaptiveBounce",
+      "address": "02:DB82",
+      "kind": "Code",
+      "bytes": 55,
+      "encoding": "65816-entry",
+      "description": "Halve rebound speed on the floor and couple player Y.",
+      "sha256": "002EF73EFA335894E6B9A6C739AEFD53538228FB624E1A0263A130DFA72616AB"
+    },
+    {
+      "name": "CrystalSnail.CaptiveStruggle",
+      "address": "02:DBB9",
+      "kind": "Code",
+      "bytes": 32,
+      "encoding": "65816-entry",
+      "description": "Count down while $0A12 is nonzero then release X.",
+      "sha256": "61527D3F0394BC17AA99B73EE4B0CFACCDFA7FA75D1D2A6C7191A84226D7E0C8"
+    },
+    {
+      "name": "CrystalSnail.CrystalShatter",
+      "address": "02:DBD9",
+      "kind": "Code",
+      "bytes": 62,
+      "encoding": "65816-entry",
+      "description": "Request up to nine small $2B fragments.",
+      "sha256": "B9E08EA61F7B4E6951A7D401236C8761A02868BCAC8F984EA19DC638711E27AE"
+    },
+    {
+      "name": "CrystalSnail.CrystalRetire",
+      "address": "02:DC17",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816-entry",
+      "description": "Free the projectile slot.",
+      "sha256": "5F64EDA4CF55891C7A727E66C990D71C1D5B38492766B0A5BC289D98BB68CEE1"
+    },
+    {
+      "name": "CrystalSnail.CrystalLimit",
+      "address": "02:DC24",
+      "kind": "Code",
+      "bytes": 9,
+      "encoding": "65816-entry",
+      "description": "Limit downward speed by its high byte.",
+      "sha256": "6066CBDD406A027F6E96129C67971BA59778C283C7312029F2F1D16DA3516758"
+    },
+    {
+      "name": "CrystalSnail.Shell",
+      "address": "02:DC2D",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Detached shell projectile $0D.",
+      "sha256": "00F0665A1C6FF69EE9C394F9F33BD65BAB8DC60F9F617612C321A1AE27B539E4"
+    },
+    {
+      "name": "CrystalSnail.ShellRoutes",
+      "address": "02:DC32",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "u16le",
+      "description": "Setup, active and retirement.",
+      "sha256": "BC6DF6CED1FE5AEA8DD26B512A61F5AD00F4681A85E3C2A67BF3D2B5B794850F"
+    },
+    {
+      "name": "CrystalSnail.ShellSetup",
+      "address": "02:DC38",
+      "kind": "Code",
+      "bytes": 62,
+      "encoding": "65816-entry",
+      "description": "Set horizontal speed, gravity and body script $14.",
+      "sha256": "EBAEA11896B911DDAB0E8EEB0200B483686F7A976181A3CB121A9E952CB15BBE"
+    },
+    {
+      "name": "CrystalSnail.ShellTick",
+      "address": "02:DC76",
+      "kind": "Code",
+      "bytes": 44,
+      "encoding": "65816-entry",
+      "description": "Handle movement, player interaction, weapons and terrain.",
+      "sha256": "2BC898FA74511477DEF8101AE4FCECF3FCB4B8B209D1BFC84C391442E167BF6F"
+    },
+    {
+      "name": "CrystalSnail.ShellStates",
+      "address": "02:DCA2",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "u16le",
+      "description": "Travel, recoil, rest and kick.",
+      "sha256": "B72A1E0418CB6184867CA17EA1C8BA7EF1BB393907524E3DBFE7C94B7BD8174D"
+    },
+    {
+      "name": "CrystalSnail.ShellTravel",
+      "address": "02:DCAA",
+      "kind": "Code",
+      "bytes": 52,
+      "encoding": "65816-entry",
+      "description": "First side impact plays $73 and launches the shell upwards.",
+      "sha256": "190B5CB0D69A32645BB2485015640A3695F2FC1A29BE42EBA821A4A2D1AFA934"
+    },
+    {
+      "name": "CrystalSnail.ShellBounce",
+      "address": "02:DCDE",
+      "kind": "Code",
+      "bytes": 78,
+      "encoding": "65816-entry",
+      "description": "Apply up to three floor rebounds and reverse at walls.",
+      "sha256": "7486D9CBB61290796ADAF8527F7FD369A3F6FC7BD3C86F587FDF6E51917C18F8"
+    },
+    {
+      "name": "CrystalSnail.ShellKick",
+      "address": "02:DD2C",
+      "kind": "Code",
+      "bytes": 44,
+      "encoding": "65816-entry",
+      "description": "Relaunch the shell and select script $14.",
+      "sha256": "F3712096B64EF84A249EA113833459C10925C80566ED1B123DED22754E74C738"
+    },
+    {
+      "name": "CrystalSnail.ShellContact",
+      "address": "02:DD65",
+      "kind": "Code",
+      "bytes": 58,
+      "encoding": "65816-entry",
+      "description": "Test player overlap and movement after the kick cooldown.",
+      "sha256": "0B0F621D9C49DE8481764A747D857C75D91F350D2BE35E8DBE3B492ABFBF042E"
+    },
+    {
+      "name": "CrystalSnail.EntryBox",
+      "address": "06:C60A",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "hitbox",
+      "description": "Intro contact and terrain tuple.",
+      "sha256": "C110FB4B5F99D6E07309AAAE08936BC79E60F8989555E4AC9671C087BA413B1A"
+    },
+    {
+      "name": "CrystalSnail.FlippedArmor",
+      "address": "06:C614",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "hitbox",
+      "description": "Attached armor pointing right.",
+      "sha256": "3DB96560E13A1A70C76280D84B5E442A108BE8A12ACB06B56D1B65FB6B053D2C"
+    },
+    {
+      "name": "CrystalSnail.Exposed",
+      "address": "06:C61E",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "hitbox",
+      "description": "Exposed body and terrain tuple.",
+      "sha256": "14251B0F5FF5B47FB25BDC474C43948665FA717F1BD1345B850D3FC7FBCD19BE"
+    },
+    {
+      "name": "CrystalSnail.Armor",
+      "address": "06:C628",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "hitbox",
+      "description": "Attached armor pointing left.",
+      "sha256": "84A4CAF88F2E1D9FA623BCFE6ACB181865B927976AE147A39A2771EC3ADA1154"
+    },
+    {
+      "name": "CrystalSnail.PartOffsets",
+      "address": "06:C62C",
+      "kind": "Data",
+      "bytes": 3,
+      "encoding": "u8",
+      "description": "Cx4 part offsets $00, $10 and $20. First byte overlaps the armor tuple.",
+      "sha256": "2BFFA597289C7AC47E42094AD89666CB53488802B88BDE186824EEA30B949484"
+    },
+    {
+      "name": "CrystalSnail.RetryMasks",
+      "address": "06:C62F",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "u8",
+      "description": "Dive retry masks indexed by HP divided by eight.",
+      "sha256": "2A3ABB530472305B340FB73C3F14F189016F4BF8018A6D85DEDD8340C28B6B7B"
+    },
+    {
+      "name": "CrystalSnail.VolleyPatterns",
+      "address": "06:C634",
+      "kind": "Data",
+      "bytes": 16,
+      "encoding": "u8",
+      "description": "Four groups of three trajectory indices with one padding byte each.",
+      "sha256": "AA3B6FDF4CADE3E3983BA13E1EAEAB0AA2822BE942F166F6270FCBBA9D8C7F5D"
+    },
+    {
+      "name": "CrystalSnail.CrystalBox",
+      "address": "06:DEDE",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "hitbox",
+      "description": "Flight contact and terrain tuple.",
+      "sha256": "8AF5DF7EFFDF34FDA1365C0FC9DA97C229EADA0D0F3F7B8F1C20D8860F6F15C2"
+    },
+    {
+      "name": "CrystalSnail.LaunchVectors",
+      "address": "06:DEE8",
+      "kind": "Data",
+      "bytes": 16,
+      "encoding": "s16le",
+      "description": "Four horizontal and upward velocity pairs.",
+      "sha256": "1A9ACEABE1B63424ABA44D099990AA43F102B194D4956DF9D5A0EA2C740A2832"
+    },
+    {
+      "name": "CrystalSnail.LaunchGravity",
+      "address": "06:DEF8",
+      "kind": "Data",
+      "bytes": 4,
+      "encoding": "u8",
+      "description": "Acceleration by trajectory.",
+      "sha256": "B19F3908EF599976F52B778EEA31414AE910D30617EE5B98828B874F7CD1868A"
+    },
+    {
+      "name": "CrystalSnail.ShellBox",
+      "address": "06:DF17",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "hitbox",
+      "description": "Detached shell receiver and terrain.",
+      "sha256": "1A0569EA5EBF1513CA3E8F84742BAB4F0774E6E3490A37D3DFDEA1675E537368"
+    },
+    {
+      "name": "CrystalSnail.ShellKickBox",
+      "address": "06:DF21",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "hitbox",
+      "description": "Alternate player contact tuple.",
+      "sha256": "4153EF5ABE0472D8941FA228B8B3439A3424346533DCA2B5350ED3F6CE77285C"
+    },
+    {
+      "name": "CrystalSnail.DirectionVectors",
+      "address": "06:F324",
+      "kind": "Data",
+      "bytes": 128,
+      "encoding": "s16le",
+      "description": "Thirty-two horizontal and upward velocity pairs.",
+      "sha256": "D5F27A36C5DC1DDEC1DB61C6F2FDBB6D7295CAF119AC25B85AE6D60247E621E7"
+    },
+    {
+      "name": "CrystalSnail.ResponseOffsets",
+      "address": "06:F3A4",
+      "kind": "Data",
+      "bytes": 16,
+      "encoding": "u16le",
+      "description": "Relative offsets through the exposed receiver.",
+      "sha256": "22DDDDFCB5B0E938AD7F4053BF4B6464B175D0EF4A45F056ADA42640A74029F4"
+    },
+    {
+      "name": "CrystalSnail.HurtDamage",
+      "address": "06:F430",
+      "kind": "Data",
+      "bytes": 38,
+      "encoding": "u8",
+      "description": "Row five during post-hit flashing.",
+      "sha256": "07ECD13E8E560DCA1127C2B22432E8DCB9C6D429D75EC7A688A732D53DB8789D"
+    },
+    {
+      "name": "CrystalSnail.ArmorDamage",
+      "address": "06:F456",
+      "kind": "Data",
+      "bytes": 38,
+      "encoding": "u8",
+      "description": "Row zero reflects player shots.",
+      "sha256": "A61BD42203F34827F7BEE68CAF7550577E4BE7958356C8D2E717B7A56A18F826"
+    },
+    {
+      "name": "CrystalSnail.BodyDamage",
+      "address": "06:F514",
+      "kind": "Data",
+      "bytes": 38,
+      "encoding": "u8",
+      "description": "Row seven, with damage three and four for columns $0D and $16.",
+      "sha256": "D1A5A74A98FF668EC12B1D1D25CA453B3002F1970277869E6DBEBD8992B2F4E1"
+    },
+    {
+      "name": "CrystalSnail.Body",
+      "address": "07:B3D3",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Dispatch $1D by primary state.",
+      "sha256": "4AF3A9B556F44D54E48B4B7ABC9CF0F01D37B5DFECA23604949AA8D53F167082"
+    },
+    {
+      "name": "CrystalSnail.MainStates",
+      "address": "07:B3D8",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "u16le",
+      "description": "Admission, combat and shared defeat.",
+      "sha256": "BA2A8194F5432B5822C53E0B5B418677E533430F095F3E0B4D3B86F8A9BEF302"
+    },
+    {
+      "name": "CrystalSnail.Entry",
+      "address": "07:B3DE",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Dispatch by room state.",
+      "sha256": "968F174A98CBDBBA8B174DB0142FE4E4AE44578C322829AC8D92A87D5B08644A"
+    },
+    {
+      "name": "CrystalSnail.EntryStates",
+      "address": "07:B3E3",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "u16le",
+      "description": "Clear gate, room wait and entry behavior.",
+      "sha256": "B23025176E122D617F5784160877210F9E9E759A255B405E5F846574802FF0AA"
+    },
+    {
+      "name": "CrystalSnail.Admission",
+      "address": "07:B3E9",
+      "kind": "Code",
+      "bytes": 53,
+      "encoding": "65816-entry",
+      "description": "Test rematch and clear flag, lock input, request overlay $5F and conditional music $27.",
+      "sha256": "A51F83F5A4103E0A91A5B6B3A78CBFBEC4B8E48C8912C9091DB4FF44777E8715"
+    },
+    {
+      "name": "CrystalSnail.RoomWait",
+      "address": "07:B41E",
+      "kind": "Code",
+      "bytes": 70,
+      "encoding": "65816-entry",
+      "description": "Wait on $0040 then initialize contact, graphics and recoil flags.",
+      "sha256": "8D450D9BC25D17DB498D36E83593EEE2E45EEB3F91AB3B6023E681437AFF0CF8"
+    },
+    {
+      "name": "CrystalSnail.IntroTick",
+      "address": "07:B464",
+      "kind": "Code",
+      "bytes": 17,
+      "encoding": "65816-entry",
+      "description": "Run an entry action, sweep once $35 reaches zero and draw.",
+      "sha256": "258B2ACC1037B3D81F36495AD66EC9264925B199D99934A998433DECEC7C2A4B"
+    },
+    {
+      "name": "CrystalSnail.IntroStates",
+      "address": "07:B475",
+      "kind": "Data",
+      "bytes": 20,
+      "encoding": "u16le",
+      "description": "Ten entry substates.",
+      "sha256": "81068C1B19603F9FADF768595FB6D2E0A16CEC902872384C2DA10347DCDA8D0D"
+    },
+    {
+      "name": "CrystalSnail.DropSetup",
+      "address": "07:B489",
+      "kind": "Code",
+      "bytes": 26,
+      "encoding": "65816-entry",
+      "description": "Delay collision for 30 visits and select shell script two.",
+      "sha256": "2B30C8D0955E6634D0FED17273A8E4BD4C0C56BC77610AA8CB85A0CDDF8CA131"
+    },
+    {
+      "name": "CrystalSnail.Spawn",
+      "address": "07:B4A3",
+      "kind": "Code",
+      "bytes": 41,
+      "encoding": "65816-entry",
+      "description": "Apply camera page masks, X offset 208, fall speed and spin rate.",
+      "sha256": "D22127CC2D1EA57AFF5D2F5561280E81B834877041075A1B564478703BBF2B4A"
+    },
+    {
+      "name": "CrystalSnail.Drop",
+      "address": "07:B4CC",
+      "kind": "Code",
+      "bytes": 26,
+      "encoding": "65816-entry",
+      "description": "Process a rotation part, test vertical high byte then integrate.",
+      "sha256": "BC5B6A578BDE5E92EB7139CC7AE1A2233ACD48022D4569C164CA7803AEB4CD58"
+    },
+    {
+      "name": "CrystalSnail.Emerge",
+      "address": "07:B4E6",
+      "kind": "Code",
+      "bytes": 19,
+      "encoding": "65816-entry",
+      "description": "Wait for terminal pose before roar.",
+      "sha256": "DA3692D49E0B652A9D19D33D7DD583B80EE37A822B36A62054A3AB7852544CF6"
+    },
+    {
+      "name": "CrystalSnail.Roar",
+      "address": "07:B4F9",
+      "kind": "Code",
+      "bytes": 27,
+      "encoding": "65816-entry",
+      "description": "Issue $70 on the marker and initialize fill delay.",
+      "sha256": "F80A975434EA098BFEEC14BAAA1299BD231CC663B76ACA3C3C3BB5BD9C0F8878"
+    },
+    {
+      "name": "CrystalSnail.Fill",
+      "address": "07:B514",
+      "kind": "Code",
+      "bytes": 28,
+      "encoding": "65816-entry",
+      "description": "Add one HP every second visit with panned $15.",
+      "sha256": "1D4F1753683779D57F84734AB86C10D81E2D13F118C74659D8E6A4CFA7AB14C9"
+    },
+    {
+      "name": "CrystalSnail.FightStart",
+      "address": "07:B530",
+      "kind": "Code",
+      "bytes": 29,
+      "encoding": "65816-entry",
+      "description": "Reset slow counter, release controls and conditionally request music $1A.",
+      "sha256": "D13B4C32F07DB3E1E3008AE85368EDEC720AB305536AF86A5D34135E6E2F4297"
+    },
+    {
+      "name": "CrystalSnail.Rest",
+      "address": "07:B54D",
+      "kind": "Code",
+      "bytes": 12,
+      "encoding": "65816-entry",
+      "description": "Count down after the fifth floor contact.",
+      "sha256": "4844A0C00202F9DE40059A46FBA67E219854B060DADAD3F5A0AE6C28B4CBFF66"
+    },
+    {
+      "name": "CrystalSnail.Decelerate",
+      "address": "07:B559",
+      "kind": "Code",
+      "bytes": 33,
+      "encoding": "65816-entry",
+      "description": "Reduce angular speed every eighth tick.",
+      "sha256": "943F417AE45949E6EA8F5BC969EF0923E3F36F467409460E788925720AA32FC1"
+    },
+    {
+      "name": "CrystalSnail.Align",
+      "address": "07:B57A",
+      "kind": "Code",
+      "bytes": 39,
+      "encoding": "65816-entry",
+      "description": "Detect alignment, zero rotation, reset velocity and process all three parts.",
+      "sha256": "80B7808CF768CF233C3E13A9000A052A48FE48C9B91FE53D5EC1E214EF15EFD0"
+    },
+    {
+      "name": "CrystalSnail.Brake",
+      "address": "07:B5A1",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816-entry",
+      "description": "Preset 30 ticks and switch acceleration to $40.",
+      "sha256": "E36F227BD53E72ECC13D274D15F9CD5B1F7B9E7483CAABC87D850E2F29E055BD"
+    },
+    {
+      "name": "CrystalSnail.Bounce",
+      "address": "07:B5AE",
+      "kind": "Code",
+      "bytes": 49,
+      "encoding": "65816-entry",
+      "description": "Count five floor contacts with $73.",
+      "sha256": "8F968BA2D7BDE67B1F5E45C1B8FB6F927CD04B39841B7B9C6F2C1088F3522B45"
+    },
+    {
+      "name": "CrystalSnail.Fight",
+      "address": "07:B5DF",
+      "kind": "Code",
+      "bytes": 9,
+      "encoding": "65816-entry",
+      "description": "Check player state and dispatch one combat route.",
+      "sha256": "768ECDADC24A90DFD643984A221BC8D1875B5008A1409558A924F97D19B4E7C3"
+    },
+    {
+      "name": "CrystalSnail.ArmorPass",
+      "address": "07:B5E8",
+      "kind": "Code",
+      "bytes": 36,
+      "encoding": "65816-entry",
+      "description": "Choose armor by facing, skip when detached and react to weapon contact.",
+      "sha256": "5647FFEC828508E6FDC5A1D592C1249FE3A67EAAE6CB227B26868E664A8BD07E"
+    },
+    {
+      "name": "CrystalSnail.BodyPass",
+      "address": "07:B60C",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816-entry",
+      "description": "Skip when sheltered. Select exposed descriptor.",
+      "sha256": "2555C2ABE64D6899AA996EA5E59D2528243B0AD88D5EF51C4460E173F406803E"
+    },
+    {
+      "name": "CrystalSnail.DamagePass",
+      "address": "07:B619",
+      "kind": "Code",
+      "bytes": 31,
+      "encoding": "65816-entry",
+      "description": "Choose row seven or five. Resolve impact before player and weapon hits.",
+      "sha256": "A5C062B831AA10D6964039DD509CC085940E72F2DCD32D6891FD0C80A7513247"
+    },
+    {
+      "name": "CrystalSnail.Lethal",
+      "address": "07:B638",
+      "kind": "Code",
+      "bytes": 46,
+      "encoding": "65816-entry",
+      "description": "Reset the player gate and select the attached or separated death pose.",
+      "sha256": "B972D57376584DD573678B8288B57EFEE4A288B3A44CB3410EEC18BCEE1172B0"
+    },
+    {
+      "name": "CrystalSnail.Hurt",
+      "address": "07:B666",
+      "kind": "Code",
+      "bytes": 39,
+      "encoding": "65816-entry",
+      "description": "Assign 60 ticks or eject with 120 for weapons $0D and $16.",
+      "sha256": "C3E3ED73CE1FF77DC072FEBE6F47A670DF2E1943223D8EF730D1493BE47F2C21"
+    },
+    {
+      "name": "CrystalSnail.PostRoute",
+      "address": "07:B68D",
+      "kind": "Code",
+      "bytes": 25,
+      "encoding": "65816-entry",
+      "description": "Push, flash, slow tick, terrain, facing and draw.",
+      "sha256": "C0FDBBE6957EEFC46C50559B6416A5F34802C3F4710C7EAB33A45EC6B897A2AA"
+    },
+    {
+      "name": "CrystalSnail.FightStates",
+      "address": "07:B6A6",
+      "kind": "Data",
+      "bytes": 26,
+      "encoding": "u16le",
+      "description": "Thirteen combat routes.",
+      "sha256": "AF1E2634C34A523B11A2E060E2903F0170B25D942A5F68B03DDC6E31B2ECADD0"
+    },
+    {
+      "name": "CrystalSnail.Decide",
+      "address": "07:B6C0",
+      "kind": "Code",
+      "bytes": 34,
+      "encoding": "65816-entry",
+      "description": "Initialize an idle timer or direct an unarmored body toward its shell.",
+      "sha256": "59FA5880FD8530471193E3B0A5BDCAFB6158FF0856766021A3F7DB7EFF15C3F5"
+    },
+    {
+      "name": "CrystalSnail.Reaction",
+      "address": "07:B6E2",
+      "kind": "Code",
+      "bytes": 33,
+      "encoding": "65816-entry",
+      "description": "Check capture and weapon allocation before the timer.",
+      "sha256": "4B83672D43281BB85F58E859A50499DB0768A75A1315B5FEEC2C5DE398786451"
+    },
+    {
+      "name": "CrystalSnail.Countdown",
+      "address": "07:B703",
+      "kind": "Code",
+      "bytes": 29,
+      "encoding": "65816-entry",
+      "description": "Decrement even on a reactive selection, then handle periodic choice.",
+      "sha256": "4FB128A2C6EEFB7068396EF6D5F02D71635FC54E438BED79A741D74DADD5FD24"
+    },
+    {
+      "name": "CrystalSnail.Hide",
+      "address": "07:B720",
+      "kind": "Code",
+      "bytes": 15,
+      "encoding": "65816-entry",
+      "description": "Dispatch five hide states.",
+      "sha256": "9314D8982FDD185AE4B6DF4FAF0AA8AD8B5534293769ACBA6AFF15287624A5AD"
+    },
+    {
+      "name": "CrystalSnail.HideStart",
+      "address": "07:B72F",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816-entry",
+      "description": "Choose script seven and face the player.",
+      "sha256": "DB035C56EF3D1244E205DC5AECA34F30D251E5094862EC80A1A2CB9DDADA01C6"
+    },
+    {
+      "name": "CrystalSnail.Shelter",
+      "address": "07:B73C",
+      "kind": "Code",
+      "bytes": 36,
+      "encoding": "65816-entry",
+      "description": "Switch to shell graphics and disable the exposed receiver.",
+      "sha256": "263B5CDDF488BE81C67BEB5CCAE7F65F5B6AC8C2AC96BE49E07D2157D98562E4"
+    },
+    {
+      "name": "CrystalSnail.HideTimer",
+      "address": "07:B760",
+      "kind": "Code",
+      "bytes": 17,
+      "encoding": "65816-entry",
+      "description": "Start a 30-turn hold at the script endpoint.",
+      "sha256": "09133663A1C0F53BE335B18A0AB9100666753A8AA6D3F5BA1C0D374CC94FB1BE"
+    },
+    {
+      "name": "CrystalSnail.HidePulse",
+      "address": "07:B771",
+      "kind": "Code",
+      "bytes": 36,
+      "encoding": "65816-entry",
+      "description": "Exit or extend hiding on player weapon allocation.",
+      "sha256": "FE7B5B3375294F7D1185DF540C62F28FAFBDDE924A74FAC50F7FC01215431093"
+    },
+    {
+      "name": "CrystalSnail.HideEnd",
+      "address": "07:B795",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816-entry",
+      "description": "Return to idle on the terminal pose.",
+      "sha256": "2C21152A5155F4A46103B22838E00645907B9269E1E3E3FCDB6DB25AF0895A4E"
+    },
+    {
+      "name": "CrystalSnail.Recoil",
+      "address": "07:B7A2",
+      "kind": "Code",
+      "bytes": 61,
+      "encoding": "65816-entry",
+      "description": "Face X and move with the hit response.",
+      "sha256": "0E193B1F6049CEADBF6BE962746DCFF93B6411E551F6CB21F919F3DFFD092A2D"
+    },
+    {
+      "name": "CrystalSnail.Rise",
+      "address": "07:B7DF",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816-entry",
+      "description": "Dispatch four ascent states.",
+      "sha256": "86B7772A5BB46440941FEC2AF591EC7FEA6143225B6BBF06053C7DB3D5DFFA97"
+    },
+    {
+      "name": "CrystalSnail.RiseStart",
+      "address": "07:B7EC",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816-entry",
+      "description": "Select withdrawal and face X.",
+      "sha256": "DB035C56EF3D1244E205DC5AECA34F30D251E5094862EC80A1A2CB9DDADA01C6"
+    },
+    {
+      "name": "CrystalSnail.RiseShell",
+      "address": "07:B7F9",
+      "kind": "Code",
+      "bytes": 36,
+      "encoding": "65816-entry",
+      "description": "Hide the receiver and switch graphics.",
+      "sha256": "263B5CDDF488BE81C67BEB5CCAE7F65F5B6AC8C2AC96BE49E07D2157D98562E4"
+    },
+    {
+      "name": "CrystalSnail.RiseLaunch",
+      "address": "07:B81D",
+      "kind": "Code",
+      "bytes": 46,
+      "encoding": "65816-entry",
+      "description": "Choose 16 through 47 ticks and set upward speed.",
+      "sha256": "FE7E0B7B010350363051347AC3FB6D2CF9B4002436C921CAA69147AD37521AD0"
+    },
+    {
+      "name": "CrystalSnail.RiseMove",
+      "address": "07:B84B",
+      "kind": "Code",
+      "bytes": 51,
+      "encoding": "65816-entry",
+      "description": "Decide between slow time and a rotating dive.",
+      "sha256": "4B7ABF61731FC46CF8D0DFE5B46A1404E75FA62DE62669ACDF7A305D94E6075F"
+    },
+    {
+      "name": "CrystalSnail.Dive",
+      "address": "07:B87E",
+      "kind": "Code",
+      "bytes": 21,
+      "encoding": "65816-entry",
+      "description": "Dispatch six dive states.",
+      "sha256": "F6C911CD7FDB5CE71F5DFC7E9A0A48983AD4DE40933997149CCC76B40DA1ABC8"
+    },
+    {
+      "name": "CrystalSnail.RotateStart",
+      "address": "07:B893",
+      "kind": "Code",
+      "bytes": 47,
+      "encoding": "65816-entry",
+      "description": "Shared dive and time-slow rotation setup.",
+      "sha256": "8CCDD0D6397D63E28581A241B92819A7B7EB6E7476682B7B95B0FC5D05E79EF1"
+    },
+    {
+      "name": "CrystalSnail.RotateWait",
+      "address": "07:B8C2",
+      "kind": "Code",
+      "bytes": 15,
+      "encoding": "65816-entry",
+      "description": "Update the shell script and turn one part.",
+      "sha256": "9975F2602991201006E84233E3BC1D7F29415DFEA23E5532BEA9E277687BA830"
+    },
+    {
+      "name": "CrystalSnail.SpinUp",
+      "address": "07:B8D1",
+      "kind": "Code",
+      "bytes": 33,
+      "encoding": "65816-entry",
+      "description": "Raise angular speed to 32 then wait 60 turns.",
+      "sha256": "65D1AECD3F7B5DC3D3A080D2C4518F2F0EA60FC97B0B02826D3B9149D83533F5"
+    },
+    {
+      "name": "CrystalSnail.AimDelay",
+      "address": "07:B8F2",
+      "kind": "Code",
+      "bytes": 25,
+      "encoding": "65816-entry",
+      "description": "Choose an aim bias and set speed 24.",
+      "sha256": "E10133ED7619D43765A5CA2EAD0D83E800DE5E6A9CEAF0701795845DE4181639"
+    },
+    {
+      "name": "CrystalSnail.Aim",
+      "address": "07:B90B",
+      "kind": "Code",
+      "bytes": 68,
+      "encoding": "65816-entry",
+      "description": "Bypass the three-step offset during player capture.",
+      "sha256": "99A32713867B56B5B33BD031763DF83687F346F8DED3E96A39CBF483EC7278DF"
+    },
+    {
+      "name": "CrystalSnail.Launch",
+      "address": "07:B94F",
+      "kind": "Code",
+      "bytes": 65,
+      "encoding": "65816-entry",
+      "description": "Compute travel time and double the selected direction vector.",
+      "sha256": "53DCC7AC8520A6BBE8BB01A10B1ACFBE530618F3756596D508930B83BE64A93A"
+    },
+    {
+      "name": "CrystalSnail.Retry",
+      "address": "07:B990",
+      "kind": "Code",
+      "bytes": 58,
+      "encoding": "65816-entry",
+      "description": "Consider a second dive on contact or timeout.",
+      "sha256": "8E4295C2CD117B4C2DAB7FAD70EB10A2AC426D2E2295A37C781E0106610F49E8"
+    },
+    {
+      "name": "CrystalSnail.Travel",
+      "address": "07:B9CA",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816-entry",
+      "description": "Move the shell, refresh graphics and process the trail.",
+      "sha256": "3CB0F58414FA12ECE5CFF70718CB0B720E47F1CCCF43FFA9401253C89878F17C"
+    },
+    {
+      "name": "CrystalSnail.Open",
+      "address": "07:B9D7",
+      "kind": "Code",
+      "bytes": 11,
+      "encoding": "65816-entry",
+      "description": "Dispatch three emergence states.",
+      "sha256": "62435AC66729DA2A9273FE6DC165C9DF923F2994C70DF1CB3987D1D8B49883ED"
+    },
+    {
+      "name": "CrystalSnail.OpenSetup",
+      "address": "07:B9E2",
+      "kind": "Code",
+      "bytes": 16,
+      "encoding": "65816-entry",
+      "description": "Set angular speed and clear vertical speed.",
+      "sha256": "BA48D5D9F4A1BDED744B633288A8656677F52D1AE5CE4C8BA19002258CADF8DF"
+    },
+    {
+      "name": "CrystalSnail.OpenAlign",
+      "address": "07:B9F2",
+      "kind": "Code",
+      "bytes": 44,
+      "encoding": "65816-entry",
+      "description": "Wait for the angular window then select an emergence pose.",
+      "sha256": "8382E5BF962B95E75A8924B88B5A5FB0852A83EC9AEF290A0F97F74A987E8C57"
+    },
+    {
+      "name": "CrystalSnail.OpenEnd",
+      "address": "07:BA1E",
+      "kind": "Code",
+      "bytes": 15,
+      "encoding": "65816-entry",
+      "description": "Face X and branch by floor contact.",
+      "sha256": "F51ED15D6CEE7F6266F0EF701EA8922953C91933631CA2FCC4EFF15A55636633"
+    },
+    {
+      "name": "CrystalSnail.Fall",
+      "address": "07:BA2D",
+      "kind": "Code",
+      "bytes": 11,
+      "encoding": "65816-entry",
+      "description": "Dispatch three falling states.",
+      "sha256": "F9C79FFF88E04314DB31CAE14A3E5725814B7B0FF11C754F62C544CF301F938B"
+    },
+    {
+      "name": "CrystalSnail.FallSetup",
+      "address": "07:BA38",
+      "kind": "Code",
+      "bytes": 23,
+      "encoding": "65816-entry",
+      "description": "Stop horizontal movement and select the falling pose.",
+      "sha256": "742FCFE7D27F6DD86DD070530EA81E172D618E8015D6D2E489624DD09BCBBA88"
+    },
+    {
+      "name": "CrystalSnail.Land",
+      "address": "07:BA4F",
+      "kind": "Code",
+      "bytes": 36,
+      "encoding": "65816-entry",
+      "description": "Select the landing pose and play $09 on contact.",
+      "sha256": "EBCBFC3874A104F9E8FE87A1D1A8A2E10F0707E5C4BB16582B0F128B58CFF4DF"
+    },
+    {
+      "name": "CrystalSnail.LandEnd",
+      "address": "07:BA73",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816-entry",
+      "description": "Return to idle on the terminal pose.",
+      "sha256": "2C21152A5155F4A46103B22838E00645907B9269E1E3E3FCDB6DB25AF0895A4E"
+    },
+    {
+      "name": "CrystalSnail.Volley",
+      "address": "07:BA80",
+      "kind": "Code",
+      "bytes": 23,
+      "encoding": "65816-entry",
+      "description": "Count volleys and select script six or 22.",
+      "sha256": "12298CF544DA9951674458888D89E71BDF7F926976CF8C6AC38541B279230C66"
+    },
+    {
+      "name": "CrystalSnail.VolleyMarker",
+      "address": "07:BA97",
+      "kind": "Code",
+      "bytes": 25,
+      "encoding": "65816-entry",
+      "description": "Request $42 and a triple on the firing marker.",
+      "sha256": "185B7A9F79D0C15EAC6DF6B3DA11B28154E8070545640C644A2A5B7B0F14A7F7"
+    },
+    {
+      "name": "CrystalSnail.SlowTime",
+      "address": "07:BAB0",
+      "kind": "Code",
+      "bytes": 17,
+      "encoding": "65816-entry",
+      "description": "Dispatch six slow-time states.",
+      "sha256": "B938D44FDDE29EFE573A82B6C080120001660E98E42840DF3CCE9C3DD88FB4F5"
+    },
+    {
+      "name": "CrystalSnail.SlowSpin",
+      "address": "07:BAC1",
+      "kind": "Code",
+      "bytes": 44,
+      "encoding": "65816-entry",
+      "description": "Raise angular speed to 64 and choose a hold from 60 to 123 ticks.",
+      "sha256": "24CBA720006C8A812841BC452AEA642CFDA2FEEA6280DFD825349BFABB517775"
+    },
+    {
+      "name": "CrystalSnail.SlowAlign",
+      "address": "07:BAED",
+      "kind": "Code",
+      "bytes": 21,
+      "encoding": "65816-entry",
+      "description": "On countdown end reset the angle and invoke all three parts.",
+      "sha256": "AD093C37B7DB599E1D89A7417593B0D5020144BD8BC059966871A454539C1924"
+    },
+    {
+      "name": "CrystalSnail.SlowOpen",
+      "address": "07:BB02",
+      "kind": "Code",
+      "bytes": 18,
+      "encoding": "65816-entry",
+      "description": "Clear shelter and select script nine.",
+      "sha256": "CE5C2D6319232CA1D40A4FA52001459DD6974E8D9E55352E14872940009A8D4B"
+    },
+    {
+      "name": "CrystalSnail.SlowRoar",
+      "address": "07:BB14",
+      "kind": "Code",
+      "bytes": 25,
+      "encoding": "65816-entry",
+      "description": "At terminal pose play $70 and switch to script four.",
+      "sha256": "E16326DEC3F0E9E7C07CB9AC41D9B3A3C06185D91FB3F27F0C97EC43BFEEFDD4"
+    },
+    {
+      "name": "CrystalSnail.SlowRelease",
+      "address": "07:BB2D",
+      "kind": "Code",
+      "bytes": 32,
+      "encoding": "65816-entry",
+      "description": "Initialize 600, play $44, request the screen effect and select idle or fall.",
+      "sha256": "BD3FCE959EA5FAED7152083E28C0017489F1613816FF071023AA7D6F9FA10C0F"
+    },
+    {
+      "name": "CrystalSnail.Eject",
+      "address": "07:BB4D",
+      "kind": "Code",
+      "bytes": 17,
+      "encoding": "65816-entry",
+      "description": "Dispatch six dislodged states.",
+      "sha256": "6775F764C91485E40E7D30B196DC1F6F90EEC5E3AFE49FFA05B246CF920B429E"
+    },
+    {
+      "name": "CrystalSnail.EjectStart",
+      "address": "07:BB5E",
+      "kind": "Code",
+      "bytes": 15,
+      "encoding": "65816-entry",
+      "description": "Mark separation and select script five.",
+      "sha256": "0C37793B667A71668291BC3D647501D6CB5B4298F2EB6EAA0B7DC3C87400128F"
+    },
+    {
+      "name": "CrystalSnail.EjectMarker",
+      "address": "07:BB6D",
+      "kind": "Code",
+      "bytes": 20,
+      "encoding": "65816-entry",
+      "description": "Start a 90-turn effect on the marker.",
+      "sha256": "2B35E6F232FCE963ED1B512D19AD4D1A4AFA92904CA32D20D4980CC8F1427B77"
+    },
+    {
+      "name": "CrystalSnail.EjectDelay",
+      "address": "07:BB81",
+      "kind": "Code",
+      "bytes": 46,
+      "encoding": "65816-entry",
+      "description": "Pulse $72 every 16 countdown turns then allocate shell.",
+      "sha256": "4A1443A9F44FBEBCE890F65FDC30E785B4F86DE9555F3329B2371546255F1053"
+    },
+    {
+      "name": "CrystalSnail.EjectWall",
+      "address": "07:BBAF",
+      "kind": "Code",
+      "bytes": 46,
+      "encoding": "65816-entry",
+      "description": "Store wall impact and launch the body back into the room.",
+      "sha256": "5B0B175C925719EE12B8B2000E3374B5606127F0D861979B84582A82C4A667F2"
+    },
+    {
+      "name": "CrystalSnail.EjectLand",
+      "address": "07:BBDD",
+      "kind": "Code",
+      "bytes": 29,
+      "encoding": "65816-entry",
+      "description": "Land with script 13 and cue $09.",
+      "sha256": "0631F1CDC8AFCA197DBEAAEB1B1D3FB863577116925FE8D82EAD6D717CE1BAE3"
+    },
+    {
+      "name": "CrystalSnail.EjectEnd",
+      "address": "07:BBFA",
+      "kind": "Code",
+      "bytes": 12,
+      "encoding": "65816-entry",
+      "description": "Choose a recovery route.",
+      "sha256": "662C98DD8A9021A133BE685883AEF8CFE745FD8A2B8EBBB9D7F46FFF1BDF473A"
+    },
+    {
+      "name": "CrystalSnail.Jump",
+      "address": "07:BC06",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816-entry",
+      "description": "Dispatch four jump-to-shell states.",
+      "sha256": "8053544EB2A39FF7D75B6A2766F028447D6F270BBD481394143287FE7F3D0325"
+    },
+    {
+      "name": "CrystalSnail.JumpSetup",
+      "address": "07:BC13",
+      "kind": "Code",
+      "bytes": 72,
+      "encoding": "65816-entry",
+      "description": "Divide horizontal distance by 64 and launch upward.",
+      "sha256": "8D7C35AE8913F43A5453801A37250C0092597AA6104809EC369686EA6BD262B0"
+    },
+    {
+      "name": "CrystalSnail.JumpPose",
+      "address": "07:BC5B",
+      "kind": "Code",
+      "bytes": 19,
+      "encoding": "65816-entry",
+      "description": "Switch to script 15 on the endpoint.",
+      "sha256": "566289A2190BE17F6D53520B8DDDAD368A9598383E88807043DAA1EBAF09F4E8"
+    },
+    {
+      "name": "CrystalSnail.JumpLand",
+      "address": "07:BC6E",
+      "kind": "Code",
+      "bytes": 29,
+      "encoding": "65816-entry",
+      "description": "Fall until grounded then select script 13 with $09.",
+      "sha256": "252C753FE043D64E05BFE5C345E0164DE8A16F8A79C4BCE156396479E547C910"
+    },
+    {
+      "name": "CrystalSnail.JumpCheck",
+      "address": "07:BC8B",
+      "kind": "Code",
+      "bytes": 57,
+      "encoding": "65816-entry",
+      "description": "Check the grounded shell and retrieval window or retry.",
+      "sha256": "D304D604D958FF40A50EE5874F91BA16DEDF2900219E809765CBFF74ADB2BD3F"
+    },
+    {
+      "name": "CrystalSnail.Run",
+      "address": "07:BCC4",
+      "kind": "Code",
+      "bytes": 11,
+      "encoding": "65816-entry",
+      "description": "Dispatch three run-to-shell states.",
+      "sha256": "263D276445327A656C08F02BF6FAE7BEE4D8C627AD423EC8EC5F77EAE00278BB"
+    },
+    {
+      "name": "CrystalSnail.RunSetup",
+      "address": "07:BCCF",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816-entry",
+      "description": "Face the shell and select script 17.",
+      "sha256": "CA6BB1532DA3F4A777AC4F1DABD3BF67E5CA1ABE356DCCE63255423407DF9E5F"
+    },
+    {
+      "name": "CrystalSnail.RunLaunch",
+      "address": "07:BCDC",
+      "kind": "Code",
+      "bytes": 35,
+      "encoding": "65816-entry",
+      "description": "Select script 18 and horizontal velocity.",
+      "sha256": "844DC9B1EE028089090CDBCE83B11BB120F81E62FAE18589340DA110C234601E"
+    },
+    {
+      "name": "CrystalSnail.RunCheck",
+      "address": "07:BCFF",
+      "kind": "Code",
+      "bytes": 39,
+      "encoding": "65816-entry",
+      "description": "Check walls, proximity and grounded shell before rejoining.",
+      "sha256": "FC8B5BCEF8F5C42E5BA5B5B7A1A6E348AA76F94B83A73F74BD839B3A465F89E8"
+    },
+    {
+      "name": "CrystalSnail.Rejoin",
+      "address": "07:BD26",
+      "kind": "Code",
+      "bytes": 36,
+      "encoding": "65816-entry",
+      "description": "Clear separation, force the next special and animate script 11.",
+      "sha256": "EF345448DAE8EDBFFA0B37B00C171D16BFCF4BADFCCCA9E722036702455D61F3"
+    },
+    {
+      "name": "CrystalSnail.Defeat",
+      "address": "07:BD4A",
+      "kind": "Code",
+      "bytes": 40,
+      "encoding": "65816-entry",
+      "description": "Call common defeat. Set $1FBB or rematch $1FD9.",
+      "sha256": "8FA10C2E0206ACC3882C565FB820B85BC9FE95A9E0FABD96C3FCAF254EE07513"
+    },
+    {
+      "name": "CrystalSnail.Flash",
+      "address": "07:BD72",
+      "kind": "Code",
+      "bytes": 28,
+      "encoding": "65816-entry",
+      "description": "Mask palette bits on frame bit one and restore at timeout.",
+      "sha256": "6F654145A698E74C728604D2B524510424F11663F44335AF1B6272F813841E79"
+    },
+    {
+      "name": "CrystalSnail.FallLimit",
+      "address": "07:BD8E",
+      "kind": "Code",
+      "bytes": 9,
+      "encoding": "65816-entry",
+      "description": "Limit downward speed by high byte.",
+      "sha256": "6066CBDD406A027F6E96129C67971BA59778C283C7312029F2F1D16DA3516758"
+    },
+    {
+      "name": "CrystalSnail.Push",
+      "address": "07:BD97",
+      "kind": "Code",
+      "bytes": 29,
+      "encoding": "65816-entry",
+      "description": "Move one pixel away from X during armor push.",
+      "sha256": "36F02A4A59AE1C3B7B60087E36578BD5414ED3147D515D84E050C058AF8D76EB"
+    },
+    {
+      "name": "CrystalSnail.Facing",
+      "address": "07:BDB4",
+      "kind": "Code",
+      "bytes": 18,
+      "encoding": "65816-entry",
+      "description": "Compare body X to player X.",
+      "sha256": "C663D8791304CCC67461BC25C7E04141E4DB4F17577EFC1C93F3B5C3D3ED34D8"
+    },
+    {
+      "name": "CrystalSnail.Rotate",
+      "address": "07:BDC6",
+      "kind": "Code",
+      "bytes": 95,
+      "encoding": "65816-entry",
+      "description": "Set up Cx4 rotation and scale registers.",
+      "sha256": "3A4A88FC1D88E2D6148DB10B7185E8C7D1BE9C31E81EAE6D65D00054088C8819"
+    },
+    {
+      "name": "CrystalSnail.RotatePart",
+      "address": "07:BE25",
+      "kind": "Code",
+      "bytes": 27,
+      "encoding": "65816-entry",
+      "description": "Select one of three offsets and submit a transfer.",
+      "sha256": "EE6C38414A9CC85C01898CB7D4D51DCF9FE7D61BC04DD9CB3693E6A5D5810DC1"
+    },
+    {
+      "name": "CrystalSnail.RotateCommit",
+      "address": "07:BE40",
+      "kind": "Code",
+      "bytes": 16,
+      "encoding": "65816-entry",
+      "description": "Publish after the third part.",
+      "sha256": "0DC3E34251D55B85C57E06D7FE33B061DDD98653167F6986C473819C3F9D77F3"
+    },
+    {
+      "name": "CrystalSnail.Angle",
+      "address": "07:BE50",
+      "kind": "Code",
+      "bytes": 31,
+      "encoding": "65816-entry",
+      "description": "Subtract speed modulo 512 and play $71 on high-byte change.",
+      "sha256": "BF65021FE5EFF24567E68F3669D55BB23932E402AE664A0782D5C9B9EE86DBA3"
+    },
+    {
+      "name": "CrystalSnail.BodyTransfer",
+      "address": "07:BE6F",
+      "kind": "Code",
+      "bytes": 10,
+      "encoding": "65816-entry",
+      "description": "Select source $A44B.",
+      "sha256": "74B52B755CC6E7BE4FDCBD377E07C2D0F8576FA9B974F12007210B0B876B5425"
+    },
+    {
+      "name": "CrystalSnail.ShellTransfer",
+      "address": "07:BE79",
+      "kind": "Code",
+      "bytes": 10,
+      "encoding": "65816-entry",
+      "description": "Select source $A49C.",
+      "sha256": "12AABBE4551E4C9A6F113D5FC9B23F380E4B37A694A32B9F426753BDF21598F6"
+    },
+    {
+      "name": "CrystalSnail.RestoreBody",
+      "address": "07:BE83",
+      "kind": "Code",
+      "bytes": 24,
+      "encoding": "65816-entry",
+      "description": "Select script eight and the exposed descriptor.",
+      "sha256": "F6D9212A3AAD9DD5E626BC68AE08C07ACFEBC49E78CE928BBA76C46ED77AD417"
+    },
+    {
+      "name": "CrystalSnail.FloorBranch",
+      "address": "07:BE9B",
+      "kind": "Code",
+      "bytes": 15,
+      "encoding": "65816-entry",
+      "description": "Choose idle or fall.",
+      "sha256": "A994CF2D641011F5BAC01ECFD646D3F15FD94E42AC5F6AA4EA7BB3071A881B3D"
+    },
+    {
+      "name": "CrystalSnail.Pursuit",
+      "address": "07:BEAA",
+      "kind": "Code",
+      "bytes": 29,
+      "encoding": "65816-entry",
+      "description": "Check grounded shell and tick parity.",
+      "sha256": "623934D7B820F274F38FD4EA5BCC271F9F974EE7DFB83E81F5969E5B7F1045DF"
+    },
+    {
+      "name": "CrystalSnail.Burst",
+      "address": "07:BEC7",
+      "kind": "Code",
+      "bytes": 82,
+      "encoding": "65816-entry",
+      "description": "Choose a pattern then try indices two, one and zero in order.",
+      "sha256": "F0AC6B30ECBD6E4DCD44F093F6080C6935792A6D5461F225C77724D971FC8A5C"
+    },
+    {
+      "name": "CrystalSnail.SlowTick",
+      "address": "07:BF19",
+      "kind": "Code",
+      "bytes": 62,
+      "encoding": "65816-entry",
+      "description": "Check HP, pulse $45 before decrement and set $1F24 and $1F25.",
+      "sha256": "BF2A2FD84E78EC70E8FCCE44010D7A021ED4AE384797C00CF4870B48B56970B9"
+    },
+    {
+      "name": "CrystalSnail.SpawnDistortion",
+      "address": "07:BF57",
+      "kind": "Code",
+      "bytes": 17,
+      "encoding": "65816-entry",
+      "description": "Try to create projectile $0C.",
+      "sha256": "DA335FFCC166E34E9A991CAE8539404E8910FCDA784EFDB52BC87E4D63319926"
+    },
+    {
+      "name": "CrystalSnail.SpawnEjection",
+      "address": "07:BF68",
+      "kind": "Code",
+      "bytes": 53,
+      "encoding": "65816-entry",
+      "description": "Small actor $10 variant $0F.",
+      "sha256": "610037614320DD17F0C12DCFDCE25D82EA1D7D2D3750254DD05849BFF87CF971"
+    },
+    {
+      "name": "CrystalSnail.SpawnShell",
+      "address": "07:BF9D",
+      "kind": "Code",
+      "bytes": 48,
+      "encoding": "65816-entry",
+      "description": "Reserve detached projectile $0D and store the slot in $1F56.",
+      "sha256": "812E9F5E457ACD3A64587646BDB93DE91CF9A3676123EB6226DA6A104921C403"
+    },
+    {
+      "name": "CrystalSnail.FaceShell",
+      "address": "07:BFCD",
+      "kind": "Code",
+      "bytes": 23,
+      "encoding": "65816-entry",
+      "description": "Determine horizontal facing from the shell slot.",
+      "sha256": "0D51B39B89581A0E31E64C8C47B36D7EF57A6F804497957CF0382ED4E45F66A2"
+    },
+    {
+      "name": "CrystalSnail.CaptureWindow",
+      "address": "07:BFE4",
+      "kind": "Code",
+      "bytes": 21,
+      "encoding": "65816-entry",
+      "description": "Accept shell X minus body X from minus 16 through 15.",
+      "sha256": "D0B75D386ED014CBF60CCA240EFC3A709D104DB00538ECCA402C78CC0067710A"
+    },
+    {
+      "name": "CrystalSnail.RemoveShell",
+      "address": "07:BFF9",
+      "kind": "Code",
+      "bytes": 14,
+      "encoding": "65816-entry",
+      "description": "Clear the slot and secondary state.",
+      "sha256": "77D25CBE39AFA90D2D42EE889AA539519C9E7FCEB8B101312A1B4FA9B3D1A97C"
+    },
+    {
+      "name": "CrystalSnail.WallImpact",
+      "address": "07:C007",
+      "kind": "Code",
+      "bytes": 26,
+      "encoding": "65816-entry",
+      "description": "Debit two HP once before contact scans.",
+      "sha256": "9417593D7D5D0EBAD94C129E5AE76E4F0E7D93221A7CC9D2CC7B65AEED9B1834"
+    },
+    {
+      "name": "CrystalSnail.Trail",
+      "address": "07:C021",
+      "kind": "Code",
+      "bytes": 111,
+      "encoding": "65816-entry",
+      "description": "On even updates request an effect. Play $0B every 32 before allocation.",
+      "sha256": "A4CA4FDC8B018BC51B35D3619A50BFE5406CB6B4C7CF6FD70698FBF5FA2E4E7A"
+    },
+    {
+      "name": "CrystalSnail.ShellLanded",
+      "address": "07:C090",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816-entry",
+      "description": "Read the stored slot floor flag.",
+      "sha256": "99700F972682B014B04966D61607BFCA7594E3F22B7D0F120875A3CC5ED9E04A"
+    },
+    {
+      "name": "CrystalSnail.WeaponPulse",
+      "address": "08:B06B",
+      "kind": "Code",
+      "bytes": 3,
+      "encoding": "65816-entry",
+      "description": "Store an allocated weapon identifier plus one.",
+      "sha256": "013967124C06EC4C811408395F0C0D6C15FE84EB224DC7A40E5EFA98080A3B4B"
+    },
+    {
+      "name": "CrystalSnail.AlternatePulse",
+      "address": "08:B090",
+      "kind": "Code",
+      "bytes": 3,
+      "encoding": "65816-entry",
+      "description": "Store a second allocation pulse.",
+      "sha256": "013967124C06EC4C811408395F0C0D6C15FE84EB224DC7A40E5EFA98080A3B4B"
+    },
+    {
+      "name": "CrystalSnail.Rematch",
+      "address": "08:E2DF",
+      "kind": "Code",
+      "bytes": 6,
+      "encoding": "65816-entry",
+      "description": "Test stage twelve.",
+      "sha256": "A20F65B0DEE9F982DE1C0D8754BC159A0FD3CB176688A32C20501312B215769F"
+    },
+    {
+      "name": "CrystalSnail.BodyScriptPointer",
+      "address": "2F:A08A",
+      "kind": "Data",
+      "bytes": 3,
+      "encoding": "u24le",
+      "description": "Group $2E script directory pointer.",
+      "sha256": "00DAE349800BADD2CD451B4E7CFFF33DD1596682FB0172FEA6B4A5BD7A352E69"
+    },
+    {
+      "name": "CrystalSnail.ShellScriptPointer",
+      "address": "2F:A08D",
+      "kind": "Data",
+      "bytes": 3,
+      "encoding": "u24le",
+      "description": "Group $2F script directory pointer.",
+      "sha256": "6E60F095598B31B60A514ABDDCFA233C398142B8387D53977450DE65570616A9"
+    },
+    {
+      "name": "CrystalSnail.CrystalScriptPointer",
+      "address": "2F:A090",
+      "kind": "Data",
+      "bytes": 3,
+      "encoding": "u24le",
+      "description": "Group $30 script directory pointer.",
+      "sha256": "D53A307D4013A46BE8695553FAAD2547AB1056AC2C3327505CACD956580E4C9E"
+    },
+    {
+      "name": "CrystalSnail.Scripts",
+      "address": "2F:C978",
+      "kind": "Data",
+      "bytes": 448,
+      "encoding": "animation-group",
+      "description": "Twenty-five selector offsets followed by body animation records.",
+      "sha256": "B379D973691070D4D31E39DB7DD5D9ACCA981EC9062DD31462ACD4B7DDED461C"
+    },
+    {
+      "name": "CrystalSnail.ShellScripts",
+      "address": "2F:CB38",
+      "kind": "Data",
+      "bytes": 36,
+      "encoding": "animation-group",
+      "description": "Three shell selectors and animation records.",
+      "sha256": "03F4C46D5BB7FAD09123D679204290C2CD50010849D69CD29014654658B10F9E"
+    },
+    {
+      "name": "CrystalSnail.CrystalScripts",
+      "address": "2F:CB5C",
+      "kind": "Data",
+      "bytes": 12,
+      "encoding": "u16le",
+      "description": "Six projectile effect selectors.",
+      "sha256": "EEE6DFD601E7B623392B00116D097BBCC1618B5B15846559469805D82FC296F4"
+    }
+  ],
+  "source_project": "XSharp"
+}

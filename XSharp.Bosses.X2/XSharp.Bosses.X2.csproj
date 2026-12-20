@@ -15,6 +15,9 @@
     <EmbeddedResource Include="../XSharp/Assets/Sprites/Enemies/Bosses/X2/Bubble Crab.png"
                       Link="Assets/BubbleCrab.png"
                       LogicalName="XSharp.Bosses.X2.Assets.BubbleCrab.png" />
+    <EmbeddedResource Include="../XSharp/Assets/Sprites/Enemies/Bosses/X2/Crystal Snail.png"
+                      Link="Assets/CrystalSnail.png"
+                      LogicalName="XSharp.Bosses.X2.Assets.CrystalSnail.png" />
     <EmbeddedResource Include="../XSharp/Assets/Sprites/Enemies/Bosses/X2/Morph Moth.png"
                       Link="Assets/MorphMoth.png"
                       LogicalName="XSharp.Bosses.X2.Assets.MorphMoth.png" />

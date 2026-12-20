@@ -27,7 +27,7 @@ range $07:B3D3..C09C is `a80a2b7984d8300131ae70e3c7647790bda83901e925e95b58e47bb
 - $2F:C978 and $2F:CB38 supply controller marker ages. $07:BDC6 advances
   rotation once per three parts. Motion follows $00:D919..DA21. Aiming and
   travel time follow $08:DD6A, $06:B04F, $06:F324 and $00:CC51 for arena
-  distances. The control retains just the ages needed to branch.
+  distances. The controller now reads the same terminal flags as the atlas clock.
 
 ## Host contract and limits
 
@@ -46,5 +46,5 @@ requests leave campaign writes to that host.
 collision delay, entry markers, health timing, allocation decisions,
 shot order across a named snapshot, the low-health fork, dive timeout,
 shell impact and retrieval boundaries and one-shot defeat completion.
-These tests drive synthetic host inputs. Registration, visuals, failed
-shell allocation and whole-fight comparisons remain open.
+These tests drive synthetic host inputs. See the [stage 06 integration](crystal-snail/README.md)
+for the regular room, additional tests and the remaining visual and replay checks.

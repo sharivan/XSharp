@@ -124,7 +124,7 @@ public abstract partial class BaseEngine
     private void DrawBlendedLayers(bool background, bool lower, bool actors)
     {
         bool native = blendPass != null && Camera.Width == blendPass.Width && Camera.Height == blendPass.Height
-            && CrystalHunterTime?.Distortion?.Active != true;
+            && ActiveCrystalWarp?.Active != true;
         var pass = native ? blendPass : snesPass;
         var pixels = native ? blendPixels : snesPixels;
         var objects = objectPixels.Length == pixels.Length ? objectPixels : fullSizeObjects ??= new int[pixels.Length];

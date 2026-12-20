@@ -20,9 +20,13 @@ public abstract partial class BaseEngine
         PrepareScanlineVerticalScroll(stageTexture.Height);
     }
     private void DisposeScanlineScroll(){DisposeResource(scanlinePass);scanlinePass=null;}
+    private X2CrystalHunterWarpControl ActiveCrystalWarp =>
+        CrystalHunterTime?.Distortion is { Active: true } playerWarp ? playerWarp :
+        Boss is { Alive: true, MarkedToRemove: false } and Entities.ICrystalTimeSource source ? source.Distortion : null;
+
     private void RenderScrolledForeground(int layer)
     {
-        var warp=Editing?null:CrystalHunterTime?.Distortion;
+        var warp=Editing ? null : ActiveCrystalWarp;
         if(scanlinePass==null||warp?.Active!=true){World.RenderForeground(layer);return;}
         var destination=GetRenderTarget(0);
         try

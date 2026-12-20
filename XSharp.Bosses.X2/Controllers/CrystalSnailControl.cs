@@ -73,7 +73,11 @@ public sealed class CrystalSnailControl
     private ushort X => (ushort) (x >> 8);
     private ushort Y => (ushort) (y >> 8);
 
-    public Output Advance(Input input, Func<byte> random)
+    public readonly record struct Contact(Hit? Damage, bool ArmorPush);
+
+    public void ApplyTerrain(Motion corrected) => (x, y, vx, vy) = corrected;
+
+    public Output Advance(Input input, Func<byte> random, Func<Contact>? resolveContacts = null)
     {
         output = default;
         if (State == Phase.Retired)
@@ -91,12 +95,12 @@ public sealed class CrystalSnailControl
         }
 
         if (input.Corrected is { } motion)
-            (x, y, vx, vy) = motion;
+            ApplyTerrain(motion);
 
         if ((int) State < (int) Phase.Idle)
             EnterRoom(input);
         else
-            Fight(input, random);
+            Fight(input, random, resolveContacts);
         return output;
     }
 
@@ -114,7 +118,6 @@ public sealed class CrystalSnailControl
             output.SecondCue = command;
     }
 
-    // Only the controller-visible marker and first end ages are needed.
     // $2F:C978 and $2F:CB38. State handlers read flags before advancing.
     private void Select(int program, bool shell = false)
     {
@@ -123,14 +126,7 @@ public sealed class CrystalSnailControl
         AnimationAge = 0;
     }
 
-    private bool End => AnimationAge >= (ShellAnimation
-        ? Animation switch { 0 => 20, 1 => 4, 2 => 0, _ => throw new InvalidOperationException() }
-        : Animation switch
-        {
-            0 or 3 or 12 or 15 or 18 => 0, 1 or 13 => 12, 2 => 93, 4 => 25,
-            5 => 22, 6 => 100, 7 or 14 => 8, 8 => 27, 9 => 20, 11 => 42,
-            16 => 24, 17 => 16, 22 => 44, _ => throw new InvalidOperationException()
-        });
+    private bool End => (CrystalSnailAnimation.Flags(ShellAnimation, Animation, AnimationAge) & 0x80) != 0;
 
     private void Move(bool horizontal = true, bool vertical = true)
     {
@@ -286,7 +282,7 @@ public sealed class CrystalSnailControl
             output.Requests |= Request.SweepTerrain;
     }
 
-    private void Fight(Input input, Func<byte> random)
+    private void Fight(Input input, Func<byte> random, Func<Contact>? resolveContacts)
     {
         bool impact = false;
         switch (State)
@@ -400,6 +396,11 @@ public sealed class CrystalSnailControl
 
         // $07:B5E8..B6A2. Resolve the exposed body after the local state,
         // including the forced two-point loss on the ejection wall impact.
+        if (!impact && resolveContacts != null)
+        {
+            var contacts = resolveContacts();
+            input = input with { ArmorPush = contacts.ArmorPush, Damage = contacts.Damage };
+        }
         if (!Separated && input.ArmorPush)
             pushTicks = 5;
         if (!Sheltered && (impact || input.Damage is { Damage: > 0 }))
@@ -414,6 +415,10 @@ public sealed class CrystalSnailControl
                 output.Requests |= Request.BeginDefeat | Request.SweepTerrain;
                 return;
             }
+            // A row-5 follow-up can interrupt ejection during the 90-turn hold.
+            // Finish detaching at this position so recovery never follows an absent slot.
+            if (State == Phase.Eject && Separated && Step is 1 or 2)
+                output.Requests |= Request.SpawnShell;
             bool eject = !Separated && hit.DislodgesShell;
             HurtTicks = eject ? 120 : 60;
             Change(eject ? Phase.Eject : Phase.Recoil);
@@ -734,7 +739,7 @@ public sealed class CrystalSnailControl
     }
 
     // The quarter wave at $06:F324 also gives Y after an eight-step offset.
-    private static int Component(int index)
+    internal static int Component(int index)
     {
         ReadOnlySpan<int> quarter = [0, 99, 195, 284, 361, 425, 472, 501, 512];
         int slot = index & 15;

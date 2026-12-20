@@ -14,6 +14,32 @@ namespace XSharp.Tests;
 public sealed partial class LadderGapPhysicsTests
 {
     [Fact]
+    public void X2CrystalSnailBeamExitsTheCeilingOnTheFirstEnabledProbe()
+    {
+        // Stage 06 checkpoint 3. World Y=512..655 is solid. The first
+        // enabled foot sample moves from 648 (solid) to 656 (empty).
+        for (int y = 0; y < 144; y += 16)
+            engine.World.ForegroundLayout.AddMap((128, y), CollisionData.SOLID);
+        for (int y = 144; y < 192; y += 16)
+            engine.World.ForegroundLayout.AddMap((128, y), CollisionData.NONE);
+        engine.World.ForegroundLayout.AddMap((128, 192), CollisionData.SOLID);
+        engine.PlayerPhysics = PlayerPhysicsProfile.MegaManX2;
+        Probe player = engine.Entities.Create<Probe>(new { Origin = new Vector(128, 0) });
+        player.Prepare(engine.PlayerPhysics);
+        player.Origin = (128, 0);
+        player.BeginTeleport(16);
+        for (int tick = 1; tick <= 23; tick++)
+        {
+            player.Tick(Keys.NONE, true);
+            Assert.Equal(tick >= 16, player.CheckCollisionWithWorld);
+            Assert.True((FixedSingle)System.Math.Min(8 * tick, 175) == player.Origin.Y, $"tick={tick} state={player.State} pos={player.Origin} v={player.Velocity} box={player.CollisionBox} landed={player.Landed}");
+            Assert.Equal((FixedSingle)8, player.Velocity.Y);
+            Assert.Equal(tick > 22 ? PlayerState.SPAWN_END : PlayerState.SPAWN, player.State);
+        }
+        Assert.True(player.Landed);
+    }
+
+    [Fact]
     public void X2FlameStagCheckpointEnablesContactOnTheLastCountdownTick()
     {
         // Translate checkpoint 2 to camera-local coordinates. At world X 3200

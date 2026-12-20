@@ -211,6 +211,24 @@ public sealed class X2CrystalSnailControlTests
     }
 
     [Theory]
+    [InlineData(1)]
+    [InlineData(10)]
+    [InlineData(99)]
+    public void EarlyFollowUpHitDuringEjectionStillSuppliesARecoveryTarget(int delay)
+    {
+        var boss = Ready();
+        boss.Advance(Room with { Damage = new Hit(3, true) }, NoDraw);
+        for (int i = 0; i < delay; i++)
+            Assert.False(Has(boss.Advance(Room, NoDraw), Request.SpawnShell));
+        var output = boss.Advance(Room with { Damage = new Hit(8) }, NoDraw);
+        Assert.True(Has(output, Request.SpawnShell));
+        Assert.Equal(21, boss.Health);
+        Assert.Equal(Phase.Recoil, boss.State);
+        var shell = new Shell((ushort)(boss.Position.X >> 8), true);
+        Reach(boss, Phase.RunToShell, Room with { Detached = shell }, NoDraw);
+    }
+
+    [Theory]
     [InlineData(-17, false)]
     [InlineData(-16, true)]
     [InlineData(15, true)]

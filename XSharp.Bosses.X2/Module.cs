@@ -33,6 +33,12 @@ public sealed class X2BossesModule : IGameContentModule
             if (variant != 0 || engine.CurrentStage == 12) return null;
             return engine.CreateBoss<MorphMoth>(origin)?.Target;
         }, typeof(MorphMoth));
+        registry.Register(OriginalGame.X2, 0x1D, (engine, variant, origin) =>
+        {
+            // The fortress transfer selects a different entry page from the regular door.
+            if (variant != 0 || engine.CurrentStage == 12) return null;
+            return engine.CreateBoss<CrystalSnail>(origin)?.Target;
+        }, typeof(CrystalSnail));
         registry.Register(OriginalGame.X2, 0x1E, (engine, variant, origin) =>
         {
             // Stage 12 needs teleporter admission rather than a second-door event.

@@ -2363,6 +2363,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             CompleteGameplaySpawns();
 
             Player?.PushKeys(keys);
+            AdmitRoomTimeEffect();
 
             if (Freezing)
                 return false;

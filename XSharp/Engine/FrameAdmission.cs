@@ -9,6 +9,18 @@ public abstract partial class BaseEngine
     private bool holdPlayerForCurrentUpdate;
 
     [XSharp.Serialization.NotSerializable]
+    private bool holdPlayerWeaponsForCurrentUpdate;
+
+    // $00:CE8C reads the previous boss turn's $1F24/$1F25 before dispatch.
+    // Do not reread the latch during PostThink after the boss has changed it.
+    private void AdmitRoomTimeEffect()
+    {
+        if (Boss is not { Alive: true, MarkedToRemove: false } or not ICrystalTimeSource { HoldNextPlayerPass: true })
+            return;
+        holdPlayerForCurrentUpdate = holdPlayerWeaponsForCurrentUpdate = true;
+    }
+
+    [XSharp.Serialization.NotSerializable]
     private bool x3RecoveryStarted;
     [XSharp.Serialization.NotSerializable]
     private bool x3RecoveryReleased;
@@ -46,13 +58,15 @@ public abstract partial class BaseEngine
     // controller pass restores its pending admission data on the return sample.
     internal void BeginEntityUpdateFrame()
     {
-        holdPlayerForCurrentUpdate = false;
+        holdPlayerForCurrentUpdate = holdPlayerWeaponsForCurrentUpdate = false;
         x3RecoveryStarted = x3RecoveryReleased = x3LateWeaponPass = false;
         earlyPostThinkEntities.Clear();
         pendingMotionEffects = null;
     }
 
-    internal bool IsPlayerUpdateHeld(Entity entity) => holdPlayerForCurrentUpdate && entity == Player;
+    internal bool IsPlayerUpdateHeld(Entity entity) =>
+        holdPlayerForCurrentUpdate && entity == Player ||
+        holdPlayerWeaponsForCurrentUpdate && IsPlayerWeapon(entity);
 
     /// <summary>Retain the player's controller, pose clock and motion for the
     /// current gameplay update while allowing other controllers to continue.</summary>

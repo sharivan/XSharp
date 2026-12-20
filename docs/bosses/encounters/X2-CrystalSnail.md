@@ -1,12 +1,12 @@
 # X2 Crystal Snail integration
 
 Static review of the supplied X2 USA image and XSharp.LevelSandbox/Assets/Levels/X2 packages.
-Addresses are hexadecimal bank and offset. Stage numbers and map coordinates are decimal. No build or gameplay verification.
+Addresses are hexadecimal bank and offset. Stage numbers and map coordinates are decimal. See the [stage 06 report](../review/crystal-snail/README.md) for current integration tests.
 
 ## Placement, camera and room service
 
 - Register OriginalGame.X2 event $1D, variant 0 in XSharp.Bosses.X2/Module.cs. The type 3 entries in events/native.json are 06 #125 (5584,512) and 12 #2 (208,1056). Ignore type 2 #103 in 06 despite its ID.
-- Follow OverdriveOstrich for a single placed body, Place(false), Boss.TryBeginPlacedEncounter and the room ownership check. Set Input.Rematch from Engine.CurrentStage == 12. CrystalSnailControl has no Initialize, so create a fresh control on spawn.
+- The ordinary route uses CreateBoss<CrystalSnail> and defers admission to the door. A future stage 12 host needs Input.Rematch and a separate room ownership check. CrystalSnailControl has no Initialize, so create a fresh control on spawn.
 - In 06, doors at X 5112 and 5368 straddle checkpoint 3. BossDoor.LockDestination shifts left scroll through 5120 and 5376 and preserves the vertical cap 736. Wait for the second crossing to finish before sampling Engine.Camera.LeftTop.
 - In 12, the starting camera (0,768) shares the placement column. Require the rematch transfer into the target room before admission. No boss_door in this package will do that automatically.
 - $07:B4A3 masks camera coordinates with $1F00 and adds 208 to X. The two entry positions are (5584,512) and (208,1024). Using the rematch event's Y directly starts 32 px too low.
@@ -17,7 +17,7 @@ Addresses are hexadecimal bank and offset. Stage numbers and map coordinates are
 ## Damage ordering
 
 - $07:B5DF..B623 runs behavior first. Add a post-route contact callback to CrystalSnailControl.Fight before it consumes Damage. Follow OverdriveOstrich.ResolveContacts and OwnsWeaponCollisionPass so neither the engine nor the controller debits HP twice.
-- Process attached armor first with row 0. $39 bit 6 selects between $06:C628 and C614. Omit armor when Separated and omit the exposed receiver when Sheltered. Keep armor push separate from damage.
+- Process attached armor first with row 0. The 16-bit BIT $39 reads bit 6 of $3A and selects between $06:C628 and C614. Omit armor when Separated and omit the exposed receiver when Sheltered. Keep armor push separate from damage.
 - Combat box tuples are (center X,Y, half width,height). C628 gives (6,-4,11,16), C614 (0,0,12,16), C61E (-3,4,12,18). The exposed terrain box at C61E + 5 is (0,0,18,22). Check mirroring on facing changes.
 - $08:DA9B indexes $06:F3A4 with INativeWeaponAttack.NativeWeaponIndex. Ordinary row 7 ($06:F514) gives $0D → 3 and $16 → 4. Either dislodges attached armor on an accepted body hit. Row 0 ($06:F456) reflects every index.
 - HurtTicks selects row 5 ($06:F430). $04 still deals 8, $1D deals 1, $07 reflects, others deal zero. Bypass Boss.OnDamaged's blanket invulnerability and keep reflection distinct from zero damage.
@@ -35,5 +35,5 @@ Addresses are hexadecimal bank and offset. Stage numbers and map coordinates are
 
 - Read ForegroundLayout.GetMapFrom(point + Consts.WORLD_OFFSET)?.CollisionData as in OverdriveOstrich.MaterialAt. The 16 px cells in scene 65 of 06 bound empty space to X [5392,5616), Y [528,704). The left wall changes from $3B to $3D for Y [656,704).
 - Scene 68 of 12 bounds empty space to X [16,240), Y [1056,1216) with $3B walls. Both entries begin within ceiling cells. Respect SweepTerrain and the entry delay. Verify the closed-door material after crossing.
-- Return corrected Motion on the following update. Drop requires zeroed upward speed at contact while Bounce needs incoming speed for the rebound. Sweep the final Dive position even on a transition tick.
-- Schedule SlowWorld only when requested on an odd frame after decrement with SlowTicks remaining. Engine/NativeCrystalHunter.cs models the player's charged effect. Boss writes to $1F24/$1F25 still need a scheduler that continues to advance the boss and restores normal timing on removal or death.
+- Return corrected Motion on the following update. The initial drop brakes naturally when the upward high byte reaches zero. The terrain helper retains the incoming speed for each bounce. Sweep the final Dive position even on a transition tick.
+- Schedule SlowWorld only when requested on an odd frame after decrement with SlowTicks remaining. Engine/NativeCrystalHunter.cs models the player's charged effect. The room owner exposes the next player and weapon hold through ICrystalTimeSource. The boss continues to advance while the latch is active.
