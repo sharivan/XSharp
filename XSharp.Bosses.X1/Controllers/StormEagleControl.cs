@@ -132,7 +132,7 @@ public sealed class StormEagleControl
     }
 
     public StormEagleStep Advance(StormEagleInput input, Func<ushort> nextRandom,
-        Func<Vector, Vector?>? resolveLanding = null)
+        Func<Vector, Vector?>? resolveLanding = null, Func<StormEagleStep, byte?>? afterMotion = null)
     {
         StormEagleStep output = default;
         int left = input.Camera.X.Floor();
@@ -209,7 +209,7 @@ public sealed class StormEagleControl
 
         output = AdvanceAttack(input, nextRandom, resolveLanding);
         // $87:D9A1 runs the attack before the common weapon pass.
-        if (input.HealthAfterHit is byte hp)
+        if ((afterMotion?.Invoke(output) ?? input.HealthAfterHit) is byte hp)
         {
             Health = hp;
             if (hp == 0)

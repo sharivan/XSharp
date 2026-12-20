@@ -20,6 +20,9 @@ keeps its X1 content list. `SandboxContentTests` exercises both values of
 the native player animation option and checks the module IDs and existing
 Aclanda setting.
 
+[Storm Eagle](encounters/X1-StormEagle.md) uses type 2 event `20` in X1/05 and X1/10.
+The optional X1 module supplies the room and combat actors to both packages.
+
 [Overdrive Ostrich](review/X2-OverdriveOstrich.md) now uses the optional X2
 module on stages 07 and 12. Its two packaged-map regressions complement
 the controller tests. [Flame Stag](review/flame-stag/README.md) uses the
@@ -44,13 +47,14 @@ X3 module with packaged checkpoint tests.
 
 | Game | Integrated stage or fortress fights | Other encounters with gameplay code |
 | --- | --- | --- |
-| [X1](X1.md) | Chill Penguin, [Sting Chameleon](review/X1-StingChameleon.md) (02 and 11), [Launch Octopus](review/X1-LaunchOctopus.md) (01 and 11), [Flame Mammoth](review/flame-mammoth/README.md) (04 and 11), [Armored Armadillo](review/armored-armadillo/README.md) (03 and 11), [Spark Mandrill](review/spark-mandrill/README.md) (06 and 11), [Boomer Kuwanger](review/boomer-kuwanger/README.md) (07 and 09), Bosspider | Bee Blader (miniboss) and the scripted Vile encounter in the Intro. First-form Sigma has incomplete combat. |
+| [X1](X1.md) | Chill Penguin, [Storm Eagle](review/X1-StormEagle.md) (05 and 10), [Sting Chameleon](review/X1-StingChameleon.md) (02 and 11), [Launch Octopus](review/X1-LaunchOctopus.md) (01 and 11), [Flame Mammoth](review/flame-mammoth/README.md) (04 and 11), [Armored Armadillo](review/armored-armadillo/README.md) (03 and 11), [Spark Mandrill](review/spark-mandrill/README.md) (06 and 11), [Boomer Kuwanger](review/boomer-kuwanger/README.md) (07 and 09), Bosspider | Bee Blader (miniboss) and the scripted Vile encounter in the Intro. First-form Sigma has incomplete combat. |
 | [X2](X2.md) | Morph Moth (01), Wire Sponge (02), Bubble Crab (03), Flame Stag (04), Magna Centipede (05), Crystal Snail (06), Overdrive Ostrich (including stage 12), Wheel Gator (08) | Pararoid S-38, Sea Canthller and Chop Register use the enemy module. |
 | [X3](X3.md) | Blast Hornet, Blizzard Buffalo, Gravity Beetle, Toxic Seahorse, Volt Catfish, Crush Crawfish, Tunnel Rhino, Neon Tiger | Stage 12 rematch routing remains open. |
 
-These twenty-four integrated fights count each opponent once. Twenty-three are stage Mavericks
-(23 of 24, or 95.8%) and one is a fortress boss. Twenty-two belong to the
-23-controller batch below. Storm Eagle still needs stage integration.
+These 25 integrated fights count each opponent once. All 24 stage Mavericks now have
+a Sandbox encounter, including the 23-controller batch below. Bosspider is the
+additional fortress boss. This count measures encounter availability. Full-scene
+parity requires separate evidence for every frame.
 The table describes coverage in the Sandbox. The single-stage demo retains
 its own content scope. Each inventory details missing actions or presentation
 work. See the [Intro handoff](../parity/x1-intro/handoff.md) for the separate

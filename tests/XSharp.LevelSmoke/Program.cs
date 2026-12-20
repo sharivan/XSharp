@@ -88,7 +88,7 @@ internal static class Program
             Action<BaseEngine> configure = host =>
             {
                 host.ConsoleAutoConfig = false;
-                if (args.Contains("--kuwanger") || args.Contains("--mandrill") || args.Contains("--armadillo") || args.Contains("--mammoth") || args.Contains("--octopus") || args.Contains("--chameleon"))
+                if (args.Contains("--kuwanger") || args.Contains("--mandrill") || args.Contains("--armadillo") || args.Contains("--mammoth") || args.Contains("--octopus") || args.Contains("--chameleon") || args.Contains("--eagle"))
                     host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X1Strict;
                 if (args.Contains("--shotgun-ice") || args.Contains("--boomerang-cutter"))
                 {
@@ -558,6 +558,8 @@ internal static class Program
                 return TunnelRhinoSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--room-doors"))
                 return RoomDoorSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
+            if (args.Contains("--eagle"))
+                return EagleSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--chameleon"))
                 return ChameleonSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--octopus"))

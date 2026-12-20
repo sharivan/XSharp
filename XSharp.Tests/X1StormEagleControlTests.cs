@@ -156,6 +156,33 @@ public sealed class X1StormEagleControlTests
     }
 
     [Fact]
+    public void FinalHitSeesTheMovedBodyAndKeepsThePendingMarker()
+    {
+        var body = ChooseAfterWind(1);
+        Run(body, 1);
+        var start = body.Origin;
+        body.Advance(Input, UnexpectedRandom, afterMotion: step =>
+        {
+            Assert.Equal(start + (0, -1), body.Origin);
+            Assert.Equal(7, body.ReceiverRow);
+            return 29;
+        });
+        Assert.Equal(29, body.Health);
+        Assert.Equal(59, body.HitCooldown);
+        Run(body, 89 + 77);
+        var lethal = body.Advance(Input, UnexpectedRandom, afterMotion: step =>
+        {
+            Assert.Equal(StormEagleEmission.Egg, step.Request);
+            Assert.Equal(StormEaglePhase.EggRelease, body.Phase);
+            return 0;
+        });
+        Assert.True(lethal.StartDefeat && lethal.HitCue);
+        Assert.Equal(StormEagleEmission.Egg, lethal.Request);
+        Assert.Equal(StormEaglePhase.Defeat, body.Phase);
+        Assert.Equal(0, body.Health);
+    }
+
+    [Fact]
     public void TornadoIsRequestedOnceEvenIfTheHostDoesNotAllocateIt()
     {
         var body = ChooseAfterWind(10);

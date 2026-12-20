@@ -2,7 +2,11 @@
 
 Static review against the supplied US image (SHA-1 `449A00631208FBCC8D58209E66D0D488674B7FB1`) and the Sandbox X1 packages. Addresses and IDs use hex. Coordinates, row numbers and damage use decimal unless prefixed.
 
-## Enter through the room event
+## Packaged encounters
+
+`LevelEntityLoader` routes native type 2 event 20 to `logic_storm_eagle_room` when the X1 boss module is installed. Both regenerated packages already retain the event. No manual placement or level patch is required. The adapter starts a single boss directly after the room hold. The regular campaign clear check runs before taking the lock. The refight writes checkpoint 2 on completion.
+
+## Source notes for the room event
 
 - `events/native.json` and the table at `85:82C2` agree. Stage 05 #105 at `85:94CC` is (7040,160). Stage 10 #56 at `85:A21B` is (4224,624). Both are type 2, ID 20, subtype 0, flags 4. Neither package has an ordinary body placement in `entities/entities.json`.
 - Add a room-event path before the player crosses. The empty core `StormEagle` and a type-3 factory alone cannot see this event. Keep the adapter with `X1BossesModule`. `RegisterX1ActorImporter` is for prepared snapshot actors. Resolve the empty class name explicitly.
@@ -20,7 +24,7 @@ Static review against the supplied US image (SHA-1 `449A00631208FBCC8D58209E66D0
 ## Combat after movement
 
 - `87:D8A9`, `84:9C0E`  Contact 4. The D407 combat box is centered at (0,+2) with radii (11,22) for both contact and weapon overlap. Use integer centers and inclusive edges. No confirmed switch to D411 for the dive.
-- `87:D9A1..DA1E`  Advance attack first, scan the first eligible overlap among eight 64-byte weapon slots starting at 1228, then test player contact if still alive. The current `StormEagleInput.HealthAfterHit` is supplied before movement. Add a post-motion callback before the hit latch for same-update resolution. Use `OwnsWeaponCollisionPass` and suppress duplicate automatic contact.
+- `87:D9A1..DA1E`  Advance attack first, scan the first eligible overlap among eight 64-byte weapon slots starting at 1228, then test player contact if still alive. The host supplies remaining HP through the post-motion callback before the hit latch. Isolated callers can also use `StormEagleInput.HealthAfterHit`. Use `OwnsWeaponCollisionPass` and suppress duplicate automatic contact.
 - `84:9E10` via `86:EF37`  Override `GetWeaponDamage` for original X1 `INativeWeaponAttack` columns 0..29 (decimal). Row 7 at `86:F031` defaults to 1. Columns 2,3,5,6,16,18..23 deal 2. Columns 4,8,17,27 deal 32,3,0,127 respectively. Normal/dash/semi/full buster give 1/2/1/2. Chameleon Sting gives 3/0 and Hadouken 32.
 - Row 5 at `86:EF9B` zeros every column except 27 (127, identity unconfirmed). Use `ReceiverRow` before the controller decrements 60 to 59. Generic `Boss.OnDamaged` blanket invulnerability would hide the exception. Feed remaining HP only for an accepted hit, with zero reserved for defeat.
 
@@ -29,8 +33,12 @@ Static review against the supplied US image (SHA-1 `449A00631208FBCC8D58209E66D0
 - Use `SnesObjectPoolController.GetOrCreate`, `TryReserveUntilDeath` and `slot.ApplyFractions` as in `BeeBladerShot.Fire`. Take integer XY and facing from the emitted request. Do not replay failed markers.
 - Tornado 24 (`87:89BF..8A3D`) uses 1428, stride 64, count 8. Assembly 8A selector 0. Store ±4 horizontal speed, contact 0. Flag 10 starts movement with timer 55 hex. The box at `86:C3A7 + (flags & 31)` pushes X by ±4. Play 5A on child initialization, independent of the boss marker.
 - Egg 55 (`87:E23A..E2B8`) uses 0E68, stride 64, count 15. Start with (±2,0), gravity 0.25, selector 7. Floor bit 04 hatches four 56 attempts in variant order 3..0, stopping at failure. Each starts with selector 9, 1 HP, contact 1 and diagonal components ±361/256. Retarget once after 16 ticks (`87:E2B9..E308`, `86:EE37`).
-- Wind 29 (`87:DE63`) uses 1928, stride 32, count 31. Check emitter registration before relying on `BaseEngine.EmitX1SmallEffect`. Keep `StormEagleStep.Sound` (0C, 58, 59) and `HitCue` (13) independent. Audit `Weapon.OnHit` for duplicate playback before using `Engine.PlayNativeSound`.
+- Wind 29 (`87:DE63`) uses 1928, stride 32, count 31. The puff uses the shared expanding smoke sequence. On successful allocation it draws a random distance along the facing direction. Each active update reduces horizontal speed by 32/256 and adds upward speed of 16/256 until the terminal marker. Keep `StormEagleStep.Sound` (0C, 58, 59) and `HitCue` (13) independent. Audit `Weapon.OnHit` for duplicate playback before using `Engine.PlayNativeSound`.
 
-## Regression targets
+## Automated coverage
 
-Extend `X1StormEagleControlTests` with a crossing plus same-tick allocation, delayed allocation, both deck edges, a failed wind allocation and lethal contact ordering. Save during a pending hold and after hatching. Live scroll, child animation timing, actor order and full-scene parity remain unverified.
+`tools/Test-Regressions.ps1` runs `EagleSmoke` on X1/05 and X1/10 from checkpoint 1 with strict X1 physics and original slots. The test stages the approach near the event, walks X across the boundary, holds every enemy slot through camera alignment, saves and reloads the pending room, then frees the test slots. It checks admission, landing at 196 or 628, 47 landing updates, 63 gauge updates with 32 cues, expanded bounds and another 30 updates to player control.
+
+After observing the push, the test places X back on deck with the boss in view. Separate seeded branches exercise the egg and four hatchlings, the tornado and the dive. The hatchling replay compares the state after 18 updates across a save and restore. The tornado holds its origin through update 56 and moves four pixels on update 57. Direct hit probes exercise row 7, cooldown row 5 and lethal damage. The test checks one defeat event and, in the refight, checkpoint 2, player release and the return music request.
+
+These are staged simulations with output muted. The original frame order for concurrent slots, effect clipping, all live collision routes, the audible mix and uninterrupted traversal still require comparison. Neither route qualifies as a verified movie.

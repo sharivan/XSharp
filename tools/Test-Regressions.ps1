@@ -127,6 +127,8 @@ try {
             foreach ($case in @(
                 'X1/02 2 chameleon'
                 'X1/11 0 chameleon'
+                'X1/05 1 eagle'
+                'X1/10 1 eagle'
                 'X1/01 2 octopus'
                 'X1/11 0 octopus'
                 'X1/04 2 mammoth'
@@ -177,6 +179,7 @@ try {
                 $env:XSHARP_BUSTER = $stage.Split('/')[0].ToLowerInvariant()
                 $level = Join-Path $repo "XSharp.LevelSandbox/Assets/Levels/$stage.xlevel"
                 $arguments = @($env:XSHARP_TEST_LEVEL_SMOKE, $level, $checkpoint, "--$option") + $enemyAssets
+                if ($option -eq 'eagle') { $arguments += '--original-object-slots' }
                 if ($option -in 'octopus','chameleon' -and $stage -eq 'X1/11') { $arguments += '--original-object-slots' }
                 Invoke-RegressionPhase "enemy-$($stage.Replace('/','-'))-$option" 'dotnet' $arguments
             }

@@ -26,4 +26,12 @@ The event allocates an enemy slot via `$82:8321` and writes `$52` to its ID at `
 
 ## Verification boundary
 
-`X1StormEagleControlTests` exercises crossing and delayed slot allocation, fill timing, action weights, marker positions, movement, damage and continuation through a repeated dive. The optional `XSHARP_TEST_ROM_X1` case checks source ranges, dispatch and all 128 weighted decisions. The isolated controller has no stage registration, actor adapter, child simulation, contact damage, sprite loading, audio playback, or shared defeat implementation. Live timing, slot order and parity remain unverified.
+`X1StormEagleControlTests` exercises crossing and delayed slot allocation, fill timing, action weights, marker positions, movement, damage and continuation through a repeated dive. The optional `XSHARP_TEST_ROM_X1` case checks source ranges, dispatch and all 128 weighted decisions.
+
+## Dynamic graphics
+
+`EnemyExtractor --rom <X1-USA.sfc> --x1-eagle-art --output <directory>` rebuilds the two sheets and their generated C# metadata. The two rooms share the same resource records at `86:B903` and `86:AFD4`. Assembly 89 uses static transfers for graphics 82. The first transfer byte for graphics 83 at `86:F4B2` is zero. The loader at `80:B171` retains the decompressed resource for later use. The per-frame service at `84:8FCA` adds the source offset to that resource in WRAM.
+
+The 34 entries at `85:B32E` select transfer descriptors. Frames 0 and 28 load 64 tiles from offset 0 at OBJ tile 40 hex. Frame 32 loads 47 tiles from offset 0800 at tile 40 and 12 from 0DE0 at tile 70. Frame 33 keeps that image. The other zero descriptors retain previous uploads. Selector 1 shares the tail of selector 0. The dive uses selector 2 and alternates frames 32 and 33 every two updates.
+
+`X1EagleAtlasTests` verifies both embedded images against regenerated pixels, the two script regions, palette, damage row and 512 advances for each of 15 selectors. The [source catalog](../../../MegaEDXCore/Research/mmx1-storm-eagle.json) records 114 address ranges and SHA-256 digests. See [room tests](../encounters/X1-StormEagle.md) for coverage and limits.

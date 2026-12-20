@@ -158,6 +158,12 @@ internal static class LevelEntityLoader
                     introRegions[position] = record.GetProperty("subtype").GetByte();
                     continue;
                 }
+                if (eventId == 0x20 && package.Game == Content.OriginalGame.X1 && package.Stage is 5 or 10)
+                {
+                    var position = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                    result.Add(engine => engine.Content.TryCreateEntity("logic_storm_eagle_room", engine, position, out _));
+                    continue;
+                }
                 if (eventId == 2 && package.Game == Content.OriginalGame.X1)
                 {
                     gates.Add((new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32()),

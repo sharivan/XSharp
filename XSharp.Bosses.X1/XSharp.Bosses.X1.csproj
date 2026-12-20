@@ -13,6 +13,8 @@
     <EmbeddedResource Include="Assets/Sprites/Enemies/Bosses/X1/Mandrill.png" LogicalName="XSharp.Bosses.X1.Assets.Mandrill.png" />
     <EmbeddedResource Include="Assets/Sprites/Enemies/Bosses/X1/Armadillo.png" LogicalName="XSharp.Bosses.X1.Assets.Armadillo.png" />
     <EmbeddedResource Include="Assets/Sprites/Enemies/Bosses/X1/Mammoth.png" LogicalName="XSharp.Bosses.X1.Assets.Mammoth.png" />
+    <EmbeddedResource Include="Assets/Sprites/Enemies/Bosses/X1/Eagle.png" LogicalName="XSharp.Bosses.X1.Assets.Eagle.png" />
+    <EmbeddedResource Include="Assets/Sprites/Enemies/Bosses/X1/EagleDive.png" LogicalName="XSharp.Bosses.X1.Assets.EagleDive.png" />
     <EmbeddedResource Include="Assets/Sprites/Enemies/Bosses/X1/Octopus.png" LogicalName="XSharp.Bosses.X1.Assets.Octopus.png" />
     <EmbeddedResource Include="Assets/Sprites/Enemies/Bosses/X1/Chameleon.png" LogicalName="XSharp.Bosses.X1.Assets.Chameleon.png" />
     <EmbeddedResource Include="Assets/Sprites/Enemies/Bosses/X1/OctopusVortex.png" LogicalName="XSharp.Bosses.X1.Assets.OctopusVortex.png" />

@@ -86,11 +86,22 @@ public static class X1ChameleonArtExporter
             0x8D8B25, 50, 22, 0xAFB44B, paletteBytes: 32);
 }
 
+public static class X1EagleArtExporter
+{
+    public static void Export(RomImage rom, string output)
+    {
+        X1BossArtExporter.Export(rom, output, "Eagle", "eagle", 5, 7, 0x82, 0x16E, 0x89,
+            0x8DA385, 28, 12, 0xAFDB1B, paletteBytes: 32);
+        X1BossArtExporter.Export(rom, output, "EagleDive", "eagle", 5, 7, 0x83, 0x16E, 0x8A,
+            0x8DA3D9, 34, 3, 0xAFDBCA, paletteBytes: 32, cachedTable: 0x85B32E);
+    }
+}
+
 internal static class X1BossArtExporter
 {
     internal static void Export(RomImage rom, string output, string name, string option, int stage, int load,
         int gfx, int paletteIndex, int assemblyId, int table, int frames, int selectors, int directory,
-        int slot = 0x40, int paletteBytes = 64, int? rematch = null, Func<int, bool>? select = null)
+        int slot = 0x40, int paletteBytes = 64, int? rematch = null, Func<int, bool>? select = null, int? cachedTable = null)
     {
         if (rom.Sha1 != "449A00631208FBCC8D58209E66D0D488674B7FB1")
             throw new InvalidDataException($"Unsupported {name} ROM revision.");
@@ -104,9 +115,10 @@ internal static class X1BossArtExporter
             rom.Number(graphics, 2), "x1").Bytes;
         var poses = SpriteExtractor.Frames(rom, assemblyId);
         var used = poses.Frames.Where(f => select?.Invoke(f.Index) ?? true).ToArray();
-        var tiles = X1ObjectTransfer.Arrange(rom, gfx, GraphicsDecoder.Tiles4Bpp(raw));
-        var sheet = SpriteExtractor.ComposeSheet(used, tiles,
-            GraphicsDecoder.Palette(palette.Raw));
+        var colors = GraphicsDecoder.Palette(palette.Raw);
+        var sheet = cachedTable is int cache
+            ? SpriteExtractor.ComposeSheet(used, frame => X1DynamicSpriteTiles.FromCache(rom, cache, frame, raw), colors)
+            : SpriteExtractor.ComposeSheet(used, X1ObjectTransfer.Arrange(rom, gfx, GraphicsDecoder.Tiles4Bpp(raw)), colors);
         if (poses.Table != table || poses.Frames.Count != frames || sheet.Frames.Any(f => f.MissingTiles.Length != 0))
             throw new InvalidDataException($"Incomplete {name} OAM or graphics.");
 

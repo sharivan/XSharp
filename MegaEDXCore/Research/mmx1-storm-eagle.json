@@ -1,0 +1,1041 @@
+{
+  "schema": "mmx1-storm-eagle-research-v1",
+  "rom_sha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "rom_sha256": "3E1209F473BFF8CD4BCBF71D071E7F8DF17A2D564E9A5C4C427EE8198CEBB615",
+  "scope": "X1 USA v1.0 Storm Eagle, stages 05 and 10. Static code and data ranges for the encounter. Full original-frame parity unverified.",
+  "evidence": [
+    "docs/bosses/encounters/X1-StormEagle.md",
+    "docs/bosses/review/X1-StormEagle.md",
+    "XSharp.Tests/X1StormEagleControlTests.cs",
+    "XSharp.Tests/X1EagleAtlasTests.cs",
+    "tests/XSharp.LevelSmoke/EagleSmoke.cs"
+  ],
+  "symbols": [
+    {
+      "name": "StormEagle.Room",
+      "address": "87:FD4F",
+      "kind": "Code",
+      "bytes": 120,
+      "encoding": "65816",
+      "description": "Type 2 event 20. Strict crossing, camera alignment, player lock and slot admission.",
+      "sha256": "B4F3B629C02E7D3F4449FC1F1522D2936BB709F674BD107E8A51A66C7FE6F722"
+    },
+    {
+      "name": "StormEagle.Dispatch",
+      "address": "87:D85C",
+      "kind": "Code",
+      "bytes": 98,
+      "encoding": "65816",
+      "description": "Enemy 52 dispatch, clear test and introduction delay.",
+      "sha256": "DFC79F168B29C0DB30AF1FD5ACB29617314E980E9A11AD4AB2FBC22E6324B81E"
+    },
+    {
+      "name": "StormEagle.Entrance",
+      "address": "87:D8BE",
+      "kind": "Code",
+      "bytes": 227,
+      "encoding": "65816",
+      "description": "Descent, terrain, landing, health fill, bounds and release.",
+      "sha256": "E35CDC828E2E5AE34BEE6D342947A6106CB0580EA772E673D3169567E1F04230"
+    },
+    {
+      "name": "StormEagle.Combat",
+      "address": "87:D9A1",
+      "kind": "Code",
+      "bytes": 129,
+      "encoding": "65816",
+      "description": "Action before weapon collision, cooldown and contact.",
+      "sha256": "8135FFDE28DDEC97AF6246E13E2E15B6A161B3CE2F6B3F2FD862B5198B4BA4EF"
+    },
+    {
+      "name": "StormEagle.Wind",
+      "address": "87:DA22",
+      "kind": "Code",
+      "bytes": 273,
+      "encoding": "65816",
+      "description": "Ground and aerial entry, push and wind recovery.",
+      "sha256": "DE336DB572E3A41C1C0519997B81B66E2B421B80257A13F824747349D2A1CC71"
+    },
+    {
+      "name": "StormEagle.Dive",
+      "address": "87:DB33",
+      "kind": "Code",
+      "bytes": 329,
+      "encoding": "65816",
+      "description": "Climb, repeated dives, return and hover.",
+      "sha256": "A946B6A3B30F19E76068D6B6521569B25BC45F339A6C2CAE17B64299D713C288"
+    },
+    {
+      "name": "StormEagle.Launch",
+      "address": "87:DC7C",
+      "kind": "Code",
+      "bytes": 181,
+      "encoding": "65816",
+      "description": "Tornado attack and release marker.",
+      "sha256": "ED8CCBBC3EA7FA18A52A8CA882219A4038C54003FBCCB476F18F1E523F583AA8"
+    },
+    {
+      "name": "StormEagle.Brood",
+      "address": "87:DD31",
+      "kind": "Code",
+      "bytes": 175,
+      "encoding": "65816",
+      "description": "Egg climb, launch marker and recovery.",
+      "sha256": "69B5BB5C42D59BFD20ADC918C26EEDA407EED8AE0309698A101CCDAA7C04CAD5"
+    },
+    {
+      "name": "StormEagle.Defeat",
+      "address": "87:DDE0",
+      "kind": "Code",
+      "bytes": 63,
+      "encoding": "65816",
+      "description": "Shared defeat and restored fortress bounds, track and checkpoint.",
+      "sha256": "66087F3EF23AA9672574621A47DC19007760258D47C719FCBB089C62D2A146F5"
+    },
+    {
+      "name": "StormEagle.Choice",
+      "address": "87:DE1F",
+      "kind": "Code",
+      "bytes": 32,
+      "encoding": "65816",
+      "description": "Five-bit attack draw in reverse weight order.",
+      "sha256": "895500B8376EB86959B7F55055E48C6D8FBE8187F1A6C9F05E25E02308CDF66E"
+    },
+    {
+      "name": "StormEagle.Cues",
+      "address": "87:DE3F",
+      "kind": "Code",
+      "bytes": 36,
+      "encoding": "65816",
+      "description": "Wing and gust cues on image entry.",
+      "sha256": "890DECB927D7168164A834A561F124C312D90EF0FB1FF2D04FD98864EB044E65"
+    },
+    {
+      "name": "StormEagle.Dust",
+      "address": "87:DE63",
+      "kind": "Code",
+      "bytes": 48,
+      "encoding": "65816",
+      "description": "Small effect 29 every three updates.",
+      "sha256": "BA4F0B84224625E155B87FCD5C36A9835F541D6C193E826BA639DB76CE57C74C"
+    },
+    {
+      "name": "StormEagle.Puff",
+      "address": "83:F49D",
+      "kind": "Code",
+      "bytes": 124,
+      "encoding": "65816",
+      "description": "Wind puff offset, acceleration and retirement.",
+      "sha256": "C4B9CEF745F3F15CEEA4FADFEC005F82CED916B6B1D5B8ABC7C8A4E20DC7E1F5"
+    },
+    {
+      "name": "StormEagle.Tornado",
+      "address": "87:89BF",
+      "kind": "Code",
+      "bytes": 190,
+      "encoding": "65816",
+      "description": "Projectile 24. Expansion, push, movement and retirement.",
+      "sha256": "37865EC3A2FCAC384116041A066B4C9023CD5A49794E2746BB4E7AFA30F030F6"
+    },
+    {
+      "name": "StormEagle.Egg",
+      "address": "87:E23A",
+      "kind": "Code",
+      "bytes": 127,
+      "encoding": "65816",
+      "description": "Enemy 55. Integrate and hatch on terrain contact.",
+      "sha256": "8487307E140894086027F1EBD8F0F8C4CAD5F68E86FBC713BE1D631878836499"
+    },
+    {
+      "name": "StormEagle.Hatchling",
+      "address": "87:E2B9",
+      "kind": "Code",
+      "bytes": 154,
+      "encoding": "65816",
+      "description": "Enemy 56. Diagonal motion and one retarget.",
+      "sha256": "2C02C0592E272EFB99695F5EAD098A12E4F944DAE2F4DC97A88230D05AA1A41E"
+    },
+    {
+      "name": "StormEagle.Event05",
+      "address": "85:94CC",
+      "kind": "Data",
+      "bytes": 7,
+      "encoding": "event",
+      "description": "Regular room event.",
+      "sha256": "AEE4624E3B416252C31D2D3AAE913E7866D6C83C03EAB69F290F7E2624A0205E"
+    },
+    {
+      "name": "StormEagle.Event10",
+      "address": "85:A21B",
+      "kind": "Data",
+      "bytes": 7,
+      "encoding": "event",
+      "description": "Refight room event.",
+      "sha256": "41BB56E8F1E023D07A92F161CF0383E964F6AABDE6E9385BB2339F5C6DB67196"
+    },
+    {
+      "name": "StormEagle.Tiles05",
+      "address": "86:B903",
+      "kind": "Data",
+      "bytes": 13,
+      "encoding": "two load records and terminator",
+      "description": "Regular resource records.",
+      "sha256": "890E9F6C5C01965C22E8A599446848E4C02609C70E62F0294C7DE91F1DB38BFD"
+    },
+    {
+      "name": "StormEagle.Tiles10",
+      "address": "86:AFD4",
+      "kind": "Data",
+      "bytes": 13,
+      "encoding": "two load records and terminator",
+      "description": "Refight resource records.",
+      "sha256": "890E9F6C5C01965C22E8A599446848E4C02609C70E62F0294C7DE91F1DB38BFD"
+    },
+    {
+      "name": "StormEagle.Palette",
+      "address": "85:C7A0",
+      "kind": "Data",
+      "bytes": 32,
+      "encoding": "BGR555",
+      "description": "Palette 16E.",
+      "sha256": "EE7988E6A544E6BA6A8062CBC420ADB9E4A72D8006D4D6AA6AF79F963313B77B"
+    },
+    {
+      "name": "StormEagle.Static",
+      "address": "86:F4A7",
+      "kind": "Data",
+      "bytes": 11,
+      "encoding": "DMA",
+      "description": "Body transfer stream.",
+      "sha256": "C8269375A991302177B336C44696472DF7DAFE72DA6A8D6964EC3337853D6D15"
+    },
+    {
+      "name": "StormEagle.Cached",
+      "address": "86:F4B2",
+      "kind": "Data",
+      "bytes": 1,
+      "encoding": "u8",
+      "description": "Defer graphics 83 until per-frame upload.",
+      "sha256": "6E340B9CFFB37A989CA544E6BB780A2C78901D3FB33738768511A30617AFA01D"
+    },
+    {
+      "name": "StormEagle.Dynamic",
+      "address": "85:B32E",
+      "kind": "Data",
+      "bytes": 68,
+      "encoding": "u16 relative offsets",
+      "description": "Frame directory for graphics 83.",
+      "sha256": "6E7983A0F0DF78718AFCFF81ED2EF640DBECCB62391BEB92A870DBB4FC6A94F2"
+    },
+    {
+      "name": "StormEagle.VortexTransfer",
+      "address": "85:B372",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "DMA",
+      "description": "Tornado tiles at OBJ 40.",
+      "sha256": "932B78FB7501EFBB08FB5CFA784CE9D05A217F7F3A58F018AC3FA951A77325DA"
+    },
+    {
+      "name": "StormEagle.DiveTransfer",
+      "address": "85:B378",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "DMA",
+      "description": "Dive tiles at OBJ 40 and 70.",
+      "sha256": "5CADC8CFBC39CEC0DB4FDFB038157A156C0D17C508DA8E6893A48D6727391A33"
+    },
+    {
+      "name": "StormEagle.Weights",
+      "address": "86:D41B",
+      "kind": "Data",
+      "bytes": 16,
+      "encoding": "u8",
+      "description": "Four action rows.",
+      "sha256": "A55F57582F8FD83F44F0BF4A9AA8352BFB6388FE93C2A7DC9C58D5CB8CE3BC3E"
+    },
+    {
+      "name": "StormEagle.Body",
+      "address": "86:D407",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "two five-byte boxes",
+      "description": "Contact and terrain.",
+      "sha256": "1655D8258B271C6F3768CBE37015F4EF79D7D0A714CD37388256311FA868B616"
+    },
+    {
+      "name": "StormEagle.TornadoBoxes",
+      "address": "86:C3A7",
+      "kind": "Data",
+      "bytes": 20,
+      "encoding": "s8 dx,dy,u8 rx,ry",
+      "description": "Five push boxes.",
+      "sha256": "987FA766AC2DF6287EC225FE66475346AF468C68544A6564187124C26FB44639"
+    },
+    {
+      "name": "StormEagle.EggBox",
+      "address": "86:D457",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "two five-byte boxes",
+      "description": "Contact and terrain.",
+      "sha256": "C8BA87D25ACA89F20449B87DF886A1A1C1C092687917EEB7DB6DACFDBF345A81"
+    },
+    {
+      "name": "StormEagle.BirdBox",
+      "address": "86:D461",
+      "kind": "Data",
+      "bytes": 4,
+      "encoding": "s8 dx,dy,u8 rx,ry",
+      "description": "Hatchling contact.",
+      "sha256": "EABC05FA7374C0FCE4DF12FC59E2C2C526D34107A08D9ACB0D6A0F1658D62F27"
+    },
+    {
+      "name": "StormEagle.Damage",
+      "address": "86:F031",
+      "kind": "Data",
+      "bytes": 30,
+      "encoding": "u8",
+      "description": "Weapon row 7.",
+      "sha256": "1096AA8BE12025776812B4116A603CD7C0F3410CF906283CF29B8C807ED3C89D"
+    },
+    {
+      "name": "StormEagle.Cooldown",
+      "address": "86:EF9B",
+      "kind": "Data",
+      "bytes": 30,
+      "encoding": "u8",
+      "description": "Weapon row 5.",
+      "sha256": "71AD460EFBBEA86553D4E5F9FAA772579C895A04C41309B7C3626FB5EE651EBD"
+    },
+    {
+      "name": "StormEagle.Poses",
+      "address": "8D:A385",
+      "kind": "Data",
+      "bytes": 84,
+      "encoding": "u24 pointers",
+      "description": "OAM directory.",
+      "sha256": "97C9C1DD2D976E710BCC7B58C69A1C25A2B0F98F68A6DE48E77529BDCCD445B9"
+    },
+    {
+      "name": "StormEagle.Scripts",
+      "address": "AF:DB1B",
+      "kind": "Data",
+      "bytes": 24,
+      "encoding": "u16 relative offsets",
+      "description": "Animation directory.",
+      "sha256": "D3721326A7C2B49A4392FED4C6425B8728B80EDF5C80CD81556A4EC122782233"
+    },
+    {
+      "name": "StormEagle.Pose00",
+      "address": "91:84DA",
+      "kind": "Data",
+      "bytes": 97,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 0.",
+      "sha256": "7075B1CF971C98B16DCACEE53C2FC1865EA77310C6558ED815E9779E6BB50C74"
+    },
+    {
+      "name": "StormEagle.Pose01",
+      "address": "91:853B",
+      "kind": "Data",
+      "bytes": 137,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 1.",
+      "sha256": "08BF694D2570C60A204D9FE6F0F0B7576B178D9E6896A5BC968789C0FA58E201"
+    },
+    {
+      "name": "StormEagle.Pose02",
+      "address": "91:85C4",
+      "kind": "Data",
+      "bytes": 137,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 2.",
+      "sha256": "24F4556E9BFE2FB3DDF88F7792576710CCD8E60077D32E94B998197D5F9F67E5"
+    },
+    {
+      "name": "StormEagle.Pose03",
+      "address": "91:864D",
+      "kind": "Data",
+      "bytes": 141,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 3.",
+      "sha256": "F60C386EE2D0DD26E782F048971B9300F4AE33E51BDDD753C941EABA388AE81D"
+    },
+    {
+      "name": "StormEagle.Pose04",
+      "address": "91:86DA",
+      "kind": "Data",
+      "bytes": 157,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 4.",
+      "sha256": "E904E581EE41E45491A54904D6F510B93DC5A18C056986CFD78ADE59FFB232C6"
+    },
+    {
+      "name": "StormEagle.Pose05",
+      "address": "91:8777",
+      "kind": "Data",
+      "bytes": 145,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 5.",
+      "sha256": "4021F114AF05495ED1AD013FF7EC1F88640187C9BAD3A91E313A5C78C9068812"
+    },
+    {
+      "name": "StormEagle.Pose06",
+      "address": "91:8808",
+      "kind": "Data",
+      "bytes": 105,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 6.",
+      "sha256": "B7604B4C55D2B443BB6862BC12B671CDA76456BF6AD6545B776438B342658127"
+    },
+    {
+      "name": "StormEagle.Pose07",
+      "address": "91:8871",
+      "kind": "Data",
+      "bytes": 105,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 7.",
+      "sha256": "A95635D91B17B2E4FC4F4B86C0581C07412B20E0390EC42578785F745F50FB94"
+    },
+    {
+      "name": "StormEagle.Pose08",
+      "address": "91:88DA",
+      "kind": "Data",
+      "bytes": 117,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 8.",
+      "sha256": "30A5395A5889A779D3BC938D8F56DDD3CD2EFD8372DE94AA8A2E58EFB69BF185"
+    },
+    {
+      "name": "StormEagle.Pose09",
+      "address": "91:894F",
+      "kind": "Data",
+      "bytes": 97,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 9.",
+      "sha256": "B5F33FC40C343480EC75F9A1A548BB6EB16705C60F5DE60B253F1DCE4F337802"
+    },
+    {
+      "name": "StormEagle.Pose10",
+      "address": "91:89B0",
+      "kind": "Data",
+      "bytes": 141,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 10.",
+      "sha256": "863FC98DF9E10338477435004E731E5CE6DEDD72B4795ADD7E1DE7DD392560D3"
+    },
+    {
+      "name": "StormEagle.Pose11",
+      "address": "91:8A3D",
+      "kind": "Data",
+      "bytes": 141,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 11.",
+      "sha256": "D9F048D9705A99919315C7BF474C717C037B4A204E2274725E1B1344AE5462BB"
+    },
+    {
+      "name": "StormEagle.Pose12",
+      "address": "91:8ACA",
+      "kind": "Data",
+      "bytes": 137,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 12.",
+      "sha256": "1BC2A97550F0CEBEE7414C08F4EFF03BCFBF4B810886606D85918026A6065600"
+    },
+    {
+      "name": "StormEagle.Pose13",
+      "address": "91:8B53",
+      "kind": "Data",
+      "bytes": 153,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 13.",
+      "sha256": "4CD724CAB67E7C0C7E8D7B17A0C6CF965C078F64FCA783E9F2A8836EC8F83250"
+    },
+    {
+      "name": "StormEagle.Pose14",
+      "address": "91:8BEC",
+      "kind": "Data",
+      "bytes": 153,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 14.",
+      "sha256": "1B7E4346CFAAF34D879895663BD8A046BFD75EF553AF3E071E294223C31A9A0F"
+    },
+    {
+      "name": "StormEagle.Pose15",
+      "address": "91:8C85",
+      "kind": "Data",
+      "bytes": 137,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 15.",
+      "sha256": "BAA1C6B2C141858857BC8FA60C64F707AA87C3E500CA3C79440EE960FB99C3A8"
+    },
+    {
+      "name": "StormEagle.Pose16",
+      "address": "91:8D0E",
+      "kind": "Data",
+      "bytes": 149,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 16.",
+      "sha256": "54CBEDFA3FF8DCD84F570989F0647CB0B2E7F698C2204C5BA05A365C0857789F"
+    },
+    {
+      "name": "StormEagle.Pose17",
+      "address": "91:8DA3",
+      "kind": "Data",
+      "bytes": 141,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 17.",
+      "sha256": "990FA61EA93ADFB0A11872681DFED1875DA1DB4A3B74048B257CA62622B6599F"
+    },
+    {
+      "name": "StormEagle.Pose18",
+      "address": "91:8E30",
+      "kind": "Data",
+      "bytes": 145,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 18.",
+      "sha256": "0F604D7EFFF8EC5813BE539786A6032243E1686DFE917FD0703AEFFFBF5BE5D1"
+    },
+    {
+      "name": "StormEagle.Pose19",
+      "address": "91:8EC1",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 19.",
+      "sha256": "03BC80BCC56D589079B1B0C236CE7F20B610C5970334A84BA6DE0A771E87B4D1"
+    },
+    {
+      "name": "StormEagle.Pose20",
+      "address": "91:8EC6",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 20.",
+      "sha256": "9E3CD8E26D419479CC2750D6741899F6C2855967C6D12DDDFCBC99FD22B13DFA"
+    },
+    {
+      "name": "StormEagle.Pose21",
+      "address": "91:8ECB",
+      "kind": "Data",
+      "bytes": 13,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 21.",
+      "sha256": "5248FC7642B98C8D33AE193E1BA794A8B076065A0A42AFFF0D5DC733B852EB9D"
+    },
+    {
+      "name": "StormEagle.Pose22",
+      "address": "91:8ED8",
+      "kind": "Data",
+      "bytes": 9,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 22.",
+      "sha256": "35827B583B476488F554830D22F0465E822E62A7987D0585CF69AC443F4EBAE2"
+    },
+    {
+      "name": "StormEagle.Pose23",
+      "address": "91:8EE1",
+      "kind": "Data",
+      "bytes": 9,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 23.",
+      "sha256": "3A2C28F0D78D91391773424C0C3F874D888021A93F3EEB68DEF98CB12E0C42EC"
+    },
+    {
+      "name": "StormEagle.Pose24",
+      "address": "91:8EEA",
+      "kind": "Data",
+      "bytes": 149,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 24.",
+      "sha256": "2204EB3968476259B8EA1A3BE06AA18A22E75B238B95F5DAC7440908F914FEF3"
+    },
+    {
+      "name": "StormEagle.Pose25",
+      "address": "91:8F7F",
+      "kind": "Data",
+      "bytes": 141,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 25.",
+      "sha256": "77EE29D0D38FF8DCAEF75EF931F2495D3BA3B623D1E046E4034253E56FD9F329"
+    },
+    {
+      "name": "StormEagle.Pose26",
+      "address": "91:900C",
+      "kind": "Data",
+      "bytes": 169,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 26.",
+      "sha256": "5AF3768F9F6B787CF273B3EF00EADB76BB259B0672F849288FB7E64CFD90678D"
+    },
+    {
+      "name": "StormEagle.Pose27",
+      "address": "91:90B5",
+      "kind": "Data",
+      "bytes": 169,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 27.",
+      "sha256": "7897A51350EABD52A9DE58629A03E30FA828E9FD4173B12B55C04C412A185260"
+    },
+    {
+      "name": "StormEagle.Selector00",
+      "address": "AF:DB33",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 0 including shared suffixes.",
+      "sha256": "9164C921D0A2C789F9DCEA99FD26B8F6E887DA371FF9374B85D98AD14E33D60E"
+    },
+    {
+      "name": "StormEagle.Selector01",
+      "address": "AF:DB38",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 1 including shared suffixes.",
+      "sha256": "70853310A02CA125C1DF8898EB9B0F4FB3F0916BA67B0D4E00262650C0CAB593"
+    },
+    {
+      "name": "StormEagle.Selector02",
+      "address": "AF:DB49",
+      "kind": "Data",
+      "bytes": 20,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 2 including shared suffixes.",
+      "sha256": "DEB9BBDB33F91A9E8E777E9254AE1EF45DF9BF5D9A34A4C4BD66817F597205C3"
+    },
+    {
+      "name": "StormEagle.Selector03",
+      "address": "AF:DB5D",
+      "kind": "Data",
+      "bytes": 15,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 3 including shared suffixes.",
+      "sha256": "C0B610D0AA22EFF63BA37F220C666000984EE69EE09695E02DCF9B9298838237"
+    },
+    {
+      "name": "StormEagle.Selector04",
+      "address": "AF:DB6C",
+      "kind": "Data",
+      "bytes": 11,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 4 including shared suffixes.",
+      "sha256": "7A83964CB43B26EFFBAEDB17E07D46FD6EA2567849672092B52531352C38D724"
+    },
+    {
+      "name": "StormEagle.Selector05",
+      "address": "AF:DB77",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 5 including shared suffixes.",
+      "sha256": "95A00425D0D411FCC42ABD48F3FFE3775089B09E315D1B320409BAF40180A651"
+    },
+    {
+      "name": "StormEagle.Selector06",
+      "address": "AF:DB88",
+      "kind": "Data",
+      "bytes": 23,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 6 including shared suffixes.",
+      "sha256": "B4453B42A4CDDB1E29D38B1AEC7E11EB22C6127BFB5384A555B2153FCA494CA6"
+    },
+    {
+      "name": "StormEagle.Selector07",
+      "address": "AF:DB9F",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 7 including shared suffixes.",
+      "sha256": "35CBEE07F3AC62396ECEB7101F2260DDF9B7912B94B9AD84754724F36051D5BD"
+    },
+    {
+      "name": "StormEagle.Selector08",
+      "address": "AF:DBA4",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 8 including shared suffixes.",
+      "sha256": "997FD7FE03C36F7DB91124653A80EF2F3658BE51ACFABE32B3848A9C96E68719"
+    },
+    {
+      "name": "StormEagle.Selector09",
+      "address": "AF:DBA9",
+      "kind": "Data",
+      "bytes": 11,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 9 including shared suffixes.",
+      "sha256": "BDB9C094868C641FF6C118ED2F737BFE33C32D17A1984EB07E9FFC0192A9659A"
+    },
+    {
+      "name": "StormEagle.Selector10",
+      "address": "AF:DBB4",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 10 including shared suffixes.",
+      "sha256": "8DB263C389D53BF313B1C1F0190CF24A522B8CAE9E2016153B0992F7CA9F9885"
+    },
+    {
+      "name": "StormEagle.Selector11",
+      "address": "AF:DBB9",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 11 including shared suffixes.",
+      "sha256": "C7D953CDD0D5B69D3089D6D0A8F02AE86811A3DA77F2FA0476C79C86AE3B927E"
+    },
+    {
+      "name": "StormEagle.DivePoses",
+      "address": "8D:A3D9",
+      "kind": "Data",
+      "bytes": 102,
+      "encoding": "u24 pointers",
+      "description": "OAM directory.",
+      "sha256": "8A6D992A9727F198943D1DE151B14E9FF427319D4EBEEB9EDED17F022B19165D"
+    },
+    {
+      "name": "StormEagle.DiveScripts",
+      "address": "AF:DBCA",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "u16 relative offsets",
+      "description": "Animation directory.",
+      "sha256": "D4A5517D63E85BDD7B9244237D1884B63B6A4E9AD5FE9FB938572A5BDF0F4EE4"
+    },
+    {
+      "name": "StormEagle.DivePose00",
+      "address": "91:915E",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 0.",
+      "sha256": "CE3C5DB3670EA9C8C09A28D3813532540E214289FD4D05FD1129EF92C44B5F37"
+    },
+    {
+      "name": "StormEagle.DivePose01",
+      "address": "91:916F",
+      "kind": "Data",
+      "bytes": 33,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 1.",
+      "sha256": "999BBC679C774EAF28C783AF250BA1BE3A0D671FCFE2E3AB25A2AB30EB81070C"
+    },
+    {
+      "name": "StormEagle.DivePose02",
+      "address": "91:9190",
+      "kind": "Data",
+      "bytes": 37,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 2.",
+      "sha256": "B867286C2A29B4381316198228AA84AD5B5362245C532154941B5FD96110ECAF"
+    },
+    {
+      "name": "StormEagle.DivePose03",
+      "address": "91:91B5",
+      "kind": "Data",
+      "bytes": 45,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 3.",
+      "sha256": "7C7A805DA898653CF47E2F2F0FB6C8E61ACF1B30FA4615360B3A6A58B4068AF5"
+    },
+    {
+      "name": "StormEagle.DivePose04",
+      "address": "91:91E2",
+      "kind": "Data",
+      "bytes": 13,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 4.",
+      "sha256": "8798C42DBE1E2E8748CCCA6D0E3F7BAE1E9FD6641343A44235C3D409928A915B"
+    },
+    {
+      "name": "StormEagle.DivePose05",
+      "address": "91:91EF",
+      "kind": "Data",
+      "bytes": 37,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 5.",
+      "sha256": "1A4DE0F20A28EA099CCACBD99A2B749199D839254E0C80B387917F8C8A437D82"
+    },
+    {
+      "name": "StormEagle.DivePose06",
+      "address": "91:9214",
+      "kind": "Data",
+      "bytes": 33,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 6.",
+      "sha256": "BC0912396BC899DE6FAC4078676A752532BE242C59D2B99223C0C15E26BA82BC"
+    },
+    {
+      "name": "StormEagle.DivePose07",
+      "address": "91:9235",
+      "kind": "Data",
+      "bytes": 49,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 7.",
+      "sha256": "196569AEEB20F9FB0BD9E534E8295AFB9CEAC5A8B38680A6A48A514C93AC59EC"
+    },
+    {
+      "name": "StormEagle.DivePose08",
+      "address": "91:9266",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 8.",
+      "sha256": "079E19708E0814B97EC6A3719AC19580CCF64F97C6DE2500BD6104BCCA5674A3"
+    },
+    {
+      "name": "StormEagle.DivePose09",
+      "address": "91:9277",
+      "kind": "Data",
+      "bytes": 45,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 9.",
+      "sha256": "29F6E11245F9F866BFCED5668F04B9647AF2B98A05C17AB74114E514E79B1052"
+    },
+    {
+      "name": "StormEagle.DivePose10",
+      "address": "91:92A4",
+      "kind": "Data",
+      "bytes": 41,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 10.",
+      "sha256": "61AFAD27E4038FBE4AB7A7E78BBB78712175D5C4F643010543ACEA77DAA1108D"
+    },
+    {
+      "name": "StormEagle.DivePose11",
+      "address": "91:92CD",
+      "kind": "Data",
+      "bytes": 57,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 11.",
+      "sha256": "7BEC1582FC06D539FFF276F04EF8935E7CF42B04BCB950B2FF365D849CF52968"
+    },
+    {
+      "name": "StormEagle.DivePose12",
+      "address": "91:9306",
+      "kind": "Data",
+      "bytes": 21,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 12.",
+      "sha256": "55AAFAAD3E59666F9AB57BD4E8BE5FA73ACF5F09B5CFBD226B0A0D2A68215B69"
+    },
+    {
+      "name": "StormEagle.DivePose13",
+      "address": "91:931B",
+      "kind": "Data",
+      "bytes": 53,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 13.",
+      "sha256": "A54A5C4DCCBD8A712E0324B3E5B167D3390AD643D45574DF8587558CFBF49A66"
+    },
+    {
+      "name": "StormEagle.DivePose14",
+      "address": "91:9350",
+      "kind": "Data",
+      "bytes": 49,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 14.",
+      "sha256": "95A239FB6F80477EF780F005273A579ACA658339735DD4B5820FFB3B97D7D55A"
+    },
+    {
+      "name": "StormEagle.DivePose15",
+      "address": "91:9381",
+      "kind": "Data",
+      "bytes": 65,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 15.",
+      "sha256": "CDC1FF68D8FA51BD07AA0DF735BC0D387A953B1223AE585B321D610C8EC8A5E7"
+    },
+    {
+      "name": "StormEagle.DivePose16",
+      "address": "91:93C2",
+      "kind": "Data",
+      "bytes": 25,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 16.",
+      "sha256": "DE109BD714DF04CE42FC5720236A1823657FB1E8BF6E93B87BDF20A65B99325D"
+    },
+    {
+      "name": "StormEagle.DivePose17",
+      "address": "91:93DB",
+      "kind": "Data",
+      "bytes": 61,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 17.",
+      "sha256": "373C5F4820231C3B53DEAF2B742FF52AB10D880B772DCEAE7AF852A586AD3501"
+    },
+    {
+      "name": "StormEagle.DivePose18",
+      "address": "91:9418",
+      "kind": "Data",
+      "bytes": 57,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 18.",
+      "sha256": "6B0C4589CBB12BA8CCF945B34173B29DD5DFDB1AE6E68E20DFCA8C5E47EE4BA6"
+    },
+    {
+      "name": "StormEagle.DivePose19",
+      "address": "91:9451",
+      "kind": "Data",
+      "bytes": 73,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 19.",
+      "sha256": "B0DEF6C2D9695F5142BCAB84D4FAEC6212661C6C0D170CEA23CF34EC6E43028F"
+    },
+    {
+      "name": "StormEagle.DivePose20",
+      "address": "91:949A",
+      "kind": "Data",
+      "bytes": 29,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 20.",
+      "sha256": "68976FC79AC89579E8471659A9F08F6AC261F141A0C8A925A64490A87E59E88A"
+    },
+    {
+      "name": "StormEagle.DivePose21",
+      "address": "91:94B7",
+      "kind": "Data",
+      "bytes": 69,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 21.",
+      "sha256": "C4F6C9DCFC058464BD202AB086E02E9C70AFC10389D0E323A69D99CC18EC348B"
+    },
+    {
+      "name": "StormEagle.DivePose22",
+      "address": "91:94FC",
+      "kind": "Data",
+      "bytes": 65,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 22.",
+      "sha256": "2BB535AE75E6B2EE1F600E31145885F866F1E567A6AC1D8558B3133D29406265"
+    },
+    {
+      "name": "StormEagle.DivePose23",
+      "address": "91:953D",
+      "kind": "Data",
+      "bytes": 81,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 23.",
+      "sha256": "9C0A08BE45BB1C3F2B7660657A3849D4B3481FF4B1DDFFB5542D227A22EE8755"
+    },
+    {
+      "name": "StormEagle.DivePose24",
+      "address": "91:958E",
+      "kind": "Data",
+      "bytes": 33,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 24.",
+      "sha256": "E52BD6A9B9871F18976D4B479B7CEC3E495BE422FD198B8D675A0B393C1BA0AC"
+    },
+    {
+      "name": "StormEagle.DivePose25",
+      "address": "91:95AF",
+      "kind": "Data",
+      "bytes": 77,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 25.",
+      "sha256": "CD8B36A06159C0B0FCE03B8BCE36B737753FB96AEBC615AC2F62910C4113D003"
+    },
+    {
+      "name": "StormEagle.DivePose26",
+      "address": "91:95FC",
+      "kind": "Data",
+      "bytes": 73,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 26.",
+      "sha256": "F41DBF49A5CFE6F030B3DACC1ABF281F5EF7D98BD338A85050B81E59068933AA"
+    },
+    {
+      "name": "StormEagle.DivePose27",
+      "address": "91:9645",
+      "kind": "Data",
+      "bytes": 89,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 27.",
+      "sha256": "B744B0F0A825EA6F73E89DEF05D35AF88EA5C87AC170546724A93A164EF9C167"
+    },
+    {
+      "name": "StormEagle.DivePose28",
+      "address": "91:969E",
+      "kind": "Data",
+      "bytes": 37,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 28.",
+      "sha256": "DF2A44A1FDD6B1C687C73206FB1DDEA7013CB27593A90658B566CF60B75A51D0"
+    },
+    {
+      "name": "StormEagle.DivePose29",
+      "address": "91:96C3",
+      "kind": "Data",
+      "bytes": 85,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 29.",
+      "sha256": "05A7CF8EADB9C1D3091FA6F015F8CF8C83B13F3A19C469822D40159B2BDCD906"
+    },
+    {
+      "name": "StormEagle.DivePose30",
+      "address": "91:9718",
+      "kind": "Data",
+      "bytes": 81,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 30.",
+      "sha256": "7F58B14A67340361EA1D1B32A3C7F8A50C29BEBB9A7BB56D1EB09BA67A50DC8E"
+    },
+    {
+      "name": "StormEagle.DivePose31",
+      "address": "91:9769",
+      "kind": "Data",
+      "bytes": 97,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 31.",
+      "sha256": "4578AF7E6B9B0BC67E759FBE646022E9BA3D1A04B6AA38FB906F7AA7CE298195"
+    },
+    {
+      "name": "StormEagle.DivePose32",
+      "address": "91:97CA",
+      "kind": "Data",
+      "bytes": 73,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 32.",
+      "sha256": "E293876ECBA27569A64C15033330FDB090320199DB33F693E5F4BBA2BC7C3BB4"
+    },
+    {
+      "name": "StormEagle.DivePose33",
+      "address": "91:9813",
+      "kind": "Data",
+      "bytes": 145,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 33.",
+      "sha256": "7214F67C4D047CF894A8FE759D03665B5C12C54338CF06D15DC6E5FB587AC6DC"
+    },
+    {
+      "name": "StormEagle.DiveSelector00",
+      "address": "AF:DBD0",
+      "kind": "Data",
+      "bytes": 110,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 0 including shared suffixes.",
+      "sha256": "B0214FDD4CBD98DEC66FAD8DDA3A2D73FED6ADDCD251404ACF6EB7D4CF600941"
+    },
+    {
+      "name": "StormEagle.DiveSelector01",
+      "address": "AF:DC30",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 1 including shared suffixes.",
+      "sha256": "7FE7DEFDD7E66D777437F6B9606997F8FC03213C9A6389C1E887CFF613565D38"
+    },
+    {
+      "name": "StormEagle.DiveSelector02",
+      "address": "AF:DC3E",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 2 including shared suffixes.",
+      "sha256": "EFE12A88D6324054451A6D6EFD824E20B5E67B704005D52E97ACE04F95436950"
+    }
+  ]
+}

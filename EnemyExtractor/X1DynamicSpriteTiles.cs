@@ -7,10 +7,19 @@ public static class X1DynamicSpriteTiles
 {
     public static byte[][] ForFrame(RomImage rom, int table, int frame, int initialFrame = 0, int vramWord = 0x6000)
     {
+        return Compose(rom, table, frame, initialFrame, vramWord, null);
+    }
+
+    // $84:9026 adds the cache base of the selected graphics resource to WRAM offsets.
+    internal static byte[][] FromCache(RomImage rom, int table, int frame, byte[] cached) =>
+        Compose(rom, table, frame, 0, 0x6000, cached);
+
+    private static byte[][] Compose(RomImage rom, int table, int frame, int initialFrame, int vramWord, byte[]? cached)
+    {
         if (rom.Profile.Game != "x1" || frame is < 0 or > 127 || initialFrame is < 0 or > 127 ||
             table >> 16 != 0x85 || vramWord % 16 != 0)
             throw new InvalidDataException("Unsupported X1 dynamic tile layout.");
-        var tiles = Enumerable.Range(0, 512).Select(_ => new byte[64]).ToArray();
+        var tiles = Enumerable.Range(0, 512).Select(_ => cached == null ? new byte[64] : Array.Empty<byte>()).ToArray();
         void Apply(int index)
         {
             int pointer = table + rom.Number(table + index * 2, 2);
@@ -24,7 +33,10 @@ public static class X1DynamicSpriteTiles
                 int offset = (((destination & 127) << 8) - vramWord) / 16;
                 if (count == 0 || count % 32 != 0 || offset < 0 || offset + count / 32 > tiles.Length)
                     throw new InvalidDataException("Unreviewed dynamic tile descriptor.");
-                var decoded = GraphicsDecoder.Tiles4Bpp(rom.Read(source, count));
+                if (cached != null && (source >> 16 != 0x7F || (source & 65535) + count > cached.Length))
+                    throw new InvalidDataException("Invalid cached OBJ tile range.");
+                var decoded = GraphicsDecoder.Tiles4Bpp(cached == null
+                    ? rom.Read(source, count) : cached.AsSpan(source & 65535, count).ToArray());
                 for (int tile = 0; tile < decoded.Length; tile++)
                     tiles[offset + tile] = decoded[tile];
                 if ((destination & 128) != 0)
