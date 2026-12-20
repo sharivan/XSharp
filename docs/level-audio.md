@@ -83,6 +83,22 @@ The X2/05 computer stage normally selects `$13`. Its final campaign route
 (variant 4, check at `$00:9833`) selects `$2B` instead. Both are prepared
 during loading. Ordinary Sandbox selection uses the normal route.
 
+### Checking the distributed catalog
+
+`tools/levels/test_regenerate_levels.py` compares the stage commands to
+the supported images when `XSHARP_TEST_ROM_X1`, `XSHARP_TEST_ROM_X2` and
+`XSHARP_TEST_ROM_X3` are set. It checks each available editable project's
+music declaration against its compiled level. Missing external fixtures
+are reported as skipped.
+
+With `XSHARP_TEST_GRAPHICS_HOST` pointing to a built LevelSandbox directory,
+the suite also checks the installed catalog, level hashes, audio bank source
+revisions, file hashes and loop bounds for every stage and the alternate
+X2 route. Resolve files through their manifest entries because multiple
+commands can share one file. The Penguin override is compared directly
+with the source MP3. These checks verify packaging and declared loop bounds.
+They do not measure the decoded waveform at the loop seam.
+
 ## Sound emitter entity
 
 Add an entity to `entities/entities.json`:

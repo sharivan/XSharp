@@ -1,6 +1,7 @@
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -9,14 +10,86 @@ import zipfile
 import regenerate_levels as tool
 
 
+# Independent snapshots of the three LoROM dispatch tables.
+MUSIC_TABLES = {
+    "X1": (0x308B0, bytes.fromhex("11 13 12 14 15 19 18 16 17 1A 1B 1C 1D")),
+    "X2": (0x3083A, bytes.fromhex("19 12 14 15 16 13 1F 17 18 29 29 22 2C")),
+    "X3": (0x3090B, bytes.fromhex("12 13 14 15 16 2B 18 1F 19 2C 17 17 29 1B 17")),
+}
+
+
 class RegenerationTests(unittest.TestCase):
+    def test_original_stage_music_tables(self):
+        profiles = json.loads(tool.CONFIG.read_text(encoding="utf-8"))["games"]
+        for game, (offset, commands) in MUSIC_TABLES.items():
+            with self.subTest(game=game):
+                path = os.environ.get("XSHARP_TEST_ROM_" + game)
+                if not path:
+                    self.skipTest("Source image not configured for " + game)
+                image = Path(path).read_bytes()
+                if len(image) % 32768 == 512:
+                    image = image[512:]
+                self.assertEqual(hashlib.sha1(image).hexdigest().upper(), profiles[game]["sha1"])
+                self.assertEqual(image[offset:offset + profiles[game]["stages"]], commands)
+
+    def test_editable_stage_music_matches_packages(self):
+        root = tool.ROOT / "XSharp.LevelSandbox/Assets"
+        if not (root / "LevelSources").is_dir():
+            self.skipTest("Generated editable projects unavailable")
+        catalog = json.loads((root / "Levels/catalog.json").read_text(encoding="utf-8"))
+        for row in catalog["levels"]:
+            with self.subTest(stage=row["id"]):
+                project = root / "LevelSources" / row["id"] / f"{row['stage']:02}.xproject"
+                if not project.is_file():
+                    self.skipTest("Missing editable project " + row["id"])
+                metadata = json.loads(project.read_text(encoding="utf-8-sig"))["metadata"]
+                with zipfile.ZipFile(root / "Levels" / row["asset"]) as archive:
+                    self.assertEqual(metadata["music"], json.loads(archive.read("level.json"))["music"])
+
+    def test_sandbox_distribution_resolves_every_stage_track(self):
+        host = os.environ.get("XSHARP_TEST_GRAPHICS_HOST")
+        if not host:
+            self.skipTest("Set XSHARP_TEST_GRAPHICS_HOST to a built Sandbox")
+        assets = Path(host) / "Assets"
+        levels = assets / "Levels"
+        source = tool.ROOT / "XSharp.LevelSandbox/Assets/Levels/catalog.json"
+        catalog = json.loads((levels / "catalog.json").read_text(encoding="utf-8"))
+        self.assertEqual(catalog, json.loads(source.read_text(encoding="utf-8")))
+        banks = {}
+        for row in catalog["levels"]:
+            with self.subTest(stage=row["id"]):
+                package = levels / row["asset"]
+                self.assertEqual(hashlib.sha256(package.read_bytes()).hexdigest().upper(), row["sha256"])
+                with zipfile.ZipFile(package) as archive:
+                    music = json.loads(archive.read("level.json"))["music"]
+                if row["id"] == "X1/08":
+                    original = tool.ROOT / "XSharp/Assets/Sounds" / music["file"]
+                    self.assertTrue(original.stat().st_size)
+                    installed = assets / "Sounds" / music["file"]
+                    self.assertEqual(hashlib.sha256(installed.read_bytes()).digest(),
+                                     hashlib.sha256(original.read_bytes()).digest())
+                    continue
+                game = row["game"]
+                bank = assets / "Sounds/Native" / game / "Music"
+                if game not in banks:
+                    banks[game] = json.loads((bank / "manifest.json").read_text(encoding="utf-8-sig"))
+                self.assertEqual(banks[game]["romSha1"].upper(), row["sourceSha1"])
+                commands = [music["nativeCommand"]]
+                if row["id"] == "X2/05":
+                    commands.append(0x2B)  # Alternate campaign route also precached by JsonLevelLoader.
+                for command in commands:
+                    with self.subTest(command=command):
+                        tracks = [e for e in banks[game]["entries"] if e["id"] == command]
+                        self.assertEqual(len(tracks), 1)
+                        track = tracks[0]
+                        self.assertTrue(track["file"] and track["loop"])
+                        self.assertGreaterEqual(track["loop"]["startFrame"], 0)
+                        self.assertLess(track["loop"]["startFrame"], track["loop"]["endFrameExclusive"])
+                        self.assertEqual(track["loop"]["endFrameExclusive"], track["audioFrames"])
+                        digest = hashlib.sha256((bank / track["file"]).read_bytes()).hexdigest()
+                        self.assertEqual(digest, track["sha256"].lower())
+
     def test_installed_stage_catalog_and_regenerated_music(self):
-        # Independent snapshots of the three LoROM dispatch tables.
-        tables = {
-            "X1": (0x308B0, bytes.fromhex("11 13 12 14 15 19 18 16 17 1A 1B 1C 1D")),
-            "X2": (0x3083A, bytes.fromhex("19 12 14 15 16 13 1F 17 18 29 29 22 2C")),
-            "X3": (0x3090B, bytes.fromhex("12 13 14 15 16 2B 18 1F 19 2C 17 17 29 1B 17")),
-        }
         root = tool.ROOT / "XSharp.LevelSandbox/Assets/Levels"
         catalog = json.loads((root / "catalog.json").read_text(encoding="utf-8"))
         names = json.loads(tool.CONFIG.read_text(encoding="utf-8"))["stageNames"]
@@ -38,7 +111,7 @@ class RegenerationTests(unittest.TestCase):
                 self.assertEqual(hashlib.sha256(package.read_bytes()).hexdigest().upper(), row["sha256"])
                 with zipfile.ZipFile(package) as archive:
                     music = json.loads(archive.read("level.json"))["music"]
-                offset, commands = tables[game]
+                offset, commands = MUSIC_TABLES[game]
                 if row["id"] == "X1/08":
                     self.assertEqual(music, {"name": "Chill Penguin", "file": "OST/X1/12 - Chill Penguin.mp3",
                                              "stopTime": 83, "loopTime": 50.152})
