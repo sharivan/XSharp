@@ -175,8 +175,7 @@ public sealed class Eagle : Boss
 
     public override bool PlayNativeDamageSound(Sprite attacker, FixedSingle damage) => true;
 
-    internal static ReadOnlySpan<byte> Damage =>
-        [1, 1, 2, 2, 32, 2, 2, 1, 3, 1, 1, 1, 1, 1, 1, 1, 2, 0, 2, 2, 2, 2, 2, 2, 1, 1, 1, 127, 1, 1];
+    internal static ReadOnlySpan<byte> Damage => X1BossCombat.Row7;
 
     private static int Column(Sprite attacker) =>
         attacker is INativeWeaponAttack { WeaponGame: OriginalGame.X1, UsesOriginalWeaponDamage: true,

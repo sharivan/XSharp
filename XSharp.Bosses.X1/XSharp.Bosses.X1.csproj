@@ -8,6 +8,7 @@
     <ProjectReference Include="../XSharp/XSharp.csproj" />
     <ProjectReference Include="../XSharp.Enemies.Common/XSharp.Enemies.Common.csproj" />
     <EmbeddedResource Include="Assets/Enemies/*" />
+    <EmbeddedResource Include="../XSharp/Assets/Sprites/Enemies/Bosses/X1/Rangda Bangda.png" LogicalName="XSharp.Bosses.X1.Assets.Rangda.png" />
     <EmbeddedResource Include="Assets/Sprites/Enemies/Bosses/X1/Bosspider.png" />
     <EmbeddedResource Include="Assets/Sprites/Enemies/Bosses/X1/Kuwanger.png" LogicalName="XSharp.Bosses.X1.Assets.Kuwanger.png" />
     <EmbeddedResource Include="Assets/Sprites/Enemies/Bosses/X1/Mandrill.png" LogicalName="XSharp.Bosses.X1.Assets.Mandrill.png" />

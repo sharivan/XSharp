@@ -57,6 +57,7 @@ class StudioResearch(unittest.TestCase):
             ("X1", "mmx1-sting-chameleon", 106),
             ("X1", "mmx1-storm-eagle", 114),
             ("X1", "mmx1-penguin-rematch", 21),
+            ("X1", "mmx1-rangda-bangda", 37),
             ("X2", "mmx2-intro-hatch", 22),
             ("X2", "mmx2-flame-stag", 80),
             ("X2", "mmx2-wire-sponge", 95),

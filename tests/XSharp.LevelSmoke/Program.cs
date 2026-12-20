@@ -88,7 +88,7 @@ internal static class Program
             Action<BaseEngine> configure = host =>
             {
                 host.ConsoleAutoConfig = false;
-                if (args.Contains("--kuwanger") || args.Contains("--mandrill") || args.Contains("--armadillo") || args.Contains("--mammoth") || args.Contains("--octopus") || args.Contains("--chameleon") || args.Contains("--eagle") || args.Contains("--penguin-rematch"))
+                if (args.Contains("--kuwanger") || args.Contains("--mandrill") || args.Contains("--armadillo") || args.Contains("--mammoth") || args.Contains("--octopus") || args.Contains("--chameleon") || args.Contains("--eagle") || args.Contains("--penguin-rematch") || args.Contains("--rangda"))
                     host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X1Strict;
                 if (args.Contains("--shotgun-ice") || args.Contains("--boomerang-cutter"))
                 {
@@ -558,6 +558,8 @@ internal static class Program
                 return TunnelRhinoSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--room-doors"))
                 return RoomDoorSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
+            if (args.Contains("--rangda"))
+                return RangdaSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--penguin-rematch"))
                 return PenguinRematchSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--eagle"))

@@ -545,30 +545,7 @@ internal sealed class StingChameleonControl
 
     // $80:CEB0 scales the longer axis down to one byte. The square
     // comparison is strict. The caller increments only the low result byte.
-    internal static byte TravelTimer(int dx, int dy)
-    {
-        int x = System.Math.Abs(dx), y = System.Math.Abs(dy);
-        int scale = 0;
-        while (x > 255 || y > 255)
-        {
-            x >>= 1;
-            y >>= 1;
-            scale++;
-        }
-        int length = System.Math.Max(x, y);
-        int candidate = length * length;
-        int square = unchecked((ushort) (x * x + y * y));
-        do
-        {
-            // $80:CF21..CF2B keeps carry between the two additions and
-            // wraps the increment before comparing, even for 255 -> 256.
-            int first = candidate + length;
-            candidate = (first + (first >> 16) + length + 1) & 0xFFFF;
-            length++;
-        }
-        while (candidate < square);
-        return unchecked((byte) (((length - 1) << scale) + 1));
-    }
+    internal static byte TravelTimer(int dx, int dy) => unchecked((byte)(X1BossCombat.Distance(dx, dy) + 1));
 
     private bool GroundTarget(in Input input)
     {

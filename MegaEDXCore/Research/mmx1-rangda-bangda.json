@@ -1,0 +1,346 @@
+{
+  "schema": "mmx1-rangda-bangda-research-v1",
+  "rom_sha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "rom_sha256": "3E1209F473BFF8CD4BCBF71D071E7F8DF17A2D564E9A5C4C427EE8198CEBB615",
+  "scope": "X1 USA v1.0 Rangda Bangda in Sigma Fortress II. Controller, combat parts, palette steps and destructible room geometry. Full original-frame parity unverified.",
+  "evidence": [
+    "docs/bosses/encounters/X1-Rangda.md",
+    "XSharp.Tests/X1RangdaTests.cs",
+    "tests/XSharp.LevelSmoke/RangdaSmoke.cs"
+  ],
+  "symbols": [
+    {
+      "name": "Rangda.Calls",
+      "address": "80:FB98",
+      "kind": "Code",
+      "bytes": 20,
+      "encoding": "65816",
+      "description": "Enemy IDs 5D..60 forward to room, eye, nose and walls.",
+      "sha256": "E7E5BF620C0A6359C5BE95A451C9D40BF9165352CB745F54FE1E834177483D02"
+    },
+    {
+      "name": "Rangda.Entry",
+      "address": "88:A985",
+      "kind": "Code",
+      "bytes": 210,
+      "encoding": "65816",
+      "description": "Wait for the aligned camera, issue four palette loads, fill to 32 and release X.",
+      "sha256": "AB6300DCA580E3043B460A66648E9B9B0E5F41AA15EF33EA3718C3C24DCDFF7F"
+    },
+    {
+      "name": "Rangda.Room",
+      "address": "88:AA57",
+      "kind": "Code",
+      "bytes": 106,
+      "encoding": "65816",
+      "description": "Check component flags and player survival, remove spikes and wait 40 ticks.",
+      "sha256": "470B8F417D8C503FDF49CE7E9ADDCE4BF873C0F34E0E71A6A8D31C242441C651"
+    },
+    {
+      "name": "Rangda.EyeChoice",
+      "address": "88:AAC1",
+      "kind": "Code",
+      "bytes": 182,
+      "encoding": "65816",
+      "description": "Draw count, pair, eye and repeat budget. One surviving eye uses the reduced set.",
+      "sha256": "951AFD960748DF939363325D21AA8A0A7F0E847534A018520C9D8628F15E3803"
+    },
+    {
+      "name": "Rangda.WallChoice",
+      "address": "88:AB77",
+      "kind": "Code",
+      "bytes": 105,
+      "encoding": "65816",
+      "description": "Close walls, activate nose, repeat or reopen.",
+      "sha256": "2EC933675880E1F91381DAB04B522F007F7A78EFB20D9008CD696F8BD7FCA93F"
+    },
+    {
+      "name": "Rangda.Defeat",
+      "address": "88:ABE0",
+      "kind": "Code",
+      "bytes": 253,
+      "encoding": "65816",
+      "description": "Explosion, HDMA window and color phases precede stage clear.",
+      "sha256": "EE6077E738091CE845510C52193C249C2FC14F482011685928CFBA9A2C88B658"
+    },
+    {
+      "name": "Rangda.Children",
+      "address": "88:ACDD",
+      "kind": "Code",
+      "bytes": 137,
+      "encoding": "65816",
+      "description": "Allocate right eye, left eye, nose and paired wall objects.",
+      "sha256": "DD0BC75042B80B73B27C2CCF3EF1437E3D77E9BAFEB401F3A3604291F7D30FED"
+    },
+    {
+      "name": "Rangda.Health",
+      "address": "88:AD66",
+      "kind": "Code",
+      "bytes": 44,
+      "encoding": "65816",
+      "description": "Sum the three remaining HP values for the gauge.",
+      "sha256": "34D3292008BC574E7DC9DCE9869B079CC76728BC6757032EF9DE2498F6010B5F"
+    },
+    {
+      "name": "Rangda.Window",
+      "address": "88:AD92",
+      "kind": "Code",
+      "bytes": 121,
+      "encoding": "65816",
+      "description": "Shift the color window toward the edges.",
+      "sha256": "E4751651B196D2BE2C3D64AFD7EFD0913A64BA5007D222BB41A1D208460BCF9E"
+    },
+    {
+      "name": "Rangda.Eye",
+      "address": "88:AE0B",
+      "kind": "Code",
+      "bytes": 162,
+      "encoding": "65816",
+      "description": "Ten HP, receiver 07 and 60-update row 05 after damage.",
+      "sha256": "4A4F99F55BD561BB1E517831B9920B9ECF26F994D3977E60128AB104EBB8DD4A"
+    },
+    {
+      "name": "Rangda.Chase",
+      "address": "88:AEAD",
+      "kind": "Code",
+      "bytes": 193,
+      "encoding": "65816",
+      "description": "Select a heading, halve the integer range and return to the socket.",
+      "sha256": "6C19A8DE4CB031BAA62E33C379E652437893943ECC3AEA775950F48FFCE19C70"
+    },
+    {
+      "name": "Rangda.Single",
+      "address": "88:AF6E",
+      "kind": "Code",
+      "bytes": 111,
+      "encoding": "65816",
+      "description": "Fire once after 15 updates, hold 60 and close.",
+      "sha256": "EE6C3714B5295E3A12EA5CC0D78C64AA4D2E9E8244F7582AFFFFACB46ACB57BD"
+    },
+    {
+      "name": "Rangda.Split",
+      "address": "88:AFDD",
+      "kind": "Code",
+      "bytes": 206,
+      "encoding": "65816",
+      "description": "Two shots and one moving eye use a shuffled triple of angles.",
+      "sha256": "D3DCBDE2DFAAEBBBF4CFD092834E334D9BA44561F7DBA388374E332BD71908F1"
+    },
+    {
+      "name": "Rangda.Volley",
+      "address": "88:B0AB",
+      "kind": "Code",
+      "bytes": 136,
+      "encoding": "65816",
+      "description": "Decrement the repeat count before emitting three directions.",
+      "sha256": "AA391294A26D5E2A454681F1B3754DF1F1751E153528598089E005F759B6D5B0"
+    },
+    {
+      "name": "Rangda.EyeEffects",
+      "address": "88:B133",
+      "kind": "Code",
+      "bytes": 227,
+      "encoding": "65816",
+      "description": "Retirement, aim, reversal, socket, shot allocation and debris.",
+      "sha256": "55AD6771146D9BBC2ADEB0EDB2CC7ED2A62A7B8E8DF06300A7F852A67BA4791C"
+    },
+    {
+      "name": "Rangda.Shot",
+      "address": "88:8000",
+      "kind": "Code",
+      "bytes": 60,
+      "encoding": "65816",
+      "description": "Projectile 26. Two damage, selector 0F and retirement off camera.",
+      "sha256": "C2172CBA1B1045538E6307BB3A4DA80961D56658A32CD175F40241D24FB59363"
+    },
+    {
+      "name": "Rangda.Nose",
+      "address": "88:B216",
+      "kind": "Code",
+      "bytes": 236,
+      "encoding": "65816",
+      "description": "Twelve HP, receiver 07, opening and descent.",
+      "sha256": "65926ACF864F7368EAACEC5CA5A60B3E31EB6C9F7D7F9805D13ECFCC4E718A8C"
+    },
+    {
+      "name": "Rangda.Bounce",
+      "address": "88:B302",
+      "kind": "Code",
+      "bytes": 151,
+      "encoding": "65816",
+      "description": "Reverse contacted axes and test the return box after a bounce.",
+      "sha256": "6B6F2E4DBAEE9762FDE7307F00E19758BF9BDF74D2D606B172F7E09A31BD1BA0"
+    },
+    {
+      "name": "Rangda.Retract",
+      "address": "88:B399",
+      "kind": "Code",
+      "bytes": 185,
+      "encoding": "65816",
+      "description": "Rise, close, mark destroyed or allocate debris.",
+      "sha256": "F5609EE7B1A15A7EA1097EE8821AD6DC969CF13562D05CF160DF5CC02BD1A102"
+    },
+    {
+      "name": "Rangda.Wall",
+      "address": "88:B452",
+      "kind": "Code",
+      "bytes": 200,
+      "encoding": "65816",
+      "description": "Wall dispatch and alternate cycle.",
+      "sha256": "8FF9821A031C69A0B9A9AEEE291776ACD8934CEAE2BC759D482C37F53AE7CC3A"
+    },
+    {
+      "name": "Rangda.Travel",
+      "address": "88:B51A",
+      "kind": "Code",
+      "bytes": 143,
+      "encoding": "65816",
+      "description": "Close for 65 and 63 updates, open for 64, signal completion.",
+      "sha256": "0C9A53D7A8512ECCCBC22D2D932DE375B285204F47ADD28BD80FB265909B3A30"
+    },
+    {
+      "name": "Rangda.Push",
+      "address": "88:B5A9",
+      "kind": "Code",
+      "bytes": 224,
+      "encoding": "65816",
+      "description": "Contact flags, map writes, player bounds and restoration.",
+      "sha256": "5FC816C43415C9E47428370F5A44514CD976457D53A4A845BA033F39773021CB"
+    },
+    {
+      "name": "Rangda.Door",
+      "address": "85:A2AB",
+      "kind": "Data",
+      "bytes": 7,
+      "encoding": "event",
+      "description": "Final door at (5112,103).",
+      "sha256": "787A69B407BD70F86820CAA2DA0300E9CCDEFDBE75C5735A3EFD4B97139B2815"
+    },
+    {
+      "name": "Rangda.Placement",
+      "address": "85:A2B3",
+      "kind": "Data",
+      "bytes": 7,
+      "encoding": "event",
+      "description": "Boss controller at (5344,128).",
+      "sha256": "3F9DD3225664CDA40257750B8AC03A9AFDCFB07B55777BD24925EBF6CA0AF8A7"
+    },
+    {
+      "name": "Rangda.Sockets",
+      "address": "86:D4EC",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "u16le pairs",
+      "description": "Eye placement words.",
+      "sha256": "FB5BF20D0C44D40C5D7AA3A405E9C6A141AC2DB0A8E73631F6C7A7763E57395C"
+    },
+    {
+      "name": "Rangda.Counts",
+      "address": "86:D4F4",
+      "kind": "Data",
+      "bytes": 16,
+      "encoding": "u8",
+      "description": "Eye activations before the wall phase.",
+      "sha256": "B2B9712A3FC5A88668016D33555E344C7346D68033AD6868D4602306D3D89F3C"
+    },
+    {
+      "name": "Rangda.Pairs",
+      "address": "86:D504",
+      "kind": "Data",
+      "bytes": 34,
+      "encoding": "u8",
+      "description": "Sixteen attack pairs and two surviving-eye choices.",
+      "sha256": "13B5A581E9D07AD1BED89D4347185BF72B44CC1D9B33B86EEC57A24D684963B0"
+    },
+    {
+      "name": "Rangda.Spread",
+      "address": "86:D53B",
+      "kind": "Data",
+      "bytes": 32,
+      "encoding": "s8",
+      "description": "Eight groups of three offsets with padding.",
+      "sha256": "B9AFACC5809AD0DC500EDFB213DA2DACB10F3F7A057DC2A49AE4649D64AB89B3"
+    },
+    {
+      "name": "Rangda.NoseBox",
+      "address": "86:D55B",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "collision record",
+      "description": "Separate damage and terrain extents.",
+      "sha256": "84000DCE5EF9933CB9B4BFA00F8EA0FBDECB8DACC7A7690C1002C206529D0301"
+    },
+    {
+      "name": "Rangda.BounceSpeeds",
+      "address": "86:D565",
+      "kind": "Data",
+      "bytes": 16,
+      "encoding": "s8.8",
+      "description": "Initial diagonal velocities.",
+      "sha256": "49310624B815DB4F75B83EBA62AC3FD9C02FF06C92774AB6C3597CF0DE992A27"
+    },
+    {
+      "name": "Rangda.WallBox",
+      "address": "86:D575",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "two boxes",
+      "description": "Wall bounds and player contact probe.",
+      "sha256": "9DC7ED72C293083D0E7A91E46E29DC45E56098B11E564C6DEB0C31A2FF10405A"
+    },
+    {
+      "name": "Rangda.WallMotion",
+      "address": "86:D57D",
+      "kind": "Data",
+      "bytes": 24,
+      "encoding": "16-bit words",
+      "description": "Wall starting points and signed horizontal speeds.",
+      "sha256": "0B64357AD509F4291FEC54E4800435EA6B4B0147E6B306A0CB69273A4A9EC8F5"
+    },
+    {
+      "name": "Rangda.MapDirectory",
+      "address": "84:B953",
+      "kind": "Data",
+      "bytes": 16,
+      "encoding": "u16le",
+      "description": "Stage 10 foreground commands 0..7.",
+      "sha256": "10838A549214F8CC5F6CA55DABE29DBEF72AB3BE2461C73A34C2A8FAB1396207"
+    },
+    {
+      "name": "Rangda.MapCommands",
+      "address": "84:BA50",
+      "kind": "Data",
+      "bytes": 383,
+      "encoding": "map patches",
+      "description": "Wall fills, spike removal and four pairs of underlying columns.",
+      "sha256": "4264B0E233D37B94A13B7F082557B570A6AE655C8F3193A6F6AE83A66AE04D03"
+    },
+    {
+      "name": "Rangda.PaletteSteps",
+      "address": "86:84F0",
+      "kind": "Data",
+      "bytes": 36,
+      "encoding": "palette records",
+      "description": "Palette load programs B8 through BE.",
+      "sha256": "5E0905DA656F60D94D9E8B09A94C04BBD1B57F3ABEABF233E5E85FD508E5EE0B"
+    },
+    {
+      "name": "Rangda.Colors",
+      "address": "85:F880",
+      "kind": "Data",
+      "bytes": 128,
+      "encoding": "BGR555",
+      "description": "Four stages of foreground palette 3.",
+      "sha256": "33DEC1EFBF3A427253CE0EBE3D60C87916370D6FB41539F1B2A7E0676A4B9C05"
+    },
+    {
+      "name": "Rangda.Sequences",
+      "address": "AF:E3AE",
+      "kind": "Data",
+      "bytes": 206,
+      "encoding": "relative animation directory and scripts",
+      "description": "Assembly 9B selectors 00..10.",
+      "sha256": "D326BAB8D19054371D84C5CBDCB2F26E0BADECEF48EC45ACC157B8923155384A"
+    }
+  ]
+}
