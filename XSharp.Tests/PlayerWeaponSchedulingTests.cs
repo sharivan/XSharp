@@ -579,6 +579,44 @@ public sealed partial class PlayerWeaponSchedulingTests : IDisposable
         Assert.Equal(new[] { "camera-stream", "camera-stream", "new-stream" }, order);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ActorEffectsReadTheCurrentMotionOnceInBothOrders(bool early)
+    {
+        engine.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X3;
+        engine.UpdatePlayerPhysicsBeforeActors = early;
+        player.Complete = () => order.Add("motion");
+        enemy.Update = () =>
+        {
+            order.Add("actor");
+            engine.AfterPlayerMotion(p =>
+            {
+                Assert.Same(player, p);
+                order.Add("pull");
+            });
+            engine.AfterPlayerMotion(_ => order.Add("contact"));
+        };
+        engine.AdvanceEntityControllers(false);
+        engine.CompleteEntityPostThink(player);
+        Assert.Equal(early
+            ? new[] { "player", "motion", "actor", "pull", "contact" }
+            : new[] { "player", "actor", "motion", "pull", "contact" }, order);
+    }
+
+    [Fact]
+    public void SkippingPlayerMotionCannotCarryEffectsIntoTheNextUpdate()
+    {
+        engine.UpdatePlayerPhysicsBeforeActors = false;
+        enemy.Update = () => engine.AfterPlayerMotion(_ => order.Add("stale"));
+        engine.AdvanceEntityControllers(false);
+        enemy.Update = null;
+        engine.BeginEntityUpdateFrame();
+        engine.AdvanceEntityControllers(false);
+        engine.CompleteEntityPostThink(player);
+        Assert.DoesNotContain("stale", order);
+    }
+
     [Fact]
     public void ActorAiSeesCompletedPlayerAndWeaponMotionWithoutADuplicateLateUpdate()
     {

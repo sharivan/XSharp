@@ -23,11 +23,16 @@ retired at 4465 and one victory notification arrived at 4991. The actor
 and HUD retired. The runtime had no ROM loaded.
 
 These are host observations. The test controls the random seed, uses
-GodMode and places X3 buster shots at the target. It exercises integration
+GodMode during the attack sequence and places X3 buster shots at the target.
+A short jump with GodMode off and contact invincibility on checks the
+field. Before the timing fix, at step 2211, the first airborne Y stayed at
+425.80078125. The completed sweep now precedes the field on both scheduling
+paths. All 13 airborne updates receive exactly one displacement of −1/8
+pixel, starting at Y 425.67578125. The next grounded update stays put.
+The previous visibility gate applies only to the subsequent contact test. It exercises integration
 and snapshot continuity. It cannot establish original movie equivalence.
 Stage 12 still needs portal admission and return. Check normal combat
-without GodMode, capture against armor, exact contact timing under deferred
-X3 physics, native actions `$2C` and `$74`, rendering of the field window,
+without GodMode, capture against armor, vehicle and ceiling contact, native actions `$2C` and `$74`, rendering of the field window,
 particles, dash dust, panning and visual palette timing separately.
 
 The body checks `$09DA == $74` at `$13:F4B2`. This action reaches
@@ -61,7 +66,7 @@ images and original input are unnecessary in this documentation directory.
 
 ## Gravity Beetle atlas contract
 
-The checkout has no dedicated Gravity Beetle sheet. The X3 enemy manifests contain neither event $59 nor groups $5B/$5C. The level package holds stage graphics. The generic enemy sheets and the current X3 boss resource links supply no equivalent actor. The export receipt above was generated separately. Packaging is pending.
+The X3 boss module now embeds both native sheets and manifests listed above. The level package supplies stage graphics separately.
 
 ### Integration
 

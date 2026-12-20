@@ -18,6 +18,30 @@ public abstract partial class BaseEngine
     private bool IsRecoveryWeaponHeld(Entity entity) =>
         (x3LateWeaponPass ? x3RecoveryStarted : x3RecoveryReleased) && IsPlayerWeapon(entity);
 
+    [XSharp.Serialization.NotSerializable]
+    private Action<Player> pendingMotionEffects;
+
+    /// <summary>For controllers whose player contact depends on the completed sweep.
+    /// Effects are scoped to this update and run in registration order.</summary>
+    public void AfterPlayerMotion(Action<Player> effect)
+    {
+        ArgumentNullException.ThrowIfNull(effect);
+        var target = Player;
+        if (target == null || IsPlayerUpdateHeld(target)) return;
+        if (earlyPostThinkEntities.Contains(target))
+            effect(target);
+        else
+            pendingMotionEffects += effect;
+    }
+
+    private void FinishPlayerMotion(Player target)
+    {
+        var effects = pendingMotionEffects;
+        pendingMotionEffects = null;
+        if (target.Alive && !target.MarkedToRemove && target == Player)
+            effects?.Invoke(target);
+    }
+
     // Start each video sample with an empty admission override. A suspended
     // controller pass restores its pending admission data on the return sample.
     internal void BeginEntityUpdateFrame()
@@ -25,6 +49,7 @@ public abstract partial class BaseEngine
         holdPlayerForCurrentUpdate = false;
         x3RecoveryStarted = x3RecoveryReleased = x3LateWeaponPass = false;
         earlyPostThinkEntities.Clear();
+        pendingMotionEffects = null;
     }
 
     internal bool IsPlayerUpdateHeld(Entity entity) => holdPlayerForCurrentUpdate && entity == Player;

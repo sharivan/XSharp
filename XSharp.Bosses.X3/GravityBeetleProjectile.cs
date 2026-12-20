@@ -158,20 +158,8 @@ public sealed partial class GravityBeetleProjectile : Enemy, INativeProjectileCo
 
     private void AdvanceField(GravityBeetle body, bool defeated)
     {
-        var player = Engine.Player;
-        var input = new GravityBeetleFieldControl.Input(Engine.Camera.LeftTop, defeated);
-        if (player is { Alive: true, Dying: false, MarkedToRemove: false, GodMode: false, NoClip: false })
-        {
-            int state = player.WallJumpingToLeft || player.WallJumpingToRight ? 0x10 :
-                player.WallSliding ? 0x12 : player.IsGroundArmFiring ? 0x4A : 0;
-            input = input with
-            {
-                PlayerHealth = player.Health.Floor(), PlayerState = state,
-                Grounded = player.Landed, Ceiling = player.BlockedUp
-            };
-        }
-
-        var result = Field.Advance(input, ProbeField);
+        bool affectsPlayer = !defeated && Field.State == GravityBeetleFieldControl.Phase.Anchored;
+        var result = Field.Advance(new(Engine.Camera.LeftTop, defeated), ProbeField);
         PlayCue(result.Cue);
         if (!Field.Active)
         {
@@ -180,9 +168,26 @@ public sealed partial class GravityBeetleProjectile : Enemy, INativeProjectileCo
         }
         if (result.SpawnEffect) GravityBeetleFieldEffect.TryStart(body, Field.Center);
         Present(Field.Origin, Field.Velocity, Field.Right, Field.Frame, Field.Visible);
-        // $04:DBC6 displaces X before $04:CB31. Only the latter tests visibility.
-        if (result.PullY != 0) player.Origin += (0, result.PullY);
-        if (result.CheckPlayer) TouchPlayer(Field.Damage);
+        if (affectsPlayer)
+            Engine.AfterPlayerMotion(result.CheckPlayer ? PullAndTouch : Pull);
+    }
+
+    private void PullAndTouch(Player player)
+    {
+        Pull(player);
+        TouchPlayer(Field.Damage);
+    }
+
+    // $04:DBC6 uses the completed player sweep. Only the later $04:CB31
+    // tests the field's previous visibility. Keep the velocity untouched.
+    private static void Pull(Player player)
+    {
+        if (player.Dying || player.GodMode || player.NoClip) return;
+        int state = player.WallJumpingToLeft || player.WallJumpingToRight ? 0x10 :
+            player.WallSliding ? 0x12 : player.IsGroundArmFiring ? 0x4A : 0;
+        var dy = GravityBeetleFieldControl.Displacement(new(default, PlayerHealth: player.Health.Floor(),
+            PlayerState: state, Grounded: player.Landed, Ceiling: player.BlockedUp));
+        if (dy != 0) player.Origin += (0, dy);
     }
 
     private void Present(Vector origin, Vector velocity, bool right, int frame, bool visible)

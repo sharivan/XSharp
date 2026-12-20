@@ -70,6 +70,9 @@ public sealed class GravityBeetleFieldControl
         !input.Grounded && !input.Ceiling &&
         input.PlayerState is not (0x10 or 0x12 or 0x2C or 0x4A or 0x4C);
 
+    internal static FixedSingle Displacement(Input input) =>
+        CanPull(input) ? FixedSingle.FromSubpixels(-32) : default;
+
     public Result Advance(Input input, Func<Vector, GravityBeetleTerrain.Contact> terrain)
     {
         switch (State)
@@ -110,7 +113,7 @@ public sealed class GravityBeetleFieldControl
         else
         {
             // $08:A759 invokes pull even when the previous visibility latch blocks $04:CB31.
-            result = new(PullY: CanPull(input) ? FixedSingle.FromSubpixels(-32) : default,
+            result = new(PullY: Displacement(input),
                 CheckPlayer: Visible);
         }
 

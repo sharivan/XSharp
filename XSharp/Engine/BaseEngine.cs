@@ -908,8 +908,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     internal void CompleteEntityPostThink(Entity entity)
     {
-        if (!IsPlayerUpdateHeld(entity) && !earlyPostThinkEntities.Contains(entity))
-            entity.PostThink();
+        if (IsPlayerUpdateHeld(entity) || earlyPostThinkEntities.Contains(entity)) return;
+        entity.PostThink();
+        if (entity is Player target && pendingMotionEffects != null)
+            FinishPlayerMotion(target);
     }
 
     private bool explicitPlayerPhysics = !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("XSHARP_PHYSICS"));
@@ -2154,6 +2156,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             Player.PostThink();
             earlyPostThinkEntities.Add(Player);
+            if (pendingMotionEffects != null) FinishPlayerMotion(Player);
             foreach (var observer in playerObservers)
                 observer.AfterPlayerMotion(Player);
         }

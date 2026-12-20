@@ -160,6 +160,40 @@ internal static class GravityBeetleSmoke
         Until(() => engine.Entities.OfType<GravityBeetleFieldEffect>().Any(e => e.Alive && !e.MarkedToRemove),
             5, "The anchored field did not start its window.");
         var effect = engine.Entities.OfType<GravityBeetleFieldEffect>().Single(e => e.Alive && !e.MarkedToRemove);
+        // $04:DBC6 samples the current floor and ceiling, after the player's sweep.
+        Require(player.Landed && !player.TakingDamage, "Expected X on the floor at field activation.");
+        engine.PlayerGodMode = false;
+        int pulled = 0;
+        try
+        {
+            player.Invincible = true;
+            input(Keys.JUMP);
+            for (int i = 0; i < 60; i++)
+            {
+                if (i == 4) input(Keys.NONE);
+                Tick();
+                if (player.Landed)
+                {
+                    if (pulled > 0) break;
+                    continue;
+                }
+                Require(!player.BlockedUp && !player.TakingDamage && !player.IsCaptured,
+                    "The short jump was interrupted.");
+                Require(player.Origin == player.RequestedPhysicsOrigin + new Vector(0, -0.125),
+                    $"Expected exactly one pull after motion on airborne tick {pulled}, requested={player.RequestedPhysicsOrigin}.");
+                pulled++;
+            }
+            Require(pulled >= 2 && player.Landed, "X must leave the floor and land under the field.");
+            var floor = player.Origin;
+            Tick();
+            Require(player.Landed && player.Origin == floor, "The field moved grounded X.");
+        }
+        finally
+        {
+            input(Keys.NONE);
+            player.Invincible = false;
+            engine.PlayerGodMode = true;
+        }
         var bar = boss.HealthHUD;
         ShootDownTo(1);
         Require(field.Alive && field.Field.Anchored && effect.Alive && effect.Window.Expansion == 0 &&
@@ -183,7 +217,7 @@ internal static class GravityBeetleSmoke
         Console.WriteLine(JsonSerializer.Serialize(new
         {
             gravityBeetle = true, admitted, filling, pulses, battle, jump, snapshotFrames = trace.Count,
-            horizontal, vertical, returned, released, anchored, lethal, closed, notified, notifications,
+            horizontal, vertical, returned, released, anchored, pulled, lethal, closed, notified, notifications,
             hp = boss.Health.Floor(), noRom = engine.ROMPath == null
         }));
         return 0;
