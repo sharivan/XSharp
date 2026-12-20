@@ -46,6 +46,43 @@ class RegenerationTests(unittest.TestCase):
                 with zipfile.ZipFile(root / "Levels" / row["asset"]) as archive:
                     self.assertEqual(metadata["music"], json.loads(archive.read("level.json"))["music"])
 
+    def assert_penguin_ost(self, original, installed):
+        # The authored track is a plain ID3v2.4 with one cover. Compare every
+        # other byte, including the frame headers, padding and MPEG audio.
+        def size(data):
+            self.assertEqual(len(data), 4)
+            self.assertLess(max(data), 128)
+            return sum(value << (7 * i) for i, value in enumerate(reversed(data)))
+
+        self.assertEqual(original[:6], b"ID3\x04\0\0")
+        self.assertEqual(installed[:6], original[:6])
+        end = 10 + size(original[6:10])
+        self.assertLess(end, len(original))
+        cursor = 10
+        pictures = []
+        while cursor < end and original[cursor]:
+            following = cursor + 10 + size(original[cursor + 4:cursor + 8])
+            self.assertLessEqual(following, end)
+            if original[cursor:cursor + 4] == b"APIC":
+                pictures.append((cursor, following))
+            cursor = following
+        self.assertEqual(len(pictures), 1)
+        start, stop = pictures[0]
+        self.assertEqual(size(installed[6:10]), end - 10 - (stop - start))
+        expected = original[10:start] + original[stop:]
+        self.assertEqual(hashlib.sha256(installed[10:]).digest(), hashlib.sha256(expected).digest())
+
+    def test_penguin_ost_rejects_lost_text_and_modified_audio(self):
+        prefix = b"ID3\x04\0\0\0\0\0"
+        text = b"TIT2\0\0\0\x02\0\0\x03X"
+        art = b"APIC\0\0\0\x01\0\0!"
+        original = prefix + bytes([len(text + art)]) + text + art + b"audio"
+        installed = prefix + bytes([len(text)]) + text + b"audio"
+        self.assert_penguin_ost(original, installed)
+        for bad in (original, installed[:-1], installed.replace(b"X", b"Y"), installed.replace(b"audio", b"Audio")):
+            with self.assertRaises(AssertionError):
+                self.assert_penguin_ost(original, bad)
+
     def test_sandbox_distribution_resolves_every_stage_track(self):
         host = os.environ.get("XSHARP_TEST_GRAPHICS_HOST")
         if not host:
@@ -66,8 +103,7 @@ class RegenerationTests(unittest.TestCase):
                     original = tool.ROOT / "XSharp/Assets/Sounds" / music["file"]
                     self.assertTrue(original.stat().st_size)
                     installed = assets / "Sounds" / music["file"]
-                    self.assertEqual(hashlib.sha256(installed.read_bytes()).digest(),
-                                     hashlib.sha256(original.read_bytes()).digest())
+                    self.assert_penguin_ost(original.read_bytes(), installed.read_bytes())
                     continue
                 game = row["game"]
                 bank = assets / "Sounds/Native" / game / "Music"
