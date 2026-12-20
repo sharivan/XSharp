@@ -25,7 +25,6 @@ public sealed class ClearGate : LogicalEntity
     {
         base.OnSpawn();
         KillOnOffscreen = false;
-        CheckTouchingEntities = false;
         delay = row = 0;
     }
 

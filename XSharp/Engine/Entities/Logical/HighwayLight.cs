@@ -30,7 +30,7 @@ public sealed class HighwayLight : LogicalEntity
     protected override void OnSpawn()
     {
         base.OnSpawn();
-        KillOnOffscreen = CheckTouchingEntities = false;
+        KillOnOffscreen = false;
         if (!Engine.IsInterfaceEntity(this) && Engine.UseOriginalObjectSlots && Engine.CurrentGame == Content.OriginalGame.X1 && Engine.CurrentLevel == 0)
             ReserveController(CameraEventSpawner.IntroEventSlots(Engine));
     }

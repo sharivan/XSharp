@@ -44,6 +44,8 @@ public sealed partial class Stage
         var previous = EntityLayout(entity);
         if (ReferenceEquals(previous, destination)) return;
 
+        previous?.InvalidateContactCandidates();
+        destination?.InvalidateContactCandidates();
         var source = previous?.Outputs ?? engine.LevelOutputs;
         source.MoveControllerInputs(entity, destination?.Outputs ?? engine.LevelOutputs);
         if (entity.contactTriggers == null && entity is not (BaseTrigger or Player)) return;
@@ -115,7 +117,9 @@ public sealed partial class Stage
     }
     internal void ForgetEntity(Entity entity)
     {
-        entityBindings.Remove(entity);
+        string name = entityBindings.Remove(entity, out var binding) ? binding.Layout : (entity as MenuHUD)?.LayoutName;
+        if (name != null && layouts.TryGetValue(name, out var layout) && layout is MenuLayout menu)
+            menu.InvalidateContactCandidates();
     }
     private EntityBindingState[] CaptureEntityBindings() => entityBindings.Where(pair => pair.Key.Index >= 0 &&
         ReferenceEquals(engine.Entities[pair.Key.Index], pair.Key)).Select(pair =>

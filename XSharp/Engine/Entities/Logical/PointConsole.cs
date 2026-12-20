@@ -15,7 +15,6 @@ public class PointConsole : LogicalEntity
     {
         base.OnSpawn();
         KillOnOffscreen = false;
-        CheckTouchingEntities = false;
     }
     [Input]
     public void SetMessage(string message)

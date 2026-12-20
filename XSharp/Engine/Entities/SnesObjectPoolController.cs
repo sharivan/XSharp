@@ -28,6 +28,8 @@ public sealed class SnesObjectPoolController : Entity
         get => field ??= new(StartAddress, SlotSize, Capacity, Engine.UseOriginalObjectSlots);
         private set;
     }
+    protected override bool ContactsEnabledByDefault => false;
+
     protected override Box GetHitbox()
     {
         return Box.EMPTY_BOX;
@@ -94,7 +96,6 @@ public sealed class SnesObjectPoolController : Entity
     {
         base.OnSpawn();
         KillOnOffscreen = false;
-        CheckTouchingEntities = false;
     }
 
     public static SnesObjectPoolController GetOrCreate(BaseEngine engine, int startAddress, int slotSize, int capacity)

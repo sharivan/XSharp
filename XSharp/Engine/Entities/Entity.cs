@@ -536,7 +536,13 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
     /// <summary>Persist configuration for both snapshot continuation and proximity respawn without adding positional snapshot fields.</summary>
     protected void SetConfigurationValue<T>(string name, T value) => initParams[name] = value;
 
-    protected internal void ResetFromInitParams() => ApplyInitParams(postSpawn: false);
+    protected internal void ResetFromInitParams()
+    {
+        ApplyInitParams(postSpawn: false);
+        // Restore passive placements for cameras using touch instead of column activation.
+        if (!ContactsEnabledByDefault && !Alive && SpawnOnNear && !SpawnOnCameraColumn)
+            CheckTouchingEntities = GetConfigurationValue(nameof(CheckTouchingEntities), true);
+    }
 
     // Some values are already resolved by a controller before its spawn output.
     // Camera event slots also retain the position and subpixels set by the event.
@@ -999,10 +1005,11 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
             resultSet.Clear();
             if (Engine.EntityLayout(this) is { } layout)
             {
-                foreach (var candidate in layout.Entities)
-                    if (candidate != this && !childs.Contains(candidate) &&
-                        (CheckTouchingWithDeadEntities || candidate.Alive) &&
-                        TouchingBox.IsOverlaping(candidate.Hitbox)) resultSet.Add(candidate);
+                var bounds = TouchingBox;
+                foreach (var candidate in layout.ContactCandidates)
+                    if (candidate != this && candidate.CheckTouchingEntities && !candidate.MarkedToRemove &&
+                        (CheckTouchingWithDeadEntities || candidate.Alive) && !childs.Contains(candidate) &&
+                        bounds.IsOverlaping(candidate.Hitbox)) resultSet.Add(candidate);
             }
             else Engine.partition.Query(resultSet, TouchingBox, this, childs, !CheckTouchingWithDeadEntities);
 
@@ -1175,6 +1182,9 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
         frameToKill = frameNumber;
     }
 
+    // A dormant placement can still require a camera contact to spawn.
+    protected virtual bool ContactsEnabledByDefault => true;
+
     public virtual void Spawn()
     {
         Direction = DefaultDirection;
@@ -1182,7 +1192,7 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
         KilledOnOffscreen = false;
         SpawnFrame = LifecycleFrame;
         Spawning = true;
-        CheckTouchingEntities = true;
+        CheckTouchingEntities = ContactsEnabledByDefault || GetConfigurationValue(nameof(CheckTouchingEntities), false);
         frameToKill = -1;
         currentStateID = -1;
         MarkedToRemove = false;

@@ -80,7 +80,6 @@ public class LogicScript : LogicalEntity
     {
         base.OnSpawn();
         KillOnOffscreen = false;
-        CheckTouchingEntities = false;
     }
 
     private ScriptSession Session()

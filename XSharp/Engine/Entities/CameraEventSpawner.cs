@@ -12,6 +12,8 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
 {
     private CameraEventScanner scanner = new();
 
+    protected override bool ContactsEnabledByDefault => false;
+
     protected override Box GetHitbox()
     {
         return Box.EMPTY_BOX;

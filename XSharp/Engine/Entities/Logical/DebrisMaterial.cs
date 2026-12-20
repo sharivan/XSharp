@@ -10,7 +10,7 @@ public sealed class DebrisMaterial : LogicalEntity
     protected override void OnSpawn()
     {
         base.OnSpawn();
-        KillOnOffscreen = CheckTouchingEntities = false;
+        KillOnOffscreen = false;
         Reset();
     }
 

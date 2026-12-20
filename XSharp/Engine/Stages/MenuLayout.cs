@@ -16,6 +16,12 @@ public sealed class MenuLayout : StageLayout
 {
     private readonly BaseEngine engine;
     private Keys lastKeys;
+    // Share the update snapshot only until membership changes. Later queries in
+    // that tick must see arrivals and departures without updating actors twice.
+    private IReadOnlyList<Entity> contactCandidates;
+    internal IReadOnlyList<Entity> ContactCandidates => contactCandidates ?? Entities;
+    internal void InvalidateContactCandidates() => contactCandidates = null;
+
     public long Frame { get; private set; }
     public EntityOutputSystem Outputs { get; }
     public RNG Random { get; } = new();
@@ -64,15 +70,20 @@ public sealed class MenuLayout : StageLayout
         Outputs.Drain();
         Keys pressed = keys & ~lastKeys;
         lastKeys = keys;
-        foreach (var element in Entities)
+        contactCandidates = Entities;
+        try
         {
-            if (!element.Alive || !engine.Stage.EntityEnabled(element) || !engine.Stage.MarkEntityUpdated(element)) continue;
-            if (!engine.Stage.BelongsToMenu(element, Name)) continue;
-            element.PreThink();
-            if (ReceivesInput) element.ReadLayoutInput(keys, pressed);
-            element.DoFrame();
-            element.PostThink();
+            foreach (var element in contactCandidates)
+            {
+                if (!element.Alive || !engine.Stage.EntityEnabled(element) || !engine.Stage.MarkEntityUpdated(element)) continue;
+                if (!engine.Stage.BelongsToMenu(element, Name)) continue;
+                element.PreThink();
+                if (ReceivesInput) element.ReadLayoutInput(keys, pressed);
+                element.DoFrame();
+                element.PostThink();
+            }
         }
+        finally { contactCandidates = null; }
         Outputs.Bind();
         Outputs.Drain();
         engine.CleanupMenuEntities();

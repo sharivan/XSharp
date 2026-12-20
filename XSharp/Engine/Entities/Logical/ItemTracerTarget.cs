@@ -8,6 +8,8 @@ namespace XSharp.Engine.Entities.Logical;
 public sealed class ItemTracerTarget : Entity, IEnableDisable
 {
     [Property] public bool Enabled { get; set; } = true;
+    protected override bool ContactsEnabledByDefault => false;
+
     protected override Box GetHitbox()
     {
         return new(-1, -1, 2, 2);
@@ -16,7 +18,6 @@ public sealed class ItemTracerTarget : Entity, IEnableDisable
     protected override void OnSpawn()
     {
         base.OnSpawn();
-        CheckTouchingEntities = false;
         KillOnOffscreen = true;
     }
     [Input]

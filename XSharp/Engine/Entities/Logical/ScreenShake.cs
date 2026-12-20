@@ -37,7 +37,7 @@ public sealed class ScreenShake : LogicalEntity, ICameraShakeSource
     protected override void OnSpawn()
     {
         StopShake();
-        KillOnOffscreen = CheckTouchingEntities = false;
+        KillOnOffscreen = false;
         base.OnSpawn();
     }
     protected override void FireSpawnOutput()

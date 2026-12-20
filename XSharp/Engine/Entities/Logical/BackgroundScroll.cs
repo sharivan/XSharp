@@ -23,7 +23,7 @@ public sealed class BackgroundScroll : LogicalEntity, IBackgroundScrollSource
     [Precache] internal static void Precache() { }
     protected override void OnSpawn()
     {
-        base.OnSpawn(); KillOnOffscreen = false; CheckTouchingEntities = false; Reset();
+        base.OnSpawn(); KillOnOffscreen = false; Reset();
     }
     [Input] public void Reset()
     {

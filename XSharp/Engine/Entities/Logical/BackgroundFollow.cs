@@ -19,7 +19,7 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
     protected override void OnSpawn()
     {
         base.OnSpawn();
-        KillOnOffscreen = CheckTouchingEntities = false;
+        KillOnOffscreen = false;
         Reset();
     }
 

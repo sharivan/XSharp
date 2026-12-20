@@ -17,7 +17,7 @@ public sealed class CameraIntro : LogicalEntity
     protected override void OnSpawn()
     {
         base.OnSpawn();
-        KillOnOffscreen = CheckTouchingEntities = false;
+        KillOnOffscreen = false;
     }
 
     internal bool TryBegin()

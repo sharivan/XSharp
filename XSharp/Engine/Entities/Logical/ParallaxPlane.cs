@@ -56,7 +56,7 @@ public sealed class ParallaxPlane : LogicalEntity, IBackgroundScrollSource
     protected override void OnSpawn()
     {
         base.OnSpawn();
-        KillOnOffscreen = CheckTouchingEntities = false;
+        KillOnOffscreen = false;
         started = false;
     }
 

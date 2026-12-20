@@ -116,11 +116,6 @@ public sealed class TriggerTeleportRelative : TeleportTrigger
 [Entity("info_teleport_destination")]
 public class TeleportDestination : LogicalEntity
 {
-    protected override void OnSpawn()
-    {
-        base.OnSpawn();
-        CheckTouchingEntities = false;
-    }
 }
 
 [Entity("info_landmark")]

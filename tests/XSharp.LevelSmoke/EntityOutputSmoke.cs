@@ -291,6 +291,8 @@ internal static class EntityOutputSmoke
                 if (engine.FrameCounter != previousFrame + 1)
                     throw new InvalidOperationException($"Expected one update at trace index {i}, got {previousFrame} -> {engine.FrameCounter}.");
                 var counter = engine.Entities.OfType<LogicalTimer>().Single(t => t.TargetName == "native_io_target");
+                if (counter.CheckTouchingEntities || Counter("io_requester").CheckTouchingEntities)
+                    throw new InvalidOperationException("A passive controller was registered for physical contacts.");
                 rows.Add($"{engine.FrameCounter}:{engine.RNG.Value}:{counter.TickCounter}:{Counter("io_requester").Value}:{Counter("io_query").Value}:{engine.EntityOutputs.PendingCount}:{Counter("io_global_result").Value}:{Counter("io_occupancy").Value}");
                 for (int channel = 0; channel < 8; channel++)
                     if (engine.GetSoundChannelByIndex(channel) is not NAudioSoundChannel { Muted: true, OutputVolume: 0 })

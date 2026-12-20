@@ -22,12 +22,6 @@ public class ActivatorFilter : LogicalEntity
         else OnFail?.Invoke(this);
     }
 
-    protected override void OnSpawn()
-    {
-        CheckTouchingEntities = false;
-        base.OnSpawn();
-    }
-
     public bool Passes(Entity actor)
     {
         if (!Engine.EntityOutputs.Selector.CanTarget(actor) ||

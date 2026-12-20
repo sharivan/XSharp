@@ -24,7 +24,7 @@ public sealed class ScrollingOverlay : LogicalEntity, ISceneOverlayEntity
     protected override void OnSpawn()
     {
         base.OnSpawn();
-        KillOnOffscreen = CheckTouchingEntities = false;
+        KillOnOffscreen = false;
         running = false;
     }
 

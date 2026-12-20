@@ -15,7 +15,7 @@ public sealed class MapPatch : LogicalEntity
     protected override void OnSpawn()
     {
         base.OnSpawn();
-        KillOnOffscreen = CheckTouchingEntities = false;
+        KillOnOffscreen = false;
         _ = Parse(MapReplacements);
     }
 

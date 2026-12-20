@@ -54,7 +54,6 @@ public class AmbientGeneric : LogicalEntity
     {
         base.OnSpawn();
         KillOnOffscreen = false;
-        CheckTouchingEntities = false;
     }
 
     protected override void OnThink()

@@ -343,6 +343,30 @@ cannot be inferred reliably.
 `XSharp.Tests/LogicalControllerLifetimeTests.cs` exercises respawn, synchronous
 callbacks, manual rearm, queue restoration, capacity and layout transfers.
 
+## Physical contacts for point controllers
+
+A timer, relay, counter or other `LogicalEntity` runs its logic and I/O
+without scanning for nearby actors. This also applies to `env_global`,
+item tracer hints, the camera event scanner and the object pool controller.
+The default takes effect before spawn outputs. A custom sensor can opt in
+through `CheckTouchingEntities` in its C# creation parameters or a spawn
+listener and supply its own bounds. A new spawn restores the default.
+Dormant placements using camera touch rejoin the spatial index on retirement.
+Camera column activation reads the placement list independently.
+
+Menu layouts reuse the update list for contact queries until membership
+changes. Attachments and departures are visible to subsequent queries in the
+same tick. An actor with physical contact disabled cannot enter a volume
+by overlap and leaves a previous overlap on the next scan. Explicit
+`StartTouch` and `EndTouch` inputs keep their separate occupancy rules.
+
+In `LogicalContactTests`, 32 timer probes alongside an active sensor and two
+actors previously read their contact bounds 1,088 times per menu tick
+(32 x 34). They now perform zero such reads and still advance one tick each.
+The active sensor reads its own bounds once. This counts bounds evaluations,
+not rendering time. The muted `--entity-io` test also checks physical
+registration after snapshot and BK2 restoration.
+
 ## Moving contacts between layouts
 
 A contact belongs to one layout. Moving an occupant or the trigger itself

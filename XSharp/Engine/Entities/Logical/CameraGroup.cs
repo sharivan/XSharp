@@ -30,7 +30,7 @@ public sealed class CameraGroup : LogicalEntity
     protected override void OnSpawn()
     {
         base.OnSpawn();
-        CheckTouchingEntities = KillOnOffscreen = false;
+        KillOnOffscreen = false;
         names = null;
         memberIndex = 0;
         retiring = false;

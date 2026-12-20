@@ -22,6 +22,8 @@ public abstract class LogicalEntity : Entity, IEnableDisable
     {
     }
 
+    protected override bool ContactsEnabledByDefault => false;
+
     protected override Box GetHitbox()
     {
         return Box.EMPTY_BOX;

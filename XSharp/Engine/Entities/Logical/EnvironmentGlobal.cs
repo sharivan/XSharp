@@ -18,6 +18,8 @@ public class EnvironmentGlobal : Entity
     [Property] public int Counter { get; set; }
     [Output("Counter")] public event GlobalCounterEvent OutCounter;
 
+    protected override bool ContactsEnabledByDefault => false;
+
     protected override Box GetHitbox() => Box.EMPTY_BOX;
 
     protected override void OnPostSpawn()

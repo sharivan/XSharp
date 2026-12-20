@@ -97,7 +97,6 @@ public sealed class PaletteAnimation : LogicalEntity
             data = Engine.LevelPalettePrograms[acquired ? AlternateProgram : Program];
         }
         KillOnOffscreen = false;
-        CheckTouchingEntities = false;
         Reset();
     }
     protected override void OnPostSpawn()
