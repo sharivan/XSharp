@@ -53,10 +53,16 @@ public abstract class LogicalEntity : Entity, IEnableDisable
         enabled = value;
 
         if (enabled)
+        {
+            OnEnabling();
             OnEnabled?.Invoke(this);
+        }
         else
             OnDisabled?.Invoke(this);
     }
+
+    // Complete the transition before synchronous OnEnabled listeners inspect or change it.
+    protected virtual void OnEnabling() { }
 
     [Input]
     public virtual void Enable()

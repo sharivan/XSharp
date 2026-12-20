@@ -35,7 +35,7 @@ internal static class ScriptingSmoke
         engine.AddLogicScript("smoke/script", "$script.smoke");
     }
 
-    internal static int Run(BaseEngine engine, Action<Keys> input)
+    internal static int Run(BaseEngine engine, Action<Keys> input, Action runSceneFrame)
     {
         input(Keys.NONE);
         var script = Find();
@@ -52,7 +52,11 @@ internal static class ScriptingSmoke
             script.RunScriptCode("engine.sound_input('$audio.smoke', 'FadeOut', 2)");
             Require(emitter.Playing && engine.GetSoundChannelByIndex(emitter.Channel).CueGain == .8f,
                 "Script could not adjust the emitter volume.");
-            Observe(9); // Save between envelope steps, not at a tick boundary.
+            Require(FindTimer() is { Enabled: false, ScheduledFrames: 0 }, "Expected a disabled package timer.");
+            script.RunScriptCode("engine.set_enabled('$timer.smoke', true)");
+            Require(FindTimer() is { Enabled: true, ScheduledFrames: 6, TickCounter: 0 }, "Lua did not arm a full timer period.");
+            Observe(9); // Save mid-period and between envelope steps.
+            Require(FindTimer() is { TickCounter: 3, NextHigh: true }, "First alternating timer pulse was mistimed.");
             Require(engine.GetSoundChannelByIndex(emitter.Channel).CueGain == .7f, "First ambient fade step was mistimed.");
         }
         script.Schedule("Delayed", 10);
@@ -104,12 +108,19 @@ internal static class ScriptingSmoke
         return 0;
 
         LogicScript Find() => engine.Entities.OfType<LogicScript>().Single(e => e.TargetName == "$script.smoke");
+        LogicalTimer? FindTimer() => engine.Entities.OfType<LogicalTimer>().SingleOrDefault(e => e.TargetName == "$timer.smoke");
         string[] Observe(int count)
         {
             var rows = new List<string>();
             for (int i = 0; i < count; i++)
             {
-                BaseEngine.RunSingleFrame();
+                runSceneFrame();
+                if (emitter != null)
+                {
+                    var timer = FindTimer();
+                    Require(timer is { Enabled: true, ScheduledFrames: 6 }, "Package timer lost its deadline.");
+                    rows.Add($"timer:{timer!.TickCounter}:{timer.NextHigh}");
+                }
                 for (int channel = 0; channel < 8; channel++)
                     Require(engine.GetSoundChannelByIndex(channel) is XSharp.Engine.Sound.NAudioSoundChannel { Muted: true, OutputVolume: 0 },
                         "An automated test channel became audible.");

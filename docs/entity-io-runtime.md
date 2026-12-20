@@ -104,9 +104,16 @@ defines the following controls. XSharp schedules on simulation updates at 60 Hz.
   `RefireTime` input preserves its deadline. `AddToTimer` and
   `SubtractFromTimer` adjust the current cycle in seconds. An overdue timer
   runs on its next update. Disabled timers ignore these adjustments.
+- Enabling a disabled seconds-based timer through `Toggle`, C# `Enabled`
+  or Lua `engine.set_enabled` also schedules a full period. Synchronous
+  `OnEnabled` listeners see that period and can adjust it. Assigning true
+  again leaves the running deadline alone. Use the explicit `Enable` input
+  to restart it. Legacy `Interval` timers resume their frame counter.
 - `UseRandomTime`, `LowerRandomBound`, and `UpperRandomBound` configure the
   next reset. The timer uses the owning layout's deterministic generator
-  and retains the sampled frame count through a save.
+  and retains the sampled frame count through a save. Equal bounds still
+  consume one draw per reset but use the exact bound to avoid an extra
+  update from interpolation rounding.
 - `UpDown` selects alternating `OnTimerLow` and `OnTimerHigh` outputs,
   starting low, in place of `OnTimer`. The phase survives saves.
 - `Reset`, `Increment`, and `Decrement` remain available for frame counters.

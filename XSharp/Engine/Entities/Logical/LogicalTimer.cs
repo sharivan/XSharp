@@ -119,9 +119,12 @@ public class LogicalTimer : LogicalEntity
         if (UseRandomTime)
         {
             double fraction = Engine.EntityRandom(this).NextValue() / (double)ushort.MaxValue;
-            RefireTime = LowerRandomBound * (1 - fraction) + UpperRandomBound * fraction;
+            // Keep one RNG step even for a fixed range. Interpolating equal values can
+            // round just above a tick boundary and add a frame in Frames().
+            double lower = LowerRandomBound, upper = UpperRandomBound;
+            RefireTime = lower == upper ? lower : lower * (1 - fraction) + upper * fraction;
         }
-        if (UseRandomTime || RefireTime != 0 || ScheduledFrames != 0)
+        if (UsesSeconds)
             ScheduledFrames = System.Math.Max(1, Frames(RefireTime));
     }
 
@@ -137,16 +140,18 @@ public class LogicalTimer : LogicalEntity
         if (Enabled) TickCounter = System.Math.Min(Threshold, TickCounter + Frames(seconds));
     }
 
-    public override void Enable()
+    private bool UsesSeconds => UseRandomTime || RefireTime != 0 || ScheduledFrames != 0;
+
+    protected override void OnEnabling()
     {
-        base.Enable();
-        if (UseRandomTime || RefireTime != 0 || ScheduledFrames != 0) ResetTimer();
+        if (UsesSeconds) ResetTimer();
     }
 
-    public override void Toggle()
+    public override void Enable()
     {
-        if (Enabled) Disable();
-        else Enable();
+        // An explicit Enable input restarts a running timer. Reassigning Enabled does not.
+        if (Enabled) OnEnabling();
+        else base.Enable();
     }
 
     private long Threshold => ScheduledFrames > 0 ? ScheduledFrames - 1 : Interval;
@@ -174,7 +179,7 @@ public class LogicalTimer : LogicalEntity
                 NextHigh = !NextHigh;
             }
         });
-        if (UseRandomTime || RefireTime != 0 || ScheduledFrames != 0) ResetTimer();
+        if (UsesSeconds) ResetTimer();
     }
 
     [Input]

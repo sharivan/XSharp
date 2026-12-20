@@ -32,6 +32,9 @@ def main():
                             "targetname": "$audio.smoke", "name": "smoke.track",
                             "file": "OST/X1/12 - Chill Penguin.mp3", "startSilent": True,
                             "stopTime": 83, "loopTime": 50.152}},
+                        {"ClassName": "logic_timer", "Properties": {
+                            "targetname": "$timer.smoke", "StartDisabled": True,
+                            "RefireTime": 0.1, "UpDown": True}},
                         {"ClassName": "logic_script", "Properties": {
                             "script": "package/test", "targetname": "$package.smoke"}},
                     ])

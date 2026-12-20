@@ -448,7 +448,8 @@ internal static class Program
             if (args.Contains("--hud-layout"))
                 return HUDLayoutSmoke.Run(engine, keys => ((ScriptedLevelEngine) engine).Input = keys, capturePath);
             if (args.Contains("--scripting"))
-                return ScriptingSmoke.Run(engine, keys => ((ScriptedLevelEngine) engine).Input = keys);
+                return ScriptingSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys,
+                    ((ScriptedLevelEngine)engine).RunSceneFrame);
             if (args.Contains("--player-capture"))
                 return PlayerCaptureSmoke.Run(engine, keys => ((ScriptedLevelEngine) engine).Input = keys);
             if (args.Contains("--command-dash"))
