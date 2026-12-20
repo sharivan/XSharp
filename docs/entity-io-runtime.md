@@ -209,6 +209,12 @@ These fault-tolerance/helper rules extend Source's spawn-only normalization and
 unchecked floating-point arithmetic. References and validation are retained in
 `source-math-remap-reference.json` and `math-remap-validation.json`.
 
+## Numeric comparisons
+
+See [comparison inputs and outputs](entities/logic-comparisons.md) for
+`logic_compare` values, integer contributions per connection and
+`logic_multicompare` queue semantics.
+
 ## Case routing and random selection
 
 See [logic_case](entities/logic-case.md) for text labels, typed default

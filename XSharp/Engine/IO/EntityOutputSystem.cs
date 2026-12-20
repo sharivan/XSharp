@@ -444,6 +444,18 @@ public sealed partial class EntityOutputSystem
             value, Token(context.Self), target, input));
     }
 
+    // Consult the queue itself so cancellation and save restoration cannot
+    // leave an entity waiting for a self-input that no longer exists.
+    internal void EnqueueSelfInputOnce(Entity owner, string input, Entity activator)
+    {
+        string token = Token(owner);
+        if (pending.Any(call => call.Frame <= CurrentFrame && call.Connection == Guid.Empty &&
+            call.Searching == token && call.Caller == token && call.DirectTarget == "!self" && call.DirectInput == input))
+            return;
+
+        EnqueueInput("!self", input, EntityIOValue.Void, 0, new(owner, activator, owner));
+    }
+
     private void Schedule(Pending call)
     {
         if (dispatching != null && call.Frame <= CurrentFrame)

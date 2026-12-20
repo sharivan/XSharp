@@ -25,6 +25,17 @@ public partial class LevelEditorForm
         counterFields["startvalue"]!.ResetValue(counterView);
         Need(counterView.GetProperties()["InitialValue"] != null, "The canonical field should return after reset.");
 
+        var compare = new LevelEditing.ProjectEntity { ClassName = "logic_compare" };
+        var compareOutputs = form.Definition(compare)?.Schema?.Outputs.Select(output => output.Name).ToArray();
+        Need(compareOutputs?.Count(name => name == "OnGreaterThan") == 1 &&
+            !compareOutputs.Contains("OnGreaterThanValue"), "Comparison exposed a duplicate event name.");
+        var multi = new LevelEditing.ProjectEntity { ClassName = "logic_multicompare" };
+        counterDocument.AddEntity(multi);
+        var multiView = new EntityInspector(counterDocument, multi.Id, form.Definition(multi)?.Schema);
+        multiView.GetProperties()["ShouldCompareToValue"]!.SetValue(multiView, true);
+        Need(counterDocument.Project.Entities.Single(e => e.Id == multi.Id).Properties["ShouldCompareToValue"]!.GetValue<bool>(),
+            "Multi-compare did not persist its reference mode.");
+
         var router = new LevelEditing.ProjectEntity { ClassName = "logic_case" };
         counterDocument.AddEntity(router);
         var caseSchema = form.Definition(router)?.Schema;

@@ -1,6 +1,7 @@
 ﻿namespace XSharp.Engine.Entities.Logical;
 
 public delegate void LogicalCompareEvent(LogicalCompare source);
+public delegate void LogicalCompareValueEvent(LogicalCompare source, float value);
 
 [Entity("logic_compare")]
 public class LogicalCompare : LogicalEntity
@@ -8,24 +9,30 @@ public class LogicalCompare : LogicalEntity
     private float value = 0;
     private float compareValue = 0;
 
-    [Output]
+    // Keep the original one-argument C# events. Map actions use the paired
+    // value events so delayed recipients receive the sample being compared.
     public event LogicalCompareEvent OnLessThan;
+    [Output(nameof(OnLessThan))] public event LogicalCompareValueEvent OnLessThanValue;
 
-    [Output]
     public event LogicalCompareEvent OnEqualTo;
+    [Output(nameof(OnEqualTo))] public event LogicalCompareValueEvent OnEqualToValue;
 
-    [Output]
     public event LogicalCompareEvent OnNotEqualTo;
+    [Output(nameof(OnNotEqualTo))] public event LogicalCompareValueEvent OnNotEqualToValue;
 
-    [Output]
     public event LogicalCompareEvent OnGreaterThan;
+    [Output(nameof(OnGreaterThan))] public event LogicalCompareValueEvent OnGreaterThanValue;
 
     [Property]
     public float InitialValue
     {
         get;
-        set;
-    } = 0;
+        set
+        {
+            field = value;
+            this.value = value;
+        }
+    }
 
     [Property]
     public float Value
@@ -41,15 +48,20 @@ public class LogicalCompare : LogicalEntity
         set => SetCompareValue(value);
     }
 
-    public LogicalCompare()
-    {
-    }
-
     protected override void OnSpawn()
     {
         base.OnSpawn();
 
         value = InitialValue;
+    }
+
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();
+        // Applying Enabled first must not suppress the authored numeric
+        // properties through the disabled input guards.
+        value = GetConfigurationValue(nameof(Value), InitialValue);
+        compareValue = GetConfigurationValue(nameof(CompareValue), compareValue);
     }
 
     [Input]
@@ -67,27 +79,27 @@ public class LogicalCompare : LogicalEntity
         if (!Enabled)
             return -2;
 
-        int result;
-
-        if (value < compareValue)
+        float sample = value;
+        if (sample == compareValue)
         {
-            result = -1;
-            OnNotEqualTo?.Invoke(this);
-            OnLessThan?.Invoke(this);
-        }
-        else if (value > compareValue)
-        {
-            result = 1;
-            OnNotEqualTo?.Invoke(this);
-            OnGreaterThan?.Invoke(this);
-        }
-        else
-        {
-            result = 0;
+            OnEqualToValue?.Invoke(this, sample);
             OnEqualTo?.Invoke(this);
+            return 0;
         }
 
-        return result;
+        bool greater = sample > compareValue;
+        OnNotEqualToValue?.Invoke(this, sample);
+        OnNotEqualTo?.Invoke(this);
+        if (greater)
+        {
+            OnGreaterThanValue?.Invoke(this, sample);
+            OnGreaterThan?.Invoke(this);
+            return 1;
+        }
+
+        OnLessThanValue?.Invoke(this, sample);
+        OnLessThan?.Invoke(this);
+        return -1;
     }
 
     [Input]
