@@ -92,7 +92,7 @@ public class CheckpointTriggerOnce : Trigger
             // Type 2/$0B compares the integer coordinate before testing the camera margin.
             bool vertical = mode is CheckpointActivation.PastY or CheckpointActivation.AtOrBeforeY;
             bool past = vertical ? player.Origin.Y.Floor() > Origin.Y.Floor() : player.Origin.X.Floor() > Origin.X.Floor();
-            if (past == (mode is CheckpointActivation.PastX or CheckpointActivation.PastY))
+            if (past == (mode is CheckpointActivation.PastX or CheckpointActivation.PastY) && PassesFilter(player))
             {
                 TryTrigger(player);
                 if (Triggered) Kill();

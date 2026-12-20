@@ -44,7 +44,7 @@ public class TriggerPush : EntryTrigger
         var bounds = Hitbox;
         var point = player.Origin;
         return point.X >= bounds.Left && point.X < bounds.Right &&
-               point.Y >= bounds.Top && point.Y < bounds.Bottom;
+               point.Y >= bounds.Top && point.Y < bounds.Bottom && PassesFilter(player);
     }
 
     protected override bool Activate(Entity entity)

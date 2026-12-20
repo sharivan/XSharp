@@ -72,7 +72,7 @@ internal static class EntityOutputSmoke
         finally { if (File.Exists(movie)) File.Delete(movie); }
         CheckUserLoad();
         CheckTeleportPlayback();
-        Console.WriteLine("Entity I/O passed full restore, 40-frame BK2 replay and explicit user load with trigger occupancy, global counters and muted channels. Landmark and relative teleport playback also passed.");
+        Console.WriteLine("Entity I/O passed full restore, 40-frame BK2 replay and explicit user load with trigger occupancy, global counters and muted channels. Landmark and relative teleport playback with delayed activator filtering also passed.");
         return 0;
 
         MathCounter Counter(string name) => engine.Entities.OfType<MathCounter>().Single(c => c.TargetName == name);
@@ -102,7 +102,22 @@ internal static class EntityOutputSmoke
             });
             relative.Hitbox = bounds;
             relative.Spawn();
+            // A third volume sees the same player throughout both transfers. It
+            // must not consume its only activation until the delayed Enable.
+            TriggerOnce area = engine.Entities.Create<TriggerOnce>(new { TargetName = "io_filtered", FilterName = "io_both" });
+            area.Hitbox = bounds;
+            area.Spawn();
+            FilterMulti group = engine.Entities.Create<FilterMulti>(new
+            {
+                TargetName = "io_both", Filter01 = "io_player", Filter05 = "io_gate_filter"
+            });
+            group.Spawn();
+            FilterActivatorName actor = engine.Entities.Create<FilterActivatorName>(new { TargetName = "io_player", FilterName = "!player" });
+            actor.Spawn();
+            ActivatorFilter gate = engine.Entities.Create<ActivatorFilter>(new { TargetName = "io_gate_filter", Enabled = false });
+            gate.Spawn();
             BaseEngine.RunSingleFrame();
+            entry.AddOutput("OnTrigger io_gate_filter:Enable::0.15:1");
             entry.AddOutput("OnTrigger io_relative:Enable::0.1:1");
             entry.Enable();
             string path = Path.Combine(Path.GetTempPath(), $"xsharp-teleport-{Guid.NewGuid():N}.bk2");
@@ -118,17 +133,22 @@ internal static class EntityOutputSmoke
             }
             finally { if (File.Exists(path)) File.Delete(path); }
 
-            (Vector, uint, uint)[] RunTransfers()
+            (Vector, uint, uint, bool, uint)[] RunTransfers()
             {
                 var first = engine.Entities.OfType<TriggerTeleport>().Single(t => t.Landmark == "io_anchor");
                 var second = engine.Entities.OfType<TriggerTeleportRelative>().Single(t => t.TargetName == "io_relative");
-                var trace = new (Vector, uint, uint)[16];
+                var filtered = engine.Entities.OfType<TriggerOnce>().Single(t => t.TargetName == "io_filtered");
+                var guard = engine.Entities.OfType<ActivatorFilter>().Single(t => t.TargetName == "io_gate_filter");
+                var trace = new (Vector, uint, uint, bool, uint)[16];
                 for (int i = 0; i < trace.Length; i++)
                 {
                     BaseEngine.RunSingleFrame();
-                    trace[i] = (engine.Player.Origin, first.Triggers, second.Triggers);
+                    if (!guard.Enabled && filtered.Triggers != 0)
+                        throw new InvalidOperationException("A disabled filter consumed trigger_once before the delayed input.");
+                    trace[i] = (engine.Player.Origin, first.Triggers, second.Triggers, guard.Enabled, filtered.Triggers);
                 }
-                if (!trace.Contains((start + (9, 6), 1u, 0u)) || trace[^1] != (start + (-8, 6), 1u, 1u))
+                if (!trace.Contains((start + (9, 6), 1u, 0u, false, 0u)) ||
+                    !trace.Contains((start + (-8, 6), 1u, 1u, false, 0u)) || trace[^1] != (start + (-8, 6), 1u, 1u, true, 1u))
                     throw new InvalidOperationException($"Expected one landmark and one relative transfer. Observed {string.Join(", ", trace)}.");
                 return trace;
             }

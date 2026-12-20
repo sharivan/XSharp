@@ -264,6 +264,8 @@ internal static class LevelEntityLoader
                 }
                 properties = JsonSerializer.SerializeToElement(converted); name = "func_capsule";
             }
+            string mapClass = entity.TryGetProperty("EditorClassName", out var editorClass) ? editorClass.GetString() : null;
+            if (string.IsNullOrWhiteSpace(mapClass) && name != "original_object") mapClass = name;
             string editorTarget = connections.Count != 0 ? EditorTarget(entity, properties) : null;
             Guid? outputIdentity = entity.TryGetProperty("EditorId", out var editorValue) && Guid.TryParse(editorValue.GetString(), out var editorGuid) ? editorGuid : null;
             if (name == "ambient_generic")
@@ -287,7 +289,7 @@ internal static class LevelEntityLoader
                     });
                     if (target != null)
                         entity.TargetName = target;
-                    ApplyMetadata(entity, properties, editorTarget, outputIdentity);
+                    ApplyMetadata(entity, properties, editorTarget, outputIdentity, mapClass);
                     entity.Spawn();
                 });
             }
@@ -307,7 +309,7 @@ internal static class LevelEntityLoader
                     });
                     if (target != null)
                         logger.TargetName = target;
-                    ApplyMetadata(logger, properties, editorTarget, outputIdentity);
+                    ApplyMetadata(logger, properties, editorTarget, outputIdentity, mapClass);
                     logger.Spawn();
                 });
             }
@@ -327,7 +329,7 @@ internal static class LevelEntityLoader
                     // StartEnabled also guards level events delivered before the deferred spawn.
                     script.StartEnabled = enabled;
                     script.ReceiveLevelEvents = levelEvents;
-                    ApplyMetadata(script, properties, editorTarget, outputIdentity);
+                    ApplyMetadata(script, properties, editorTarget, outputIdentity, mapClass);
                 });
             }
             else if (name == "original_object")
@@ -358,14 +360,14 @@ internal static class LevelEntityLoader
                     }
                     else
                         actor = engine.AddObjectEvent(id, subtype, position);
-                    ApplyMetadata(actor, properties, editorTarget, outputIdentity);
+                    ApplyMetadata(actor, properties, editorTarget, outputIdentity, mapClass);
                 });
             }
             else if (name == "boss_door")
             {
                 bool second = properties.GetProperty("secondDoor").GetBoolean();
                 var position = JsonLevelLoader.Position(properties.GetProperty("origin"));
-                result.Add(engine => ApplyMetadata(engine.AddBossDoor(second ? (byte) 0x80 : (byte) 0, position), properties, editorTarget, outputIdentity));
+                result.Add(engine => ApplyMetadata(engine.AddBossDoor(second ? (byte) 0x80 : (byte) 0, position), properties, editorTarget, outputIdentity, mapClass));
             }
             else if (name == "trigger_change_dynamic_property")
             {
@@ -380,14 +382,14 @@ internal static class LevelEntityLoader
                 var orientation = Enum.Parse<Entities.Triggers.SplitterTriggerOrientation>(properties.GetProperty("orientation").GetString(), true);
                 int forward = properties.GetProperty("forward").GetInt32(), backward = properties.GetProperty("backward").GetInt32();
                 bool stream = streamed.Remove((position, prop, orientation));
-                result.Add(engine => ApplyMetadata(engine.AddChangeDynamicPropertyTrigger(position, prop, forward, backward, orientation, stream), properties, editorTarget, outputIdentity));
+                result.Add(engine => ApplyMetadata(engine.AddChangeDynamicPropertyTrigger(position, prop, forward, backward, orientation, stream), properties, editorTarget, outputIdentity, mapClass));
             }
             else if (Factories.TryGetValue(name, out var factory) &&
                 (name != "func_capsule" || properties.TryGetProperty("subid", out _)))
             {
                 var origin = JsonLevelLoader.Position(properties.GetProperty("origin"));
                 ushort subid = properties.TryGetProperty("subid", out var value) ? value.GetUInt16() : (ushort) 0;
-                result.Add(engine => ApplyMetadata(factory(engine, subid, origin), properties, editorTarget, outputIdentity));
+                result.Add(engine => ApplyMetadata(factory(engine, subid, origin), properties, editorTarget, outputIdentity, mapClass));
             }
             else if (name == "trigger_checkpoint")
             {
@@ -416,7 +418,7 @@ internal static class LevelEntityLoader
                         gate.BottomMap = bottom;
                         gate.CameraRight = right;
                         gate.RespawnPoint = respawn;
-                        ApplyMetadata(gate, properties, editorTarget, outputIdentity);
+                        ApplyMetadata(gate, properties, editorTarget, outputIdentity, mapClass);
                         gate.Place(false);
                     });
                     continue;
@@ -424,7 +426,7 @@ internal static class LevelEntityLoader
                 if (!package.Entries.TryGetValue("checkpoints/checkpoints.json", out var checkpoints) || point >= checkpoints.GetArrayLength())
                     throw new InvalidDataException("Checkpoint trigger references a missing checkpoint.");
                 markers.Remove((placement, point), out var activation);
-                result.Add(engine => ApplyMetadata(engine.AddCheckpointTrigger(point, placement, activation), properties, editorTarget, outputIdentity));
+                result.Add(engine => ApplyMetadata(engine.AddCheckpointTrigger(point, placement, activation), properties, editorTarget, outputIdentity, mapClass));
             }
             else if (name == "trigger_camera_lock")
             {
@@ -443,7 +445,7 @@ internal static class LevelEntityLoader
                     var trigger = engine.AddCameraLockTrigger(bounds, extensions, stream ? marker - bounds.Origin : offset);
                     if (stream)
                         trigger.Target.X1RegionIndex = region;
-                    ApplyMetadata(trigger, properties, editorTarget, outputIdentity);
+                    ApplyMetadata(trigger, properties, editorTarget, outputIdentity, mapClass);
                 });
             }
             else if (name == "env_palette_animation")
@@ -466,6 +468,7 @@ internal static class LevelEntityLoader
                 result.Add(engine =>
                 {
                     var animation = engine.Entities.Create<Entities.Logical.PaletteAnimation>().Target;
+                    if (mapClass != name) animation.MapClassName = mapClass;
                     animation.ApplyLevelProperties(values); animation.Prepare(data);
                     if (editorTarget != null) animation.TargetName = editorTarget;
                     if (outputIdentity.HasValue) engine.EntityOutputs.RegisterEntity(outputIdentity.Value, animation);
@@ -487,6 +490,7 @@ internal static class LevelEntityLoader
                 result.Add(engine =>
                 {
                     Entity instance = engine.Entities.Create(schema.Type, null);
+                    if (mapClass != name) instance.MapClassName = mapClass;
                     instance.ApplyLevelProperties(values);
                     if (editorTarget != null)
                         instance.TargetName = editorTarget;
@@ -509,11 +513,13 @@ internal static class LevelEntityLoader
         result.Add(engine => engine.EntityOutputs.Bind());
         return result;
     }
-    private static void ApplyMetadata(object value, JsonElement properties, string target, Guid? identity)
+    private static void ApplyMetadata(object value, JsonElement properties, string target, Guid? identity, string mapClass)
     {
         Entity entity = Resolve(value);
         if (entity == null)
             return;
+        if (!string.IsNullOrWhiteSpace(mapClass) && mapClass != EntitySelector.ClassName(entity.GetType()))
+            entity.MapClassName = mapClass;
         entity.ApplyLevelProperties(EntitySchema.ReadProperties(EntitySchema.Describe(entity.GetType().Name, entity.GetType()), properties, rejectUnknown: false));
         if (target != null)
             entity.TargetName = target;

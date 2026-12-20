@@ -1,5 +1,6 @@
 using System;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Logical;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Triggers;
@@ -20,6 +21,25 @@ public abstract class EntryTrigger : BaseTrigger
     public static readonly Box DefaultBounds = new(-16, -16, 32, 32);
 
     protected EntryTrigger() => Hitbox = DefaultBounds;
+
+    [XSharp.Serialization.NotSerializable] private FilterLink filterLink;
+
+    [Property]
+    public string FilterName
+    {
+        get => GetConfigurationValue<string>(nameof(FilterName), null);
+        set => SetConfigurationValue(nameof(FilterName), value);
+    }
+
+    protected bool PassesFilter(Entity actor)
+    {
+        string name = FilterName;
+        // A missing optional filter leaves the ordinary actor restrictions in place.
+        return string.IsNullOrWhiteSpace(name) || filterLink.Resolve(this, name)?.Passes(actor) != false;
+    }
+
+    protected override bool CheckTouching(Entity entity) =>
+        base.CheckTouching(entity) && PassesFilter(entity);
 
     protected override void OnStartTrigger(Entity entity)
     {

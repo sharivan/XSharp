@@ -119,7 +119,14 @@ public partial class LevelEditorForm
         teleport.Properties["target"] = "!caller";
         teleport.Properties["Landmark"] = "!activator";
         Need(!form.entitySprites.ReferenceTargets(teleport, project).Any(), "Runtime teleport references must not draw static links.");
-        project.Entities.RemoveRange(project.Entities.Count - 3, 3);
+        var named = new ProjectEntity { ClassName = "filter_activator_name", Properties = new() { ["targetname"] = "named", ["FilterName"] = "door_*" } };
+        var group = new ProjectEntity { ClassName = "filter_multi", Properties = new() { ["targetname"] = "group", ["Filter05"] = "named" } };
+        project.Entities.AddRange([named, group]);
+        teleport.Properties["filtername"] = "group";
+        Need(form.entitySprites.ReferenceTargets(teleport, project).Single() == group &&
+            form.entitySprites.ReferenceTargets(group, project).Single() == named &&
+            !form.entitySprites.ReferenceTargets(named, project).Any(), "Filter references and match patterns were confused.");
+        project.Entities.RemoveRange(project.Entities.Count - 5, 5);
         vertical.Outputs.Add(new() { Output = "OnTrigger", Target = "door_a", Input = "Trigger" });
         canvas.SelectedEntity = vertical.Id; canvas.ViewAt(80, 100);
         var foreground = canvas.Layer!; var foregroundOffset = canvas.Offset;

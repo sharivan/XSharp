@@ -87,7 +87,9 @@ public sealed class EntitySelector
         var named = engine.Entities.Where(e => CanTarget(e) && matcher(e.TargetName)).ToArray();
         if (named.Length != 0 || !classFallback)
             return named;
-        return engine.Entities.Where(e => CanTarget(e) && (matcher(ClassName(e.GetType())) || matcher(e.GetType().Name))).ToArray();
+        return engine.Entities.Where(e => CanTarget(e) &&
+            ((e.MapClassName is { } alias && matcher(alias)) ||
+             matcher(ClassName(e.GetType())) || matcher(e.GetType().Name))).ToArray();
     }
 
     public static Func<string, bool> CreateMatcher(string selector)

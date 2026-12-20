@@ -131,6 +131,13 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
         set => Engine.Entities.UpdateEntityTargetName(this, value);
     }
 
+    /// <summary>Optional editor alias when the runtime adapter uses a different class name.</summary>
+    public string MapClassName
+    {
+        get => GetConfigurationValue<string>(nameof(MapClassName), null);
+        internal set => SetConfigurationValue(nameof(MapClassName), value);
+    }
+
     public Entity Parent
     {
         get => parent;

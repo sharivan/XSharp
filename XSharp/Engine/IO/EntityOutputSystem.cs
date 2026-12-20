@@ -172,7 +172,7 @@ public sealed partial class EntityOutputSystem
             Warn(message);
     }
 
-    private void WarnOnce(string key, string message)
+    internal void WarnOnce(string key, string message)
     {
         if (warnings.Count < 4096 && warnings.Add(key))
             Warn(message);

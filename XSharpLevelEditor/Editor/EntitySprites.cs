@@ -24,7 +24,9 @@ internal sealed class EntitySprites : IDisposable
         foreach (var property in schema.Properties)
         {
             bool marker = teleport && property.Name is "Target" or "Landmark";
-            if (!marker && !typeof(XSharp.Engine.Entities.Entity).IsAssignableFrom(property.PropertyType))
+            bool filter = (typeof(XSharp.Engine.Entities.Triggers.EntryTrigger).IsAssignableFrom(schema.Type) && property.Name == "FilterName") ||
+                (schema.Type == typeof(XSharp.Engine.Entities.Logical.FilterMulti) && property.Name is "Filter01" or "Filter02" or "Filter03" or "Filter04" or "Filter05");
+            if (!marker && !filter && !typeof(XSharp.Engine.Entities.Entity).IsAssignableFrom(property.PropertyType))
                 continue;
             if (entity.Properties.FirstOrDefault(p => p.Key.Equals(property.Name, StringComparison.OrdinalIgnoreCase)).Value
                 is not System.Text.Json.Nodes.JsonValue value || !value.TryGetValue<string>(out var selector))
@@ -34,7 +36,7 @@ internal sealed class EntitySprites : IDisposable
             foreach (var target in CameraPreview.ResolveTarget(project, entity, selector))
             {
                 yield return target;
-                if (marker) break;
+                if (marker || filter) break;
             }
         }
     }

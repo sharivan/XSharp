@@ -29,6 +29,44 @@ These rules apply to the five authored volumes above. Camera locks, splitters
 and other specialized triggers retain their own activation rules. A boss door's
 Toggle continues to operate the door.
 
+## Activator filters
+
+Set FilterName on a contact volume to the targetname of a filter in its
+layout. The actor must pass both the volume's usual restrictions and the
+filter. Rejected contacts do not occupy the volume, consume a one-shot or
+start its refire clock. Changing the filter while an actor is inside can
+cause an exit or a new entry on the next update. This also works on push
+volumes and on the player-axis mode of trigger_checkpoint_once.
+
+| Editor class | Settings |
+| --- | --- |
+| `filter_base` | Accepts any valid activator. Negated reverses the result. |
+| `filter_activator_name` | FilterName matches the actor's targetname. The special value !player matches a Player even without a targetname. |
+| `filter_activator_class` | FilterClass matches the public editor class name, including an alias supplied by an editable project. |
+| `filter_multi` | Filter01 through Filter05 name other filters. FilterType is And (0, all) or Or (1, any). Empty slots can occur anywhere. |
+
+Patterns use the engine's case-insensitive matching with * and ?.
+For example, name a filter_activator_name guard and set its FilterName
+to patrol_*. On a trigger_once, select Enemies under Activators and set
+FilterName to guard. An unrelated enemy cannot consume the activation.
+
+Testing a filter as part of a volume is silent. Send TestActivator to the
+filter itself to emit OnPass or OnFail with the original activator and the
+filter as caller. Negated applies to each filter independently. Missing
+references produce one warning per binding and are skipped. An empty And
+passes, an empty Or fails. A missing reference on the volume leaves its
+ordinary restrictions in force. A disabled filter or a cyclic evaluation
+rejects the contact even inside a negated group. To keep a malformed map
+responsive, the evaluator allows 32 levels and 256 checks per query.
+
+The reference behavior comes from [Source SDK 2013 filters](https://github.com/ValveSoftware/source-sdk-2013/blob/master/src/game/server/filters.cpp)
+and [trigger checks](https://github.com/ValveSoftware/source-sdk-2013/blob/master/src/game/server/triggers.cpp).
+XSharp adds layout scoping, invalid-chain protection and renewed lookup
+when a named filter disappears or is renamed. Cached delegates and links
+are rebuilt after restoring a snapshot. ActivatorFilterTests covers
+packaged forward references, contact transitions, alias resolution, I/O
+context, filter changes, invalid groups, checkpoints and save restoration.
+
 ## Placement and crossing
 
 The common `trigger` evaluates an eligible contact on its first update and
