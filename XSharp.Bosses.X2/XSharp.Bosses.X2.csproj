@@ -21,6 +21,9 @@
     <EmbeddedResource Include="../XSharp/Assets/Sprites/Enemies/Bosses/X2/Magna Centipede.png"
                       Link="Assets/MagnaCentipede.png"
                       LogicalName="XSharp.Bosses.X2.Assets.MagnaCentipede.png" />
+    <EmbeddedResource Include="../XSharp/Assets/Sprites/Enemies/Bosses/X2/Wheel Gator.png"
+                      Link="Assets/WheelGator.png"
+                      LogicalName="XSharp.Bosses.X2.Assets.WheelGator.png" />
     <EmbeddedResource Include="../XSharp/Assets/Sprites/Enemies/Bosses/X2/Morph Moth.png"
                       Link="Assets/MorphMoth.png"
                       LogicalName="XSharp.Bosses.X2.Assets.MorphMoth.png" />

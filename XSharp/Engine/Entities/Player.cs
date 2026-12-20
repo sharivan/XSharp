@@ -4127,6 +4127,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             target = (Origin.X, Origin.Y.Floor() + distance + FixedSingle.FromRawValue((int) target.Y.RawFracPart));
             doorFloorReached = true;
         }
+        else if (Engine.Boss is Objects.IBossRoomPreparation room && room.DoorLandingY(target) is int floor)
+        {
+            target += (0, floor - target.Y.Floor());
+            doorFloorReached = true;
+        }
         PlaceWithoutCollision(target);
     }
 

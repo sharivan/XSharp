@@ -38,6 +38,15 @@ public enum BossDoorDirection
     BACKWARD
 }
 
+/// <summary>Prepare the destination at opening completion, before the door scrolls.</summary>
+public interface IBossRoomPreparation
+{
+    void PrepareRoom();
+
+    /// <summary>Optional landing origin for a dynamic floor while actors are frozen.</summary>
+    int? DoorLandingY(Vector target);
+}
+
 public delegate void BossDoorEvent(BossDoor source);
 
 public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
@@ -405,6 +414,8 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         Engine.Player.Animating = true;
         camera.StopMoving();
         LockDestination(camera);
+        if (StartBossBattle && Engine.Boss is IBossRoomPreparation room)
+            room.PrepareRoom();
         previousFocus = sampledFocus = (IsVerticalDoor ? Engine.Player.Origin.X : Engine.Player.Origin.Y).Floor();
         PlayerCrossingEvent?.Invoke(this);
     }

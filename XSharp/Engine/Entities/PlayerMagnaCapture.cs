@@ -21,7 +21,9 @@ public partial class Player
 
     public void CancelMagneticCharge() => CancelBusterCharge();
 
-    public void ShowMagneticCapture(Entity owner)
+    public void ShowMagneticCapture(Entity owner) => ShowCapturedHurtPose(owner);
+
+    public void ShowCapturedHurtPose(Entity owner)
     {
         if (owner == null || CaptureOwner != owner) return;
         // Use the hurt image without applying damage or starting recoil.

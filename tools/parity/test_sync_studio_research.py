@@ -56,6 +56,7 @@ class StudioResearch(unittest.TestCase):
             ("X2", "mmx2-bubble-crab", 136),
             ("X2", "mmx2-crystal-snail", 187),
             ("X2", "mmx2-magna-centipede", 244),
+            ("X2", "mmx2-wheel-gator", 255),
             ("X3", "mmx3-room-doors", 27),
             ("X3", "mmx3-neon-tiger", 106),
         ]:

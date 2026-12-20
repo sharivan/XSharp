@@ -36,6 +36,17 @@ public sealed class WheelGatorControl
     // Damage is the resolved result of the common weapon service, after its
     // availability and resistance checks. Interception precedes that service.
     public readonly record struct Hit(byte Weapon, byte Damage, bool FromRight);
+    // Supply live samples at the instruction that consumes them. Isolated replays
+    // may instead inject resolved values directly in Input.
+    public interface ISensors
+    {
+        (int X256, int Y256, bool Ground, bool Wall) Terrain();
+        byte WallMaterial();
+        bool CanGrab();
+        byte? Intercept();
+        Hit? ResolveContacts(bool submerged);
+    }
+
     public readonly record struct Input(
         int CameraLeft, int CameraTop, int PlayerX, int PlayerY,
         bool RoomReady = false, bool Rematch = false, bool PreviouslyCleared = false,
@@ -44,7 +55,7 @@ public sealed class WheelGatorControl
         ushort Buttons = 0, bool ForceGuard = false, byte? InterceptedWeapon = null,
         bool DrillBlocked = false, bool DrillBusy = false, byte DrillTile = 0, byte Frame = 0,
         bool Ground = false, bool Wall = false, int? CorrectedX = null, int? CorrectedY = null,
-        Hit? ResolvedHit = null, bool DefeatComplete = false);
+        Hit? ResolvedHit = null, bool DefeatComplete = false, ISensors? Sensors = null);
 
     public struct Result
     {
@@ -74,6 +85,8 @@ public sealed class WheelGatorControl
     public int AnimationAge { get; private set; }
     public int Count { get; private set; }
     public bool Drilling => Current is Phase.Charge or Phase.Grind or Phase.Drop;
+    public WheelGatorShape Shape { get; private set; }
+    public byte CaughtWeapon => caughtWeapon;
     public int ResistanceRow => Flash != 0 ? 5 : Current is >= Phase.Guard and <= Phase.Close ? 16 : 15;
 
     private bool belowSurface;
@@ -116,6 +129,7 @@ public sealed class WheelGatorControl
                 while (choice == Attack.None || choice == LastChoice)
                     choice = Pick(Draw(nextRandom, ref result), Rematch || Health < 16);
                 LastChoice = choice;
+                Shape = WheelGatorShape.Normal;
                 Current = choice switch
                 {
                     Attack.Dive => Phase.Dive, Attack.Volley => Phase.Volley,
@@ -133,7 +147,7 @@ public sealed class WheelGatorControl
                 goto case Phase.RecoilFall;
             case Phase.RecoilFall:
                 Move(true);
-                if (Landed(input))
+                if (Landed(ref input))
                 {
                     Upward = 0;
                     Current = Phase.RecoilWait;
@@ -164,7 +178,8 @@ public sealed class WheelGatorControl
                 break;
         }
 
-        if (!submerged && input.PlayerAlive && input.ResolvedHit is { Damage: > 0 } hit)
+        var resolved = input.Sensors == null ? input.ResolvedHit : input.Sensors.ResolveContacts(submerged);
+        if (!submerged && input.PlayerAlive && resolved is { Damage: > 0 } hit)
         {
             Health = System.Math.Max(0, Health - hit.Damage);
             if (Health == 0)
@@ -227,7 +242,7 @@ public sealed class WheelGatorControl
                 break;
             case Phase.IntroFall:
                 Move(true);
-                if (Landed(input))
+                if (Landed(ref input))
                 {
                     result.Spawn = Emit(ChildKind.Splash);
                     Current = Phase.Fill;
@@ -335,7 +350,7 @@ public sealed class WheelGatorControl
                 break;
             case Phase.Fall:
                 Move(true);
-                if (Landed(input))
+                if (Landed(ref input))
                 {
                     result.Spawn = Emit(ChildKind.Splash);
                     if (!Captured)
@@ -403,6 +418,7 @@ public sealed class WheelGatorControl
 
     private void StartJump(int x)
     {
+        Shape = WheelGatorShape.Jump;
         SetX(x);
         Horizontal = 0;
         Upward = 0x800;
@@ -414,7 +430,7 @@ public sealed class WheelGatorControl
 
     private void TryCapture(Input input, ref Result result)
     {
-        if (Captured || !input.PlayerAlive || !input.CaptureContact)
+        if (Captured || !input.PlayerAlive || !(input.Sensors?.CanGrab() ?? input.CaptureContact))
             return;
         Captured = true;
         result.Signals |= Signal.Capture;
@@ -427,6 +443,14 @@ public sealed class WheelGatorControl
             return;
         result.PlayerX = X;
         result.PlayerY = Y - 26;
+    }
+
+    public void CancelCapture()
+    {
+        if (!Captured) return;
+        Captured = false;
+        Current = Phase.Retry;
+        Timer = 96;
     }
 
     private void Release(ref Result result)
@@ -474,6 +498,7 @@ public sealed class WheelGatorControl
                 if (input.DrillBlocked)
                     return;
                 Horizontal = 0;
+                Shape = WheelGatorShape.Jump;
                 Upward = 0x640;
                 FacingRight = X < input.PlayerX;
                 if ((ushort)(X + (FacingRight ? 56 : -56) - input.CameraLeft - 16) >= 224)
@@ -493,6 +518,7 @@ public sealed class WheelGatorControl
                 if (Y >= input.CameraTop + 184 || Y >= input.PlayerY)
                 {
                     Upward = 0;
+                    Shape = WheelGatorShape.Drill;
                     Current = Phase.DrillWindup;
                 }
                 break;
@@ -511,10 +537,11 @@ public sealed class WheelGatorControl
                 break;
             case Phase.Charge:
                 Move(false);
-                if (input.DrillTile != 0)
+                byte tile = input.Sensors?.WallMaterial() ?? input.DrillTile;
+                if (tile != 0)
                 {
                     Horizontal = 0;
-                    if (input.DrillTile == 0x3E)
+                    if (tile == 0x3E)
                         Current = Phase.Drop;
                     else
                     {
@@ -540,7 +567,7 @@ public sealed class WheelGatorControl
                 goto case Phase.DropFall;
             case Phase.DropFall:
                 Move(true);
-                if (Landed(input))
+                if (Landed(ref input))
                 {
                     Current = Phase.Recover;
                     Select(17);
@@ -588,7 +615,8 @@ public sealed class WheelGatorControl
                     break;
                 }
                 FacingRight = X < input.PlayerX;
-                if (input.InterceptedWeapon is byte weapon)
+                Shape = WheelGatorShape.Guard;
+                if ((input.Sensors?.Intercept() ?? input.InterceptedWeapon) is byte weapon)
                 {
                     caughtWeapon = weapon;
                     result.Signals |= Signal.ConsumeAttack;
@@ -597,6 +625,7 @@ public sealed class WheelGatorControl
                 }
                 break;
             case Phase.Swallow:
+                Shape = WheelGatorShape.Digest;
                 if (EndMarker)
                 {
                     Current = Phase.Digest;
@@ -677,8 +706,15 @@ public sealed class WheelGatorControl
         Y256 -= Upward;
     }
 
-    private bool Landed(Input input)
+    private bool Landed(ref Input input)
     {
+        if (input.Sensors != null)
+        {
+            var hit = input.Sensors.Terrain();
+            X256 = hit.X256;
+            Y256 = hit.Y256;
+            input = input with { Ground = hit.Ground, Wall = hit.Wall };
+        }
         if (input.CorrectedX is int x)
             SetX(x);
         if (input.CorrectedY is int y)
@@ -695,7 +731,7 @@ public sealed class WheelGatorControl
     private void Animate()
     {
         if (Drilling)
-            AnimationAge = System.Math.Min(AnimationAge + 1, 3);
+            AnimationAge = (AnimationAge + 1) & 3;
         else if (Selector == 0)
             AnimationAge = AnimationAge == 208 ? 85 : AnimationAge + 1;
         else if (Selector == 5)

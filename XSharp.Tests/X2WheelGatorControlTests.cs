@@ -305,6 +305,69 @@ public sealed class X2WheelGatorControlTests
         }
     }
 
+    [Fact]
+    public void ContactsUseTheMovedBodyAndOnlySkipWeaponReceptionDuringDescent()
+    {
+        var body = FirstDive();
+        var sensors = new Sensors(body);
+        var input = Room with { Sensors = sensors };
+        Run(body, 23, input);
+        Assert.Equal(Phase.Sink, body.Current);
+        Assert.False(sensors.Submerged);
+        sensors.Hit = new(0, 1, false);
+        Run(body, 223, input);
+        Assert.True(sensors.Submerged);
+        Assert.Equal(32, body.Health);
+        Assert.Equal(185 * 256 + 223 * 320, sensors.Y256);
+        body.Advance(input, NoDraw);
+        Assert.False(sensors.Submerged);
+        Assert.Equal(31, body.Health);
+        Assert.Equal(59, body.Flash);
+        Assert.Equal(247, sensors.Contacts);
+    }
+
+    [Fact]
+    public void CaptureProbeRunsAfterAmbushMotionAndCancellationEndsTheHold()
+    {
+        var body = FirstDive();
+        Run(body, 248);
+        Assert.Equal(Phase.Ambush, body.Current);
+        var sensors = new Sensors(body);
+        var result = body.Advance(Room with { Sensors = sensors }, NoDraw);
+        Assert.Equal((128, 248), sensors.Grab);
+        Assert.True(body.Captured);
+        Assert.Equal(222, result.PlayerY);
+        body.CancelCapture();
+        Assert.False(body.Captured);
+        Assert.Equal((Phase.Retry, 96), (body.Current, body.Timer));
+    }
+
+    private sealed class Sensors(WheelGatorControl body) : ISensors
+    {
+        internal Hit? Hit;
+        internal int Contacts, Y256;
+        internal bool Submerged;
+        internal (int, int) Grab;
+
+        public (int, int, bool, bool) Terrain() => throw new InvalidOperationException();
+        public byte WallMaterial() => throw new InvalidOperationException();
+        public byte? Intercept() => throw new InvalidOperationException();
+
+        public bool CanGrab()
+        {
+            Grab = (body.X, body.Y);
+            return true;
+        }
+
+        public Hit? ResolveContacts(bool submerged)
+        {
+            Contacts++;
+            Y256 = body.Y256;
+            Submerged = submerged;
+            return Hit;
+        }
+    }
+
     private static WheelGatorControl FirstDive(bool rematch = false)
     {
         var body = new WheelGatorControl();

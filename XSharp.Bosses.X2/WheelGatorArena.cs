@@ -1,0 +1,131 @@
+using XSharp.Engine;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Graphics;
+using XSharp.Graphics;
+using XSharp.Math.Fixed.Geometry;
+using Body = XSharp.Bosses.X2.WheelGatorControl;
+using Terrain = XSharp.Bosses.X2.WheelGatorArenaTerrain;
+
+namespace XSharp.Bosses.X2;
+
+/// <summary>Event $45. The room service starts during the door transition, before event $3C.</summary>
+public sealed class WheelGatorArena : Sprite, ISceneOverlayEntity, IPlayerSolidContactSource
+{
+    private EntityReference<WheelGator>? owner;
+    private bool pendingWave, supporting;
+    private int switchDelay;
+
+    public Body.Arena Control { get; private set; } = new();
+    public bool WaveActive => Control.WaveActive;
+    public byte Sample(int x) => Control.Sample(x);
+
+    private int Left => Origin.X.Floor() - 128;
+    private int Top => Origin.Y.Floor() - 104;
+
+    [Precache]
+    internal static void Precache() { }
+
+    internal static EntityReference<WheelGatorArena>? StartFor(WheelGator boss)
+    {
+        var room = Engine.Entities.OfType<WheelGatorArena>().FirstOrDefault(a =>
+            !a.MarkedToRemove && (a.owner?.Target == boss || a.Origin == boss.Origin));
+        if (room == null) return null;
+        room.owner = Engine.Entities.GetReferenceTo(boss);
+        if (!room.Alive && !room.Spawning) room.Spawn();
+        return Engine.Entities.GetReferenceTo(room);
+    }
+
+    public override bool CanSpawnFromProximity() => false;
+    protected override void DoPhysics() { }
+    protected override Box GetHitbox() => Box.EMPTY_BOX;
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        Animating = Visible = KillOnOffscreen = CheckTouchingEntities = false;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        NoClip = Static = true;
+        pendingWave = supporting = false;
+        switchDelay = 0;
+        Control = new();
+        Control.Advance();
+    }
+
+    internal Body.Input Prepare(Body body, Body.Input input) =>
+        input with { WaveActive = WaveActive, WaveSample = Sample(body.X) };
+
+    internal void Handle(Body body, Body.Result result)
+    {
+        if ((result.Signals & Body.Signal.StartWave) != 0)
+            pendingWave = true;
+        if ((result.Signals & Body.Signal.DrillWall) == 0) return;
+
+        // $03:C0E1 writes 40 pixels ahead of the center, not at the collision probe.
+        int x = body.X + (body.FacingRight ? 40 : -40);
+        Vector position = new(x, body.Y);
+        var layout = Engine.World.ForegroundLayout;
+        var current = layout.GetMapFrom(position);
+        if (current == null) return;
+        int id = Terrain.WallReplacement(Engine.CurrentLevel, x - Left, body.Y - Top,
+            body.FacingRight, current.CollisionData);
+        if (id < 0) return;
+        var replacement = Engine.ResolveLevelMap("ForegroundTilemap", id);
+        if (replacement != null) layout.SetMapLocal(position, replacement);
+    }
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        supporting = false;
+        var player = Engine.Player;
+        if (owner?.Target is not { Alive: true } boss || player is { CrossingBossDoor: true })
+            return;
+
+        // $05:863D skips only the triggering edge, then ignores more edges during the cooldown.
+        bool suppress = switchDelay == 0 && player != null &&
+            (player.PressedLWeaponSwitch || player.PressedRWeaponSwitch);
+        if (suppress) switchDelay = 4;
+        else if (switchDelay > 0) switchDelay--;
+        Control.Advance(pendingWave, suppress);
+        pendingWave = false;
+
+        if (player is not { Alive: true } || player.NoClip || player.Dying || player.IsCaptured ||
+            player.PlayerSpawning || boss.Control.Captured) return;
+        if (LandingY(player.Origin) is not int floor) return;
+        supporting = true;
+        player.Origin += new Vector(0, floor - player.Origin.Y.Floor());
+    }
+
+    internal int? LandingY(Vector position)
+    {
+        int x = position.X.Floor(), y = position.Y.Floor();
+        if ((uint)(x - Left) >= 256 || (uint)(y - Top) >= 256 || !Terrain.Supports(Sample(x), y))
+            return null;
+        return Control.AdjustPlayerY(x, y, false);
+    }
+
+    public PlayerSolidContact GetPlayerSolidContact(Player player) =>
+        supporting && !player.IsCaptured && !player.NoClip ? new(Direction.DOWN) : default;
+
+    internal void Clear()
+    {
+        pendingWave = supporting = false;
+        if ((Alive || Spawning) && !MarkedToRemove) Kill();
+    }
+
+    public void RenderSceneOverlay(IRenderTarget target)
+    {
+        if (!Alive || MarkedToRemove) return;
+        // Two pixels per sample. Coalesce level spans to minimize draw calls.
+        int left = Left + 16, end = Left + 240, top = Top;
+        while (left < end)
+        {
+            int surface = Terrain.Surface(Sample(left));
+            int right = left + 2;
+            while (right < end && Terrain.Surface(Sample(right)) == surface) right += 2;
+            Engine.FillRectangle(new Box(left, top + surface, right - left, 256 - surface), new Color(176, 0, 80, 255));
+            Engine.FillRectangle(new Box(left, top + surface, right - left, 1), new Color(224, 0, 144, 255));
+            left = right;
+        }
+    }
+}

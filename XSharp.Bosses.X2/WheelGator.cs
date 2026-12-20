@@ -1,0 +1,315 @@
+using XSharp.Engine;
+using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Enemies.Bosses;
+using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Games;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.Levels;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+using XSharp.Engine.Entities.Objects;
+using Body = XSharp.Bosses.X2.WheelGatorControl;
+using Phase = XSharp.Bosses.X2.WheelGatorControl.Phase;
+using Signal = XSharp.Bosses.X2.WheelGatorControl.Signal;
+using Contact = XSharp.Bosses.X2.WheelGatorContact;
+
+namespace XSharp.Bosses.X2;
+
+public sealed class WheelGator : Boss, IBossRoomPreparation, Body.ISensors
+{
+    private const string Overlay = "Overlay-5C";
+    private EntityReference<WheelGatorArena>? arena;
+    private Body.Hit? pendingHit;
+    private Keys previous;
+
+    public Body Control { get; private set; } = new();
+    public WheelGatorArena? Surface => arena?.Target;
+    public void PrepareRoom() => arena ??= WheelGatorArena.StartFor(this);
+    public int? DoorLandingY(Vector target) => Surface?.LandingY(target);
+    internal byte Sample(int x) => Surface?.Sample(x) ?? 0;
+
+    public override bool ControlsDoorIntroduction => true;
+    public override bool OwnsWeaponCollisionPass => true;
+    public override OriginalGame SoundGame => OriginalGame.X2;
+
+    [Precache]
+    internal static void Precache()
+    {
+        WheelGatorAtlas.Precache(Engine);
+        Engine.PrecacheEntityAssets<WheelGatorShot>();
+        Engine.PrecacheEntityAssets<WheelGatorArena>();
+        Engine.PrecacheNativeSoundContext(OriginalGame.X2);
+        Engine.PrecacheNativeSoundContext(OriginalGame.X2, Overlay);
+        Engine.PrecacheNativeMusic(OriginalGame.X2, 0x27, 0x1A);
+    }
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        DefaultDirection = Direction.LEFT;
+        SpawnFacedToPlayer = false;
+        SpriteSheetName = PaletteName = WheelGatorAtlas.Sheet;
+        SetAnimationNames("Body");
+        InitialAnimationName = "Body";
+    }
+
+    protected override void OnSpawn()
+    {
+        PaletteName = WheelGatorAtlas.Sheet;
+        base.OnSpawn();
+        Control = new();
+        PrepareRoom();
+        pendingHit = null;
+        previous = Keys.NONE;
+        KillOnOffscreen = false;
+        CanGoOutOfMapBounds = true;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
+        Visible = Animating = HealthHUD.Visible = false;
+        HitResponse = HitResponse.IGNORE;
+        ContactDamage = 0;
+    }
+
+    protected override void DoPhysics() { }
+    protected override void OnPlayBossBattleOST() { }
+    protected override Box GetHitbox() => Contact.Hitbox(Control);
+    protected override Box GetCollisionBox() => Contact.CollisionBox(Control);
+
+    internal static Vector FromQ8(int horizontal, int vertical) =>
+        new(FixedSingle.FromRawValue(horizontal << 8), FixedSingle.FromRawValue(vertical << 8));
+
+    internal static CollisionData MaterialAt(int x, int y) =>
+        Engine.World.ForegroundLayout.GetMapFrom(new Vector(x, y) + Consts.WORLD_OFFSET)
+            ?.CollisionData ?? CollisionData.NONE;
+
+    internal static byte Draw() => (byte)Engine.RNG.NextValue();
+
+    internal void PlayCue(byte command) => Engine.PlayNativeSound(SoundGame, command, "Wheel Gator",
+        GetType().FullName, command >= 0x70 ? Overlay : "Common", channelIndex: command == 0x15 ? 0 : null);
+
+    protected override void OnThink()
+    {
+        bool exploding = Exploding;
+        base.OnThink();
+        if (exploding)
+        {
+            if (!Exploding)
+            {
+                Control.Advance(new(0, 0, 0, 0, DefeatComplete: true), Draw);
+                KillOnNextFrame();
+            }
+            return;
+        }
+        var player = Engine.Player;
+        if (player == null) return;
+        var camera = Engine.Camera.LeftTop;
+        var before = Control.Current;
+        if (Control.Captured && (player.CaptureOwner != this || player.GodMode || player.NoClip || player.Dying))
+        {
+            player.ReleaseCaptureIntoFall(this);
+            Control.CancelCapture();
+        }
+
+        bool cleared = before == Phase.Entry && Engine.GameManager?.Context is CampaignContext campaign &&
+            (campaign.DefeatedMavericks.TryGetValue(SoundGame, out var stages) && stages.Contains(8) ||
+             Engine.HasNativeStageExitWeapon(SoundGame, 8));
+        var pressed = player.PhysicalKeys & ~previous;
+        previous = player.PhysicalKeys;
+        var input = new Body.Input(camera.X.Floor(), camera.Y.Floor(), player.Origin.X.Floor(), player.Origin.Y.Floor(),
+            RoomReady: true, PreviouslyCleared: cleared, PlayerOnWall: player.BlockedLeft || player.BlockedRight,
+            PlayerAlive: player.Alive && !player.Dying, Buttons: EscapeButtons(pressed),
+            ForceGuard: before == Phase.Decide && player.Landed && Engine.Entities.OfType<Weapon>().Any(w =>
+                w.Shooter == player && (w.Alive || w.Spawning) && !w.MarkedToRemove && w.BlocksWeaponSwitch),
+            DrillBlocked: before == Phase.Drill && WheelGatorShot.DrillBusy(this),
+            Frame: (byte)Engine.FrameCounter, Sensors: this);
+        int hp = Control.Health;
+        var result = Control.Advance(Surface?.Prepare(Control, input) ?? input, Draw);
+        bool Has(Signal signal) => (result.Signals & signal) != 0;
+        if (Has(Signal.StageClear))
+        {
+            Surface?.Clear();
+            EndPlacedIntroduction();
+            NotifyDefeated();
+            KillOnNextFrame();
+            return;
+        }
+        if (Has(Signal.StartRoom))
+        {
+            player.InputLocked = player.Invincible = true;
+            player.StopMoving();
+            if (Consts.ENABLE_OST) Engine.PlayNativeMusic(SoundGame, 0x27);
+            return;
+        }
+
+        if (Health != Control.Health) InitializeHealth(Control.Health);
+        if (Control.Current == Phase.Fill) HealthHUD.Visible = true;
+        if (Has(Signal.FillHealth)) PlayCue(0x15);
+        if (hp > Control.Health) PlayCue(0x21);
+        if (before == Phase.Fill && Has(Signal.ReleasePlayer))
+        {
+            if (Consts.ENABLE_OST) Engine.PlayNativeMusic(SoundGame, 0x1A);
+            OnStartBattle();
+        }
+        else HandleCapture(player, result);
+
+        SyncPosition();
+        Visible = true;
+        SetCurrentAnimationByName("Body", WheelGatorAnimation.Pose(Control.Drilling ? 0x62 : 0x61,
+            Control.Selector, Control.AnimationAge));
+        Animating = false;
+        PaletteName = Control.Flash > 0 && (Engine.FrameCounter & 2) != 0 ? "flashingPalette" : WheelGatorAtlas.Sheet;
+        Surface?.Handle(Control, result);
+        WheelGatorShot.Handle(this, result);
+        if (result.Spawn?.Kind == Body.ChildKind.Splash) PlayCue(0x14);
+        if (result.Spawn?.Kind is Body.ChildKind.SpitA or Body.ChildKind.SpitB) PlayCue(0x13);
+        if (before == Phase.Charge && (input.Frame & 15) == 0) PlayCue(0x71);
+        if (Has(Signal.Debris)) PlayCue(0x72);
+        if (Has(Signal.StartDefeat))
+        {
+            ClearChildren();
+            Die();
+        }
+    }
+
+    // $08:9450 saves newly pressed buttons before forced input. The bite
+    // distinguishes horizontal edges and counts at most one edge per update.
+    private static ushort EscapeButtons(Keys pressed) =>
+        (ushort)(((pressed & (Keys.LEFT | Keys.RIGHT)) != 0 ? 0x300 : 0) |
+            ((pressed & (Keys.UP | Keys.DOWN | Keys.ACTION_KEYS | Keys.LWS | Keys.RWS)) != 0 ? 0x8000 : 0));
+
+    private void HandleCapture(Player player, Body.Result result)
+    {
+        if ((result.Signals & Signal.Capture) != 0)
+        {
+            if (!player.TryCapture(this))
+            {
+                Control.CancelCapture();
+                return;
+            }
+            player.ShowCapturedHurtPose(this);
+            PlayCue(0x70);
+        }
+        if (player.CaptureOwner != this) return;
+        if ((result.Signals & Signal.FlipPlayer) != 0)
+            player.Direction = player.Direction == Direction.RIGHT ? Direction.LEFT : Direction.RIGHT;
+        if ((result.Signals & Signal.Bite) != 0 && player.DamageCapturedWithEnergy(this, 1, out var cue))
+            PlayCue(cue ?? 0x22);
+        if ((result.Signals & Signal.Flinch) != 0) player.ShowCapturedHurtPose(this);
+        if (result.PlayerY is int y)
+            player.SetCapturedPose(this, new Vector(result.PlayerX ?? player.Origin.X.Floor(), y), false, false);
+        if ((result.Signals & Signal.ReleasePlayer) != 0)
+            player.ReleaseCaptureIntoFall(this);
+    }
+
+    private void SyncPosition()
+    {
+        PlaceWithoutCollision(FromQ8(Control.X256, Control.Y256));
+        Direction = Control.FacingRight ? Direction.RIGHT : Direction.LEFT;
+        Velocity = FromQ8(Control.Horizontal, -Control.Upward);
+    }
+
+    (int, int, bool, bool) Body.ISensors.Terrain()
+    {
+        var (x, y, ground, wall) = WheelGatorTerrain.Resolve(Control, MaterialAt);
+        return (x, y, ground, wall);
+    }
+
+    byte Body.ISensors.WallMaterial() => WheelGatorTerrain.DrillTile(Control, MaterialAt);
+
+    bool Body.ISensors.CanGrab() => Engine.Player is { IsDamageImmune: false, TakingDamage: false } player &&
+        player.CanBeCapturedBy(this) && Contact.CanCapture(Control, player.Hitbox);
+
+    byte? Body.ISensors.Intercept()
+    {
+        foreach (var shot in Engine.Entities.OfType<Weapon>())
+        {
+            if (shot.Shooter != Engine.Player || !shot.Alive || shot.MarkedToRemove || shot.Damage <= 0 ||
+                !Contact.CanIntercept(Control, shot.Hitbox)) continue;
+            byte column = Column(shot);
+            if (Contact.Response(5, column) == Contact.Reflect)
+            {
+                shot.ReflectionSoundGame = SoundGame;
+                shot.Reflect();
+            }
+            else shot.Kill();
+            return column;
+        }
+        return null;
+    }
+
+    Body.Hit? Body.ISensors.ResolveContacts(bool submerged)
+    {
+        SyncPosition();
+        var player = Engine.Player;
+        ContactDamage = Control.ContactDamage;
+        if (!Control.Captured && ContactDamage > 0)
+        {
+            var target = player.MountedVehicle ?? player;
+            if (IntersectsHitboxes(target)) Hurt(target, ContactDamage);
+        }
+        HitResponse = submerged ? HitResponse.IGNORE : HitResponse.ACCEPT;
+        if (!submerged && pendingHit == null && !player.Dying) CheckOriginalWeapons();
+        var hit = pendingHit;
+        pendingHit = null;
+        return hit;
+    }
+
+    public override bool PlayNativeDamageSound(Sprite attacker, FixedSingle damage) => true;
+
+    private static byte Column(Sprite attacker) =>
+        attacker is INativeWeaponAttack { WeaponGame: OriginalGame.X2, UsesOriginalWeaponDamage: true,
+            NativeWeaponIndex: < Contact.ColumnCount } native ? native.NativeWeaponIndex : byte.MaxValue;
+
+    private byte? Response(Sprite attacker)
+    {
+        byte column = Column(attacker);
+        return column < Contact.ColumnCount ? Contact.Response(Control.ResistanceRow, column) :
+            Control.Flash > 0 ? (byte)0 : null;
+    }
+
+    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
+    {
+        if (IgnoreShots || Exploding || pendingHit != null || Control.Current <= Phase.Fill) return false;
+        byte? response = Response(attacker);
+        if (response is not (0 or Contact.Reflect)) return base.OnTakeDamage(attacker, ref damage);
+        if (attacker is Weapon weapon)
+        {
+            if (response == Contact.Reflect)
+            {
+                weapon.ReflectionSoundGame = SoundGame;
+                weapon.Reflect();
+            }
+            else NotifyBlockedWeapon(weapon);
+        }
+        damage = 0;
+        return false;
+    }
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        damage > 0 && Response(attacker) is byte code ? code == Contact.Reflect ? 0 : code :
+            base.GetWeaponDamage(attacker, damage);
+
+    protected override void OnDamaged(Sprite attacker, FixedSingle damage)
+    {
+        if (damage > 0)
+            pendingHit = new(Column(attacker), (byte)(Control.Health - Health.Floor()), attacker.Origin.X >= Origin.X);
+    }
+
+    protected override bool OnBreak() => false;
+
+    private void ClearChildren()
+    {
+        Engine.Player?.ReleaseCaptureIntoFall(this);
+        WheelGatorShot.Clear(this);
+    }
+
+    protected override void OnDeath()
+    {
+        ClearChildren();
+        Surface?.Clear();
+        arena = null;
+        base.OnDeath();
+    }
+}

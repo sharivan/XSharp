@@ -28,7 +28,9 @@ uses the stage 02 door and its linked entry hook. [Morph Moth](review/morph-moth
 enters through the stage 01 door and changes form in the same arena.
 [Bubble Crab](review/bubble-crab/README.md) runs in the stage 03 room with a moving waterline.
 [Magna Centipede](review/magna-centipede/README.md) uses the stage 05 door.
-[Crystal Snail](review/crystal-snail/README.md) uses stage 06 and its second door. [Blast Hornet](encounters/X3-BlastHornet.md) on stage
+[Crystal Snail](review/crystal-snail/README.md) uses stage 06 and its second door.
+[Wheel Gator](review/wheel-gator/README.md) uses the stage 08 door and a separate arena event.
+[Blast Hornet](encounters/X3-BlastHornet.md) on stage
 01, [Blizzard Buffalo](encounters/X3-BlizzardBuffalo.md) on stage 02,
 [Gravity Beetle](review/gravity-beetle/README.md) on stage 03,
 [Toxic Seahorse](review/toxic-seahorse/README.md) on stage 04,
@@ -43,12 +45,12 @@ X3 module with packaged checkpoint tests.
 | Game | Integrated stage or fortress fights | Other encounters with gameplay code |
 | --- | --- | --- |
 | [X1](X1.md) | Chill Penguin, Bosspider | Bee Blader (miniboss) and the scripted Vile encounter in the Intro. First-form Sigma has incomplete combat. |
-| [X2](X2.md) | Morph Moth (01), Wire Sponge (02), Bubble Crab (03), Flame Stag (04), Magna Centipede (05), Crystal Snail (06), Overdrive Ostrich (including stage 12) | Pararoid S-38, Sea Canthller and Chop Register use the enemy module. |
+| [X2](X2.md) | Morph Moth (01), Wire Sponge (02), Bubble Crab (03), Flame Stag (04), Magna Centipede (05), Crystal Snail (06), Overdrive Ostrich (including stage 12), Wheel Gator (08) | Pararoid S-38, Sea Canthller and Chop Register use the enemy module. |
 | [X3](X3.md) | Blast Hornet, Blizzard Buffalo, Gravity Beetle, Toxic Seahorse, Volt Catfish, Crush Crawfish, Tunnel Rhino, Neon Tiger | Stage 12 rematch routing remains open. |
 
-These seventeen integrated fights count each opponent once. Sixteen are stage Mavericks
-(16 of 24, or 66.7%) and one is a fortress boss. Fifteen belong to the
-23-controller batch below. The other eight controllers need stage integration.
+These eighteen integrated fights count each opponent once. Seventeen are stage Mavericks
+(17 of 24, or 70.8%) and one is a fortress boss. Sixteen belong to the
+23-controller batch below. The other seven controllers need stage integration.
 The table describes coverage in the Sandbox. The single-stage demo retains
 its own content scope. Each inventory details missing actions or presentation
 work. See the [Intro handoff](../parity/x1-intro/handoff.md) for the separate

@@ -33,6 +33,18 @@ public sealed class X2BossesModule : IGameContentModule
             if (variant != 0 || engine.CurrentStage == 12) return null;
             return engine.CreateBoss<MorphMoth>(origin)?.Target;
         }, typeof(MorphMoth));
+        // The paired placements share an origin but only $3C owns the door.
+        // Stage 12 requires its own teleport admission.
+        registry.Register(OriginalGame.X2, 0x45, (engine, variant, origin) =>
+        {
+            if (variant != 0 || engine.CurrentStage != 8) return null;
+            return engine.Entities.Create<WheelGatorArena>(new { Origin = origin })?.Target;
+        }, typeof(WheelGatorArena));
+        registry.Register(OriginalGame.X2, 0x3C, (engine, variant, origin) =>
+        {
+            if (variant != 0 || engine.CurrentStage != 8) return null;
+            return engine.CreateBoss<WheelGator>(origin)?.Target;
+        }, typeof(WheelGator));
         registry.Register(OriginalGame.X2, 0x34, (engine, variant, origin) =>
         {
             // Only stage 05 admits the body through the second door. The fortress uses a pad.

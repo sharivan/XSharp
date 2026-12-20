@@ -1,7 +1,7 @@
 # Wheel Gator | X2 room integration
 
 Static review of the supplied X2 USA image `637079014421563283CDED6AEAA0604597B2E33C`, level packages and C# controllers.
-The current `X2BossesModule.Register` has factories for 35 and 3E. Add two distinct placements for this fight.
+The notes below record the original integration plan. See the [stage 08 implementation and validation](../review/wheel-gator/README.md) and [door and timing audit](../review/wheel-gator/Timing.md) for current results and limits.
 
 ## Room ownership and camera
 

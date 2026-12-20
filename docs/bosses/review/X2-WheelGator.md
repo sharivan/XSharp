@@ -1,6 +1,6 @@
 # X2 Wheel Gator logic review
 
-The standalone `WheelGatorControl` follows the placed 3C body in the supplied X2
+The `WheelGatorControl` follows the placed 3C body in the supplied X2
 USA image, SHA-1 `637079014421563283CDED6AEAA0604597B2E33C`. The co-located
 45 placement runs a separate arena service. Stage 08 uses the normal entry
 gate. Stage 12 uses the rematch route.
@@ -75,5 +75,4 @@ slot fractions and global scheduling are outside this controller.
 
 `X2WheelGatorControlTests` covers entry, timers, arena pulses, action choices,
 marker offsets, capture and escape, drill contacts, guard, recoil, defeat and
-save continuation. The evidence here is static. These regressions do not
-establish a registered boss encounter or replay parity.
+save continuation. The [stage 08 integration](wheel-gator/README.md) exercises the packaged room separately. Whole-scene replay parity remains open.

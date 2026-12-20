@@ -1,0 +1,2316 @@
+{
+  "schema": "mmx2-wheel-gator-research-v1",
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "rom_sha256": "F3246755F608A1E1DC9C848B61DA3B824C7853B29B3BE40DF6FC7F2793A887ED",
+  "scope": "X2 USA events $3C and $45, projectile $1F and the stage 08 final gate. Static admission, wave, combat, animation, collision and audio evidence. Hashes reference the headerless supplied ROM. Live fight parity is unverified.",
+  "evidence": [
+    "docs/bosses/encounters/X2-WheelGator.md",
+    "docs/bosses/review/X2-WheelGator.md",
+    "docs/bosses/review/wheel-gator/Timing.md",
+    "docs/bosses/review/wheel-gator/README.md",
+    "docs/bosses/review/wheel-gator/Contact.md",
+    "docs/bosses/review/wheel-gator/Art.md",
+    "docs/bosses/review/wheel-gator/Arena.md",
+    "docs/bosses/review/wheel-gator/Children.md",
+    "tests/XSharp.LevelSmoke/WheelGatorSmoke.cs",
+    "XSharp.Tests/X2WheelGatorControlTests.cs"
+  ],
+  "symbols": [
+    {
+      "name": "WheelGator.PostTask",
+      "address": "00:81A0",
+      "kind": "Code",
+      "bytes": 12,
+      "encoding": "65816-entry",
+      "description": "Set task pointer and activation pair in the selected queue slot.",
+      "sha256": "03C2866048208A6B23C08C22E1C79DC24088DA2A9E92A76535BC9DBF35703AC1"
+    },
+    {
+      "name": "WheelGator.PostTaskLong",
+      "address": "00:81AC",
+      "kind": "Code",
+      "bytes": 10,
+      "encoding": "65816-entry",
+      "description": "Invoke the scheduler with direct page zero.",
+      "sha256": "2C3CB7C4CBD316F750ABB42A0DB8BA9B414D02AEB9AA8149B9EB670156CB0413"
+    },
+    {
+      "name": "WheelGator.PanCue",
+      "address": "00:851E",
+      "kind": "Code",
+      "bytes": 43,
+      "encoding": "65816-entry",
+      "description": "Clamp half the signed source distance to a signed pan.",
+      "sha256": "83A074FFA805ED097A67F1479237A17869912684FDEBFEF2121937A8EA3AC09C"
+    },
+    {
+      "name": "WheelGator.CenterCue",
+      "address": "00:8549",
+      "kind": "Code",
+      "bytes": 7,
+      "encoding": "65816-entry",
+      "description": "Request an unpanned cue.",
+      "sha256": "244D21F65B854C1E0DF3A0A8848131A2EE94FA72C0A3F4C5BF2AC7527984283C"
+    },
+    {
+      "name": "WheelGator.DoorTask",
+      "address": "00:9371",
+      "kind": "Code",
+      "bytes": 55,
+      "encoding": "65816-entry",
+      "description": "Set display shadows and wait on the transition pair, expecting $0F in stage 08.",
+      "sha256": "59E261F27B48B03AC600EF21F2118221D4BCE525AFBC866A4B4EFC235678E0E7"
+    },
+    {
+      "name": "WheelGator.LoadTask",
+      "address": "00:AD18",
+      "kind": "Code",
+      "bytes": 32,
+      "encoding": "65816-entry",
+      "description": "Schedule the room load at $00:AD38 with task offset $10.",
+      "sha256": "C99262F396DC7D71C5602D3E481201279500EBE8BA2484FD1643EE30EAC3B332"
+    },
+    {
+      "name": "WheelGator.LoadLookup",
+      "address": "00:AD38",
+      "kind": "Code",
+      "bytes": 55,
+      "encoding": "65816-entry",
+      "description": "Read the stage directory then $1F18, yielding the room resource list.",
+      "sha256": "3A72471C8D9EC0E9C861D54DA2846DDBE07F32F285A0CD189197A1F5B40B71F4"
+    },
+    {
+      "name": "WheelGator.WaveBackup",
+      "address": "00:D2AF",
+      "kind": "Code",
+      "bytes": 23,
+      "encoding": "65816-entry",
+      "description": "Preserve the $6000 block when $1F6A requests it.",
+      "sha256": "65542383AC9DD3FD85F7089054501DEADAEC96A0E3A11C33CB21DBB15265A5C6"
+    },
+    {
+      "name": "WheelGator.WaveRender",
+      "address": "00:D2C6",
+      "kind": "Code",
+      "bytes": 48,
+      "encoding": "65816-entry",
+      "description": "Consume $1F6C and submit $1F6D, $1F6E to Cx4 command $0C, then request transfer $A0.",
+      "sha256": "A3D1793AE270BFE7724BECD579669DC4070E0E81DA3E4DDE8532ADA72AD96491"
+    },
+    {
+      "name": "WheelGator.ProjectilePointer",
+      "address": "00:FA75",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Projectile $1F dispatch entry.",
+      "sha256": "D1BC3E8C0115F61246CB0CCDB7211111ED3C8A283C1727332DBD0C74D0BC90FE"
+    },
+    {
+      "name": "WheelGator.ProjectileStub",
+      "address": "00:FB33",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Dispatch projectile $1F.",
+      "sha256": "1A8B2F4704B6A5D6567666013C812F20D19F1743C81C31CDA8C908DBD970A262"
+    },
+    {
+      "name": "WheelGator.BodyPointer",
+      "address": "00:FC06",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Event $3C dispatch entry.",
+      "sha256": "B571A2363CF8ECCDD5E11967DB4FF95DB944199ED2A3CAA9CCFFF1F9E4854532"
+    },
+    {
+      "name": "WheelGator.ArenaPointer",
+      "address": "00:FC18",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Event $45 dispatch entry.",
+      "sha256": "B163C63B7CAA21F9BBCC013D78CA6A46F8CA0F42145A0C24889A42585BCBC57C"
+    },
+    {
+      "name": "WheelGator.BodyStub",
+      "address": "00:FD86",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Invoke event $3C.",
+      "sha256": "E7B5CCEB079B569C1C3DD47D880D7E11F45E7799169C4AF64CCF197780F2C87A"
+    },
+    {
+      "name": "WheelGator.ArenaStub",
+      "address": "00:FDB3",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Invoke event $45.",
+      "sha256": "265CA6DC0950F6923FA75465D8D3CF0D329FF9388FD238BDB9F25C6A3E2DF12F"
+    },
+    {
+      "name": "WheelGator.Door",
+      "address": "01:DF49",
+      "kind": "Code",
+      "bytes": 32,
+      "encoding": "65816-entry",
+      "description": "Dispatch vertical door states and manage removal.",
+      "sha256": "F5E7A97D7F1C0922553F6400200116E301A81E6A80B8A94B15CB6F2D58FA03D5"
+    },
+    {
+      "name": "WheelGator.DoorStates",
+      "address": "01:DF69",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "u16le",
+      "description": "Vertical door state addresses.",
+      "sha256": "FE0B1EC6140474C4BBF1A29A5008C7C8CCD84015FDE71F29DA6FA82EA870847C"
+    },
+    {
+      "name": "WheelGator.DoorInit",
+      "address": "01:DF77",
+      "kind": "Code",
+      "bytes": 81,
+      "encoding": "65816-entry",
+      "description": "Save the door center and configure the closed contact box.",
+      "sha256": "16342F63F189F699837659A3EE5896C401F0AE803090F1E8F5D1A20DD9DC4636"
+    },
+    {
+      "name": "WheelGator.DoorTouch",
+      "address": "01:DFC8",
+      "kind": "Code",
+      "bytes": 38,
+      "encoding": "65816-entry",
+      "description": "Gate entry on X state and overlap.",
+      "sha256": "E510A7B5644AC1A86361F613C674BD2805280CD79A8FE23A17C31A9226140288"
+    },
+    {
+      "name": "WheelGator.DoorAcquire",
+      "address": "01:DFEE",
+      "kind": "Code",
+      "bytes": 47,
+      "encoding": "65816-entry",
+      "description": "Hold the player and save speed before the stage gate.",
+      "sha256": "3AD02485623E7897FAE4448DB7FE730BBCAC9DBA10DB8BB910F0CA9A8DEF84A8"
+    },
+    {
+      "name": "WheelGator.DoorFreeze",
+      "address": "01:E01D",
+      "kind": "Code",
+      "bytes": 8,
+      "encoding": "65816-entry",
+      "description": "Keep $1F27 untouched on the final stage 08 door.",
+      "sha256": "44D43B6A12E7AF207046FE6CC58873B3F50732CE309B41299C5FD5E515582847"
+    },
+    {
+      "name": "WheelGator.DoorPools",
+      "address": "01:E025",
+      "kind": "Code",
+      "bytes": 61,
+      "encoding": "65816-entry",
+      "description": "Clear enemy, shot and weapon pools while keeping the $1518 pool on stage 08.",
+      "sha256": "6AD78B46FD288D4396F2DC824E6532310F92CDDAE80DFF544BE087CD8F407137"
+    },
+    {
+      "name": "WheelGator.DoorStart",
+      "address": "01:E062",
+      "kind": "Code",
+      "bytes": 55,
+      "encoding": "65816-entry",
+      "description": "Reveal the foreground, request audio transitions for bit 7, play $36.",
+      "sha256": "5D201EBB8EBD17BAE002C1493AB96B2D72A370A035504563D0CB953463237754"
+    },
+    {
+      "name": "WheelGator.DoorOpening",
+      "address": "01:E099",
+      "kind": "Code",
+      "bytes": 36,
+      "encoding": "65816-entry",
+      "description": "Advance through the terminal marker, reveal again and set crossing velocity.",
+      "sha256": "A2C33193A8D48B89A59001DF9883CC373FF13DD1DD2D454CFC44998A2E779407"
+    },
+    {
+      "name": "WheelGator.DoorLimits",
+      "address": "01:E0BD",
+      "kind": "Code",
+      "bytes": 14,
+      "encoding": "65816-entry",
+      "description": "Store door X plus eight as both horizontal scroll limits.",
+      "sha256": "8F1E56E36C9C84186CBE4B13AFF6D22FCF1AB2F201484B47C86DFB3452AE4966"
+    },
+    {
+      "name": "WheelGator.DoorSpecial",
+      "address": "01:E0CB",
+      "kind": "Code",
+      "bytes": 21,
+      "encoding": "65816-entry",
+      "description": "Schedule $00:9371 and prime the wave buffer only on the special route.",
+      "sha256": "DD666D8AAEA17B161D7B0EAF1A7B57D5695D422162283A77AA69A1FE1B7896C6"
+    },
+    {
+      "name": "WheelGator.DoorCrossing",
+      "address": "01:E0E0",
+      "kind": "Code",
+      "bytes": 22,
+      "encoding": "65816-entry",
+      "description": "Move the player and await exact camera alignment.",
+      "sha256": "57DBB139F8EA080BD4B2D2DF39A51C962B91BCFA2FE5B3A0336E63AD4B13058A"
+    },
+    {
+      "name": "WheelGator.DoorCloseStart",
+      "address": "01:E0F6",
+      "kind": "Code",
+      "bytes": 48,
+      "encoding": "65816-entry",
+      "description": "Select door animation 1, shift by 16 and play $37 on the final gate.",
+      "sha256": "FC4A6504B8E5277EF62EE37B391556C9C93D869EB61B92D74B5C63E7928AEA73"
+    },
+    {
+      "name": "WheelGator.DoorClosing",
+      "address": "01:E126",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816-entry",
+      "description": "Await the closing marker.",
+      "sha256": "2FC83D12EB1180C0ABFA26224E4772717CCCAC87BD08954CDF241335F92CD82F"
+    },
+    {
+      "name": "WheelGator.DoorRelease",
+      "address": "01:E133",
+      "kind": "Code",
+      "bytes": 67,
+      "encoding": "65816-entry",
+      "description": "Restore the closed maps, player control, pool latches and saved speed.",
+      "sha256": "59D87E89C175DCBE4C4083C82454667418B8481FC7605459C0A83E54DE707D54"
+    },
+    {
+      "name": "WheelGator.DoorClearGate",
+      "address": "01:E176",
+      "kind": "Code",
+      "bytes": 15,
+      "encoding": "65816-entry",
+      "description": "Check stage and variant before setting the ready latch.",
+      "sha256": "076D5F734C1ED4309A6FF565E904A77C278BDD6E5756F66E3EF184C169D02188"
+    },
+    {
+      "name": "WheelGator.DoorReady",
+      "address": "01:E185",
+      "kind": "Code",
+      "bytes": 7,
+      "encoding": "65816-entry",
+      "description": "Store $80 at $1F62 once the final stage 08 door closes.",
+      "sha256": "53780A6F548537C90F8025251E0EAFFCC6D92045B9387D77DAF2DD488AC11E98"
+    },
+    {
+      "name": "WheelGator.DoorWriteClosed",
+      "address": "01:E192",
+      "kind": "Code",
+      "bytes": 174,
+      "encoding": "65816-entry",
+      "description": "Apply the stage-indexed three map rows twice.",
+      "sha256": "372428009691F93DAB4C49084C448A14AB378ABE6061F548D1B39A1C614EB738"
+    },
+    {
+      "name": "WheelGator.DoorWriteOpen",
+      "address": "01:E240",
+      "kind": "Code",
+      "bytes": 198,
+      "encoding": "65816-entry",
+      "description": "Apply six foreground map IDs indexed by the low seven selector bits.",
+      "sha256": "D49754D539D2C535BE993EE85200EC12BB9AD88B44A9A8426EAA6DBAB47CACCE"
+    },
+    {
+      "name": "WheelGator.DoorGate",
+      "address": "01:E306",
+      "kind": "Code",
+      "bytes": 23,
+      "encoding": "65816-entry",
+      "description": "Return zero for stage 08, event $07 with bit 7 set.",
+      "sha256": "218080D4C50677D481908910D4D2EA03231F76415A3B6CA28085861C6CC25E7A"
+    },
+    {
+      "name": "WheelGator.DoorSurface",
+      "address": "01:E31D",
+      "kind": "Code",
+      "bytes": 40,
+      "encoding": "65816-entry",
+      "description": "Clear the 128-byte ring and copy 32 pattern bytes from $2F:9FE0.",
+      "sha256": "DE8465BAEB186F77091F9ABD10D5F719CDBA20583D992064BD1775C20F488F17"
+    },
+    {
+      "name": "WheelGator.Body",
+      "address": "03:B65D",
+      "kind": "Code",
+      "bytes": 9,
+      "encoding": "65816-entry",
+      "description": "Dispatch the masked event variant.",
+      "sha256": "13AF2D1FDA6EFC17714C92D2D433331E14A027B2A5A83689C00749A79DE4F87E"
+    },
+    {
+      "name": "WheelGator.BodyRoles",
+      "address": "03:B666",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Main body dispatch.",
+      "sha256": "E9A3919B0A99CFAD0DFB2E5797EBEF91B8BF86B8E669A46ADBA618E11C236EAA"
+    },
+    {
+      "name": "WheelGator.BodyDispatch",
+      "address": "03:B668",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Select arrival, combat or defeat.",
+      "sha256": "AA882FB4640229CE2AE977B3F311DEE07B17927113AF8440E915F1C6DE1F1778"
+    },
+    {
+      "name": "WheelGator.BodyStates",
+      "address": "03:B66D",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "u16le",
+      "description": "Three body states.",
+      "sha256": "540D2A5584B49F2CE9801C2E357E32AA9781BAE08D74458B94C665E995B3399D"
+    },
+    {
+      "name": "WheelGator.Admission",
+      "address": "03:B673",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Select initial request, wait or introduction.",
+      "sha256": "ECE461CE43F8332C6CE9DA2277E76D5F2CEECA4DCA8044555D4E98FD2696AF59"
+    },
+    {
+      "name": "WheelGator.AdmissionStates",
+      "address": "03:B678",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "u16le",
+      "description": "Introduction subroutines.",
+      "sha256": "387190189C4C623892A8938722BD26E93564832D28CEB943DE484AC2DC9FD00C"
+    },
+    {
+      "name": "WheelGator.ReadyGate",
+      "address": "03:B67E",
+      "kind": "Code",
+      "bytes": 19,
+      "encoding": "65816-entry",
+      "description": "Rematches bypass both $1F62 bit 7 and $1FC1 bit 6.",
+      "sha256": "24913998CE57F66B274E0EB1D5BF7D83BD4CEE89B65CFB549A32ACEF567E095F"
+    },
+    {
+      "name": "WheelGator.StartRoom",
+      "address": "03:B691",
+      "kind": "Code",
+      "bytes": 26,
+      "encoding": "65816-entry",
+      "description": "Lock the player, select overlay $5C and conditionally play track $27.",
+      "sha256": "1D0A1298C739E5C80E2BD90039FCA7B845CEFB0636025199FA96A2D91FA783E3"
+    },
+    {
+      "name": "WheelGator.LoadRoom",
+      "address": "03:B6AB",
+      "kind": "Code",
+      "bytes": 16,
+      "encoding": "65816-entry",
+      "description": "Request task 1 outside rematches.",
+      "sha256": "866F216344CD020FB8107AC114765ECE6A1E851DF6B24C9B8276395AFCE603EE"
+    },
+    {
+      "name": "WheelGator.AwaitTask",
+      "address": "03:B6BB",
+      "kind": "Code",
+      "bytes": 57,
+      "encoding": "65816-entry",
+      "description": "Test byte $0040 before initializing combat fields, palette and timers.",
+      "sha256": "0C5075C481E028519A26D140763E57403D834184A52D90EFDFB24B875578BD08"
+    },
+    {
+      "name": "WheelGator.Place",
+      "address": "03:B6F4",
+      "kind": "Code",
+      "bytes": 45,
+      "encoding": "65816-entry",
+      "description": "Set X to camera plus 184 and Y to camera plus 240, retaining the camera Y origin.",
+      "sha256": "56421F9FB68EA19F5AC020CE63FE38C57FF9DA5927F4779E72874D9B63A1ECAF"
+    },
+    {
+      "name": "WheelGator.IntroDispatch",
+      "address": "03:B721",
+      "kind": "Code",
+      "bytes": 10,
+      "encoding": "65816-entry",
+      "description": "Execute the current introduction action, then render.",
+      "sha256": "A210DFBB63F0F900505516709B2A3BC8AB4397B207DD56976C86F857F7010FCF"
+    },
+    {
+      "name": "WheelGator.IntroStates",
+      "address": "03:B72B",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "u16le",
+      "description": "Launch, rise, fall and fill.",
+      "sha256": "9CA96EED6247DFB960EC555481A2F8FC96D0C3DA907D42E97FC1A5BB9C7FD1A8"
+    },
+    {
+      "name": "WheelGator.IntroLaunch",
+      "address": "03:B733",
+      "kind": "Code",
+      "bytes": 25,
+      "encoding": "65816-entry",
+      "description": "Select 5, launch with $0800 upward and $40 gravity, fall through to movement.",
+      "sha256": "8013225276F867FC6D26DAE693A114833808E8CBE14C9761A4224766D7A40DB6"
+    },
+    {
+      "name": "WheelGator.IntroRise",
+      "address": "03:B74C",
+      "kind": "Code",
+      "bytes": 29,
+      "encoding": "65816-entry",
+      "description": "Transfer to selector 7 on negative vertical speed, then check the surface.",
+      "sha256": "4C3DA0CD3DEF62CDE517FED336AC67D8F5BAB58D70571DCF54C1CB6DCFE8DA53"
+    },
+    {
+      "name": "WheelGator.IntroFall",
+      "address": "03:B769",
+      "kind": "Code",
+      "bytes": 58,
+      "encoding": "65816-entry",
+      "description": "Land, splash and select 9 with a 60-update delay.",
+      "sha256": "BAC0A86F13D0D94AD58A97E034FCFCAC0FAC4620712A04CED6544CB687D835C5"
+    },
+    {
+      "name": "WheelGator.Fill",
+      "address": "03:B7A3",
+      "kind": "Code",
+      "bytes": 28,
+      "encoding": "65816-entry",
+      "description": "Increment HP every two updates and request $15.",
+      "sha256": "074EE9EACDA2E168EDD658F93BD4AC5ACF1FE791D533051E92C4493BEA11189D"
+    },
+    {
+      "name": "WheelGator.StartFight",
+      "address": "03:B7BF",
+      "kind": "Code",
+      "bytes": 30,
+      "encoding": "65816-entry",
+      "description": "Force the first dive, release X and conditionally request track $1A.",
+      "sha256": "9F2DB862BE057AA0F10FCEA86E5E6BD1887D7B3F5D048935E2D4B1116BFFA2F5"
+    },
+    {
+      "name": "WheelGator.Combat",
+      "address": "03:B7DD",
+      "kind": "Code",
+      "bytes": 17,
+      "encoding": "65816-entry",
+      "description": "Apply the player gate and dispatch the action.",
+      "sha256": "7E84ED81B6FDD234A73F1113D35E633F4D0AF02CCA8FDF104AC1478E1AE7FD6B"
+    },
+    {
+      "name": "WheelGator.Receiver",
+      "address": "03:B7EE",
+      "kind": "Code",
+      "bytes": 24,
+      "encoding": "65816-entry",
+      "description": "Test player contact then select ordinary, guard or hurt response row.",
+      "sha256": "8A90758647A588B804394FFD529C3AEDD613B2DB5AEEA4BC9CACEDEB7E1324D3"
+    },
+    {
+      "name": "WheelGator.Hit",
+      "address": "03:B806",
+      "kind": "Code",
+      "bytes": 22,
+      "encoding": "65816-entry",
+      "description": "Run weapon collision, request $21 and branch on remaining HP.",
+      "sha256": "C15FA2652D8AB9E1AAA0EF404096053A6874EC946757B08D1B72D2FCA8E64CCA"
+    },
+    {
+      "name": "WheelGator.Weakness",
+      "address": "03:B81C",
+      "kind": "Code",
+      "bytes": 26,
+      "encoding": "65816-entry",
+      "description": "Select recoil for weapon columns $0C or $15.",
+      "sha256": "D9C5ADD7A15827147C0A399A2DA18EAC03B9B486F38BC10865CEF04AF039F5F8"
+    },
+    {
+      "name": "WheelGator.AfterHit",
+      "address": "03:B836",
+      "kind": "Code",
+      "bytes": 8,
+      "encoding": "65816-entry",
+      "description": "Tick the damage flash before rendering.",
+      "sha256": "D067D4B0425CFA79811A0FEB964AE9858972D4985DF52D903F97DAAEC0D66956"
+    },
+    {
+      "name": "WheelGator.Lethal",
+      "address": "03:B83E",
+      "kind": "Code",
+      "bytes": 60,
+      "encoding": "65816-entry",
+      "description": "Restore normal art, release the hold flag, select 10 and enter defeat.",
+      "sha256": "175B22F89343ECB26DFFFE7052E6441A0FABC1556555DA6E21040643778BEBB1"
+    },
+    {
+      "name": "WheelGator.Actions",
+      "address": "03:B87A",
+      "kind": "Data",
+      "bytes": 16,
+      "encoding": "u16le",
+      "description": "Eight combat actions.",
+      "sha256": "11AD6A89BA1858E40F3D7ABDD80903B4162796A08B1A2B37CBD57F4AFCD26C9C"
+    },
+    {
+      "name": "WheelGator.Decide",
+      "address": "03:B88A",
+      "kind": "Code",
+      "bytes": 42,
+      "encoding": "65816-entry",
+      "description": "Use forced guard or select one of two weighted rows.",
+      "sha256": "415AC7D0F3F877ABA47B57911C88BCA888F7193A3D498F24235D43327CDE1A5C"
+    },
+    {
+      "name": "WheelGator.DrawAttack",
+      "address": "03:B8B4",
+      "kind": "Code",
+      "bytes": 34,
+      "encoding": "65816-entry",
+      "description": "Redraw the previous action and restore the body descriptor.",
+      "sha256": "24FE8DA6949F0743A34533621F197C9BEBADC760D1BF1FDAA00E59D11BA47249"
+    },
+    {
+      "name": "WheelGator.Recoil",
+      "address": "03:B8D6",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Dispatch recoil substates.",
+      "sha256": "756AC596D850672BB5C59E5C9D4A1B406A2F8CEFA2BEE31F4D5033DED590B40F"
+    },
+    {
+      "name": "WheelGator.RecoilStates",
+      "address": "03:B8DB",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "u16le",
+      "description": "Start, fall and wait.",
+      "sha256": "D38442F7532A7BB167E37A4EF330D7541019FE13D135F6CAD24251E6EE3E1326"
+    },
+    {
+      "name": "WheelGator.RecoilStart",
+      "address": "03:B8E1",
+      "kind": "Code",
+      "bytes": 70,
+      "encoding": "65816-entry",
+      "description": "Restore body, clear capture and launch away from X.",
+      "sha256": "34FBAEA3E8E74EC2EFB6F797B4F8E0F1D968AAECBC9B68D901EC73A1273AC9C4"
+    },
+    {
+      "name": "WheelGator.RecoilFall",
+      "address": "03:B927",
+      "kind": "Code",
+      "bytes": 41,
+      "encoding": "65816-entry",
+      "description": "Set gravity and resolve floor before side contacts.",
+      "sha256": "E9DE0B9457C050882E6AF25EAF330383CCEC9B0C12AAB644D58FA77B812E9051"
+    },
+    {
+      "name": "WheelGator.RecoilWait",
+      "address": "03:B950",
+      "kind": "Code",
+      "bytes": 14,
+      "encoding": "65816-entry",
+      "description": "Force dive after the terminal marker.",
+      "sha256": "1A9E92B310BB37463EE4C4475AE4D02EEFAC267711154D098D8A7BD3B70220BB"
+    },
+    {
+      "name": "WheelGator.Dive",
+      "address": "03:B95E",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Dispatch dive substates.",
+      "sha256": "89DA85DDF552167234FCFC60622517B19E4094490101C6099FAD97CBC3C2413B"
+    },
+    {
+      "name": "WheelGator.DiveStates",
+      "address": "03:B963",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "u16le",
+      "description": "Windup, animation, sink and wave wait.",
+      "sha256": "77E2279D037E1CD6E658C84BFE12DDE3FA2C9DB96F7FE10BCE8E10609C7B004F"
+    },
+    {
+      "name": "WheelGator.WaveStart",
+      "address": "03:B96B",
+      "kind": "Code",
+      "bytes": 16,
+      "encoding": "65816-entry",
+      "description": "Request the arena pulse, face X and select 4.",
+      "sha256": "73141CC31D4D30ED51C0C0943610D9BB68601CC8F05DC652543D40A649CC31E0"
+    },
+    {
+      "name": "WheelGator.DiveWindup",
+      "address": "03:B97B",
+      "kind": "Code",
+      "bytes": 57,
+      "encoding": "65816-entry",
+      "description": "At marker bit 7, set downward speed $0140 and request splash at Y minus 16.",
+      "sha256": "3FF9E542221DA947C0F85555FFCEE30B13B812631B600F773DC4B3BC1DFC9E31"
+    },
+    {
+      "name": "WheelGator.Sink",
+      "address": "03:B9B4",
+      "kind": "Code",
+      "bytes": 42,
+      "encoding": "65816-entry",
+      "description": "Lock weapon reception while descending for 224 updates, then request submerged role.",
+      "sha256": "70E61CA94605CE4D0A12B87F04716475500343CF9FB72648BF082756C0CC91DC"
+    },
+    {
+      "name": "WheelGator.WaitWave",
+      "address": "03:B9DE",
+      "kind": "Code",
+      "bytes": 46,
+      "encoding": "65816-entry",
+      "description": "Await $1F53 clear, then test X height and side contacts for the lure.",
+      "sha256": "DCF81BE0393BAF8FCF01B4C9F4B86F848D99DF3AF314035CCFB8A96EDA815581"
+    },
+    {
+      "name": "WheelGator.Ambush",
+      "address": "03:BA0C",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Dispatch the leap and bite substates.",
+      "sha256": "4E898F8150C4EC5126C341DB048355C5EE3DAC3510F6039E41C679033CC6318B"
+    },
+    {
+      "name": "WheelGator.AmbushStates",
+      "address": "03:BA11",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "u16le",
+      "description": "Seven leap, capture and escape states.",
+      "sha256": "26ABDDDA943409DA743391A639E3FBD5D0F42A94E433CE31845FF0863DAFEDE1"
+    },
+    {
+      "name": "WheelGator.AmbushLaunch",
+      "address": "03:BA1F",
+      "kind": "Code",
+      "bytes": 44,
+      "encoding": "65816-entry",
+      "description": "Start at player X and camera Y plus 256.",
+      "sha256": "5487441D4087C499C84765CEF20EAF48ED623C1DDE35AFB2FCADF6DCB7CDF1F5"
+    },
+    {
+      "name": "WheelGator.Rise",
+      "address": "03:BA4B",
+      "kind": "Code",
+      "bytes": 28,
+      "encoding": "65816-entry",
+      "description": "Skip the capture test at the apex.",
+      "sha256": "EBD40425AEA69AFD4E6D611D0963F95D3847BA2C3D18ADC2CF25DBE587D8349D"
+    },
+    {
+      "name": "WheelGator.RisingGrab",
+      "address": "03:BA67",
+      "kind": "Code",
+      "bytes": 39,
+      "encoding": "65816-entry",
+      "description": "Substitute the mouth box for ascending capture only.",
+      "sha256": "6B8376A9FF4CA06002C93295EC81E192D68D75AD06B9E3AD6D0E47E9193160A1"
+    },
+    {
+      "name": "WheelGator.RisingCapture",
+      "address": "03:BA8E",
+      "kind": "Code",
+      "bytes": 40,
+      "encoding": "65816-entry",
+      "description": "Hold X, request $70, select 6 and update the splash detector.",
+      "sha256": "EB9A26A646D352CB396A732462DB709C74135115CB8BD26CFBF8A1E08AB62AA1"
+    },
+    {
+      "name": "WheelGator.Fall",
+      "address": "03:BAB6",
+      "kind": "Code",
+      "bytes": 65,
+      "encoding": "65816-entry",
+      "description": "Splash and branch to pull-down or a fresh attack.",
+      "sha256": "D4508879EF2872E3EB36E55957C43ADA1D3D721DFBDCDB3347DCDEE25BE80845"
+    },
+    {
+      "name": "WheelGator.FallingGrab",
+      "address": "03:BAF7",
+      "kind": "Code",
+      "bytes": 39,
+      "encoding": "65816-entry",
+      "description": "Check capture only before landing.",
+      "sha256": "6B8376A9FF4CA06002C93295EC81E192D68D75AD06B9E3AD6D0E47E9193160A1"
+    },
+    {
+      "name": "WheelGator.FallingCapture",
+      "address": "03:BB1E",
+      "kind": "Code",
+      "bytes": 37,
+      "encoding": "65816-entry",
+      "description": "Set the hold and align X with the mouth.",
+      "sha256": "056FF521B477485ABCEC970C0A5E096019A4C1C08D62B46044480E77A64871DA"
+    },
+    {
+      "name": "WheelGator.PullDown",
+      "address": "03:BB43",
+      "kind": "Code",
+      "bytes": 36,
+      "encoding": "65816-entry",
+      "description": "Descend until deeper than camera Y plus 224, then set 80.",
+      "sha256": "16A59795AF404F4C84315B33CECF2BB80E03E5AA49D10D1DA21D07618ED93FB9"
+    },
+    {
+      "name": "WheelGator.Bite",
+      "address": "03:BB67",
+      "kind": "Code",
+      "bytes": 42,
+      "encoding": "65816-entry",
+      "description": "Apply one point when the counter expires and reload 64.",
+      "sha256": "559E8079B5A2C474F4D3C6AD59CFC7E60E4C8CCCA351DE7937C8EF1884377B57"
+    },
+    {
+      "name": "WheelGator.Struggle",
+      "address": "03:BB91",
+      "kind": "Code",
+      "bytes": 52,
+      "encoding": "65816-entry",
+      "description": "Count held $CFF0 updates, flipping the stored facing on $0300.",
+      "sha256": "11CC36A2AF75946AD7DD136DA20040CAF2868E9231664519B6BB0C64AB4DFF9F"
+    },
+    {
+      "name": "WheelGator.Escape",
+      "address": "03:BBC5",
+      "kind": "Code",
+      "bytes": 38,
+      "encoding": "65816-entry",
+      "description": "Lift X to camera Y plus 184, release and set 96.",
+      "sha256": "5EDB24C8F86D1EB451A63DD0A589E3054A03A0D44BD5D318FC50F8B9C9296583"
+    },
+    {
+      "name": "WheelGator.Retry",
+      "address": "03:BBEB",
+      "kind": "Code",
+      "bytes": 63,
+      "encoding": "65816-entry",
+      "description": "Consume the first wait tick immediately, then launch at X plus or minus 96.",
+      "sha256": "4E9A320DEFB11324DF75ED86E3CD351FA17FC9F84573946CD180E013D4A59422"
+    },
+    {
+      "name": "WheelGator.Lure",
+      "address": "03:BC2A",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Dispatch the delayed leap.",
+      "sha256": "D523E02DFD51866DAB315D9EC17A5B3B356BE7740C6353CA5CB1F6B1D9B4D0D4"
+    },
+    {
+      "name": "WheelGator.LureStates",
+      "address": "03:BC2F",
+      "kind": "Data",
+      "bytes": 4,
+      "encoding": "u16le",
+      "description": "Spawn and wait.",
+      "sha256": "73186702F4F91ACED61E6D883A5512C786EAD3EE7299656BE832B101AEE44B6A"
+    },
+    {
+      "name": "WheelGator.LureSpawn",
+      "address": "03:BC33",
+      "kind": "Code",
+      "bytes": 27,
+      "encoding": "65816-entry",
+      "description": "Request role $02 and set the 112-update delay.",
+      "sha256": "0226A8BF10DC6D59CCCE96C1B8FAD8180D6C150B842E24DE004F4F99A1B599D5"
+    },
+    {
+      "name": "WheelGator.LureWait",
+      "address": "03:BC4E",
+      "kind": "Code",
+      "bytes": 11,
+      "encoding": "65816-entry",
+      "description": "Switch to ambush on expiry.",
+      "sha256": "ABF058FC29FC16999C9D9953D1FEF04E7B7DA010BBA8EEE0836C6557A1A8BB26"
+    },
+    {
+      "name": "WheelGator.Volley",
+      "address": "03:BC59",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Dispatch wheel throw substates.",
+      "sha256": "8185DB39245B88A4FBC4288AFD28633A8678B11042BCBFCCDE80924B5239B33D"
+    },
+    {
+      "name": "WheelGator.VolleyStates",
+      "address": "03:BC5E",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "u16le",
+      "description": "Three wheel throw routines.",
+      "sha256": "3A95CB924BCFAE3C18FC08EB822BB05B47BDD7961E119EAA7E7FE8D8AB053E19"
+    },
+    {
+      "name": "WheelGator.VolleyStart",
+      "address": "03:BC64",
+      "kind": "Code",
+      "bytes": 25,
+      "encoding": "65816-entry",
+      "description": "Choose two or four wheels from the low two random bits.",
+      "sha256": "763D76C4F21E211AF83C9E6CEA8E41A02C2F8AC2587A2AFE0A99AA86FEF62A27"
+    },
+    {
+      "name": "WheelGator.VolleyThrow",
+      "address": "03:BC7D",
+      "kind": "Code",
+      "bytes": 72,
+      "encoding": "65816-entry",
+      "description": "Face X and alternate roles 4 and 6 on animation marker bit 6.",
+      "sha256": "661B5290B4987B6901B000F9509A0F73872D350E520E996BDC6EEF9B029A7768"
+    },
+    {
+      "name": "WheelGator.VolleyWait",
+      "address": "03:BCC5",
+      "kind": "Code",
+      "bytes": 12,
+      "encoding": "65816-entry",
+      "description": "Wait 60 updates after the final throw.",
+      "sha256": "7D16551AD9AF3B1289A4C110A1D8CD9EAA13AA9AD2AC2F666A5440D9D5B09BE2"
+    },
+    {
+      "name": "WheelGator.Drill",
+      "address": "03:BCD1",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Dispatch drill substates.",
+      "sha256": "494EBAB19CF5F48CE68EDBC88E13A9AC35F55E18BDCE33C107E3084C8444C299"
+    },
+    {
+      "name": "WheelGator.DrillStates",
+      "address": "03:BCD6",
+      "kind": "Data",
+      "bytes": 18,
+      "encoding": "u16le",
+      "description": "Nine charge and wall contact states.",
+      "sha256": "0DE0A41184DA278EB72863E360156A8BE5098A498ADB53A3059DA6DCDD55B8C3"
+    },
+    {
+      "name": "WheelGator.DrillStart",
+      "address": "03:BCE8",
+      "kind": "Code",
+      "bytes": 72,
+      "encoding": "65816-entry",
+      "description": "Wait for $1F55 to clear and test the 56-pixel forward offset before launch.",
+      "sha256": "D44718917FED750BB5BA9FA02A1BCF66B5FDFB5132BDADE0D3479EFFB8F25D8F"
+    },
+    {
+      "name": "WheelGator.DrillRise",
+      "address": "03:BD30",
+      "kind": "Code",
+      "bytes": 24,
+      "encoding": "65816-entry",
+      "description": "Ascend with the narrowed body.",
+      "sha256": "DF7A8F8F0EDCF89C200B671C06FE4782DFE453D81A5836C86C249F164C7DF449"
+    },
+    {
+      "name": "WheelGator.DrillAlign",
+      "address": "03:BD48",
+      "kind": "Code",
+      "bytes": 43,
+      "encoding": "65816-entry",
+      "description": "Align the body with the wall approach.",
+      "sha256": "7852737CA69CE115AF7080BA6314610B3B9644B90CB7EC900578EA6208BB7402"
+    },
+    {
+      "name": "WheelGator.DrillWindup",
+      "address": "03:BD73",
+      "kind": "Code",
+      "bytes": 68,
+      "encoding": "65816-entry",
+      "description": "Synchronize $1F38 and change to group $62.",
+      "sha256": "4449CF48C3C24CA7474481AB28A8609D079EB2F56E6A0657FB917AF9637E4BB2"
+    },
+    {
+      "name": "WheelGator.DrillCharge",
+      "address": "03:BDB7",
+      "kind": "Code",
+      "bytes": 70,
+      "encoding": "65816-entry",
+      "description": "Move horizontally at $0380, request $71 every 16 ticks and test tile $3E.",
+      "sha256": "AE2713BDAA0CB4F3A55330AA85A4592CA8675051D7F7F2D8A1EF3938F7F784F0"
+    },
+    {
+      "name": "WheelGator.Grind",
+      "address": "03:BDFD",
+      "kind": "Code",
+      "bytes": 40,
+      "encoding": "65816-entry",
+      "description": "Apply the wall edit and request $72 every four ticks during contact.",
+      "sha256": "3F9E6E62CD04A305AA7FA10F4428F8C1989B7B543844D5683062146379C0EB3A"
+    },
+    {
+      "name": "WheelGator.DrillDrop",
+      "address": "03:BE25",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816-entry",
+      "description": "Restore the ordinary art.",
+      "sha256": "54804F9711F6B9A4D845540E031D7B483AADC4D3D41C6642C5B57825D4B159A5"
+    },
+    {
+      "name": "WheelGator.DrillFall",
+      "address": "03:BE32",
+      "kind": "Code",
+      "bytes": 27,
+      "encoding": "65816-entry",
+      "description": "Check the floor after wall contact.",
+      "sha256": "88B5B5FA8C42F3DB98395CDD42A23E490914D3E92697EDE63BF4BCC96AC02230"
+    },
+    {
+      "name": "WheelGator.DrillRecover",
+      "address": "03:BE4D",
+      "kind": "Code",
+      "bytes": 12,
+      "encoding": "65816-entry",
+      "description": "Return to decision.",
+      "sha256": "7BB7B07A237CADEFB1EA2678EF6B51B44C676478F346F862136A701AE6A8C029"
+    },
+    {
+      "name": "WheelGator.Guard",
+      "address": "03:BE59",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Dispatch swallow substates.",
+      "sha256": "EF001295F4B94E75EDDC6D96346904E12A170A3BCC7F82B8A4586DCD9E4C6750"
+    },
+    {
+      "name": "WheelGator.GuardStates",
+      "address": "03:BE5E",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "u16le",
+      "description": "Seven swallowing routines.",
+      "sha256": "592BAA7CB4D18B5D2B50A6BA65E2BB0CD11EABA2E6C84A170059AC05482B7073"
+    },
+    {
+      "name": "WheelGator.GuardOpen",
+      "address": "03:BE6C",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816-entry",
+      "description": "Begin the guard.",
+      "sha256": "460231FD140B062D7B32654FF7785DD21D1118D432F2AE396217BABA2D1BE778"
+    },
+    {
+      "name": "WheelGator.GuardWindup",
+      "address": "03:BE79",
+      "kind": "Code",
+      "bytes": 19,
+      "encoding": "65816-entry",
+      "description": "Wait for the open mouth.",
+      "sha256": "219583F1E7BDC8675E56587D94B8268044E6FB9D71838ABC7D4C962EF3ED5365"
+    },
+    {
+      "name": "WheelGator.Intercept",
+      "address": "03:BE8C",
+      "kind": "Code",
+      "bytes": 21,
+      "encoding": "65816-entry",
+      "description": "Test for incoming shots.",
+      "sha256": "A7C22EC25C5AFE6F31A64E58B7A375D198EEF5DBB131FE63AB6E9BA6C9A32F58"
+    },
+    {
+      "name": "WheelGator.ScanShots",
+      "address": "03:BEA1",
+      "kind": "Code",
+      "bytes": 53,
+      "encoding": "65816-entry",
+      "description": "Inspect player slots starting at $10D8.",
+      "sha256": "B882D162B3E39BD27757D2C288981147F9F65B21774F6337DA6F46CAA518F220"
+    },
+    {
+      "name": "WheelGator.StoreShot",
+      "address": "03:BED6",
+      "kind": "Code",
+      "bytes": 29,
+      "encoding": "65816-entry",
+      "description": "Store the payload in $1F56.",
+      "sha256": "254E41F9129BE5089D349E525A2C808851F9CEBD5E1414CD21B44D6F630F407E"
+    },
+    {
+      "name": "WheelGator.Swallow",
+      "address": "03:BEF3",
+      "kind": "Code",
+      "bytes": 34,
+      "encoding": "65816-entry",
+      "description": "Transition to digestion.",
+      "sha256": "9F06D39DA1D1CA42CECA969F23A6B93C52C22F85F5C5F1E823BE382B531FD52D"
+    },
+    {
+      "name": "WheelGator.Digest",
+      "address": "03:BF15",
+      "kind": "Code",
+      "bytes": 49,
+      "encoding": "65816-entry",
+      "description": "Prepare the return shot.",
+      "sha256": "CB21E19E9284944E983A3946CC6C373646114744A64A4AD7B508AB7AA20F23D6"
+    },
+    {
+      "name": "WheelGator.Spit",
+      "address": "03:BF46",
+      "kind": "Code",
+      "bytes": 82,
+      "encoding": "65816-entry",
+      "description": "Choose the projectile role and request $13 after the allocation attempt.",
+      "sha256": "F68CA995ED8700B3DD96F44610DF81E32AE62ACFC1AF4A858B03DDBE10CA1D9E"
+    },
+    {
+      "name": "WheelGator.GuardClose",
+      "address": "03:BF98",
+      "kind": "Code",
+      "bytes": 23,
+      "encoding": "65816-entry",
+      "description": "Return to selection.",
+      "sha256": "205CB42CE0F414C691386A384C1ADDAAACC9B17D0DEAA6891A3E5B72C97E34FB"
+    },
+    {
+      "name": "WheelGator.Defeat",
+      "address": "03:BFAF",
+      "kind": "Code",
+      "bytes": 20,
+      "encoding": "65816-entry",
+      "description": "Select normal victory or rematch exit.",
+      "sha256": "610C66E2EF3CA43D9DDCB6D7F772F56D6DD49764A7B65FDDC700BF8BF15F9EA2"
+    },
+    {
+      "name": "WheelGator.Victory",
+      "address": "03:BFC3",
+      "kind": "Code",
+      "bytes": 22,
+      "encoding": "65816-entry",
+      "description": "Regular stage exit.",
+      "sha256": "7297C2EACB20052A89471FA9EB4105FC0180AB324276FA66607AF72D0AB200EC"
+    },
+    {
+      "name": "WheelGator.RematchExit",
+      "address": "03:BFD9",
+      "kind": "Code",
+      "bytes": 11,
+      "encoding": "65816-entry",
+      "description": "Rematch exit.",
+      "sha256": "B4836D39AB8EFD90A5FB930BC96B8D7066E29D378A4CA19ACABDDAF2A7B2F41A"
+    },
+    {
+      "name": "WheelGator.Flash",
+      "address": "03:BFE4",
+      "kind": "Code",
+      "bytes": 36,
+      "encoding": "65816-entry",
+      "description": "Apply damage flash.",
+      "sha256": "932815E9628E310A083A6440C7F03A4896B0C8C41BB60BC0BB6EC4D6CAB54233"
+    },
+    {
+      "name": "WheelGator.Allocate",
+      "address": "03:C008",
+      "kind": "Code",
+      "bytes": 59,
+      "encoding": "65816-entry",
+      "description": "Set up a projectile slot with type $1F and the requested role.",
+      "sha256": "A90B5B36AADFAEBB1667E65C4B41FF95AFCC6C38E5FF9A3E21A4EE71E6BB976C"
+    },
+    {
+      "name": "WheelGator.Debris",
+      "address": "03:C043",
+      "kind": "Code",
+      "bytes": 98,
+      "encoding": "65816-entry",
+      "description": "Generate drill debris.",
+      "sha256": "AFFB8D4E5F6017221EE465B0572DF1E8A9944C5371F5F7902073E903D079D99D"
+    },
+    {
+      "name": "WheelGator.LockPlayer",
+      "address": "03:C0A5",
+      "kind": "Code",
+      "bytes": 19,
+      "encoding": "65816-entry",
+      "description": "Anchor X at Y minus 26.",
+      "sha256": "A8F986AE0C7C8CF3B3BBF00661545CDC73EB5541BA39F4F5ABC0F1AA5323AA6E"
+    },
+    {
+      "name": "WheelGator.Terrain",
+      "address": "03:C0B8",
+      "kind": "Code",
+      "bytes": 24,
+      "encoding": "65816-entry",
+      "description": "Check the foreground.",
+      "sha256": "C8FDB51252D0738B6770F61423BCF12842FC315F625A85B77DA9294F1DFC1A00"
+    },
+    {
+      "name": "WheelGator.Face",
+      "address": "03:C0D0",
+      "kind": "Code",
+      "bytes": 17,
+      "encoding": "65816-entry",
+      "description": "Turn towards X.",
+      "sha256": "1B121B456570708B919EA5AD8E0D6CEC951BFC04A58FA97C38829C0CC5539056"
+    },
+    {
+      "name": "WheelGator.Wall",
+      "address": "03:C0E1",
+      "kind": "Code",
+      "bytes": 111,
+      "encoding": "65816-entry",
+      "description": "Write the selected map strip 40 pixels ahead.",
+      "sha256": "4ED1B3776D16C49157A8BB30C0F40F30C9C5FB99812A98B9C7B2B0B357DF9738"
+    },
+    {
+      "name": "WheelGator.Flicker",
+      "address": "03:C150",
+      "kind": "Code",
+      "bytes": 14,
+      "encoding": "65816-entry",
+      "description": "Toggle the alternate visual.",
+      "sha256": "26168148B09E2CC198DE5D845CC3B090C7D74F39AEB5CFEBDAB67F530CF2EE86"
+    },
+    {
+      "name": "WheelGator.Splash",
+      "address": "03:C15E",
+      "kind": "Code",
+      "bytes": 47,
+      "encoding": "65816-entry",
+      "description": "Request splash and sound $14 at the crossing.",
+      "sha256": "E8D2212CD1C369E6BEF48E97A3D18C7B9479F15EC7BB685F42401BE125683990"
+    },
+    {
+      "name": "WheelGator.SampleSurface",
+      "address": "03:C18D",
+      "kind": "Code",
+      "bytes": 33,
+      "encoding": "65816-entry",
+      "description": "Check position against the surface.",
+      "sha256": "B2AEDCB2BD3230209EA06A815FAA5B2E4DA91BAE82A00325DBCF555150D1EC92"
+    },
+    {
+      "name": "WheelGator.RestoreArt",
+      "address": "03:C1AE",
+      "kind": "Code",
+      "bytes": 25,
+      "encoding": "65816-entry",
+      "description": "Restore the main body group.",
+      "sha256": "780258537FB79E6F1510E35C4CEDE48CA9F72993766B4E9D87C6826BDBC3772C"
+    },
+    {
+      "name": "WheelGator.Advance",
+      "address": "03:C1C7",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Advance the animation.",
+      "sha256": "06AED581020C0D7ABC5692F52920FE88D21B1E89B67689E6960076519C683036"
+    },
+    {
+      "name": "WheelGator.Release",
+      "address": "03:C1CC",
+      "kind": "Code",
+      "bytes": 12,
+      "encoding": "65816-entry",
+      "description": "Clear the capture latch.",
+      "sha256": "2A341A77AE49C056935D97AF7E5E311E9B2928A121F97962DA5198B353234769"
+    },
+    {
+      "name": "WheelGator.Projectile",
+      "address": "03:E2C2",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Dispatch projectile $1F roles.",
+      "sha256": "0D2DF5BD5B794E045F1FC91CB4B0C61ECE85171FD00DAC675B289EC26E4F8CBF"
+    },
+    {
+      "name": "WheelGator.ProjectileStates",
+      "address": "03:E2C7",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "u16le",
+      "description": "Seven role addresses.",
+      "sha256": "12BD05DEE1E55122A6C235B4E48736AB72E63493454CDAE17F02E5226BAC165F"
+    },
+    {
+      "name": "WheelGator.Spray",
+      "address": "03:E2D5",
+      "kind": "Code",
+      "bytes": 9,
+      "encoding": "65816-entry",
+      "description": "Select splash state.",
+      "sha256": "4D8BC43E60F15FDBFF92C5D067D57669FD27E5AE475CB1C0E0ADEE9B68C378BD"
+    },
+    {
+      "name": "WheelGator.SprayWait",
+      "address": "03:E2DE",
+      "kind": "Code",
+      "bytes": 65,
+      "encoding": "65816-entry",
+      "description": "Check $1F38 then increase the live counter.",
+      "sha256": "6635EA7E97D73DF1E22BE56F3F9E3BC412C7B9088EA558DCBF26ECBA2CD8EB5E"
+    },
+    {
+      "name": "WheelGator.SprayEnd",
+      "address": "03:E31F",
+      "kind": "Code",
+      "bytes": 19,
+      "encoding": "65816-entry",
+      "description": "Decrement $1F55 on removal.",
+      "sha256": "96B01D991905B44655E9BE068C422CE96B2E472573AEE0947317D5AD8756A1A2"
+    },
+    {
+      "name": "WheelGator.Bait",
+      "address": "03:E332",
+      "kind": "Code",
+      "bytes": 23,
+      "encoding": "65816-entry",
+      "description": "Dispatch lure substates.",
+      "sha256": "E72E169FFD120754554DD774E814929C2D737C69211B254D988087E106FF2416"
+    },
+    {
+      "name": "WheelGator.BaitStates",
+      "address": "03:E349",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "u16le",
+      "description": "Lure state addresses.",
+      "sha256": "4085E1D111A0F244CE59BB8F925D7C16322182927CB693557F2DA76CDE8DAC48"
+    },
+    {
+      "name": "WheelGator.BaitReserve",
+      "address": "03:E357",
+      "kind": "Code",
+      "bytes": 7,
+      "encoding": "65816-entry",
+      "description": "Reserve the lure.",
+      "sha256": "881E3A45C84E03CB839BD8D246F14C351E54E90AD4E245A52DF9401C78301272"
+    },
+    {
+      "name": "WheelGator.BaitLaunch",
+      "address": "03:E35E",
+      "kind": "Code",
+      "bytes": 81,
+      "encoding": "65816-entry",
+      "description": "Prepare the initial trajectory.",
+      "sha256": "E43E617C0CE0F5A21602DCE3A6FB614347ED92E768B1E35323BFE9B9EFC0C03C"
+    },
+    {
+      "name": "WheelGator.BaitTransition",
+      "address": "03:E3AF",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816-entry",
+      "description": "Change movement phase.",
+      "sha256": "6670D8A066E6CBD3EDDFF790F15968A7A5B0828E07F271147109EA878B610FE7"
+    },
+    {
+      "name": "WheelGator.BaitRise",
+      "address": "03:E3B3",
+      "kind": "Code",
+      "bytes": 68,
+      "encoding": "65816-entry",
+      "description": "Ascend.",
+      "sha256": "BB5A1F2A9FE1EF9F8756F273A1B488D2900FA726D4851F91708C47DE1ED71161"
+    },
+    {
+      "name": "WheelGator.BaitWait",
+      "address": "03:E3F7",
+      "kind": "Code",
+      "bytes": 23,
+      "encoding": "65816-entry",
+      "description": "Wait at height.",
+      "sha256": "A43FA926D0B3AF44ADDF2438109CCE5E26644AE2D4939C4385895D5384A18DF8"
+    },
+    {
+      "name": "WheelGator.BaitSlide",
+      "address": "03:E40E",
+      "kind": "Code",
+      "bytes": 29,
+      "encoding": "65816-entry",
+      "description": "Move horizontally.",
+      "sha256": "26D58C623E5359A8F3A62726496668F0803F9069DC17911152ED927B23CDBDF4"
+    },
+    {
+      "name": "WheelGator.BaitFall",
+      "address": "03:E42B",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816-entry",
+      "description": "Descend.",
+      "sha256": "8CDD549F29DCF2BA6A215952F19CD52FD511552B1FD1E1831ECAF353F1823CF6"
+    },
+    {
+      "name": "WheelGator.WheelFirst",
+      "address": "03:E438",
+      "kind": "Code",
+      "bytes": 33,
+      "encoding": "65816-entry",
+      "description": "Dispatch role 4.",
+      "sha256": "797AB0F18C33EF45D81FC1AB2006B3D74CAD4F4942B55B1D09196417427471C8"
+    },
+    {
+      "name": "WheelGator.WheelFirstStates",
+      "address": "03:E459",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "u16le",
+      "description": "First wheel routine addresses.",
+      "sha256": "596CB9B13C4C4806103AC7C93C27C0F5696AF3D7852A5510E43D218890CF4224"
+    },
+    {
+      "name": "WheelGator.WheelSecond",
+      "address": "03:E467",
+      "kind": "Code",
+      "bytes": 33,
+      "encoding": "65816-entry",
+      "description": "Dispatch role 6.",
+      "sha256": "2E62B22E67239F03D05191331E14F2B55812440D02158C0466885620081BC9BE"
+    },
+    {
+      "name": "WheelGator.WheelSecondStates",
+      "address": "03:E488",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "u16le",
+      "description": "Second wheel routine addresses.",
+      "sha256": "C2D20CFBE6E474BDF8830E738DCB8EB657966C0B8E91B404B595EE87299CDACF"
+    },
+    {
+      "name": "WheelGator.WheelCount",
+      "address": "03:E496",
+      "kind": "Code",
+      "bytes": 8,
+      "encoding": "65816-entry",
+      "description": "Update live count.",
+      "sha256": "F640E2C407F2E0E622263F00912E813D940BAE872032822AC31836CD031B8407"
+    },
+    {
+      "name": "WheelGator.WheelSecondStart",
+      "address": "03:E49E",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816-entry",
+      "description": "Start role 6.",
+      "sha256": "05C19EBD8ECA46587BB225B82ACF04AD3686002392934B989A0A5288BB6DCE70"
+    },
+    {
+      "name": "WheelGator.WheelFirstStart",
+      "address": "03:E4A2",
+      "kind": "Code",
+      "bytes": 17,
+      "encoding": "65816-entry",
+      "description": "Start role 4.",
+      "sha256": "B909B459C79B1A365E6DBC35AE38952008896BD5F638A83025BFFF447DCA654F"
+    },
+    {
+      "name": "WheelGator.WheelLaunch",
+      "address": "03:E4B3",
+      "kind": "Code",
+      "bytes": 57,
+      "encoding": "65816-entry",
+      "description": "Initialize rolling contact and speed.",
+      "sha256": "F5BF7FEF67AE6DB52BAF87682D0D01081BF5CA3CAEE1CC5A0883FBCB2C52FF81"
+    },
+    {
+      "name": "WheelGator.WheelRise",
+      "address": "03:E4EC",
+      "kind": "Code",
+      "bytes": 41,
+      "encoding": "65816-entry",
+      "description": "Rising trajectory.",
+      "sha256": "B2592ABE0741BD819DE3E6C94BEC674D8F1203FE6A136906C92E34297DC2AEB9"
+    },
+    {
+      "name": "WheelGator.WheelFall",
+      "address": "03:E515",
+      "kind": "Code",
+      "bytes": 54,
+      "encoding": "65816-entry",
+      "description": "Falling trajectory.",
+      "sha256": "70E7AB2035007F1CB2914082AC46ACF803B38EAA51A7974A1345E25A67C6858D"
+    },
+    {
+      "name": "WheelGator.WheelWall",
+      "address": "03:E54B",
+      "kind": "Code",
+      "bytes": 36,
+      "encoding": "65816-entry",
+      "description": "Check wall.",
+      "sha256": "BA1C99A4C26475ED188728C8CA24EA47C24FF8DB00EEB1D8208BD33669C57232"
+    },
+    {
+      "name": "WheelGator.WheelClimb",
+      "address": "03:E56F",
+      "kind": "Code",
+      "bytes": 35,
+      "encoding": "65816-entry",
+      "description": "Follow wall.",
+      "sha256": "5F65FB20DEA9D61A6D1CD376E3BC8CDE509E7211ABF7F36A6B6539CCA45E5B09"
+    },
+    {
+      "name": "WheelGator.WheelReturn",
+      "address": "03:E592",
+      "kind": "Code",
+      "bytes": 30,
+      "encoding": "65816-entry",
+      "description": "Return to fall.",
+      "sha256": "4A66E95602F7202F09D3AE0E7820B5C057817E258638551FC48C1746424486AF"
+    },
+    {
+      "name": "WheelGator.SpitA",
+      "address": "03:E5B0",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816-entry",
+      "description": "First returned shot role.",
+      "sha256": "5E64B63116AB66BABD5A6D6B5CD5DD24234EA088367C297E4CC1E5CD35F1E9BC"
+    },
+    {
+      "name": "WheelGator.SpitB",
+      "address": "03:E5BD",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816-entry",
+      "description": "Second returned shot role.",
+      "sha256": "EFC9C9907B93437378A3F331D2AB460FD7E63494CD0812FF2AE6916BD9EBC69A"
+    },
+    {
+      "name": "WheelGator.SpitAngled",
+      "address": "03:E5CA",
+      "kind": "Code",
+      "bytes": 7,
+      "encoding": "65816-entry",
+      "description": "Angled shot initialization.",
+      "sha256": "2FB63CC38F1FD708D745B01CC1D505FD7F28E96CF7EDEECD49F8F03198624AA9"
+    },
+    {
+      "name": "WheelGator.SpitFlat",
+      "address": "03:E5D1",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Horizontal shot initialization.",
+      "sha256": "56B5497C4291EE4882C86D19C0AD36B32D4B7B7B532DBCA4D205A19FC61575D2"
+    },
+    {
+      "name": "WheelGator.SpitInit",
+      "address": "03:E5D6",
+      "kind": "Code",
+      "bytes": 74,
+      "encoding": "65816-entry",
+      "description": "Choose shot art and direction.",
+      "sha256": "061C65D29DE4DC9D10CC4434F0AE4E117719E8C0D7F8F77ACBCCF92DDF8535C3"
+    },
+    {
+      "name": "WheelGator.SpitAdvance",
+      "address": "03:E620",
+      "kind": "Code",
+      "bytes": 32,
+      "encoding": "65816-entry",
+      "description": "Move the shot.",
+      "sha256": "CD7DDE4D8EC641F9BC804E98BF964FBD8C6469E5E981441DC4F39A99EF67A585"
+    },
+    {
+      "name": "WheelGator.Submerged",
+      "address": "03:E640",
+      "kind": "Code",
+      "bytes": 23,
+      "encoding": "65816-entry",
+      "description": "Dispatch submerged projectile.",
+      "sha256": "7151D014899512FDDF2D77E4161F8BF651FF8AAB38FE561A6406D2DA65787E5D"
+    },
+    {
+      "name": "WheelGator.SubmergedStates",
+      "address": "03:E657",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "u16le",
+      "description": "Submerged action addresses.",
+      "sha256": "00199EFEA9E5DFB4FD380D13D020360D81A817104FE0A3FAB9CF010A80B14BA4"
+    },
+    {
+      "name": "WheelGator.SubmergedClamp",
+      "address": "03:E665",
+      "kind": "Code",
+      "bytes": 45,
+      "encoding": "65816-entry",
+      "description": "Clamp the start.",
+      "sha256": "DA5693A7BFB958E90FE5C1A9EDCA2A1943C31891732864174A2EE1D4770DAD22"
+    },
+    {
+      "name": "WheelGator.SubmergedLaunch",
+      "address": "03:E692",
+      "kind": "Code",
+      "bytes": 62,
+      "encoding": "65816-entry",
+      "description": "Initialize the submerged role.",
+      "sha256": "8F881FFAE4F837CFD869F4960BA9F718DC914F362DC4EF50C325FB3504AB911A"
+    },
+    {
+      "name": "WheelGator.SubmergedAdvance",
+      "address": "03:E6D0",
+      "kind": "Code",
+      "bytes": 85,
+      "encoding": "65816-entry",
+      "description": "Advance and test surface.",
+      "sha256": "29B027E806795BE7226B9FBC35F1E567EEEF092D3BFD0B8E4E6FE4473FE0EC49"
+    },
+    {
+      "name": "WheelGator.SubmergedSample",
+      "address": "03:E725",
+      "kind": "Code",
+      "bytes": 29,
+      "encoding": "65816-entry",
+      "description": "Sample the surface height.",
+      "sha256": "CBF97A6463F46C10EDF4D7B6FD21D8CAA27486F34053CDAC9C977211F39A269F"
+    },
+    {
+      "name": "WheelGator.ProjectileCue",
+      "address": "03:E742",
+      "kind": "Code",
+      "bytes": 38,
+      "encoding": "65816-entry",
+      "description": "Configure group $63 and request $4D with source pan.",
+      "sha256": "9596342579D6E989EF2D79104D743BC23C401600FCC10A5FAA3740ED7E0F41AC"
+    },
+    {
+      "name": "WheelGator.Arena",
+      "address": "05:8639",
+      "kind": "Code",
+      "bytes": 35,
+      "encoding": "65816-entry",
+      "description": "In nonzero states, skip a wave step and store 4 when $0A83 is zero and $0A12 mask $30 is set.",
+      "sha256": "F307BF52B8B483FF593566C933FF11C771C0EE6A7FB9EE672577765BFB8A92C5"
+    },
+    {
+      "name": "WheelGator.ArenaStates",
+      "address": "05:865C",
+      "kind": "Data",
+      "bytes": 22,
+      "encoding": "u16le",
+      "description": "Eleven wave state entries.",
+      "sha256": "70430AEAC5BA385DC0DBD1A48914B5086B4D8B87AF504BF05927A95B4A60DD7F"
+    },
+    {
+      "name": "WheelGator.ArenaInit",
+      "address": "05:8672",
+      "kind": "Code",
+      "bytes": 14,
+      "encoding": "65816-entry",
+      "description": "Initialize the controller.",
+      "sha256": "527DBE0137D20C1B689EC58DD0E963C7D7FC287EC007486B8B82D92CFAC5EE2B"
+    },
+    {
+      "name": "WheelGator.ArenaIdle",
+      "address": "05:8680",
+      "kind": "Code",
+      "bytes": 10,
+      "encoding": "65816-entry",
+      "description": "Start profile 5, then fall through.",
+      "sha256": "82885F0506B5B80713B453E034D7697D7B51FB41A84C7A72E67CA6532A757A38"
+    },
+    {
+      "name": "WheelGator.ArenaOutward",
+      "address": "05:868A",
+      "kind": "Code",
+      "bytes": 7,
+      "encoding": "65816-entry",
+      "description": "Start the first outward phase.",
+      "sha256": "4892E79629D3EB5E13E70E64556BF3F95C6383B0057AD5CFD60F0C5D57645387"
+    },
+    {
+      "name": "WheelGator.ArenaReturn",
+      "address": "05:8691",
+      "kind": "Code",
+      "bytes": 25,
+      "encoding": "65816-entry",
+      "description": "Enter the return.",
+      "sha256": "F65F38206A7BF2ADC53A94238651F792B81600E9AFED00456C711EBC4047E99F"
+    },
+    {
+      "name": "WheelGator.ArenaPulse",
+      "address": "05:86AA",
+      "kind": "Code",
+      "bytes": 11,
+      "encoding": "65816-entry",
+      "description": "Pulse transition.",
+      "sha256": "536B5453AFBB28B5613A7087D228B13A1F33CF7C10F8DE92042E912B2664A08B"
+    },
+    {
+      "name": "WheelGator.ArenaSecond",
+      "address": "05:86B5",
+      "kind": "Code",
+      "bytes": 7,
+      "encoding": "65816-entry",
+      "description": "Start the second phase.",
+      "sha256": "4892E79629D3EB5E13E70E64556BF3F95C6383B0057AD5CFD60F0C5D57645387"
+    },
+    {
+      "name": "WheelGator.ArenaSecondReturn",
+      "address": "05:86BC",
+      "kind": "Code",
+      "bytes": 40,
+      "encoding": "65816-entry",
+      "description": "Second return movement.",
+      "sha256": "9B8DCA61A3144D5F2CCCF4164D04CC9D77489BEEF597FFA95B4576CD9A2E19EB"
+    },
+    {
+      "name": "WheelGator.ArenaLoad",
+      "address": "05:86E4",
+      "kind": "Code",
+      "bytes": 10,
+      "encoding": "65816-entry",
+      "description": "Load a profile.",
+      "sha256": "A0DF413F1393D592CBC2D902DC8EB94EF759F6E663C2A5BB78DFB49405EB165C"
+    },
+    {
+      "name": "WheelGator.ArenaStep",
+      "address": "05:86EE",
+      "kind": "Code",
+      "bytes": 21,
+      "encoding": "65816-entry",
+      "description": "Advance the profile.",
+      "sha256": "D41902E91C195546AA40A3F60ADFB569F45ED695F8EDA6CE35FD9DFF5D76BAB9"
+    },
+    {
+      "name": "WheelGator.ArenaReturnLoad",
+      "address": "05:8703",
+      "kind": "Code",
+      "bytes": 10,
+      "encoding": "65816-entry",
+      "description": "Load a return profile.",
+      "sha256": "FE0F90C4D5217EFC96FC00EBF02A3C2F5347C4006EEB89CFED3D5C04051039F8"
+    },
+    {
+      "name": "WheelGator.ArenaReturnStep",
+      "address": "05:870D",
+      "kind": "Code",
+      "bytes": 15,
+      "encoding": "65816-entry",
+      "description": "Advance the return.",
+      "sha256": "796566A8767903D02ABAD73340A2B5F76DB0DB83EA429AEC231F5C6C40AE4400"
+    },
+    {
+      "name": "WheelGator.ArenaReset",
+      "address": "05:871C",
+      "kind": "Code",
+      "bytes": 22,
+      "encoding": "65816-entry",
+      "description": "Clear the request.",
+      "sha256": "A2EE107407367897A2132B2761D825CB8A2C55E8F6468B8BF399260DA14F2149"
+    },
+    {
+      "name": "WheelGator.Publish",
+      "address": "05:8732",
+      "kind": "Code",
+      "bytes": 33,
+      "encoding": "65816-entry",
+      "description": "Write a pair of samples to the ring.",
+      "sha256": "32C917962CC7F64727AD881D868D2E87FB958F9F69E691D1150273B5BBD889A5"
+    },
+    {
+      "name": "WheelGator.FirstDirection",
+      "address": "05:8753",
+      "kind": "Code",
+      "bytes": 7,
+      "encoding": "65816-entry",
+      "description": "First direction entry.",
+      "sha256": "67E8F2218B3FBD05CCA970E66276E4D8BBA8F7640B40612365CCD4DFC3E144F1"
+    },
+    {
+      "name": "WheelGator.SecondDirection",
+      "address": "05:875A",
+      "kind": "Code",
+      "bytes": 25,
+      "encoding": "65816-entry",
+      "description": "Second direction entry.",
+      "sha256": "65B8BA42AE7973310E713BEA1FA68DD6202413D27169FB0D2842CD978CBB40A3"
+    },
+    {
+      "name": "WheelGator.Positive",
+      "address": "05:8773",
+      "kind": "Code",
+      "bytes": 21,
+      "encoding": "65816-entry",
+      "description": "Add with carry.",
+      "sha256": "EB6B82B034D277EA865965454E39D9436477EBF3AA3D4EF551DE68BA7FDFC0E1"
+    },
+    {
+      "name": "WheelGator.Negative",
+      "address": "05:8788",
+      "kind": "Code",
+      "bytes": 19,
+      "encoding": "65816-entry",
+      "description": "Subtract with carry cleared.",
+      "sha256": "4CC85D2A3F56863686AB0E0A8168472E4CC555E5E969C445B1A34A1FD2E9A998"
+    },
+    {
+      "name": "WheelGator.Integrate",
+      "address": "05:879B",
+      "kind": "Code",
+      "bytes": 20,
+      "encoding": "65816-entry",
+      "description": "Integrate the wave.",
+      "sha256": "4EEEF11B88B5D595A8176296AB427AADC4734C2CF56EB86CDA8EC11B3D5C53D4"
+    },
+    {
+      "name": "WheelGator.Correct",
+      "address": "05:87AF",
+      "kind": "Code",
+      "bytes": 29,
+      "encoding": "65816-entry",
+      "description": "Correct sample.",
+      "sha256": "B507523F4C8BF837CFA29D6E8A1FAD78A9E6518DC79A4409F7FB4EF26B67FB4C"
+    },
+    {
+      "name": "WheelGator.ReadSample",
+      "address": "05:87CC",
+      "kind": "Code",
+      "bytes": 26,
+      "encoding": "65816-entry",
+      "description": "Read the ring.",
+      "sha256": "D7818E6E34397B15371AF6BF499C7A8CBB06773243B55822809672E06661FB4B"
+    },
+    {
+      "name": "WheelGator.BodyBox",
+      "address": "06:D390",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "hitbox",
+      "description": "Body contact.",
+      "sha256": "129BA4377C41AFE51A9313BEB52B688AB27F958B6CC16FA3C69C38FC5F7ADF32"
+    },
+    {
+      "name": "WheelGator.MouthBox",
+      "address": "06:D39A",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "hitbox",
+      "description": "Capture contact.",
+      "sha256": "398CC8ECA98AF935873774CB67548A3C6C6A8FB92DD05DD5D74766528982FB95"
+    },
+    {
+      "name": "WheelGator.LowerBox",
+      "address": "06:D3A4",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "hitbox",
+      "description": "Lower body contact.",
+      "sha256": "A87253E487C8BB12BA04222BB8AC9590FE4894B02544A30E07919465886D2E56"
+    },
+    {
+      "name": "WheelGator.DrillBox",
+      "address": "06:D3AE",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "hitbox",
+      "description": "Horizontal drill contact.",
+      "sha256": "1662F866EFB74511D7E45559E67979DEC9D4D6AC9EE570B4056C7F61585D739B"
+    },
+    {
+      "name": "WheelGator.InterceptBox",
+      "address": "06:D3B8",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "hitbox",
+      "description": "Scan for player shots ahead of the body.",
+      "sha256": "8F770689B87016896FB26BDD7ADAD0840E48311990F908D301D6FE11EA14DB61"
+    },
+    {
+      "name": "WheelGator.SwallowBox",
+      "address": "06:D3C2",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "hitbox",
+      "description": "Swallow contact descriptor.",
+      "sha256": "C739DFD548D71BC107FABE82B9DEA8402EF2D8A35597CA57AFEB97C04D91DF05"
+    },
+    {
+      "name": "WheelGator.Choices",
+      "address": "06:D3CC",
+      "kind": "Data",
+      "bytes": 32,
+      "encoding": "u8",
+      "description": "Two weighted attack rows.",
+      "sha256": "6C350C3FADFAFBDF6EC20B169C2C49D5024F71D09B46218A201777FB1D2F1DBC"
+    },
+    {
+      "name": "WheelGator.StageWall",
+      "address": "06:D3EC",
+      "kind": "Data",
+      "bytes": 44,
+      "encoding": "u16le",
+      "description": "Stage 08 wall replacement pairs.",
+      "sha256": "BB7D38964CB326DC0D7ACEEFD36E170775930A794D62E3ACECD464E935D3B69B"
+    },
+    {
+      "name": "WheelGator.RematchWall",
+      "address": "06:D418",
+      "kind": "Data",
+      "bytes": 44,
+      "encoding": "u16le",
+      "description": "Rematch wall replacement pairs.",
+      "sha256": "46AFFE635815590E01F350A8A20BAC2098DA82AA7D980F2F095BFA48D73984CE"
+    },
+    {
+      "name": "WheelGator.GuardColumns",
+      "address": "06:D444",
+      "kind": "Data",
+      "bytes": 38,
+      "encoding": "u8",
+      "description": "Spit eligibility by swallowed column.",
+      "sha256": "00B2EAA8D23DB4E693327CE915E5C567DEA2093FBDEDE24987C0740FA9984DBA"
+    },
+    {
+      "name": "WheelGator.Profiles",
+      "address": "06:D591",
+      "kind": "Data",
+      "bytes": 48,
+      "encoding": "u8",
+      "description": "Wave profile parameters.",
+      "sha256": "8A2B47E7D23520AB25D90C749567D9434BCDEBB1B2EAA1AA5E3C9DE1F6DA753D"
+    },
+    {
+      "name": "WheelGator.Repeats",
+      "address": "06:D5C1",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "u8",
+      "description": "Wave repeats.",
+      "sha256": "904652E8D038D31148F0A6DA97AA57EA84D43B942A889537C4AFD0BD8A08480F"
+    },
+    {
+      "name": "WheelGator.WheelBox",
+      "address": "06:E131",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "hitbox",
+      "description": "Wheel collision.",
+      "sha256": "3860E7726B89E45EBE323DABB65BB06D103D72DEEC1BBCAFE0F602CF74A36C21"
+    },
+    {
+      "name": "WheelGator.SpitBox",
+      "address": "06:E13B",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "hitbox",
+      "description": "Spit collision.",
+      "sha256": "F6B0D84F9B5C2C45BAEF49E0D6625BDBAEDE28353792AD8E81ED4798ACBD80E8"
+    },
+    {
+      "name": "WheelGator.SpitArt",
+      "address": "06:E145",
+      "kind": "Data",
+      "bytes": 7,
+      "encoding": "u8",
+      "description": "Returned shot selectors.",
+      "sha256": "1564632E85E9D9CD3023ED9EDCAD3C30F7E0A1CEC636265C6D46E67178DCED4D"
+    },
+    {
+      "name": "WheelGator.ClosedMaps",
+      "address": "06:E3A5",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "u16le",
+      "description": "Stage 08 door maps.",
+      "sha256": "047DBF5366372631BA7E3E02520E651446B899C96C4B64663BAC378A298A7BF7"
+    },
+    {
+      "name": "WheelGator.OpenMaps",
+      "address": "06:E4B9",
+      "kind": "Data",
+      "bytes": 12,
+      "encoding": "u16le",
+      "description": "Open gate selector $0F.",
+      "sha256": "25AD06827479190798392708C7DF74FACE0E9B6F830505C450945AFDF7287428"
+    },
+    {
+      "name": "WheelGator.Hurt",
+      "address": "06:F430",
+      "kind": "Data",
+      "bytes": 38,
+      "encoding": "u8",
+      "description": "Damage row on recoil.",
+      "sha256": "07ECD13E8E560DCA1127C2B22432E8DCB9C6D429D75EC7A688A732D53DB8789D"
+    },
+    {
+      "name": "WheelGator.Ordinary",
+      "address": "06:F643",
+      "kind": "Data",
+      "bytes": 38,
+      "encoding": "u8",
+      "description": "Ordinary damage row.",
+      "sha256": "30DA1B9C758DC74C59CF07A6949A750ABB1001D49CF153EB7AD79D6B9C67FCE1"
+    },
+    {
+      "name": "WheelGator.GuardDamage",
+      "address": "06:F669",
+      "kind": "Data",
+      "bytes": 38,
+      "encoding": "u8",
+      "description": "Guard response row.",
+      "sha256": "B2B1BD13980897119005E92FFDCAC181DE0A0BD573D8A0DC1E7C5E6EE834C578"
+    },
+    {
+      "name": "WheelGator.NextPose",
+      "address": "08:C673",
+      "kind": "Code",
+      "bytes": 29,
+      "encoding": "65816-entry",
+      "description": "Advance the animation program.",
+      "sha256": "0747AE887AB82D1C7A66F6CAAE71B351DC423E28B29E748BEDFFC565D3D495EA"
+    },
+    {
+      "name": "WheelGator.SelectPose",
+      "address": "08:C690",
+      "kind": "Code",
+      "bytes": 75,
+      "encoding": "65816-entry",
+      "description": "Load an animation program.",
+      "sha256": "064AAA377621D19117CB38269B048214C93638DABB8CE7C20F5E743A25656543"
+    },
+    {
+      "name": "WheelGator.StageGate",
+      "address": "08:E2DF",
+      "kind": "Code",
+      "bytes": 6,
+      "encoding": "65816-entry",
+      "description": "Stage gate.",
+      "sha256": "A20F65B0DEE9F982DE1C0D8754BC159A0FD3CB176688A32C20501312B215769F"
+    },
+    {
+      "name": "WheelGator.DeadGate",
+      "address": "08:E2E5",
+      "kind": "Code",
+      "bytes": 12,
+      "encoding": "65816-entry",
+      "description": "Defeat gate.",
+      "sha256": "3CC4D3B8A50E25735E83550DEF27BB5E36B85C243F985CCB277E845EF3C46BDB"
+    },
+    {
+      "name": "WheelGator.RematchGate",
+      "address": "08:E2F1",
+      "kind": "Code",
+      "bytes": 18,
+      "encoding": "65816-entry",
+      "description": "Stage 12 gate.",
+      "sha256": "01FCB8F78D646A4EE49C74900D8A7F67FE599E235895218241214749C0B9E105"
+    },
+    {
+      "name": "WheelGator.DoorEvent",
+      "address": "29:F4C8",
+      "kind": "Data",
+      "bytes": 7,
+      "encoding": "u8",
+      "description": "Stage 08 gate selector $8F.",
+      "sha256": "E8E195AF26501523374BCCDC3354A34B7EDE8DFFB847123EA173121F63696477"
+    },
+    {
+      "name": "WheelGator.ArenaEvent",
+      "address": "29:F4DF",
+      "kind": "Data",
+      "bytes": 7,
+      "encoding": "u8",
+      "description": "Stage 08 arena.",
+      "sha256": "1CA5D64C8229156FA2C633820C751EE4DCDAF4E15B03636779C5F2EF8D32A92C"
+    },
+    {
+      "name": "WheelGator.BodyEvent",
+      "address": "29:F4E6",
+      "kind": "Data",
+      "bytes": 7,
+      "encoding": "u8",
+      "description": "Stage 08 body.",
+      "sha256": "0526F6179B4D568A943747CA26B70F4C68497F8D45B0D237B5055834DB561DD9"
+    },
+    {
+      "name": "WheelGator.RematchArena",
+      "address": "29:FDC6",
+      "kind": "Data",
+      "bytes": 7,
+      "encoding": "u8",
+      "description": "Stage 12 arena.",
+      "sha256": "A7D849958718C1C5828C428A41DB9FE19CABD85B9265ADBF392740336B486B21"
+    },
+    {
+      "name": "WheelGator.RematchBody",
+      "address": "29:FDCD",
+      "kind": "Data",
+      "bytes": 7,
+      "encoding": "u8",
+      "description": "Stage 12 body.",
+      "sha256": "C2740D85656B6C0E04CBB4CFF560EF953C0585861172DEB96C69B6A8C5EE65AE"
+    },
+    {
+      "name": "WheelGator.StageIndex",
+      "address": "2A:B2E4",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Stage 08 resource directory offset.",
+      "sha256": "37133560D1C3A56CC32BDC7367716B6F5F12879610677B2BC29017E1B2DB9374"
+    },
+    {
+      "name": "WheelGator.RoomIndex",
+      "address": "2A:B3D0",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Resource list offset for request 1.",
+      "sha256": "F4C1187FF65EC1F11B0B7DC12D759CBF09FDBB97A76AAC1F5DDF2D615167F619"
+    },
+    {
+      "name": "WheelGator.RoomResources",
+      "address": "2A:BB8E",
+      "kind": "Data",
+      "bytes": 13,
+      "encoding": "u8",
+      "description": "Resource records $62 and $63 plus terminator.",
+      "sha256": "7B1D66D7E3405520791B915647980906B673B2644ADA3EE3F5D74287094EA9BE"
+    },
+    {
+      "name": "WheelGator.Pattern",
+      "address": "2F:9FE0",
+      "kind": "Data",
+      "bytes": 32,
+      "encoding": "u8",
+      "description": "Initial wave pattern.",
+      "sha256": "370572A9F748B83927E036692D29EBA0D90D4F9B963F846351F14A4896D4AF79"
+    },
+    {
+      "name": "WheelGator.Scripts",
+      "address": "2F:BFD8",
+      "kind": "Data",
+      "bytes": 38,
+      "encoding": "u16le",
+      "description": "Group $61 program offsets.",
+      "sha256": "1A8D17BE2BDE7EE350F0E43E8BCA2974DBBEFA4637A1155D591EBC5BC944E344"
+    },
+    {
+      "name": "WheelGator.Group61Pose00",
+      "address": "2F:BFFE",
+      "kind": "Data",
+      "bytes": 92,
+      "encoding": "animation",
+      "description": "Group $61 selector 0, 30 records. Loop from record 3 (zero-based). Marker bit 6 after durations 126, 170.",
+      "sha256": "ECF8E6A3ED905DD64945A6C6360689F35EF99CACD326C6D26C515643546CDF57"
+    },
+    {
+      "name": "WheelGator.Group61Pose01",
+      "address": "2F:C05A",
+      "kind": "Data",
+      "bytes": 23,
+      "encoding": "animation",
+      "description": "Group $61 selector 1, 7 records. Loop from record 6 (zero-based).",
+      "sha256": "9A2A9C50D58CBE58616AB0984FD8BB6543361E7E08BE2FAF8253B837A0309E96"
+    },
+    {
+      "name": "WheelGator.Group61Pose02",
+      "address": "2F:C071",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "animation",
+      "description": "Group $61 selector 2, 4 records. Loop from record 3 (zero-based).",
+      "sha256": "F4A1566BBAEF63B8EEB5F25735C7F12A66331BBA92BB6B2501A7AB9A7AA9A9F4"
+    },
+    {
+      "name": "WheelGator.Group61Pose03",
+      "address": "2F:C07F",
+      "kind": "Data",
+      "bytes": 26,
+      "encoding": "animation",
+      "description": "Group $61 selector 3, 8 records. Loop from record 7 (zero-based).",
+      "sha256": "58CA49DA512573A526E5106EE92EB10D9C43A43DAB8DF1A111E050CC0E6FB6F9"
+    },
+    {
+      "name": "WheelGator.Group61Pose04",
+      "address": "2F:C099",
+      "kind": "Data",
+      "bytes": 20,
+      "encoding": "animation",
+      "description": "Group $61 selector 4, 6 records. Loop from record 5 (zero-based).",
+      "sha256": "AA54E540EA2225AB4048D0BE62661E9F7A474904B9F91A2F8E08484F708D644B"
+    },
+    {
+      "name": "WheelGator.Group61Pose05",
+      "address": "2F:C0AD",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "animation",
+      "description": "Group $61 selector 5, 4 records. Loop from record 0 (zero-based).",
+      "sha256": "0A0987617F6B0889EB92984F7D4C1B077D59D58D90F9271B9AA895693C4779FC"
+    },
+    {
+      "name": "WheelGator.Group61Pose06",
+      "address": "2F:C0BB",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "animation",
+      "description": "Group $61 selector 6, 5 records. Loop from record 4 (zero-based).",
+      "sha256": "B547252B698E64AF37A9DDCF3BC2B4D2538CDC897EE954B771C6D42CB580026B"
+    },
+    {
+      "name": "WheelGator.Group61Pose07",
+      "address": "2F:C0CC",
+      "kind": "Data",
+      "bytes": 11,
+      "encoding": "animation",
+      "description": "Group $61 selector 7, 3 records. Loop from record 2 (zero-based).",
+      "sha256": "6EB1BD4CD36218B20531C838707609335DD6EFDECC724EAF116A313AD27A8BF2"
+    },
+    {
+      "name": "WheelGator.Group61Pose08",
+      "address": "2F:C0D7",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "animation",
+      "description": "Group $61 selector 8, 5 records. Loop from record 4 (zero-based).",
+      "sha256": "5B34097CC34925C2DF2F7A847FAC7CC839A74F9086C918B28A212CFEC71055B0"
+    },
+    {
+      "name": "WheelGator.Group61Pose09",
+      "address": "2F:C0E8",
+      "kind": "Data",
+      "bytes": 32,
+      "encoding": "animation",
+      "description": "Group $61 selector 9, 10 records. Loop from record 9 (zero-based).",
+      "sha256": "E22A28DB1EF7BC43B7F1FD0B8B85D5C4282A50302E493D6A4A579910194069B6"
+    },
+    {
+      "name": "WheelGator.Group61Pose10",
+      "address": "2F:C108",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "animation",
+      "description": "Group $61 selector 10, 4 records. Loop from record 3 (zero-based).",
+      "sha256": "622C9F1F4A7F15D4EDD28CFD7BF37FD89BEC5FFE66CAFF84993A7FB0DCC860C7"
+    },
+    {
+      "name": "WheelGator.Group61Pose11",
+      "address": "2F:C116",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "animation",
+      "description": "Group $61 selector 11, 1 records. Loop from record 0 (zero-based).",
+      "sha256": "E936E0FA882A824601843E6D47748A114DE6207718C38377D45255E23F13393F"
+    },
+    {
+      "name": "WheelGator.Group61Pose12",
+      "address": "2F:C11B",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "animation",
+      "description": "Group $61 selector 12, 1 records. Loop from record 0 (zero-based).",
+      "sha256": "6203D4A6DB55051BA635EA1A886C6B9B7F313205B87C78217779D3BF5174CEBE"
+    },
+    {
+      "name": "WheelGator.Group61Pose13",
+      "address": "2F:C120",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "animation",
+      "description": "Group $61 selector 13, 1 records. Loop from record 0 (zero-based).",
+      "sha256": "E22C4D750BBE2D408BB4FB10AE2C7E824353DF9705E4620AE09063D672D02AB5"
+    },
+    {
+      "name": "WheelGator.Group61Pose14",
+      "address": "2F:C125",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "animation",
+      "description": "Group $61 selector 14, 1 records. Loop from record 0 (zero-based).",
+      "sha256": "0051EBCFCE59A1242D6474FF230CF708F59B57BF6FFF56CE8137EE1B948AD224"
+    },
+    {
+      "name": "WheelGator.Group61Pose15",
+      "address": "2F:C12A",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "animation",
+      "description": "Group $61 selector 15, 1 records. Loop from record 0 (zero-based).",
+      "sha256": "02055ECC4D51ED7E22D53B067C480D475E901220AA84A55C5CA7E5C615591353"
+    },
+    {
+      "name": "WheelGator.Group61Pose16",
+      "address": "2F:C12F",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "animation",
+      "description": "Group $61 selector 16, 1 records. Loop from record 0 (zero-based).",
+      "sha256": "0736EA89AD5467269970E98302ED4D394124B8690E5A5AFD277B639C054F35E4"
+    },
+    {
+      "name": "WheelGator.Group61Pose17",
+      "address": "2F:C134",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "animation",
+      "description": "Group $61 selector 17, 5 records. Loop from record 4 (zero-based).",
+      "sha256": "69F430AB39E859317C5554A9CC9604CE4A6A2D2D19FB129BC986702867AB2E29"
+    },
+    {
+      "name": "WheelGator.Group61Pose18",
+      "address": "2F:C145",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "animation",
+      "description": "Group $61 selector 18, 1 records. Loop from record 0 (zero-based).",
+      "sha256": "8EE217738780EAA90B8C42BDA63674E0C3FF5BC080EEE3A000D2F578E1D7FCBA"
+    },
+    {
+      "name": "WheelGator.DrillScripts",
+      "address": "2F:C14A",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "u16le",
+      "description": "Group $62 program offsets.",
+      "sha256": "6B8DDC0B38B1A99E0A94F4E95DA97F1D3A501AF3B965ED6A9622D0E5264A7083"
+    },
+    {
+      "name": "WheelGator.Group62Pose00",
+      "address": "2F:C150",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "animation",
+      "description": "Group $62 selector 0, 4 records. Loop from record 0 (zero-based).",
+      "sha256": "3C8479DD1AAF7738172FB21046CEAD923AE040D31176AE30998182E6344501A3"
+    },
+    {
+      "name": "WheelGator.Group62Pose01",
+      "address": "2F:C15E",
+      "kind": "Data",
+      "bytes": 11,
+      "encoding": "animation",
+      "description": "Group $62 selector 1, 3 records. Loop from record 0 (zero-based).",
+      "sha256": "7548B7F48FBFFAF9BCDCB396A7EB5A73FBD9C424A05698455A63C5E8AC4329B5"
+    },
+    {
+      "name": "WheelGator.Group62Pose02",
+      "address": "2F:C169",
+      "kind": "Data",
+      "bytes": 20,
+      "encoding": "animation",
+      "description": "Group $62 selector 2, 6 records. Loop from record 0 (zero-based).",
+      "sha256": "B6B21B6C1481AED5E26EC64AD1F283E5015138E09900F7C14666890E971C3FA9"
+    }
+  ],
+  "source_project": "XSharp"
+}
