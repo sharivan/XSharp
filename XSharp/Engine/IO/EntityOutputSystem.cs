@@ -203,6 +203,28 @@ public sealed partial class EntityOutputSystem
         return entity;
     }
 
+    private bool BindBranchGroup(LogicalBranchListener listener, PropertyInfo property, string selector,
+        EntityIOContext context, bool placement)
+    {
+        var targets = Selector.FindAll(selector, context, classFallback: true)
+            .Where(item => ReferenceEquals(engine.EntityLayout(listener), engine.EntityLayout(item))).ToArray();
+        var branches = targets.OfType<LogicalBranch>().ToArray();
+        if (targets.Length != branches.Length)
+            WarnOnce($"branch|{Token(listener)}|{property.Name}|{selector}",
+                $"Ignoring non-branch matches for {property.Name} '{selector}' on '{listener.TargetName}'.");
+        if (branches.Length == 0)
+        {
+            // Startup links can resolve on a later bind. A failed runtime change
+            // must leave the already registered handles intact.
+            if (!placement && targets.Length == 0)
+                WarnOnce($"branch|{Token(listener)}|{property.Name}|{selector}",
+                    $"No branches matched {property.Name} '{selector}' on '{listener.TargetName}'.");
+            return false;
+        }
+        listener.BindGroup(property, branches, placement);
+        return true;
+    }
+
     public void RegisterEntity(Guid id, Entity entity)
     {
         authored[id] = entity;
@@ -299,10 +321,17 @@ public sealed partial class EntityOutputSystem
                 // A startup property has a searching entity, but no event caller or activator.
                 var property = owner.GetType().GetProperty(link.Property)
                     ?? throw new InvalidDataException("Entity reference has a missing property.");
-                var target = ResolveReference(new(link.Target, property.PropertyType), new EntityIOContext(owner, null, null));
-                if (target == null)
-                    continue;
-                owner.ApplyLevelProperty(link.Property, target);
+                var context = new EntityIOContext(owner, null, null);
+                if (owner is LogicalBranchListener listener && property.PropertyType == typeof(LogicalBranch))
+                {
+                    if (!BindBranchGroup(listener, property, link.Target, context, placement: true)) continue;
+                }
+                else
+                {
+                    var target = ResolveReference(new(link.Target, property.PropertyType), context);
+                    if (target == null) continue;
+                    owner.ApplyLevelProperty(link.Property, target);
+                }
             }
             catch (Exception error) { engine.LogError(error.GetBaseException().Message, "Entity property link"); }
             propertyLinks.Remove(link);

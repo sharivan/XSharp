@@ -8,6 +8,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Logical;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.IO;
@@ -53,7 +54,13 @@ public sealed partial class EntityOutputSystem
                 else if (property.PropertyType == typeof(Box)) json = value;
                 using var document = JsonDocument.Parse(json);
                 object converted = EntitySchema.ConvertValue(document.RootElement, property.PropertyType);
-                if (converted is EntityDataReference reference) converted = ResolveReference(reference, CurrentContext.WithSelf(owner));
+                if (converted is EntityDataReference reference)
+                {
+                    var context = CurrentContext.WithSelf(owner);
+                    if (owner is LogicalBranchListener listener && property.PropertyType == typeof(LogicalBranch))
+                        return BindBranchGroup(listener, property, reference.Target, context, placement: false);
+                    converted = ResolveReference(reference, context);
+                }
                 // Runtime KeyValue must not rewrite a proximity placement's startup defaults.
                 property.SetValue(owner, converted);
                 return true;

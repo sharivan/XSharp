@@ -7,18 +7,25 @@ using XSharp.Engine.Sound;
 
 internal static class BranchListenerSmoke
 {
-    internal static int Run(BaseEngine engine)
+    internal static int Run(BaseEngine engine, bool group)
     {
         var a = Add<LogicalBranch>("branch_a"); var b = Add<LogicalBranch>("branch_b");
         var c = Add<LogicalBranch>("branch_c"); var sink = Add<MathCounter>("branch_result");
         var listener = Add<LogicalBranchListener>("branch_listener");
         sink.MaxValue = 1000;
-        listener.Branch01 = a; listener.Branch02 = b; listener.Branch03 = c;
+        if (!group)
+        {
+            listener.Branch01 = a;
+            listener.Branch02 = b;
+            listener.Branch03 = c;
+        }
         BaseEngine.RunSingleFrame();
         engine.EntityOutputs.Configure([
             new(Guid.NewGuid(), "branch_listener", "OnMixed", "branch_result", "Add", "1"),
             new(Guid.NewGuid(), "branch_listener", "OnAllTrue", "branch_result", "Add", "10"),
             new(Guid.NewGuid(), "branch_listener", "OnAllFalse", "branch_result", "Add", "100")]);
+        if (group)
+            engine.EntityOutputs.LinkProperty(listener, nameof(listener.Branch16), "branch_?");
         engine.EntityOutputs.Bind();
         a.SetValue(true);
         if (engine.EntityOutputs.PendingCount != 1) throw new InvalidOperationException("Missing branch change notification.");
@@ -41,7 +48,7 @@ internal static class BranchListenerSmoke
             engine.Demo.StopPlayback();
         }
         finally { if (File.Exists(movie)) File.Delete(movie); }
-        Console.WriteLine("Branch listener: 40-frame full-engine and 40-frame BK2 continuation matched frame/RNG/branches/counter/queue; final aggregate contribution 112; all eight audio channels stayed output-muted.");
+        Console.WriteLine($"Branch listener (group={group}): 40-frame full-engine and 40-frame BK2 continuation matched frame/RNG/branches/counter/queue; final aggregate contribution 112; all eight audio channels stayed output-muted.");
         return 0;
 
         T Add<T>(string name) where T : Entity, new()

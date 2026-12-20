@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 
 namespace XSharp.Engine.Entities.Logical;
 
@@ -159,17 +161,64 @@ public class LogicalBranchListener : LogicalEntity
 
     private int lastState;
 
-    private IEnumerable<LogicalBranch> Branches => Enumerable.Range(1, 16)
-        .Select(GetBranch).Where(branch => branch != null && Engine.EntityOutputs.Selector.CanTarget(branch))
-        .Distinct();
+    // Keep the existing typed properties as the first match. Additional handles
+    // use the serialized placement dictionary, preserving older binary snapshots.
+    public LogicalBranch[][] BranchGroups
+    {
+        get => GetConfigurationValue<LogicalBranch[][]>(nameof(BranchGroups), null);
+        private set => SetConfigurationValue(nameof(BranchGroups), value);
+    }
 
-    internal bool Observes(LogicalBranch branch) => Enumerable.Range(1, 16)
-        .Any(index => ReferenceEquals(GetBranch(index), branch));
+    public LogicalBranch[][] RuntimeBranchGroups
+    {
+        get => GetConfigurationValue<LogicalBranch[][]>(nameof(RuntimeBranchGroups), null);
+        private set => SetConfigurationValue(nameof(RuntimeBranchGroups), value);
+    }
+
+    internal void BindGroup(PropertyInfo property, LogicalBranch[] matches, bool placement)
+    {
+        int slot = int.Parse(property.Name.AsSpan("Branch".Length)) - 1;
+        if (placement)
+        {
+            ApplyLevelProperty(property.Name, matches[0]);
+            if (matches.Length > 1 || BranchGroups != null)
+                (BranchGroups ??= new LogicalBranch[16][])[slot] = matches.Length > 1 ? matches : null;
+            if (RuntimeBranchGroups != null) RuntimeBranchGroups[slot] = null;
+        }
+        else
+        {
+            property.SetValue(this, matches[0]);
+            (RuntimeBranchGroups ??= new LogicalBranch[16][])[slot] = matches;
+        }
+    }
+
+    private IEnumerable<LogicalBranch> Members()
+    {
+        var groups = BranchGroups;
+        var overrides = RuntimeBranchGroups;
+        for (int slot = 0; slot < 16; slot++)
+        {
+            var first = GetBranch(slot + 1);
+            if (first != null) yield return first;
+            var group = overrides?[slot] ?? groups?[slot];
+            // Direct C# assignment can replace a slot with an individual branch.
+            if (group == null || group.Length < 2 || !ReferenceEquals(first, group[0])) continue;
+            for (int i = 1; i < group.Length; i++)
+                if (group[i] != null) yield return group[i];
+        }
+    }
+
+    private IEnumerable<LogicalBranch> Branches => Members().Where(branch =>
+        Engine.EntityOutputs.Selector.CanTarget(branch) &&
+        ReferenceEquals(Engine.EntityLayout(this), Engine.EntityLayout(branch))).Distinct();
+
+    internal bool Observes(LogicalBranch branch) => Members().Any(item => ReferenceEquals(item, branch));
 
     protected override void OnSpawn()
     {
-        base.OnSpawn();
+        if (RuntimeBranchGroups != null) RuntimeBranchGroups = null;
         lastState = 0;
+        base.OnSpawn();
     }
 
     [Input]

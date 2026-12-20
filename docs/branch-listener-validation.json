@@ -37,8 +37,32 @@
     "Queued callbacks observe final values, duplicate references are handled once, and layouts retain separate queues.",
     "XSharp's disabled-listener gate remains effective."
   ],
+  "groupValidation": {
+    "date": "2026-12-20",
+    "engineSha256": "e150e9b6a1b293bf8298330de894a8c9466132272db9081366388efdb98b3bfc",
+    "focusedPassed": 24,
+    "newCases": 10,
+    "commands": [
+      "XSharp.LevelSmoke --penguin 0 --branch-listener --demo-assets-only --content-root=<Demo output> --asset-package=<Demo output>/XSharp.Assets.X1.dll",
+      "XSharp.LevelSmoke --penguin 0 --branch-listener --demo-assets-only --branch-group --content-root=<Demo output> --asset-package=<Demo output>/XSharp.Assets.X1.dll"
+    ],
+    "comparisonFramesPerMode": {
+      "fullEngine": 40,
+      "bk2": 40
+    },
+    "finalCounterPerMode": 112,
+    "allEightChannelsOutputMuted": true,
+    "coverage": [
+      "Same name, star and question mark matches, class fallback, overlapping slots, mixed classes, late resolution and layout isolation.",
+      "Membership after renaming and removal, reused slot and queued outputs after binary restore.",
+      "Runtime retargeting, invalid target warning suppression and original membership after respawn."
+    ],
+    "limits": [
+      "A later match does not join an already resolved group.",
+      "The recording uses XSharp state and inputs. It is not a native-game parity measurement."
+    ]
+  },
   "limits": [
-    "Source's name-based multi-branch activation lists are not implemented; XSharp retains typed references.",
     "Removal addressing intentionally fixes the pinned SDK's apparent this/pEntity mistake.",
     "Current-build binary and BK2 continuation do not establish compatibility with all historical saves.",
     "No native Mega Man ROM or original-game parity measurement is claimed by this I/O milestone."

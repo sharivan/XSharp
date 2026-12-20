@@ -19,10 +19,11 @@
     "Changed values enqueue zero-delay listener notifications with the branch as caller and activator.",
     "Listener tests read branch values without firing individual branch outputs.",
     "Automatic notifications emit only changed aggregate states; manual Test forces an output.",
-    "An empty list is Mixed."
+    "An empty list is Mixed.",
+    "Activate enumerates each of the sixteen selectors and registers all matching logic_branch entities."
   ],
   "adaptationLimits": [
-    "XSharp retains its sixteen typed entity references rather than Source's name-to-multiple-branches activation list.",
+    "XSharp keeps the first match in each typed property and retains the full matched list in the same layout. Bulk operations deduplicate overlapping groups.",
     "References are checked on changes, avoiding serialized CLR subscription lists and per-frame polling.",
     "XSharp enable/disable and bulk branch operations remain extensions.",
     "The pinned SDK removal loop queues to this instead of pEntity; XSharp intentionally addresses the observing listener and ignores removed handles."

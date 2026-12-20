@@ -144,16 +144,25 @@ incoming activator. An empty list produces Mixed. Disabled branches still have
 a boolean value; the existing XSharp listener enable/disable gate remains.
 The saved aggregate suppresses redundant outputs after restore.
 
-The sixteen typed branch references and XSharp bulk operations remain available.
-Duplicate references are handled once by bulk operations. Current references
-are checked only on changes, so binary restores require no CLR listener
-subscriptions or per-frame polling. Removed branches are excluded; a reused
-factory slot cannot become an observed branch or receive an old notification.
-The native SDK uses name-based activation lists, which this typed-reference
-implementation does not reproduce. Its pinned removal loop also addresses the
-branch itself instead of each listener; XSharp intentionally addresses the
-observer to provide useful removal reevaluation. These are explicit adaptation
-boundaries, not a claim of executing the SDK verbatim.
+Each property from `Branch01` through `Branch16` can select a group, following
+[the SDK's activation loop](https://github.com/ValveSoftware/source-sdk-2013/blob/3e957b70b167929f120360115d359d1ecb4c1699/src/game/server/logicentities.cpp#L2524-L2545).
+For example, set `Branch01` to `gate_*` to monitor switches named `gate_a`
+and `gate_b`. You can also give the switches a shared targetname. The selector
+accepts `?` for one character and falls back to a class name if no names
+match. A mixed selection keeps only logic_branch entities in the same layout.
+Overlapping groups toggle each branch once per bulk command.
+
+Membership is fixed on the first successful bind. A later rename preserves
+the link. A subsequently created branch with the same name does not join.
+The C# properties still return the first bound reference. To change one
+group until respawn, use `ent_fire listener AddOutput "Branch01 right_*"`.
+An invalid replacement warns once and leaves the old group intact.
+
+Changes notify the listener through the layout queue without per-frame
+polling. Saves preserve the resolved members and pending notifications.
+Removing an entity excludes it even if the factory reuses its slot. XSharp
+directs removal notifications to the listener so it can reevaluate survivors.
+The pinned SDK removal loop addresses the branch itself.
 See `source-branch-listener-reference.json` for the reviewed symbols and
 `branch-listener-validation.json` for the tests and continuation checks.
 

@@ -497,7 +497,7 @@ internal static class Program
             if (args.Contains("--entity-io"))
                 return EntityOutputSmoke.Run(engine);
             if (args.Contains("--branch-listener"))
-                return BranchListenerSmoke.Run(engine);
+                return BranchListenerSmoke.Run(engine, args.Contains("--branch-group"));
             if (args.Contains("--line-output"))
                 return LineOutputSmoke.Run(engine);
             if (args.Contains("--logic-case"))

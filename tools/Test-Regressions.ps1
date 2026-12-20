@@ -132,6 +132,11 @@ try {
             Invoke-RegressionPhase 'demo-penguin-native-audio' 'dotnet' (@(
                 $env:XSHARP_TEST_LEVEL_SMOKE, '--penguin', '0', '--penguin-native-audio'
             ) + $demoAssets)
+            foreach ($mode in @('direct', 'group')) {
+                $branchArgs = @($env:XSHARP_TEST_LEVEL_SMOKE, '--penguin', '0', '--branch-listener', '--demo-assets-only')
+                if ($mode -eq 'group') { $branchArgs += '--branch-group' }
+                Invoke-RegressionPhase "demo-branch-listener-$mode" 'dotnet' ($branchArgs + $demoAssets)
+            }
             Invoke-RegressionPhase 'demo-door-outputs' 'dotnet' (@(
                 $env:XSHARP_TEST_LEVEL_SMOKE, '--penguin', '2', '--door-outputs'
             ) + $demoAssets)
