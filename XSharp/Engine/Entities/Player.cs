@@ -464,6 +464,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     private int chargingFrameCounter2;
     internal bool shootingCharged;
 
+    /// <summary>A semi-charged or stronger buster shot still belongs to this player.</summary>
+    public bool ChargedBusterActive => shootingCharged;
+
     private bool spawnSoundPlayed;
 
     private EntityReference<SpriteEffect> dashSparkEffect = null;

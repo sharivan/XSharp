@@ -160,7 +160,10 @@ public sealed class X3DynamicSpriteTilesTests
     [X3RomFact]
     public void TunnelRhinoRecipeRegeneratesTheEmbeddedAtlas() => CheckAtlas(0x55, "TunnelRhino");
 
-    private static void CheckAtlas(int eventId, string name)
+    [X3RomFact]
+    public void NeonTigerRecipeRegeneratesTheBodyAndRayAtlases() => CheckAtlas(0x56, "NeonTiger", "NeonTigerProjectile");
+
+    private static void CheckAtlas(int eventId, string name, params string[] children)
     {
         string path = Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!;
         string fixtures = Path.Combine(AppContext.BaseDirectory, "Fixtures", name);
@@ -169,17 +172,66 @@ public sealed class X3DynamicSpriteTilesTests
         {
             string packets = Path.Combine(temp.FullName, "packets");
             new EnemyExtractorService().Extract(new ExtractionOptions([path], packets, [eventId], AllPalettes: true));
-            Assert.Equal(1, RuntimeArtExporter.Export(packets, Path.Combine(fixtures, "runtime-art.json"),
+            Assert.Equal(1 + children.Length, RuntimeArtExporter.Export(packets, Path.Combine(fixtures, "runtime-art.json"),
                 temp.FullName, RomImage.Load(path)));
-            Assert.Equal(File.ReadAllBytes(Path.Combine(fixtures, name + ".png")),
-                File.ReadAllBytes(Path.Combine(temp.FullName, name + ".png")));
-            Assert.Equal(File.ReadAllText(Path.Combine(fixtures, name + ".json")).ReplaceLineEndings(),
-                File.ReadAllText(Path.Combine(temp.FullName, name + ".json")).ReplaceLineEndings());
+            foreach (string atlas in children.Prepend(name))
+            {
+                Assert.Equal(File.ReadAllBytes(Path.Combine(fixtures, atlas + ".png")),
+                    File.ReadAllBytes(Path.Combine(temp.FullName, atlas + ".png")));
+                Assert.Equal(File.ReadAllText(Path.Combine(fixtures, atlas + ".json")).ReplaceLineEndings(),
+                    File.ReadAllText(Path.Combine(temp.FullName, atlas + ".json")).ReplaceLineEndings());
+            }
         }
         finally
         {
             temp.Delete(true);
         }
+    }
+
+    [X3RomFact]
+    public void NeonTigerBodyUsesDynamicTilesWhileRaysStayInStaticTiles()
+    {
+        var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        Assert.Equal(0xF23C, rom.Number(0x13DD7B, 2));
+        Assert.Equal(0x8CEC08, SpriteExtractor.ReadPalette(rom, 0x122).Address);
+        var uploads = X3StageSpriteUploads.Read(rom, 0x26, 0x1000);
+        Assert.Equal(6, uploads.Count);
+        for (int i = 0; i < uploads.Count; i++)
+            Assert.Equal(new X3StageSpriteUpload(0x88DA63 + 3 * i, 0x400 * i, i == 5 ? 0x200 : 0x400, 0x7400 + 0x200 * i), uploads[i]);
+
+        var pages = new X3DynamicSpriteTiles(rom, 0x26, 0x05F23C);
+        var (bodyTable, body) = SpriteExtractor.Frames(rom, 0x79);
+        Assert.Equal(0x0DAA87, bodyTable);
+        Assert.Equal(46, body.Count);
+        var indices = new HashSet<int>();
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        foreach (var pose in body)
+        {
+            var page = pages.ForFrame(pose);
+            foreach (int tile in Indices(pose))
+            {
+                indices.Add(tile);
+                hash.AppendData(page[tile]);
+            }
+        }
+        Assert.Equal(223, indices.Count);
+        Assert.Equal("ADD16F3958E10A27B2710269176F000E27EAC35FEF87BE28CC8243767245704A",
+            Convert.ToHexString(hash.GetHashAndReset()));
+
+        var data = GraphicsDecoder.Decompress(rom.RawBytes, rom.Offset(0x1FAA4E), 0x1600, "x3");
+        Assert.Equal(0x1075, data.ConsumedBytes);
+        var tiles = GraphicsDecoder.Tiles4Bpp(data.Bytes);
+        var (rayTable, shots) = SpriteExtractor.Frames(rom, 0x7A);
+        Assert.Equal(0x0DAB11, rayTable);
+        Assert.Equal(6, shots.Count);
+        foreach (var pose in shots)
+            foreach (int tile in Indices(pose))
+            {
+                Assert.InRange(tile, 0x40, 0xEF);
+                hash.AppendData(tiles[tile - 0x40]);
+            }
+        Assert.Equal("92F24EEB58103367BC5393A305BB8D11A8D5584FABE3CE0D6B7CBAFE953771BA",
+            Convert.ToHexString(hash.GetHashAndReset()));
     }
 
     [X3RomFact]

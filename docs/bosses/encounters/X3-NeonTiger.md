@@ -1,5 +1,7 @@
 # Neon Tiger | X3 USA · $56
 
+See the [stage 08 runtime and regression](../review/neon-tiger/README.md) for the subsequent implementation. The original controller and room review follows.
+
 Static integration notes for revision `B226F7EC59283B05C1E276E2F433893F45027CAC`. Map indexes are zero-based.
 
 ## Normal room

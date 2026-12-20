@@ -1,5 +1,7 @@
 # Neon Tiger, X3 event 56
 
+See the [stage 08 runtime and regression](../review/neon-tiger/README.md) for the subsequent implementation. The original controller and room review follows.
+
 ## Source and scope
 
 Static review used the supplied X3 USA revision `B226F7EC59283B05C1E276E2F433893F45027CAC`. Event 56 enters `$13:DCA0`. Its five-byte record at `$06:E437` supplies assembly 79 and receiver 19. The entry routine sets contact damage to 3, clears health and fills it to 32. The optional X3 boss module contains the simulation only. No actor factory, sprites, audio playback or room registration are included.

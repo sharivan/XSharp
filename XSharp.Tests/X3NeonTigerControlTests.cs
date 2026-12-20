@@ -46,6 +46,43 @@ public class X3NeonTigerControlTests
     }
 
     [Fact]
+    public void ChargePalettePulsesOnlyDuringTheFirstThreeSteps()
+    {
+        var tiger = Choose(2, 23);
+        tiger.Advance(Room);
+        string normal = NeonTigerPalette.Body(tiger, 2);
+        for (int level = 1; level <= 4; level++)
+        {
+            Run(tiger, 10, Room);
+            Assert.Equal(level, tiger.ChargeLevel);
+            Assert.Equal(normal, NeonTigerPalette.Body(tiger, 0));
+            Assert.Equal(level == 4 ? normal : $"{normal}.Charge{level}", NeonTigerPalette.Body(tiger, 2));
+        }
+    }
+
+    [Fact]
+    public void SelectionConsumesOneDrawAndHitResolutionSeesTheMovedBody()
+    {
+        var tiger = Combat();
+        int draws = 0;
+        var input = Room with { NextRandom = () => { draws++; return 2; } };
+        Run(tiger, 60, input);
+        Assert.Equal(0, draws);
+        Run(tiger, 2, input);
+        Assert.Equal(1, draws);
+        for (int i = 0; i < 30 && !tiger.Flight; i++)
+            tiger.Advance(input);
+        Assert.True(tiger.Flight);
+        var start = tiger.Origin;
+        Vector sampled = default;
+        tiger.Advance(input with { ResolveHit = () => { sampled = tiger.Origin; return (0, 1); } });
+        Assert.NotEqual(start, tiger.Origin);
+        Assert.Equal(tiger.Origin, sampled);
+        Assert.Equal(31, tiger.Health);
+        Assert.Equal(1, draws);
+    }
+
+    [Fact]
     public void RoomGatesAndFirstMotionHaveSeparateUpdates()
     {
         var rejected = new NeonTigerControl();

@@ -20,6 +20,9 @@ public readonly record struct NeonTigerInput(Vector Player, Vector Camera)
     public bool PlayerGrounded { get; init; }
     public bool PlayerUnavailable { get; init; }
     public bool GuardRequested { get; init; }
+    public Func<byte>? NextRandom { get; init; }
+    public Func<Vector, Vector, bool, NeonTigerTerrain.Contact>? Probe { get; init; }
+    public Func<(int Weapon, int Damage)>? ResolveHit { get; init; }
     public byte Random { get; init; }
     public bool Floor { get; init; }
     public bool Ceiling { get; init; }
@@ -62,21 +65,10 @@ public sealed class NeonTigerControl
     public int Script { get; private set; }
     public int ScriptAge { get; private set; }
 
-    // $3F:BC68, assembly 79. Sample the old flags before $04:B94A advances
-    // the selected script. Only logical timing is retained here.
-    public bool AttackMarker => Script switch
-    {
-        13 or 14 => ScriptAge is 14 or 15,
-        15 => ScriptAge is >= 6 and < 16,
-        16 => ScriptAge is >= 3 and < 15,
-        _ => false
-    };
-    public bool Terminal => ScriptAge >= (Script switch
-    {
-        2 => 50, 3 => 6, 4 or 5 or 6 or 11 => 4, 7 => 12,
-        12 => 10, 13 or 14 => 22, 15 => 36, 16 => 15,
-        17 => 14, 19 => 2, _ => 0
-    });
+    public bool Flight { get; private set; }
+    public int Pose => NeonTigerAnimation.Pose(Script, ScriptAge);
+    public bool AttackMarker => NeonTigerAnimation.AttackMarker(Script, ScriptAge);
+    public bool Terminal => NeonTigerAnimation.Terminal(Script, ScriptAge);
 
     private int savedReceiver;
     private bool onWall;
@@ -113,8 +105,7 @@ public sealed class NeonTigerControl
                 Origin += Velocity;
                 if (unchecked((short) (input.Camera.Y.Floor() + 152 - Origin.Y.Floor())) < 0)
                 {
-                    Origin = input.CorrectedOrigin ?? Origin;
-                    if (input.Floor)
+                    if (Probe(input).Floor)
                     {
                         Select(12);
                         Phase = NeonTigerPhase.Landing;
@@ -154,7 +145,7 @@ public sealed class NeonTigerControl
             default:
                 return output;
         }
-        AdvanceScript();
+        ScriptAge = NeonTigerAnimation.Advance(Script, ScriptAge);
         return output;
     }
 
@@ -164,28 +155,24 @@ public sealed class NeonTigerControl
         ScriptAge = 0;
     }
 
-    private void AdvanceScript()
-    {
-        int period = Script switch
-        {
-            2 => 305, 3 => 12, 4 or 5 or 6 or 8 or 10 or 11 => 8,
-            7 => 18, 9 or 19 => 4, 12 => 265, 13 or 14 => 26,
-            15 => 291, 16 => 270, 17 => 269, _ => 255
-        };
-        if (++ScriptAge == period)
-            ScriptAge = Script is 16 or 17 ? period - 255 : 0;
-    }
-
     private void Face(Vector player) =>
         Right = unchecked((short) (player.X.Floor() - Origin.X.Floor())) >= 0;
 
-    private void Move(NeonTigerInput input, bool gravity = false, bool resolve = true)
+    private NeonTigerTerrain.Contact Probe(NeonTigerInput input)
+    {
+        var contact = input.Probe?.Invoke(Origin, Velocity, Flight) ??
+            new NeonTigerTerrain.Contact(input.CorrectedOrigin ?? Origin, input.Floor, input.Ceiling, input.Wall);
+        Origin = contact.Origin;
+        if (contact.Floor) Flight = false; // $04:C622, including an interrupted leg.
+        return contact;
+    }
+
+    private NeonTigerTerrain.Contact Move(NeonTigerInput input, bool gravity = false, bool resolve = true)
     {
         if (gravity)
             Velocity = (Velocity.X, Velocity.Y + FixedSingle.FromSubpixels(64));
         Origin += Velocity;
-        if (resolve)
-            Origin = input.CorrectedOrigin ?? Origin;
+        return resolve ? Probe(input) : default;
     }
 
     private void Fight(NeonTigerInput input, ref NeonTigerOutput output)
@@ -206,7 +193,7 @@ public sealed class NeonTigerControl
                 if (--Timer == 0)
                 {
                     output.ConsumedRandom = true;
-                    Action = (input.Random & 3) switch
+                    Action = ((input.NextRandom?.Invoke() ?? input.Random) & 3) switch
                     {
                         0 => NeonTigerAction.Traverse,
                         2 => NeonTigerAction.Dive,
@@ -233,12 +220,13 @@ public sealed class NeonTigerControl
         }
 
         // $13:DE4D runs the weapon check after the action and before the script tick.
-        if (input.Damage == 0)
+        var (weapon, damage) = input.ResolveHit?.Invoke() ?? (input.WeaponId, input.Damage);
+        if (damage <= 0)
         {
             output.CheckPlayerContact = !input.PlayerUnavailable;
             return;
         }
-        Health = System.Math.Max(0, Health - input.Damage);
+        Health = System.Math.Max(0, Health - damage);
         if (Health == 0)
         {
             Phase = NeonTigerPhase.Defeat;
@@ -247,7 +235,7 @@ public sealed class NeonTigerControl
             Select(18);
             return;
         }
-        if (input.WeaponId is 0x0A or 0x13)
+        if (NeonTigerContact.IsWeakness(weapon))
         {
             Timer = 30;
             Action = NeonTigerAction.Recoil;
@@ -290,7 +278,7 @@ public sealed class NeonTigerControl
         onWall = false;
         Leg = 0;
         Receiver = savedReceiver = 0x19;
-        Action = (input.Random & 3) switch
+        Action = ((input.NextRandom?.Invoke() ?? input.Random) & 3) switch
         {
             0 => NeonTigerAction.Traverse,
             1 => NeonTigerAction.Volley,
@@ -346,19 +334,22 @@ public sealed class NeonTigerControl
         {
             case 2 when Terminal:
                 LegStep = 4;
+                Flight = true; // $13:E2C4, before the first airborne displacement.
                 Select(Leg < 2 ? 5 : 6);
                 break;
             case 4:
-                Move(input);
+                var hit = Move(input);
                 if ((Leg & 1) == 0)
                 {
-                    if (!input.Wall)
+                    if (!hit.Wall)
                         return;
+                    Flight = false;
                     Select(7);
                     LegStep = 6;
                 }
-                else if (input.Floor || input.Ceiling)
+                else if (hit.Floor || hit.Ceiling)
                 {
+                    Flight = false;
                     if (Leg == 3)
                         output.Sound = 0x70;
                     Select(Leg == 1 ? 10 : 12);
@@ -384,8 +375,7 @@ public sealed class NeonTigerControl
                 Step = 2;
                 break;
             case 2:
-                Move(input, gravity: true);
-                if (input.Floor)
+                if (Move(input, gravity: true).Floor)
                 {
                     Emit(input, ref output, NeonTigerProjectileKind.GroundClaw);
                     Select(15);
@@ -457,7 +447,7 @@ public sealed class NeonTigerControl
         Vector position = (Origin.X.Floor(), Origin.Y.Floor());
         if (kind == NeonTigerProjectileKind.Ray)
             position += ((Right ? 1 : -1) * (onWall ? 36 : 48), onWall ? -8 : 8);
-        output.Projectile = new NeonTigerProjectile(kind, position, angle);
+        output.Projectile = new NeonTigerProjectile(kind, position, angle, Right);
     }
 
     private bool Near(Vector player) =>
@@ -501,9 +491,9 @@ public sealed class NeonTigerControl
                     break;
                 }
                 Origin += (Velocity.X, 0);
-                Origin = input.CorrectedOrigin ?? Origin;
+                var hit = Probe(input);
                 int x = Origin.X.Floor() & 255;
-                if (input.Wall || (Right ? x >= targetX : x < targetX))
+                if (hit.Wall || (Right ? x >= targetX : x < targetX))
                 {
                     Step = 12;
                     Select(3);
@@ -546,8 +536,7 @@ public sealed class NeonTigerControl
                     Step = 20;
                 break;
             case 20:
-                Move(input, gravity: true);
-                if (input.Floor)
+                if (Move(input, gravity: true).Floor)
                 {
                     Step = 22;
                     output.Sound = 0x70;
@@ -587,84 +576,14 @@ public sealed class NeonTigerControl
             Timer = 10;
             ChargeLevel--;
         }
-        Move(input, gravity: true);
-        if (input.Wall)
+        var hit = Move(input, gravity: true);
+        if (hit.Wall)
             Velocity = (0, Velocity.Y);
-        if (input.Floor)
+        if (hit.Floor)
         {
             Invulnerability = 90;
             Action = NeonTigerAction.ToWall;
             Step = 0;
         }
-    }
-}
-
-/// <summary>Hostile projectile 25, $08:AAB6. Call once per child update, including
-/// its separate initialization and retirement updates. The host owns the parent reference.</summary>
-[XSharp.Serialization.Serializable]
-public sealed class NeonTigerProjectile
-{
-    private bool initialized, hadContact;
-    public NeonTigerProjectileKind Kind { get; private set; }
-    public int Angle { get; private set; }
-    public Vector Origin { get; private set; }
-    public Vector Velocity { get; private set; }
-    public bool Contact { get; private set; }
-    public bool Retiring { get; private set; }
-    public bool Removed { get; private set; }
-    public int ContactDamage => Kind == NeonTigerProjectileKind.Ray ? 2 : 8;
-
-    public NeonTigerProjectile() { }
-    internal NeonTigerProjectile(NeonTigerProjectileKind kind, Vector origin, int angle)
-    {
-        Kind = kind;
-        Origin = origin;
-        Angle = angle;
-    }
-
-    public void Advance(Vector camera, NeonTigerControl owner)
-    {
-        Contact = false;
-        if (Removed)
-            return;
-        if (Retiring)
-        {
-            Removed = true;
-            return;
-        }
-        if (!initialized)
-        {
-            initialized = true;
-            if (Kind == NeonTigerProjectileKind.Ray)
-                Velocity = (Component(Angle), -Component(Angle + 8));
-            return;
-        }
-        if (Kind != NeonTigerProjectileKind.Ray)
-        {
-            Origin = ((Origin.X.Floor() & ~255) | (owner.Origin.X.Floor() & 255),
-                (Origin.Y.Floor() & ~255) | (owner.Origin.Y.Floor() & 255));
-            Contact = owner.AttackMarker;
-            Retiring = hadContact && !Contact;
-            hadContact |= Contact;
-            return;
-        }
-        if (owner.Phase == NeonTigerPhase.Defeat)
-        {
-            Retiring = true;
-            return;
-        }
-        Origin += Velocity;
-        Contact = unchecked((ushort) (Origin.X.Floor() - camera.X.Floor() + 32)) < 320 &&
-            unchecked((ushort) (Origin.Y.Floor() - camera.Y.Floor() + 32)) < 288;
-        Retiring = !Contact;
-    }
-
-    private static FixedSingle Component(int angle)
-    {
-        // $08:AAE4 doubles each $06:E18E component. Fold the symmetric quadrants.
-        ReadOnlySpan<int> quarter = [0, 124, 228, 307, 361, 409, 457, 496, 512];
-        int step = angle & 15;
-        int magnitude = quarter[step <= 8 ? step : 16 - step];
-        return FixedSingle.FromSubpixels((angle & 16) == 0 ? 2 * magnitude : -2 * magnitude);
     }
 }
