@@ -2,6 +2,9 @@
 
 Static host integration notes for the supplied revision `B226F7EC59283B05C1E276E2F433893F45027CAC`. Map indexes are zero-based.
 
+The [stage integration](../review/toxic-seahorse/README.md) covers the ordinary
+room. This study also records the separate requirements of the rematch.
+
 ## Room admission
 
 - `X3/04.xlevel` native event #131 → entity #96 ($3C:E062), type 3/$57/00 at (6304,1152). Bind `original_object` via `X3BossesModule.Register` and `BaseEngine.CreateBoss<T>` for the normal room. Start `LevelSmoke` at checkpoint 2, X (6016,1024), camera (5888,1024), teleport delay 18.

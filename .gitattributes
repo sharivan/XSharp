@@ -2,8 +2,9 @@
 # Set default behavior to automatically normalize line endings.
 ###############################################################################
 * text=auto
-# Keep the two X3 atlas manifests identical to the export receipt on Windows.
+# Keep the X3 atlas manifests identical to the export receipt on Windows.
 /XSharp.Bosses.X3/Assets/Enemies/GravityBeetle*.json -text whitespace=cr-at-eol
+/XSharp.Bosses.X3/Assets/Enemies/ToxicSeahorse*.json -text whitespace=cr-at-eol
 /MegaEDXCore/Research/mmx1-slope-contact.json text eol=lf
 /MegaEDXCore/Research/mmx1-item-drops.json text eol=lf
 /MegaEDXCore/Research/mmx1-axemax.json text eol=lf

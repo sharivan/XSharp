@@ -15,7 +15,8 @@ public sealed class ToxicSeahorseControl
     public readonly record struct Input(int PlayerX, Vector Camera, bool Rematch = false, byte RematchSlot = 0,
         bool Cleared = false, bool RoomBusy = false, bool EntryReady = false, byte Contact = 0,
         Vector? ResolvedOrigin = null, int FreeProjectiles = 0, bool PaletteComplete = false,
-        byte AcceptedDamage = 0, byte WeaponColumn = 0);
+        byte AcceptedDamage = 0, byte WeaponColumn = 0,
+        Func<Vector, Vector, bool, ToxicSeahorseTerrain.Contact>? Terrain = null);
 
     /// <summary>Integer spawn point only. The host retains the allocated slot's fractional coordinates.</summary>
     public readonly record struct Shot(Vector Origin, bool FacingRight, bool Paired, bool Second);
@@ -49,9 +50,13 @@ public sealed class ToxicSeahorseControl
     private byte health, normalReceiver, flight, frameIndex;
     private short horizontal, upward;
 
+    public bool Airborne => flight != 0;
+
+    public ToxicSeahorseControl() { }
     public ToxicSeahorseControl(Vector placement) => Origin = placement;
 
-    public Result Step(Input input, Func<byte> random)
+    public Result Step(Input input, Func<byte> random,
+        Func<ToxicSeahorseContact.ResolvedHit?>? weapons = null)
     {
         Result result = default;
         if (Removed || Mode == 4)
@@ -97,6 +102,8 @@ public sealed class ToxicSeahorseControl
                     Stagger(input, ref result);
                     break;
             }
+            if (weapons?.Invoke() is { } hit)
+                input = input with { AcceptedDamage = hit.Damage, WeaponColumn = hit.Weapon };
             ResolveHit(input, ref result);
         }
         AdvanceAnimation();
@@ -197,6 +204,12 @@ public sealed class ToxicSeahorseControl
     private byte ResolveTerrain(Input input, ref Result result)
     {
         result.ProbeTerrain = true;
+        if (input.Terrain != null)
+        {
+            var hit = input.Terrain(Origin, Velocity, Airborne);
+            Origin = hit.Position;
+            return hit.Flags;
+        }
         if (input.ResolvedOrigin is Vector position)
             Origin = position;
         return input.Contact;
@@ -434,7 +447,7 @@ public sealed class ToxicSeahorseControl
         health = (byte) ((health - input.AcceptedDamage) | 0x80);
         if (CurrentMove == Move.Stagger)
             return;
-        if (input.WeaponColumn is 0x0D or 0x21 or 0x16)
+        if (ToxicSeahorseContact.IsWeakness(input.WeaponColumn))
         {
             Timer = 60;
             ChangeMove(Move.Stagger);

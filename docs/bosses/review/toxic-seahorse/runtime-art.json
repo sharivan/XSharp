@@ -1,0 +1,92 @@
+[
+  {
+    "Name": "ToxicSeahorse",
+    "Packet": "x3/57-toxic-seahorse",
+    "Sheet": "sprites-0182",
+    "AssemblyId": 146,
+    "GraphicsId": 153,
+    "PaletteIndex": 386,
+    "X3DynamicTileTable": 389966,
+    "Idle": [
+      0,
+      1,
+      2,
+      3,
+      41,
+      40,
+      39,
+      38,
+      37,
+      36
+    ],
+    "Move": [
+      22,
+      8,
+      9,
+      7,
+      6,
+      25,
+      31,
+      30,
+      29,
+      28,
+      27,
+      26,
+      32
+    ],
+    "Attack": [
+      4,
+      5,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "Shot": [],
+    "Hitbox": [
+      -30,
+      -29,
+      30,
+      25
+    ]
+  },
+  {
+    "Name": "ToxicSeahorseProjectile",
+    "Packet": "x3/57-toxic-seahorse",
+    "Sheet": "sprites-0182",
+    "AssemblyId": 147,
+    "GraphicsId": 153,
+    "PaletteIndex": 386,
+    "TileBias": 32,
+    "Idle": [
+      0
+    ],
+    "Move": [
+      1,
+      2,
+      3
+    ],
+    "Attack": [
+      4
+    ],
+    "Shot": [
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "Hitbox": [
+      -9,
+      -9,
+      9,
+      9
+    ]
+  }
+]

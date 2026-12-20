@@ -24,5 +24,10 @@ public sealed class X3BossesModule : IGameContentModule
             if (variant != 0 || engine.CurrentStage == 12) return null;
             return engine.CreateBoss<GravityBeetle>(origin)?.Target;
         }, typeof(GravityBeetle));
+        registry.Register(OriginalGame.X3, ToxicSeahorseControl.EventId, (engine, variant, origin) =>
+        {
+            if (variant != 0 || engine.CurrentStage == 12) return null;
+            return engine.CreateBoss<ToxicSeahorse>(origin)?.Target;
+        }, typeof(ToxicSeahorse));
     }
 }

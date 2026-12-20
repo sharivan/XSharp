@@ -1,6 +1,4 @@
-using System.Runtime.CompilerServices;
 using XSharp.Engine.Collision;
-using XSharp.Engine.IO;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
 using Terrain = XSharp.Bosses.X3.GravityBeetleTerrain;
@@ -12,7 +10,7 @@ public sealed class X3GravityBeetleTerrainTests
     [Fact]
     public void StageThreeEntryJumpAndDashUseDifferentFloorDistances()
     {
-        var map = Arena("03");
+        var map = X3BossTerrainFixture.Arena("03");
         Assert.Equal(CollisionData.DOOR, map(6671, 400));
         Assert.Equal(CollisionData.SOLID, map(6671, 416));
         Assert.Equal(CollisionData.NONE, map(6672, 400));
@@ -46,7 +44,7 @@ public sealed class X3GravityBeetleTerrainTests
     [Fact]
     public void StageThreeCeilingSeparatesTheCarriedPlayerAndTheRisingField()
     {
-        var map = Arena("03");
+        var map = X3BossTerrainFixture.Arena("03");
         Assert.Equal(CollisionData.NONE, map(6800, 288));
         Assert.Equal(CollisionData.SOLID, map(6800, 287));
         Vector position = (6800, 423);
@@ -105,23 +103,5 @@ public sealed class X3GravityBeetleTerrainTests
         Assert.Equal(new Vector(155, 100), Terrain.ResolveOrb((158, 100), (3, 0), 4, Map).Position);
         Assert.Equal(new Vector(151, 100), Terrain.ResolveOrb((158, 100), (3, 0), 8, Map).Position);
         Assert.Equal(new Vector(147, 100), Terrain.ResolveOrb((158, 100), (3, 0), 12, Map).Position);
-    }
-
-    private static Func<int, int, CollisionData> Arena(string stage, [CallerFilePath] string source = "")
-    {
-        using var stream = File.OpenRead(Path.Combine(Path.GetDirectoryName(source)!,
-            "..", "XSharp.LevelSandbox", "Assets", "Levels", "X3", stage + ".xlevel"));
-        var entries = LevelPackage.Read(stream).Entries;
-        var layout = entries["layouts/layouts.json"][0].GetProperty("scenes");
-        var scenes = entries["scenes/scenes.json"];
-        var blocks = entries["blocks/blocks.json"];
-        var maps = entries["tilemaps/ForegroundTilemap.json"].GetProperty("maps");
-        return (x, y) =>
-        {
-            int scene = layout[y / 256][x / 256].GetInt32();
-            int block = scenes[scene].GetProperty("blocks")[y / 32 % 8][x / 32 % 8].GetInt32();
-            int map = blocks[block].GetProperty("maps")[y / 16 % 2][x / 16 % 2].GetInt32();
-            return (CollisionData)maps[map].GetProperty("collision").GetByte();
-        };
     }
 }

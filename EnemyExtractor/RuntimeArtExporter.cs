@@ -7,7 +7,7 @@ namespace XSharp.Tools.Enemies;
 public sealed record RuntimeArtRequest(string Name, string Packet, string Sheet, int[] Idle, int[] Move,
     int[] Attack, int[] Shot, int[] Hitbox, int TileBias = 0, int ContextLevel = -1, int ContextLoadSet = -1, int[]? TransparentTiles = null,
     int AssemblyId = -1, int GraphicsId = -1, int PaletteIndex = -1, int X1DynamicTileTable = -1,
-    int X2DynamicTileTable = -1, int[]? X1PieceFrames = null);
+    int X2DynamicTileTable = -1, int[]? X1PieceFrames = null, int X3DynamicTileTable = -1);
 
 /// <summary>Exports reviewed assembly selections into host-independent embedded content.
 /// This step intentionally does not infer an animation or translate recovered machine code.</summary>
@@ -23,8 +23,13 @@ public static class RuntimeArtExporter
         var prepared = new List<(string Name, string Image, RgbaCanvas? Canvas, object Art)>();
         foreach (var r in recipes)
         {
-            if (r.X1DynamicTileTable >= 0 && r.X2DynamicTileTable >= 0)
+            int dynamicLayouts = (r.X1DynamicTileTable >= 0 ? 1 : 0) + (r.X2DynamicTileTable >= 0 ? 1 : 0) +
+                (r.X3DynamicTileTable >= 0 ? 1 : 0);
+            if (dynamicLayouts > 1)
                 throw new InvalidDataException("Select one original game's dynamic tile layout.");
+            if (r.X3DynamicTileTable >= 0 && (r.TileBias != 0 || r.ContextLevel != -1 ||
+                r.ContextLoadSet != -1 || r.TransparentTiles is { Length: > 0 }))
+                throw new InvalidDataException("X3 dynamic composition resolves the original tile layout directly.");
             if (!Regex.IsMatch(r.Name, "^[A-Za-z_][A-Za-z0-9_]*$") ||
                 !Regex.IsMatch(r.Sheet, "^sprites-[a-z0-9-]+$"))
                 throw new InvalidDataException("Invalid runtime resource name.");
@@ -50,7 +55,7 @@ public static class RuntimeArtExporter
             if (r.X1PieceFrames != null && (r.AssemblyId < 0 || rom?.Profile.Game != "x1"))
                 throw new InvalidDataException("X1 piece geometry needs an X1 ROM and assembly ID.");
             if (r.TileBias != 0 || r.ContextLevel >= 0 || r.ContextLevel == -2 || r.TransparentTiles is { Length: > 0 } ||
-                r.AssemblyId >= 0 || r.GraphicsId >= 0 || r.PaletteIndex >= 0 || r.X1DynamicTileTable >= 0 || r.X2DynamicTileTable >= 0)
+                r.AssemblyId >= 0 || r.GraphicsId >= 0 || r.PaletteIndex >= 0 || dynamicLayouts != 0)
             {
                 if (rom == null || rom.Profile.Game != m.GetProperty("game").GetString() ||
                     !rom.Sha1.Equals(m.GetProperty("rom_sha1").GetString(), StringComparison.OrdinalIgnoreCase))
@@ -74,7 +79,7 @@ public static class RuntimeArtExporter
                         pieces.Add(index, original[index].Parts.SelectMany(p => new[] { p.X, p.Y, p.Size }).ToArray());
                     }
                 }
-                var (tiles, level, load) = r.X1DynamicTileTable >= 0 || r.X2DynamicTileTable >= 0
+                var (tiles, level, load) = dynamicLayouts != 0
                     ? (Array.Empty<byte[]>(), -1, -1) : ResolveTiles(rom, m, r, original, packet);
                 resolvedLevel = level;
                 resolvedLoad = load;
@@ -83,10 +88,13 @@ public static class RuntimeArtExporter
                     m.GetProperty("palettes").EnumerateArray().Single(p => p.GetProperty("index").GetInt32() == Convert.ToInt32(r.Sheet[8..], 16))
                         .GetProperty("colors_rgba").EnumerateArray().Select(c => c.EnumerateArray().Select(n => n.GetInt32()).ToArray()).ToArray();
                 var colors = rgba.Select(c => new Rgba((byte) c[0], (byte) c[1], (byte) c[2], (byte) c[3])).ToArray();
+                var dynamicX3 = r.X3DynamicTileTable >= 0 ? new X3DynamicSpriteTiles(rom,
+                    r.GraphicsId >= 0 ? r.GraphicsId : m.GetProperty("graphics_id").GetInt32(), r.X3DynamicTileTable) : null;
                 var result = r.X1DynamicTileTable >= 0
                     ? SpriteExtractor.ComposeSheet(original, frame => X1DynamicSpriteTiles.ForFrame(rom, r.X1DynamicTileTable, frame), colors)
                     : r.X2DynamicTileTable >= 0 ? SpriteExtractor.ComposeSheet(original, frame => X2DynamicSpriteTiles.ForFrame(rom,
                         r.GraphicsId >= 0 ? r.GraphicsId : m.GetProperty("graphics_id").GetInt32(), r.X2DynamicTileTable, frame), colors)
+                    : dynamicX3 != null ? SpriteExtractor.ComposeSheet(original, frame => dynamicX3.ForFrame(original[frame]), colors)
                     : SpriteExtractor.ComposeSheet(original, tiles, colors);
                 canvas = result.Canvas;
                 composed = result.Frames.ToArray();
@@ -139,12 +147,15 @@ public static class RuntimeArtExporter
                 r.Shot,
                 r.Hitbox
             };
-            if (pieces == null)
+            if (pieces == null && r.X3DynamicTileTable < 0)
                 prepared.Add((r.Name, image, canvas, art));
             else
             {
                 var document = JsonSerializer.SerializeToNode(art)!.AsObject();
-                document["X1Pieces"] = JsonSerializer.SerializeToNode(pieces);
+                if (pieces != null)
+                    document["X1Pieces"] = JsonSerializer.SerializeToNode(pieces);
+                if (r.X3DynamicTileTable >= 0)
+                    document["X3DynamicTileTable"] = r.X3DynamicTileTable;
                 prepared.Add((r.Name, image, canvas, document));
             }
         }

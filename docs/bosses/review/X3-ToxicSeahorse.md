@@ -1,7 +1,7 @@
 # Toxic Seahorse body controller
 
-The optional X3 module now has a standalone controller for event `$57`.
-It has no registered factory. Its data comes from the supplied USA revision
+The optional X3 module binds event `$57` for the stage encounter.
+See the [host checks and limits](toxic-seahorse/README.md). Its data comes from the supplied USA revision
 with SHA-1 `B226F7EC59283B05C1E276E2F433893F45027CAC`.
 
 | Source span | Bytes | SHA-256 |
@@ -58,6 +58,7 @@ allocation, marker edges, HP thresholds and a midair serialization round trip.
 A static comparison checked all 16 translated selectors against the supplied
 script table, including 63 frame visits and the relative loop destinations.
 Animation timing follows `$04:B967` and `$04:B94A`. Pose IDs are script
-metadata. Sheet, palette and origin mapping, room effects, global timing,
-weapon eligibility, other shared hit modes, child flight, defeat choreography,
-and whole-scene parity remain open. No playable encounter is registered.
+metadata. The [stage 04 integration](toxic-seahorse/README.md) maps poses to
+tiles, binds the palette and spawns the child actors. Timing across systems,
+remaining shared hit modes, defeat choreography and whole-scene parity
+remain open.

@@ -466,3 +466,14 @@ The Python command retains pinned assembly spans, aim/velocity tables and the
 original animation bytecode; omit --check to regenerate those data products.
 The extraction tools do not automatically transpile AI. See the reviewed port
 and validation scope in docs/enemies/native/snow-shooter-controller.md.
+
+### X3 assembly uploads by pose
+
+Use [the Toxic Seahorse recipe](../docs/bosses/review/toxic-seahorse/runtime-art.json)
+for an example of `X3DynamicTileTable`. The address in bank 05 is a directory
+of pose-relative transfer lists. This mode combines the page-one static
+layout from `X3StageSpriteUploads` with direct ROM transfers for each pose.
+The [transfer notes](../docs/bosses/review/toxic-seahorse/Art.md) give the
+source addresses, invocation and limitations. A pose requiring retained
+tiles fails extraction. The exporter cannot infer the preceding animation
+from assembly order.
