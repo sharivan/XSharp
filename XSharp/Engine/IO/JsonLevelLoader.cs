@@ -19,9 +19,20 @@ internal sealed class JsonLevelLoader
 {
     private readonly LevelPackage package;
     private readonly LevelSoundDefinition music;
+    private readonly byte? nativeMusic;
+    private readonly byte? customTimedTrack;
+    private bool HasFinalRouteMusic => Game == Content.OriginalGame.X2 && Stage == 5 && nativeMusic == 0x13;
+
     internal void PlayMusic(BaseEngine engine)
     {
-        music?.PlayMusic(engine);
+        if (nativeMusic is byte command)
+        {
+            // X2 $00:9833 reuses the computer stage for the final route.
+            if (HasFinalRouteMusic && engine.GameManager?.Context is Games.CampaignContext { NativeStageVariant: 4 })
+                command = 0x2B;
+            engine.PlayNativeMusic(Game, command);
+        }
+        else music?.PlayMusic(engine);
     }
 
     private readonly List<Action<BaseEngine>> checkpoints = [];
@@ -89,7 +100,13 @@ internal sealed class JsonLevelLoader
                 throw new System.IO.InvalidDataException("Invalid inventory palette binding.");
         }
         if (package.Entries["level.json"].TryGetProperty("music", out var musicValue))
+        {
             music = LevelSoundDefinition.Read(musicValue);
+            if (music.StopTime >= 0 || music.LoopTime >= 0 || musicValue.TryGetProperty("name", out _))
+                customTimedTrack = music.NativeMusicCommand(Game);
+            else
+                nativeMusic = music.NativeMusicCommand(Game);
+        }
         if (package.Entries.TryGetValue("checkpoints/checkpoints.json", out var definitions))
             foreach (var checkpoint in definitions.EnumerateArray())
             {
@@ -237,7 +254,15 @@ internal sealed class JsonLevelLoader
 
     internal void ApplyEntities(BaseEngine engine)
     {
-        music?.Precache(engine);
+        if (nativeMusic is byte command)
+        {
+            if (HasFinalRouteMusic)
+                engine.PrecacheNativeMusic(Game, command, 0x2B);
+            else engine.PrecacheNativeMusic(Game, command);
+        }
+        else if (customTimedTrack is byte track)
+            engine.PrecacheSoundFromManifest(music.Name, $"Native/{Game}/Music/manifest.json", track);
+        else music?.Precache(engine);
         foreach (var create in checkpoints)
             create(engine);
         foreach (var create in entities)

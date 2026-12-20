@@ -1,3 +1,4 @@
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -9,6 +10,59 @@ import regenerate_levels as tool
 
 
 class RegenerationTests(unittest.TestCase):
+    def test_installed_stage_catalog_and_regenerated_music(self):
+        # Independent snapshots of the three LoROM dispatch tables.
+        tables = {
+            "X1": (0x308B0, bytes.fromhex("11 13 12 14 15 19 18 16 17 1A 1B 1C 1D")),
+            "X2": (0x3083A, bytes.fromhex("19 12 14 15 16 13 1F 17 18 29 29 22 2C")),
+            "X3": (0x3090B, bytes.fromhex("12 13 14 15 16 2B 18 1F 19 2C 17 17 29 1B 17")),
+        }
+        root = tool.ROOT / "XSharp.LevelSandbox/Assets/Levels"
+        catalog = json.loads((root / "catalog.json").read_text(encoding="utf-8"))
+        names = json.loads(tool.CONFIG.read_text(encoding="utf-8"))["stageNames"]
+        self.assertEqual(len(catalog["levels"]), 41)
+        self.assertEqual({row["id"] for row in catalog["levels"]}, set(names))
+        for row in catalog["levels"]:
+            game, stage = row["game"], row["stage"]
+            with self.subTest(stage=row["id"]):
+                self.assertEqual(row["id"], f"{game}/{stage:02}")
+                self.assertTrue(row["title"].strip())
+                self.assertEqual(row["title"], names[row["id"]]["title"])
+                if row["id"] == "X2/12":
+                    self.assertNotIn("boss", row)
+                    self.assertNotIn("boss", names[row["id"]])
+                else:
+                    self.assertTrue(row["boss"].strip())
+                    self.assertEqual(row["boss"], names[row["id"]]["boss"])
+                package = root / row["asset"]
+                self.assertEqual(hashlib.sha256(package.read_bytes()).hexdigest().upper(), row["sha256"])
+                with zipfile.ZipFile(package) as archive:
+                    music = json.loads(archive.read("level.json"))["music"]
+                offset, commands = tables[game]
+                if row["id"] == "X1/08":
+                    self.assertEqual(music, {"name": "Chill Penguin", "file": "OST/X1/12 - Chill Penguin.mp3",
+                                             "stopTime": 83, "loopTime": 50.152})
+                    entries = {"level.json": json.dumps({"music": music}).encode()}
+                else:
+                    self.assertEqual(music["nativeCommand"], commands[stage])
+                    self.assertEqual(music["file"], f"Native/{game}/Music/{game.lower()}-music-{commands[stage]:02X}.flac")
+                    entries = {"level.json": b"{}"}
+                tool.apply_stage_music(entries, game, stage, bytes(offset) + commands)
+                self.assertEqual(json.loads(entries["level.json"])["music"], music)
+
+    def test_stage_without_principal_boss_clears_stale_catalog_boss(self):
+        catalog = {"schema": 1, "levels": [{"id": "X2/12", "boss": "Maverick Rematches"}]}
+        labels = {"X2/12": {"title": "X-Hunter Stage 4 - Boss Rush"}}
+        result = tool.refresh_catalog(catalog, {"X2/12": "hash"}, labels)
+        self.assertNotIn("boss", result["levels"][0])
+
+    def test_regenerate_stage_labels_for_selected_rows_only(self):
+        catalog = {"schema": 1, "levels": [{"id": "X1/08"}, {"id": "X2/08"}]}
+        labels = {"X1/08": {"title": "Snow Mountain Stage", "boss": "Chill Penguin"}}
+        result = tool.refresh_catalog(catalog, {"X1/08": "hash"}, labels)
+        self.assertEqual(result["levels"][0], {"id": "X1/08", "sha256": "hash", **labels["X1/08"]})
+        self.assertEqual(result["levels"][1], {"id": "X2/08"})
+
     def test_x3_foreground_variants_must_survive_conversion(self):
         root = Path(__file__).resolve().parents[2] / "XSharp.LevelSandbox/Assets/Levels/X3"
         for stage in (2, 3):
@@ -388,6 +442,7 @@ class RegenerationTests(unittest.TestCase):
             target = output / "X1/00.xlevel"
             target.parent.mkdir(parents=True)
             target.write_bytes(b"existing")
+            metadata = b'{"game":"X1","stageId":0,"id":"X1/00","music":{"file":"test.mp3"}}'
             def run(command):
                 if "--rom" not in command:
                     if "editable" in command:
@@ -396,12 +451,12 @@ class RegenerationTests(unittest.TestCase):
                         target.write_text("{}")
                     if "--project" in command:
                         tool.write_package(command[command.index("--output") + 1],
-                                           {"entities/entities.json": b"[]"})
+                                           {"level.json": metadata, "entities/entities.json": b"[]"})
                     return
                 stage = int(command[command.index("--stage") + 1])
                 if stage == 1:
                     raise RuntimeError("Synthetic extraction failure")
-                entries = {"level.json": b'{"game":"X1","stageId":0,"id":"X1/00"}', "entities/entities.json": b'[]'}
+                entries = {"level.json": metadata, "entities/entities.json": b'[]'}
                 tool.write_package(command[command.index("--output") + 1], entries)
             with mock.patch.object(tool, "CONFIG", config), mock.patch.object(tool, "ROOT", root), mock.patch.object(tool, "run", side_effect=run), \
                  mock.patch("sys.argv", ["regenerate", "--rom-root", str(root), "--output", str(output), "--no-build"]):

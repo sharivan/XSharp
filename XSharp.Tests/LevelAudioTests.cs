@@ -4,6 +4,7 @@ using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.IO;
 using XSharp.Engine.Sound;
@@ -52,6 +53,26 @@ public sealed class LevelAudioTests : IDisposable
     {
         using var document = JsonDocument.Parse(json);
         return LevelSoundDefinition.Read(document.RootElement);
+    }
+
+    [Fact]
+    public void NativeMusicFollowsTheLevelGameAndHonorsReplacedFiles()
+    {
+        var cue = Sound("""{"nativeCommand":43,"file":"Native/X3/Music/x3-music-2B.flac"}""");
+        Assert.Equal((byte)0x2B, cue.NativeMusicCommand(OriginalGame.X3));
+        Assert.Null(cue.NativeMusicCommand(OriginalGame.X2));
+        Assert.Null(Sound("""{"nativeCommand":43,"file":"other.mp3"}""").NativeMusicCommand(OriginalGame.X3));
+        Assert.Null(Sound("""{"file":"Native/X3/Music/x3-music-2B.flac"}""").NativeMusicCommand(OriginalGame.X3));
+    }
+
+    [Theory]
+    [InlineData("-1")]
+    [InlineData("256")]
+    [InlineData("null")]
+    public void InvalidMusicCommandIsRejectedDuringValidation(string command)
+    {
+        using var input = JsonDocument.Parse($$"""{"nativeCommand":{{command}},"file":"test.flac"}""");
+        Assert.Throws<InvalidDataException>(() => LevelPackage.ValidateMusicDefinition(input.RootElement));
     }
 
     [Theory]

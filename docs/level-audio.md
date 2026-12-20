@@ -45,6 +45,44 @@ This is the preferred declaration for AudioExtractor's native FLAC/WAV/MP3
 assets. Explicit legacy time coordinates are supported for existing OST files.
 An explicit nonnegative loop must precede an explicit positive stop.
 
+## Sandbox stage themes and labels
+
+The F8 selector reads the optional `title` and `boss` fields from the installed
+catalog, keyed by game and decimal stage number. For example, X1/08 appears as
+`08: Snow Mountain Stage (Chill Penguin)`. The boss label identifies the
+encounter in the source game and does not indicate controller completeness.
+Stages without a principal boss omit the boss field and the parentheses, as
+in `12: X-Hunter Stage 4 - Boss Rush`. Older catalogs without titles keep the
+numeric label.
+
+`tools/levels/native-levels.json` stores the display names. English location names
+use the X1 credits and the stage references for [X1](https://megamanwiki.com/wiki/Walkthrough%3AMega_Man_X),
+[X2](https://megamanwiki.com/wiki/Mega_Man_X2) and
+[X3](https://www.megamanwiki.com/wiki/Walkthrough%3ANeon_Tiger).
+The supported ROM revisions determine the order and music independently of
+these labels. After stage hooks, `tools/levels/regenerate_levels.py` reads
+one command byte per stage from the verified, headerless LoROM image.
+The regression fixture lists the expected bytes in stage order.
+
+| Game | Dispatch | Table | Decimal stage IDs |
+| --- | --- | --- | --- |
+| X1 | `$80:9A07` | `$86:88B0` | 00-12 |
+| X2 | `$00:9846` | `$06:883A` | 00-12 |
+| X3 | `$00:9B98` | `$86:890B` | 00-14 |
+
+For example, the Volt Catfish package and editable project store
+`{"file":"Native/X3/Music/x3-music-2B.flac","nativeCommand":43}` as their
+`music` object. The file is available for preview in the editor. The level
+loader precaches the command from the installed game's manifest, which
+provides the distributed MP3 or development FLAC and its own loop points.
+An edited file path takes precedence over a stale command. A stage hook
+that already supplies music takes precedence over the table, preserving
+the Penguin demo's shared package and explicit loop.
+
+The X2/05 computer stage normally selects `$13`. Its final campaign route
+(variant 4, check at `$00:9833`) selects `$2B` instead. Both are prepared
+during loading. Ordinary Sandbox selection uses the normal route.
+
 ## Sound emitter entity
 
 Add an entity to `entities/entities.json`:

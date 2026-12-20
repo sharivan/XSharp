@@ -42,8 +42,17 @@ internal sealed class SandboxLevelCatalog
             if (checkpoints is < 0 or > ushort.MaxValue + 1)
                 throw new InvalidDataException("Invalid checkpoint count in the level catalog.");
             if (File.Exists(path) && Find(path) == null)
-                levels.Add(new(game, stage, path, System.Math.Max(1, checkpoints), $"Stage {stage:D2}"));
+                levels.Add(new(game, stage, path, System.Math.Max(1, checkpoints), DisplayName(entry, stage)));
         }
+    }
+
+    private static string DisplayName(JsonElement entry, ushort stage)
+    {
+        // Older and third-party catalogs may only have the stage number.
+        string? title = entry.TryGetProperty("title", out var name) ? name.GetString() : null;
+        string? boss = entry.TryGetProperty("boss", out var opponent) ? opponent.GetString() : null;
+        if (string.IsNullOrWhiteSpace(title)) return $"Stage {stage:D2}";
+        return string.IsNullOrWhiteSpace(boss) ? $"{stage:D2}: {title}" : $"{stage:D2}: {title} ({boss})";
     }
 
     public SandboxLevel? Find(string path)

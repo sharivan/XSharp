@@ -71,6 +71,14 @@ try {
             [Environment]::SetEnvironmentVariable('XSHARP_TEST_LEVEL_SMOKE', (Join-Path $repo 'tests/XSharp.LevelSmoke/bin/Debug/net9.0-windows7.0/XSharp.LevelSmoke.dll'), 'Process')
         }
         [Environment]::SetEnvironmentVariable('XSHARP_TEST_GRAPHICS_HOST', $graphicsHost, 'Process')
+        $sandboxLevels = Join-Path $repo 'XSharp.LevelSandbox/Assets/Levels'
+        Invoke-RegressionPhase 'sandbox-stage-selector' 'dotnet' @(
+            $env:XSHARP_TEST_LEVEL_SMOKE, (Join-Path $sandboxLevels 'X1/08.xlevel'), '0',
+            "--sandbox-level-selector=$sandboxLevels", "--content-root=$graphicsHost",
+            "--asset-package=$(Join-Path $graphicsHost 'XSharp.Assets.X1.dll')",
+            "--asset-package=$(Join-Path $graphicsHost 'XSharp.Assets.X2.dll')",
+            "--asset-package=$(Join-Path $graphicsHost 'XSharp.Assets.X3.dll')"
+        )
         $inventoryEnvironment = @{}
         try {
             foreach ($key in 'XSHARP_CVAR_PLAYER_WEAPONS','XSHARP_WEAPONS','XSHARP_WEAPON','XSHARP_ARMOR_ABILITY','XSHARP_ARMOR_ARMS') {

@@ -3,12 +3,26 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using XSharp.Engine.Content;
 
 namespace XSharp.Engine.IO;
 
 /// <summary>Declarative level audio. Paths are relative to the host's sound asset root, never arbitrary files.</summary>
 internal sealed record LevelSoundDefinition(string Name, string File, double StopTime, double LoopTime)
 {
+    private byte? NativeCommand { get; init; }
+
+    // An editor replacement must win over stale metadata. Only the original
+    // source file can be resolved through the installed game's audio manifest.
+    internal byte? NativeMusicCommand(OriginalGame game)
+    {
+        if (NativeCommand is not byte id)
+            return null;
+        string expected = Path.Combine("Native", game.ToString(), "Music",
+            $"{game.ToString().ToLowerInvariant()}-music-{id:x2}.flac");
+        return string.Equals(File, expected, StringComparison.OrdinalIgnoreCase) ? id : null;
+    }
+
     internal static LevelSoundDefinition Read(JsonElement value)
     {
         string file = value.GetProperty("file").GetString();
@@ -28,7 +42,12 @@ internal sealed record LevelSoundDefinition(string Name, string File, double Sto
         if (!double.IsFinite(stop) || !double.IsFinite(loop) || stop < -1 || loop < -1 || stop == 0
             || stop > 0 && loop >= stop)
             throw new InvalidDataException("Invalid level audio stop/loop range.");
-        return new(name, normalized, stop, loop);
+        var sound = new LevelSoundDefinition(name, normalized, stop, loop);
+        if (!value.TryGetProperty("nativeCommand", out var command))
+            return sound;
+        if (command.ValueKind != JsonValueKind.Number || !command.TryGetByte(out byte id))
+            throw new InvalidDataException("Expected an 8-bit music command.");
+        return sound with { NativeCommand = id };
     }
     internal void Precache(BaseEngine engine)
     {

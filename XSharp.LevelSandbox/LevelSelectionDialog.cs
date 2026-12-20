@@ -18,6 +18,14 @@ internal partial class LevelSelectionDialog : Form
         this.catalog = catalog;
         this.load = load;
         gameBox.Items.AddRange(Enum.GetValues<OriginalGame>().Cast<object>().ToArray());
+        // Measure the actual UI font at the monitor DPI, including the collapsed selector.
+        int widest = catalog.Levels.Select(level => TextRenderer.MeasureText(level.Label, levelBox.Font).Width)
+            .DefaultIfEmpty().Max();
+        int extra = widest + SystemInformation.VerticalScrollBarWidth + 12 - levelBox.Width;
+        if (extra > 0)
+            ClientSize = new Size(System.Math.Min(Screen.FromControl(this).WorkingArea.Width - 32,
+                ClientSize.Width + extra), ClientSize.Height);
+        levelBox.DropDownWidth = System.Math.Max(levelBox.Width, widest + SystemInformation.VerticalScrollBarWidth + 12);
         var current = currentPath == null ? null : catalog.Find(currentPath);
         gameBox.SelectedItem = current?.Game ?? OriginalGame.X1;
         if (current != null)

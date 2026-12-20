@@ -313,8 +313,30 @@ def validate_identity(entries, game, stage):
                     raise ValueError("Gun Volt approach gate disagrees with its native flag")
 
 
-def refresh_catalog(data, replacements):
-    """Refresh selected package hashes without changing unrelated catalog rows."""
+# LoROM music tables read at $80:9A07, $00:9846 and $00:9B98 respectively.
+STAGE_MUSIC_TABLES = {"X1": 0x8688B0, "X2": 0x06883A, "X3": 0x86890B}
+
+
+def apply_stage_music(entries, game, stage, rom):
+    # A hook can supply authored timing, e.g. the Penguin package shared with the demo.
+    metadata = json.loads(entries["level.json"])
+    if "music" in metadata:
+        return
+    table = STAGE_MUSIC_TABLES[game]
+    command = rom[((table >> 16) & 127) * 32768 + (table & 32767) + stage]
+    root = f"Native/{game}/Music"
+    manifest = json.loads((ROOT / "XSharp/Assets/Sounds" / root / "manifest.json").read_text(encoding="utf-8"))
+    track = next((item for item in manifest["entries"] if item["id"] == command), None)
+    if not track or not track["file"] or not track["loop"]:
+        raise ValueError(f"Missing stage music for {game}/{stage:02} command {command:02X}")
+    # Keep the source asset selectable in the editor. The engine resolves the
+    # packaged encoding and loop samples from the installed game's manifest.
+    metadata["music"] = {"file": f"{root}/{track['file']}", "nativeCommand": command}
+    entries["level.json"] = json.dumps(metadata, separators=(",", ":")).encode()
+
+
+def refresh_catalog(data, replacements, stage_names=None):
+    """Refresh selected package hashes and display names without changing unrelated rows."""
     if data.get("schema") != 1 or not isinstance(data.get("levels"), list):
         raise ValueError("Unsupported native level catalog")
     result = json.loads(json.dumps(data))
@@ -322,6 +344,13 @@ def refresh_catalog(data, replacements):
     for entry in result["levels"]:
         if entry["id"] in remaining:
             entry["sha256"] = remaining.pop(entry["id"])
+            if stage_names is not None:
+                labels = stage_names[entry["id"]]
+                entry["title"] = labels["title"]
+                if labels.get("boss"):
+                    entry["boss"] = labels["boss"]
+                else:
+                    entry.pop("boss", None)
     if remaining:
         raise ValueError("Regenerated level is missing from catalog: " + ", ".join(sorted(remaining)))
     return result
@@ -342,6 +371,7 @@ def main():
     editable_output = (args.editable_output or args.output.resolve().parent / "LevelSources").resolve()
     games = args.game or list(config["games"])
     selection = []
+    images = {}
     for game in dict.fromkeys(games):
         profile = config["games"][game]
         rom = args.rom_root / profile["rom"]
@@ -350,6 +380,7 @@ def main():
             data = data[512:]
         if hashlib.sha1(data).hexdigest().upper() != profile["sha1"]:
             raise ValueError("Unsupported ROM revision for " + game)
+        images[game] = data
         stages = sorted(set(args.stage or range(profile["stages"])))
         if any(stage < 0 or stage >= profile["stages"] for stage in stages):
             raise ValueError("Invalid stage for " + game)
@@ -377,6 +408,7 @@ def main():
             with zipfile.ZipFile(package) as archive:
                 entries = {name: archive.read(name) for name in archive.namelist()}
             apply_hooks(entries, identity, config)
+            apply_stage_music(entries, game, stage, images[game])
             validate_identity(entries, game, stage)
             write_package(package, entries)
             # Validate the final hook output through the engine package reader too.
@@ -389,6 +421,8 @@ def main():
             run(["dotnet", str(importer), "--project", str(project), "--output", str(work / "source-validated.xlevel")])
             with zipfile.ZipFile(work / "source-validated.xlevel") as compiled:
                 validate_script_outputs(entries, compiled, identity)
+                if json.loads(entries["level.json"])["music"] != json.loads(compiled.read("level.json")).get("music"):
+                    raise ValueError(f"Music changed during editable round trip for {identity}")
                 if game == "X3" and "events/native.json" in entries:
                     validate_x3_marker_order(json.loads(entries["events/native.json"]),
                                              json.loads(compiled.read("entities/entities.json")), stage)
@@ -407,7 +441,7 @@ def main():
             replacements = {f"{game}/{stage:02}": hashlib.sha256((work / f"{game}-{stage:02}.xlevel").read_bytes()).hexdigest().upper()
                             for game, stage, _ in selection}
             original_catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
-            refreshed = refresh_catalog(original_catalog, replacements)
+            refreshed = refresh_catalog(original_catalog, replacements, config["stageNames"])
             if refreshed != original_catalog:
                 catalog_text = json.dumps(refreshed, indent=2) + "\n"
                 stale.append(str(catalog_path))

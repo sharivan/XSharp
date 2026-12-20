@@ -11,6 +11,22 @@ internal static class SandboxSelectionSmoke
     {
         var catalog = new SandboxLevelCatalog(assetDirectory);
         Require(catalog.Levels.Count == 41, "The selector did not list all 41 installed packages.");
+        foreach (var level in catalog.Levels)
+        {
+            if (level.Game == OriginalGame.X2 && level.Stage == 12)
+            {
+                Require(level.Label == "12: X-Hunter Stage 4 - Boss Rush", "Boss Rush must omit the boss suffix.");
+                continue;
+            }
+            Require(level.Label.StartsWith($"{level.Stage:D2}: ", StringComparison.Ordinal) &&
+                level.Label.Contains(" (") && level.Label.EndsWith(')'), $"Missing title or boss in {level.Label}.");
+        }
+        Require(catalog.Levels.Single(l => l.Game == OriginalGame.X1 && l.Stage == 8).ToString() ==
+            "08: Snow Mountain Stage (Chill Penguin)", "Unexpected Penguin label.");
+        Require(catalog.Levels.Single(l => l.Game == OriginalGame.X2 && l.Stage == 8).ToString() ==
+            "08: Dinosaur Tank Stage (Wheel Gator)", "Wrong X2 title for stage 08.");
+        Require(catalog.Levels.Single(l => l.Game == OriginalGame.X3 && l.Stage == 8).ToString() ==
+            "08: Safari Park Stage (Neon Tiger)", "Wrong X3 title for stage 08.");
         TestExternalPackage(catalog);
         using var selector = new SandboxLevelSelector(owner, assetDirectory);
         var systemMenu = GetSystemMenu(owner.Handle, false);
@@ -27,6 +43,13 @@ internal static class SandboxSelectionSmoke
             var levels = Control<ComboBox>(dialog, "levelBox");
             Require(levels.SelectedItem is SandboxLevel stage && previous.Id == $"file:{stage.Path}",
                 "The selector did not reflect the running level.");
+            foreach (var game in Enum.GetValues<OriginalGame>())
+            {
+                Control<ComboBox>(dialog, "gameBox").SelectedItem = game;
+                foreach (var level in levels.Items.OfType<SandboxLevel>())
+                    Require(TextRenderer.MeasureText(level.ToString(), levels.Font).Width +
+                        SystemInformation.VerticalScrollBarWidth + 8 <= levels.Width, $"Truncated label {level}.");
+            }
             TestInvalidPackage(dialog);
             dialog.DialogResult = DialogResult.Cancel;
         });
@@ -43,15 +66,34 @@ internal static class SandboxSelectionSmoke
         });
         engine.Console.RemoveBinding("f6"); engine.Console.RemoveBinding("f8");
 
+        var themes = new List<(OriginalGame Game, byte Command)>();
+        engine.NativeMusicRequested += (game, command) => themes.Add((game, command));
+        void CheckTheme(OriginalGame game, byte command)
+        {
+            for (int i = 0; i < 120 && themes.Count == 0; i++)
+                BaseEngine.RunSingleFrame();
+            Require(themes.Count == 1 && themes[0] == (game, command),
+                $"Expected {game} track {command:X2}, received [{string.Join(", ", themes)}].");
+            var track = engine.GetSoundChannelByIndex(3).Stream.Source;
+            Require(track?.Names.Contains($"Native/{game}/Music/{command:X2}") == true,
+                $"Music channel did not receive {game} track {command:X2}.");
+            themes.Clear();
+        }
+
+        SelectStage(owner, OriginalGame.X1, 12, 0);
+        CheckTheme(OriginalGame.X1, 0x1D);
         SelectStage(owner, OriginalGame.X2, 2, 1);
         Require(engine.CurrentGame == OriginalGame.X2 && engine.CurrentStage == 2 && engine.CurrentCheckpoint?.Point == 1,
             "The X2 stage and checkpoint did not load.");
+        CheckTheme(OriginalGame.X2, 0x14);
         SelectStage(owner, OriginalGame.X2, 2, 0);
         Require(engine.CurrentGame == OriginalGame.X2 && engine.CurrentStage == 2 && engine.CurrentCheckpoint?.Point == 0,
             "The selected checkpoint did not reload its stage.");
+        CheckTheme(OriginalGame.X2, 0x14);
         SelectStage(owner, OriginalGame.X3, 0, 0);
         Require(engine.CurrentGame == OriginalGame.X3 && engine.CurrentStage == 0 && engine.CurrentCheckpoint?.Point == 0,
             "The X3 stage did not load.");
+        CheckTheme(OriginalGame.X3, 0x12);
         for (int i = 0; i < 8; i++)
             BaseEngine.RunSingleFrame();
         Require(ReferenceEquals(originalSession, engine.GameManager.Context), "Stage selection replaced the sandbox session.");
@@ -77,6 +119,7 @@ internal static class SandboxSelectionSmoke
             externalPackage = true,
             cancelledWithoutAdvancing = true,
             switchedGames = true,
+            switchedThemes = true,
             switchedCheckpoints = true,
             sessionPreserved = true,
             invalidSelectionKeptLevel = true,
