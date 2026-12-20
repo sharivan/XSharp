@@ -10,10 +10,23 @@ namespace XSharp.Engine.Entities.Objects;
 internal class BossDoorSprite : Sprite, IFSMEntity<BossDoorState>
 {
     #region Precache
-    [Precache]
+    private const string StandardSheet = "BoosDoor";
+    private const string RoomSheet = "RoomDoor";
+    private const string FloorSheet = "HorizontalDoor";
+
+    [Precache(PerLevel = true)]
     internal static void Precache()
     {
-        var spriteSheet = Engine.CreateSpriteSheet("BoosDoor", true, true);
+        // The cache outlives the map. A previous stage may have needed only
+        // the standard sheet, even when it belonged to the same game.
+        if (Engine.GetSpriteSheetByName(StandardSheet) == null)
+            PrecacheStandardDoor();
+        PrecacheLevelPanels();
+    }
+
+    private static void PrecacheStandardDoor()
+    {
+        var spriteSheet = Engine.CreateSpriteSheet(StandardSheet, true, true);
         spriteSheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource("Sprites.Objects.BossDoor.png");
 
         var bossDoorHitbox = new Box(Vector.NULL_VECTOR, (-8, -23), (24, 25));
@@ -94,9 +107,12 @@ internal class BossDoorSprite : Sprite, IFSMEntity<BossDoorState>
         }
 
         spriteSheet.ReleaseCurrentTexture();
+    }
 
+    private static void PrecacheLevelPanels()
+    {
         // Native actors animate one panel. The other half is already the open map.
-        if (Engine.CurrentGame == OriginalGame.X3)
+        if (Engine.CurrentGame == OriginalGame.X3 && Engine.GetSpriteSheetByName(RoomSheet) == null)
         {
             // $3F:DB5D, assembly $4C. The return selector holds the first pose one tick longer.
             (int Pose, int Ticks)[] opening = [
@@ -105,12 +121,12 @@ internal class BossDoorSprite : Sprite, IFSMEntity<BossDoorState>
             ];
             var closing = opening.Reverse().ToArray();
             closing[0] = (9, 6);
-            PrecachePanels("RoomDoor", "Objects/X3/RoomDoor.png", 16, 48, opening, closing);
+            PrecachePanels(RoomSheet, "Objects/X3/RoomDoor.png", 16, 48, opening, closing);
         }
-        else if (Engine.CurrentGame == OriginalGame.X2 && Engine.CurrentStage == 0)
+        else if (Engine.CurrentGame == OriginalGame.X2 && Engine.CurrentStage == 0 && Engine.GetSpriteSheetByName(FloorSheet) == null)
         {
             // $2F:C8E9 and $2F:C91E. Atlas cell zero is native pose 9.
-            PrecachePanels("HorizontalDoor", "Objects/X2/HorizontalDoor.png", 48, 16,
+            PrecachePanels(FloorSheet, "Objects/X2/HorizontalDoor.png", 48, 16,
                 [(0, 4), (4, 2), (5, 4), (4, 2), (1, 4), (2, 4), (3, 4), (0, 4),
                  (1, 2), (2, 4), (3, 2), (4, 2), (5, 4), (4, 2), (6, 4), (7, 4)],
                 [(8, 16), (7, 4), (6, 4), (4, 2), (5, 4), (4, 2), (0, 16), (1, 4),
@@ -168,7 +184,7 @@ internal class BossDoorSprite : Sprite, IFSMEntity<BossDoorState>
     {
         base.OnCreate();
 
-        SpriteSheetName = "BoosDoor";
+        SpriteSheetName = StandardSheet;
         Respawnable = true;
         CollisionData = CollisionData.SOLID;
 
@@ -184,7 +200,7 @@ internal class BossDoorSprite : Sprite, IFSMEntity<BossDoorState>
     protected override void OnCreateResources()
     {
         if (!ResourcesCreated && Door != null)
-            SpriteSheetName = Door.RoomPanel ? "RoomDoor" : Door.FloorPanel ? "HorizontalDoor" : "BoosDoor";
+            SpriteSheetName = Door.RoomPanel ? RoomSheet : Door.FloorPanel ? FloorSheet : StandardSheet;
         base.OnCreateResources();
     }
 

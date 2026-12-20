@@ -76,3 +76,21 @@ For custom maps ReapplyWhileTouching on trigger_camera_lock defaults to true.
 False applies the limits on entry only.
 
 See [reversible sprite placement](reversible-sprite-tiles.md) for planned generalization.
+
+## Map changes in the LevelSandbox
+
+The sprite sheet cache survives a map change. With one precache call per
+session, loading X2/01 first prepared only the standard sheet. On loading
+X2/00 the horizontal panel requested HorizontalDoor and failed during
+Sprite.OnCreateResources. The equivalent X3 panel requires RoomDoor.
+
+BossDoor and BossDoorSprite now recheck their declarations during level
+loading. The engine reuses existing sheets, adds the horizontal sheet on
+X2/00 and the room sheet on X3, and prepares the incoming sound context.
+A standalone X1 demo still has no dependency on either special sheet.
+
+The LevelSmoke --room-doors option accepts repeated --switch-level paths
+in load order and exercises the doors on the final map. Test-Regressions
+runs X2/01 to X2/00 and X1/08 to X2/00 to X3/01 to X2/00 to X3/01.
+These checks use the same LoadLevelPackage entry point as the selector.
+They verify the map change and controlled crossings, without UI automation.

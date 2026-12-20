@@ -277,6 +277,21 @@ try {
                     $options = @($level, $checkpoint, "--$option") + $enemyAssets
                     $name = "enemy-$($stage.Replace('/','-'))-$option"
                     Invoke-PlayerStartupTest $name $options @{ XSHARP_PLAYER = $env:XSHARP_BUSTER }
+                    if ($stage -eq 'X2/00') {
+                        # Exercise the same map change used by F8 without restarting the host.
+                        $priorLevel = Join-Path $repo 'XSharp.LevelSandbox/Assets/Levels/X2/01.xlevel'
+                        Invoke-PlayerStartupTest 'room-doors-after-moth' (@(
+                            $priorLevel, '0', '--room-doors', "--switch-level=$level"
+                        ) + $enemyAssets) @{ XSHARP_PLAYER = 'x2'; XSHARP_BUSTER = 'x2'; XSHARP_PHYSICS = 'x2' }
+                    }
+                    if ($stage -eq 'X3/01') {
+                        $firstLevel = Join-Path $repo 'XSharp.LevelSandbox/Assets/Levels/X1/08.xlevel'
+                        $intro = Join-Path $repo 'XSharp.LevelSandbox/Assets/Levels/X2/00.xlevel'
+                        Invoke-PlayerStartupTest 'room-doors-round-trip' (@(
+                            $firstLevel, '0', '--room-doors', "--switch-level=$intro", "--switch-level=$level",
+                            "--switch-level=$intro", "--switch-level=$level"
+                        ) + $enemyAssets) @{ XSHARP_PLAYER = 'x3'; XSHARP_BUSTER = 'x3'; XSHARP_PHYSICS = 'x3' }
+                    }
                     if ($stage -eq 'X3/04') {
                         # The X2 profile runs player physics before the room controller.
                         Invoke-PlayerStartupTest "$name-x2" $options @{ XSHARP_PLAYER = 'x2' }

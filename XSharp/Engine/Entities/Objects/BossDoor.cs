@@ -52,7 +52,7 @@ public delegate void BossDoorEvent(BossDoor source);
 public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
 {
     #region Precache
-    [Precache]
+    [Precache(PerLevel = true)]
     internal static void Precache()
     {
         Engine.PrecacheSound("Door Opening", @"X1\Door Opening.wav");

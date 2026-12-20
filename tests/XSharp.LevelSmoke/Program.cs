@@ -192,6 +192,14 @@ internal static class Program
                 : XSharp.LevelSandbox.SandboxContent.CreateModules(args.Contains("--native-player-animation"));
             BaseEngine.Initialize(typeof(ScriptedLevelEngine), init, modules, manager, configure);
             var engine = BaseEngine.Engine;
+            if (args.Contains("--room-doors"))
+            {
+                foreach (string option in args.Where(a => a.StartsWith("--switch-level=")))
+                {
+                    for (int i = 0; i < 8; i++) BaseEngine.RunSingleFrame();
+                    engine.LoadLevelPackage(option["--switch-level=".Length..]);
+                }
+            }
             if (args.Contains("--demo-assets-only"))
             {
                 const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
