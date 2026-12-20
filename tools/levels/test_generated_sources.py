@@ -69,6 +69,15 @@ class GeneratedSourceTests(unittest.TestCase):
             with self.assertRaises(ValueError): source.publish(plan)
             self.assertEqual("edited after validation", (target / "01.xproject").read_text())
 
+    def test_rebuilt_converter_does_not_replace_byte_identical_project(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            staged, target, output, package = self.setup_paths(temporary)
+            source.publish(source.prepare(staged, target, output, package, "original"))
+            plan = source.prepare(staged, target, output, package, "rebuilt")
+            self.assertFalse(plan["changed"])
+            source.publish(plan)
+            self.assertEqual("original", source.previous(target)["converterSha256"])
+
     def test_converter_update_regenerates_source_even_when_runtime_package_is_unchanged(self):
         with tempfile.TemporaryDirectory() as temporary:
             staged, target, output, package = self.setup_paths(temporary)

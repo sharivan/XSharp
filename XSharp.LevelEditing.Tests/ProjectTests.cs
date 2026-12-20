@@ -73,6 +73,38 @@ public sealed class ProjectTests : IDisposable
     }
 
     [Fact]
+    public void ReimportingTheSameRuntimePackageKeepsUnassignedIdentitiesAndTilePathsStable()
+    {
+        var doc = New();
+        var entries = ProjectCompiler.Compile(doc.Project, doc.Assets);
+        foreach (var name in entries.Keys.Where(k => k.EndsWith(TileDefinitions.Extension)).ToArray())
+            entries.Remove(name);
+        entries.Remove("authoring/compositions.json");
+        Guid explicitId = Guid.NewGuid();
+        entries["entities/entities.json"] = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new object[]
+        {
+            new { ClassName = "logic_relay", Properties = new { targetname = "start" }, EditorId = explicitId },
+            new { ClassName = "logic_relay", Properties = new { } },
+            new { ClassName = "logic_relay", Properties = new { } }
+        });
+        using var package = new MemoryStream();
+        ProjectCompiler.WriteArchive(entries, package);
+        string one = PathFor("one/stage.xproject"), two = PathFor("two/stage.xproject");
+        package.Position = 0;
+        var first = ProjectStorage.Import(package, one);
+        package.Position = 0;
+        var second = ProjectStorage.Import(package, two);
+        Assert.Equal(explicitId, first.Entities[0].Id);
+        Assert.Equal(3, first.Entities.Select(e => e.Id).Distinct().Count());
+        Assert.NotEmpty(first.Compositions);
+        Assert.Equal(first.Compositions.Count, first.Compositions.Select(c => c.Id).Distinct().Count());
+        Assert.Equal(first.Entities.Select(e => e.Id), second.Entities.Select(e => e.Id));
+        Assert.Equal(first.Compositions.Select(c => c.Id), second.Compositions.Select(c => c.Id));
+        Assert.Equal(first.Assets.Select(a => a.Entry), second.Assets.Select(a => a.Entry));
+        Assert.Equal(File.ReadAllBytes(one), File.ReadAllBytes(two));
+    }
+
+    [Fact]
     public void LocalizedDialogueFilesAndImagesSurviveEditableImportAndRebuild()
     {
         var document = New();

@@ -56,9 +56,13 @@ def prepare(source, target, output_root, package, converter=None):
         raise ValueError("Editable destination escapes its output root")
     old = previous(target)
     digest = file_hash(package)
+    staged = files(source)
+    # A rebuild can change assembly hashes without changing the conversion.
+    # Keep the manifest of the converter that actually wrote the snapshot.
+    changed = (old is None or old.get("packageSha256") != digest or
+               (old.get("converterSha256") != converter and old["files"] != staged))
     return dict(source=source, target=target, output_root=output_root,
-                old=old, files=files(source), packageSha256=digest, converterSha256=converter,
-                changed=old is None or old.get("packageSha256") != digest or old.get("converterSha256") != converter)
+                old=old, files=staged, packageSha256=digest, converterSha256=converter, changed=changed)
 
 
 def publish(plan):

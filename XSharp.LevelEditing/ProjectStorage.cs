@@ -1,4 +1,6 @@
 using System.IO.Compression;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using XSharp.Engine.IO;
@@ -65,6 +67,16 @@ public static class ProjectStorage
         }
         finally { if (File.Exists(temporary)) File.Delete(temporary); }
     }
+
+    // Only synthesize IDs for records without authoring metadata. Separate
+    // namespaces keep coincident entities, blocks and scenes independent.
+    private static Guid ImportedId(LevelProject project, string kind, string key)
+    {
+        var scope = project.Metadata["id"] ?? project.Metadata["name"];
+        string name = $"XSharp/{project.Metadata["game"]}/{project.Metadata["stageId"]}/{scope}/{kind}/{key}";
+        return new Guid(SHA256.HashData(Encoding.UTF8.GetBytes(name)).AsSpan(0, 16));
+    }
+
     /// <summary>Extracts authored sources into a dedicated directory; never edits the imported package.</summary>
     public static LevelProject Import(string packagePath, string projectPath)
     {
@@ -146,7 +158,8 @@ public static class ProjectStorage
                 double N(string key) => position?[key] is { } n ? double.Parse(n.ToString(), System.Globalization.CultureInfo.InvariantCulture) : 0;
                 project.Entities.Add(new()
                 {
-                    Id = entity.TryGetProperty("EditorId", out var editorId) && Guid.TryParse(editorId.GetString(), out var id) ? id : Guid.NewGuid(),
+                    Id = entity.TryGetProperty("EditorId", out var editorId) && Guid.TryParse(editorId.GetString(), out var id) ? id
+                        : ImportedId(project, "entity", FormattableString.Invariant($"{project.Entities.Count}/{entity.GetProperty("ClassName").GetString()}")),
                     ClassName = entity.TryGetProperty("EditorClassName", out var editorClass) ? editorClass.GetString()! : entity.GetProperty("ClassName").GetString()!,
                     Properties = entity.TryGetProperty("EditorProperties", out var editorProps) ? JsonNode.Parse(editorProps.GetRawText())!.AsObject() : props,
                     RuntimeProperties = entity.TryGetProperty("EditorRuntimeProperties", out var adapterProps) ? JsonNode.Parse(adapterProps.GetRawText())!.AsObject() : new(),
@@ -164,7 +177,13 @@ public static class ProjectStorage
         else
         {
             foreach (var block in blocks)
-                project.Compositions.Add(new() { Name = "Block " + block.GetProperty("id").GetInt32(), Tilemap = block.GetProperty("tilemap").GetString()!, Cells = block.GetProperty("maps").EnumerateArray().SelectMany(row => row.EnumerateArray().Select(v => v.GetInt32())).ToArray() });
+                project.Compositions.Add(new()
+                {
+                    Id = ImportedId(project, "block", block.GetProperty("id").GetRawText()),
+                    Name = "Block " + block.GetProperty("id").GetInt32(),
+                    Tilemap = block.GetProperty("tilemap").GetString()!,
+                    Cells = block.GetProperty("maps").EnumerateArray().SelectMany(row => row.EnumerateArray().Select(v => v.GetInt32())).ToArray()
+                });
             foreach (var scene in scenes)
             {
                 var ids = scene.GetProperty("blocks").EnumerateArray().SelectMany(row => row.EnumerateArray().Select(v => v.GetInt32())).ToArray();
@@ -174,7 +193,14 @@ public static class ProjectStorage
                 for (int by = 0; by < 8; by++) for (int bx = 0; bx < 8; bx++)
                     if (ids[by * 8 + bx] is var id && id >= 0)
                         for (int y = 0; y < 2; y++) for (int x = 0; x < 2; x++) cells[(by * 2 + y) * 16 + bx * 2 + x] = blocks[id].GetProperty("maps")[y][x].GetInt32();
-                project.Compositions.Add(new() { Name = "Scene " + scene.GetProperty("id").GetInt32(), Tilemap = mapsUsed.FirstOrDefault() ?? project.Layers[0].Tilemap, Size = 16, Cells = cells });
+                project.Compositions.Add(new()
+                {
+                    Id = ImportedId(project, "scene", scene.GetProperty("id").GetRawText()),
+                    Name = "Scene " + scene.GetProperty("id").GetInt32(),
+                    Tilemap = mapsUsed.FirstOrDefault() ?? project.Layers[0].Tilemap,
+                    Size = 16,
+                    Cells = cells
+                });
             }
         }
         EnsureTileDefinitions(project, projectPath);
@@ -192,7 +218,9 @@ public static class ProjectStorage
             if (existing.Any(d => d.Tilemap == tilemap))
                 continue;
             var definitions = TileDefinitions.FromTilemap(assets, tilemap);
-            string entry = "authoring/tiles/" + Guid.NewGuid().ToString("N") + TileDefinitions.Extension;
+            string entry = "authoring/tiles/" + ImportedId(project, "tiles", tilemap).ToString("N") + TileDefinitions.Extension;
+            if (assets.ContainsKey(entry))
+                throw new InvalidDataException($"Conflicting tile definition path for {tilemap}.");
             var asset = new ProjectAsset { Entry = entry, File = Path.GetFileNameWithoutExtension(projectPath) + ".assets/" + entry };
             AtomicWrite(AssetPath(projectPath, asset), stream => stream.Write(definitions.Bytes()));
             project.Assets.Add(asset);
