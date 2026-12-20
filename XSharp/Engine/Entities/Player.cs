@@ -4288,6 +4288,20 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         return true;
     }
 
+    /// <summary>Release a captive into free fall, cancelling the speed and action saved on entry.</summary>
+    public bool ReleaseCaptureIntoFall(Entity owner)
+    {
+        if (owner == null || CaptureOwner != owner)
+            return false;
+        ReleaseCaptureCore(false);
+        if (!Dying && !teleporting && !spawning)
+        {
+            Velocity = Vector.NULL_VECTOR;
+            SetState(PlayerState.FALL, 0);
+        }
+        return true;
+    }
+
     private void ReleaseCaptureCore(bool restoreState, Vector? releaseVelocity = null)
     {
         if (captureOwner is null)

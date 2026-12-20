@@ -6,6 +6,7 @@ internal sealed class X3DynamicSpriteTiles
 {
     private readonly RomImage rom;
     private readonly int table;
+    private readonly bool crushCrawfish;
     private readonly byte[][] background = new byte[256][];
 
     public X3DynamicSpriteTiles(RomImage rom, int graphicsId, int table)
@@ -14,6 +15,7 @@ internal sealed class X3DynamicSpriteTiles
             throw new InvalidDataException("Unsupported X3 dynamic tile layout.");
         this.rom = rom;
         this.table = table;
+        crushCrawfish = graphicsId == 0x5F && table == 0x05F128;
 
         int descriptor = rom.Profile.Graphics + graphicsId * 5;
         int source = rom.Number(descriptor + 2, 3), size = rom.Number(descriptor + 5, 2);
@@ -21,10 +23,16 @@ internal sealed class X3DynamicSpriteTiles
         int consumed = 0;
         foreach (var upload in X3StageSpriteUploads.Read(rom, graphicsId, 0x1000))
         {
-            if (upload.SourceOffset + upload.ByteCount > raw.Length)
+            int bytes = upload.ByteCount;
+            // The final $12 EE transfer for $5F extends two tiles beyond the
+            // decoded $14E0 bytes. Leave $E7/$E8 unresolved, never pad them.
+            if (crushCrawfish && raw.Length == 0x14E0 && upload is
+                { Address: 0x88DB97, SourceOffset: 0x1400, ByteCount: 0x120, DestinationWord: 0x7E00 })
+                bytes = 0xE0;
+            if (upload.SourceOffset + bytes > raw.Length)
                 throw new InvalidDataException("Invalid X3 static tile span.");
-            Upload(background, upload.DestinationWord, raw.AsSpan(upload.SourceOffset, upload.ByteCount).ToArray());
-            consumed += upload.ByteCount;
+            Upload(background, upload.DestinationWord, raw.AsSpan(upload.SourceOffset, bytes).ToArray());
+            consumed += bytes;
         }
         if (consumed != raw.Length)
             throw new InvalidDataException("Incomplete X3 static object layout.");
@@ -39,6 +47,10 @@ internal sealed class X3DynamicSpriteTiles
         int list = table + rom.Number(table + pose.Index * 2, 2);
         if (list > 0x05FFFF)
             throw new InvalidDataException("X3 pose table left its bank.");
+        // Unscripted composite 37 contains every piece of pose 17, but
+        // requests no upload. Reconstruct its retained tiles from that pose.
+        if (crushCrawfish && pose is { Index: 37, Address: 0x10CB4A } && list == 0x05F1D6)
+            list = table + rom.Number(table + 17 * 2, 2);
         if (rom.Number(list) != 0)
             UploadPose(tiles, list);
         foreach (var part in pose.Parts)

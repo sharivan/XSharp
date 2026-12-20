@@ -154,6 +154,61 @@ public sealed class X3DynamicSpriteTilesTests
         }
     }
 
+    [X3RomFact]
+    public void CrushCrawfishRecipeRegeneratesTheEmbeddedAtlas()
+    {
+        string path = Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!;
+        string fixtures = Path.Combine(AppContext.BaseDirectory, "Fixtures", "CrushCrawfish");
+        var temp = Directory.CreateTempSubdirectory();
+        try
+        {
+            string packets = Path.Combine(temp.FullName, "packets");
+            new EnemyExtractorService().Extract(new ExtractionOptions([path], packets, [0x54], AllPalettes: true));
+            Assert.Equal(1, RuntimeArtExporter.Export(packets, Path.Combine(fixtures, "runtime-art.json"),
+                temp.FullName, RomImage.Load(path)));
+            const string name = "CrushCrawfish";
+            Assert.Equal(File.ReadAllBytes(Path.Combine(fixtures, name + ".png")),
+                File.ReadAllBytes(Path.Combine(temp.FullName, name + ".png")));
+            Assert.Equal(File.ReadAllText(Path.Combine(fixtures, name + ".json")).ReplaceLineEndings(),
+                File.ReadAllText(Path.Combine(temp.FullName, name + ".json")).ReplaceLineEndings());
+        }
+        finally
+        {
+            temp.Delete(true);
+        }
+    }
+
+    [X3RomFact]
+    public void CrushCrawfishSharesOneAssemblyAcrossBodyClawAndVolley()
+    {
+        var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        Assert.Equal(0xF128, rom.Number(0x03D122, 2));
+        Assert.Equal(0x8CEB48, SpriteExtractor.ReadPalette(rom, 0xFE).Address);
+        var frames = SpriteExtractor.Frames(rom, 0x68).Frames;
+        Assert.Equal(39, frames.Count);
+        Assert.Empty(frames[17].Parts.Except(frames[37].Parts));
+        var pages = new X3DynamicSpriteTiles(rom, 0x5F, 0x05F128);
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        var used = new HashSet<int>();
+        foreach (var pose in frames)
+        {
+            var page = pages.ForFrame(pose);
+            foreach (int index in Indices(pose))
+            {
+                used.Add(index);
+                hash.AppendData(page[index]);
+            }
+        }
+        Assert.Equal(160, used.Count);
+        Assert.Equal(0xE6, used.Max());
+        Assert.Equal("122039C04A09AD9FEBEB481A5BF76CFAFBB8466F96B724C8CDC0465728E3D6AA",
+            Convert.ToHexString(hash.GetHashAndReset()));
+        foreach (int index in new[] { 0xE7, 0xE8 })
+            Assert.Throws<InvalidDataException>(() => pages.ForFrame(Frame(25, index)));
+        Assert.Throws<InvalidDataException>(() => pages.ForFrame(Frame(37, 34)));
+        Assert.Throws<InvalidDataException>(() => new X3DynamicSpriteTiles(rom, 0x5F, Table));
+    }
+
     private static IEnumerable<int> Indices(SpriteFrame frame) => frame.Parts.SelectMany(part => part.Size == 8
         ? new[] { part.Tile } : new[] { part.Tile, part.Tile + 1, part.Tile + 16, part.Tile + 17 }).Distinct().Order();
 }

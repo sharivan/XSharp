@@ -34,5 +34,10 @@ public sealed class X3BossesModule : IGameContentModule
             if (variant != 0 || engine.CurrentStage == 12) return null;
             return engine.CreateBoss<VoltCatfish>(origin)?.Target;
         }, typeof(VoltCatfish));
+        registry.Register(OriginalGame.X3, CrushCrawfishControl.EventId, (engine, variant, origin) =>
+        {
+            if (variant != 0 || engine.CurrentStage == 12) return null;
+            return engine.CreateBoss<CrushCrawfish>(origin)?.Target;
+        }, typeof(CrushCrawfish));
     }
 }

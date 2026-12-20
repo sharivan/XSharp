@@ -9,6 +9,25 @@ namespace XSharp.Tests;
 public sealed partial class LadderGapPhysicsTests
 {
     [Fact]
+    public void OnlyTheCaptorCanReleaseIntoFallOrAwardEnergy()
+    {
+        var owner = Captor();
+        var intruder = Captor();
+        var player = CapturePlayer();
+        player.Velocity = (3, -2);
+        Assert.True(player.TryCapture(owner));
+        Assert.False(player.DamageCapturedWithEnergy(intruder, 1, out _));
+        Assert.False(player.ReleaseCaptureIntoFall(intruder));
+        Assert.True(player.DamageCapturedWithEnergy(owner, 1, out var energyCue));
+        Assert.Null(energyCue);
+        Assert.Equal((FixedSingle)15, player.Health);
+        Assert.True(player.ReleaseCaptureIntoFall(owner));
+        Assert.False(player.IsCaptured);
+        Assert.True(player.Falling);
+        Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
+    }
+
+    [Fact]
     public void AuthorizedCapturedDamageDebitsHpWithoutHurtPoseKnockbackOrAudio()
     {
         var owner=Captor();var player=CapturePlayer();

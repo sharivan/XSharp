@@ -1,0 +1,16 @@
+[
+  {
+    "Name": "CrushCrawfish",
+    "Packet": "x3/54-crush-crawfish",
+    "Sheet": "sprites-00fe",
+    "AssemblyId": 104,
+    "GraphicsId": 95,
+    "PaletteIndex": 254,
+    "X3DynamicTileTable": 389416,
+    "Idle": [0, 25],
+    "Move": [1, 2, 3, 4, 5, 6, 7],
+    "Attack": [14, 15, 16, 17, 18, 37, 38],
+    "Shot": [8, 9, 10, 11, 12, 13, 19, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36],
+    "Hitbox": [-34, -24, 34, 24]
+  }
+]

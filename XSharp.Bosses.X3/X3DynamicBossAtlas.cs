@@ -17,7 +17,9 @@ internal static class X3DynamicBossAtlas
     {
         var sheet = engine.CreateSpriteSheet(name, true, true);
         Load("Body", body, bodyGroup, poses);
-        Load("Shot", body + "Projectile", bodyGroup + 1, shots);
+        // Crawfish reuses its body assembly for the detachable claw and volley.
+        if (shots != 0)
+            Load("Shot", body + "Projectile", bodyGroup + 1, shots);
 
         void Load(string sequenceName, string asset, int group, int count)
         {

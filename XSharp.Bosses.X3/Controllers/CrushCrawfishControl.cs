@@ -20,6 +20,9 @@ public readonly record struct CrushCrawfishInput(Vector Camera, Vector Player)
     public bool AlreadyCleared { get; init; }
     public bool RoomBusy { get; init; }
     public bool PlayerGrounded { get; init; }
+    public int FrameCounter { get; init; }
+    public Func<Vector, Vector, CrushCrawfishTerrain.Contact>? Terrain { get; init; }
+    public Func<Vector, bool>? Overlap { get; init; }
     public int? FloorY { get; init; }
     public int? WallX { get; init; }
     public bool PlayerOverlap { get; init; }
@@ -38,6 +41,9 @@ public readonly record struct CrushCrawfishInput(Vector Camera, Vector Player)
 [XSharp.Serialization.Serializable]
 public sealed class CrushCrawfishControl
 {
+    public const byte EventId = 0x54;
+    public const byte ProjectileId = 0x24;
+
     private sbyte horizontalSpeed;
     private byte sequenceIndex;
     private byte escapeCount;
@@ -58,6 +64,7 @@ public sealed class CrushCrawfishControl
     public byte Receiver { get; private set; }
     public byte HitCooldown { get; private set; }
     public byte Selector { get; private set; }
+    public int AnimationAge { get; private set; }
     public byte AnimationTicks { get; private set; }
     public byte Marker { get; private set; }
     public byte Pose { get; private set; }
@@ -69,6 +76,10 @@ public sealed class CrushCrawfishControl
     public byte EntryCommand { get; private set; }
     public byte MusicCommand { get; private set; }
     public byte SoundCommand { get; private set; }
+    public byte HitSound { get; private set; }
+    public bool DamageAccepted { get; private set; }
+    public bool DashEffect { get; private set; }
+    public Vector DashEffectOrigin { get; private set; }
     public bool GrabStarted { get; private set; }
     public bool ReleasePlayer { get; private set; }
     public bool HurtHeldPlayer { get; private set; }
@@ -80,14 +91,19 @@ public sealed class CrushCrawfishControl
     public Vector ProjectileOrigin { get; private set; }
     public bool RequestDefeatEffect { get; private set; }
 
+    public CrushCrawfishControl() { }
+
     public CrushCrawfishControl(Vector origin)
     {
         Origin = origin;
     }
 
-    public void Advance(CrushCrawfishInput input)
+    public void Advance(CrushCrawfishInput input, Func<CrushCrawfishContact.ResolvedHit?>? weapons = null,
+        Func<bool>? nextRandom = null)
     {
-        EntryCommand = MusicCommand = SoundCommand = 0;
+        EntryCommand = MusicCommand = SoundCommand = HitSound = 0;
+        DamageAccepted = DashEffect = false;
+        DashEffectOrigin = default;
         GrabStarted = ReleasePlayer = HurtHeldPlayer = RandomUsed = false;
         HoldPlayer = false;
         HeldPlayerOrigin = default;
@@ -119,11 +135,15 @@ public sealed class CrushCrawfishControl
                 case 2: ReverseDash(input); break;
                 case 4: ThrowClaw(input); break;
                 case 6: Volley(input); break;
-                case 8: Choose(input); break;
+                case 8: Choose(input, nextRandom); break;
                 case 10:
                 case 12: Recover(); break;
                 default: throw new InvalidOperationException("Unknown Crush Crawfish action.");
             }
+            // $03:D1E2..D1F6. Resolve against the post-action position and the
+            // receiver restored by $02:DF64, even during the second cooldown.
+            if (weapons?.Invoke() is { } hit)
+                input = input with { AcceptedDamage = hit.Damage, WeaponId = hit.WeaponId };
             ReceiveHit(input);
         }
         AdvanceAnimation();
@@ -170,9 +190,8 @@ public sealed class CrushCrawfishControl
                 break;
             case 2:
                 Origin += Velocity;
-                if (Origin.Y.Floor() > input.Camera.Y.Floor() + 152 && input.FloorY is int y)
+                if (Origin.Y.Floor() > input.Camera.Y.Floor() + 152 && ResolveTerrain(input).Grounded)
                 {
-                    Origin = new(Origin.X, y + (Origin.Y - Origin.Y.Floor()));
                     Step = 4;
                     SetAnimation(0);
                 }
@@ -231,8 +250,7 @@ public sealed class CrushCrawfishControl
                 return;
             if (--Timer != 0)
             {
-                MoveHorizontally();
-                if (input.PlayerOverlap && input.PlayerAlive)
+                if (DashMove(input, 24) && input.PlayerAlive)
                 {
                     GrabStarted = true;
                     ContactDamage = 1;
@@ -243,7 +261,7 @@ public sealed class CrushCrawfishControl
                     SetAnimation(5);
                     return;
                 }
-                if (!HitWall(input))
+                if (!ResolveTerrain(input).Wall)
                     return;
             }
             Step = 0;
@@ -253,17 +271,32 @@ public sealed class CrushCrawfishControl
             Hold(input);
     }
 
-    private void MoveHorizontally()
+    private bool DashMove(CrushCrawfishInput input, int effectOffset)
     {
         Origin += new Vector(Velocity.X, 0);
+        // $03:D5C8..D5F3 and $02:DF8A use the global clock and the
+        // integer position before either player contact or terrain correction.
+        if ((input.FrameCounter & 3) == 0)
+        {
+            DashEffect = true;
+            DashEffectOrigin = Origin.RoundToFloor() + new Vector(FacingRight ? -effectOffset : effectOffset, 24);
+        }
+        return input.Overlap?.Invoke(Origin) ?? input.PlayerOverlap;
     }
 
-    private bool HitWall(CrushCrawfishInput input)
+    private (bool Grounded, bool Wall) ResolveTerrain(CrushCrawfishInput input)
     {
-        if (input.WallX is not int x)
-            return false;
-        Origin = new(x + (Origin.X - Origin.X.Floor()), Origin.Y);
-        return true;
+        if (input.Terrain is { } terrain)
+        {
+            var contact = terrain(Origin, Velocity);
+            Origin = contact.Position;
+            return (contact.Grounded, contact.Wall);
+        }
+        if (input.FloorY is int y)
+            Origin += (0, y - Origin.Y.Floor());
+        if (input.WallX is int x)
+            Origin += (x - Origin.X.Floor(), 0);
+        return (input.FloorY.HasValue, input.WallX.HasValue);
     }
 
     // $06:EC6F..EC86. The active pose selects the integer position written to the held player.
@@ -317,15 +350,14 @@ public sealed class CrushCrawfishControl
         {
             if ((Marker & 0x80) == 0)
                 return;
-            MoveHorizontally();
-            if (input.PlayerOverlap)
+            if (DashMove(input, -16))
             {
                 RequestProjectile(CrushCrawfishProjectile.Contact, input.Player, input);
                 Timer = 120;
                 Step = 4;
                 SetAnimation(5);
             }
-            else if (HitWall(input))
+            else if (ResolveTerrain(input).Wall)
             {
                 Face(input.Player);
                 Timer = 60;
@@ -415,7 +447,7 @@ public sealed class CrushCrawfishControl
     }
 
     // $03:D4FF. Both tests read a single byte, including the player's room-local Y.
-    private void Choose(CrushCrawfishInput input)
+    private void Choose(CrushCrawfishInput input, Func<bool>? nextRandom)
     {
         if (Timer != 0)
         {
@@ -430,7 +462,7 @@ public sealed class CrushCrawfishControl
             return;
         }
         RandomUsed = Health < 16;
-        if (RandomUsed && (input.RandomValue & 1) != 0)
+        if (RandomUsed && (nextRandom?.Invoke() ?? (input.RandomValue & 1) != 0))
         {
             Timer = 10;
             State = 2;
@@ -445,8 +477,10 @@ public sealed class CrushCrawfishControl
     {
         if (input.AcceptedDamage == 0)
             return;
+        DamageAccepted = true;
         if (input.AcceptedDamage >= Health)
         {
+            ReleasePlayer |= GrabStarted || HoldPlayer;
             Health = 0;
             Mode = 4;
             State = Step = 0;
@@ -456,13 +490,14 @@ public sealed class CrushCrawfishControl
         Health -= input.AcceptedDamage;
         if (HitCooldown != 0)
             return;
-        if (input.WeaponId is 0x09 or 0x0F or 0x1B or 0x12)
+        if (CrushCrawfishContact.IsWeakness(input.WeaponId))
         {
             State = input.WeaponId == 0x12 ? (byte) 12 : (byte) 10;
-            ReleasePlayer = input.PlayerState == 0x16;
+            ReleasePlayer |= input.PlayerState == 0x16 || GrabStarted || HoldPlayer;
             Timer = 60;
             SetAnimation(ClawAttached ? (byte) 12 : (byte) 13);
         }
+        HitSound = 0x21;
         HitCooldown = 60;
         Receiver = 1;
     }
@@ -519,12 +554,14 @@ public sealed class CrushCrawfishControl
     private void SetAnimation(byte selector)
     {
         Selector = selector;
+        AnimationAge = 0;
         sequenceIndex = 0;
         ReadPose();
     }
 
     private void AdvanceAnimation()
     {
+        AnimationAge++;
         if (--AnimationTicks != 0)
             return;
         if ((Marker & 0x80) == 0)

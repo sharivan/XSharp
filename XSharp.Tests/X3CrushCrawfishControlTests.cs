@@ -280,6 +280,151 @@ public sealed class X3CrushCrawfishControlTests
     }
 
     [Fact]
+    public void StageSixTerrainRunsAfterMovementAndBeforeTheWeaponPass()
+    {
+        var map = X3BossTerrainFixture.Arena("06");
+        var body = new CrushCrawfishControl((6176, 1664));
+        var room = new CrushCrawfishInput((6144, 1536), (6224, 1680))
+        {
+            PlayerGrounded = true,
+            Terrain = (position, velocity) => CrushCrawfishTerrain.ResolveBody(position, velocity, map)
+        };
+        Run(body, room, 2 + 65);
+        Assert.Equal(new Vector(6336, 1699), body.Origin);
+        Assert.Equal(2, body.Step);
+        body.Advance(room);
+        Assert.Equal(new Vector(6336, 1703), body.Origin);
+        Assert.Equal(4, body.Step);
+        Assert.Equal(1, body.AnimationAge);
+        Run(body, room, 74 + 1 + 66 + 10);
+        Assert.Equal(10, body.AnimationAge);
+        int order = 0;
+        body.Advance(room with
+        {
+            FrameCounter = 12,
+            Overlap = position =>
+            {
+                Assert.Equal(0, order++);
+                Assert.Equal(new Vector(6333, 1703), position);
+                return false;
+            },
+            Terrain = (position, velocity) =>
+            {
+                Assert.Equal(1, order++);
+                Assert.Equal(new Vector(6333, 1703), position);
+                Assert.Equal(new Vector(-3, 3), velocity);
+                // Inject a side correction so the three probes see distinct positions.
+                return new((6334, 1703), 6);
+            }
+        }, () =>
+        {
+            Assert.Equal(2, order++);
+            Assert.Equal(new Vector(6334, 1703), body.Origin);
+            Assert.Equal(8, body.State);
+            return CrushCrawfishContact.ResolveHit(body.Receiver, 0);
+        });
+        Assert.Equal(3, order);
+        Assert.Equal(31, body.Health);
+        Assert.True(body.DashEffect);
+        Assert.Equal(new Vector(6357, 1727), body.DashEffectOrigin);
+        Assert.True(body.DamageAccepted);
+        Assert.Equal(0x21, body.HitSound);
+        body.Advance(room);
+        Assert.False(body.DashEffect);
+        Assert.False(body.DamageAccepted);
+        Assert.Equal(0, body.HitSound);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CaptureRestoresEscapeProgressAndInterruptsWithoutAStaleHold(bool named)
+    {
+        var body = EnterFight();
+        Run(body, Room, 10);
+        body.Advance(Room with
+        {
+            FrameCounter = 3,
+            Overlap = position => position == new Vector(701, 409),
+            Terrain = (_, _) => throw new InvalidOperationException("A grab precedes wall probing.")
+        });
+        Assert.True(body.GrabStarted);
+        Assert.False(body.DashEffect);
+        Run(body, Room with { EscapeInput = true }, 7);
+        var copy = BossSnapshot.Restore(body, named);
+        Assert.Equal(body.AnimationAge, copy.AnimationAge);
+        copy.Advance(Room with { EscapeInput = true });
+        Run(copy, Room, 22);
+        Assert.True(copy.ReleasePlayer);
+        Assert.Equal(8, copy.State);
+        Assert.Equal(4, copy.ContactDamage);
+
+        body.Advance(Room with { AcceptedDamage = 3, WeaponId = 0x09 });
+        Assert.True(body.ReleasePlayer);
+        Assert.Equal(10, body.State);
+        Assert.Equal(1, body.AnimationAge);
+        body.Advance(Room);
+        Assert.False(body.HoldPlayer);
+        Assert.False(body.ReleasePlayer);
+    }
+
+    [Fact]
+    public void SameTickLethalGrabReleasesAndDefeatNeverPollsCombatServices()
+    {
+        var body = EnterFight();
+        Run(body, Room, 10);
+        body.Advance(Room with { PlayerOverlap = true, AcceptedDamage = 32 });
+        Assert.True(body.GrabStarted);
+        Assert.True(body.ReleasePlayer);
+        Assert.True(body.DamageAccepted);
+        Assert.Equal(0, body.HitSound);
+        Assert.Equal(4, body.Mode);
+        Assert.Equal(1, body.AnimationAge);
+        body.Advance(Room, () => throw new InvalidOperationException(), () => throw new InvalidOperationException());
+        Assert.False(body.ReleasePlayer);
+        Assert.False(body.GrabStarted);
+        Assert.Equal(1, body.AnimationAge);
+        Assert.Equal(60, body.Timer);
+    }
+
+    [Fact]
+    public void RecoveryRestoresTheReceiverBeforeWeaponsAndOnlyDrawsOnTheLowHealthDecision()
+    {
+        var body = EnterFight();
+        body.Advance(Room with { AcceptedDamage = 17, WeaponId = 0x12 });
+        Run(body, Room, 58);
+        body.Advance(Room, () =>
+        {
+            Assert.Equal(1, body.Receiver);
+            return CrushCrawfishContact.ResolveHit(body.Receiver, 4);
+        });
+        Assert.False(body.DamageAccepted);
+        Assert.Equal(15, body.Health);
+        body.Advance(Room, () =>
+        {
+            Assert.Equal(0x17, body.Receiver);
+            Assert.Equal(90, body.HitCooldown);
+            return CrushCrawfishContact.ResolveHit(body.Receiver, 0x09);
+        });
+        Assert.Equal(12, body.Health);
+        Assert.True(body.DamageAccepted);
+        Assert.Equal(0, body.HitSound);
+        Assert.Equal(8, body.State);
+        int draws = 0;
+        for (int i = 0; i < 10; i++)
+            body.Advance(Room, nextRandom: () => ++draws == 1);
+        Assert.Equal(0, draws);
+        body.Advance(Room, nextRandom: () => ++draws == 1);
+        Assert.Equal(1, draws);
+        Assert.Equal(2, body.State);
+        Run(body, Room, 10 + 15);
+        body.Advance(Room with { FrameCounter = 8 });
+        Assert.Equal(new Vector(699, 409), body.Origin);
+        Assert.True(body.DashEffect);
+        Assert.Equal(new Vector(715, 433), body.DashEffectOrigin);
+    }
+
+    [Fact]
     public void RematchSelectionAndPlayerGatePrecedeTheEntryCommand()
     {
         var other = new CrushCrawfishControl((0, 0));

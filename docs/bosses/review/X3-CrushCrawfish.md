@@ -40,8 +40,6 @@ stored speed and position, health pulses, dash timeout and wall, escape
 threshold, claw allocation failure, volley cadence, low-health decision,
 stagger and defeat handoff. These are source-derived model cases.
 
-The caller supplies player state and overlap, accepted damage, collision,
-slot availability and effect completion. The model does not implement
-the child trajectories, shared weapon or player services, special status
-modes, secondary effects or room callbacks. It has no factory, rendering,
-sound playback, sprite mapping, save/load verification or live fight comparison.
+The [stage 06 integration](crush-crawfish/README.md) connects the body to
+player and weapon services, the shared atlas, terrain, projectiles, audio
+and the boss door. See that review for remaining limitations.
