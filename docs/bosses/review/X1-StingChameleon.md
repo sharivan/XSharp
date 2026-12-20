@@ -46,6 +46,60 @@ The caller must handle slot ownership and consume each batch once.
 `X1StingChameleonControlTests` covers entry, jump boundaries, rain and volley
 markers, partial allocation, projectile retirement, cloak routes, tongue
 selection, recoil, refight defeat handoff and a binary snapshot continuation.
-These are isolated source-based regressions. No room registration, sprite or
-palette playback, audio, tile collision solver, weapon table adapter, shared
-defeat sequence, room exit or original-stage comparison is included.
+These are isolated source-based regressions.
+
+## Packaged encounters
+
+`Chameleon` and `ChameleonShot` run in the optional X1 module. The numeric
+event and `boss_sting_chameleon` editor alias use the same registry entry.
+Both rooms reuse the same original graphics record at `$86:B45B` (02 load 8)
+and `$86:B053` (11 load 3). The separate Body capsule encounter is unchanged.
+Run `EnemyExtractor --rom <X1-USA.sfc> --x1-chameleon-art --output <directory>`
+to rebuild the sheet and its C# data from the reviewed revision. The source
+test compares all image pixels, the original palette at `$85:BA60`, scripts,
+damage and contact tables. A separate digest checks 512 advances per selector.
+
+- Appearance increments RGB components toward the original limits on odd
+  updates. Cloaking suppresses damage first, waits 32 updates, then darkens
+  each component independently on odd updates. Reappearing increments them on
+  every update. Contact resumes one update before the weapon scan.
+- `$86:C771` places the movement box six pixels above the actor with radii
+  16 and 23 and inset 8. Use the current frame for the combat box. The
+  ground tongue and eight aerial contacts use distinct mirrored rectangles.
+- `$87:835F` calls the horizontal shake service at `$84:A311` for eight
+  updates, amplitude three and period one. `$80:E169` toggles before applying
+  the offset, so the first two offsets are zero and three. The second
+  spike RNG result selects 7A or 7B. A failed spike allocation consumes no RNG.
+- `$88:8D1F` advances selector 21 during the defeat sequence. The shared
+  explosion used to leave the first pose on screen. The packaged tests
+  now check poses 4 and 5 at explosion updates 4 and 8.
+
+### Regression evidence
+
+`ChameleonSmoke` reaches the stage 02 door from checkpoint 2. The stage 11
+case begins at checkpoint 0, positions X before the real door, and enables
+original slots. Both use the strict X1 player profile. The following times
+are simulation updates relative to admission on these routes.
+
+| Observation | Updates |
+| --- | ---: |
+| Hover selector | 59 |
+| Land | 262 |
+| Start gauge fill | 450 |
+| Full gauge | 513 |
+| Player control | 530 |
+| First three darts initialized on the volley branch | 583 |
+| Rain begins on the separate rain branch | 594 |
+
+The test uses a real buster shot from a staged position. It restores the
+initial battle state for separate seeded branches and compares 24 consecutive
+updates after saving the dart spread. The refight checks the volley cue even
+with all eight projectile slots occupied. Cutter and lethal hits use direct
+contact probes. The gate must restore D-Rex, track 1C, right limit 1280
+and checkpoint 2 with camera (1024, 256).
+
+The [symbol catalog](../../../MegaEDXCore/Research/mmx1-sting-chameleon.json)
+records 106 checked source spans. Original scanline distortion and blending,
+exact offscreen cutoffs, simultaneous hits, all targeting routes, audio mix
+and uninterrupted fortress traversal still need a live comparison.
+No whole-scene movie was certified.

@@ -46,7 +46,7 @@ internal static class LevelEntityLoader
         ["boss_rangda_bangda"] = (engine, subid, origin) => Resolve(engine.AddRangdaBangda(subid, origin)),
         ["boss_ride_armor_vile"] = (engine, subid, origin) => Resolve(engine.AddRideArmorVile(subid, origin)),
         ["boss_spirk_mandrill"] = (engine, subid, origin) => Resolve(engine.AddObjectEvent(0x31, subid, origin)),
-        ["boss_sting_chameleon"] = (engine, subid, origin) => Resolve(engine.AddStingChameleon(subid, origin)),
+        ["boss_sting_chameleon"] = (engine, subid, origin) => Resolve(engine.AddObjectEvent(0x0A, subid, origin)),
         ["boss_vile"] = (engine, subid, origin) => Resolve(engine.AddVile(subid, origin)),
         ["enemy_amenhopper"] = (engine, subid, origin) => Resolve(engine.AddAmenhopper(subid, origin)),
         ["enemy_armor_soldier"] = (engine, subid, origin) => Resolve(engine.AddArmorSoldier(subid, origin)),

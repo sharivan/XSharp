@@ -14,6 +14,7 @@ bool x1TerrainArt = false;
 bool x1SnowballArt = false;
 int? x1ObjectLayout = null;
 bool x1OctopusArt = false;
+bool x1ChameleonArt = false;
 bool x1MammothArt = false;
 bool x1ArmadilloArt = false;
 bool x1MandrillArt = false;
@@ -78,6 +79,10 @@ try
 
             case "--x1-octopus-art":
                 x1OctopusArt = true;
+                break;
+
+            case "--x1-chameleon-art":
+                x1ChameleonArt = true;
                 break;
 
             case "--x1-mammoth-art":
@@ -281,6 +286,14 @@ try
             throw new ArgumentException("Launch Octopus art requires --x1-octopus-art, one --rom and --output directory.");
         X1OctopusArtExporter.Export(RomImage.Load(roms[0]), output);
         Console.WriteLine("Extracted Octopus poses, palettes and animation scripts.");
+        return 0;
+    }
+    if (x1ChameleonArt)
+    {
+        if (roms.Count != 1 || output == null || args.Length != 5)
+            throw new ArgumentException("Sting Chameleon art requires --x1-chameleon-art, one --rom and --output directory.");
+        X1ChameleonArtExporter.Export(RomImage.Load(roms[0]), output);
+        Console.WriteLine("Extracted Chameleon poses, palettes and animation scripts.");
         return 0;
     }
     if (x1MammothArt)
@@ -536,6 +549,7 @@ static void Help() => Console.WriteLine("""
     EnemyExtractor --rom <X1-USA.sfc> --x1-object-layout <hex>
         Prints static OBJ transfer addresses and source and destination tile ranges as JSON.
     EnemyExtractor --rom <X1-USA.sfc> --x1-octopus-art --output <directory>
+    EnemyExtractor --rom <X1-USA.sfc> --x1-chameleon-art --output <directory>
     EnemyExtractor --rom <X1-USA.sfc> --x1-kuwanger-art --output <directory>
     EnemyExtractor --rom <X1-USA.sfc> --x1-snow-shooter-art --output <directory>
       Extracts eleven Snow Shooter body/projectile frames and three animation selectors.

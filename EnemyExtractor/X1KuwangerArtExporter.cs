@@ -79,6 +79,13 @@ public static class X1OctopusArtExporter
     }
 }
 
+public static class X1ChameleonArtExporter
+{
+    public static void Export(RomImage rom, string output) =>
+        X1BossArtExporter.Export(rom, output, "Chameleon", "chameleon", 2, 8, 0x20, 0x54, 0x23,
+            0x8D8B25, 50, 22, 0xAFB44B, paletteBytes: 32);
+}
+
 internal static class X1BossArtExporter
 {
     internal static void Export(RomImage rom, string output, string name, string option, int stage, int load,

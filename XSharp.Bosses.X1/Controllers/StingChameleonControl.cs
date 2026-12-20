@@ -99,7 +99,12 @@ internal sealed class StingChameleonControl
         }
     }
 
-    public Result Step(in Input input, Func<byte> nextRandom)
+    internal interface IFrame
+    {
+        Input AfterMotion(in Input input, in Result result, bool checkWeapons);
+    }
+
+    public Result Step(Input input, Func<byte> nextRandom, IFrame? frame = null)
     {
         Result result = default;
         if (State == Phase.Removed)
@@ -123,6 +128,8 @@ internal sealed class StingChameleonControl
         // first visible update. The contact service uses the new flag.
         bool wasHidden = Hidden;
         Act(input, nextRandom, ref result);
+        if (frame != null)
+            input = frame.AfterMotion(input, result, !wasHidden && !Hidden);
         // Only column $1B resolves to $7F in both rows ($86:EFB6 and $86:F02E).
         // $88:874A handles the lethal result before the recovery check at $88:877B.
         bool bypassesRecovery = input.WeaponDamage == 0x7F;
@@ -603,7 +610,8 @@ internal sealed class StingChameleonControl
     internal readonly record struct ShotBatch(int Count, bool FallingSpike, int X, int Y, int FirstAngle)
     {
         // $87:8328 checks the parent's remaining HP before initializing a slot.
-        public Shot? Spawn(int index, bool parentAlive, int cameraLeft, int cameraTop, Func<byte> nextRandom)
+        public Shot? Spawn(int index, bool parentAlive, int cameraLeft, int cameraTop, Func<byte> nextRandom,
+            byte fractionX = 0, byte fractionY = 0)
         {
             if ((uint) index >= (uint) Count)
                 throw new ArgumentOutOfRangeException(nameof(index));
@@ -612,15 +620,15 @@ internal sealed class StingChameleonControl
             if (FallingSpike)
             {
                 int x = cameraLeft + nextRandom();
-                nextRandom(); // Independent sound choice consumes a second draw.
-                return new Shot(x, cameraTop + 8, 0, 512, 16, true);
+                byte cue = (byte)(0x7A + (nextRandom() & 1));
+                return new Shot(x, cameraTop + 8, 0, 512, 16, true, fractionX, fractionY, cue);
             }
             byte angle = (byte) (FirstAngle - 2 * index);
             byte script = (byte) (System.Math.Abs(angle - 16) switch
             {
                 8 => 9, 6 => 10, 4 => 11, 2 => 20, _ => 19
             });
-            return new Shot(X, Y, X1SnowShooterData.Horizontal(angle), X1SnowShooterData.Upward(angle), script, false);
+            return new Shot(X, Y, X1SnowShooterData.Horizontal(angle), X1SnowShooterData.Upward(angle), script, false, fractionX, fractionY, 0);
         }
     }
 
@@ -633,15 +641,20 @@ internal sealed class StingChameleonControl
         public short Upward { get; private set; }
         public byte Script { get; private set; }
         public bool FallingSpike { get; private set; }
+        public byte Cue { get; private set; }
+        public int NextRawX => (RawX + Horizontal) & 0xFFFFFF;
+        public int NextRawY => (RawY - unchecked((short)(Upward - (FallingSpike ? 64 : 0)))) & 0xFFFFFF;
         public bool Removed { get; private set; }
         public const int Damage = 2;
 
         public Shot() { }
 
-        internal Shot(int x, int y, short horizontal, short upward, byte script, bool fallingSpike)
+        internal Shot(int x, int y, short horizontal, short upward, byte script, bool fallingSpike,
+            byte fractionX, byte fractionY, byte cue)
         {
-            RawX = x << 8;
-            RawY = y << 8;
+            RawX = (x << 8) | fractionX;
+            RawY = (y << 8) | fractionY;
+            Cue = cue;
             Horizontal = horizontal;
             Upward = upward;
             Script = script;
@@ -656,10 +669,10 @@ internal sealed class StingChameleonControl
                 Removed = true;
                 return false;
             }
+            RawX = NextRawX;
+            RawY = NextRawY;
             if (FallingSpike)
                 Upward = unchecked((short) (Upward - 64));
-            RawX = (RawX + Horizontal) & 0xFFFFFF;
-            RawY = (RawY - Upward) & 0xFFFFFF;
             Removed = !visibleAfterMovement;
             return true;
         }

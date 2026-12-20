@@ -35,6 +35,15 @@ public sealed class X1BossesModule : IGameContentModule
             body?.Place(respawnable: false);
             return body;
         }, typeof(Octopus));
+        registry.Register(OriginalGame.X1, 0x0A, (engine, variant, origin) =>
+        {
+            if (engine.CurrentStage != 11)
+                return engine.CreateBoss<Chameleon>(origin)?.Target;
+
+            Chameleon body = engine.Entities.Create<Chameleon>(new { Origin = origin, Fortress = true, SpawnOnCameraColumn = true });
+            body?.Place(respawnable: false);
+            return body;
+        }, typeof(Chameleon));
         registry.Register(OriginalGame.X1, 0x0C, (engine, variant, origin) =>
         {
             if (engine.CurrentStage != 11)

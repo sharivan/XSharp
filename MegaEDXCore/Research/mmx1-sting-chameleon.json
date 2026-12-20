@@ -1,0 +1,969 @@
+{
+  "schema": "mmx1-sting-chameleon-research-v1",
+  "rom_sha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "rom_sha256": "3E1209F473BFF8CD4BCBF71D071E7F8DF17A2D564E9A5C4C427EE8198CEBB615",
+  "scope": "X1 USA v1.0 Sting Chameleon, stages 02 and 11. Static code and data ranges for the encounter. Full original-frame parity unverified.",
+  "evidence": [
+    "docs/bosses/encounters/X1-StingChameleon.md",
+    "docs/bosses/review/X1-StingChameleon.md",
+    "XSharp.Tests/X1StingChameleonControlTests.cs",
+    "XSharp.Tests/X1ChameleonAtlasTests.cs",
+    "tests/XSharp.LevelSmoke/ChameleonSmoke.cs"
+  ],
+  "symbols": [
+    {
+      "name": "StingChameleon.Dispatch",
+      "address": "88:853E",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816",
+      "description": "Body event 0A and phase offsets.",
+      "sha256": "D2E626702A109703B3395862E1D75DA9BEF998C03F4650AC7635C833BAF03A96"
+    },
+    {
+      "name": "StingChameleon.Entrance",
+      "address": "88:854B",
+      "kind": "Code",
+      "bytes": 447,
+      "encoding": "65816",
+      "description": "Player lock, cloak, fall and health fill.",
+      "sha256": "731E95F333C3980F2AFBC5FF568DF6CF666F146D521EE873F4FD84441A35E892"
+    },
+    {
+      "name": "StingChameleon.Combat",
+      "address": "88:870A",
+      "kind": "Code",
+      "bytes": 179,
+      "encoding": "65816",
+      "description": "Action, body shape, weapon pass and player contact.",
+      "sha256": "4A2C0D6D4EE96197DFDF479503BB3F2962A114C84EFA1EFAE5703F4315564F0B"
+    },
+    {
+      "name": "StingChameleon.Jump",
+      "address": "88:87BD",
+      "kind": "Code",
+      "bytes": 322,
+      "encoding": "65816",
+      "description": "Landing, jump choice, upward launch and ceiling hang.",
+      "sha256": "A16885A427CD4BA01C9FA6FD69BB5DEEE6A08D91450AD09228C8068D2B64F388"
+    },
+    {
+      "name": "StingChameleon.Cloak",
+      "address": "88:88FF",
+      "kind": "Code",
+      "bytes": 90,
+      "encoding": "65816",
+      "description": "Collision suppression and odd-update fade to black.",
+      "sha256": "D426C6CFF439C280FB48AD298CC314DCA7180264432F332B42A15B66CAC7D3E6"
+    },
+    {
+      "name": "StingChameleon.Travel",
+      "address": "88:8959",
+      "kind": "Code",
+      "bytes": 398,
+      "encoding": "65816",
+      "description": "Hidden targeting, terrain, pursuit and reveal.",
+      "sha256": "D255A374FBFAAE376EA2C2E93C4C1AD8B9684D097B507980B8B1130C10492209"
+    },
+    {
+      "name": "StingChameleon.Rain",
+      "address": "88:8AE7",
+      "kind": "Code",
+      "bytes": 120,
+      "encoding": "65816",
+      "description": "Ceiling spike markers and allocation.",
+      "sha256": "CBE928DB7912FC5FAD678B24B56BAEDAF815DA895ED582A106FA1020B8834BA6"
+    },
+    {
+      "name": "StingChameleon.Volley",
+      "address": "88:8B5F",
+      "kind": "Code",
+      "bytes": 112,
+      "encoding": "65816",
+      "description": "Dart spread animation marker and repeat decisions.",
+      "sha256": "2BDCD57C9697F7AD1AF47FC043F11285E6D3F2B5CBBC605CDAC40BECA3E8AED2"
+    },
+    {
+      "name": "StingChameleon.Tongue",
+      "address": "88:8BCF",
+      "kind": "Code",
+      "bytes": 192,
+      "encoding": "65816",
+      "description": "Stationary and aerial targeting, strike boxes and repeats.",
+      "sha256": "4D5346FCB6FC095EAC306A432D3BF2199C712A060A992BA28A581DDBD352A563"
+    },
+    {
+      "name": "StingChameleon.Recoil",
+      "address": "88:8C8F",
+      "kind": "Code",
+      "bytes": 100,
+      "encoding": "65816",
+      "description": "Cutter recoil, landing and recovery.",
+      "sha256": "944AD324DCAAF002C76E0842A407E3D9A7183F90938E66842628983888299070"
+    },
+    {
+      "name": "StingChameleon.Defeat",
+      "address": "88:8CF3",
+      "kind": "Code",
+      "bytes": 60,
+      "encoding": "65816",
+      "description": "Shared explosion handoff and fortress music.",
+      "sha256": "E9E0062511D37949F3DAE398622D23CA2DE880A6F9BA891A3FB29A306A52317E"
+    },
+    {
+      "name": "StingChameleon.Blend",
+      "address": "88:8D2F",
+      "kind": "Code",
+      "bytes": 124,
+      "encoding": "65816",
+      "description": "Scanline table configuration.",
+      "sha256": "91C71843E01CA78B66F4B79B5C1DCACCD3F0A04983A3AE0274A769EEC95E1DA0"
+    },
+    {
+      "name": "StingChameleon.Brighten",
+      "address": "88:8DAB",
+      "kind": "Code",
+      "bytes": 100,
+      "encoding": "65816",
+      "description": "Increment each channel toward the reference color.",
+      "sha256": "E5690A3E38394D4B461EE4064330BCB7E47A738C8F9817F0C4B72AF10ECB40AE"
+    },
+    {
+      "name": "StingChameleon.Darken",
+      "address": "88:8E0F",
+      "kind": "Code",
+      "bytes": 64,
+      "encoding": "65816",
+      "description": "Decrement each channel toward black.",
+      "sha256": "7CFEDF3DE71FAE2B7B5E2F8C78A36BA7C72B7B1F2E8E45334D746642D96C94B3"
+    },
+    {
+      "name": "StingChameleon.Target",
+      "address": "88:8E4F",
+      "kind": "Code",
+      "bytes": 106,
+      "encoding": "65816",
+      "description": "Four ordered aerial probes and one ground probe.",
+      "sha256": "ED0FDEB7762519EFA13CB1D09FAF11B34DDA9D31910BCFFCBF9CFBDF898C96C2"
+    },
+    {
+      "name": "StingChameleon.Spread",
+      "address": "88:8EB9",
+      "kind": "Code",
+      "bytes": 113,
+      "encoding": "65816",
+      "description": "Allocate highest direction first and request sound 79.",
+      "sha256": "4E2A8A925EF8C8EA9D08FE3D69B65DF1DA37A0A15DDCCB1F3516D0AD4AB2B0CC"
+    },
+    {
+      "name": "StingChameleon.Projectile",
+      "address": "87:8328",
+      "kind": "Code",
+      "bytes": 215,
+      "encoding": "65816",
+      "description": "Actor 11 owner check, spike RNG and directed darts.",
+      "sha256": "FFECC8F8CAB14978EACE28A6BADB7F47A9953F0F80EB58A1964B7D2910DF7E01"
+    },
+    {
+      "name": "StingChameleon.Shake",
+      "address": "84:A311",
+      "kind": "Code",
+      "bytes": 34,
+      "encoding": "65816",
+      "description": "Horizontal shake request for the spike.",
+      "sha256": "3B5414A433E53368D49546553A8BA405B64930CF9B359496A2F905A97B17B066"
+    },
+    {
+      "name": "StingChameleon.Tiles02",
+      "address": "86:B45B",
+      "kind": "Data",
+      "bytes": 7,
+      "encoding": "gfx,vram,palette,slot,FF",
+      "description": "Stage 02 load 8.",
+      "sha256": "B0FBFCD0E7F120D5466740927331003E254EC35CE4A137AB4D9AB0493F883B6B"
+    },
+    {
+      "name": "StingChameleon.Tiles11",
+      "address": "86:B053",
+      "kind": "Data",
+      "bytes": 7,
+      "encoding": "gfx,vram,palette,slot,FF",
+      "description": "Stage 11 load 3.",
+      "sha256": "B0FBFCD0E7F120D5466740927331003E254EC35CE4A137AB4D9AB0493F883B6B"
+    },
+    {
+      "name": "StingChameleon.Graphics",
+      "address": "86:F797",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "u16 length,u24 source",
+      "description": "Graphics 20.",
+      "sha256": "4B95D31135BB8A1DBCE5E2E85B7F62D479FFBFED004439224C1DB722BF326304"
+    },
+    {
+      "name": "StingChameleon.Palette",
+      "address": "85:BA60",
+      "kind": "Data",
+      "bytes": 32,
+      "encoding": "BGR555",
+      "description": "Reference colors.",
+      "sha256": "A3C506507DE3A6973466E4705B559370C44569C483E36102713BCB39B24C46EB"
+    },
+    {
+      "name": "StingChameleon.Shapes",
+      "address": "86:C71F",
+      "kind": "Data",
+      "bytes": 50,
+      "encoding": "u8",
+      "description": "Body box by frame.",
+      "sha256": "D86DFD818FF1B1E45407C69AB232082244C97055D725352C7BE1F11F3A005642"
+    },
+    {
+      "name": "StingChameleon.Body",
+      "address": "86:C751",
+      "kind": "Data",
+      "bytes": 32,
+      "encoding": "s8 dx,dy,u8 rx,ry",
+      "description": "Eight body shapes.",
+      "sha256": "CFF91A03A649954420A679CE38B0919713DBE7C574BE270C744B9906A21433FC"
+    },
+    {
+      "name": "StingChameleon.Terrain",
+      "address": "86:C771",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "combat and terrain descriptor",
+      "description": "Movement collider.",
+      "sha256": "F1571171288449CDCB9D8AA60C5C808BCF0D1431E6F5882471843739BA7B8A70"
+    },
+    {
+      "name": "StingChameleon.Tongues",
+      "address": "86:C77B",
+      "kind": "Data",
+      "bytes": 36,
+      "encoding": "s8 dx,dy,u8 rx,ry",
+      "description": "Ground and aerial contacts.",
+      "sha256": "A6067755ECD4EF705AFB2740EF35E49F15D98B8E43A51A1DBACB126FC81A1443"
+    },
+    {
+      "name": "StingChameleon.Probes",
+      "address": "86:C79F",
+      "kind": "Data",
+      "bytes": 16,
+      "encoding": "s8 dx,dy,u8 rx,ry",
+      "description": "Target acquisition only.",
+      "sha256": "6BBC8990B549B476CD559A1A215A1A2051DEE27A2E7A2771C9B5ADB3C62859B2"
+    },
+    {
+      "name": "StingChameleon.Displacement",
+      "address": "86:C7AF",
+      "kind": "Data",
+      "bytes": 64,
+      "encoding": "s16le",
+      "description": "First period of the scanline offset wave.",
+      "sha256": "0CB5F8A886CF83198BC3875B0DA2D740CBBD9A111F94D15B6860B862C6814F44"
+    },
+    {
+      "name": "StingChameleon.Damage",
+      "address": "86:F013",
+      "kind": "Data",
+      "bytes": 30,
+      "encoding": "u8",
+      "description": "Row 6.",
+      "sha256": "B6BFCDADAE39A1B9F8B005AF992AF1F27447F228FED1BA97BFF04E575EEAE3FC"
+    },
+    {
+      "name": "StingChameleon.Recovery",
+      "address": "86:EF9B",
+      "kind": "Data",
+      "bytes": 30,
+      "encoding": "u8",
+      "description": "Row 5 during recovery.",
+      "sha256": "71AD460EFBBEA86553D4E5F9FAA772579C895A04C41309B7C3626FB5EE651EBD"
+    },
+    {
+      "name": "StingChameleon.ProjectileBoxes",
+      "address": "86:C2B3",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "s8 dx,dy,u8 rx,ry",
+      "description": "Spike and dart.",
+      "sha256": "8857ECC42144307FD6FF97C2AAEE7EC6C349036537DAEE3A8D22025BBE9A5FEE"
+    },
+    {
+      "name": "StingChameleon.DartSelectors",
+      "address": "86:C2BB",
+      "kind": "Data",
+      "bytes": 9,
+      "encoding": "u8",
+      "description": "Spread directions 1 through 9.",
+      "sha256": "9BB85193F4F6948E91DBEC4A605B14E58AF0C793A34FC8999C40E32B9A4DBD56"
+    },
+    {
+      "name": "StingChameleon.Poses",
+      "address": "8D:8B25",
+      "kind": "Data",
+      "bytes": 150,
+      "encoding": "u24 pointers",
+      "description": "Assembly 23.",
+      "sha256": "B68000BA61F292A6025352ACA5F37813399F8442F49895BF2E6A632B02258341"
+    },
+    {
+      "name": "StingChameleon.Scripts",
+      "address": "AF:B44B",
+      "kind": "Data",
+      "bytes": 44,
+      "encoding": "u16 relative offsets",
+      "description": "Assembly 23 animation table.",
+      "sha256": "71E1F7CB44A8C405EF415184221CBB3F344C1EA6B55FAFA09A84E5FE3E5597F0"
+    },
+    {
+      "name": "StingChameleon.Pose00",
+      "address": "8E:952B",
+      "kind": "Data",
+      "bytes": 97,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 0.",
+      "sha256": "78926D349D308E452E3C2CEC3F7FB5385AB686D42F652339B1D36C8B55CB2F4B"
+    },
+    {
+      "name": "StingChameleon.Pose01",
+      "address": "8E:958C",
+      "kind": "Data",
+      "bytes": 105,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 1.",
+      "sha256": "01585E2682CB4BAFC46F505A1DB4D98D15CEBAE54BF8BBD8DE0DF06415A9E158"
+    },
+    {
+      "name": "StingChameleon.Pose02",
+      "address": "8E:95F5",
+      "kind": "Data",
+      "bytes": 105,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 2.",
+      "sha256": "990427135D1CB637A99730F723D6FE4CB4BBCA464E936FFBC26B49D72D81E695"
+    },
+    {
+      "name": "StingChameleon.Pose03",
+      "address": "8E:965E",
+      "kind": "Data",
+      "bytes": 89,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 3.",
+      "sha256": "6208A77F2361F75ACE54C118E248406E0AC9CD39A26F1241979FB9E4D962E869"
+    },
+    {
+      "name": "StingChameleon.Pose04",
+      "address": "8E:96B7",
+      "kind": "Data",
+      "bytes": 69,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 4.",
+      "sha256": "640895EEBB3A496D8F482D8C4A0E2B73BC64B1F17615F5AFD4AD195D225EA576"
+    },
+    {
+      "name": "StingChameleon.Pose05",
+      "address": "8E:96FC",
+      "kind": "Data",
+      "bytes": 65,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 5.",
+      "sha256": "905DB64B157CBFEE9951787F13928E26A415FA835C53694301E13D7BC24AE79A"
+    },
+    {
+      "name": "StingChameleon.Pose06",
+      "address": "8E:973D",
+      "kind": "Data",
+      "bytes": 101,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 6.",
+      "sha256": "26392A54DD11DB5E0EF14C5452F7EEE4661FB1C68E5BB414F15416956E3CE374"
+    },
+    {
+      "name": "StingChameleon.Pose07",
+      "address": "8E:97A2",
+      "kind": "Data",
+      "bytes": 101,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 7.",
+      "sha256": "4446ADE7558F17439DA6634ADD0B424119BE09F10F3258B59C64B462A380BBA4"
+    },
+    {
+      "name": "StingChameleon.Pose08",
+      "address": "8E:9807",
+      "kind": "Data",
+      "bytes": 101,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 8.",
+      "sha256": "E46516C173D853888CB73F7B5D3FC61369187D3CD713359DF6EAB1B2ADBCEA68"
+    },
+    {
+      "name": "StingChameleon.Pose09",
+      "address": "8E:986C",
+      "kind": "Data",
+      "bytes": 101,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 9.",
+      "sha256": "5C555F56037AEC8A3B456FD7D110722C9FAC9298ECA8F565FC5B3D4B1756E928"
+    },
+    {
+      "name": "StingChameleon.Pose10",
+      "address": "8E:98D1",
+      "kind": "Data",
+      "bytes": 117,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 10.",
+      "sha256": "9D0B743B544E429CA829F50F664F47ED515D70C6322F430F2C3EC6A5E1B0163A"
+    },
+    {
+      "name": "StingChameleon.Pose11",
+      "address": "8E:9946",
+      "kind": "Data",
+      "bytes": 113,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 11.",
+      "sha256": "208469F85BA9F29A1FE2A1FF30D7928B68548D5F015D6950EE3184F5A367F360"
+    },
+    {
+      "name": "StingChameleon.Pose12",
+      "address": "8E:99B7",
+      "kind": "Data",
+      "bytes": 97,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 12.",
+      "sha256": "071D7A54F9F0D530276AACEC97EC2D66F25B2CE3A1597501CAD0B6A70275CC9E"
+    },
+    {
+      "name": "StingChameleon.Pose13",
+      "address": "8E:9A18",
+      "kind": "Data",
+      "bytes": 113,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 13.",
+      "sha256": "1CE1DC049C0952DF0F8DA4198BA9FF5A31D980E2EE0AFE0F640EA600F602BCA7"
+    },
+    {
+      "name": "StingChameleon.Pose14",
+      "address": "8E:9A89",
+      "kind": "Data",
+      "bytes": 97,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 14.",
+      "sha256": "34A4787A576C600DD5FFB31449DE7270467FAA337FB31D1336BF443E1852A009"
+    },
+    {
+      "name": "StingChameleon.Pose15",
+      "address": "8E:9AEA",
+      "kind": "Data",
+      "bytes": 113,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 15.",
+      "sha256": "02534E6DA65081EBF07A7E86E85CDEC54E224B0C82BA7A0126C5EF489934144B"
+    },
+    {
+      "name": "StingChameleon.Pose16",
+      "address": "8E:9B5B",
+      "kind": "Data",
+      "bytes": 109,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 16.",
+      "sha256": "46232ECA442DEF6EE6A5DFEE5D1296DE1661EF7CF6B116FBB2FB2165665CFF8C"
+    },
+    {
+      "name": "StingChameleon.Pose17",
+      "address": "8E:9BC8",
+      "kind": "Data",
+      "bytes": 101,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 17.",
+      "sha256": "1F5A96AD489E02D30FF9D34A47BB594A2825064B34B2DCCAB2E2F1F2CF3E720C"
+    },
+    {
+      "name": "StingChameleon.Pose18",
+      "address": "8E:9C2D",
+      "kind": "Data",
+      "bytes": 101,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 18.",
+      "sha256": "3B8ACA49BDCE64A8D8547BC33F8959B55D0FA9617FE73BEF5A62CDE57C459C4C"
+    },
+    {
+      "name": "StingChameleon.Pose19",
+      "address": "8E:9C92",
+      "kind": "Data",
+      "bytes": 117,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 19.",
+      "sha256": "3009856C91377552227C9209DBDC212CC44F42633DC90D96DBF2B4F5413C6088"
+    },
+    {
+      "name": "StingChameleon.Pose20",
+      "address": "8E:9D07",
+      "kind": "Data",
+      "bytes": 113,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 20.",
+      "sha256": "8F8979BBC2AEB6A7D73D52C8DFDD58034F68245F05E87B65AB19621F0A2ABD51"
+    },
+    {
+      "name": "StingChameleon.Pose21",
+      "address": "8E:9D78",
+      "kind": "Data",
+      "bytes": 137,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 21.",
+      "sha256": "782DC1FA32343004CB8792DBA4301399A3F465E28C137F91B83B87D216CA9AEE"
+    },
+    {
+      "name": "StingChameleon.Pose22",
+      "address": "8E:9E01",
+      "kind": "Data",
+      "bytes": 85,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 22.",
+      "sha256": "F43EA66F7A9E7A951A4B75543BA43D3EEC6844C1991F7CF72A5008F660DC9626"
+    },
+    {
+      "name": "StingChameleon.Pose23",
+      "address": "8E:9E56",
+      "kind": "Data",
+      "bytes": 81,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 23.",
+      "sha256": "8CF9F5589FA49F0602430B007A1B3E0D77A35BCF918E4893D709235ABBD39C1B"
+    },
+    {
+      "name": "StingChameleon.Pose24",
+      "address": "8E:9EA7",
+      "kind": "Data",
+      "bytes": 101,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 24.",
+      "sha256": "5CAA92595944282C099F16192A0FEB920F488FF1CDBD2F9D39997B84DA2839EB"
+    },
+    {
+      "name": "StingChameleon.Pose25",
+      "address": "8E:9F0C",
+      "kind": "Data",
+      "bytes": 101,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 25.",
+      "sha256": "E09683F2C2BB619D873C951E54AAE358C786648F39E77F71413524DE629A9F98"
+    },
+    {
+      "name": "StingChameleon.Pose26",
+      "address": "8E:9F71",
+      "kind": "Data",
+      "bytes": 101,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 26.",
+      "sha256": "7B2FADC1BA39F4D55CFF7D332E4FD398DE829D4415662C4385C7D2354277DDA2"
+    },
+    {
+      "name": "StingChameleon.Pose27",
+      "address": "8E:9FD6",
+      "kind": "Data",
+      "bytes": 101,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 27.",
+      "sha256": "8A30D0D3B7EEFDB6FFA0E19B93752EAFE6046E05966365CCB37252E3F4F23238"
+    },
+    {
+      "name": "StingChameleon.Pose28",
+      "address": "8E:A03B",
+      "kind": "Data",
+      "bytes": 101,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 28.",
+      "sha256": "C28EC3AF33E6EAF519D2FC657B9C83A4A7CA019219DCEBAFA076658D5E4C438A"
+    },
+    {
+      "name": "StingChameleon.Pose29",
+      "address": "8E:A0A0",
+      "kind": "Data",
+      "bytes": 101,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 29.",
+      "sha256": "BA9A9C60DEAFCE733541D7B04A130C87245045B7755EB0ED4A39308DDB26B191"
+    },
+    {
+      "name": "StingChameleon.Pose30",
+      "address": "8E:A105",
+      "kind": "Data",
+      "bytes": 9,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 30.",
+      "sha256": "EA22E5EDC4C4FC4B950FBD44E30BF8BB909C318706D3536CB06A3EFD2BB4CBEC"
+    },
+    {
+      "name": "StingChameleon.Pose31",
+      "address": "8E:A10E",
+      "kind": "Data",
+      "bytes": 9,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 31.",
+      "sha256": "3D4DBDFCE889F45630CDB1E6762259B1C2F989E8042F3FA10DC1C89049578C0C"
+    },
+    {
+      "name": "StingChameleon.Pose32",
+      "address": "8D:E5AB",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 32.",
+      "sha256": "F3FB710B448285B350BB5E510D3250BB741B2E4420892A88D9D8D69172F5EEE7"
+    },
+    {
+      "name": "StingChameleon.Pose33",
+      "address": "8E:A117",
+      "kind": "Data",
+      "bytes": 93,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 33.",
+      "sha256": "328D205A5575DC63140ACEB8AEB8414A5EA8E7FF22C97E1D058D0676E0CC3373"
+    },
+    {
+      "name": "StingChameleon.Pose34",
+      "address": "8E:A174",
+      "kind": "Data",
+      "bytes": 93,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 34.",
+      "sha256": "914D7914CFED5B742087FF91910E54AFC5177AADB453A84E8C92C5CEE190CEAB"
+    },
+    {
+      "name": "StingChameleon.Pose35",
+      "address": "8E:A1D1",
+      "kind": "Data",
+      "bytes": 105,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 35.",
+      "sha256": "5B0323EADDAB2108AFF769D075ACD9D05BC4CE4EDF84281F37A51DB66A5DE59B"
+    },
+    {
+      "name": "StingChameleon.Pose36",
+      "address": "8E:A23A",
+      "kind": "Data",
+      "bytes": 101,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 36.",
+      "sha256": "84F622DECAA1692CBEB8DFA35BFB1E45696C5D49E24D7EEB09BF626C33F56808"
+    },
+    {
+      "name": "StingChameleon.Pose37",
+      "address": "8E:A29F",
+      "kind": "Data",
+      "bytes": 121,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 37.",
+      "sha256": "45FA7C61EF662E1B9A35655B450D7F8D2088C3AA930424CCA6598A4661F4A58C"
+    },
+    {
+      "name": "StingChameleon.Pose38",
+      "address": "8E:A318",
+      "kind": "Data",
+      "bytes": 141,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 38.",
+      "sha256": "F5F8C8B38FC0BBA3C55EE78AC1A7CC0F8C25F69521F925DD06288BB752D42888"
+    },
+    {
+      "name": "StingChameleon.Pose39",
+      "address": "8E:A3A5",
+      "kind": "Data",
+      "bytes": 117,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 39.",
+      "sha256": "3578A8A2F602847AD2F621B7260AC1DEAA7C30DBB3990156B77D0C4FC9480099"
+    },
+    {
+      "name": "StingChameleon.Pose40",
+      "address": "8E:A41A",
+      "kind": "Data",
+      "bytes": 137,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 40.",
+      "sha256": "21E26C46739C209FEBD3A2FC95B6E9520ED5E2FD4D6F18E89D9C6DB991B55847"
+    },
+    {
+      "name": "StingChameleon.Pose41",
+      "address": "8E:A4A3",
+      "kind": "Data",
+      "bytes": 121,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 41.",
+      "sha256": "0F4D0DB025F3073744DFAE91C4B13923CCE71558C7A91FA61776719D684EDD7A"
+    },
+    {
+      "name": "StingChameleon.Pose42",
+      "address": "8E:A51C",
+      "kind": "Data",
+      "bytes": 141,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 42.",
+      "sha256": "A2DEFFCB531DF8069F0BB89C55E81A15800864F39B5A6B3EBC8D6F16BB4F5BE6"
+    },
+    {
+      "name": "StingChameleon.Pose43",
+      "address": "8E:A5A9",
+      "kind": "Data",
+      "bytes": 105,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 43.",
+      "sha256": "40F6AC47E857E2FEB5D6FD2D7B61DB975F7FF394C57997E35FE953CD8B462958"
+    },
+    {
+      "name": "StingChameleon.Pose44",
+      "address": "8E:A612",
+      "kind": "Data",
+      "bytes": 121,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 44.",
+      "sha256": "A70AE2271759917FDE637E46F06F26D52353CB777B4CF3BE90FB1FE46732C088"
+    },
+    {
+      "name": "StingChameleon.Pose45",
+      "address": "8E:A68B",
+      "kind": "Data",
+      "bytes": 141,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 45.",
+      "sha256": "9EE13D8E4C001F175291F3F0D4CB96E59BE51558F48B4518E998C33318E2D9C4"
+    },
+    {
+      "name": "StingChameleon.Pose46",
+      "address": "8E:A718",
+      "kind": "Data",
+      "bytes": 9,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 46.",
+      "sha256": "2CC2B9C9233523A944EF251456009368376843A52E872291FF17198B6D8F35D4"
+    },
+    {
+      "name": "StingChameleon.Pose47",
+      "address": "8E:A721",
+      "kind": "Data",
+      "bytes": 101,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 47.",
+      "sha256": "F8E3C2B73DDBB547B1A0F7B33BF2417F46EB6D50E5150DC8D4DF6F6FDC189E01"
+    },
+    {
+      "name": "StingChameleon.Pose48",
+      "address": "8E:A786",
+      "kind": "Data",
+      "bytes": 9,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 48.",
+      "sha256": "1467CD3459ECD9F65ED9D5894AE3A2B08E998E93007A2F60EE5E5A17EBBA0E71"
+    },
+    {
+      "name": "StingChameleon.Pose49",
+      "address": "8E:A78F",
+      "kind": "Data",
+      "bytes": 9,
+      "encoding": "count,dx,dy,tile,flags",
+      "description": "Pose 49.",
+      "sha256": "BDA1FF82AA677C468314E6A824691E3F84B6D1622698CB7A937064BCE6843189"
+    },
+    {
+      "name": "StingChameleon.Selector00",
+      "address": "AF:B477",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 0 including the signed loop delta.",
+      "sha256": "F3856D2A3EE3CEF6583297B5B7B5A67750F48C39C95D4ADBA7B691AAF41EA3FF"
+    },
+    {
+      "name": "StingChameleon.Selector01",
+      "address": "AF:B485",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 1 including the signed loop delta.",
+      "sha256": "A4E1F7946C4945F232333735451C9FF5653F14FF03EC05C4C04BAC10A82D92BF"
+    },
+    {
+      "name": "StingChameleon.Selector02",
+      "address": "AF:B48A",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 2 including the signed loop delta.",
+      "sha256": "F9DF7E1EBBB5A70D43493C74149BBD756AD3E3328A04953F2B4346BF12332D7F"
+    },
+    {
+      "name": "StingChameleon.Selector03",
+      "address": "AF:B49B",
+      "kind": "Data",
+      "bytes": 20,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 3 including the signed loop delta.",
+      "sha256": "B4B3128B518710AD1D356943A69600FADF7C5721DEC3A93DABE75DAAEC50E639"
+    },
+    {
+      "name": "StingChameleon.Selector04",
+      "address": "AF:B4AF",
+      "kind": "Data",
+      "bytes": 26,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 4 including the signed loop delta.",
+      "sha256": "7604329922C09883EBE142977D46F90A191E1268374B4FEB9233370412D66D06"
+    },
+    {
+      "name": "StingChameleon.Selector05",
+      "address": "AF:B4C9",
+      "kind": "Data",
+      "bytes": 77,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 5 including the signed loop delta.",
+      "sha256": "577ABAA0A2FC0D7EF631686D0501EFD52A34B521A15F5D541D6423D96F4DD5C7"
+    },
+    {
+      "name": "StingChameleon.Selector06",
+      "address": "AF:B516",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 6 including the signed loop delta.",
+      "sha256": "00F3190ABCDC2898F71EAA88F7A59C66572E1F35A76F67DCBCF3A1A2D680A06F"
+    },
+    {
+      "name": "StingChameleon.Selector07",
+      "address": "AF:B527",
+      "kind": "Data",
+      "bytes": 35,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 7 including the signed loop delta.",
+      "sha256": "0D5F38CEE2AD17EB9298A8CE3ECCD7CEB93C52A2B69772FA62DFFA17C1C8C761"
+    },
+    {
+      "name": "StingChameleon.Selector08",
+      "address": "AF:B54A",
+      "kind": "Data",
+      "bytes": 29,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 8 including the signed loop delta.",
+      "sha256": "C621681B17B43A9B2AD0E321F461AF6D53224A6C4FC1792D373BFB45EF52C95B"
+    },
+    {
+      "name": "StingChameleon.Selector09",
+      "address": "AF:B567",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 9 including the signed loop delta.",
+      "sha256": "4BF8571402CE5D093EBD8AF956E80048AF39C46D1F8DD6D3CAF6E950C238647D"
+    },
+    {
+      "name": "StingChameleon.Selector10",
+      "address": "AF:B56C",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 10 including the signed loop delta.",
+      "sha256": "142B644A18F328E0D5C8AC8F82315C177F12EC2B3910E18CB9BB0FD27C2916B5"
+    },
+    {
+      "name": "StingChameleon.Selector11",
+      "address": "AF:B571",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 11 including the signed loop delta.",
+      "sha256": "A9D2B301F693A02F49338AC3CE2E9D9E9CCF6CCD9EEB176BF165F409F4D739BA"
+    },
+    {
+      "name": "StingChameleon.Selector12",
+      "address": "AF:B576",
+      "kind": "Data",
+      "bytes": 35,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 12 including the signed loop delta.",
+      "sha256": "4B3EAC06D1136B9CA948D16B3736D9B67E40D285A6390651EB56218380BA3E40"
+    },
+    {
+      "name": "StingChameleon.Selector13",
+      "address": "AF:B599",
+      "kind": "Data",
+      "bytes": 35,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 13 including the signed loop delta.",
+      "sha256": "89C10A435D3D03EA2B7306CD02446FFF11D2A789342075C40BCF3351F1858ABC"
+    },
+    {
+      "name": "StingChameleon.Selector14",
+      "address": "AF:B5BC",
+      "kind": "Data",
+      "bytes": 35,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 14 including the signed loop delta.",
+      "sha256": "BA0DB8B506D53E8D162EC00B32B48FD92E6A4194F1F289CD2A82F9354190642C"
+    },
+    {
+      "name": "StingChameleon.Selector15",
+      "address": "AF:B5DF",
+      "kind": "Data",
+      "bytes": 35,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 15 including the signed loop delta.",
+      "sha256": "0AB18617133A93B6D285C923C43BC2A6E7C2BCC833DB46149ACF9A178AF5F099"
+    },
+    {
+      "name": "StingChameleon.Selector16",
+      "address": "AF:B602",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 16 including the signed loop delta.",
+      "sha256": "8EB25826241033604EC547C1B203D1A01E5B64D62E4641E54BDC8E4919601D8B"
+    },
+    {
+      "name": "StingChameleon.Selector17",
+      "address": "AF:B607",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 17 including the signed loop delta.",
+      "sha256": "89C638EA10C53EE5B5C0172BFB823FA4039C0417BE9BDE73E1AC1124B1400266"
+    },
+    {
+      "name": "StingChameleon.Selector18",
+      "address": "AF:B615",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 18 including the signed loop delta.",
+      "sha256": "D5323598F526FD58E31E1E29A0C4A80E40F024CA171F20E7D1622A3BB24556AC"
+    },
+    {
+      "name": "StingChameleon.Selector19",
+      "address": "AF:B623",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 19 including the signed loop delta.",
+      "sha256": "8456F5EE8888434EDDFCEDD88BAC817416DF7DAFD255CBDB5CAB6E5F21AABFBB"
+    },
+    {
+      "name": "StingChameleon.Selector20",
+      "address": "AF:B628",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 20 including the signed loop delta.",
+      "sha256": "0206ECE1C59B4852996A86D29661AECE96379CDA734A15FCDE0F9B2BAD73F4D0"
+    },
+    {
+      "name": "StingChameleon.Selector21",
+      "address": "AF:B62D",
+      "kind": "Data",
+      "bytes": 11,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 21 including the signed loop delta.",
+      "sha256": "1707E0C813BA3D7CDBF7BE9573C38245A1AF336754506822B6721D7BAED3C965"
+    }
+  ]
+}

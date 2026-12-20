@@ -1,6 +1,15 @@
 # X1 Sting Chameleon encounter
 
-X1 USA `449A00631208FBCC8D58209E66D0D488674B7FB1`. Stages and native event numbers are decimal. IDs and subtypes are hex. Static review only.
+X1 USA `449A00631208FBCC8D58209E66D0D488674B7FB1`. Stages and native event numbers are decimal. IDs and subtypes are hex.
+
+## Integration status
+
+The [packaged encounter](../review/X1-StingChameleon.md) uses the optional X1
+module for event 0A and the editor alias. The following checklist records
+the original static review. The weapon scan runs after motion and the first
+reveal tick suppresses it. The projectile pass consumes the preceding batch
+on the next update. The room tests cover entrance, partial gameplay branches
+and exit. The horizontal scanline distortion remains open.
 
 ## Admission, camera and room exit
 

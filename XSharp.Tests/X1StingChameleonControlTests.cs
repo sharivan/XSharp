@@ -300,6 +300,7 @@ public sealed class X1StingChameleonControlTests
         var draws = new Queue<byte>([255, 1]);
         var spike = first.Shots.Spawn(0, true, 1000, 256, draws.Dequeue)!;
         Assert.Empty(draws);
+        Assert.Equal(0x7B, spike.Cue);
         Assert.Equal(1255 << 8, spike.RawX);
         Assert.Equal(264 << 8, spike.RawY);
         Assert.True(spike.Step(true, true));
