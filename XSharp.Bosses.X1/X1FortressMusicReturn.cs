@@ -16,11 +16,15 @@ public sealed class X1FortressMusicReturn : LogicalEntity, IStageMusicEffect
     [Precache]
     internal static void Precache() { }
 
-    internal static void Start()
+    private string track;
+
+    internal static void Start(byte command = 0x1A)
     {
-        if (!Engine.PlayNativeMusic(OriginalGame.X1, 0x1A)) return;
+        if (!Engine.PlayNativeMusic(OriginalGame.X1, command)) return;
         X1FortressMusicReturn actor = Engine.Entities.Create<X1FortressMusicReturn>();
-        actor?.Spawn();
+        if (actor == null) return;
+        actor.track = $"Native/X1/Music/{command:X2}";
+        actor.Spawn();
     }
 
     protected override void OnSpawn()
@@ -34,7 +38,7 @@ public sealed class X1FortressMusicReturn : LogicalEntity, IStageMusicEffect
     {
         fade.Advance();
         if (fade.EffectiveLevel == ushort.MaxValue ||
-            Engine.GetSoundChannelByIndex(3)?.Stream.Source?.Names.Contains("Native/X1/Music/1A") != true)
+            Engine.GetSoundChannelByIndex(3)?.Stream.Source?.Names.Contains(track) != true)
             Kill();
     }
 }

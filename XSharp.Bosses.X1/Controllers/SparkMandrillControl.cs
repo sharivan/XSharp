@@ -21,6 +21,8 @@ public readonly record struct SparkMandrillContact(
 /// script advance. Only supply damage already accepted by the weapon and receiver services.</summary>
 public readonly record struct SparkMandrillInput(int PlayerX)
 {
+    internal IMandrillFrame Frame { get; init; }
+    internal byte Draw() => Frame?.Draw() ?? RandomSample;
     public bool StageCleared { get; init; }
     public bool OddFrame { get; init; }
     public bool PlayerDefeated { get; init; }
@@ -38,6 +40,15 @@ public readonly record struct SparkMandrillInput(int PlayerX)
     public byte FreeEffectSlots { get; init; }
     public bool PlayerCanStagger { get; init; }
     public SparkMandrillContact Terrain { get; init; }
+}
+
+// Host services are supplied per update. They are never stored in a snapshot.
+internal interface IMandrillFrame
+{
+    byte Draw();
+    byte AdvanceAnimation(byte selector, bool restart);
+    SparkMandrillContact Sweep();
+    SparkMandrillInput CheckHits(in SparkMandrillInput input, in SparkMandrillStep step);
 }
 
 public record struct SparkMandrillStep
@@ -133,7 +144,7 @@ public sealed class SparkMandrillControl
                 break;
             case SparkMandrillState.ArrivalFall:
                 AdvanceAnimation(input, ref result);
-                Fall(input.Terrain, SparkMandrillState.ArrivalLand, ref result);
+                Fall(input, SparkMandrillState.ArrivalLand, ref result);
                 break;
             case SparkMandrillState.ArrivalLand:
                 if (EndMarker(input, ref result))
@@ -154,7 +165,7 @@ public sealed class SparkMandrillControl
                 if (--Timer == 0)
                 {
                     result.UnlockPlayer = result.UsedRandom = true;
-                    Begin((SparkMandrillAction) (input.RandomSample & 3));
+                    Begin((SparkMandrillAction) (input.Draw() & 3));
                 }
                 break;
             case SparkMandrillState.Defeat:
@@ -167,7 +178,7 @@ public sealed class SparkMandrillControl
                 break;
             default:
                 Act(input, ref result);
-                ResolveHit(input, ref result);
+                ResolveHit(input.Frame?.CheckHits(input, result) ?? input, ref result);
                 break;
         }
         return result;
@@ -227,8 +238,7 @@ public sealed class SparkMandrillControl
                 if ((input.BeforeAdvance & 0x80) != 0)
                     X = (X + ((FacingRight ? 28 : -28) << 8)) & 0xFFFFFF;
                 AdvanceAnimation(input, ref result);
-                CorrectPosition(input.Terrain);
-                if (input.Terrain.Wall || FacingRight != (input.PlayerX >= (X >> 8)))
+                if (Sweep(input).Wall || FacingRight != (input.PlayerX >= (X >> 8)))
                 {
                     VelocityX = VelocityY = 0;
                     Select(7, SparkMandrillState.Drop, ref result);
@@ -236,7 +246,7 @@ public sealed class SparkMandrillControl
                 break;
             case SparkMandrillState.Drop:
             case SparkMandrillState.LeapFlight:
-                Fall(input.Terrain, SparkMandrillState.Land, ref result);
+                Fall(input, SparkMandrillState.Land, ref result);
                 break;
 
             // $88:A059. Test three offsets before committing to the four-pixel rush.
@@ -254,8 +264,7 @@ public sealed class SparkMandrillControl
                 if (EndMarker(input, ref result))
                 {
                     X = (X + VelocityX) & 0xFFFFFF;
-                    CorrectPosition(input.Terrain);
-                    if (input.Terrain.Wall)
+                    if (Sweep(input).Wall)
                     {
                         Select(11, SparkMandrillState.Impact, ref result);
                         Impact(ref result);
@@ -294,7 +303,7 @@ public sealed class SparkMandrillControl
                 Face(input.PlayerX);
                 AdvanceAnimation(input, ref result);
                 if (--Timer == 0)
-                    Choose(input.RandomSample, ref result);
+                    Choose(input.Draw(), ref result);
                 break;
 
             // $88:A20B initializes, decelerates and moves in the same update.
@@ -308,9 +317,9 @@ public sealed class SparkMandrillControl
                 AdvanceAnimation(input, ref result);
                 VelocityX += (short) (FacingRight ? 0x20 : -0x20);
                 X = (X + VelocityX) & 0xFFFFFF;
-                CorrectPosition(input.Terrain);
+                Sweep(input);
                 if (--Timer == 0)
-                    Choose(input.RandomSample, ref result);
+                    Choose(input.Draw(), ref result);
                 break;
 
             // $88:A25E. The fall counts against the hold, but zero cannot bypass landing.
@@ -326,8 +335,7 @@ public sealed class SparkMandrillControl
                 break;
             case SparkMandrillState.FreezeFall:
                 GravityStep();
-                CorrectPosition(input.Terrain);
-                if (input.Terrain.Floor)
+                if (Sweep(input).Floor)
                 {
                     Airborne = false;
                     State = SparkMandrillState.Frozen;
@@ -352,7 +360,7 @@ public sealed class SparkMandrillControl
                 break;
             case SparkMandrillState.ThawRecovery:
                 if (--Timer == 0)
-                    Choose(input.RandomSample, ref result);
+                    Choose(input.Draw(), ref result);
                 break;
         }
     }
@@ -381,21 +389,22 @@ public sealed class SparkMandrillControl
         result.CheckBodyContact = true;
     }
 
-    private void Fall(SparkMandrillContact terrain, SparkMandrillState landed, ref SparkMandrillStep result)
+    private void Fall(in SparkMandrillInput input, SparkMandrillState landed, ref SparkMandrillStep result)
     {
         GravityStep();
-        CorrectPosition(terrain);
-        if (!terrain.Floor)
+        if (!Sweep(input).Floor)
             return;
         Airborne = false;
         Select(5, landed, ref result);
         result.VerticalShake = 30;
     }
 
-    private void CorrectPosition(SparkMandrillContact terrain)
+    private SparkMandrillContact Sweep(in SparkMandrillInput input)
     {
+        var terrain = input.Frame?.Sweep() ?? input.Terrain;
         X = terrain.CorrectedX ?? X;
         Y = terrain.CorrectedY ?? Y;
+        return terrain;
     }
 
     private void GravityStep()
@@ -414,13 +423,13 @@ public sealed class SparkMandrillControl
         result.SelectedAnimation = true;
     }
 
-    private static byte AdvanceAnimation(in SparkMandrillInput input, ref SparkMandrillStep result)
+    private byte AdvanceAnimation(in SparkMandrillInput input, ref SparkMandrillStep result)
     {
         result.AdvancedAnimation = true;
-        return input.AfterAdvance;
+        return input.Frame?.AdvanceAnimation(Animation, result.SelectedAnimation) ?? input.AfterAdvance;
     }
 
-    private static bool EndMarker(in SparkMandrillInput input, ref SparkMandrillStep result) =>
+    private bool EndMarker(in SparkMandrillInput input, ref SparkMandrillStep result) =>
         (AdvanceAnimation(input, ref result) & 0x80) != 0;
 
     private void Impact(ref SparkMandrillStep result)

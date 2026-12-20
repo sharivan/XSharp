@@ -435,7 +435,9 @@ public abstract partial class Enemy : Sprite
     /// Explicit Weapon.Hit/Hurt calls retain their normal damage semantics.</summary>
     public virtual bool OwnsWeaponCollisionPass => false;
 
-    protected void CheckOriginalWeapons()
+    protected void CheckOriginalWeapons() => CheckOriginalWeapons(false);
+
+    protected void CheckOriginalWeapons(bool stopAfterContact)
     {
         foreach (var shot in Engine.Entities.OfType<Weapon>().ToArray())
         {
@@ -443,7 +445,7 @@ public abstract partial class Enemy : Sprite
                 continue;
             var health = Health;
             shot.Hit(this);
-            if (Health != health || MarkedToRemove || IsCrystallized)
+            if (stopAfterContact || Health != health || MarkedToRemove || IsCrystallized)
                 break;
         }
     }

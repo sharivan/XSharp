@@ -26,6 +26,15 @@ public sealed class X1BossesModule : IGameContentModule
             ship.Place(respawnable: false);
             return ship;
         }, typeof(BeeBlader));
+        registry.Register(OriginalGame.X1, 0x31, (engine, variant, origin) =>
+        {
+            if (engine.CurrentStage != 11)
+                return engine.CreateBoss<Mandrill>(origin)?.Target;
+
+            Mandrill body = engine.Entities.Create<Mandrill>(new { Origin = origin, Fortress = true, SpawnOnCameraColumn = true });
+            body?.Place(respawnable: false);
+            return body;
+        }, typeof(Mandrill));
         registry.Register(OriginalGame.X1, 0x05, (engine, variant, origin) =>
         {
             if (variant != 0) return null;

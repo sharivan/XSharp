@@ -45,7 +45,7 @@ internal static class LevelEntityLoader
         ["boss_launch_octupus"] = (engine, subid, origin) => Resolve(engine.AddLaunchOctupus(subid, origin)),
         ["boss_rangda_bangda"] = (engine, subid, origin) => Resolve(engine.AddRangdaBangda(subid, origin)),
         ["boss_ride_armor_vile"] = (engine, subid, origin) => Resolve(engine.AddRideArmorVile(subid, origin)),
-        ["boss_spirk_mandrill"] = (engine, subid, origin) => Resolve(engine.AddSparkMandrill(subid, origin)),
+        ["boss_spirk_mandrill"] = (engine, subid, origin) => Resolve(engine.AddObjectEvent(0x31, subid, origin)),
         ["boss_sting_chameleon"] = (engine, subid, origin) => Resolve(engine.AddStingChameleon(subid, origin)),
         ["boss_vile"] = (engine, subid, origin) => Resolve(engine.AddVile(subid, origin)),
         ["enemy_amenhopper"] = (engine, subid, origin) => Resolve(engine.AddAmenhopper(subid, origin)),
@@ -107,7 +107,7 @@ internal static class LevelEntityLoader
         ["sub_tank"] = (engine, subid, origin) => Resolve(engine.AddSubTank(origin)),
         ["vehicle_minecart"] = (engine, subid, origin) => Resolve(engine.AddMineCart(subid, origin)),
         ["enemy_jamminger"] = (engine, subid, origin) => Resolve(engine.AddJamminger(subid, origin)),
-        ["boss_spark_mandrill"] = (engine, subid, origin) => Resolve(engine.AddSparkMandrill(subid, origin))
+        ["boss_spark_mandrill"] = (engine, subid, origin) => Resolve(engine.AddObjectEvent(0x31, subid, origin))
     };
     internal static IEnumerable<string> FactoryClassNames => Factories.Keys;
     private static Entity Resolve(object value)

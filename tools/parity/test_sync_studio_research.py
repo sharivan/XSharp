@@ -50,6 +50,7 @@ class StudioResearch(unittest.TestCase):
     def test_symbol_spans_for_supplied_revisions(self):
         for game, name, expected in [
             ("X1", "mmx1-boomer-kuwanger", 238),
+            ("X1", "mmx1-spark-mandrill", 88),
             ("X2", "mmx2-intro-hatch", 22),
             ("X2", "mmx2-flame-stag", 80),
             ("X2", "mmx2-wire-sponge", 95),

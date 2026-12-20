@@ -449,6 +449,10 @@ public abstract class Boss : Enemy
             Engine.PlayBossBatleOST();
     }
 
+    // A fortress can have several room bosses before the stage's final occupant.
+    // Only the actor already placed in the destination may claim this closing door.
+    public virtual bool IsDoorRematchAt(Vector cameraLeftTop) => false;
+
     protected bool TryBeginPlacedEncounter(bool rematch = false) => Engine.TryBeginPlacedBoss(this, rematch);
 
     protected void EndPlacedIntroduction() => Engine.FinishBossIntroduction();

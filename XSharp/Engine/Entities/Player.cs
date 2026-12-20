@@ -3695,7 +3695,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // X2 $08:A60A integrates before $08:C31D reopens the floor probe.
         // On the last countdown step the old foot can still be in the overhead
         // slab. A swept collision from there would cancel the descending beam.
-        if (spawning && state == PlayerState.SPAWN && Physics is MegaManX2PhysicsProfile &&
+        // The X1 plant checkpoint also exits an overhead slab on this update.
+        if (spawning && state == PlayerState.SPAWN && LatchTeleportContact &&
             SpawnCollisionDelay > 0 && CheckCollisionWithWorld && !NoClip && Velocity.Y > 0)
         {
             var foot = Origin.RoundToFloor() + (0, 16) + WORLD_OFFSET;

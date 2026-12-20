@@ -1,0 +1,808 @@
+{
+  "schema": "mmx1-spark-mandrill-research-v1",
+  "rom_sha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "rom_sha256": "3E1209F473BFF8CD4BCBF71D071E7F8DF17A2D564E9A5C4C427EE8198CEBB615",
+  "scope": "X1 USA v1.0 Spark Mandrill. Static spans and packaged encounters in 06 and 11. Full original-frame parity unverified.",
+  "evidence": [
+    "docs/bosses/encounters/X1-SparkMandrill.md",
+    "docs/bosses/review/X1-SparkMandrill.md",
+    "docs/bosses/review/spark-mandrill/README.md",
+    "XSharp.Tests/X1SparkMandrillControlTests.cs",
+    "XSharp.Tests/X1MandrillAtlasTests.cs",
+    "tests/XSharp.LevelSmoke/MandrillSmoke.cs"
+  ],
+  "symbols": [
+    {
+      "name": "SparkMandrill.FragmentCall",
+      "address": "80:F475",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816",
+      "description": "Small effect 06 dispatch stub.",
+      "sha256": "0D15B42FFB0FCB27248F2C64885C36D782E2059E0AFB76EAB01C3FAD795F666B"
+    },
+    {
+      "name": "SparkMandrill.SparkCall",
+      "address": "80:F8BC",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816",
+      "description": "Enemy projectile 28 dispatch stub.",
+      "sha256": "50877AB4707A0A705EE6A75E0C65A1C836CA42A6A93B304860F567082DEA659C"
+    },
+    {
+      "name": "SparkMandrill.BodyCall",
+      "address": "80:FABC",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816",
+      "description": "Enemy 31 dispatch stub.",
+      "sha256": "6CCFC03021E0AD2DE88CFEFE9875509BF56D3313381B9F1DECEB5B62DC4B9927"
+    },
+    {
+      "name": "SparkMandrill.Palettes",
+      "address": "85:C840",
+      "kind": "Data",
+      "bytes": 64,
+      "encoding": "BGR555",
+      "description": "Body and ice rows starting at 1D2.",
+      "sha256": "9B2434D2F820F12E0FA1F18FA3216C8AFB9CC91A662FDE8332B10BD89367FEF5"
+    },
+    {
+      "name": "SparkMandrill.Tiles11",
+      "address": "86:B06D",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "OBJ load",
+      "description": "Fortress tile set 5.",
+      "sha256": "0D988E57AC9B274CFC84337100B805FD46CB35F87BF7C9E9568D8F1E8C8F840F"
+    },
+    {
+      "name": "SparkMandrill.Tiles06",
+      "address": "86:B386",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "OBJ load",
+      "description": "Plant tile set 7.",
+      "sha256": "0D988E57AC9B274CFC84337100B805FD46CB35F87BF7C9E9568D8F1E8C8F840F"
+    },
+    {
+      "name": "SparkMandrill.SparkBoxes",
+      "address": "86:C3C9",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "s8,s8,u8,u8,u8",
+      "description": "Projectile and terrain probes.",
+      "sha256": "066662DDF7E4A41930DCB9413B870C6A76E6F01DD2E6FF5CD0BE079BE33E40AE"
+    },
+    {
+      "name": "SparkMandrill.PoseShapes",
+      "address": "86:CF75",
+      "kind": "Data",
+      "bytes": 31,
+      "encoding": "u8[31]",
+      "description": "Assembly frame to damage shape.",
+      "sha256": "F1FE1406979B732DE7C7E74A1B99D6154226DFB9276A70B1A1AC1A955E6A444C"
+    },
+    {
+      "name": "SparkMandrill.Boxes",
+      "address": "86:CF94",
+      "kind": "Data",
+      "bytes": 36,
+      "encoding": "s8,s8,u8,u8",
+      "description": "Nine centers and radii.",
+      "sha256": "4ED67CC8B4DBECEC81226474C29A092AC401311F041BA0F9B02A9C3A42629063"
+    },
+    {
+      "name": "SparkMandrill.Ground",
+      "address": "86:CFB8",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "s8,s8,u8,u8,u8",
+      "description": "Body terrain probes.",
+      "sha256": "705520F7D2AB25CD515EE8563320687248579A54049DB1782BFA71C20D41DB9A"
+    },
+    {
+      "name": "SparkMandrill.Traverse",
+      "address": "86:CFBD",
+      "kind": "Data",
+      "bytes": 20,
+      "encoding": "s8,s8,u8,u8,u8",
+      "description": "Four terrain probes indexed by the new marker.",
+      "sha256": "97984B9040F46A8CD15BC38D5EB727065EE0CE7595D31C52736F83E0A5CB28B9"
+    },
+    {
+      "name": "SparkMandrill.Rush",
+      "address": "86:CFD1",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "s8,s8,u8,u8,u8",
+      "description": "Running fist terrain probes.",
+      "sha256": "5800608EE3928317751971852B68520CA0586720CA56FAD30893836B09D5A9B6"
+    },
+    {
+      "name": "SparkMandrill.Fist",
+      "address": "86:CFD6",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "s8,s8,u8,u8,u8",
+      "description": "Separate player contact during punch.",
+      "sha256": "2CED530DDF3D29DFC681148491DDDB7F97E8C22440EF2B3FCCFAB769F690584D"
+    },
+    {
+      "name": "SparkMandrill.Weights",
+      "address": "86:CFDB",
+      "kind": "Data",
+      "bytes": 24,
+      "encoding": "u8[6][4]",
+      "description": "Weights per previous action.",
+      "sha256": "D960D6D3AA87B9AA0E990E211A2BE2E560B7126D680C662EF4288884555AEA52"
+    },
+    {
+      "name": "SparkMandrill.FragmentTables",
+      "address": "86:DBDC",
+      "kind": "Data",
+      "bytes": 112,
+      "encoding": "s16le",
+      "description": "Fragment offsets and velocities.",
+      "sha256": "F5FC52FF39E0810F69F6B37803C7C16028BA8F5BE42C690BB168F30A454D325E"
+    },
+    {
+      "name": "SparkMandrill.Immune",
+      "address": "86:EF9B",
+      "kind": "Data",
+      "bytes": 30,
+      "encoding": "u8[30]",
+      "description": "Recovery row 5.",
+      "sha256": "71AD460EFBBEA86553D4E5F9FAA772579C895A04C41309B7C3626FB5EE651EBD"
+    },
+    {
+      "name": "SparkMandrill.Damage",
+      "address": "86:F08B",
+      "kind": "Data",
+      "bytes": 30,
+      "encoding": "u8[30]",
+      "description": "Weapon receiver row 10.",
+      "sha256": "CA98671E3C95BBD1AA54C77419EDD9EDB8838D66B6EF01F2C52ACBCF6716AAD8"
+    },
+    {
+      "name": "SparkMandrill.Gfx",
+      "address": "86:F9A9",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "u16le,u24le",
+      "description": "Graphics descriptor 8A.",
+      "sha256": "C322CD3C9E7A5AAE2BEC4DE2C4C397F603D9E1399EA8660136FD020EAC06520A"
+    },
+    {
+      "name": "SparkMandrill.Spark",
+      "address": "88:803C",
+      "kind": "Code",
+      "bytes": 204,
+      "encoding": "65816",
+      "description": "Owner check, surface tracking and expiry before movement on update 120.",
+      "sha256": "9880912E32B80F2025C388646721E894CF1F2D5B42ADFD8C8CB909425EF94687"
+    },
+    {
+      "name": "SparkMandrill.Body",
+      "address": "88:9BE1",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816",
+      "description": "Dispatch by encounter phase.",
+      "sha256": "D0BBEE755D1F2A04558681435F0676CA560E66BFB98541E56E339580DF49A326"
+    },
+    {
+      "name": "SparkMandrill.Phases",
+      "address": "88:9BE6",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "u16le[4]",
+      "description": "Encounter handlers in bank 88.",
+      "sha256": "704C3A663AEC45B4046AB8F3E7ACC680F7A045C83F2FF955D5043D91D870E26C"
+    },
+    {
+      "name": "SparkMandrill.Admission",
+      "address": "88:9BEE",
+      "kind": "Code",
+      "bytes": 110,
+      "encoding": "65816",
+      "description": "Test stage completion, lock the player, start brightness and request music 2E.",
+      "sha256": "A5E8BB0CD6D8BB2BCB67386D45E797687B58D904AD62D17561ABF24848F17C07"
+    },
+    {
+      "name": "SparkMandrill.Introduction",
+      "address": "88:9C5C",
+      "kind": "Code",
+      "bytes": 249,
+      "encoding": "65816",
+      "description": "Reveal, fall, roar, fill the gauge on odd ticks and wait 30 updates.",
+      "sha256": "384633CBB43F59CA70C5B2CF2D07C1AEACB75BE9E2175B6A35BE66D747A9EEA8"
+    },
+    {
+      "name": "SparkMandrill.Release",
+      "address": "88:9D55",
+      "kind": "Code",
+      "bytes": 25,
+      "encoding": "65816",
+      "description": "Enable six points of contact damage and request music 1E.",
+      "sha256": "E812E194CAB67FD99B5CB27CB899A773499FFACD078416485207C67CE71F46EB"
+    },
+    {
+      "name": "SparkMandrill.Combat",
+      "address": "88:9D6E",
+      "kind": "Code",
+      "bytes": 190,
+      "encoding": "65816",
+      "description": "Run action before testing the pose and active damage row.",
+      "sha256": "9DDEF5A96FA080525F4D5314D2603184D2E9AC0BECECEC4F3EEF1D0413A94ABA"
+    },
+    {
+      "name": "SparkMandrill.Actions",
+      "address": "88:9E2C",
+      "kind": "Data",
+      "bytes": 12,
+      "encoding": "u16le[6]",
+      "description": "Action handlers in bank 88.",
+      "sha256": "207DADF056595C3B01E45009ECBFBE1401B5840928DB7828442349CE56533D11"
+    },
+    {
+      "name": "SparkMandrill.Discharge",
+      "address": "88:9E38",
+      "kind": "Code",
+      "bytes": 236,
+      "encoding": "65816",
+      "description": "Probe facing and allocate left and right sparks from the same anchor.",
+      "sha256": "69E00E626019AFA6B3B102413634E4C7751ACE0419EC1BF0111890566650B466"
+    },
+    {
+      "name": "SparkMandrill.Climb",
+      "address": "88:9F24",
+      "kind": "Code",
+      "bytes": 309,
+      "encoding": "65816",
+      "description": "Grab the ceiling at the apex and stride 28 pixels on the old marker.",
+      "sha256": "4756D956C55801268B42B3BB6933A8B4151580EB323359E555F3BDAB26665C17"
+    },
+    {
+      "name": "SparkMandrill.Punch",
+      "address": "88:A059",
+      "kind": "Code",
+      "bytes": 277,
+      "encoding": "65816",
+      "description": "Check three wall offsets, rush and handle impact.",
+      "sha256": "E4F8DCA172F47962BC658A8CEDA57C9E6944D9F8AA888CC3AF2865161A6FE537"
+    },
+    {
+      "name": "SparkMandrill.Leap",
+      "address": "88:A16E",
+      "kind": "Code",
+      "bytes": 157,
+      "encoding": "65816",
+      "description": "Scale signed separation by four before jumping.",
+      "sha256": "DB1C2AE83F419E52C47D6B7A67BF883A855009531099A062F0689B47B09A4F41"
+    },
+    {
+      "name": "SparkMandrill.Recoil",
+      "address": "88:A20B",
+      "kind": "Code",
+      "bytes": 83,
+      "encoding": "65816",
+      "description": "Decelerate after a buster interruption.",
+      "sha256": "C3A9953C6A6C77A15ADFE57A4AE3637A0EA082296D5F13C9B2F25252EBF3383E"
+    },
+    {
+      "name": "SparkMandrill.Freeze",
+      "address": "88:A25E",
+      "kind": "Code",
+      "bytes": 214,
+      "encoding": "65816",
+      "description": "Wait for floor and freeze countdown before shattering.",
+      "sha256": "A5D78D0212293BF28EAD271963266AA72212B0CEDA674075EB88507B94F91055"
+    },
+    {
+      "name": "SparkMandrill.Defeat",
+      "address": "88:A334",
+      "kind": "Code",
+      "bytes": 46,
+      "encoding": "65816",
+      "description": "Shared explosion and fortress music 1C with F5 03.",
+      "sha256": "F473674D6CFEDBDC0A122AABA406F43F1A06AB10C2A483D6ED11568EC1BB0F29"
+    },
+    {
+      "name": "SparkMandrill.Choose",
+      "address": "88:A362",
+      "kind": "Code",
+      "bytes": 32,
+      "encoding": "65816",
+      "description": "Use the low five random bits with descending weights.",
+      "sha256": "F9B0C6E0F29C5C7A25019481CEE6FEF4F09CCBED4EA3495F3860E94268CE2311"
+    },
+    {
+      "name": "SparkMandrill.Fragment",
+      "address": "88:E939",
+      "kind": "Code",
+      "bytes": 129,
+      "encoding": "65816",
+      "description": "Thaw fragment placement, randomized speed and removal.",
+      "sha256": "69C9F406B76D898BF0A302CCDE619D45298650BCEF29879AB582C27F766D516C"
+    },
+    {
+      "name": "SparkMandrill.AssemblyRef",
+      "address": "8D:81B3",
+      "kind": "Data",
+      "bytes": 3,
+      "encoding": "u24le",
+      "description": "Assembly 91.",
+      "sha256": "BEE924FD8F04D4C7E6ACB490B4053657F0CFD78F9231DD9309BDD55A31C548A4"
+    },
+    {
+      "name": "SparkMandrill.Assemblies",
+      "address": "8D:A51D",
+      "kind": "Data",
+      "bytes": 93,
+      "encoding": "u24le[31]",
+      "description": "Body, spark and ice frame lists.",
+      "sha256": "261C06B4F197917C1B5F6E3C010C66EC6CA8BBA310CD842E5D8676FCCCC0CB73"
+    },
+    {
+      "name": "SparkMandrill.Pose00",
+      "address": "91:A13F",
+      "kind": "Data",
+      "bytes": 113,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 0.",
+      "sha256": "220B1C0533A68EE2915145B4731C97B2B85CB68BBC144A939BF7D8BB97411F87"
+    },
+    {
+      "name": "SparkMandrill.Pose01",
+      "address": "91:A1B0",
+      "kind": "Data",
+      "bytes": 113,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 1.",
+      "sha256": "AE139A0853F851027A4AD4208E0CCEEC67137961D132A90981626F78F233D520"
+    },
+    {
+      "name": "SparkMandrill.Pose02",
+      "address": "91:A221",
+      "kind": "Data",
+      "bytes": 113,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 2.",
+      "sha256": "7468B38DD93B479CA5D77E76DABFC2963F385A8EEEB7A193BC6BF92C896E7E77"
+    },
+    {
+      "name": "SparkMandrill.Pose03",
+      "address": "91:A292",
+      "kind": "Data",
+      "bytes": 117,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 3.",
+      "sha256": "1AFD2E79E252A6B30B0AB8D63E75556C61CBBAA44B9616C2A71EEF5D6EF72358"
+    },
+    {
+      "name": "SparkMandrill.Pose04",
+      "address": "91:A307",
+      "kind": "Data",
+      "bytes": 113,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 4.",
+      "sha256": "10743E76827CD2BF4A1D6EDBB8FF23BEE34D7A0F4FE49992902D932F379650DB"
+    },
+    {
+      "name": "SparkMandrill.Pose05",
+      "address": "91:A378",
+      "kind": "Data",
+      "bytes": 125,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 5.",
+      "sha256": "063866E4450E581888310BAD55012EF3A547A5DFDD1A2CC0D4F9AF549CF8FA91"
+    },
+    {
+      "name": "SparkMandrill.Pose06",
+      "address": "91:A3F5",
+      "kind": "Data",
+      "bytes": 125,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 6.",
+      "sha256": "F5C0D18C094A20B4ECCCDAB53B9DB4E64A7EC788E669F0FC7B0421DE384CDE7A"
+    },
+    {
+      "name": "SparkMandrill.Pose07",
+      "address": "91:A472",
+      "kind": "Data",
+      "bytes": 125,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 7.",
+      "sha256": "5FA89B8B91BA21F3C01A702917322EF62EEAC1C3904FA867FB1B118F8E77521B"
+    },
+    {
+      "name": "SparkMandrill.Pose08",
+      "address": "91:A4EF",
+      "kind": "Data",
+      "bytes": 145,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 8.",
+      "sha256": "DF4CD1B311B4868B05661F3072DCDF31F67AAA405B4E7958F401A254C8D4BD54"
+    },
+    {
+      "name": "SparkMandrill.Pose09",
+      "address": "91:A580",
+      "kind": "Data",
+      "bytes": 137,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 9.",
+      "sha256": "8F9DA28A5F5E48F1FEC377FA247F66DDAF9E4F289366B5DD16BD8715E3894C09"
+    },
+    {
+      "name": "SparkMandrill.Pose10",
+      "address": "91:A609",
+      "kind": "Data",
+      "bytes": 133,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 10.",
+      "sha256": "9CAFEA500721528F8BB48B5971C1AED96F24538D5FAA802E8A22C8FF649BF38E"
+    },
+    {
+      "name": "SparkMandrill.Pose11",
+      "address": "91:A68E",
+      "kind": "Data",
+      "bytes": 113,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 11.",
+      "sha256": "6B917F7F544511ABF59C3CCE4EF01735B1D73047FE1A802CE915E9577A4D8818"
+    },
+    {
+      "name": "SparkMandrill.Pose12",
+      "address": "91:A6FF",
+      "kind": "Data",
+      "bytes": 133,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 12.",
+      "sha256": "1A179D749C8FDAA736C05D1E4AF73B01C8438D1F079E30BCBC427AD176F7FB35"
+    },
+    {
+      "name": "SparkMandrill.Pose13",
+      "address": "91:A784",
+      "kind": "Data",
+      "bytes": 129,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 13.",
+      "sha256": "2CA68B15F7C705B7836E6E913CEDD58307D0674754FD09072496797BC2FBE612"
+    },
+    {
+      "name": "SparkMandrill.Pose14",
+      "address": "91:A805",
+      "kind": "Data",
+      "bytes": 61,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 14.",
+      "sha256": "923579AE29B669DA2414120D91A3378B23CD2554A0B9895598136F9FC5B1C5CF"
+    },
+    {
+      "name": "SparkMandrill.Pose15",
+      "address": "91:A842",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 15.",
+      "sha256": "33F830B3EADE4382309D1AE1A046D4EF2E9468DD5B13DA098A27943EE0849641"
+    },
+    {
+      "name": "SparkMandrill.Pose16",
+      "address": "91:A847",
+      "kind": "Data",
+      "bytes": 137,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 16.",
+      "sha256": "D1F3DB593894320F5EC247C295153F3E5D36715AE827D12B02042AEC3BACEC81"
+    },
+    {
+      "name": "SparkMandrill.Pose17",
+      "address": "91:A8D0",
+      "kind": "Data",
+      "bytes": 141,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 17.",
+      "sha256": "1FBAC42B03124B7E2C019EED40386102B07B9C5BA60C32827A2092ACAD67F3E4"
+    },
+    {
+      "name": "SparkMandrill.Pose18",
+      "address": "91:A95D",
+      "kind": "Data",
+      "bytes": 141,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 18.",
+      "sha256": "030DC6395A39A3DABE484D4D0505D688184C381F8E0590D8E5AE091A07D11501"
+    },
+    {
+      "name": "SparkMandrill.Pose19",
+      "address": "91:A9EA",
+      "kind": "Data",
+      "bytes": 153,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 19.",
+      "sha256": "87529CF7FE1B902CE1E7FA0BD9F90617236082963033A40FE790E674B9539B6C"
+    },
+    {
+      "name": "SparkMandrill.Pose20",
+      "address": "91:AA83",
+      "kind": "Data",
+      "bytes": 141,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 20.",
+      "sha256": "4FE8D7929186E99D65082925B329780ECAB59B58A8464631820E0E20433B7CCC"
+    },
+    {
+      "name": "SparkMandrill.Pose21",
+      "address": "91:AB10",
+      "kind": "Data",
+      "bytes": 133,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 21.",
+      "sha256": "CC16C8D08640D8B1B63CD5B6E98AD73CE76A76A1B9FF971C826F9C8240079236"
+    },
+    {
+      "name": "SparkMandrill.Pose22",
+      "address": "91:AB95",
+      "kind": "Data",
+      "bytes": 133,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 22.",
+      "sha256": "49886B3DC853304530DD8E6656EA41885D0AA6924CFD9F1DA31993C4A68D9E84"
+    },
+    {
+      "name": "SparkMandrill.Pose23",
+      "address": "91:AC1A",
+      "kind": "Data",
+      "bytes": 133,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 23.",
+      "sha256": "93BF2602B5D14A1C31ADCE57C47F8E1BFAB60FF9BAEA9903100E414BFD6E971D"
+    },
+    {
+      "name": "SparkMandrill.Pose24",
+      "address": "91:AC9F",
+      "kind": "Data",
+      "bytes": 129,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 24.",
+      "sha256": "2BB7CD0059C1642E3A547C4355EE032793BD2E105CC1B6239E3D30F6B176608D"
+    },
+    {
+      "name": "SparkMandrill.Pose25",
+      "address": "91:AD20",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 25 and 27.",
+      "sha256": "4BDA2C40E8A0FCB8531285602645263013AF18DB28204D69498378677B0C1C04"
+    },
+    {
+      "name": "SparkMandrill.Pose26",
+      "address": "91:AD31",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 26.",
+      "sha256": "6E0C9C28B12666D2FBA9E1FF493C6C0FC62E47CD744531A055BED5BEE3A7DF3E"
+    },
+    {
+      "name": "SparkMandrill.Pose28",
+      "address": "91:AD42",
+      "kind": "Data",
+      "bytes": 9,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 28.",
+      "sha256": "6F139D82AD551FBDA6DD37B6A80A1F59C17316C6999D678F3F3D73182CCBCBAF"
+    },
+    {
+      "name": "SparkMandrill.Pose29",
+      "address": "91:AD4B",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 29.",
+      "sha256": "96873928140E9397309C8B345FAA765D86CB25D250DC5CE76AC73A822F9A4BD8"
+    },
+    {
+      "name": "SparkMandrill.Pose30",
+      "address": "91:AD50",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 30.",
+      "sha256": "FFCC3D591A9187BFF175F000E17779E10A6BB0E00F0E9B478740D90ED59916C9"
+    },
+    {
+      "name": "SparkMandrill.ScriptRef",
+      "address": "AF:A1B3",
+      "kind": "Data",
+      "bytes": 3,
+      "encoding": "u24le",
+      "description": "Animation set 91.",
+      "sha256": "B6E3207A37C8FE65B46957D1CB66D133B8E9C76EB8DD7AABA0625EF9F697283A"
+    },
+    {
+      "name": "SparkMandrill.Scripts",
+      "address": "AF:DE6B",
+      "kind": "Data",
+      "bytes": 38,
+      "encoding": "u16le[19]",
+      "description": "Offsets relative to the animation set.",
+      "sha256": "A1CF698344BC40B185D89717052F06C2B0C3332B7F5D7BDCF72D36D1C18F21D9"
+    },
+    {
+      "name": "SparkMandrill.Selector00",
+      "address": "AF:DE91",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 0 through the signed loop offset.",
+      "sha256": "5C8A6FF658F91C757B1648567F4BD716CB3E21318CA7C8E31FD90A99BDF98403"
+    },
+    {
+      "name": "SparkMandrill.Selector01",
+      "address": "AF:DE9F",
+      "kind": "Data",
+      "bytes": 38,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 1 through the signed loop offset.",
+      "sha256": "2A4E892F2610752D4C1BB5F5194CB9C91A64B85AFE53C1F6851F3B2B8A1FC172"
+    },
+    {
+      "name": "SparkMandrill.Selector02",
+      "address": "AF:DEC5",
+      "kind": "Data",
+      "bytes": 20,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 2 through the signed loop offset.",
+      "sha256": "C0AF6CE7422444D01511A34BA199624CFD344FBD99E141C042079D853F14953D"
+    },
+    {
+      "name": "SparkMandrill.Selector03",
+      "address": "AF:DED9",
+      "kind": "Data",
+      "bytes": 23,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 3 through the signed loop offset.",
+      "sha256": "DBF8EBB276157A2A4FF87E4467A8E0C40945EC2444053D173C34569EB2698D82"
+    },
+    {
+      "name": "SparkMandrill.Selector04",
+      "address": "AF:DEF0",
+      "kind": "Data",
+      "bytes": 65,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 4 through the signed loop offset.",
+      "sha256": "B05C21A55A73F4FA00F4BDC788B67C067244918ACF957661A8A0FD1636B6F810"
+    },
+    {
+      "name": "SparkMandrill.Selector05",
+      "address": "AF:DF31",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 5 through the signed loop offset.",
+      "sha256": "4DBD4E1FCD669DC9C09DBEBB3ED5DAE59C2423E8B0E0B316AD9FC322DF24FA49"
+    },
+    {
+      "name": "SparkMandrill.Selector06",
+      "address": "AF:DF3F",
+      "kind": "Data",
+      "bytes": 26,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 6 through the signed loop offset.",
+      "sha256": "5F9EB3A003409AEEEAB84CAC5C33BC39493F2B0B9EF0ABB9063149F1A20ACE3B"
+    },
+    {
+      "name": "SparkMandrill.Selector07",
+      "address": "AF:DF59",
+      "kind": "Data",
+      "bytes": 23,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 7 through the signed loop offset.",
+      "sha256": "33C41B1577652D31C7F59D405386152B7C9AAACD0408484BE39250F968B62758"
+    },
+    {
+      "name": "SparkMandrill.Selector08",
+      "address": "AF:DF70",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 8 through the signed loop offset.",
+      "sha256": "FECD0C3A46E1263BF06981F2686B3FC764D5CF4D5215C1DEF603F0FF3732B776"
+    },
+    {
+      "name": "SparkMandrill.Selector09",
+      "address": "AF:DF81",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 9 through the signed loop offset.",
+      "sha256": "858ED2B67E70A3C1A64E330C7347DCC7330E9BB65EA964688A2C8E066522FE10"
+    },
+    {
+      "name": "SparkMandrill.Selector10",
+      "address": "AF:DF92",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 10 through the signed loop offset.",
+      "sha256": "4454A48D24161F780C6433C53F54493F4301EE411D4D02EC36D79298C6166F81"
+    },
+    {
+      "name": "SparkMandrill.Selector11",
+      "address": "AF:DF9A",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 11 through the signed loop offset.",
+      "sha256": "BCACDDC24535258850D40A90B091BAEBC121AAEBD1F2F35B9962718596970819"
+    },
+    {
+      "name": "SparkMandrill.Selector12",
+      "address": "AF:DF9F",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 12 through the signed loop offset.",
+      "sha256": "D45DEED3AF1C340DF78935736D961B6E98569162D7DB261042EB20E8D6A49900"
+    },
+    {
+      "name": "SparkMandrill.Selector13",
+      "address": "AF:DFA7",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 13 through the signed loop offset.",
+      "sha256": "4E9803C2BD401BDFFE63AFDEF760C641E29CB3549309B2A9D4B931B7544AC7D7"
+    },
+    {
+      "name": "SparkMandrill.Selector14",
+      "address": "AF:DFAC",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 14 through the signed loop offset.",
+      "sha256": "9B378FCA9F8A405F7B2E6B24BBB5773354F3C2821E1F2DFF241F25DA9E476E2D"
+    },
+    {
+      "name": "SparkMandrill.Selector15",
+      "address": "AF:DFB1",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 15 through the signed loop offset.",
+      "sha256": "4BF8571402CE5D093EBD8AF956E80048AF39C46D1F8DD6D3CAF6E950C238647D"
+    },
+    {
+      "name": "SparkMandrill.Selector16",
+      "address": "AF:DFB6",
+      "kind": "Data",
+      "bytes": 41,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 16 through the signed loop offset.",
+      "sha256": "61473D141C1F662C34F26FA43FF3ABE1A20DE3E8D4D4A04A1FB75620B910D76E"
+    },
+    {
+      "name": "SparkMandrill.Selector17",
+      "address": "AF:DFDF",
+      "kind": "Data",
+      "bytes": 29,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 17 through the signed loop offset.",
+      "sha256": "26B7DD45EA67EF04C19D7872DD6FF85F1C6C1FD72DDD97A6DF91A1A9313929EF"
+    },
+    {
+      "name": "SparkMandrill.Selector18",
+      "address": "AF:DFFC",
+      "kind": "Data",
+      "bytes": 23,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 18 through the signed loop offset.",
+      "sha256": "7F765A16B5C7D9700D6A6D7D551A9192F1DF3A724B6A97E6EF3C6DCDC50ABACF"
+    }
+  ]
+}

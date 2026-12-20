@@ -10,5 +10,6 @@
     <EmbeddedResource Include="Assets/Enemies/*" />
     <EmbeddedResource Include="Assets/Sprites/Enemies/Bosses/X1/Bosspider.png" />
     <EmbeddedResource Include="Assets/Sprites/Enemies/Bosses/X1/Kuwanger.png" LogicalName="XSharp.Bosses.X1.Assets.Kuwanger.png" />
+    <EmbeddedResource Include="Assets/Sprites/Enemies/Bosses/X1/Mandrill.png" LogicalName="XSharp.Bosses.X1.Assets.Mandrill.png" />
   </ItemGroup>
 </Project>

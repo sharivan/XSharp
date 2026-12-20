@@ -6674,6 +6674,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     internal void StartBossBattle()
     {
+        if (Camera is { } camera)
+            foreach (var occupant in aliveEntities.OfType<Boss>())
+                if (occupant.IsDoorRematchAt(camera.LeftTop) && TryBeginPlacedBoss(occupant, true))
+                    return;
+
         // Room entry is driven by the registered boss, independently of whether
         // the level came from an imported asset or the optional ROM adapter.
         if (Boss != null)
