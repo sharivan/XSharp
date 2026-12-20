@@ -495,7 +495,7 @@ internal static class Program
             if (args.Contains("--ground-sine-faller"))
                 return GroundSineFallerSmoke.Run(engine);
             if (args.Contains("--entity-io"))
-                return EntityOutputSmoke.Run(engine);
+                return EntityOutputSmoke.Run(engine, ((ScriptedLevelEngine)engine).RunSceneFrame);
             if (args.Contains("--branch-listener"))
                 return BranchListenerSmoke.Run(engine, args.Contains("--branch-group"));
             if (args.Contains("--line-output"))
@@ -1767,6 +1767,36 @@ internal static class Program
 
     private sealed class ScriptedLevelEngine : DX9Engine
     {
+        private bool sceneUnavailable;
+
+        protected override bool BeginScene()
+        {
+            sceneUnavailable = !base.BeginScene();
+            return !sceneUnavailable;
+        }
+
+        // A lost/resizing DX9 device exits Render before OnFrame and consumes
+        // no input. Retry only that path, never a completed simulation tick.
+        public void RunSceneFrame()
+        {
+            long start = Environment.TickCount64;
+            int retries = 0;
+            while (true)
+            {
+                BaseEngine.RunSingleFrame();
+                if (!sceneUnavailable)
+                {
+                    if (retries != 0)
+                        System.Console.WriteLine($"DX9 scene unavailable on {retries} render attempts before the update.");
+                    return;
+                }
+                if (Environment.TickCount64 - start >= 10000)
+                    throw new TimeoutException("DX9 could not begin a scene for an entity I/O update.");
+                retries++;
+                System.Threading.Thread.Sleep(16);
+            }
+        }
+
         public bool UseKeyboardInput { get; set; }
         public override bool IsFocused() => UseKeyboardInput || base.IsFocused();
         protected override XSharp.Engine.Input.IJoystickProvider CreateJoystickProvider()

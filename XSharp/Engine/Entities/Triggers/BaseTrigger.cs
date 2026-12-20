@@ -1,4 +1,6 @@
-﻿using XSharp.Math.Fixed.Geometry;
+﻿using System;
+using XSharp.Engine.IO;
+using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Triggers;
 
@@ -77,6 +79,73 @@ public abstract class BaseTrigger : Entity, IEnableDisable
     [Input] public void Disable() => Enabled = false;
     [Input] public virtual void Toggle() => Enabled = !Enabled;
 
+    // The contact bitmap includes both physical and input-generated occupants.
+    // Save only the distinction in the existing optional configuration dictionary.
+    [XSharp.Serialization.NotSerializable] private bool hasSimulatedContacts;
+    [XSharp.Serialization.NotSerializable] private bool endingContacts;
+
+    [NotStartupable]
+    public int[] SimulatedContacts
+    {
+        get => GetConfigurationValue<int[]>(nameof(SimulatedContacts), []);
+        private set
+        {
+            SetConfigurationValue(nameof(SimulatedContacts), value);
+            hasSimulatedContacts = value.Length != 0;
+        }
+    }
+
+    protected virtual bool AcceptsSimulatedContact(Entity actor) => actor is Player;
+
+    [Input]
+    public void StartTouch(EntityIOContext context)
+    {
+        // Source uses the caller, not the original activator of a chain.
+        if (!Enabled || endingContacts || context.Caller is not { Alive: true, MarkedToRemove: false } actor ||
+            actor == this || actor is Sprite { IsWorldGeometry: true } ||
+            actor.Index < 0 || actor.Index >= Engine.Entities.Items.Count || Engine.Entities[actor.Index] != actor ||
+            Engine.EntityLayout(actor) != Engine.EntityLayout(this) || !AcceptsSimulatedContact(actor))
+            return;
+
+        bool added = !touchingEntities.Contains(actor);
+        if (added)
+        {
+            SimulatedContacts = [.. SimulatedContacts, actor.Index];
+            touchingEntities.Add(actor);
+        }
+        ReportEntry(actor, added);
+    }
+
+    [Input]
+    public void EndTouch(EntityIOContext context)
+    {
+        if (context.Caller is { Index: >= 0 } actor && actor.Index < Engine.Entities.Items.Count &&
+            Engine.Entities[actor.Index] == actor)
+            EndContactWith(actor);
+    }
+
+    internal bool IsSimulatedContact(Entity actor) => hasSimulatedContacts && Array.IndexOf(SimulatedContacts, actor.Index) >= 0;
+
+    private void ForgetSimulatedContact(Entity actor) =>
+        SimulatedContacts = Array.FindAll(SimulatedContacts, index => index != actor.Index);
+
+    [Input]
+    public void DisableAndEndTouch()
+    {
+        if (endingContacts) return;
+        endingContacts = true;
+        try
+        {
+            // An exit callback may remove others or disable this trigger.
+            // Walk the remaining slots without admitting new simulated entries.
+            for (int i = touchingEntities.TryGetFirstIndexNotNull(); i >= 0; i = touchingEntities.TryGetNextIndexNotNull(i + 1))
+                if (touchingEntities[i] is { } actor)
+                    EndContactWith(actor);
+            Disable();
+        }
+        finally { endingContacts = false; }
+    }
+
     public uint Triggers
     {
         get;
@@ -104,6 +173,7 @@ public abstract class BaseTrigger : Entity, IEnableDisable
     // Disabled volumes do not see departures. Re-enabling starts a fresh contact.
     protected virtual void ClearContacts()
     {
+        if (hasSimulatedContacts) SimulatedContacts = [];
         if (touchingEntities.Count == 0) return;
         foreach (var actor in touchingEntities)
             actor.contactTriggers?.Reset(Index);
@@ -125,17 +195,30 @@ public abstract class BaseTrigger : Entity, IEnableDisable
             else
                 touchingEntities.Remove(i); // An older snapshot can retain an already freed slot.
         }
+        if (SimulatedContacts is { Length: > 0 } simulated)
+            SimulatedContacts = Array.FindAll(simulated, index => index >= 0 && index < factory.Items.Count &&
+                factory[index] is { } actor && touchingEntities.Contains(actor));
     }
 
     protected override void OnStartTouch(Entity entity)
     {
-        (entity.contactTriggers ??= new()).Set(Index);
-        bool first = OnStartTouchAll != null && touchingEntities.Count == 1;
-        base.OnStartTouch(entity);
-        if (first) OnStartTouchAll?.Invoke(this, entity);
-
+        // Physical contact takes over an existing simulated entry without a
+        // second OnStartTouch. Run the physical action for the first time.
+        if (IsSimulatedContact(entity))
+            ForgetSimulatedContact(entity);
+        else
+            ReportEntry(entity, true);
         if (Enabled)
             OnStartTrigger(entity);
+    }
+
+    private void ReportEntry(Entity entity, bool added)
+    {
+        if (added)
+            (entity.contactTriggers ??= new()).Set(Index);
+        bool first = added && OnStartTouchAll != null && touchingEntities.Count == 1;
+        base.OnStartTouch(entity);
+        if (first) OnStartTouchAll?.Invoke(this, entity);
     }
 
     protected override void OnTouching(Entity entity)
@@ -165,12 +248,14 @@ public abstract class BaseTrigger : Entity, IEnableDisable
 
     protected override void OnEndTouch(Entity entity)
     {
+        bool simulated = IsSimulatedContact(entity);
+        if (simulated)
+            ForgetSimulatedContact(entity);
         entity.contactTriggers?.Reset(Index);
         bool last = OnEndTouchAll != null && touchingEntities.Count == 0;
         base.OnEndTouch(entity);
         if (last) OnEndTouchAll?.Invoke(this, entity);
-
-        if (Enabled)
+        if (Enabled && !simulated)
             OnStopTrigger(entity);
     }
 

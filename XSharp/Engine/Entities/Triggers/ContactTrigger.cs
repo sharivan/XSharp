@@ -38,8 +38,12 @@ public abstract class EntryTrigger : BaseTrigger
         return string.IsNullOrWhiteSpace(name) || filterLink.Resolve(this, name)?.Passes(actor) != false;
     }
 
+    protected virtual bool AcceptsActor(Entity entity) => true;
+
     protected override bool CheckTouching(Entity entity) =>
-        base.CheckTouching(entity) && PassesFilter(entity);
+        Enabled && AcceptsActor(entity) && base.CheckTouching(entity) && PassesFilter(entity);
+
+    protected override bool AcceptsSimulatedContact(Entity actor) => AcceptsActor(actor) && PassesFilter(actor);
 
     protected override void OnStartTrigger(Entity entity)
     {
@@ -52,7 +56,7 @@ public abstract class ContactTrigger : EntryTrigger
 {
     [Property] public TriggerActivators Activators { get; set; } = TriggerActivators.Player;
 
-    protected override bool CheckTouching(Entity entity)
+    protected override bool AcceptsActor(Entity entity)
     {
         var kind = entity switch
         {
@@ -61,8 +65,7 @@ public abstract class ContactTrigger : EntryTrigger
             Sprite => TriggerActivators.OtherSprites,
             _ => TriggerActivators.None
         };
-        return Enabled && (MaxTriggers == 0 || Triggers < MaxTriggers) &&
-            (Activators & kind) != 0 && base.CheckTouching(entity);
+        return (MaxTriggers == 0 || Triggers < MaxTriggers) && (Activators & kind) != 0;
     }
 
     protected static int RefireFrames(double seconds) =>

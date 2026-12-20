@@ -35,9 +35,11 @@ public class TriggerPush : EntryTrigger
         set => SetConfigurationValue(nameof(ExcludedStates), value);
     }
 
+    protected override bool AcceptsActor(Entity entity) => entity is Player;
+
     protected override bool CheckTouching(Entity entity)
     {
-        if (entity is not Player player)
+        if (!Enabled || entity is not Player player)
             return false;
 
         // Adjacent fields share an edge. Test the origin once, including only the low edges.

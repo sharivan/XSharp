@@ -174,6 +174,46 @@ XSharp retains its own two-dimensional collision rules and contact update order.
 `XSharp.Tests/TriggerOccupancyTests.cs` exercises multiple occupants, callback
 order, slot reuse, disabled queries and restored I/O identities.
 
+## Contact inputs
+
+These three inputs take no parameter. Use the caller of an output connection
+to identify the occupant, even when another actor started the chain.
+
+| Input | Effect |
+| --- | --- |
+| StartTouch | Adds the caller and emits OnStartTouch. Repeating it emits OnStartTouch again, with no second slot or first-entry signal. |
+| EndTouch | Releases the caller if present. A second exit is silent. |
+| DisableAndEndTouch | Releases each current occupant, emits OnEndTouchAll for the final departure, then disables the trigger. Ordinary Disable remains silent. |
+
+For example, connect a player's OnUser4 to EndTouch on a remote
+trigger_multiple that previously received StartTouch from that player.
+TouchTest reports occupancy until the exit. A relay forwarding the player's
+activation becomes the caller itself, so a player-only volume rejects it.
+A caller must be live in the same layout. Trigger volumes check the same
+actor restrictions and named filters as for spatial entry. Dedicated
+splitters, camera locks and doors accept the player for simulated contacts.
+
+A simulated entry alone has no physical effect. It cannot inflict damage,
+consume trigger_once, initiate a teleport, move the camera or record a side
+of a splitter. The first actual overlap takes over that contact and performs
+the usual entry action once, without repeating OnStartTouch. From then on,
+physical departure also ends the contact. EndTouch during a real overlap
+allows a fresh spatial entry on the next check. Removing an occupant clears
+its contact before another actor can reuse the same slot.
+
+The [Source SDK input handlers](https://github.com/ValveSoftware/source-sdk-2013/blob/master/src/game/server/triggers.cpp#L432-L519)
+use the caller and distinguish repeated requests from first occupancy.
+[DisableAndEndTouch](https://github.com/ValveSoftware/source-sdk-2013/blob/master/src/game/server/triggers.cpp#L139-L157)
+processes departures before disabling. XSharp uses factory slot order for
+this batch and ignores attempts to add occupants during the release callbacks.
+
+The saved contact bitmap retains all occupants. An optional list of simulated
+slots distinguishes them from real overlaps in saves and BK2 recordings.
+Older saves have only physical contacts. The muted LevelSmoke `--entity-io`
+scenario records a simulated contact outside the box and a delayed exit from
+the same player. Both recording and playback must release it on update nine
+without applying the trigger action.
+
 ## Teleport destinations and landmarks
 
 Place `info_teleport_destination` at the intended exit and give it the

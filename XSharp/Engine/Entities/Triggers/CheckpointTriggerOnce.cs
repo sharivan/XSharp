@@ -104,8 +104,8 @@ public class CheckpointTriggerOnce : Trigger
     }
 
     // Axis markers are evaluated by OnThink, even outside their editor rectangle.
-    protected override bool CheckTouching(Entity entity) =>
-        Activation == CheckpointActivation.Touch && entity is Player && base.CheckTouching(entity);
+    protected override bool AcceptsActor(Entity entity) =>
+        Activation == CheckpointActivation.Touch && entity is Player;
 
     protected override bool RepeatWhileTouching => false;
 

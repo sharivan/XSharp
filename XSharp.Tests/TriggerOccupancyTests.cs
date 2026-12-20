@@ -23,6 +23,168 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
+    public void TriggerInputSimulatesTheCallerAndTracksFirstAndLastContacts()
+    {
+        var (player, area) = LoadVolume<TriggerMultiple>("trigger_multiple", new { Activators = "AllSprites" });
+        var other = CreateOccupant(190);
+        var io = engine.EntityOutputs;
+        var events = new List<(string Kind, Entity Actor)>();
+        area.StartTouchEvent += (_, actor) => events.Add(("start", actor));
+        area.OnStartTouchAll += (_, actor) => events.Add(("first", actor));
+        area.EndTouchEvent += (_, actor) => events.Add(("end", actor));
+        area.OnEndTouchAll += (_, actor) => events.Add(("last", actor));
+        area.Occupied += (_, actor) => events.Add(("occupied", actor));
+        area.Vacant += (_, actor) => events.Add(("empty", actor));
+        void Send(Entity caller, string input) => io.FireTextInput(new EntityIOContext(area, player, caller), "volume", input);
+        Send(other, "StartTouch");
+        Send(other, "StartTouch");
+        Assert.True(area.IsTouching(other));
+        Assert.False(area.IsTouching(player));
+        Assert.Single(area.TouchingEntities);
+        StepVolume(area, player, 200);
+        Send(player, "TouchTest");
+        Send(player, "StartTouch");
+        Send(other, "EndTouch");
+        Send(other, "EndTouch");
+        Send(player, "EndTouch");
+        Send(player, "TouchTest");
+        Assert.Equal(new (string, Entity)[]
+        {
+            ("start", other), ("first", other), ("start", other), ("occupied", area),
+            ("start", player), ("end", other), ("end", player), ("last", player), ("empty", area)
+        }, events);
+        Assert.Equal(0u, area.Triggers);
+    }
+
+    [Fact]
+    public void TriggerInputDoesNotTeleportRemotelyAndRealOverlapTakesOverOnce()
+    {
+        var (player, area) = LoadVolume<TriggerTeleport>("trigger_teleport", new { Target = "exit" });
+        int entries = 0, exits = 0;
+        area.OnStartTouchAll += (_, _) => entries++;
+        area.OnEndTouchAll += (_, _) => exits++;
+        var io = engine.EntityOutputs;
+        io.FireInput(new EntityIOContext(area, player, player), "volume", "StartTouch");
+        StepVolume(area, player, 200);
+        Assert.Equal(1, entries);
+        Assert.Equal(200, player.Origin.X);
+        Assert.Equal(0u, area.Triggers);
+        StepVolume(area, player);
+        Assert.Equal(210, player.Origin.X);
+        Assert.Equal(1u, area.Triggers);
+        Assert.Equal(1, entries);
+        StepVolume(area, player, 210);
+        Assert.Equal(1, exits);
+        Assert.Empty(area.TouchingEntities);
+    }
+
+    [Fact]
+    public void TriggerInputHonorsActorFlagsDisableAndRemovalBeforeSlotReuse()
+    {
+        var (player, area) = LoadVolume<TriggerOnce>("trigger_once", new { Activators = "OtherSprites" });
+        var actor = CreateOccupant(192);
+        int slot = actor.Index;
+        int departures = 0;
+        area.OnEndTouchAll += (_, _) => departures++;
+        void Begin(Entity? caller) => engine.EntityOutputs.FireTextInput(new EntityIOContext(area, actor, caller), "volume", "StartTouch");
+        Begin(null);
+        Begin(player);
+        Begin(area);
+        Assert.Empty(area.TouchingEntities);
+        Begin(actor);
+        Assert.True(area.IsTouching(actor));
+        area.Disable();
+        Begin(actor);
+        Assert.Empty(area.TouchingEntities);
+        area.Enable();
+        Begin(actor);
+        actor.Kill();
+        FinishRemoval(actor);
+        Assert.Equal(1, departures);
+        var replacement = CreateOccupant(93);
+        Assert.Equal(slot, replacement.Index);
+        Assert.False(area.IsTouching(replacement));
+        StepVolume(area, player, 200);
+        Assert.Equal(1u, area.Triggers);
+        Assert.False(area.Enabled);
+    }
+
+    [Fact]
+    public void TriggerInputSimulatedSplitterDoesNotObserveASideUntilPhysicalEntry()
+    {
+        var (player, area) = LoadVolume<SplitterTrigger>("trigger_splitter", new { });
+        area.Origin = (100, 90);
+        area.Hitbox = new XSharp.Math.Fixed.Geometry.Box(65, 55, 70, 70);
+        area.UpdatePartition(true);
+        int entries = 0, crossings = 0;
+        area.OnStartTouchAll += (_, _) => entries++;
+        area.OnForward += (_, _) => crossings++;
+        area.StartTouch(new(area, area, player));
+        StepVolume(area, player, 200);
+        Assert.Null(area.LastObservedSide(player));
+        Assert.Equal(1, entries);
+        StepVolume(area, player, 95);
+        Assert.Equal(SplitterTriggerDirection.BACKWARD, area.LastObservedSide(player));
+        StepVolume(area, player, 105);
+        Assert.Equal(1, entries);
+        Assert.Equal(1, crossings);
+        area.DisableAndEndTouch();
+        Assert.Null(area.LastObservedSide(player));
+    }
+
+    [Fact]
+    public void TriggerInputCannotBypassNamedFiltersOrApplyDamageAtADistance()
+    {
+        var (player, area) = LoadVolume<TriggerHurt>("trigger_hurt", new { Damage = 4, Activators = "OtherSprites" });
+        var actor = CreateOccupant(200);
+        actor.TargetName = "target";
+        var filter = SpawnTestController<FilterActivatorName>();
+        filter.TargetName = "guard";
+        filter.FilterName = "other";
+        area.FilterName = "guard";
+        var context = new EntityIOContext(area, player, actor);
+        area.StartTouch(context);
+        Assert.Empty(area.TouchingEntities);
+        filter.FilterName = "target";
+        area.StartTouch(context);
+        Assert.True(area.IsTouching(actor));
+        StepVolume(area, actor, 200);
+        Assert.Equal(12, actor.Health);
+        StepVolume(area, actor);
+        Assert.Equal(8, actor.Health);
+    }
+
+    [Fact]
+    public void TriggerInputDisableAndEndTouchReleasesAllOccupantsBeforeDisabling()
+    {
+        var (player, area) = LoadVolume<TriggerMultiple>("trigger_multiple", new { Activators = "AllSprites" });
+        var other = CreateOccupant(95);
+        StepVolume(area, player);
+        Assert.Equal(2, area.TouchingEntities.Count());
+        var exits = new List<Entity>();
+        int last = 0;
+        area.EndTouchEvent += (_, actor) =>
+        {
+            Assert.True(area.Enabled);
+            exits.Add(actor);
+            area.StartTouch(new(area, area, actor));
+            area.DisableAndEndTouch();
+        };
+        area.OnEndTouchAll += (_, _) => last++;
+        engine.EntityOutputs.FireInput("volume", "DisableAndEndTouch");
+        Assert.False(area.Enabled);
+        Assert.Empty(area.TouchingEntities);
+        Assert.Equal(2, exits.Count);
+        Assert.Contains(player, exits);
+        Assert.Contains(other, exits);
+        Assert.Equal(1, last);
+        area.Enable();
+        StepVolume(area, player);
+        area.Disable();
+        Assert.Equal(2, exits.Count);
+    }
+
+    [Fact]
     public void TriggerOccupancyReportsOnlyFirstEntryAndFinalExitIndependentlyOfRefire()
     {
         var (player, volume) = LoadVolume<TriggerMultiple>("trigger_multiple", new { Wait = 30, Activators = "AllSprites" });

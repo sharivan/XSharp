@@ -1013,7 +1013,14 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
             {
                 bool touching = entity is not Sprite { IsWorldGeometry: true } && CheckTouching(entity);
 
-                if (!touching || !resultSet.Contains(entity))
+                // A synthetic entry reports occupancy without running physical effects.
+                // Hand it over exactly once when real contact begins.
+                if (this is Triggers.BaseTrigger volume && volume.IsSimulatedContact(entity))
+                {
+                    if (resultSet.Remove(entity) && touching && entity.Alive && !entity.MarkedToRemove)
+                        OnStartTouch(entity);
+                }
+                else if (!touching || !resultSet.Contains(entity))
                 {
                     touchingEntities.Remove(entity);
                     OnEndTouch(entity);

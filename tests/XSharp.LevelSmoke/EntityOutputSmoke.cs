@@ -7,7 +7,7 @@ using XSharp.Math.Fixed.Geometry;
 
 internal static class EntityOutputSmoke
 {
-    internal static int Run(BaseEngine engine)
+    internal static int Run(BaseEngine engine, Action runFrame)
     {
         LogicalTimer source = engine.Entities.Create<LogicalTimer>();
         source.TargetName = "native_io_source";
@@ -33,7 +33,7 @@ internal static class EntityOutputSmoke
         volume.Spawn();
         MathCounter occupancy = engine.Entities.Create<MathCounter>(new { TargetName = "io_occupancy" });
         occupancy.Spawn();
-        BaseEngine.RunSingleFrame();
+        runFrame();
         engine.EntityOutputs.Configure([new(Guid.NewGuid(), source.TargetName, "OnTimer", target.TargetName, "Increment", "7", 0.5, true)]);
         engine.EntityOutputs.Bind();
         source.FireTimer();
@@ -72,7 +72,7 @@ internal static class EntityOutputSmoke
         finally { if (File.Exists(movie)) File.Delete(movie); }
         CheckUserLoad();
         CheckTeleportPlayback();
-        Console.WriteLine("Entity I/O passed full restore, 40-frame BK2 replay and explicit user load with trigger occupancy, global counters and muted channels. Landmark and relative teleport playback with delayed activator filtering also passed.");
+        Console.WriteLine("Entity I/O passed full restore, 40-frame BK2 replay and explicit user load with trigger occupancy, global counters and muted channels. Teleports, activator filters and delayed simulated contact release also passed.");
         return 0;
 
         MathCounter Counter(string name) => engine.Entities.OfType<MathCounter>().Single(c => c.TargetName == name);
@@ -104,6 +104,14 @@ internal static class EntityOutputSmoke
             relative.Spawn();
             // A third volume sees the same player throughout both transfers. It
             // must not consume its only activation until the delayed Enable.
+            // This fourth volume receives a simulated contact before recording.
+            // It must retain the player across spatial checks until the delayed exit.
+            TriggerMultiple remote = engine.Entities.Create<TriggerMultiple>(new
+            {
+                TargetName = "io_remote", FilterName = "io_player"
+            });
+            remote.Hitbox = new Box(start + (112, 0), (-8, -8), (8, 8));
+            remote.Spawn();
             TriggerOnce area = engine.Entities.Create<TriggerOnce>(new { TargetName = "io_filtered", FilterName = "io_both" });
             area.Hitbox = bounds;
             area.Spawn();
@@ -116,7 +124,12 @@ internal static class EntityOutputSmoke
             actor.Spawn();
             ActivatorFilter gate = engine.Entities.Create<ActivatorFilter>(new { TargetName = "io_gate_filter", Enabled = false });
             gate.Spawn();
-            BaseEngine.RunSingleFrame();
+            runFrame();
+            engine.EntityOutputs.FireTextInput(new XSharp.Engine.IO.EntityIOContext(remote, marker, player), "io_remote", "StartTouch");
+            if (!remote.IsTouching(player))
+                throw new InvalidOperationException("The remote trigger did not recognize its caller.");
+            player.AddOutput("OnUser4 io_remote:EndTouch::0.15:1");
+            player.FireUser4();
             entry.AddOutput("OnTrigger io_gate_filter:Enable::0.15:1");
             entry.AddOutput("OnTrigger io_relative:Enable::0.1:1");
             entry.Enable();
@@ -139,14 +152,22 @@ internal static class EntityOutputSmoke
                 var second = engine.Entities.OfType<TriggerTeleportRelative>().Single(t => t.TargetName == "io_relative");
                 var filtered = engine.Entities.OfType<TriggerOnce>().Single(t => t.TargetName == "io_filtered");
                 var guard = engine.Entities.OfType<ActivatorFilter>().Single(t => t.TargetName == "io_gate_filter");
+                var synthetic = engine.Entities.OfType<TriggerMultiple>().Single(t => t.TargetName == "io_remote");
+                int exitFrame = -1;
                 var trace = new (Vector, uint, uint, bool, uint)[16];
                 for (int i = 0; i < trace.Length; i++)
                 {
-                    BaseEngine.RunSingleFrame();
+                    runFrame();
+                    if (!synthetic.IsTouching(engine.Player) && exitFrame < 0)
+                        exitFrame = i;
+                    if (synthetic.Triggers != 0 || (exitFrame >= 0 && synthetic.IsTouching(engine.Player)))
+                        throw new InvalidOperationException("A simulated touch caused remote activation or re-entry.");
                     if (!guard.Enabled && filtered.Triggers != 0)
                         throw new InvalidOperationException("A disabled filter consumed trigger_once before the delayed input.");
                     trace[i] = (engine.Player.Origin, first.Triggers, second.Triggers, guard.Enabled, filtered.Triggers);
                 }
+                if (exitFrame != 8)
+                    throw new InvalidOperationException($"The simulated touch ended at index {exitFrame} instead of 8.");
                 if (!trace.Contains((start + (9, 6), 1u, 0u, false, 0u)) ||
                     !trace.Contains((start + (-8, 6), 1u, 1u, false, 0u)) || trace[^1] != (start + (-8, 6), 1u, 1u, true, 1u))
                     throw new InvalidOperationException($"Expected one landmark and one relative transfer. Observed {string.Join(", ", trace)}.");
@@ -175,7 +196,7 @@ internal static class EntityOutputSmoke
             if (engine.CurrentMapLoadReason != MapLoadReason.LoadGame)
                 throw new InvalidOperationException("The explicit slot load did not reactivate map logic.");
             for (int frame = 0; frame < 20; frame++)
-                BaseEngine.RunSingleFrame();
+                runFrame();
             if (Counter("io_global_result").Value != 19)
                 throw new InvalidOperationException("Manual loading must replace the pending transition with OnLoadGame.");
         }
@@ -222,7 +243,10 @@ internal static class EntityOutputSmoke
             {
                 // The maximum is still latched despite the intervening silent write.
                 if (i == 20) Counter("io_query").SetValue(6);
-                BaseEngine.RunSingleFrame();
+                var previousFrame = engine.FrameCounter;
+                runFrame();
+                if (engine.FrameCounter != previousFrame + 1)
+                    throw new InvalidOperationException($"Expected one update at trace index {i}, got {previousFrame} -> {engine.FrameCounter}.");
                 var counter = engine.Entities.OfType<LogicalTimer>().Single(t => t.TargetName == "native_io_target");
                 rows.Add($"{engine.FrameCounter}:{engine.RNG.Value}:{counter.TickCounter}:{Counter("io_requester").Value}:{Counter("io_query").Value}:{engine.EntityOutputs.PendingCount}:{Counter("io_global_result").Value}:{Counter("io_occupancy").Value}");
                 for (int channel = 0; channel < 8; channel++)
