@@ -12,6 +12,7 @@ bool allPalettes = false;
 bool soundCalls = false;
 bool x1TerrainArt = false;
 bool x1SnowballArt = false;
+int? x1ObjectLayout = null;
 bool x1MammothArt = false;
 bool x1ArmadilloArt = false;
 bool x1MandrillArt = false;
@@ -70,6 +71,10 @@ try
             case "--x1-tombot-art":
                 x1TombotArt = true;
                 break;
+            case "--x1-object-layout":
+                x1ObjectLayout = int.Parse(Next(), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+                break;
+
             case "--x1-mammoth-art":
                 x1MammothArt = true;
                 break;
@@ -177,6 +182,15 @@ try
             default:
                 throw new ArgumentException($"Unknown option {args[index]}.");
         }
+    }
+    if (x1ObjectLayout is int graphicsId)
+    {
+        if (roms.Count != 1 || args.Length != 4)
+            throw new ArgumentException("Object layout requires --x1-object-layout <hex> and one --rom.");
+        var image = RomImage.Load(roms[0]);
+        var transfers = X1ObjectTransfer.Read(image, graphicsId);
+        Console.WriteLine(JsonSerializer.Serialize(new { image.Sha1, GraphicsId = graphicsId, Transfers = transfers }));
+        return 0;
     }
     if (x2RoomDoorArt)
     {
@@ -506,6 +520,8 @@ static void Help() => Console.WriteLine("""
     EnemyExtractor --rom <X1-USA.sfc> --x1-axemax-art --output <directory>
     EnemyExtractor --rom <X1-USA.sfc> --x1-raybit-art --output <directory>
     EnemyExtractor --rom <X1-USA.sfc> --x1-tombot-art --output <directory>
+    EnemyExtractor --rom <X1-USA.sfc> --x1-object-layout <hex>
+        Prints static OBJ transfer addresses and source and destination tile ranges as JSON.
     EnemyExtractor --rom <X1-USA.sfc> --x1-kuwanger-art --output <directory>
     EnemyExtractor --rom <X1-USA.sfc> --x1-snow-shooter-art --output <directory>
       Extracts eleven Snow Shooter body/projectile frames and three animation selectors.

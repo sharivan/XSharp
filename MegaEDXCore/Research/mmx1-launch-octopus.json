@@ -1,0 +1,1643 @@
+{
+  "schema": "mmx1-launch-octopus-research-v1",
+  "rom_sha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "rom_sha256": "3E1209F473BFF8CD4BCBF71D071E7F8DF17A2D564E9A5C4C427EE8198CEBB615",
+  "scope": "X1 USA v1.0 Launch Octopus. Static review and OBJ address coverage only. No runtime or whole-scene parity claim.",
+  "evidence": [
+    "docs/bosses/encounters/X1-LaunchOctopus.md",
+    "docs/bosses/review/X1-LaunchOctopus.md",
+    "XSharp.Tests/X1LaunchOctopusControlTests.cs",
+    "EnemyExtractor.Tests/X1ObjectTransferTests.cs"
+  ],
+  "symbols": [
+    {
+      "name": "LaunchOctopus.ObjUpload",
+      "address": "80:B171",
+      "kind": "Code",
+      "bytes": 221,
+      "encoding": "65816",
+      "description": "Queue static object transfers using the graphics index and VRAM base.",
+      "sha256": "4ACB2FA67270CF0B083F49B9BDA885957543CA0CF673C97FA235F3FD309D387F"
+    },
+    {
+      "name": "LaunchOctopus.Body",
+      "address": "81:C429",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816",
+      "description": "Actor 07 phase dispatch.",
+      "sha256": "E86800B5FE823F3C37C3DBA761AD0F9AEC52514D7A5DA780915E982B3A86AD85"
+    },
+    {
+      "name": "LaunchOctopus.Admission",
+      "address": "81:C436",
+      "kind": "Code",
+      "bytes": 250,
+      "encoding": "65816",
+      "description": "Admission, player lock, descent and health fill.",
+      "sha256": "283F61439B9C3D7DC90AC5E0B2F52AF8866BE6300AF62CB71E5CF462FC64738E"
+    },
+    {
+      "name": "LaunchOctopus.Combat",
+      "address": "81:C530",
+      "kind": "Code",
+      "bytes": 167,
+      "encoding": "65816",
+      "description": "Process hits after the attack step.",
+      "sha256": "87326465B079842F3C20D0AA58803E5ADDD7BAFE05CA862BD547EC947A230F3A"
+    },
+    {
+      "name": "LaunchOctopus.Jump",
+      "address": "81:C5E3",
+      "kind": "Code",
+      "bytes": 177,
+      "encoding": "65816",
+      "description": "Jump and torpedo volley.",
+      "sha256": "BAFAB2EF5C142D505BF67F7BC4E04813345A784CF2AD86A075684FF9917A5199"
+    },
+    {
+      "name": "LaunchOctopus.Whirlpool",
+      "address": "81:C694",
+      "kind": "Code",
+      "bytes": 546,
+      "encoding": "65816",
+      "description": "Targeted jump, pull, capture, drain and escape.",
+      "sha256": "027DB13F9EB0B7894C4CED967708F464E8A64F07B23172AD3C9D52016ECAF0E2"
+    },
+    {
+      "name": "LaunchOctopus.Homing",
+      "address": "81:C8B6",
+      "kind": "Code",
+      "bytes": 120,
+      "encoding": "65816",
+      "description": "Homing missile salvo.",
+      "sha256": "6E65DF74859BEC8D05F864947625DE28FE50A60A07EB17E3ACC7C62ECFFB8345"
+    },
+    {
+      "name": "LaunchOctopus.Standing",
+      "address": "81:C92E",
+      "kind": "Code",
+      "bytes": 72,
+      "encoding": "65816",
+      "description": "Standing volley.",
+      "sha256": "68D7641F6398FB9541EE29016D72AF1B7B65EFE2983D17CA907E6B46E3DBFDEB"
+    },
+    {
+      "name": "LaunchOctopus.Recoil",
+      "address": "81:C976",
+      "kind": "Code",
+      "bytes": 78,
+      "encoding": "65816",
+      "description": "Recoil and recovery.",
+      "sha256": "71B1092C930629D8EC98311F43190EF3A0E8D831AF7194668F6DB1E120111D45"
+    },
+    {
+      "name": "LaunchOctopus.Defeat",
+      "address": "81:C9C4",
+      "kind": "Code",
+      "bytes": 51,
+      "encoding": "65816",
+      "description": "Defeat and music return.",
+      "sha256": "C93164A3D2AD4F094158B060F051FF6638E2080013C0AE6F544CD5FB08A614BB"
+    },
+    {
+      "name": "LaunchOctopus.Pick",
+      "address": "81:C9F7",
+      "kind": "Code",
+      "bytes": 62,
+      "encoding": "65816",
+      "description": "Attack selection by distance and severed arms.",
+      "sha256": "B69521EE98469706E045B0EFF3B3C408DCCB24488C0F7A513026700302D89E9C"
+    },
+    {
+      "name": "LaunchOctopus.Volley",
+      "address": "81:CA35",
+      "kind": "Code",
+      "bytes": 114,
+      "encoding": "65816",
+      "description": "Torpedo allocation and launch positions.",
+      "sha256": "918CBEB12EF9B2640B83C15424340978BE0186ABD6F9B29593901512B63EB32C"
+    },
+    {
+      "name": "LaunchOctopus.Sever",
+      "address": "81:CAA7",
+      "kind": "Code",
+      "bytes": 79,
+      "encoding": "65816",
+      "description": "Arm fragments.",
+      "sha256": "0149C522EBC615430F30F1E40EDA327164500924646ED78D488E57E689CFA8DE"
+    },
+    {
+      "name": "LaunchOctopus.Missile",
+      "address": "81:CAF6",
+      "kind": "Code",
+      "bytes": 269,
+      "encoding": "65816",
+      "description": "Homing child lifecycle.",
+      "sha256": "FA3ABFBCFDBF73BE4E73C70BA9775D5D421466B63CF3FDB78E8D6D4C4E34AC69"
+    },
+    {
+      "name": "LaunchOctopus.Palette",
+      "address": "85:C4E0",
+      "kind": "Data",
+      "bytes": 128,
+      "encoding": "BGR555",
+      "description": "Body, drain and homing palette rows.",
+      "sha256": "1DF10A9951D379B8288060FF1A3848A4BB5D485EC50D2CC8C1BAE55E73E3ED7D"
+    },
+    {
+      "name": "LaunchOctopus.VortexPalette",
+      "address": "85:C560",
+      "kind": "Data",
+      "bytes": 32,
+      "encoding": "BGR555",
+      "description": "Vortex palette.",
+      "sha256": "037DD07D454D542B62140830A3E882474A7BD1F50EA294BC3F2F2C227EB84606"
+    },
+    {
+      "name": "LaunchOctopus.Tiles11",
+      "address": "86:B093",
+      "kind": "Data",
+      "bytes": 24,
+      "encoding": "4x6",
+      "description": "Stage 11 load 07.",
+      "sha256": "15C83F02083C1E351204C16455EC606C2BB900E6B978720C6DCAC8D2379B3DE7"
+    },
+    {
+      "name": "LaunchOctopus.Tiles01",
+      "address": "86:B805",
+      "kind": "Data",
+      "bytes": 24,
+      "encoding": "4x6",
+      "description": "Stage 01 load 08.",
+      "sha256": "15C83F02083C1E351204C16455EC606C2BB900E6B978720C6DCAC8D2379B3DE7"
+    },
+    {
+      "name": "LaunchOctopus.Collision",
+      "address": "86:C607",
+      "kind": "Data",
+      "bytes": 20,
+      "encoding": "s8",
+      "description": "Contact and terrain shapes.",
+      "sha256": "C2C16C6D34927FF6A7CF067E019A6C691DF4C2D33CE86E96ADD22A001BFA060B"
+    },
+    {
+      "name": "LaunchOctopus.Attacks",
+      "address": "86:C61B",
+      "kind": "Data",
+      "bytes": 226,
+      "encoding": "u8",
+      "description": "Choice rows, offsets and launch velocities.",
+      "sha256": "1BFCD772C66A5791AC802E2EB828A25FEBD699B6B98C8CAC6406E69DEF6BE481"
+    },
+    {
+      "name": "LaunchOctopus.Immune",
+      "address": "86:EF9B",
+      "kind": "Data",
+      "bytes": 30,
+      "encoding": "u8",
+      "description": "Recovery responses.",
+      "sha256": "71AD460EFBBEA86553D4E5F9FAA772579C895A04C41309B7C3626FB5EE651EBD"
+    },
+    {
+      "name": "LaunchOctopus.Extended",
+      "address": "86:EFB9",
+      "kind": "Data",
+      "bytes": 30,
+      "encoding": "u8",
+      "description": "Extended responses.",
+      "sha256": "37A80B24EEDFFCAEB70E529AD7E7A975B11DC28051C6995F493BCC40E80F4427"
+    },
+    {
+      "name": "LaunchOctopus.Damage",
+      "address": "86:F0C7",
+      "kind": "Data",
+      "bytes": 30,
+      "encoding": "u8",
+      "description": "Normal weapon responses.",
+      "sha256": "C502078F8A1DDC277E19BF818E62612BB54907FE0D48F2F3381568C77126D5CA"
+    },
+    {
+      "name": "LaunchOctopus.ObjPointers",
+      "address": "86:F28B",
+      "kind": "Data",
+      "bytes": 4,
+      "encoding": "2x u16le",
+      "description": "Relative OBJ transfer offsets for resources 6A and 6B from 86:F1B7.",
+      "sha256": "51E3EE26DEB0A318CA20EC2BF76BC8F72FC69D64DFD5B7B9E3729B732E5DFDE1"
+    },
+    {
+      "name": "LaunchOctopus.BodyTransfer",
+      "address": "86:F472",
+      "kind": "Data",
+      "bytes": 11,
+      "encoding": "OBJ commands",
+      "description": "Three queue waits and four contiguous transfers.",
+      "sha256": "E94CE1AE70C2314E5A6694B1A21779DB0FA4B8E598026D9490E3C8477C7A37F8"
+    },
+    {
+      "name": "LaunchOctopus.VortexTransfer",
+      "address": "86:F47D",
+      "kind": "Data",
+      "bytes": 4,
+      "encoding": "OBJ commands",
+      "description": "Two rows of 12 tiles each at relative slots 0 and 16.",
+      "sha256": "3827747234498E6F8C8F192A43B7333E1A688277163D82484D370CFCE8CDDB86"
+    },
+    {
+      "name": "LaunchOctopus.Graphics",
+      "address": "86:F909",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "2x5",
+      "description": "Decompressed sizes and source addresses for 6A and 6B.",
+      "sha256": "1D845BC4C4E3A67A35926B63511FC312FA5732DC61A74B100601B002E413FF4E"
+    },
+    {
+      "name": "LaunchOctopus.ShotActors",
+      "address": "87:83FF",
+      "kind": "Code",
+      "bytes": 400,
+      "encoding": "65816",
+      "description": "Vortex and torpedo handlers.",
+      "sha256": "B74E8887E52E29CFA4AA35DB49E1573CE8314326EEB09D4A4431C87EBC112CEF"
+    },
+    {
+      "name": "LaunchOctopus.BodyPoses",
+      "address": "8D:A01F",
+      "kind": "Data",
+      "bytes": 279,
+      "encoding": "u24le",
+      "description": "Assembly directory.",
+      "sha256": "AC79D16B42FB722DEA1731FFDEEF32D79929116AE96B74F842AF7D51A2315E09"
+    },
+    {
+      "name": "LaunchOctopus.VortexPoses",
+      "address": "8D:A136",
+      "kind": "Data",
+      "bytes": 48,
+      "encoding": "u24le",
+      "description": "Assembly directory.",
+      "sha256": "C890FEC79DF5928781C121602460DBDA947D03EF1E8BA4A386A44E5EE21EC0C8"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose83",
+      "address": "8E:81ED",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 83.",
+      "sha256": "FDC083074984E274E590982F114B34E71A22F2A21014DAAC82E128A3864D6320"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose00",
+      "address": "90:C862",
+      "kind": "Data",
+      "bytes": 101,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 0.",
+      "sha256": "BD3149BBC9A64A9E20EFC06C361C41556D123AE416C97036693C45A50BCD90F9"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose01",
+      "address": "90:C8C7",
+      "kind": "Data",
+      "bytes": 149,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 1.",
+      "sha256": "21FCBE860FCA4DD1C45EBB1922980457393AB498AD8E7B9D3428CAADD1E584A3"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose02",
+      "address": "90:C95C",
+      "kind": "Data",
+      "bytes": 149,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 2.",
+      "sha256": "AD4FA4549FCF187103EBE5457AD97521D1FC0C7D1BD4CD2F5C11A89A362A3ADB"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose03",
+      "address": "90:C9F1",
+      "kind": "Data",
+      "bytes": 149,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 3.",
+      "sha256": "EF7DC52E79ED321B53AAD4D1A6C4A4162B332648FFBD5D169991D07C7D9364BE"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose04",
+      "address": "90:CA86",
+      "kind": "Data",
+      "bytes": 149,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 4.",
+      "sha256": "28A3A56D136B61FEC0780A944B27B9171B8866874144906F4A87C0A96891768E"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose05",
+      "address": "90:CB1B",
+      "kind": "Data",
+      "bytes": 149,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 5.",
+      "sha256": "9097D95AC8468DF83B86B1B6DE8106A81EC93EABB1F21D3F4B225B44B55CFC48"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose06",
+      "address": "90:CBB0",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 6.",
+      "sha256": "DF49B34C39FCE05E0092D8032BA83E533F2D412856EA7F9E4FF60F638E769366"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose07",
+      "address": "90:CBB5",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 7.",
+      "sha256": "2B216BB05C77848990555FC007BEBCECE0172354789EF99F848D505307053239"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose08",
+      "address": "90:CBBA",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 8.",
+      "sha256": "8D8A8DAAB0132CE5F623D1D43B959FB8321A5904398DF52F9D1388AFCF82D978"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose09",
+      "address": "90:CBBF",
+      "kind": "Data",
+      "bytes": 141,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 9.",
+      "sha256": "4768C0EF7BDC45B9EADDCED869CFAF844656DEC4281395AB86CAA32204C3E1F0"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose10",
+      "address": "90:CC4C",
+      "kind": "Data",
+      "bytes": 149,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 10.",
+      "sha256": "446F45B89F6DD95CDD2AA52EAE6EB972456AECBE62CFDBD9793793172FFA5704"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose11",
+      "address": "90:CCE1",
+      "kind": "Data",
+      "bytes": 145,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 11.",
+      "sha256": "6243B039CB2F5A762D5F0A4AE7291BE3ABA60356344EA942AE71C72DB931CEE4"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose12",
+      "address": "90:CD72",
+      "kind": "Data",
+      "bytes": 117,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 12.",
+      "sha256": "2BC493BB107F9620E6BA1AE408C9AF1DD9E2FF6744439F31EA235B37B20C3F7E"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose13",
+      "address": "90:CDE7",
+      "kind": "Data",
+      "bytes": 117,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 13.",
+      "sha256": "CD2C127461D8B347C22ECDCF531FC12E199C768FFF954EAEE588EDDC13E2D9FF"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose14",
+      "address": "90:CE5C",
+      "kind": "Data",
+      "bytes": 113,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 14.",
+      "sha256": "5BB899B71C392018D0579FC9B31AA14FA2E95FCDBE80423CD40C342D306037A4"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose15",
+      "address": "90:CECD",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 15.",
+      "sha256": "EC71FFA884CA504C78585DD0938FE6AD32F804FEE6B87928F97640EB0C16AF14"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose16",
+      "address": "90:CED2",
+      "kind": "Data",
+      "bytes": 113,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 16.",
+      "sha256": "FCBA7BF714F08AE19941EB43E384AD7689F6792BE55E65AA72B28C1558826A95"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose17",
+      "address": "90:CF43",
+      "kind": "Data",
+      "bytes": 113,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 17.",
+      "sha256": "E4824BFB8B2C05211260ABA6C9A86141B25BE34405876FE2578A7BC436FE3DC4"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose18",
+      "address": "90:CFB4",
+      "kind": "Data",
+      "bytes": 149,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 18.",
+      "sha256": "529A2D17E05720EC155C13094F196F4C9227F36CA64D9A56D44F86071EEF2802"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose19",
+      "address": "90:D049",
+      "kind": "Data",
+      "bytes": 149,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 19.",
+      "sha256": "97BE7383507C88C45A8D077F62C48D0DF67AFDF77F009BB23761DA84676717A1"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose20",
+      "address": "90:D0DE",
+      "kind": "Data",
+      "bytes": 137,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 20.",
+      "sha256": "9F52BF2AF18811832659ADA9BEA8A134865939B7A468F4BEF42F8422A16C4B6E"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose21",
+      "address": "90:D167",
+      "kind": "Data",
+      "bytes": 161,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 21.",
+      "sha256": "71FE65C1E1BC7E06EB17656D8FE2438D952DB422029CB7EC47A0B292FE40F5B0"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose22",
+      "address": "90:D208",
+      "kind": "Data",
+      "bytes": 161,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 22.",
+      "sha256": "688E1D61B7FC649534AE2AA9E0160757FE3DBEC36F914D5BA194CC1CE3064B5D"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose23",
+      "address": "90:D2A9",
+      "kind": "Data",
+      "bytes": 169,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 23.",
+      "sha256": "68179B7F58A44A3CD03DB46750327714AFBE8AEB7E5059791433307CE1E4BBAF"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose24",
+      "address": "90:D352",
+      "kind": "Data",
+      "bytes": 161,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 24.",
+      "sha256": "A2DD50EAAF6B7EE6D981189F8B926E27E1861046FCFA67BD58D0550CF9FC27C6"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose25",
+      "address": "90:D3F3",
+      "kind": "Data",
+      "bytes": 101,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 25.",
+      "sha256": "F2B495E9FA622DE74F1B48C164CC12B12819F2DC5C82B2596E647AF4EFBA14BC"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose26",
+      "address": "90:D458",
+      "kind": "Data",
+      "bytes": 101,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 26.",
+      "sha256": "CF418D03448B86518664E21800A470FD27D24786E0522C5E7109A85D19387128"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose27",
+      "address": "90:D4BD",
+      "kind": "Data",
+      "bytes": 109,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 27.",
+      "sha256": "01B65B4D8BE9ADFC8D202522551CECCD7EF5D78EECB87101C3C1D9B7B16B322F"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose28",
+      "address": "90:D52A",
+      "kind": "Data",
+      "bytes": 109,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 28.",
+      "sha256": "AB38686EDB471BD0B273639BD0D3527DA9135E9FF54605BF85E3EC024B932208"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose29",
+      "address": "90:D597",
+      "kind": "Data",
+      "bytes": 105,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 29.",
+      "sha256": "5C4CEB7D02EDA21114FF89A3E526782DCAB9D369B40A96C6BECB062C9B40A8B2"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose30",
+      "address": "90:D600",
+      "kind": "Data",
+      "bytes": 165,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 30.",
+      "sha256": "8A9AD46A23512B29F8ED0CA4B88CC1B92983E207E83D0F0B6AED562F24D96185"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose31",
+      "address": "90:D6A5",
+      "kind": "Data",
+      "bytes": 153,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 31.",
+      "sha256": "3FFAE0D38C8AD5787BC538D59545F36247BDEEA322C327F177134A2DED7D390D"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose32",
+      "address": "90:D73E",
+      "kind": "Data",
+      "bytes": 161,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 32.",
+      "sha256": "B322AD0CDAAF1D8362030E4142F06A80A9420CC59EC2E7B94CACEA84715BDB2E"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose33",
+      "address": "90:D7DF",
+      "kind": "Data",
+      "bytes": 157,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 33.",
+      "sha256": "CE009B43C634E99B31E5D66FDF9A8B9B4F826E19C20E495D1144C56D0E6CC7BB"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose34",
+      "address": "90:D87C",
+      "kind": "Data",
+      "bytes": 161,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 34.",
+      "sha256": "60F18CCF8D3D0974788AD0F9ADDBE0F8D1F132BC621BD789742594417E5AC5BE"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose35",
+      "address": "90:D91D",
+      "kind": "Data",
+      "bytes": 85,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 35.",
+      "sha256": "80531FB24FF74E5354ED85CCCDFC24D256043C0CFFDE742E8AFB9B506F87FF49"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose36",
+      "address": "90:D972",
+      "kind": "Data",
+      "bytes": 149,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 36.",
+      "sha256": "C24E3DE3EA2B7759CD5E623B157C287911BBEADA4D1312912861716768D5E6AD"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose37",
+      "address": "90:DA07",
+      "kind": "Data",
+      "bytes": 157,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 37.",
+      "sha256": "216FBE06026650870920942983C8867A5A2204D18387E1C8788FFC1C6C04D7D7"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose38",
+      "address": "90:DAA4",
+      "kind": "Data",
+      "bytes": 149,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 38.",
+      "sha256": "6DFB117F3FB90EE3F3E1D8925250346C62068A9F2BF89B74C514AAE1E0581E66"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose39",
+      "address": "90:DB39",
+      "kind": "Data",
+      "bytes": 85,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 39.",
+      "sha256": "33225F2A30A2343346E1804C08DE43725E3FE997CE6FA78C3391819BDB7A2DF3"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose40",
+      "address": "90:DB8E",
+      "kind": "Data",
+      "bytes": 161,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 40.",
+      "sha256": "6FD8811B712AD46BA91F896FAFB8C7A98FEB79DC6ADDC3A2450A2A07FC871470"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose41",
+      "address": "90:DC2F",
+      "kind": "Data",
+      "bytes": 161,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 41.",
+      "sha256": "873569433DEBB9FBDF57BC8818771CA222C612C9CAF7CA6204097239AB6D9A7A"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose42",
+      "address": "90:DCD0",
+      "kind": "Data",
+      "bytes": 153,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 42.",
+      "sha256": "ADB84ECEA41F3896A4D8856FAAC66D47E76BBFB64C4C18512B316595A3C70ABC"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose43",
+      "address": "90:DD69",
+      "kind": "Data",
+      "bytes": 117,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 43.",
+      "sha256": "C370F96048D9DCD66B6B4654B39872C8909FBC290321ABB3B092F99F3A9CD6BA"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose44",
+      "address": "90:DDDE",
+      "kind": "Data",
+      "bytes": 117,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 44.",
+      "sha256": "8F7456D8CA1DDA4DE2622674C415E628AF97E456F7F3E4C05A9E70576B3E8A7A"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose45",
+      "address": "90:DE53",
+      "kind": "Data",
+      "bytes": 125,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 45.",
+      "sha256": "A31FC3E1FDEFB48D2062F845F76D0C3316CACCF55A2A85117095A07E08768630"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose46",
+      "address": "90:DED0",
+      "kind": "Data",
+      "bytes": 125,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 46.",
+      "sha256": "6C310AC03F9135D8E732E81B82E07DA19F41989BA747C276E10A174684930ECE"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose47",
+      "address": "90:DF4D",
+      "kind": "Data",
+      "bytes": 117,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 47.",
+      "sha256": "A97AE7701EA94283E2968C7B1E9EB61E2B06D18F2147D78B58DA96BEBBF6CEBA"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose48",
+      "address": "90:DFC2",
+      "kind": "Data",
+      "bytes": 73,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 48.",
+      "sha256": "ECD9090D195010A240C96DA242626414459B4F480ADBD99916DA8FDE8D1D4D9E"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose49",
+      "address": "90:E00B",
+      "kind": "Data",
+      "bytes": 73,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 49.",
+      "sha256": "D8480581C3A041D962C0D64F01473C3F5ADCAD3D380E246A4946A06EDEBDF3C9"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose50",
+      "address": "90:E054",
+      "kind": "Data",
+      "bytes": 81,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 50.",
+      "sha256": "DB47E11FD90E5981F0706C6B17C132859FCE57ECF7888A4E0C9F796278566A14"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose51",
+      "address": "90:E0A5",
+      "kind": "Data",
+      "bytes": 81,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 51.",
+      "sha256": "E1F4440D215CC41452AC03C314B8E2CFDFD21E273A42D32D9FDD92D410AA3E7A"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose52",
+      "address": "90:E0F6",
+      "kind": "Data",
+      "bytes": 69,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 52.",
+      "sha256": "404B5A2D0741E76B75DCA1129D364CA8465F68DD067BA23AF25E4502221E2A41"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose53",
+      "address": "90:E13B",
+      "kind": "Data",
+      "bytes": 57,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 53.",
+      "sha256": "E9CA1DA6E9554410279AAF39736375AF76C804122D6AB4E49572E8622D358C4E"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose54",
+      "address": "90:E174",
+      "kind": "Data",
+      "bytes": 57,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 54.",
+      "sha256": "9D859D1AEB3FFDB3854F4AAE1E658CD04DB073C71394CD00C98CD29DBBB1F793"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose55",
+      "address": "90:E1AD",
+      "kind": "Data",
+      "bytes": 65,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 55.",
+      "sha256": "6B664C65F3062D682069B10A5FDABD724ACC25551BA5A0EF9AF5C8DEA01B857F"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose56",
+      "address": "90:E1EE",
+      "kind": "Data",
+      "bytes": 61,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 56.",
+      "sha256": "644CC3CB649EB6E341CC45716456353EBDB2256F92216B635B766909AB63E5FA"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose57",
+      "address": "90:E22B",
+      "kind": "Data",
+      "bytes": 53,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 57.",
+      "sha256": "6D64E92C45CE66E978DA52699D10590CDA8913141BBF3841EE198395A6E92B96"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose58",
+      "address": "90:E260",
+      "kind": "Data",
+      "bytes": 45,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 58.",
+      "sha256": "A160BE3068F79B8C92DDE0C5889B971662162581E1DD8274DB00B3C1AA108775"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose59",
+      "address": "90:E28D",
+      "kind": "Data",
+      "bytes": 45,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 59.",
+      "sha256": "BAA0D8085CF9BD3322FB3BDA89395CFB6F5EC2261821FF4B60E0614AF4690DA9"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose60",
+      "address": "90:E2BA",
+      "kind": "Data",
+      "bytes": 53,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 60.",
+      "sha256": "E27990C3BE330A3CAB9DEA9C2CA9D85182BFE4EAC49793932688715C91BE8CC9"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose61",
+      "address": "90:E2EF",
+      "kind": "Data",
+      "bytes": 57,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 61.",
+      "sha256": "F6861C3F47D04D0CE66DBD54BAC91523E5E5B6B52548B428ABD765327BF2F38F"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose62",
+      "address": "90:E328",
+      "kind": "Data",
+      "bytes": 57,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 62.",
+      "sha256": "F0DFF73648D97C2489530BE176AAAE6BE0E52B1D13ED42958620D518E76607CB"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose63",
+      "address": "90:E361",
+      "kind": "Data",
+      "bytes": 45,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 63.",
+      "sha256": "D34F8958346B9478003350B13AB1DF57C8B4BFD688F51652EF58B2E81A4F7D99"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose64",
+      "address": "90:E38E",
+      "kind": "Data",
+      "bytes": 73,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 64.",
+      "sha256": "B7D9269D97A0D1E16ADB5555B39FE46F8C127338813D7734AEE5815EC1A25ADC"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose65",
+      "address": "90:E3D7",
+      "kind": "Data",
+      "bytes": 157,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 65.",
+      "sha256": "51D27877DF125B4FECBD08C9C904E326E29128043D542E5D34B907EEBC3F1173"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose66",
+      "address": "90:E474",
+      "kind": "Data",
+      "bytes": 165,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 66.",
+      "sha256": "4EA45C4EC0C4B7D79F8EEB5EFDCB4050B12B74EB40E9ECC01F31DA351BB32363"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose67",
+      "address": "90:E519",
+      "kind": "Data",
+      "bytes": 165,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 67.",
+      "sha256": "13D04DC15B59379477591AA5B2C6C2145469BF5F07BDC9B2FED14F9211597C96"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose68",
+      "address": "90:E5BE",
+      "kind": "Data",
+      "bytes": 165,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 68.",
+      "sha256": "BBC167DAB6300DCCD45142E4C79DE436C60287F6DBF06D47471B4C6A54B458B9"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose69",
+      "address": "90:E663",
+      "kind": "Data",
+      "bytes": 165,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 69.",
+      "sha256": "25A0A774522D0AFD8C4660A19E1C802F4D6344D5C89EA51AF74EE4F4B35D5FF6"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose70",
+      "address": "90:E708",
+      "kind": "Data",
+      "bytes": 157,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 70.",
+      "sha256": "B64E63E5E5D02FB1A3148C9BA086C180F4406F57CE6CFF52A0F6E18C2815C3FC"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose71",
+      "address": "90:E7A5",
+      "kind": "Data",
+      "bytes": 165,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 71.",
+      "sha256": "F6782AEC5C14839F5D0CEEE86F45A251DC7E499A3687D115AC43E695708BDF13"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose72",
+      "address": "90:E84A",
+      "kind": "Data",
+      "bytes": 73,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 72.",
+      "sha256": "4844F220FFA0588DC29F8579E6EB169AC12A454AFD71C38FFF102E05CAF0A490"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose73",
+      "address": "90:E893",
+      "kind": "Data",
+      "bytes": 73,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 73.",
+      "sha256": "FF8F04FD38559BD3C1DE6CCE9608065D6AD078CADECB52EF7F6B2C510C194DEF"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose74",
+      "address": "90:E8DC",
+      "kind": "Data",
+      "bytes": 9,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 74.",
+      "sha256": "4121C5ECE03D101ECCF9CE780706C7B51CE1BE3C443604292665CE68FFAB2EA1"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose75",
+      "address": "90:E8E5",
+      "kind": "Data",
+      "bytes": 33,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 75.",
+      "sha256": "6B26B6E66BD5A72DA8F6CA5AA251758DBD37E6EE4ADA64868FA371BC1B2227ED"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose76",
+      "address": "90:E906",
+      "kind": "Data",
+      "bytes": 33,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 76.",
+      "sha256": "2426A4790BBE9C598F3C95675428B0757EA659BA84246FDF5081553F20C8A7D6"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose77",
+      "address": "90:E927",
+      "kind": "Data",
+      "bytes": 29,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 77.",
+      "sha256": "91E7B229AC95B0B62558B1892F775067881FC00D4052E460C1B639A0A367CFD4"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose78",
+      "address": "90:E944",
+      "kind": "Data",
+      "bytes": 21,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 78.",
+      "sha256": "54D19FB7DDEBF199A8E0D1FE317D602019A5E6D78BC5081EA8F32516C8703490"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose79",
+      "address": "90:E959",
+      "kind": "Data",
+      "bytes": 21,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 79.",
+      "sha256": "E0379B26D92B1200897A0A2E513D81A8D9A47E6D06999BF33F45683EFA536397"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose80",
+      "address": "90:E96E",
+      "kind": "Data",
+      "bytes": 21,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 80.",
+      "sha256": "F2C44EED6BBA2D07FD9D75631922331064871E7D14165E3A2DE1BF1FD8FDE4F1"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose81",
+      "address": "90:E983",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 81.",
+      "sha256": "A9C18E84ACCD5DCBDB601A4E11EF0089F2BDED03FA732D0CAFF87327B120EF08"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose82",
+      "address": "90:E988",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 82.",
+      "sha256": "EBD03C4BE114DED587CA7AEAC82137F83ED5C657105DADE2E2670AED424E1B87"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose84",
+      "address": "90:E98D",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 84.",
+      "sha256": "3D9500A8FFC0E1B95F814BBEA02F6CD8B76CA33951691495EB96C743A240FB10"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose85",
+      "address": "90:E992",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 85.",
+      "sha256": "319A3F68AF68715ED783AEF86195594E435EB033169116765C0E18ECC06A568B"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose86",
+      "address": "90:E997",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 86.",
+      "sha256": "74FF8FCA1E592F8D204FB6BA479856D94B4FFE1BAF6CA82ABA6B13C684130528"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose87",
+      "address": "90:E99C",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 87.",
+      "sha256": "6BC41BE8FFD09DBD92EC43BA8E2EE0D8E6AD5962A6D80CF4197D726F1CBEA35D"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose88",
+      "address": "90:E9A1",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 88.",
+      "sha256": "72A667B0199C84F08682C516022D54622344E6E24B83AA028B51C1C75CCD1547"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose89",
+      "address": "90:E9A6",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 89.",
+      "sha256": "C3018BFBDFB71CD258B184C380E0FD9457C0C3505A6D14A083BC6E20B2AF5A1C"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose90",
+      "address": "90:E9AB",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 90.",
+      "sha256": "053AAF03610B28FB770CF787853E540156DB91E8C4F1406B42B29EFBB544197A"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose91",
+      "address": "90:E9B0",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 91.",
+      "sha256": "046129120B630E66E9A31C86220E92879273E186866994C0E98FCD95A1864EB3"
+    },
+    {
+      "name": "LaunchOctopus.BodyPose92",
+      "address": "90:E9B5",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 92.",
+      "sha256": "F4537A8DDE8BF799129ACD9B9B62A8956A58BF47F5A0A5A8CD2BDF973626D7ED"
+    },
+    {
+      "name": "LaunchOctopus.VortexPose00",
+      "address": "90:E9BA",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 0.",
+      "sha256": "63ECD93FB33F88092239B1DE240A92F49DC72BD33F2F68A48B9502FD34983720"
+    },
+    {
+      "name": "LaunchOctopus.VortexPose01",
+      "address": "90:E9BF",
+      "kind": "Data",
+      "bytes": 13,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 1.",
+      "sha256": "4817D443A37C0A5585DA1E8A6F3251A13C0A3E75DF91AC673D68BB3DCE724ADF"
+    },
+    {
+      "name": "LaunchOctopus.VortexPose02",
+      "address": "90:E9CC",
+      "kind": "Data",
+      "bytes": 25,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 2.",
+      "sha256": "9303B349F7C50175CDA104D09B82D30F59B7112D92E13236DFAA068C474BA691"
+    },
+    {
+      "name": "LaunchOctopus.VortexPose03",
+      "address": "90:E9E5",
+      "kind": "Data",
+      "bytes": 37,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 3.",
+      "sha256": "A0E324DFF7ED665DBBE3AF451C3B8AF1A02D5FAB8B2880E57E832D940B7B9F72"
+    },
+    {
+      "name": "LaunchOctopus.VortexPose04",
+      "address": "90:EA0A",
+      "kind": "Data",
+      "bytes": 49,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 4.",
+      "sha256": "59918B881D2BAB4D07BE7721B9C9B8743822853A895B2D77F9E6C1F26EFD05AD"
+    },
+    {
+      "name": "LaunchOctopus.VortexPose05",
+      "address": "90:EA3B",
+      "kind": "Data",
+      "bytes": 61,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 5.",
+      "sha256": "6816B9D7151DC90C9EC82A28CDA2794A6B6F5C832459BEDA59669C5B78CF18F5"
+    },
+    {
+      "name": "LaunchOctopus.VortexPose06",
+      "address": "90:EA78",
+      "kind": "Data",
+      "bytes": 73,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 6.",
+      "sha256": "32416A5A8FC90089140B3E1DBB999BE18FF170241D1BE8FFC5C52589F66E457E"
+    },
+    {
+      "name": "LaunchOctopus.VortexPose07",
+      "address": "90:EAC1",
+      "kind": "Data",
+      "bytes": 85,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 7.",
+      "sha256": "50AB3C6CD36E3D422984EF6A56CC1047225C726251432E2955F32ACE2A05CEC3"
+    },
+    {
+      "name": "LaunchOctopus.VortexPose08",
+      "address": "90:EB16",
+      "kind": "Data",
+      "bytes": 97,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 8.",
+      "sha256": "FA216C73660A54138D4A51120338E5DB61C9F3FDF4A6A7B1CF2622624C047707"
+    },
+    {
+      "name": "LaunchOctopus.VortexPose09",
+      "address": "90:EB77",
+      "kind": "Data",
+      "bytes": 109,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 9.",
+      "sha256": "6802D8550ED3D788E841292738C6E25099F97F729DEECA1FDC33135BD174D900"
+    },
+    {
+      "name": "LaunchOctopus.VortexPose10",
+      "address": "90:EBE4",
+      "kind": "Data",
+      "bytes": 121,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 10.",
+      "sha256": "70198CCAFCE6082F07016A8E4F3AEE210B22F914798BB1F970D17D3290D62F64"
+    },
+    {
+      "name": "LaunchOctopus.VortexPose11",
+      "address": "90:EC5D",
+      "kind": "Data",
+      "bytes": 133,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 11.",
+      "sha256": "1736C8A84B92A7B19EE2F8F507BB72B378129A92C0FD0104264A7B5320DDEBF2"
+    },
+    {
+      "name": "LaunchOctopus.VortexPose12",
+      "address": "90:ECE2",
+      "kind": "Data",
+      "bytes": 145,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 12.",
+      "sha256": "79D254A49F45B490D8F11C5CDFE750D57B288F760637AF069E888463C821A962"
+    },
+    {
+      "name": "LaunchOctopus.VortexPose13",
+      "address": "90:ED73",
+      "kind": "Data",
+      "bytes": 145,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 13.",
+      "sha256": "16740DC67E4A59457CFA506EC7B35184B54C4B52A0DC740B2268DB8C0F13E71C"
+    },
+    {
+      "name": "LaunchOctopus.VortexPose14",
+      "address": "90:EE04",
+      "kind": "Data",
+      "bytes": 145,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 14.",
+      "sha256": "91DB106E607E868F189CF06F4A906AD58BCD4FD904BBB6476D38FC58EA6F3C2A"
+    },
+    {
+      "name": "LaunchOctopus.VortexPose15",
+      "address": "90:EE95",
+      "kind": "Data",
+      "bytes": 145,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 15.",
+      "sha256": "C54095980970D733E98E1475D54CCA41D2590B73EEA9AAE7CE4B017EAC06AD8B"
+    },
+    {
+      "name": "LaunchOctopus.BodyScripts",
+      "address": "AF:D4A2",
+      "kind": "Data",
+      "bytes": 74,
+      "encoding": "u16le",
+      "description": "Relative selector offsets.",
+      "sha256": "CF8E1C47E759EC9C6126A102406F0CE4B7A934AF957193E575EEBB4946B20561"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector00",
+      "address": "AF:D4EC",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 0 including its signed loop delta.",
+      "sha256": "7300E88A8D08564334B8C915BA5A7A95DAC8C754472002C368F1EA2AC6DBEA6B"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector01",
+      "address": "AF:D4F1",
+      "kind": "Data",
+      "bytes": 20,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 1 including its signed loop delta.",
+      "sha256": "3A6EF1791BB121803D5928A06C3AE9CA90B84B00B74D85B5ED4F9E47948CD330"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector02",
+      "address": "AF:D505",
+      "kind": "Data",
+      "bytes": 62,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 2 including its signed loop delta.",
+      "sha256": "F4ADE5C0798AFF4204073DD145DE91F4F205BA7AA969C55B862CBA9039941774"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector03",
+      "address": "AF:D543",
+      "kind": "Data",
+      "bytes": 44,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 3 including its signed loop delta.",
+      "sha256": "B00AC351138B1E42F4C31A98D40215A679F7801552C5CB770179E6B0A590BEA7"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector04",
+      "address": "AF:D56F",
+      "kind": "Data",
+      "bytes": 26,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 4 including its signed loop delta.",
+      "sha256": "45DB3EF59F9ABD9CAAC878636A9F928B297C2C2E3ADA501D74FDF5220D39E16A"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector05",
+      "address": "AF:D589",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 5 including its signed loop delta.",
+      "sha256": "71A10C289588D2301F5A67375A95DED05028A1E6A59CB95EF11642352612EFE5"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector06",
+      "address": "AF:D59A",
+      "kind": "Data",
+      "bytes": 26,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 6 including its signed loop delta.",
+      "sha256": "252A066FB92109AC1D861D6A7F3D2E03584F0C9644B6EBE7675D11A1DC454344"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector07",
+      "address": "AF:D5B4",
+      "kind": "Data",
+      "bytes": 26,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 7 including its signed loop delta.",
+      "sha256": "9DB91A12E1E4CA38EE0EC446845B214896F4CD3BA676DA2FDEBA5598F5494BC5"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector08",
+      "address": "AF:D5CE",
+      "kind": "Data",
+      "bytes": 26,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 8 including its signed loop delta.",
+      "sha256": "5E860269813FF85EB81BBC5283B8693AF7B417BCB9D6E8BA956565CC78E4A034"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector09",
+      "address": "AF:D5E8",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 9 including its signed loop delta.",
+      "sha256": "3A8175AE9E708BCC9456F7FAE9B5612B6EDE13F19155C266436741C41F4F507E"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector10",
+      "address": "AF:D5F6",
+      "kind": "Data",
+      "bytes": 26,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 10 including its signed loop delta.",
+      "sha256": "E51179B160278E4F94965B0D8332819ED39EE78E1B8D5535AF294567F5D10090"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector11",
+      "address": "AF:D610",
+      "kind": "Data",
+      "bytes": 26,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 11 including its signed loop delta.",
+      "sha256": "27059432D47EAC6C44279ECF36F209AB14852B32BEE840C39A9FEF6DBA5F8E14"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector12",
+      "address": "AF:D62A",
+      "kind": "Data",
+      "bytes": 26,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 12 including its signed loop delta.",
+      "sha256": "77A344F3873E07EB311CF78B0EBAC252989128AFB20D6F2BE321AA85EC8BEAC1"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector13",
+      "address": "AF:D644",
+      "kind": "Data",
+      "bytes": 26,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 13 including its signed loop delta.",
+      "sha256": "A13FBC2A19ADF829C148B398B73BA8B35317C62E55CF2FA19B298B1751EC8E9B"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector14",
+      "address": "AF:D65E",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 14 including its signed loop delta.",
+      "sha256": "38D16C1B80A349AB94B04ED36CD1054AF17E4900F8EDB8B6BB2D81B779399C56"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector15",
+      "address": "AF:D666",
+      "kind": "Data",
+      "bytes": 23,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 15 including its signed loop delta.",
+      "sha256": "1679F14CC02BA077CDB62C6E1873FF853E249D2C921CB19CCB5C34DCCC0A5A85"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector16",
+      "address": "AF:D67D",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 16 including its signed loop delta.",
+      "sha256": "7B24CA055BD2C90052361EA11F775CEB30DD42D426DC7A7430173071C5639573"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector17",
+      "address": "AF:D682",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 17 including its signed loop delta.",
+      "sha256": "19822C43726FB0FB8FA7A07F2D705FDFDD57D37CDE1E0EF90886E983900BA725"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector18",
+      "address": "AF:D690",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 18 including its signed loop delta.",
+      "sha256": "533A4FB39DFBAC6EEFA15C023FA60369E1E90234292DA479B1078EDBB61B2ACB"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector19",
+      "address": "AF:D69E",
+      "kind": "Data",
+      "bytes": 11,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 19 including its signed loop delta.",
+      "sha256": "13A72B88E7258AAC70119866A1FE0E5306E44DB8F42D8C378B8BD0BB290A2A20"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector20",
+      "address": "AF:D6A9",
+      "kind": "Data",
+      "bytes": 11,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 20 including its signed loop delta.",
+      "sha256": "81A1669AF18709BF8051712A3210BF21928993602B987888EBC1300C38EA130C"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector21",
+      "address": "AF:D6B4",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 21 including its signed loop delta.",
+      "sha256": "E39CB9244FDEBA728C94220776EE18CCB8997C33FC60FB1DD6881B7B6C1F9710"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector22",
+      "address": "AF:D6B9",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 22 including its signed loop delta.",
+      "sha256": "F81E7AE1C1FF8CE54883164CC1B1AD103089C20F11451666AAFA243F64165168"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector23",
+      "address": "AF:D6BE",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 23 including its signed loop delta.",
+      "sha256": "CAF74E44BE7388FE48D4D80FEB6C09CB8703D87F02DA3723F34CE1505B0E175B"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector24",
+      "address": "AF:D6C3",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 24 including its signed loop delta.",
+      "sha256": "57DC9F718901CB90895178836EDCEB57D4EEF721A5F427CD89A7DF7C27488029"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector25",
+      "address": "AF:D6C8",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 25 including its signed loop delta.",
+      "sha256": "DEA67D442FC01C0EFA2872E6694B49D6149A5DED536F7B86B894CDC4152F5C3B"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector26",
+      "address": "AF:D6CD",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 26 including its signed loop delta.",
+      "sha256": "E51127C990C80045BFF69B45F40A6D4C6CAB2F5DDAA6FE6DCF6F901EC1CAFA1A"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector27",
+      "address": "AF:D6D2",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 27 including its signed loop delta.",
+      "sha256": "78C76B047BDF2CBDB7EE3A9CFBF030828B30B23D8399D0928ED853BA03B230C8"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector28",
+      "address": "AF:D6D7",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 28 including its signed loop delta.",
+      "sha256": "A0735AEAA3942CD0EF4210819E4FC00F10B1D9FA9EF4434B9ED49CDE822A20B3"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector29",
+      "address": "AF:D6DC",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 29 including its signed loop delta.",
+      "sha256": "5029233D8E0A1EFFD1AB3A4A2E617F922E52D4B57CE50667FECCA36C7047925A"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector30",
+      "address": "AF:D6E1",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 30 including its signed loop delta.",
+      "sha256": "BA295C4ECFBDDE7DEF4C679529CC964CC6333C28D7E984120D6F0E9EEA872ED8"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector31",
+      "address": "AF:D6E6",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 31 including its signed loop delta.",
+      "sha256": "90BDD29D37D672516F1967BD0658BA7BC505874279722727333B93C6405A387F"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector32",
+      "address": "AF:D6EB",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 32 including its signed loop delta.",
+      "sha256": "84DCE6595EC45C9A71041C2A361C7999CC0626931CF6B1B247EC5AEFF698B716"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector33",
+      "address": "AF:D6F0",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 33 including its signed loop delta.",
+      "sha256": "755797D01C2F65DB236078D99BA233BE0FD04904F9837039262691977C595230"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector34",
+      "address": "AF:D6F5",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 34 including its signed loop delta.",
+      "sha256": "784CEE9A8177FDA081FBBD3248F3EEC7D56CB7BBE661C8048CB6560A33B4FFDE"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector35",
+      "address": "AF:D6FA",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 35 including its signed loop delta.",
+      "sha256": "E8291BC1359E91E27AAAF22C006742A15F021B687F42C27864A7B6129623D55A"
+    },
+    {
+      "name": "LaunchOctopus.BodySelector36",
+      "address": "AF:D6FF",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 36 including its signed loop delta.",
+      "sha256": "F1010DE8101C7159B30388E7971B384BD3E20B91BBEC7A3561EC85908A27188B"
+    },
+    {
+      "name": "LaunchOctopus.VortexScripts",
+      "address": "AF:D704",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "u16le",
+      "description": "Relative selector offsets.",
+      "sha256": "B354ABF3CF8B8449E1D058E4E59A7F13864D142F8C81F2116967D3474E0A6155"
+    },
+    {
+      "name": "LaunchOctopus.VortexSelector00",
+      "address": "AF:D70A",
+      "kind": "Data",
+      "bytes": 68,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 0 including its signed loop delta.",
+      "sha256": "0ED4EC6ECC9A41287E37CBAD268E37844A0E206768A340DA666C474E0877A6D2"
+    },
+    {
+      "name": "LaunchOctopus.VortexSelector01",
+      "address": "AF:D74E",
+      "kind": "Data",
+      "bytes": 26,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 1 including its signed loop delta.",
+      "sha256": "46A2187E9AAE343FDA47FD37C311ABDF8133D2C4EB37139251CD0DDD46044AA7"
+    },
+    {
+      "name": "LaunchOctopus.VortexSelector02",
+      "address": "AF:D768",
+      "kind": "Data",
+      "bytes": 68,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 2 including its signed loop delta.",
+      "sha256": "3A2CFF72FF6145E09216CAF50519B7B65C6CEE3166BD77E80B817DD534D591CE"
+    }
+  ]
+}

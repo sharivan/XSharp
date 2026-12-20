@@ -33,7 +33,7 @@ public static class X1MammothArtExporter
             0x8D83BA, 78, 30, 0xAFA637, paletteBytes: 32);
         X1BossArtExporter.Export(rom, output, "MammothFlame", "mammoth", 4, 4, 5, 0x15E, 12,
             0x8D85AF, 13, 3, 0xAFAA93, slot: 0x60, paletteBytes: 32,
-            // Only selectors 0 and 2 run here. The unused extinguish script needs a tile not loaded by this room.
+            // Keep the runtime subset for selectors 0 and 2. The transfer also covers the unused poses.
             select: index => index <= 5 || index >= 10);
 
         var belts = new StringBuilder("""
@@ -86,7 +86,8 @@ internal static class X1BossArtExporter
             rom.Number(graphics, 2), "x1").Bytes;
         var poses = SpriteExtractor.Frames(rom, assemblyId);
         var used = poses.Frames.Where(f => select?.Invoke(f.Index) ?? true).ToArray();
-        var sheet = SpriteExtractor.ComposeSheet(used, GraphicsDecoder.Tiles4Bpp(raw),
+        var tiles = X1ObjectTransfer.Arrange(rom, gfx, GraphicsDecoder.Tiles4Bpp(raw));
+        var sheet = SpriteExtractor.ComposeSheet(used, tiles,
             GraphicsDecoder.Palette(palette.Raw));
         if (poses.Table != table || poses.Frames.Count != frames || sheet.Frames.Any(f => f.MissingTiles.Length != 0))
             throw new InvalidDataException($"Incomplete {name} OAM or graphics.");

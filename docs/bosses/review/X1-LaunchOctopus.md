@@ -23,6 +23,33 @@ The body span $81:C429–CAF5 has SHA-256
 The selector, decision, offset and launch tables at $86:C61B–C6FC have SHA-256
 `1bfcd772c66a5791ac802e2eb828a25febd699b6b98c8cac6406e69def6be481`.
 
+## Static OBJ transfers
+
+The 24 bytes at $86:B805 (stage 01, load 08) and $86:B093 (stage 11,
+load 07) are identical. The final two records select graphics 6A and 6B.
+The loader at $80:B171 reads a relative word from $86:F1B7 + 2 × ID.
+Each command consumes its first byte times 16 bytes from the source. The
+low seven bits of the second byte give the high byte of the destination
+word offset. Bit 7 ends the list. A leading FF waits for another transfer
+queue while retaining the source cursor. For these OBJ layouts the origin
+relative to the record is $6000 words. One 4bpp tile occupies 16 words.
+
+| ID | Commands | Packed source tiles (decimal) | Relative OBJ slots (decimal) |
+| --- | --- | --- | --- |
+| 6A | $86:F472 | 0–210 | 0–210 in four runs |
+| 6B | $86:F47D | 0–11, 12–23 | 0–11, 16–27 |
+
+Slots 12–15 of the vortex were never written by this upload. Reading the
+packed source as OBJ memory shifted the lower halves of the large objects
+and incorrectly reported slots 24–27 as absent. A gap remains a missing tile
+if referenced. No assumption about the previous contents of VRAM is needed.
+
+Run `EnemyExtractor --rom <X1-USA.sfc> --x1-object-layout 6B` to inspect
+the transfer indices. The [source catalog](../../../MegaEDXCore/Research/mmx1-launch-octopus.json)
+records the script directories, individual selectors and pose spans. The
+layout regression uses synthetic tile data and the real assembly indices
+for all 93 body and 16 vortex poses. This checks address coverage only.
+
 ## Host contract and limits
 
 One call represents a scheduled actor update. The host owns actual animation

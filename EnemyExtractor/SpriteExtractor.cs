@@ -161,7 +161,7 @@ public static class SpriteExtractor
                     int sx = (part.Flags & 0x40) != 0 ? part.Size - 1 - x : x;
                     int sy = (part.Flags & 0x80) != 0 ? part.Size - 1 - y : y;
                     int tile = part.Tile - tileBias + sx / 8 + (sy / 8) * 16;
-                    if (tile < 0 || tile >= tiles.Length)
+                    if (tile < 0 || tile >= tiles.Length || tiles[tile].Length != 64)
                     {
                         missing.Add(tile);
                         continue;

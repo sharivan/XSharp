@@ -12,9 +12,15 @@ records the addresses, lengths and source hashes.
 The two records starting at $86:B615 recur at $86:B0D7. Graphics 01 and 05
 use palette rows 015A and 015E. Assembly 06 provides the body, the detachable
 trunk, the oil and the fire shot. The burning puddle switches to assembly 0C.
-The latter runs selector 2 then 0. Selector 1 includes pose 7, which requests
-tile 3E outside the 62-tile resource loaded in this room. The sheet therefore
-contains only poses 0–5 and 10–12 with explicit native indices. Tests walk
+The latter runs selector 2 then 0. Its runtime sheet contains poses 0–5
+and 10–12 with explicit native indices. The earlier claim that pose 7
+referenced an unavailable tile was incorrect. At $86:F33A the three OBJ
+transfers write slots 00–1F, 20–2E and 30–3E. Slot 2F remains unwritten.
+The last source tile thus reaches slot 3E. Using consecutive indices instead
+shifted the bottom tiles of active poses 0, 4, 11 and 12. The static layout
+test covers all 13 poses, including those outside the two active scripts.
+See the [OBJ transfer review](../X1-LaunchOctopus.md#static-obj-transfers).
+Tests walk
 all 25 combat selectors of assembly 06 and both used selectors of assembly 0C
 for 512 ticks each. They compare pose, marker bits and remaining time.
 
