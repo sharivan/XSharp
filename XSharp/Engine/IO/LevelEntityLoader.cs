@@ -42,7 +42,7 @@ internal static class LevelEntityLoader
         ["boss_drex"] = (engine, subid, origin) => Resolve(engine.AddDRex(subid, origin)),
         ["boss_flame_mammoth"] = (engine, subid, origin) => Resolve(engine.AddObjectEvent(0x0C, subid, origin)),
         ["boss_jedi_sigma"] = (engine, subid, origin) => Resolve(engine.AddJediSigma(origin)),
-        ["boss_launch_octupus"] = (engine, subid, origin) => Resolve(engine.AddLaunchOctupus(subid, origin)),
+        ["boss_launch_octupus"] = (engine, subid, origin) => Resolve(engine.AddObjectEvent(0x07, subid, origin)),
         ["boss_rangda_bangda"] = (engine, subid, origin) => Resolve(engine.AddRangdaBangda(subid, origin)),
         ["boss_ride_armor_vile"] = (engine, subid, origin) => Resolve(engine.AddRideArmorVile(subid, origin)),
         ["boss_spirk_mandrill"] = (engine, subid, origin) => Resolve(engine.AddObjectEvent(0x31, subid, origin)),

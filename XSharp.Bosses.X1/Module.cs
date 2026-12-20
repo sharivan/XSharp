@@ -26,6 +26,15 @@ public sealed class X1BossesModule : IGameContentModule
             ship.Place(respawnable: false);
             return ship;
         }, typeof(BeeBlader));
+        registry.Register(OriginalGame.X1, 0x07, (engine, variant, origin) =>
+        {
+            if (engine.CurrentStage != 11)
+                return engine.CreateBoss<Octopus>(origin)?.Target;
+
+            Octopus body = engine.Entities.Create<Octopus>(new { Origin = origin, Fortress = true, SpawnOnCameraColumn = true });
+            body?.Place(respawnable: false);
+            return body;
+        }, typeof(Octopus));
         registry.Register(OriginalGame.X1, 0x0C, (engine, variant, origin) =>
         {
             if (engine.CurrentStage != 11)

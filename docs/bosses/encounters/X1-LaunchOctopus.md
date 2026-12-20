@@ -1,6 +1,9 @@
 # X1 Launch Octopus encounter
 
-X1 USA `449A00631208FBCC8D58209E66D0D488674B7FB1`. Stages and native event numbers are decimal. IDs and subtypes are hex. Static review only.
+X1 USA `449A00631208FBCC8D58209E66D0D488674B7FB1`. Stages and native event numbers are decimal. IDs and subtypes are hex. The source checklist below predates the
+[packaged tests](../review/X1-LaunchOctopus.md#packaged-encounters).
+The running adapter uses the shared boss door and defeat services. The checklist
+records investigation targets and does not certify whole-scene parity.
 
 ## Admission, camera and room exit
 
@@ -26,7 +29,7 @@ X1 USA `449A00631208FBCC8D58209E66D0D488674B7FB1`. Stages and native event numbe
 - Bind the allocation callback to separate native pools. $82:8358 has eight projectile slots at $1428 for torpedo `1E` and vortex `1D`. $82:8321 has fifteen enemy slots at $0E68 for homing actor `08`. $82:82D3 has 31 effects at $1928. Stop each descending batch on first allocation failure.
 - Give each `Projectile` its own clock. Torpedoes (radii 6,3) check player before weapon at $87:8572. Missiles (offset 4,4 and radii 4,4) check owner HP first, then weapon before player at $81:CBE6. Both deal 2. A missile retires silently on player contact. For `Outcome.Exploded`, queue 23 before `SpawnX1ImpactExplosion`.
 - `Vortex` starts at camera top + 80. Queue 31 on pulse 2 and every 30 thereafter ($87:843F). Apply the last pull on owner loss. A failed spawn still changes the body collider.
-- `LoseArms` attempts fragments 3 through 0 at $81:CAD2. Pair `FindFreeX1SmallEffectSlot` with `RetainX1SmallEffectPosition` before the next reservation. Fragment movement still needs a host. No separate cut cue was found in this allocation routine.
+- `LoseArms` attempts fragments 3 through 0 at $81:CAD2. Pair `FindFreeX1SmallEffectSlot` with `RetainX1SmallEffectPosition` before the next reservation. The host is now `OctopusFragment` in `OctopusShot.cs`. No separate cut cue was found in this allocation routine.
 - Precache X1 Common with `PrecacheNativeSoundContext`. Request 1E via `PlayNativeSound` once after any successful torpedo ($81:CA5C), but before the first homing attempt ($81:C8E2) even at zero capacity. Track the successful torpedo count separately. Queue 4F on `DrainOne` even at the HP cap, 0C on fill and 13 on qualifying damage, once each.
 - Use `PrecacheNativeMusic` and `PlayNativeMusic` for 2E ($81:C455) and 1E ($81:C52B) under the music gate. On refight completion $81:C9C4 resumes 1C with F5/03. Override `OnPlayBossBattleOST` and `PlayExplosionLoop` so legacy audio cannot replace the native track.
 - Extend `X1LaunchOctopusControlTests` through the map host. Check partial pools, simultaneous projectile contacts, drain at the HP cap, snapshot restore with active children and exactly one victory or gate transition. Audit `NativeSoundRequested` and `NativeMusicRequested` without a device.

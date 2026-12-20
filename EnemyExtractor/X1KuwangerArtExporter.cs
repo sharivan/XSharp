@@ -68,6 +68,17 @@ public static class X1MammothArtExporter
     }
 }
 
+public static class X1OctopusArtExporter
+{
+    public static void Export(RomImage rom, string output)
+    {
+        X1BossArtExporter.Export(rom, output, "Octopus", "octopus", 1, 8, 0x6A, 0x13E, 0x76,
+            0x8DA01F, 93, 37, 0xAFD4A2, paletteBytes: 128);
+        X1BossArtExporter.Export(rom, output, "OctopusVortex", "octopus", 1, 8, 0x6B, 0x146, 0x77,
+            0x8DA136, 16, 3, 0xAFD704, slot: 0x60, paletteBytes: 32);
+    }
+}
+
 internal static class X1BossArtExporter
 {
     internal static void Export(RomImage rom, string output, string name, string option, int stage, int load,

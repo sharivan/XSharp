@@ -27,7 +27,20 @@ public sealed class LaunchOctopusControl
     public readonly record struct Input(ushort PlayerX, ushort PlayerY = 0, byte PlayerHealth = 32,
         byte Random = 0, byte Marker = 0, bool NewPose = false, byte? WeaponIndex = null,
         bool CanCapture = false, bool EscapeInput = false, bool AlreadyCleared = false,
-        bool Rematch = false, DefeatStep Defeat = default);
+        bool Rematch = false, DefeatStep Defeat = default, bool CancelCapture = false, int CustomDamage = 0)
+    {
+        internal IFrame? Frame { get; init; }
+    }
+
+    // Only synchronous services. No callbacks or engine references survive an update.
+    internal interface IFrame
+    {
+        byte RandomByte();
+        void Select(byte selector, bool save);
+        Input Animate(Input input);
+        bool CanCapture();
+        Input AfterMotion(Input input);
+    }
 
     public Phase State { get; private set; }
     public Attack Action { get; private set; }
@@ -53,6 +66,8 @@ public sealed class LaunchOctopusControl
     private Attack interrupted;
     private byte savedSelector;
 
+    private LaunchOctopusControl() { }
+
     public LaunchOctopusControl(ushort x, ushort y, bool right = false)
     {
         XSubpixels = x << 8;
@@ -65,7 +80,7 @@ public sealed class LaunchOctopusControl
     {
         int roll = random & 31;
         if (disarmed)
-            return roll < (distance < 80 ? 11 : distance < 128 ? 22 : 16)
+            return roll < (distance < 80 ? 11 : distance < 128 ? 21 : 14)
                 ? Attack.JumpVolley : Attack.StandingVolley;
         (int jump, int whirl, int homing) = distance < 80 ? (6, 10, 24)
             : distance < 128 ? (14, 20, 28) : (6, 20, 26);
@@ -74,7 +89,7 @@ public sealed class LaunchOctopusControl
     }
 
     // Normal resistance row 12. Row 5 ignores ordinary hits, row 0 reflects them.
-    private int WeaponDamage(byte index) => index switch
+    internal int WeaponDamage(byte index) => index switch
     {
         >= 30 => throw new ArgumentOutOfRangeException(nameof(index)),
         27 => 127,
@@ -119,6 +134,7 @@ public sealed class LaunchOctopusControl
                 return result | Effects.Draw;
             case Phase.Battle:
                 Battle();
+                input = input.Frame?.AfterMotion(input) ?? input;
                 Receive();
                 return result | Effects.Draw;
             case Phase.Defeat:
@@ -137,10 +153,15 @@ public sealed class LaunchOctopusControl
                 return result;
         }
 
-        void Animate() => result |= Effects.AdvanceAnimation;
+        void Animate()
+        {
+            result |= Effects.AdvanceAnimation;
+            input = input.Frame?.Animate(input) ?? input;
+        }
 
         void Select(byte selector)
         {
+            input.Frame?.Select(selector, (result & Effects.SaveAnimation) != 0);
             Selector = selector;
             result |= Effects.SetAnimation;
         }
@@ -174,7 +195,7 @@ public sealed class LaunchOctopusControl
         void NextAttack()
         {
             result |= Effects.UseRandom;
-            Action = Choose(System.Math.Abs(X - input.PlayerX), Disarmed, input.Random);
+            Action = Choose(System.Math.Abs(X - input.PlayerX), Disarmed, input.Frame?.RandomByte() ?? input.Random);
             Step = 0;
         }
 
@@ -280,7 +301,7 @@ public sealed class LaunchOctopusControl
                 result |= Effects.UseRandom;
                 Step = 2;
                 Horizontal = Right ? (short) 384 : (short) -384;
-                Upward = (input.Random & 3) switch { 0 => 1222, 1 => 1365, 2 => 1493, _ => 1611 };
+                Upward = ((input.Frame?.RandomByte() ?? input.Random) & 3) switch { 0 => 1222, 1 => 1365, 2 => 1493, _ => 1611 };
                 Gravity = 44;
                 Pose(2);
                 return;
@@ -414,7 +435,7 @@ public sealed class LaunchOctopusControl
                     Move(verticalOnly: true);
                     if (Resolve().Floor)
                         Rise();
-                    else if (input.PlayerHealth > 0 && input.CanCapture && input.PlayerY >= Y)
+                    else if (input.PlayerHealth > 0 && input.PlayerY >= Y && (input.Frame?.CanCapture() ?? input.CanCapture))
                     {
                         Step = 6;
                         Select(9);
@@ -425,6 +446,12 @@ public sealed class LaunchOctopusControl
                     }
                     break;
                 case 6:
+                    if (input.CancelCapture)
+                    {
+                        result |= Effects.Release;
+                        Rise();
+                        break;
+                    }
                     result |= Effects.HoldPlayer;
                     Animate();
                     // $81:C7C4 subtracts 16 on an escape press, saturating only
@@ -485,9 +512,10 @@ public sealed class LaunchOctopusControl
 
         void Receive()
         {
-            if (input.WeaponIndex is byte weapon)
+            if (input.WeaponIndex.HasValue || input.CustomDamage > 0)
             {
-                int damage = WeaponDamage(weapon);
+                int damage = input.WeaponIndex is byte weapon ? WeaponDamage(weapon)
+                    : ExtendedCollider || Recovery > 0 ? 0 : input.CustomDamage;
                 if (damage == 0 && ExtendedCollider)
                     result |= Effects.ReflectWeapon;
                 if (damage >= Health)
@@ -506,9 +534,8 @@ public sealed class LaunchOctopusControl
                     interrupted = Action;
                     savedSelector = Selector;
                     Action = Attack.Hurt;
-                    Pose(4);
                     result |= Effects.SaveAnimation;
-                    if ((weapon is 13 or 22) && !Disarmed && --CutterHitsLeft == 0)
+                    if ((input.WeaponIndex is 13 or 22) && !Disarmed && --CutterHitsLeft == 0)
                     {
                         result |= Effects.LoseArms;
                         Pose(4);
@@ -519,6 +546,8 @@ public sealed class LaunchOctopusControl
                             if (allocate?.Invoke(new(ChildKind.ArmFragment, i, X, Y, Right)) != true)
                                 break;
                     }
+                    else
+                        Pose(4);
                 }
             }
             if (Recovery > 0 && (--Recovery & 3) == 0)
@@ -539,6 +568,8 @@ public sealed class LaunchOctopusControl
         public byte Selector { get; private set; }
         public byte PulseClock { get; private set; } = 2;
         public bool Finished { get; private set; }
+
+        private Vortex() { }
 
         public Vortex(ushort x, ushort viewTop)
         {
@@ -591,12 +622,14 @@ public sealed class LaunchOctopusControl
         public bool Locked { get; private set; }
         public Outcome Status { get; private set; }
 
-        public Projectile(Child child)
+        private Projectile() { }
+
+        public Projectile(Child child, byte fractionX = 0, byte fractionY = 0)
         {
             Kind = child.Kind;
             Index = child.Index;
-            XSubpixels = child.X << 8;
-            YSubpixels = (child.Y ?? throw new ArgumentException("Missing projectile origin.", nameof(child))) << 8;
+            XSubpixels = (child.X << 8) | fractionX;
+            YSubpixels = ((child.Y ?? throw new ArgumentException("Missing projectile origin.", nameof(child))) << 8) | fractionY;
             if (Kind == ChildKind.Torpedo)
             {
                 SetHeading((child.Right ? 8 : 24) + Index - 1);

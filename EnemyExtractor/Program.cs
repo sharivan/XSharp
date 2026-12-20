@@ -13,6 +13,7 @@ bool soundCalls = false;
 bool x1TerrainArt = false;
 bool x1SnowballArt = false;
 int? x1ObjectLayout = null;
+bool x1OctopusArt = false;
 bool x1MammothArt = false;
 bool x1ArmadilloArt = false;
 bool x1MandrillArt = false;
@@ -73,6 +74,10 @@ try
                 break;
             case "--x1-object-layout":
                 x1ObjectLayout = int.Parse(Next(), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+                break;
+
+            case "--x1-octopus-art":
+                x1OctopusArt = true;
                 break;
 
             case "--x1-mammoth-art":
@@ -268,6 +273,14 @@ try
             throw new ArgumentException("Tombot art requires --x1-tombot-art, one --rom and --output directory.");
         X1TombotArtExporter.Export(RomImage.Load(roms[0]), output);
         Console.WriteLine("Extracted native Tombot body/fragments OAM, palette and animation scripts.");
+        return 0;
+    }
+    if (x1OctopusArt)
+    {
+        if (roms.Count != 1 || output == null || args.Length != 5)
+            throw new ArgumentException("Launch Octopus art requires --x1-octopus-art, one --rom and --output directory.");
+        X1OctopusArtExporter.Export(RomImage.Load(roms[0]), output);
+        Console.WriteLine("Extracted Octopus poses, palettes and animation scripts.");
         return 0;
     }
     if (x1MammothArt)
@@ -522,6 +535,7 @@ static void Help() => Console.WriteLine("""
     EnemyExtractor --rom <X1-USA.sfc> --x1-tombot-art --output <directory>
     EnemyExtractor --rom <X1-USA.sfc> --x1-object-layout <hex>
         Prints static OBJ transfer addresses and source and destination tile ranges as JSON.
+    EnemyExtractor --rom <X1-USA.sfc> --x1-octopus-art --output <directory>
     EnemyExtractor --rom <X1-USA.sfc> --x1-kuwanger-art --output <directory>
     EnemyExtractor --rom <X1-USA.sfc> --x1-snow-shooter-art --output <directory>
       Extracts eleven Snow Shooter body/projectile frames and three animation selectors.

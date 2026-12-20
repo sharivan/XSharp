@@ -3,7 +3,9 @@
 The supplied US X1 image has SHA-1 `449A00631208FBCC8D58209E66D0D488674B7FB1`.
 The catalog identifies event 07. The enemy table at $80:F8F3 sends that entry
 through $80:F9EA to $81:C429. The optional controller uses the corrected
-spelling and leaves the legacy class and room alias untouched.
+spelling and retains the original editor alias `boss_launch_octupus`.
+Both the alias and numeric object 07 now pass through the content registry.
+The old class remains the fallback when the X1 module is absent.
 
 ## Source checks
 
@@ -22,6 +24,18 @@ The body span $81:C429–CAF5 has SHA-256
 `8612e77bb7246571512b719111490266c708d6edc5814fd6cd3bb28707d3f4ec`.
 The selector, decision, offset and launch tables at $86:C61B–C6FC have SHA-256
 `1bfcd772c66a5791ac802e2eb828a25febd699b6b98c8cac6406e69def6be481`.
+
+## Disarmed selection boundaries
+
+$81:C9F7 uses unsigned absolute distance. It selects offsets 00, 40 and
+20 for distances below 80, from 80 through 127, and at least 128.
+The arm-loss path adds 60 hex before adding the low five random bits.
+The three rows at $86:C685, $86:C6C5 and $86:C6A5 therefore select
+jump volley for rolls below 11, 21 and 14 respectively. All remaining
+rolls select standing volley. The previous middle and far thresholds
+were 22 and 16. In particular a far roll of 47 masks to 15 and selects
+standing volley. The regression now checks each table entry as well as
+the adjacent distance and roll boundaries.
 
 ## Static OBJ transfers
 
@@ -63,13 +77,56 @@ press after the original button mask.
 On `HoldPlayer` use the body position at update entry plus 32 pixels vertically.
 The host applies drain, release, ordinary contact damage 4, the final shared
 damage request of 2, global player locks and the shared $84:A66D victory steps.
-The projectile models start at initialization with integer spawn positions.
+The projectile models take integer spawn positions and keep the two
+fraction bytes of a reused slot when native object slots are active.
 Their contact callback supplies accepted contacts and draw eligibility.
 Vortex and moving shots remain separate objects with independent scheduling.
 
 `X1LaunchOctopusControlTests` covers transitions, adjacent timers and markers,
 failed allocation, shot motion, vortex retirement, severing, defeat handoff
-and a binary continuation during capture. This is a static adaptation.
-Stage integration, real animation timing, slot reuse and fractions, debris
-motion, engine hit processing, hitstop, visuals, sound and paired gameplay
-remain unverified. No level, actor registration or legacy class changes.
+and a binary continuation during capture. Source tests also compare all 192
+decision entries and the three 30-column response tables.
+
+## Packaged encounters
+
+The X1 module connects `Octopus`, `OctopusShot` and `OctopusFragment` to
+the existing type 3 event 07. No changes to individual level packages or
+manual room scripts are required. Regenerate the two sheets and related
+metadata with the existing EnemyExtractor project and option
+`--x1-octopus-art`. The graphics tests compare the rebuilt data to both
+embedded resources. They also advance each of the 37 body and three vortex
+selectors through 512 updates, checking frame, flags and remaining duration.
+
+Run the `--octopus` LevelSmoke cases registered in `tools/Test-Regressions.ps1`.
+Stage 01 starts at checkpoint 2. Stage 11 starts at checkpoint 0 and places
+the player just before the actual door, using `--original-object-slots`.
+Both cases use the strict X1 profile, packaged assets and muted output.
+The following elapsed updates are measured in the engine, relative to the
+first admission update, on the scripted test route.
+
+| Observation | Updates since admission |
+| --- | ---: |
+| Visible above the room | 60 |
+| Ground contact | 242 |
+| Full health after 32 fill requests | 305 |
+| Player control returned | 414 |
+| First three live torpedoes | 421 |
+
+The test restores the first volley and compares 24 consecutive updates
+including position, velocity, pose and RNG. It branches from a later save
+using controlled random seeds at close range. A physical buster hit removes
+one HP. The homing branch produces four missiles. The whirlpool branch checks
+God Mode, captures a vulnerable player, then drains one HP after 32 updates
+even with a full boss gauge. Restoring a captured player and enabling God
+Mode before the drain must release X without a debit. The fortress case also
+reserves slots to allow only one torpedo or no homing missiles. Launch sound
+1E follows successful torpedo allocation but precedes the homing attempt.
+Three accepted cutter probes produce four arm fragments. The lethal probe
+starts shared defeat once. The rematch restores D-Rex, requests track 1C and
+releases the camera to X=2816.
+
+These are focused simulations. The tests inject the cutter and lethal
+contacts and control branch selection. No paired recording establishes
+full parity. Exact draw order, simultaneous contacts, hitstop, release
+knockback, the shared explosion mix and the entire fortress route remain
+to be compared. No verified movie was added.

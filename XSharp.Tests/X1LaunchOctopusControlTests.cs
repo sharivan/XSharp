@@ -89,9 +89,14 @@ public sealed class X1LaunchOctopusControlTests
     [InlineData(128, false, 26, Attack.StandingVolley)]
     [InlineData(79, true, 11, Attack.StandingVolley)]
     [InlineData(80, true, 11, Attack.JumpVolley)]
+    [InlineData(127, true, 20, Attack.JumpVolley)]
+    [InlineData(127, true, 21, Attack.StandingVolley)]
     [InlineData(127, true, 22, Attack.StandingVolley)]
+    [InlineData(128, true, 13, Attack.JumpVolley)]
+    [InlineData(128, true, 14, Attack.StandingVolley)]
     [InlineData(128, true, 16, Attack.StandingVolley)]
-    [InlineData(128, true, 47, Attack.JumpVolley)]
+    [InlineData(128, true, 45, Attack.JumpVolley)]
+    [InlineData(128, true, 47, Attack.StandingVolley)]
     public void AttackRowsRespectBothDistanceEdgesAndLowFiveBits(int distance, bool disarmed, byte roll, Attack expected)
         => Assert.Equal(expected, Boss.Choose(distance, disarmed, roll));
 
@@ -162,6 +167,76 @@ public sealed class X1LaunchOctopusControlTests
         Assert.Equal(-256, boss.Upward);
         Assert.Equal(0, boss.Resistance);
         return boss;
+    }
+
+    [SourceFact]
+    public void EveryDecisionRowAndWeaponColumnMatchesTheReviewedTables()
+    {
+        var rom = XSharp.Tools.Enemies.RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X1")!);
+        int[] distances = [79, 128, 80];
+        for (int row = 0; row < 6; row++)
+            for (byte roll = 0; roll < 32; roll++)
+                Assert.Equal(rom.Number(0x86C625 + row * 32 + roll), 2 * (int)Boss.Choose(distances[row % 3], row >= 3, roll));
+
+        var normal = Enter();
+        var recovering = Enter();
+        recovering.Advance(new(300, WeaponIndex: 0));
+        var extended = Descend();
+        for (byte column = 0; column < 30; column++)
+        {
+            Assert.Equal(rom.Number(0x86F0C7 + column), normal.WeaponDamage(column));
+            Assert.Equal(rom.Number(0x86EF9B + column), recovering.WeaponDamage(column));
+            Assert.Equal(rom.Number(0x86EFB9 + column) & 127, extended.WeaponDamage(column));
+        }
+    }
+
+    private sealed class SourceFactAttribute : FactAttribute
+    {
+        public SourceFactAttribute()
+        {
+            if (!File.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X1")))
+                Skip = "Set XSHARP_TEST_ROM_X1 to the reviewed image.";
+        }
+    }
+
+    [Fact]
+    public void LosingCaptureOwnershipOnTheDrainTickCancelsBothSides()
+    {
+        var boss = Descend();
+        boss.Advance(new(300, 400, CanCapture: true));
+        for (int i = 0; i < 31; i++) boss.Advance(new(300, 400));
+        var before = boss.YSubpixels;
+        var effects = boss.Advance(new(300, 400, PlayerHealth: 1, CancelCapture: true));
+        Assert.True(effects.HasFlag(Effects.Release));
+        Assert.Equal(Effects.None, effects & (Effects.HoldPlayer | Effects.FinishingHit | Effects.DrainOne));
+        Assert.Equal(before, boss.YSubpixels);
+        Assert.Equal(0, boss.DrainClock);
+        Assert.Equal(8, boss.Step);
+    }
+
+    [Fact]
+    public void SlotFractionsSurviveTheFirstTorpedoUpdateAndRestore()
+    {
+        var shot = new Projectile(new(ChildKind.Torpedo, 1, 200, 120, true), 251, 5);
+        var copy = BossSnapshot.Restore(shot);
+        Assert.Equal(Projectile.Outcome.Alive, copy.Advance(0, 0, false, true, _ => new(false, false, true)));
+        Assert.Equal(200 * 256 + 251 + 528, copy.XSubpixels);
+        Assert.Equal(120 * 256 + 5 - 66, copy.YSubpixels);
+    }
+
+    [Fact]
+    public void CustomDamageUsesOneDebitAndHonorsRecoveryAndTheExtendedShield()
+    {
+        var boss = Enter();
+        var hurt = boss.Advance(new(300, CustomDamage: 7));
+        Assert.Equal(25, boss.Health);
+        Assert.True(hurt.HasFlag(Effects.SaveAnimation));
+        boss.Advance(new(300, Marker: 128, CustomDamage: 7));
+        Assert.Equal(25, boss.Health);
+        Assert.Equal(Attack.JumpVolley, boss.Action);
+        var vortex = Descend();
+        Assert.True(vortex.Advance(new(300, CustomDamage: 7)).HasFlag(Effects.ReflectWeapon));
+        Assert.Equal(32, vortex.Health);
     }
 
     [Fact]

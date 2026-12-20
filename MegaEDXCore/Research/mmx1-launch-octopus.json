@@ -2,12 +2,14 @@
   "schema": "mmx1-launch-octopus-research-v1",
   "rom_sha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
   "rom_sha256": "3E1209F473BFF8CD4BCBF71D071E7F8DF17A2D564E9A5C4C427EE8198CEBB615",
-  "scope": "X1 USA v1.0 Launch Octopus. Static review and OBJ address coverage only. No runtime or whole-scene parity claim.",
+  "scope": "X1 USA v1.0 Launch Octopus. Static spans and OBJ address coverage with packaged tests in stages 01 and 11. Full original-frame parity unverified.",
   "evidence": [
     "docs/bosses/encounters/X1-LaunchOctopus.md",
     "docs/bosses/review/X1-LaunchOctopus.md",
     "XSharp.Tests/X1LaunchOctopusControlTests.cs",
-    "EnemyExtractor.Tests/X1ObjectTransferTests.cs"
+    "EnemyExtractor.Tests/X1ObjectTransferTests.cs",
+    "XSharp.Tests/X1OctopusAtlasTests.cs",
+    "tests/XSharp.LevelSmoke/OctopusSmoke.cs"
   ],
   "symbols": [
     {
