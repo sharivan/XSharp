@@ -242,6 +242,21 @@ public sealed class X2MagnaCentipedeControlTests
     }
 
     [Fact]
+    public void LosingTheCaptiveBeforeDrainCancelsTheAttack()
+    {
+        var body = Pulling();
+        body.Advance(new(CaptiveArrived: true));
+        Tick(body, 59);
+        body.NotifyThrowReleased();
+        body.Advance(default);
+        Assert.Equal(0, body.DrainCount);
+        Assert.Equal(10, body.Phase);
+        Assert.Equal(15, body.Animation);
+        body.Advance(new(Marker: 0x80));
+        Assert.Equal(State.Idle, body.State);
+    }
+
+    [Fact]
     public void DrainHonorsTheLastStruggleBoundaryThenPulsesAndRequestsTheThrow()
     {
         var body = Pulling();
@@ -279,7 +294,9 @@ public sealed class X2MagnaCentipedeControlTests
         body.Advance(new(Marker: 0x80));
         Tick(body, 2);
         Assert.Equal(State.Teleport, body.State);
+        Assert.False(body.WeaponGateClosed);
         Tick(body, 29);
+        Assert.True(body.WeaponGateClosed);
         Assert.Equal(1, body.Delay);
         Assert.Equal(0x71, body.Advance(default).Sound.GetValueOrDefault());
         Tick(body, 59);
@@ -326,5 +343,24 @@ public sealed class X2MagnaCentipedeControlTests
         Assert.Equal(State.Retired, body.State);
         var repeated = body.Advance(new(DefeatComplete: true));
         Assert.False(repeated.CompleteStage || repeated.CompleteRematch);
+    }
+
+    [Fact]
+    public void ContactPassUsesTheNewPositionBeforeTheHitTimerTicks()
+    {
+        var body = Fighting();
+        body.Advance(new(HitHealth: 31));
+        body.Advance(new(PlayerX: 901));
+        var hit = body.Advance(default, resolveContacts: () =>
+        {
+            Assert.Equal(899, body.X);
+            Assert.Equal((356 << 8) - 0x2D1, body.Y256);
+            Assert.Equal(88, body.HitWait);
+            return ((byte)23, (byte)4);
+        });
+        Assert.True(hit.HitSound);
+        Assert.Equal(89, body.HitWait);
+        Assert.Equal(23, body.Health);
+        Assert.Equal(State.Recoil, body.State);
     }
 }

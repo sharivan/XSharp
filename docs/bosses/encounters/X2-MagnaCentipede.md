@@ -1,12 +1,12 @@
 # X2 Magna Centipede integration
 
-Use USA revision `637079014421563283CDED6AEAA0604597B2E33C` and `XSharp.LevelSandbox/Assets/Levels/X2/`. Addresses and IDs are hex. Map record indices and stage numbers are decimal. This is a static integration plan for `MagnaCentipedeControl`.
+Use USA revision `637079014421563283CDED6AEAA0604597B2E33C` and `XSharp.LevelSandbox/Assets/Levels/X2/`. Addresses and IDs are hex. Map record indices and stage numbers are decimal. The [stage 05 implementation](../review/magna-centipede/README.md) now supersedes the original integration plan below. Fortress transport remains open.
 
 ## Claim the placed encounter
 
-- `events/native.json` gives type 3 event 34 variant 0 in `05.xlevel` #118 ($29:E918) at (7616,1466) and `12.xlevel` #18 ($29:FDB7) at (704,1210). Register it in `X2BossesModule.Register` with the 35 placement pattern, `SpawnOnCameraColumn` and `Place(respawnable: false)`.
+- `events/native.json` gives type 3 event 34 variant 0 in `05.xlevel` #118 ($29:E918) at (7616,1466) and `12.xlevel` #18 ($29:FDB7) at (704,1210). Only stage 05 registers a dormant `CreateBoss<MagnaCentipede>` with the second door. The camera column alone cannot start this battle.
 - Stage 05 doors #111 and #117 ($29:E8E4/E910) at X 7160 and 7416 request X+8 via $81:E0BD/E0EC. Checkpoint 3 camera (7168,1296) moves to (7424,1296). `CameraEventSpawner.Scan` and `CameraEventScanner.Step` can spawn the actor already at camera X 7360.
-- Wait for `BossDoor.LockDestination` to settle and `!player.CrossingBossDoor`. The second door can leave input locked when `BaseEngine.StartBossBattle` finds no Boss. Allow that lock when calling `TryBeginPlacedEncounter(false)`. Release it through the battle start path. Avoid registering Boss early and scheduling a second spawn.
+- The second door schedules the boss after the camera settles and the crossing ends. The boss owns the introduction and releases the input lock after the gauge fills.
 - Stage 12 #14 ($29:FD99), type 1/40 selector 6 at (584,922), is missing from exported entities. $2A:F185 checks $1FD9 mask 10 before creating pad 0/0D. #11 is the all-clear service ($2A:EFC1). $2A:F02D..F0E3 requests checkpoint 6. Only checkpoint 0 is packaged.
 - For the rematch, provide $86:AC82 spawn (560,1024), camera (512,1024). On return use $86:ABE7 checkpoint 1 spawn (512,768), camera (384,768). Verify the active destination before claiming the boss.
 - Consume the first step from `Begin(x,y,stage,defeated)`, including sound 70. $04:AB83 and $08:E2DF bypass $1FC7 bit 6 in stage 12. Honor `SkipEncounter` before locking the player. Feed the floored live camera origin to each step for teleport targeting at $04:B136.
@@ -16,7 +16,7 @@ Use USA revision `637079014421563283CDED6AEAA0604597B2E33C` and `XSharp.LevelSan
 
 - At `$04:ACAE..AD55`, the order is terrain, tail alignment, weapon scan `$08:D79A`, hit timer, then player contact `$08:D752`. A lethal hit ends this pass. Grab and teleport skip contact.
 - Use `OwnsWeaponCollisionPass` and a resolver like `OverdriveOstrich.ResolveContacts`, reversing its player-first order. Add a post-action hook to `Advance` before it consumes `HitHealth`. Supply remaining HP and `Weapon` only for accepted hits. A precomputed overlap at the previous body position can miss a crossing.
-- `$04:AC0C..AC39` and descriptor `$06:CEC8` give contact 4, a centered 22×40 combat box and separate terrain radii 35×20. Use distinct `GetHitbox` and `GetCollisionBox` overrides.
+- `$04:AC0B..AC39` and descriptor `$06:CEC8` give contact 4, a centered 22×40 combat box and separate terrain radii 35×20. Use distinct `GetHitbox` and `GetCollisionBox` overrides.
 - For X2 `INativeWeaponAttack` with `UsesOriginalWeaponDamage` and index below 38, resolve row 06 through `$06:F3A4` at `$06:F4EE`. Relative to `OverdriveOstrich.Response(6,index)`, hex columns 07 reflect, 0C and 15 give 2, and 12, 1F, 20, 22 give 4.
 - `$04:ACFB..AD42` selects row 05 at `$06:F430` for 90 ticks, or 120 on tail break by 1B or 20. Include the hit tick. Row 05 still accepts 04 for 8 and 1D for 1, and reflects 07. Keep teleport's separate weapon gate from `$04:B0DF` to `$04:B1BD`.
 

@@ -134,6 +134,7 @@ try {
                 'X2/02 2 wire-sponge'
                 'X2/03 3 bubble-crab'
                 'X2/04 2 flame-stag'
+                'X2/05 3 magna-centipede'
                 'X2/06 3 crystal-snail'
                 'X2/07 2 ostrich-rocket'
                 'X2/12 0 ostrich-rocket'

@@ -64,7 +64,7 @@ public abstract partial class Enemy : Sprite
 
     protected virtual byte NativeDamageCommand => SoundGame == XSharp.Engine.Content.OriginalGame.X1 ? (byte) 0x11 : (byte) 0x20;
 
-    public bool PlayNativeDamageSound(Sprite attacker, FixedSingle damage)
+    public virtual bool PlayNativeDamageSound(Sprite attacker, FixedSingle damage)
     {
         var action = this is Bosses.Boss ? XSharp.Engine.Players.CommonAudioAction.BossDamage : XSharp.Engine.Players.CommonAudioAction.EnemyDamage;
         if (damage <= 0 || Invincible)

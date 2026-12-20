@@ -33,6 +33,12 @@ public sealed class X2BossesModule : IGameContentModule
             if (variant != 0 || engine.CurrentStage == 12) return null;
             return engine.CreateBoss<MorphMoth>(origin)?.Target;
         }, typeof(MorphMoth));
+        registry.Register(OriginalGame.X2, 0x34, (engine, variant, origin) =>
+        {
+            // Only stage 05 admits the body through the second door. The fortress uses a pad.
+            if (variant != 0 || engine.CurrentStage != 5) return null;
+            return engine.CreateBoss<MagnaCentipede>(origin)?.Target;
+        }, typeof(MagnaCentipede));
         registry.Register(OriginalGame.X2, 0x1D, (engine, variant, origin) =>
         {
             // The fortress transfer selects a different entry page from the regular door.

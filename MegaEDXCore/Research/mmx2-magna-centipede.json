@@ -1,0 +1,2211 @@
+{
+  "schema": "mmx2-magna-centipede-research-v1",
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "rom_sha256": "F3246755F608A1E1DC9C848B61DA3B824C7853B29B3BE40DF6FC7F2793A887ED",
+  "scope": "X2 USA event $34 and projectile roles $14 and $16. Static dispatch, animation, combat, positioning, audio, capture and tail evidence. Hashes reference the headerless supplied ROM. Live fight parity is unverified.",
+  "evidence": [
+    "docs/bosses/encounters/X2-MagnaCentipede.md",
+    "docs/bosses/review/X2-MagnaCentipede.md",
+    "docs/bosses/review/magna-centipede/Timing.md",
+    "XSharp.Tests/X2MagnaCentipedeControlTests.cs"
+  ],
+  "symbols": [
+    {
+      "name": "MagnaCentipede.PanCue",
+      "address": "00:851E",
+      "kind": "Code",
+      "bytes": 43,
+      "encoding": "65816-entry",
+      "description": "Position the command by half the signed source X distance from X, clamped to +/-127.",
+      "sha256": "83A074FFA805ED097A67F1479237A17869912684FDEBFEF2121937A8EA3AC09C"
+    },
+    {
+      "name": "MagnaCentipede.CenterCue",
+      "address": "00:8549",
+      "kind": "Code",
+      "bytes": 7,
+      "encoding": "65816-entry",
+      "description": "Supply pan zero before queuing a command.",
+      "sha256": "244D21F65B854C1E0DF3A0A8848131A2EE94FA72C0A3F4C5BF2AC7527984283C"
+    },
+    {
+      "name": "MagnaCentipede.ShotPointer",
+      "address": "00:FA5F",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Projectile $14 dispatcher.",
+      "sha256": "30F602237EA19DEC65DE2BB5420CD573828BB938B990E306BF83A2C9B5D0DCBD"
+    },
+    {
+      "name": "MagnaCentipede.SegmentPointer",
+      "address": "00:FA63",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Projectile $16 dispatcher.",
+      "sha256": "7E53C0011FDBBB272719D77DBAE78F679A556BF47C8D246F265D76FAF6C2F9E7"
+    },
+    {
+      "name": "MagnaCentipede.ShotStub",
+      "address": "00:FAFC",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Invoke the three-way shot.",
+      "sha256": "1181574B874655E35178707ADA94319DB6CCD1F87A6B0C3529A2E35C26304C2E"
+    },
+    {
+      "name": "MagnaCentipede.SegmentStub",
+      "address": "00:FB06",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Invoke a returning tail segment.",
+      "sha256": "AE0C8582261F063F73740AE3767E80C8E2362CE384D9DE167A24567F325FA173"
+    },
+    {
+      "name": "MagnaCentipede.BodyPointer",
+      "address": "00:FBF6",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Event $34 dispatcher.",
+      "sha256": "953BD0F156D4E4100D578A220C093C28987102B730D3FF04D4BC74C877DCFD7D"
+    },
+    {
+      "name": "MagnaCentipede.BodyStub",
+      "address": "00:FD5E",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Invoke the shared event handler.",
+      "sha256": "31E53A9E55650F1503411E93611B8AE63A3D84D06350D9724818B3754C8456D7"
+    },
+    {
+      "name": "MagnaCentipede.Dispatch",
+      "address": "04:AB67",
+      "kind": "Code",
+      "bytes": 7,
+      "encoding": "65816-entry",
+      "description": "Double the event role to select its handler.",
+      "sha256": "CD890ACD4C0BD35A196A1ECF14EE2E886CE7CFF04D53E2BB88B19C74F781F23A"
+    },
+    {
+      "name": "MagnaCentipede.Roles",
+      "address": "04:AB6E",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "u16le",
+      "description": "Body, linked tail, pull and throw.",
+      "sha256": "1113C4CAD9E03C9EE90B6241D031C8A37E47160748C7CEADA8B406BE35447621"
+    },
+    {
+      "name": "MagnaCentipede.Body",
+      "address": "04:AB76",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Dispatch the body by lifetime state.",
+      "sha256": "46C047A6D821BAB07EDF885DC85E0B06B1ECB64AD52D1624B52E70F7BDBAFD86"
+    },
+    {
+      "name": "MagnaCentipede.BodyStates",
+      "address": "04:AB7B",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "u16le",
+      "description": "Admission, active, retire and defeat.",
+      "sha256": "2B454E812269818161B7929F81EE06624C040DD1DD882C923AAAEA74C51FC093"
+    },
+    {
+      "name": "MagnaCentipede.Admission",
+      "address": "04:AB83",
+      "kind": "Code",
+      "bytes": 27,
+      "encoding": "65816-entry",
+      "description": "Check the stage before the $1FC7 bit 6 gate.",
+      "sha256": "2DA743FC953783AFF944E16CC4785BC354EA201F3EF0C67A7627C37FE30CE934"
+    },
+    {
+      "name": "MagnaCentipede.IntroStates",
+      "address": "04:AB9E",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "u16le",
+      "description": "Five introduction steps.",
+      "sha256": "966397E76495EAE270B42E529214E72ADFEDB0532505021688DE76CE61F8DF20"
+    },
+    {
+      "name": "MagnaCentipede.Arrival",
+      "address": "04:ABA8",
+      "kind": "Code",
+      "bytes": 72,
+      "encoding": "65816-entry",
+      "description": "Assembly $42, overlay $5B, conditional music $27, spatial cue $70 and initial transform.",
+      "sha256": "3E9F297AD233626D6C0C656669A5AC07B79EE73E52FAF0D592C9E438702656EF"
+    },
+    {
+      "name": "MagnaCentipede.Shrink",
+      "address": "04:ABF0",
+      "kind": "Code",
+      "bytes": 27,
+      "encoding": "65816-entry",
+      "description": "Reduce Y by $54 and X by $3C while horizontal scale remains at least $100.",
+      "sha256": "750C1F33A8F5A8A095A41A768599BE39327385424FFC4C1C78A39E25A079654E"
+    },
+    {
+      "name": "MagnaCentipede.Initialize",
+      "address": "04:AC0B",
+      "kind": "Code",
+      "bytes": 59,
+      "encoding": "65816-entry",
+      "description": "Select assembly $3F, descriptor $CEC8, damage row 6, 60-tick wait and linked tail.",
+      "sha256": "9731520A72A8528077B8CB69BB92F84760451899ECD797F9DB5D780184FA8BE7"
+    },
+    {
+      "name": "MagnaCentipede.Wait",
+      "address": "04:AC46",
+      "kind": "Code",
+      "bytes": 14,
+      "encoding": "65816-entry",
+      "description": "Select script $08 after the countdown.",
+      "sha256": "37D9BD7488FCC1136FC73747E628D1FA91F999EF19FC947A61AEA35ADDE27A31"
+    },
+    {
+      "name": "MagnaCentipede.Pose",
+      "address": "04:AC54",
+      "kind": "Code",
+      "bytes": 20,
+      "encoding": "65816-entry",
+      "description": "Use bit 7 to enter the gauge loop.",
+      "sha256": "9E38022743CA4E87F5D9D8290F5B92F29532BBC54E08A2231B7FC3784C47C40D"
+    },
+    {
+      "name": "MagnaCentipede.Gauge",
+      "address": "04:AC68",
+      "kind": "Code",
+      "bytes": 61,
+      "encoding": "65816-entry",
+      "description": "Fill every second turn, wait two more, then conditionally issue music $1A.",
+      "sha256": "F75C85F9C120AFE879152889A2EE4587FB028A3C7BCC5AB2F7A2246B50951D9C"
+    },
+    {
+      "name": "MagnaCentipede.Combat",
+      "address": "04:ACA5",
+      "kind": "Code",
+      "bytes": 9,
+      "encoding": "65816-entry",
+      "description": "Check X, then dispatch the action.",
+      "sha256": "8A2296A936BD6621D9EDB09455DF3F5211B3DA216760560D6D73C18CB67A2F70"
+    },
+    {
+      "name": "MagnaCentipede.Contacts",
+      "address": "04:ACAE",
+      "kind": "Code",
+      "bytes": 16,
+      "encoding": "65816-entry",
+      "description": "Resolve terrain, align tail and scan player weapons in that order.",
+      "sha256": "7B54D7D7B32F9A0481E23A03509B86075833596F2E9E7D504DE38CDE210F54C6"
+    },
+    {
+      "name": "MagnaCentipede.Lethal",
+      "address": "04:ACBE",
+      "kind": "Code",
+      "bytes": 61,
+      "encoding": "65816-entry",
+      "description": "Select script $12, clear drain controls and request debris if the tail is present.",
+      "sha256": "8BA10D89FE5C3EA317B2D37F9D0000A3703D4F8665919C40F132CB24BF533F52"
+    },
+    {
+      "name": "MagnaCentipede.Hit",
+      "address": "04:ACFB",
+      "kind": "Code",
+      "bytes": 74,
+      "encoding": "65816-entry",
+      "description": "Cue $21, damage row 5 and either recoil, suppressed recoil or tail break.",
+      "sha256": "C4C92FA978531A8D42A980A497043F2FDCF29957C4865C11015F24691E064F39"
+    },
+    {
+      "name": "MagnaCentipede.ContactGate",
+      "address": "04:AD45",
+      "kind": "Code",
+      "bytes": 17,
+      "encoding": "65816-entry",
+      "description": "Tick the hit counter, then skip player contact for actions $10 and $12.",
+      "sha256": "47FDBAE0D0916D4831C1CF1A076C147E07B8D1D97F8A92304DAF20E0865912F8"
+    },
+    {
+      "name": "MagnaCentipede.Finish",
+      "address": "04:AD56",
+      "kind": "Code",
+      "bytes": 19,
+      "encoding": "65816-entry",
+      "description": "Reapply the drain and combine orientation with the current palette before drawing.",
+      "sha256": "4CE2F896327235ADA2379997765CAD2E94188A1AC11CE74ACFF5DB5380AA899C"
+    },
+    {
+      "name": "MagnaCentipede.Actions",
+      "address": "04:AD69",
+      "kind": "Data",
+      "bytes": 20,
+      "encoding": "u16le",
+      "description": "Ten body actions from idle through teleport.",
+      "sha256": "06818F9328C031CD309E591F6A6E0ADC88DF073D68AAA3FACDD994DB4327075E"
+    },
+    {
+      "name": "MagnaCentipede.Idle",
+      "address": "04:AD7D",
+      "kind": "Code",
+      "bytes": 126,
+      "encoding": "65816-entry",
+      "description": "Prioritize teleport after damage, then the jump counter, then the attack draw.",
+      "sha256": "460572A4624B98EEF3B466E67C85CABE0FBBB9E9231D7E1CA06765967C5E152B"
+    },
+    {
+      "name": "MagnaCentipede.Jump",
+      "address": "04:ADFB",
+      "kind": "Code",
+      "bytes": 11,
+      "encoding": "65816-entry",
+      "description": "Start jump sequence.",
+      "sha256": "D96B7169CFB455D8D14802B7A00A042CB9F57D3E6B5B7A7E61971269A78C05F3"
+    },
+    {
+      "name": "MagnaCentipede.Windup",
+      "address": "04:AE06",
+      "kind": "Code",
+      "bytes": 12,
+      "encoding": "65816-entry",
+      "description": "Face the player and start script 1.",
+      "sha256": "AE04043F61D89CCE0F25C9EEBB24207F7D5DBA07C65E41E1F501BC3193AF52DC"
+    },
+    {
+      "name": "MagnaCentipede.Launch",
+      "address": "04:AE12",
+      "kind": "Code",
+      "bytes": 50,
+      "encoding": "65816-entry",
+      "description": "Apply vertical impulse and conditional horizontal speed.",
+      "sha256": "0A908916F7526291CEEC9D6AF8E5E8F4F03603B9C10593B3DA07615C0FA54E75"
+    },
+    {
+      "name": "MagnaCentipede.Rise",
+      "address": "04:AE44",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816-entry",
+      "description": "Move and switch to falling at the apex.",
+      "sha256": "4CCDCE1FCB5D5927C1F8F48C3FD73F75E7D34EF37F4F2AD808D65D0B4517E952"
+    },
+    {
+      "name": "MagnaCentipede.Fall",
+      "address": "04:AE51",
+      "kind": "Code",
+      "bytes": 11,
+      "encoding": "65816-entry",
+      "description": "Dispatch descent and landing.",
+      "sha256": "E2FD9146E46C7E4C8483699D66D6FDD63DF01DE8C837884B606EE18D1B415CE7"
+    },
+    {
+      "name": "MagnaCentipede.FallStart",
+      "address": "04:AE5C",
+      "kind": "Code",
+      "bytes": 9,
+      "encoding": "65816-entry",
+      "description": "Select script 3.",
+      "sha256": "BBF6D771D018832319AA0532399FC1D2EB2988ADF922F280CFB3CEB4AF1A40AE"
+    },
+    {
+      "name": "MagnaCentipede.Land",
+      "address": "04:AE65",
+      "kind": "Code",
+      "bytes": 27,
+      "encoding": "65816-entry",
+      "description": "Test last terrain bits $0C before moving, sound $09 on contact.",
+      "sha256": "1762DE4E37372C8912C3BD9176F845D16DB0D5BDC80EEF370A287385E5A4675C"
+    },
+    {
+      "name": "MagnaCentipede.LandEnd",
+      "address": "04:AE80",
+      "kind": "Code",
+      "bytes": 15,
+      "encoding": "65816-entry",
+      "description": "Face X and return to idle at bit 7.",
+      "sha256": "F64772B9E63F129432C898770AA2C9E59FB15728C83C74E5053484D36556BEC3"
+    },
+    {
+      "name": "MagnaCentipede.Flip",
+      "address": "04:AE8F",
+      "kind": "Code",
+      "bytes": 11,
+      "encoding": "65816-entry",
+      "description": "Use common windup then the inversion branch.",
+      "sha256": "DEEA3A8CA45DF90D81756F2BAA5C3C176A0E74FC8579D421C17AC37EE319A31A"
+    },
+    {
+      "name": "MagnaCentipede.FlipLaunch",
+      "address": "04:AE9A",
+      "kind": "Code",
+      "bytes": 38,
+      "encoding": "65816-entry",
+      "description": "Use horizontal magnitude $200 and vertical magnitude $800.",
+      "sha256": "F7684C704DD0B5758268BB2843143896C6059D000C1EC2740DCB2781DD0A259C"
+    },
+    {
+      "name": "MagnaCentipede.FlipFinish",
+      "address": "04:AEC0",
+      "kind": "Code",
+      "bytes": 21,
+      "encoding": "65816-entry",
+      "description": "Toggle inversion on the terminal marker.",
+      "sha256": "575ED111674D270320DFEECC9B07EC3130DEDC79CC4FC148D6E90F32740DD694"
+    },
+    {
+      "name": "MagnaCentipede.ShotAttack",
+      "address": "04:AED5",
+      "kind": "Code",
+      "bytes": 37,
+      "encoding": "65816-entry",
+      "description": "Bit 7 ends the attack before bit 6 can request cue $7B and three shots.",
+      "sha256": "E781E2936113133A52D0B9B164000455B5BC17D17EBA1142D0AB6C6F33B5A947"
+    },
+    {
+      "name": "MagnaCentipede.TailAttack",
+      "address": "04:AEFA",
+      "kind": "Code",
+      "bytes": 15,
+      "encoding": "65816-entry",
+      "description": "Dispatch the five tail attack steps.",
+      "sha256": "8287A24E3D5D2D542B74892506393C7782587322CE8106BCF27148456699462E"
+    },
+    {
+      "name": "MagnaCentipede.TailPrepare",
+      "address": "04:AF09",
+      "kind": "Code",
+      "bytes": 25,
+      "encoding": "65816-entry",
+      "description": "Select scripts $0A then $0B.",
+      "sha256": "347AA27F0FB6CB593E0E504F74E0EA0881D1F535DED37CC4224745F5692D9CE2"
+    },
+    {
+      "name": "MagnaCentipede.TailFire",
+      "address": "04:AF22",
+      "kind": "Code",
+      "bytes": 28,
+      "encoding": "65816-entry",
+      "description": "Centered cue $51, segment requests, hide both tail channels and select $0C.",
+      "sha256": "BBAE56C463E01B4113999C32EF1CA0B9572730BE3169B6E57AD00B9332EE806C"
+    },
+    {
+      "name": "MagnaCentipede.TailAwait",
+      "address": "04:AF3E",
+      "kind": "Code",
+      "bytes": 22,
+      "encoding": "65816-entry",
+      "description": "Wait for $1F53 to equal $F0, restore the tail and select $0D.",
+      "sha256": "698FD25665F0132EC607D6817C8DDBBB78F6FFD09E06D1546572853EE66A9F1E"
+    },
+    {
+      "name": "MagnaCentipede.TailRecover",
+      "address": "04:AF54",
+      "kind": "Code",
+      "bytes": 12,
+      "encoding": "65816-entry",
+      "description": "Return to idle at the terminal marker.",
+      "sha256": "26C99B6EA70D2B7B09296B94C392DCC41E3CA9B83FF779BF9D35C927948C4ED9"
+    },
+    {
+      "name": "MagnaCentipede.Recoil",
+      "address": "04:AF60",
+      "kind": "Code",
+      "bytes": 67,
+      "encoding": "65816-entry",
+      "description": "Set the recoil vector, play script $12 and bias one counter on recovery.",
+      "sha256": "449AB0C9C6C6E2D4AD6797832BACD0326BEBA94A892337436ACC1414A8822261"
+    },
+    {
+      "name": "MagnaCentipede.TailBreak",
+      "address": "04:AFA3",
+      "kind": "Code",
+      "bytes": 25,
+      "encoding": "65816-entry",
+      "description": "Start recoil then wait for descent.",
+      "sha256": "9E3A5FCCE9CCD74535BE56501B3EE7FA7B2AF31D5C37C78FC7D4EA66AAFCF218"
+    },
+    {
+      "name": "MagnaCentipede.TailDetach",
+      "address": "04:AFBC",
+      "kind": "Code",
+      "bytes": 24,
+      "encoding": "65816-entry",
+      "description": "Wait for hit expiry before visible tail debris.",
+      "sha256": "D0411721770561E0DCF66BED8746FECFDA903A5C20D737208FA9BEF9DD95DBD6"
+    },
+    {
+      "name": "MagnaCentipede.Grab",
+      "address": "04:AFD4",
+      "kind": "Code",
+      "bytes": 21,
+      "encoding": "65816-entry",
+      "description": "Dispatch the eight grip phases.",
+      "sha256": "71316A8DA9B0FA7E1021C8E615E08233E4F1DC76BC56FD797201482AA594BEE1"
+    },
+    {
+      "name": "MagnaCentipede.GrabStart",
+      "address": "04:AFE9",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816-entry",
+      "description": "Clear arrival bit and start $0E.",
+      "sha256": "BE7FBD45794255AB092B70261C7A789EEBA0BFB31C166B03C2D1141900F9C7A0"
+    },
+    {
+      "name": "MagnaCentipede.GrabCue",
+      "address": "04:AFF6",
+      "kind": "Code",
+      "bytes": 22,
+      "encoding": "65816-entry",
+      "description": "Play $72 and select $13.",
+      "sha256": "55B7148A4A3C9DA7D98ED484E83DA6EF2B1E51815942211BE9EC6E9195A37AB7"
+    },
+    {
+      "name": "MagnaCentipede.AwaitPull",
+      "address": "04:B00C",
+      "kind": "Code",
+      "bytes": 45,
+      "encoding": "65816-entry",
+      "description": "Test arrival before body timeout and use 33 minus HP for escape.",
+      "sha256": "CA2F4A0CE1F507751256EA341A1AAF0CA4347ECD40860B597038F770DD118250"
+    },
+    {
+      "name": "MagnaCentipede.Struggle",
+      "address": "04:B039",
+      "kind": "Code",
+      "bytes": 57,
+      "encoding": "65816-entry",
+      "description": "Advance grip before testing fresh input, start the next drain on expiry.",
+      "sha256": "D8722C848C92A6D64449A0B7114F7CA120E1F2BDF2C5828FFACB3C3D972B3C11"
+    },
+    {
+      "name": "MagnaCentipede.Drain",
+      "address": "04:B072",
+      "kind": "Code",
+      "bytes": 25,
+      "encoding": "65816-entry",
+      "description": "Pulse during the 60-tick drain then start $14.",
+      "sha256": "BD04DD48CFC9B2F51DCD65A4888688572FA51112F8777ED294738B421E595678"
+    },
+    {
+      "name": "MagnaCentipede.Recover",
+      "address": "04:B08B",
+      "kind": "Code",
+      "bytes": 12,
+      "encoding": "65816-entry",
+      "description": "Return from the release pose.",
+      "sha256": "26C99B6EA70D2B7B09296B94C392DCC41E3CA9B83FF779BF9D35C927948C4ED9"
+    },
+    {
+      "name": "MagnaCentipede.StartPull",
+      "address": "04:B097",
+      "kind": "Code",
+      "bytes": 23,
+      "encoding": "65816-entry",
+      "description": "Create role 2, set a 120-tick wait and select $10.",
+      "sha256": "1F59E8B5BA24249302BD34A0842A9F34D9A37AC70ABE4A8EB027E9A05AE02B42"
+    },
+    {
+      "name": "MagnaCentipede.ThrowMarker",
+      "address": "04:B0AE",
+      "kind": "Code",
+      "bytes": 26,
+      "encoding": "65816-entry",
+      "description": "Bit 6 requests the throw before advancing the grip pose.",
+      "sha256": "3D362A76C382ECC655DE9A8D890F33A2031FE8C4CD9C9A83777195325A72BA44"
+    },
+    {
+      "name": "MagnaCentipede.Teleport",
+      "address": "04:B0C8",
+      "kind": "Code",
+      "bytes": 15,
+      "encoding": "65816-entry",
+      "description": "Dispatch transform, countdown, expansion, flight and reentry.",
+      "sha256": "DB7E50C752CFB52606D0DCC2738443FBE418DAD9853B5AADD1D6FE35FB323C8F"
+    },
+    {
+      "name": "MagnaCentipede.Transform",
+      "address": "04:B0D7",
+      "kind": "Code",
+      "bytes": 43,
+      "encoding": "65816-entry",
+      "description": "Set $30, select variant by tail presence, hide the tail and initialize scale.",
+      "sha256": "B52FDE0BCE07FFE7B89191EA1DCE55FC7230281AB03129CDA339D8181D65FC6D"
+    },
+    {
+      "name": "MagnaCentipede.TeleportDelay",
+      "address": "04:B102",
+      "kind": "Code",
+      "bytes": 15,
+      "encoding": "65816-entry",
+      "description": "Decrement immediately on setup and play $71 at expiry.",
+      "sha256": "8EBD32227756C80C4A9A86BA06768F2F092B589D4741E9B5B180B48D1059BBA6"
+    },
+    {
+      "name": "MagnaCentipede.Expand",
+      "address": "04:B111",
+      "kind": "Code",
+      "bytes": 83,
+      "encoding": "65816-entry",
+      "description": "Sample scale before expansion, recenter on the camera and draw two direction bits separately.",
+      "sha256": "D9CF512B2C4CCFE0AB965F62F34AFEA9116E297743B2A1B2953437ABD06081EC"
+    },
+    {
+      "name": "MagnaCentipede.Flight",
+      "address": "04:B164",
+      "kind": "Code",
+      "bytes": 46,
+      "encoding": "65816-entry",
+      "description": "Ground wins over ceiling. Both trigger cue $70 and end hidden flight.",
+      "sha256": "4394F033B654A45509D69BFDDC9DC6D7244F1F974DC087A45634B00BD5F09365"
+    },
+    {
+      "name": "MagnaCentipede.Reenter",
+      "address": "04:B192",
+      "kind": "Code",
+      "bytes": 60,
+      "encoding": "65816-entry",
+      "description": "Shrink before sampling, independently retry one in four times or clear $30 and return.",
+      "sha256": "756F9457672705838F0FCAE364994314B40590C6897C7FDB142E247EE804CFB5"
+    },
+    {
+      "name": "MagnaCentipede.Retire",
+      "address": "04:B1CE",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816-entry",
+      "description": "Release the event slot.",
+      "sha256": "7174EC561F47E6ADC87AB500CBA767A78647AB4B7DE1AF3984FBD68B010CA661"
+    },
+    {
+      "name": "MagnaCentipede.Defeat",
+      "address": "04:B1D2",
+      "kind": "Code",
+      "bytes": 40,
+      "encoding": "65816-entry",
+      "description": "Run the common sequence, then update stage or rematch progress.",
+      "sha256": "195794D99CC5B5962E6A0AF1AC28E27E505E435718D4AAA08E3EBD6492CC7C4E"
+    },
+    {
+      "name": "MagnaCentipede.Tail",
+      "address": "04:B1FA",
+      "kind": "Code",
+      "bytes": 11,
+      "encoding": "65816-entry",
+      "description": "Dispatch linked role 1.",
+      "sha256": "89C9A40579B01B92A240BB02153F763BADACCA0E6175F4DD18F666A9249A6101"
+    },
+    {
+      "name": "MagnaCentipede.TailSetup",
+      "address": "04:B205",
+      "kind": "Code",
+      "bytes": 14,
+      "encoding": "65816-entry",
+      "description": "Select assembly $3F and configure the tail.",
+      "sha256": "C56C6FDB920AD3C6E1F043B9A558D124271D16C719EE06474175F4ECA88FF25C"
+    },
+    {
+      "name": "MagnaCentipede.TailUpdate",
+      "address": "04:B213",
+      "kind": "Code",
+      "bytes": 17,
+      "encoding": "65816-entry",
+      "description": "Advance the paired script, test $1F55 then check bit 6 of $2C.",
+      "sha256": "5C1D6182A05C94ACB565898B67772C2C66827DF32F231D1052E374233933CB1D"
+    },
+    {
+      "name": "MagnaCentipede.Pull",
+      "address": "04:B224",
+      "kind": "Code",
+      "bytes": 11,
+      "encoding": "65816-entry",
+      "description": "Dispatch role 2.",
+      "sha256": "2CCC109A694CAC79886EBCDB3FDA05AF499420A77527F12B51DF8CD39D3FD39F"
+    },
+    {
+      "name": "MagnaCentipede.PullSetup",
+      "address": "04:B22F",
+      "kind": "Code",
+      "bytes": 24,
+      "encoding": "65816-entry",
+      "description": "Keep the target coordinates and move the pull actor to X.",
+      "sha256": "8B75D401DA91B20855C779980F8C37F675800B69D6407D899783A90514B7D678"
+    },
+    {
+      "name": "MagnaCentipede.PullUpdate",
+      "address": "04:B247",
+      "kind": "Code",
+      "bytes": 71,
+      "encoding": "65816-entry",
+      "description": "Steer, apply resistance, follow X, check eligibility and then test arrival.",
+      "sha256": "6D9B80C5D625077F5BB4A14737353A6209DB0D31A5B95B69BE217BF648BC4AAB"
+    },
+    {
+      "name": "MagnaCentipede.Throw",
+      "address": "04:B28E",
+      "kind": "Code",
+      "bytes": 11,
+      "encoding": "65816-entry",
+      "description": "Dispatch role 3.",
+      "sha256": "59F4E97CEDEC01CFDD7118C6D915B515E67C0BBDC7BF5DB49DE5FA36D61CFA07"
+    },
+    {
+      "name": "MagnaCentipede.ThrowSetup",
+      "address": "04:B299",
+      "kind": "Code",
+      "bytes": 34,
+      "encoding": "65816-entry",
+      "description": "Start at X with horizontal speed +/-4, upward zero and gravity $40.",
+      "sha256": "676D80D48C7FA48C42C5B025AD600046E111E47CA8D901AD66D564CDAEE1B51C"
+    },
+    {
+      "name": "MagnaCentipede.ThrowUpdate",
+      "address": "04:B2BB",
+      "kind": "Code",
+      "bytes": 41,
+      "encoding": "65816-entry",
+      "description": "Stop on low player flags or timer expiry, otherwise update and move X.",
+      "sha256": "5E3D7D43CC6A52E9795F11DC5EE798566BDBDAA5CC3C7047D5E6CFA8279A64C8"
+    },
+    {
+      "name": "MagnaCentipede.Orientation",
+      "address": "04:B2E4",
+      "kind": "Code",
+      "bytes": 7,
+      "encoding": "65816-entry",
+      "description": "Combine palette and orientation flags.",
+      "sha256": "B8BE53BAE8EFACA112178F30080338EB0BC228BF42916D89CEE79578CDCE9252"
+    },
+    {
+      "name": "MagnaCentipede.Impact",
+      "address": "04:B2EB",
+      "kind": "Code",
+      "bytes": 7,
+      "encoding": "65816-entry",
+      "description": "Spatial $21 for both damage paths.",
+      "sha256": "547B7E0F90FC08AD1D5F4149EDC4FF18B3175308780FE14981D7C7BF942333B1"
+    },
+    {
+      "name": "MagnaCentipede.CreateTail",
+      "address": "04:B2F2",
+      "kind": "Code",
+      "bytes": 37,
+      "encoding": "65816-entry",
+      "description": "Allocate the linked actor and exchange pointers.",
+      "sha256": "806006A3153062D6A778119C6735997225B096DD3FFCCAD4EABE835986BAAA52"
+    },
+    {
+      "name": "MagnaCentipede.CreatePull",
+      "address": "04:B317",
+      "kind": "Code",
+      "bytes": 59,
+      "encoding": "65816-entry",
+      "description": "Allocate role 2 at a mirrored (+24,-43) offset.",
+      "sha256": "3E3A1D82EADFB78951A3F559FF3B175C8EB2D7116A7ADAB86ACD3B9B005F23BE"
+    },
+    {
+      "name": "MagnaCentipede.Select",
+      "address": "04:B352",
+      "kind": "Code",
+      "bytes": 18,
+      "encoding": "65816-entry",
+      "description": "Publish script to the tail mailbox and select the body script.",
+      "sha256": "0BAA74A705414A82887EE9FCDF532C4A4111813A61873BF4916EA48D45691E03"
+    },
+    {
+      "name": "MagnaCentipede.TailScript",
+      "address": "04:B364",
+      "kind": "Code",
+      "bytes": 21,
+      "encoding": "65816-entry",
+      "description": "Add $1C to a new body selector, otherwise advance.",
+      "sha256": "243D1CB02A09B68CF60890A084EF8DCAFE86E977CB3CABADF99ABC80F1800A73"
+    },
+    {
+      "name": "MagnaCentipede.Align",
+      "address": "04:B379",
+      "kind": "Code",
+      "bytes": 22,
+      "encoding": "65816-entry",
+      "description": "Copy the body position and orientation to the tail after terrain correction.",
+      "sha256": "0CC48E16DB374CDD7612797E21EC651E2EDC65FF92E26FD07B5913F429A8D2E8"
+    },
+    {
+      "name": "MagnaCentipede.Action",
+      "address": "04:B38F",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Set action and zero phase.",
+      "sha256": "CA3F8D31003238B499B431E72AFF91953E238F0778D2F693F07238DFD0398677"
+    },
+    {
+      "name": "MagnaCentipede.Advance",
+      "address": "04:B394",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Advance the current body animation.",
+      "sha256": "06AED581020C0D7ABC5692F52920FE88D21B1E89B67689E6960076519C683036"
+    },
+    {
+      "name": "MagnaCentipede.Face",
+      "address": "04:B399",
+      "kind": "Code",
+      "bytes": 23,
+      "encoding": "65816-entry",
+      "description": "Face X using integer positions.",
+      "sha256": "56C31F7212E4B0F9F16E9FE08A0D7AAA59893455F2E0558E8518C4F366761528"
+    },
+    {
+      "name": "MagnaCentipede.Move",
+      "address": "04:B3EB",
+      "kind": "Code",
+      "bytes": 14,
+      "encoding": "65816-entry",
+      "description": "Choose gravity by inversion.",
+      "sha256": "0830D3D702139733C01EB0A5687AA6E5A9B0F2FAA8BA83C419A85512DA2E9837"
+    },
+    {
+      "name": "MagnaCentipede.Impulse",
+      "address": "04:B3F9",
+      "kind": "Code",
+      "bytes": 11,
+      "encoding": "65816-entry",
+      "description": "Negate the launch vector when inverted.",
+      "sha256": "8D314525C5DF4EF755D453D6F856B17EE613A97EDAC9EE72F3D98DD2BD96A812"
+    },
+    {
+      "name": "MagnaCentipede.LaunchShots",
+      "address": "04:B404",
+      "kind": "Code",
+      "bytes": 40,
+      "encoding": "65816-entry",
+      "description": "Request roles 2 through 0 and stop on allocation failure.",
+      "sha256": "DD674CBB71D4BDB6EBB52195912D1DB2F1574FD6CD61EA1F5125D8B5446A8DB3"
+    },
+    {
+      "name": "MagnaCentipede.HideTail",
+      "address": "04:B42C",
+      "kind": "Code",
+      "bytes": 19,
+      "encoding": "65816-entry",
+      "description": "Set bit 6 on both body and linked actor.",
+      "sha256": "49B490F997F7DBB912AFAEF8E0B912B56D1C2EF9DEB90D846985D9DEA0EE78F7"
+    },
+    {
+      "name": "MagnaCentipede.ShowTail",
+      "address": "04:B43F",
+      "kind": "Code",
+      "bytes": 19,
+      "encoding": "65816-entry",
+      "description": "Restore both visibility flags.",
+      "sha256": "874B8C2FFEA1B4AAA4C3D975EEE06D6C32EFFC3FB50C5F2069EBC0AE0F8352B5"
+    },
+    {
+      "name": "MagnaCentipede.LaunchSegments",
+      "address": "04:B452",
+      "kind": "Code",
+      "bytes": 44,
+      "encoding": "65816-entry",
+      "description": "Request roles 3 through 0 and store the owner pointer.",
+      "sha256": "B15524CC52BCCE0C3A5EC6DBE39D04CED43FFE6E909E7C7EA48448104C68F64B"
+    },
+    {
+      "name": "MagnaCentipede.ChildFlags",
+      "address": "04:B47E",
+      "kind": "Code",
+      "bytes": 15,
+      "encoding": "65816-entry",
+      "description": "Copy launch attributes to a child.",
+      "sha256": "08AB9EDB0CEA91F1553E7F1A3B30CFB4EB9ED65132D2716223EDD9EBA11EF804"
+    },
+    {
+      "name": "MagnaCentipede.HitTimer",
+      "address": "04:B48D",
+      "kind": "Code",
+      "bytes": 36,
+      "encoding": "65816-entry",
+      "description": "Flash on global bit 1, restore row 6 on expiry.",
+      "sha256": "1D80371A16D1B1372A9A1DE6790A49CD719076023F90673B1C4091277D8E51EF"
+    },
+    {
+      "name": "MagnaCentipede.Debris",
+      "address": "04:B4B1",
+      "kind": "Code",
+      "bytes": 42,
+      "encoding": "65816-entry",
+      "description": "Request four $2B effects using the $CED2 variants.",
+      "sha256": "F70C85EECC8FC4800F3E493B57F94AA2952B8FC250E99F1F7A1ECFBB5D88EE5A"
+    },
+    {
+      "name": "MagnaCentipede.PullVelocity",
+      "address": "04:B4EE",
+      "kind": "Code",
+      "bytes": 74,
+      "encoding": "65816-entry",
+      "description": "Normalize the target displacement to four pixels through the Cx4.",
+      "sha256": "4FED24853B9C25694CAD69456F40BFF58C4D4CC7E6A5CBAB290953C2A0AF45AF"
+    },
+    {
+      "name": "MagnaCentipede.CopyToPlayer",
+      "address": "04:B538",
+      "kind": "Code",
+      "bytes": 15,
+      "encoding": "65816-entry",
+      "description": "Write actor integer position to X.",
+      "sha256": "93EF17A247576AD6BC121E8362AC6BA3250EBBE3D9B520A7AF7ABA258DC1EABF"
+    },
+    {
+      "name": "MagnaCentipede.PullRadius",
+      "address": "04:B547",
+      "kind": "Code",
+      "bytes": 57,
+      "encoding": "65816-entry",
+      "description": "Test distance to target against eight.",
+      "sha256": "F9E069E2357646A5F5A4A8C28B472BAF19C3079C844CBE3AAFA8EA2B7B2E43DA"
+    },
+    {
+      "name": "MagnaCentipede.Resist",
+      "address": "04:B580",
+      "kind": "Code",
+      "bytes": 57,
+      "encoding": "65816-entry",
+      "description": "Offset pull position by the held horizontal input and $0A34.",
+      "sha256": "55EA700C6D0A505D02104D1E695E4D2EC03A8F104F0F6C6C0A0288FA9918CF1E"
+    },
+    {
+      "name": "MagnaCentipede.PlayerRadius",
+      "address": "04:B5B9",
+      "kind": "Code",
+      "bytes": 59,
+      "encoding": "65816-entry",
+      "description": "Test distance to X against eight.",
+      "sha256": "301D4ECFF142BD03EFAEEF7904C661739A6F10FC1CDA9C3E31223F49C3CA2445"
+    },
+    {
+      "name": "MagnaCentipede.Capture",
+      "address": "04:B5F4",
+      "kind": "Code",
+      "bytes": 44,
+      "encoding": "65816-entry",
+      "description": "Lock X and apply the starting grip offset.",
+      "sha256": "8B8550FA6F2B4AE6F083E695121A4BB1715DB3C3011F567BFFA2F88CF60B8EA9"
+    },
+    {
+      "name": "MagnaCentipede.Grip",
+      "address": "04:B620",
+      "kind": "Code",
+      "bytes": 72,
+      "encoding": "65816-entry",
+      "description": "Skip marker bit 4, otherwise use the low nibble as a byte offset.",
+      "sha256": "5F35579FC8D30EC13A3CE8022CD5CE555CB20A90AEE1A43F12435A01178107A7"
+    },
+    {
+      "name": "MagnaCentipede.Escape",
+      "address": "04:B668",
+      "kind": "Code",
+      "bytes": 23,
+      "encoding": "65816-entry",
+      "description": "Count a nonzero fresh input word only once.",
+      "sha256": "E399398C6EAF7D7A6844806A48BAFFA29302389F8EE198C0B2C06003F6786F36"
+    },
+    {
+      "name": "MagnaCentipede.Pulse",
+      "address": "04:B67F",
+      "kind": "Code",
+      "bytes": 35,
+      "encoding": "65816-entry",
+      "description": "Oscillate in steps of $10, request spatial $73 at $70.",
+      "sha256": "C125CE8800655BBA1C1692BE637664DB275B6FBBFE49A606CBA6FC0CE12A4C6F"
+    },
+    {
+      "name": "MagnaCentipede.DrainDispatch",
+      "address": "04:B6A2",
+      "kind": "Code",
+      "bytes": 27,
+      "encoding": "65816-entry",
+      "description": "Apply cumulative restrictions by drain count.",
+      "sha256": "C6538A947A65289C9F541E68830C39C2AC287189F9F609ED69401760BC64AB05"
+    },
+    {
+      "name": "MagnaCentipede.JumpLimit",
+      "address": "04:B6BD",
+      "kind": "Code",
+      "bytes": 20,
+      "encoding": "65816-entry",
+      "description": "Clamp upward speed at $380 when at least $500.",
+      "sha256": "1B3333120246BCB298092616DA5172965B67A2F03A4236FAD361540B202E1071"
+    },
+    {
+      "name": "MagnaCentipede.SpeedLimit",
+      "address": "04:B6D1",
+      "kind": "Code",
+      "bytes": 21,
+      "encoding": "65816-entry",
+      "description": "Test horizontal speed outside [-$300,$300).",
+      "sha256": "C43FB73CEB51CB0F5063A5BA4F025206A2E8D1107D3B0EF8F55DAFEA84A4DBC4"
+    },
+    {
+      "name": "MagnaCentipede.DrainFlag",
+      "address": "04:B6E6",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Set $0A3F before the first-tier effects.",
+      "sha256": "A596D010C8FCA2276FDAB888900BAE6A6873476D3DF3993B2ED3C7826F59A747"
+    },
+    {
+      "name": "MagnaCentipede.ChargeReset",
+      "address": "04:B6EB",
+      "kind": "Code",
+      "bytes": 32,
+      "encoding": "65816-entry",
+      "description": "Disable charge controls and issue centered $03.",
+      "sha256": "8220D377BC6468CB4EA3E66AB94542B39996824BAB9FDA2CD2E737112080CA54"
+    },
+    {
+      "name": "MagnaCentipede.Release",
+      "address": "04:B70B",
+      "kind": "Code",
+      "bytes": 9,
+      "encoding": "65816-entry",
+      "description": "Clear captive bit and call the player release service.",
+      "sha256": "5C629C35DADE5BA459F1E7BBCD502C8FC5ABF4D2151AB0431655C01E80608B8A"
+    },
+    {
+      "name": "MagnaCentipede.CreateThrow",
+      "address": "04:B714",
+      "kind": "Code",
+      "bytes": 33,
+      "encoding": "65816-entry",
+      "description": "Allocate role 3 with orientation copied from the owner.",
+      "sha256": "76437D740462FF294B7E7670AC4F6D527847A6082534D34FD38840FC2EEB35A3"
+    },
+    {
+      "name": "MagnaCentipede.CopyFromPlayer",
+      "address": "04:B735",
+      "kind": "Code",
+      "bytes": 11,
+      "encoding": "65816-entry",
+      "description": "Read X's current integer position.",
+      "sha256": "5C4FB2EF2ED78E6A3B3DDCB24DC95B0D0B1491DA1086D048E2783C20B57BA544"
+    },
+    {
+      "name": "MagnaCentipede.Scale",
+      "address": "04:B740",
+      "kind": "Code",
+      "bytes": 83,
+      "encoding": "65816-entry",
+      "description": "Supply the Cx4 transform and dispatch the scaled image.",
+      "sha256": "B85A4D9186C53DB01A60B981F63C6A65F5EF407EB8A7071D638DA3F8ECC70DE6"
+    },
+    {
+      "name": "MagnaCentipede.Shot",
+      "address": "04:CE79",
+      "kind": "Code",
+      "bytes": 9,
+      "encoding": "65816-entry",
+      "description": "Dispatch projectile $14.",
+      "sha256": "596FD04E8C3C9D94004C1426EC2C760D4404C8E872E64517D42DA2B304C3D12B"
+    },
+    {
+      "name": "MagnaCentipede.ShotSetup",
+      "address": "04:CE82",
+      "kind": "Code",
+      "bytes": 149,
+      "encoding": "65816-entry",
+      "description": "Select origin, angle, palette, HP, contact and script $17.",
+      "sha256": "4BD3E4636F4C8639D79995E35D73E78726C0A6B77985265A0E6C6DE10FFC7786"
+    },
+    {
+      "name": "MagnaCentipede.ShotUpdate",
+      "address": "04:CF17",
+      "kind": "Code",
+      "bytes": 28,
+      "encoding": "65816-entry",
+      "description": "Retire outside, otherwise move and test damage to X.",
+      "sha256": "2FDA6EF030794FA4FDBCBD03578B1E5E17E1DE072807274DA7D60CFAF96BFDB7"
+    },
+    {
+      "name": "MagnaCentipede.ShotStates",
+      "address": "04:CF33",
+      "kind": "Data",
+      "bytes": 4,
+      "encoding": "u16le",
+      "description": "Steering and free movement.",
+      "sha256": "6C92D13456E6D0BA7DC7755701C19593823932C37B205FD934F624596C0861B5"
+    },
+    {
+      "name": "MagnaCentipede.Steer",
+      "address": "04:CF37",
+      "kind": "Code",
+      "bytes": 97,
+      "encoding": "65816-entry",
+      "description": "Start the 10 and 90 counters, turn in four-unit increments.",
+      "sha256": "84F036CCD8E3729034B7EE2382A9B02E66A2169128FB59BD56396A519C8CC40B"
+    },
+    {
+      "name": "MagnaCentipede.ShotCoast",
+      "address": "04:CF98",
+      "kind": "Code",
+      "bytes": 9,
+      "encoding": "65816-entry",
+      "description": "Move and animate without steering.",
+      "sha256": "4DD6F3F3D8DA19200C72CD3DF98054966AFC22981F5B381FF3E31E29D8004C62"
+    },
+    {
+      "name": "MagnaCentipede.ShotVector",
+      "address": "04:CFA5",
+      "kind": "Code",
+      "bytes": 48,
+      "encoding": "65816-entry",
+      "description": "Convert angle and $400 magnitude through the Cx4.",
+      "sha256": "6139250621694B14611DAFB39491916B523C8A2C469E5A36A814151F46D6C879"
+    },
+    {
+      "name": "MagnaCentipede.ShotTarget",
+      "address": "04:CFD5",
+      "kind": "Code",
+      "bytes": 54,
+      "encoding": "65816-entry",
+      "description": "Offset X horizontally by role before finding the angle.",
+      "sha256": "A712E1A6C61999F482762B654591073E1CE23F2923E2A07664FCF2397C0C38A8"
+    },
+    {
+      "name": "MagnaCentipede.Segment",
+      "address": "04:D00B",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Dispatch projectile $16.",
+      "sha256": "7B264D9BEC21A33612E316CF02D90AC324C9526120099564E549881B74885A3C"
+    },
+    {
+      "name": "MagnaCentipede.SegmentStates",
+      "address": "04:D010",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "u16le",
+      "description": "Initialize, operate, retire or fall.",
+      "sha256": "FAB680693C003DCCE49DFCD89EF0DAB676645BFA71137FF2904D177FAD83EE1F"
+    },
+    {
+      "name": "MagnaCentipede.SegmentSetup",
+      "address": "04:D018",
+      "kind": "Code",
+      "bytes": 113,
+      "encoding": "65816-entry",
+      "description": "Clear shared bits, initialize attributes and check owner HP below 16.",
+      "sha256": "3B2E1398D80221CFE768D9074F7A40D7FD79141CDDD6909E2D812D2642BBCD5B"
+    },
+    {
+      "name": "MagnaCentipede.SegmentUpdate",
+      "address": "04:D089",
+      "kind": "Code",
+      "bytes": 29,
+      "encoding": "65816-entry",
+      "description": "Fallen debris on tail loss, otherwise weapons before player.",
+      "sha256": "A5BA4078A8C35E5438986583640931F16EDDE79858196AF016BC18E294F0E7C3"
+    },
+    {
+      "name": "MagnaCentipede.SegmentActions",
+      "address": "04:D0A6",
+      "kind": "Data",
+      "bytes": 12,
+      "encoding": "u16le",
+      "description": "Scatter, surround, orbit, strike, return and wait.",
+      "sha256": "A0DE3D1DDA76A32B1040A39F09AE879741F535E5C0670A84302E4069792A2F04"
+    },
+    {
+      "name": "MagnaCentipede.Scatter",
+      "address": "04:D0B2",
+      "kind": "Code",
+      "bytes": 68,
+      "encoding": "65816-entry",
+      "description": "Clear HP until outside the active region and increase speed to $800.",
+      "sha256": "9FAA01E9675E6B4146892FCD2B20360B85D8A2305232CB59930AD34BEE4DC3B9"
+    },
+    {
+      "name": "MagnaCentipede.Surround",
+      "address": "04:D0F6",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816-entry",
+      "description": "Dispatch approach phases.",
+      "sha256": "834BC5C6BD2994DF4F65E8A86029EA09154EB9E9C4C20F4796208308E69DDA40"
+    },
+    {
+      "name": "MagnaCentipede.Join",
+      "address": "04:D103",
+      "kind": "Code",
+      "bytes": 27,
+      "encoding": "65816-entry",
+      "description": "Register role and select participants based on HP.",
+      "sha256": "505ADD3719AE7FB453B099F9768E1F29CE7954B7C49630ABE8A9E15726738860"
+    },
+    {
+      "name": "MagnaCentipede.SurroundStart",
+      "address": "04:D11E",
+      "kind": "Code",
+      "bytes": 57,
+      "encoding": "65816-entry",
+      "description": "Wait for all four bits and place attackers around X.",
+      "sha256": "89BB19C78CBFE8EAD5FBD58E83F148709723C327FD281FECAF4369A4A81D96E9"
+    },
+    {
+      "name": "MagnaCentipede.SurroundTurn",
+      "address": "04:D157",
+      "kind": "Code",
+      "bytes": 53,
+      "encoding": "65816-entry",
+      "description": "Follow X and turn toward the assigned offset.",
+      "sha256": "96A760699C0A23121B970916D8119256F6B4EC7D8B77BE8372D321962991EFB5"
+    },
+    {
+      "name": "MagnaCentipede.Approach",
+      "address": "04:D18C",
+      "kind": "Code",
+      "bytes": 75,
+      "encoding": "65816-entry",
+      "description": "Check twelve-pixel radius and start the orbit.",
+      "sha256": "5693FD00F8DF98AAFFCA2F5FE2AB9401BD2E3B4118BC42EF0FFEE8758D86DF05"
+    },
+    {
+      "name": "MagnaCentipede.Orbit",
+      "address": "04:D1D7",
+      "kind": "Code",
+      "bytes": 18,
+      "encoding": "65816-entry",
+      "description": "Signal entry by role.",
+      "sha256": "358FACFBC36F63AD2347E1282105E3D434E94EC69FF643F554B8E6EDBDBCB5B1"
+    },
+    {
+      "name": "MagnaCentipede.OrbitDelay",
+      "address": "04:D1E9",
+      "kind": "Code",
+      "bytes": 52,
+      "encoding": "65816-entry",
+      "description": "Wait for $03 or $07 then share a delay of 60 to 123.",
+      "sha256": "68A0096DC92C656A72B0E7CEA7203406E3E1C3EE55C4CF5C71BDA281821B1317"
+    },
+    {
+      "name": "MagnaCentipede.OrbitUpdate",
+      "address": "04:D21D",
+      "kind": "Code",
+      "bytes": 27,
+      "encoding": "65816-entry",
+      "description": "Spatial cue $52 on positive multiples of sixteen remaining.",
+      "sha256": "1019E7E7420AB88E8E4898B4BFEAA98142A1371A4CB38006B994B72A1D8728E9"
+    },
+    {
+      "name": "MagnaCentipede.Strike",
+      "address": "04:D238",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816-entry",
+      "description": "Dispatch four strike phases.",
+      "sha256": "182F37FC18677E49E1BAF8E9C2C301BA00848268531D43AAAB0034317CE4B1B0"
+    },
+    {
+      "name": "MagnaCentipede.Target",
+      "address": "04:D245",
+      "kind": "Code",
+      "bytes": 22,
+      "encoding": "65816-entry",
+      "description": "Save X's position and start the thirty-step delay.",
+      "sha256": "39309B4566771C077561DDF9D7D64831B0B3D4776009CE6B5EC7D80D4F62DF90"
+    },
+    {
+      "name": "MagnaCentipede.Aim",
+      "address": "04:D25B",
+      "kind": "Code",
+      "bytes": 18,
+      "encoding": "65816-entry",
+      "description": "Set seven-step wait and normalize the attack vector.",
+      "sha256": "1C4F314CF24B12D3C46DBDDF76C88FBA595590EBCC9091CC548175F4508231B8"
+    },
+    {
+      "name": "MagnaCentipede.StrikeLaunch",
+      "address": "04:D26D",
+      "kind": "Code",
+      "bytes": 25,
+      "encoding": "65816-entry",
+      "description": "Play $53 and advance on the launch tick.",
+      "sha256": "9BE59CA45DC24CF8E86D8922BA8ED10EFB4A7DADACB0D0400892863D340178EA"
+    },
+    {
+      "name": "MagnaCentipede.ReturnSignal",
+      "address": "04:D286",
+      "kind": "Code",
+      "bytes": 17,
+      "encoding": "65816-entry",
+      "description": "Write $FF for the return.",
+      "sha256": "205C5FE3E447C2521BA8CFCC392DE64FC1E776101F348AEAE5259EAF23874F67"
+    },
+    {
+      "name": "MagnaCentipede.Return",
+      "address": "04:D297",
+      "kind": "Code",
+      "bytes": 69,
+      "encoding": "65816-entry",
+      "description": "Move to the owner attachment, play $53, then clear the role bit.",
+      "sha256": "85752F3859AC1EA3C0C3DBA7A654123FDB1F996633FF1B2DA5EC3B8DD1D5EE14"
+    },
+    {
+      "name": "MagnaCentipede.WaitReturn",
+      "address": "04:D2DC",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816-entry",
+      "description": "Parked roles wait for the return signal.",
+      "sha256": "47706F12E4A9A77FFD778AD0FE192F49231E86B6FF942EE40ABD73E2FCC1AFF2"
+    },
+    {
+      "name": "MagnaCentipede.FreeSegment",
+      "address": "04:D2E9",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816-entry",
+      "description": "Release the projectile slot.",
+      "sha256": "5F64EDA4CF55891C7A727E66C990D71C1D5B38492766B0A5BC289D98BB68CEE1"
+    },
+    {
+      "name": "MagnaCentipede.Falling",
+      "address": "04:D2ED",
+      "kind": "Code",
+      "bytes": 20,
+      "encoding": "65816-entry",
+      "description": "Dispatch debris movement and draw on alternating frames.",
+      "sha256": "2D16DABC69201CDA066E0C936C47F5858ECE77464008D8C602D676AADF15A231"
+    },
+    {
+      "name": "MagnaCentipede.FallingSetup",
+      "address": "04:D301",
+      "kind": "Code",
+      "bytes": 32,
+      "encoding": "65816-entry",
+      "description": "Draw horizontal velocity and initialize upward $400 with gravity $40.",
+      "sha256": "B783228EA23207AC186E35D1C0BCD9408B541B0013AB7EBB7823DFAC53B2AC67"
+    },
+    {
+      "name": "MagnaCentipede.FallingUpdate",
+      "address": "04:D321",
+      "kind": "Code",
+      "bytes": 15,
+      "encoding": "65816-entry",
+      "description": "Schedule retirement offscreen and apply gravity.",
+      "sha256": "398317128D3C2839ACA03CED5F9D6D15CDA0E300F4E2A4B6F9F13E15932A3A54"
+    },
+    {
+      "name": "MagnaCentipede.SegmentAnimation",
+      "address": "04:D330",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Advance the segment script.",
+      "sha256": "06AED581020C0D7ABC5692F52920FE88D21B1E89B67689E6960076519C683036"
+    },
+    {
+      "name": "MagnaCentipede.SegmentVector",
+      "address": "04:D335",
+      "kind": "Code",
+      "bytes": 47,
+      "encoding": "65816-entry",
+      "description": "Convert angle and speed through the Cx4.",
+      "sha256": "C543567939E3F3471956ECB3E59FDCDF13711CFDFF13A780803944026945A100"
+    },
+    {
+      "name": "MagnaCentipede.SegmentAction",
+      "address": "04:D364",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Set action and clear phase.",
+      "sha256": "CA3F8D31003238B499B431E72AFF91953E238F0778D2F693F07238DFD0398677"
+    },
+    {
+      "name": "MagnaCentipede.SurroundAngle",
+      "address": "04:D369",
+      "kind": "Code",
+      "bytes": 12,
+      "encoding": "65816-entry",
+      "description": "Find the angle toward the assigned surround offset.",
+      "sha256": "59086AC1A7C092440AD4E1A04443A2C32834FC6FF943B331406507BD2962A5BD"
+    },
+    {
+      "name": "MagnaCentipede.SurroundRadius",
+      "address": "04:D375",
+      "kind": "Code",
+      "bytes": 56,
+      "encoding": "65816-entry",
+      "description": "Test distance to assigned surround point against twelve.",
+      "sha256": "02C4AB50DFE45D01A5B153F8422D73A83DF4B93CE1C0F54D8D2434A461C671C2"
+    },
+    {
+      "name": "MagnaCentipede.SurroundOffset",
+      "address": "04:D3AD",
+      "kind": "Code",
+      "bytes": 66,
+      "encoding": "65816-entry",
+      "description": "Subtract segment position from target coordinates.",
+      "sha256": "AA2A3E62DA7A6DDE568A3EB829446602EA02191345988AF37BDC7401D8A3E3EB"
+    },
+    {
+      "name": "MagnaCentipede.FollowPlayer",
+      "address": "04:D3EF",
+      "kind": "Code",
+      "bytes": 29,
+      "encoding": "65816-entry",
+      "description": "Apply X's integer displacement since the prior tick.",
+      "sha256": "FE7D381F8B02D061877D8F4BD12AEEE9433085253021855828DEE03D0BA8D2D6"
+    },
+    {
+      "name": "MagnaCentipede.OrbitPosition",
+      "address": "04:D40C",
+      "kind": "Code",
+      "bytes": 78,
+      "encoding": "65816-entry",
+      "description": "Set the orbit relative to X and increase angular speed.",
+      "sha256": "8059F204F6624390B2444A996C1056431B2DE439736BB1D4C956444D0D3474DB"
+    },
+    {
+      "name": "MagnaCentipede.StrikeVector",
+      "address": "04:D45A",
+      "kind": "Code",
+      "bytes": 62,
+      "encoding": "65816-entry",
+      "description": "Normalize direction to saved target with speed $400.",
+      "sha256": "15281818C11F972734A3A05355AF6309E838EE7F40F0ADD0977D5F5BC42F2D51"
+    },
+    {
+      "name": "MagnaCentipede.SetRole",
+      "address": "04:D498",
+      "kind": "Code",
+      "bytes": 14,
+      "encoding": "65816-entry",
+      "description": "OR the role bit into $1F53.",
+      "sha256": "9CCF66F9764407D1F5EDEBD45DEABF102C8ED85A69936A1D513902CACE63DB0C"
+    },
+    {
+      "name": "MagnaCentipede.ClearRole",
+      "address": "04:D4A6",
+      "kind": "Code",
+      "bytes": 14,
+      "encoding": "65816-entry",
+      "description": "Clear the returning bit in $1F53.",
+      "sha256": "8D2800EE0C3D18AC78CADEBF556A9534E0D96D1B7D20C9B2D3783BD08686DF55"
+    },
+    {
+      "name": "MagnaCentipede.OrbitRole",
+      "address": "04:D4B4",
+      "kind": "Code",
+      "bytes": 14,
+      "encoding": "65816-entry",
+      "description": "OR the orbit role bit into $1F54.",
+      "sha256": "994CFEC153BA4748E3DFD38AFD64B816901541D9C1194158FA87AF867EC3CB9B"
+    },
+    {
+      "name": "MagnaCentipede.ReturnVelocity",
+      "address": "04:D4C2",
+      "kind": "Code",
+      "bytes": 77,
+      "encoding": "65816-entry",
+      "description": "Normalize the vector to the live attachment point.",
+      "sha256": "1E017E752A4D861B06C9557BD843C38B118F016853942586A425DFC48565208D"
+    },
+    {
+      "name": "MagnaCentipede.Attachment",
+      "address": "04:D50F",
+      "kind": "Code",
+      "bytes": 58,
+      "encoding": "65816-entry",
+      "description": "Mirror signed role offsets using launch attributes.",
+      "sha256": "EE005FA79B0F9ED5FFD864543D1F84919106B7570856CE0A3F397A01A54010F8"
+    },
+    {
+      "name": "MagnaCentipede.ReturnRadius",
+      "address": "04:D549",
+      "kind": "Code",
+      "bytes": 72,
+      "encoding": "65816-entry",
+      "description": "Test the attachment distance against twelve.",
+      "sha256": "C6836B4FA45E6AF78C3E5BF1D6743A9070DBC42B6FF8C908A838046F8125B368"
+    },
+    {
+      "name": "MagnaCentipede.BodyBox",
+      "address": "06:CEC8",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "hitbox",
+      "description": "Centered combat radii 11 and 20, terrain radii 35 and 20, inset 5.",
+      "sha256": "70AE5A3F7FA9BBF3D6C1D82A3E11A5BB5F61C7369709088C53714257A2D37707"
+    },
+    {
+      "name": "MagnaCentipede.Fragments",
+      "address": "06:CED2",
+      "kind": "Data",
+      "bytes": 4,
+      "encoding": "u8",
+      "description": "Four debris role selectors.",
+      "sha256": "7C65878F42BB49E2BC505DC7CAC1DE23E08A4A0B18F7E5CCA73F2FF9E0677833"
+    },
+    {
+      "name": "MagnaCentipede.Decisions",
+      "address": "06:CED6",
+      "kind": "Data",
+      "bytes": 32,
+      "encoding": "u8",
+      "description": "Attack choices above and below the half-health boundary.",
+      "sha256": "CD5A1D7716EAD9363A4712D1BA2E5583D6255BE3468B0B5E03FD807400016BF6"
+    },
+    {
+      "name": "MagnaCentipede.GripOffsets",
+      "address": "06:CEF6",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "i8",
+      "description": "Four mirrored grip coordinate pairs.",
+      "sha256": "E2DADC99F00F8794DB3F2B7C6EDC5E998491EE87C505C5CB532E25B3AD96AA68"
+    },
+    {
+      "name": "MagnaCentipede.Horizontal",
+      "address": "06:CEFE",
+      "kind": "Data",
+      "bytes": 4,
+      "encoding": "i16le",
+      "description": "Teleport horizontal speeds.",
+      "sha256": "FF666A076960C40230D4D288289CA81E7BEB54004F5C602B5C39D0F70B3209E3"
+    },
+    {
+      "name": "MagnaCentipede.Vertical",
+      "address": "06:CF02",
+      "kind": "Data",
+      "bytes": 4,
+      "encoding": "i16le",
+      "description": "Teleport upward speeds.",
+      "sha256": "FF666A076960C40230D4D288289CA81E7BEB54004F5C602B5C39D0F70B3209E3"
+    },
+    {
+      "name": "MagnaCentipede.ShotBox",
+      "address": "06:E049",
+      "kind": "Data",
+      "bytes": 4,
+      "encoding": "hitbox",
+      "description": "Projectile $14 contact extents.",
+      "sha256": "9946464B03D51DB6E7A95709DA7C6B903EB5CDD722394381AEDB4CB386E9EDC8"
+    },
+    {
+      "name": "MagnaCentipede.ShotOffsets",
+      "address": "06:E04D",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "i8",
+      "description": "Three signed shot origin pairs.",
+      "sha256": "964C03199751012A7654A657150C85A0F7253AA4A7A8CDF3EF954F5791989724"
+    },
+    {
+      "name": "MagnaCentipede.ShotAngles",
+      "address": "06:E053",
+      "kind": "Data",
+      "bytes": 24,
+      "encoding": "u16le",
+      "description": "Three roles per orientation.",
+      "sha256": "FC53B6811C9699907C565926C20C9331ED73F4B29F5032FAC633AD217AA207C4"
+    },
+    {
+      "name": "MagnaCentipede.ShotAims",
+      "address": "06:E06B",
+      "kind": "Data",
+      "bytes": 3,
+      "encoding": "i8",
+      "description": "Role offsets relative to X.",
+      "sha256": "E5DCC678D4AB76F95EF62CEA965DF7084CCD061CAEA63E70B2BAC1C28993C06B"
+    },
+    {
+      "name": "MagnaCentipede.SegmentBox",
+      "address": "06:E082",
+      "kind": "Data",
+      "bytes": 4,
+      "encoding": "hitbox",
+      "description": "Projectile $16 contact extents.",
+      "sha256": "DCC185C9119D8ED71FCA5A402C4353202BAD7F19493372053CF68BF8C5186350"
+    },
+    {
+      "name": "MagnaCentipede.Attachments",
+      "address": "06:E086",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "i8",
+      "description": "Four role offsets.",
+      "sha256": "4A313AA9A58F5CF775EDF74EC56E84782025F95C759774E100009DB46E43D4A5"
+    },
+    {
+      "name": "MagnaCentipede.SegmentScripts",
+      "address": "06:E08E",
+      "kind": "Data",
+      "bytes": 4,
+      "encoding": "u8",
+      "description": "Script selectors by role.",
+      "sha256": "45F3DD9B86B2CB24560B5E27716E82382B0C38AA85FBD728646F5E324EEE2E18"
+    },
+    {
+      "name": "MagnaCentipede.ScatterAngles",
+      "address": "06:E092",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "u16le",
+      "description": "Initial segment headings.",
+      "sha256": "268CAE3955A911408AC8EBC7B8D9469249ED837916ADF9B85B26A06152C4D5F0"
+    },
+    {
+      "name": "MagnaCentipede.SurroundOrigins",
+      "address": "06:E09A",
+      "kind": "Data",
+      "bytes": 12,
+      "encoding": "i16le",
+      "description": "Three offscreen coordinate pairs.",
+      "sha256": "39E64B8769641C5CA33F398541F742EA2FEDEC21E68C0424DC8C6C28E1E02A3C"
+    },
+    {
+      "name": "MagnaCentipede.SurroundAngles",
+      "address": "06:E0A6",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "u16le",
+      "description": "Three surround headings.",
+      "sha256": "0EB729A2B6FE90CA8C9B6D058C89DF185AB58C81B98B50CCFCAD2A5E764D4036"
+    },
+    {
+      "name": "MagnaCentipede.SurroundTargets",
+      "address": "06:E0AC",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "i8",
+      "description": "Three target offsets from X.",
+      "sha256": "6BFFE7067253325A54A875427DBCB05907F7FDD07A0D5B47BD83A3661367880E"
+    },
+    {
+      "name": "MagnaCentipede.OrbitAngles",
+      "address": "06:E0B2",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "u16le",
+      "description": "Three orbit phases.",
+      "sha256": "C6F01830510ABC027386626E7D37CB38DC0266E91717D4F9D79E9AAF5B890937"
+    },
+    {
+      "name": "MagnaCentipede.DamageOffsets",
+      "address": "06:F3A4",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "u16le",
+      "description": "Damage row offsets through index 6.",
+      "sha256": "F999E67F84D61AC02CE6B4C4C49BBA5F9B7853CF4790C49B48E778A84DF20138"
+    },
+    {
+      "name": "MagnaCentipede.HurtRow",
+      "address": "06:F430",
+      "kind": "Data",
+      "bytes": 38,
+      "encoding": "u8",
+      "description": "Weapon responses after an accepted hit.",
+      "sha256": "07ECD13E8E560DCA1127C2B22432E8DCB9C6D429D75EC7A688A732D53DB8789D"
+    },
+    {
+      "name": "MagnaCentipede.NormalRow",
+      "address": "06:F4EE",
+      "kind": "Data",
+      "bytes": 38,
+      "encoding": "u8",
+      "description": "Standard body weapon responses.",
+      "sha256": "2C7920738A5D6D37C5EB7F175145364BA366970288BACF1FD84EBDD452E166B3"
+    },
+    {
+      "name": "MagnaCentipede.NextPose",
+      "address": "08:C673",
+      "kind": "Code",
+      "bytes": 29,
+      "encoding": "65816-entry",
+      "description": "Decrement timer and resolve signed loop displacement at terminal markers.",
+      "sha256": "0747AE887AB82D1C7A66F6CAAE71B351DC423E28B29E748BEDFFC565D3D495EA"
+    },
+    {
+      "name": "MagnaCentipede.SetPose",
+      "address": "08:C690",
+      "kind": "Code",
+      "bytes": 75,
+      "encoding": "65816-entry",
+      "description": "Read assembly, script selector and current duration, marker and pose.",
+      "sha256": "064AAA377621D19117CB38269B048214C93638DABB8CE7C20F5E743A25656543"
+    },
+    {
+      "name": "MagnaCentipede.Terrain",
+      "address": "08:CD5E",
+      "kind": "Code",
+      "bytes": 32,
+      "encoding": "65816-entry",
+      "description": "Clear contact bits before horizontal and vertical correction.",
+      "sha256": "B998A2475BDFD5C39B2AC62158C440EEE398A8B23CBB69027496DF8BB7630A54"
+    },
+    {
+      "name": "MagnaCentipede.VerticalGate",
+      "address": "08:CD85",
+      "kind": "Code",
+      "bytes": 16,
+      "encoding": "65816-entry",
+      "description": "Use speed when integer Y has not changed.",
+      "sha256": "83311EFC1973D912C7A0162AE077CF9BA80CD653BBEB03AB76807238FFB3284F"
+    },
+    {
+      "name": "MagnaCentipede.Contact",
+      "address": "08:D752",
+      "kind": "Code",
+      "bytes": 72,
+      "encoding": "65816-entry",
+      "description": "Resolve overlap with X or a ride.",
+      "sha256": "D5F106E5C6A0F6C55346808F1909519D9E944B7D1C61ED7D3BEFD33D67D3F417"
+    },
+    {
+      "name": "MagnaCentipede.WeaponGate",
+      "address": "08:D79A",
+      "kind": "Code",
+      "bytes": 59,
+      "encoding": "65816-entry",
+      "description": "Check HP, lock and active-region flag before iterating weapons.",
+      "sha256": "4D24F372ECE6D0DF11CC4269E70A091DEA150AC7C63CB9E063370E12FB945D2D"
+    },
+    {
+      "name": "MagnaCentipede.StageGate",
+      "address": "08:E2DF",
+      "kind": "Code",
+      "bytes": 6,
+      "encoding": "65816-entry",
+      "description": "Test stage $0C.",
+      "sha256": "A20F65B0DEE9F982DE1C0D8754BC159A0FD3CB176688A32C20501312B215769F"
+    },
+    {
+      "name": "MagnaCentipede.PlayerGate",
+      "address": "08:E2E5",
+      "kind": "Code",
+      "bytes": 12,
+      "encoding": "65816-entry",
+      "description": "Set the weapon lock at zero player HP.",
+      "sha256": "3CC4D3B8A50E25735E83550DEF27BB5E36B85C243F985CCB277E845EF3C46BDB"
+    },
+    {
+      "name": "MagnaCentipede.ScriptPointer",
+      "address": "2F:A0BD",
+      "kind": "Data",
+      "bytes": 3,
+      "encoding": "u24le",
+      "description": "Assembly $3F script directory pointer.",
+      "sha256": "6AACCBBB390D5B44C50E2C8B04F5F4A97C32AA39B19B6D735082D844FB458994"
+    },
+    {
+      "name": "MagnaCentipede.ScalePointer",
+      "address": "2F:A0C6",
+      "kind": "Data",
+      "bytes": 3,
+      "encoding": "u24le",
+      "description": "Assembly $42 script directory pointer.",
+      "sha256": "9DF3DE661E0211CAA344C007CD0B48277F90A7897598022EDA06BAEC3E3ED106"
+    },
+    {
+      "name": "MagnaCentipede.Scripts",
+      "address": "2F:DD30",
+      "kind": "Data",
+      "bytes": 102,
+      "encoding": "u16le",
+      "description": "51 body, tail and projectile scripts.",
+      "sha256": "E79CD99E67A62476862092848F61A915A789B8BD2918F9793CBEC355BCA526AD"
+    },
+    {
+      "name": "MagnaCentipede.ScaleScripts",
+      "address": "2F:E037",
+      "kind": "Data",
+      "bytes": 4,
+      "encoding": "u16le",
+      "description": "Two transformed variants.",
+      "sha256": "4FB0EA54B467725C7F7597DC3B0FCAF17580C20B647C000C0A0C11DA4A227CE4"
+    },
+    {
+      "name": "MagnaCentipede.ScaleIntact",
+      "address": "2F:E03B",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "animation",
+      "description": "Transformed body with tail.",
+      "sha256": "6B8650D96F6108CB05F1E608C7E29B23F4D2A96F3E713E168805C706846A8E0F"
+    },
+    {
+      "name": "MagnaCentipede.ScaleBroken",
+      "address": "2F:E040",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "animation",
+      "description": "Transformed body without tail.",
+      "sha256": "6C9E5E038B508DA5A87002ECD335B9F8A3F9FE3FC07B650B36A78A339A530C1A"
+    },
+    {
+      "name": "MagnaCentipede.Pose00",
+      "address": "2F:DD96",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "animation",
+      "description": "Script $00, first terminal marker at age 0, loop to $DD96.",
+      "sha256": "6B8650D96F6108CB05F1E608C7E29B23F4D2A96F3E713E168805C706846A8E0F"
+    },
+    {
+      "name": "MagnaCentipede.Pose01",
+      "address": "2F:DD9B",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "animation",
+      "description": "Script $01, first terminal marker at age 28, loop to $DDA4.",
+      "sha256": "9E2E42F9D046915872B08B2C6068B149B6BBE618728952662FDBD7A04B9854C6"
+    },
+    {
+      "name": "MagnaCentipede.Pose02",
+      "address": "2F:DDA9",
+      "kind": "Data",
+      "bytes": 11,
+      "encoding": "animation",
+      "description": "Script $02, first terminal marker at age 32, loop to $DDAF.",
+      "sha256": "16878A2895CF6212A1DAD3089680DB289CB1CCE0E417C15D35D909100C5E4775"
+    },
+    {
+      "name": "MagnaCentipede.Pose03",
+      "address": "2F:DDB4",
+      "kind": "Data",
+      "bytes": 11,
+      "encoding": "animation",
+      "description": "Script $03, first terminal marker at age 21, loop to $DDBA.",
+      "sha256": "BC60346F71530291A26AB51B8D83F48F812935ECC6E8BDC482019D67235E6AF5"
+    },
+    {
+      "name": "MagnaCentipede.Pose04",
+      "address": "2F:DDBF",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "animation",
+      "description": "Script $04, first terminal marker at age 28, loop to $DDC8.",
+      "sha256": "37BAAD1734DE58C6E7FC67047BD1E58C6021775AE6B137A76DCD66FB9AF35873"
+    },
+    {
+      "name": "MagnaCentipede.Pose05",
+      "address": "2F:DDCD",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "animation",
+      "description": "Script $05, first terminal marker at age 28, loop to $DDD6.",
+      "sha256": "C7FB94964AA8C717D91A85F980B696A52D5A7D755093B9AD0EBAC459AA6816BB"
+    },
+    {
+      "name": "MagnaCentipede.Pose06",
+      "address": "2F:DDDB",
+      "kind": "Data",
+      "bytes": 38,
+      "encoding": "animation",
+      "description": "Script $06, first terminal marker at age 70, loop to $DDFC.",
+      "sha256": "7044ABF63F799186C2D775C08D9AB02BCEAEEDFF9DD60696B6EE850CDFE6CF9B"
+    },
+    {
+      "name": "MagnaCentipede.Pose07",
+      "address": "2F:DE01",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "animation",
+      "description": "Script $07, first terminal marker at age 29, loop to $DE0A.",
+      "sha256": "A7B8B17487A0B144B6D0B827F695BE7266CF9CF78D126D2F928FD0F2CED550CD"
+    },
+    {
+      "name": "MagnaCentipede.Pose08",
+      "address": "2F:DE0F",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "animation",
+      "description": "Script $08, first terminal marker at age 48, loop to $DE1B.",
+      "sha256": "F11CC1C4A7406DA4EE4E0993E7A5B8F6964B40F9D4D105D5C13801E2A664841B"
+    },
+    {
+      "name": "MagnaCentipede.Pose09",
+      "address": "2F:DE20",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "animation",
+      "description": "Script $09, first terminal marker at age 6, loop to $DE20.",
+      "sha256": "2DFB3DED3BE293ED19F56068905D28D896985FD3038C78B687CFF3B382CC31BF"
+    },
+    {
+      "name": "MagnaCentipede.Pose0A",
+      "address": "2F:DE28",
+      "kind": "Data",
+      "bytes": 20,
+      "encoding": "animation",
+      "description": "Script $0A, first terminal marker at age 53, loop to $DE37.",
+      "sha256": "5431F58A272C7B405289CD485B308C744C8502C76760B6A6EF1D2B9A133D155D"
+    },
+    {
+      "name": "MagnaCentipede.Pose0B",
+      "address": "2F:DE3C",
+      "kind": "Data",
+      "bytes": 20,
+      "encoding": "animation",
+      "description": "Script $0B, first terminal marker at age 44, loop to $DE4B.",
+      "sha256": "BEFB85F94F0297FD47DC73667DEEE8E7552AA71F28403577774A659F6C504860"
+    },
+    {
+      "name": "MagnaCentipede.Pose0C",
+      "address": "2F:DE50",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "animation",
+      "description": "Script $0C, first terminal marker at age 6, loop to $DE50.",
+      "sha256": "A30BC41C1B214B54C423054F38FFBB606D2247EC3F84E9267C1F89B66860421B"
+    },
+    {
+      "name": "MagnaCentipede.Pose0D",
+      "address": "2F:DE58",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "animation",
+      "description": "Script $0D, first terminal marker at age 56, loop to $DE61.",
+      "sha256": "E4FF453A59AB7C58277C2060FF2F69E492F283F7768D6DB0F7BF5C9B5DF5F135"
+    },
+    {
+      "name": "MagnaCentipede.Pose0E",
+      "address": "2F:DE66",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "animation",
+      "description": "Script $0E, first terminal marker at age 55, loop to $DE6F.",
+      "sha256": "C6981A00AB57BDDDA9575CAFA539C76543CBDE62724B5CF883314A0F66693F53"
+    },
+    {
+      "name": "MagnaCentipede.Pose0F",
+      "address": "2F:DE74",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "animation",
+      "description": "Script $0F, first terminal marker at age 56, loop to $DE7D.",
+      "sha256": "3E46E6D0B42D7871F22F483844AFE3E4393AF1366823EABBF01657CA16E3CA6B"
+    },
+    {
+      "name": "MagnaCentipede.Pose10",
+      "address": "2F:DE82",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "animation",
+      "description": "Script $10, first terminal marker at age 7, loop to $DE82.",
+      "sha256": "E1EE99E31CD0FDFA4E9163D3C268F4623EC1C15E6A4C178F7833AD10529DD5B5"
+    },
+    {
+      "name": "MagnaCentipede.Pose11",
+      "address": "2F:DE8A",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "animation",
+      "description": "Script $11, first terminal marker at age 16, loop to $DE8A.",
+      "sha256": "145436405CB2D4A406A41D103387A1DA36A072BE74142B86A3F24D99FA97D604"
+    },
+    {
+      "name": "MagnaCentipede.Pose12",
+      "address": "2F:DE92",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "animation",
+      "description": "Script $12, first terminal marker at age 24, loop to $DE92.",
+      "sha256": "3453C49CB3667CC986A6912429FF88F4D45446F5DE81CBB5E2654EA1BB01190E"
+    },
+    {
+      "name": "MagnaCentipede.Pose13",
+      "address": "2F:DFF7",
+      "kind": "Data",
+      "bytes": 11,
+      "encoding": "animation",
+      "description": "Script $13, first terminal marker at age 32, loop to $DFFD.",
+      "sha256": "E728A43AC7EC77510774DABD44C8BE273E5E7042F1DBAF19A03A086D35F1CC6A"
+    },
+    {
+      "name": "MagnaCentipede.Pose14",
+      "address": "2F:E002",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "animation",
+      "description": "Script $14, first terminal marker at age 40, loop to $E00E.",
+      "sha256": "681AAFE9D8884C7576C167FA03BAC8DBAC351A01D0BC152F8F1E9E17CF9D1F32"
+    },
+    {
+      "name": "MagnaCentipede.Pose15",
+      "address": "2F:DE9A",
+      "kind": "Data",
+      "bytes": 38,
+      "encoding": "animation",
+      "description": "Script $15, first terminal marker at age 52, loop to $DEBB.",
+      "sha256": "65CB896B3DE2E741D5577D74CE69F33623D7AA729FBD62A9E16ED1F4853B088F"
+    },
+    {
+      "name": "MagnaCentipede.Pose16",
+      "address": "2F:DEC0",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "animation",
+      "description": "Script $16, first terminal marker at age 42, loop to $DEC9.",
+      "sha256": "DDF77B69041865E58BEA9D16E9E7561F27B8AFE8D6686CD732E733ACB7974B49"
+    },
+    {
+      "name": "MagnaCentipede.Pose17",
+      "address": "2F:DECE",
+      "kind": "Data",
+      "bytes": 11,
+      "encoding": "animation",
+      "description": "Script $17, first terminal marker at age 4, loop to $DECE.",
+      "sha256": "0C1F7362AB36E61F7FFEE56F9A17E0FEF86AA0106C12D066DA9B7FEC8122C631"
+    },
+    {
+      "name": "MagnaCentipede.Pose18",
+      "address": "2F:DED9",
+      "kind": "Data",
+      "bytes": 26,
+      "encoding": "animation",
+      "description": "Script $18, first terminal marker at age 28, loop to $DED9.",
+      "sha256": "D28D22BF9108EE96F1EC58B91C433EF9EE1D08E82F27BFDB8CD51C1D8800008B"
+    },
+    {
+      "name": "MagnaCentipede.Pose19",
+      "address": "2F:DEF3",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "animation",
+      "description": "Script $19, first terminal marker at age 0, loop to $DEF3.",
+      "sha256": "484067B381AD1EE6C9FB1809737D02B58B12EA365D43D2E09C9A3A0F5EC3400C"
+    },
+    {
+      "name": "MagnaCentipede.Pose1A",
+      "address": "2F:DEF8",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "animation",
+      "description": "Script $1A, first terminal marker at age 0, loop to $DEF8.",
+      "sha256": "130B707154E32D85C8E8539B22772C126A6C152B37A88478AAE6A6EEB95F7694"
+    },
+    {
+      "name": "MagnaCentipede.Pose1B",
+      "address": "2F:DEFD",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "animation",
+      "description": "Script $1B, first terminal marker at age 0, loop to $DEFD.",
+      "sha256": "A50740D1D4D9BD893DC7685DE7B270CDDBFF23D7AC0BD8CB34553FA10D4C05F2"
+    },
+    {
+      "name": "MagnaCentipede.Pose1C",
+      "address": "2F:DF02",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "animation",
+      "description": "Script $1C, first terminal marker at age 0, loop to $DF02.",
+      "sha256": "D78B24BC6377ADEAD8B418F31F9E4F493F6E5C03BF07B9042E99EFB0AB40A404"
+    },
+    {
+      "name": "MagnaCentipede.Pose1D",
+      "address": "2F:DF07",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "animation",
+      "description": "Script $1D, first terminal marker at age 28, loop to $DF10.",
+      "sha256": "CF5CF905BB491E09979D7202767E96A6038EAB5032E459677A1CE05972E9A925"
+    },
+    {
+      "name": "MagnaCentipede.Pose1E",
+      "address": "2F:DF15",
+      "kind": "Data",
+      "bytes": 11,
+      "encoding": "animation",
+      "description": "Script $1E, first terminal marker at age 32, loop to $DF1B.",
+      "sha256": "2F3E4A26E4BA3C3B3E7E6E2DB8A738BC9ADCCE0ADC02D67C29D329EF51B23C83"
+    },
+    {
+      "name": "MagnaCentipede.Pose1F",
+      "address": "2F:DF20",
+      "kind": "Data",
+      "bytes": 11,
+      "encoding": "animation",
+      "description": "Script $1F, first terminal marker at age 21, loop to $DF26.",
+      "sha256": "9A1AE52DF7D2503701F68D895033B033CD83563F5D60790141E4BEF139FCAA15"
+    },
+    {
+      "name": "MagnaCentipede.Pose20",
+      "address": "2F:DF2B",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "animation",
+      "description": "Script $20, first terminal marker at age 28, loop to $DF34.",
+      "sha256": "293177B24D03501BD9695C06B0DBB92607EF4E49F2609515AC6FE3FB6122C0CC"
+    },
+    {
+      "name": "MagnaCentipede.Pose21",
+      "address": "2F:DF39",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "animation",
+      "description": "Script $21, first terminal marker at age 28, loop to $DF42.",
+      "sha256": "93A033BF493C126D2EF2C85DD19B9928C7AD268F83F4CEAAD2B41A1DA2DC38A8"
+    },
+    {
+      "name": "MagnaCentipede.Pose22",
+      "address": "2F:DF47",
+      "kind": "Data",
+      "bytes": 35,
+      "encoding": "animation",
+      "description": "Script $22, first terminal marker at age 70, loop to $DF65.",
+      "sha256": "BEEAE3C70D954CE13069A71863955334D12D69826615FAA773F3C92083A13C50"
+    },
+    {
+      "name": "MagnaCentipede.Pose23",
+      "address": "2F:DF6A",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "animation",
+      "description": "Script $23, first terminal marker at age 29, loop to $DF73.",
+      "sha256": "4B7C402E714D6739CD0847ED0725543EA2486B7AA6232E5D9A39AF54C78451F5"
+    },
+    {
+      "name": "MagnaCentipede.Pose24",
+      "address": "2F:DF78",
+      "kind": "Data",
+      "bytes": 20,
+      "encoding": "animation",
+      "description": "Script $24, first terminal marker at age 64, loop to $DF87.",
+      "sha256": "9090E30AC35B5CDF3561781816A213DED4CCD7B525C46C2FEE7AB7F0DF5F40D3"
+    },
+    {
+      "name": "MagnaCentipede.Pose25",
+      "address": "2F:DF8C",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "animation",
+      "description": "Script $25, first terminal marker at age 6, loop to $DF8C.",
+      "sha256": "6FEB0738750443D1F1A973C66E05BAE50F7D8B5FC33F7B66D1536455B9C819BE"
+    },
+    {
+      "name": "MagnaCentipede.Pose26",
+      "address": "2F:DF94",
+      "kind": "Data",
+      "bytes": 20,
+      "encoding": "animation",
+      "description": "Script $26, first terminal marker at age 53, loop to $DFA3.",
+      "sha256": "AECC51772ACB6A555B8C2E769E62CE7558A38143D901D23AF045A8EE7CCADDEB"
+    },
+    {
+      "name": "MagnaCentipede.Pose27",
+      "address": "2F:DFA8",
+      "kind": "Data",
+      "bytes": 11,
+      "encoding": "animation",
+      "description": "Script $27, first terminal marker at age 12, loop to $DFAE.",
+      "sha256": "0386E3E5F87A9F0E38BF554D3525E8979F3922272C130EF9584A1BBAFCDF3605"
+    },
+    {
+      "name": "MagnaCentipede.Pose28",
+      "address": "2F:DFB3",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "animation",
+      "description": "Script $28 and alias $29, first terminal marker at age 56, loop to $DFBC.",
+      "sha256": "5F21BA810AD423AAC41CCAD7ACC204C253C8E7F0FFB29C7B7B7C118B1CEFE7E3"
+    },
+    {
+      "name": "MagnaCentipede.Pose2A",
+      "address": "2F:DFC1",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "animation",
+      "description": "Script $2A, first terminal marker at age 55, loop to $DFCA.",
+      "sha256": "D7AF60AE35631D3C16E3AA7C35F7B77CD16438C1D4B2B3A1452D1F47B7440661"
+    },
+    {
+      "name": "MagnaCentipede.Pose2B",
+      "address": "2F:DFCF",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "animation",
+      "description": "Script $2B, first terminal marker at age 56, loop to $DFD8.",
+      "sha256": "1D928065E9D315FEF34674D79A2E9204953A099A44EA8001788767AC0B414615"
+    },
+    {
+      "name": "MagnaCentipede.Pose2C",
+      "address": "2F:DFDD",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "animation",
+      "description": "Script $2C, first terminal marker at age 7, loop to $DFDD.",
+      "sha256": "E37508DF10982EABD17B06D28804A8C15060D0F033B3B5B5624EE0270ABD0F7B"
+    },
+    {
+      "name": "MagnaCentipede.Pose2D",
+      "address": "2F:DFE5",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "animation",
+      "description": "Script $2D, first terminal marker at age 16, loop to $DFE5.",
+      "sha256": "0E721882657B40D49D621801A0CC607AF49F7C210DCCFFF00BADDB5A1EEA26F8"
+    },
+    {
+      "name": "MagnaCentipede.Pose2E",
+      "address": "2F:DFED",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "animation",
+      "description": "Script $2E, first terminal marker at age 0, loop to $DFED.",
+      "sha256": "74A3D7A3B4BED5C927EA76B616C119D96972FC131229B58D1582CD52E372C018"
+    },
+    {
+      "name": "MagnaCentipede.Pose2F",
+      "address": "2F:DFF2",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "animation",
+      "description": "Script $2F, first terminal marker at age 0, loop to $DFF2.",
+      "sha256": "1346E662A3D9228806319C78E4CA0363C496F4E4923F086866FD4E82EBCA992A"
+    },
+    {
+      "name": "MagnaCentipede.Pose30",
+      "address": "2F:E013",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "animation",
+      "description": "Script $30, first terminal marker at age 40, loop to $E01C.",
+      "sha256": "138DE2D407A8E5483492E4562AC3D517D350414E2A5E158C14A64177F3AE4956"
+    },
+    {
+      "name": "MagnaCentipede.Pose31",
+      "address": "2F:E021",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "animation",
+      "description": "Script $31, first terminal marker at age 0, loop to $E021.",
+      "sha256": "C416508F44114146D82DFEE0014DC1A889FF3EA8539F73273C5C66EBFF9B2EB5"
+    },
+    {
+      "name": "MagnaCentipede.Pose32",
+      "address": "2F:E026",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "animation",
+      "description": "Script $32, first terminal marker at age 37, loop to $E026.",
+      "sha256": "407C05A937EFCC3AABE0F62F3B10EB084EA92816BCFF227275137D2A3532063F"
+    }
+  ],
+  "source_project": "XSharp"
+}

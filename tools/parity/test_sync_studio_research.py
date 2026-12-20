@@ -23,6 +23,11 @@ class StudioResearch(unittest.TestCase):
         self.assertNotIn(Path("docs/development/commit-attribution.md"), entries)
         self.assertNotIn(Path("docs/development/ci-release-v1.0.4.md"), entries)
 
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_STUDIO"), "Optional HunterBaseStudio checkout")
+    def test_studio_checkout_is_current(self):
+        # Verification must have no side effects on the companion repository.
+        mirror.sync(Path(os.environ["XSHARP_TEST_STUDIO"]))
+
     def test_sync_is_checked_and_preserves_studio_edits(self):
         with tempfile.TemporaryDirectory() as name:
             target = Path(name)
@@ -50,6 +55,7 @@ class StudioResearch(unittest.TestCase):
             ("X2", "mmx2-morph-moth", 155),
             ("X2", "mmx2-bubble-crab", 136),
             ("X2", "mmx2-crystal-snail", 187),
+            ("X2", "mmx2-magna-centipede", 244),
             ("X3", "mmx3-room-doors", 27),
             ("X3", "mmx3-neon-tiger", 106),
         ]:

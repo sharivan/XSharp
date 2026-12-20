@@ -13,6 +13,12 @@ namespace XSharp.Engine.Graphics;
 
 public delegate void AnimationFrameEvent(Animation animation, int frame);
 
+/// <summary>Sprites that scale their frames independently along the vertical axis.</summary>
+public interface IVerticalAnimationScale
+{
+    FixedSingle? VerticalScale { get; }
+}
+
 [Serializable]
 public class Animation : IIndexedNamedFactoryItem, IRenderable
 {
@@ -128,6 +134,9 @@ public class Animation : IIndexedNamedFactoryItem, IRenderable
         set;
     }
 
+    /// <summary>Optional vertical scale for nonuniform transforms. Unset follows Scale.</summary>
+    public FixedSingle? VerticalScale => (Sprite as IVerticalAnimationScale)?.VerticalScale;
+
     public bool Flipped
     {
         get;
@@ -182,8 +191,8 @@ public class Animation : IIndexedNamedFactoryItem, IRenderable
                 box = (drawOrigin, mins, maxs);
             }
 
-            if (Scale != FixedSingle.ONE)
-                box = box.Scale(drawOrigin, Scale);
+            if (Scale != FixedSingle.ONE || VerticalScale.HasValue)
+                box = box.Scale(drawOrigin, Scale, VerticalScale ?? Scale);
 
             return box;
         }
@@ -331,13 +340,13 @@ public class Animation : IIndexedNamedFactoryItem, IRenderable
         if (rotation != FixedSingle.ZERO)
             transform *= Matrix.Translation(-origin3) * Matrix.RotationZ((float) rotation) * Matrix.Translation(origin3);
 
-        if (Scale != FixedSingle.ONE)
-            transform *= Matrix.Translation(-origin3) * Matrix.Scaling((float) Scale) * Matrix.Translation(origin3);
+        if (Scale != FixedSingle.ONE || VerticalScale.HasValue)
+            transform *= Matrix.Translation(-origin3) * Matrix.Scaling((float)Scale, (float)(VerticalScale ?? Scale), 1) * Matrix.Translation(origin3);
 
         var engine = BaseEngine.Engine;
         var palette = engine.WorldSpritePalette(Sprite);
         if (frame.X1Pieces is { } assembly && !engine.Editing && rotation == 0 &&
-            Scale == FixedSingle.ONE && RepeatX == 1 && RepeatY == 1)
+            Scale == FixedSingle.ONE && !VerticalScale.HasValue && RepeatX == 1 && RepeatY == 1)
         {
             var point = engine.WorldVectorToScreen(origin, false);
             int width = engine.Camera.Width.Floor(), height = engine.Camera.Height.Floor();

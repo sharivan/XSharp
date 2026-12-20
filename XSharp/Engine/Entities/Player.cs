@@ -775,7 +775,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     public bool WasPressingShot => !InputLocked && LastKeys.HasFlag(Keys.SHOT);
 
-    public bool PressedShot => !InputLocked && (!WasPressingShot && PressingShot || ForcedPressedKeys.HasFlag(Keys.SHOT));
+    public bool PressedShot => !InputLocked && !MagneticShotBlocked && (!WasPressingShot && PressingShot || ForcedPressedKeys.HasFlag(Keys.SHOT));
 
     public bool PressingWeapon => !InputLocked && Keys.HasFlag(Keys.WEAPON);
 
@@ -1705,6 +1705,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         sceneControlPrepared = false;
         shoryukenMotionPrepared=false;
         RefreshSolidContacts();
+        ApplyMagneticContacts(MagneticDrain);
         armorHeadMotionStopped = false;
         gigaMotionPrepared = false;
         AdvanceHelmetRecovery();
@@ -3730,6 +3731,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         bool fallingBeforeMove = strictMotion && Falling;
         if (strictMotion)
             x1ExternalMotionX = ExternalVelocity.X;
+        ApplyMagneticJumpLimit(MagneticDrain);
         base.DoPhysics();
         x1GunBeforeLanding = fallingBeforeMove && RequestedPhysicsOrigin.Y > before.Y &&
             RequestedPhysicsOrigin.Y > Origin.Y;
@@ -4541,6 +4543,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private void UpdateBusterChargeEffects()
     {
+        if (MagneticDrain > 0)
+        {
+            CancelBusterCharge();
+            return;
+        }
         if(Engine.SelectedSpecialWeapon?.ChargeGame != null)
         {
             if (X1SpecialSelected)

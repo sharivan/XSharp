@@ -75,6 +75,7 @@ public sealed class MagnaCentipedeControl
     public bool Captive { get; private set; }
     public bool TailBroken { get; private set; }
     public bool TailHidden { get; private set; }
+    public bool WeaponGateClosed => Assembly == 0x42;
     public bool Hidden => State == MagnaCentipedeState.Teleport && Phase == 6;
     public int PullX => (X + (FacingRight ? -24 : 24)) & 0xFFFF;
     public int PullY => (Y + (Inverted ? 43 : -43)) & 0xFFFF;
@@ -106,8 +107,15 @@ public sealed class MagnaCentipedeControl
         return step;
     }
 
+    internal void ApplyTerrain(int x256, int y256)
+    {
+        X256 = x256 & 0xFFFFFF;
+        Y256 = y256 & 0xFFFFFF;
+    }
+
     /// <summary>Random bytes are read on demand. Provide a deterministic stream to replay decisions.</summary>
-    public MagnaCentipedeStep Advance(MagnaCentipedeInput input, Func<byte>? nextRandom = null)
+    public MagnaCentipedeStep Advance(MagnaCentipedeInput input, Func<byte>? nextRandom = null,
+        Func<(byte Health, byte Weapon)?>? resolveContacts = null)
     {
         var step = new MagnaCentipedeStep();
         switch (State)
@@ -171,7 +179,10 @@ public sealed class MagnaCentipedeControl
         }
 
         Combat(input, step, nextRandom);
-        if (input.HitHealth is byte health)
+        // $04:ACAE probes terrain and weapons at the new position, before the hurt timer ticks.
+        if (resolveContacts?.Invoke() is { } hit)
+            Hit(hit.Health, hit.Weapon, step);
+        else if (input.HitHealth is byte health)
             Hit(health, input.Weapon, step);
         if (State != MagnaCentipedeState.Defeat && HitWait > 0) HitWait--;
         return step;
@@ -438,6 +449,12 @@ public sealed class MagnaCentipedeControl
                     step.AdvanceAfterSet = true;
                 }
                 step.AdvanceAnimation = true;
+                break;
+            // The player may have gained immunity or lost capture ownership after the grip.
+            case 6 or 8 when !Captive:
+                Phase = 10;
+                Pulse = 0;
+                Select(15, step);
                 break;
             case 6:
                 if (--Delay == 0)

@@ -28,7 +28,7 @@ actors and consumes their outcomes through an explicit host interface.
   gravity, the orientation change and landing. Position uses wrapped 16.8
   units, velocity uses signed 8.8 units and positive vertical speed points
   up. Ground and ceiling flags are observations from the prior collision
-  pass. The host still needs to implement the terrain correction service.
+  pass. The [room adapter](magna-centipede/Contact.md) applies terrain correction before the weapon pass.
 - `04:AED5–AF5F` requests up to three projectile 14 actors on a bit-6
   marker unless bit 7 ends the move first. The tail attack requests four
   projectile 16 actors and waits for `1F53 == F0` before restoring the
@@ -60,7 +60,7 @@ Host-side animation, linked roles, allocation failure, player restrictions,
 collision resolution, weapon damage, palette, audio playback, effects,
 room state and defeat sequencing remain outside this controller. The step
 reports sound requests for the modeled actions. It does not cover the
-conditional music commands. Registration and full-fight parity remain open.
+conditional music commands. The [stage 05 host](magna-centipede/README.md) now handles these requests. Full-fight parity remains open.
 
 `X2MagnaCentipedeControlTests` covers admission, scale and gauge edges,
 marker precedence, child return, HP 15/16 decisions, jump priority, gravity,
