@@ -23,8 +23,16 @@ internal sealed class EntityInspector(MapDocument document, Guid id, EntityClass
         return EntityDefaultValues.TryGet(schema, property, out value);
     }
     private ProjectEntity Entity => document.Project.Entities.Single(e => e.Id == id);
-    private string PropertyKey(PropertyInfo property) => Entity.ClassName == "trigger_change_dynamic_property" && property.Name == "Property"
-        ? "prop" : property.GetCustomAttribute<PropertyAttribute>()?.Name ?? property.Name;
+    private string PropertyKey(PropertyInfo property)
+    {
+        if (Entity.ClassName == "trigger_change_dynamic_property" && property.Name == "Property")
+            return "prop";
+        var metadata = property.GetCustomAttribute<PropertyAttribute>();
+        if (metadata?.Alias is string alias &&
+            Entity.Properties.Any(p => p.Key.Equals(alias, StringComparison.OrdinalIgnoreCase)))
+            return alias;
+        return metadata?.Name ?? property.Name;
+    }
     public override string GetClassName()
     {
         return Entity.ClassName;

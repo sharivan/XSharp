@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace XSharp.Engine.Entities.Logical;
 
@@ -8,194 +8,148 @@ public delegate void MathCounterValueEvent(MathCounter source, float value);
 [Entity("math_counter")]
 public class MathCounter : LogicalEntity
 {
-    [Output]
-    public event MathCounterValueEvent OutValue;
+    [Output] public event MathCounterValueEvent OutValue;
+    [Output] public event MathCounterEvent OnHitMin;
+    [Output] public event MathCounterEvent OnHitMax;
+    [Output(ForwardCaller = true)] public event MathCounterValueEvent OnGetValue;
+    [Output] public event MathCounterValueEvent OutGetValue;
+    [Output] public event MathCounterEvent OnChangedFromMin;
+    [Output] public event MathCounterEvent OnChangedFromMax;
 
-    [Output]
-    public event MathCounterEvent OnHitMin;
-
-    [Output]
-    public event MathCounterEvent OnHitMax;
-
-    [Output]
-    public event MathCounterValueEvent OutGetValue;
-
-    [Output]
-    public event MathCounterEvent OnChangedFromMin;
-
-    [Output]
-    public event MathCounterEvent OnChangedFromMax;
-
-    private float value = 0;
+    private float value;
+    private bool hitMin, hitMax, warnedZero, warnedNonfinite;
+    private bool initializing;
 
     [Property]
     public float Value
     {
         get => value;
-        set => SetValue(value);
+        set
+        {
+            if (initializing || !Alive)
+                this.value = value;
+            else
+                SetValue(value);
+        }
     }
 
-    [Property]
-    public float InitialValue
-    {
-        get;
-        set;
-    } = 0;
+    [Property(Alias = "startvalue")] public float InitialValue { get; set; }
+    [Property(Alias = "min")] public float MinValue { get; set; }
+    [Property(Alias = "max")] public float MaxValue { get; set; } = 100;
+    [Property] public bool StartDisabled { get; set; }
 
-    [Property]
-    public float MinValue
+    protected override void OnPostSpawn()
     {
-        get;
-        set;
-    } = 0;
+        // Apply the authored Value and limits before initializing, independent
+        // of the order in which the level writer stored those properties.
+        initializing = true;
+        try { base.OnPostSpawn(); }
+        finally { initializing = false; }
 
-    [Property]
-    public float MaxValue
-    {
-        get;
-        set;
-    } = 100;
-
-    public MathCounter()
-    {
+        hitMin = hitMax = warnedZero = warnedNonfinite = false;
+        if (MinValue > MaxValue)
+            (MinValue, MaxValue) = (MaxValue, MinValue);
+        float start = GetConfigurationValue(nameof(Value), InitialValue);
+        value = Valid(start) ? Clamp(start) : 0;
+        if (StartDisabled) Disable();
     }
 
-    protected override void OnSpawn()
-    {
-        base.OnSpawn();
+    private bool HasLimits => MinValue != 0 || MaxValue != 0;
 
-        value = InitialValue;
-        Clamp();
-    }
+    private float Clamp(float candidate) => HasLimits
+        ? System.Math.Clamp(candidate, System.Math.Min(MinValue, MaxValue), System.Math.Max(MinValue, MaxValue))
+        : candidate;
 
-    private void Clamp()
+    private bool Valid(float candidate)
     {
-        if (value < MinValue)
-            value = MinValue;
-        else if (value > MaxValue)
-            value = MaxValue;
+        if (float.IsFinite(candidate) && float.IsFinite(MinValue) && float.IsFinite(MaxValue))
+            return true;
+        if (!warnedNonfinite)
+        {
+            warnedNonfinite = true;
+            Engine.LogWarning("math_counter ignored a nonfinite value or limit.", TargetName ?? "math_counter");
+        }
+        return false;
     }
 
     [Input]
     public float GetValue()
     {
-        if (!Enabled)
-            return 0;
+        float current = value;
+        OnGetValue?.Invoke(this, current);
+        OutGetValue?.Invoke(this, current);
+        return current;
+    }
 
-        OutGetValue?.Invoke(this, value);
+    [Input]
+    public void SetHitMin(float minimum)
+    {
+        if (!Valid(minimum)) return;
+        MinValue = minimum;
+        MaxValue = System.Math.Max(minimum, MaxValue);
+        UpdateValue(value);
+    }
+
+    [Input]
+    public void SetHitMax(float maximum)
+    {
+        if (!Valid(maximum)) return;
+        MaxValue = maximum;
+        MinValue = System.Math.Min(maximum, MinValue);
+        UpdateValue(value);
+    }
+
+    private float UpdateValue(float candidate)
+    {
+        // Source checks the raw result, maximum first. Silent assignments do
+        // not rearm a limit, and ordinary updates always publish the result.
+        float previous = value;
+        value = Clamp(candidate);
+        if (HasLimits)
+        {
+            bool atMax = candidate >= MaxValue, atMin = candidate <= MinValue;
+            bool fireMax = atMax && !hitMax, fireMin = atMin && !hitMin;
+            hitMax = atMax;
+            hitMin = atMin;
+            if (fireMax) OnHitMax?.Invoke(this);
+            if (fireMin) OnHitMin?.Invoke(this);
+        }
+        OutValue?.Invoke(this, value);
+        if (value != previous && HasLimits)
+        {
+            if (previous == MinValue) OnChangedFromMin?.Invoke(this);
+            if (previous == MaxValue) OnChangedFromMax?.Invoke(this);
+        }
         return value;
     }
 
     [Input]
-    public float SetValue(float value)
-    {
-        if (!Enabled)
-            return Value;
-
-        float lastValue = this.value;
-
-        this.value = value;
-        Clamp();
-
-        if (Value != lastValue)
-        {
-            OutValue?.Invoke(this, Value);
-
-            if (Value == MinValue)
-                OnHitMin?.Invoke(this);
-
-            if (Value == MaxValue)
-                OnHitMax?.Invoke(this);
-
-            if (lastValue == MinValue)
-                OnChangedFromMin?.Invoke(this);
-
-            if (lastValue == MaxValue)
-                OnChangedFromMax?.Invoke(this);
-        }
-
-        return Value;
-    }
+    public float SetValue(float value) => Enabled && Valid(value) ? UpdateValue(value) : this.value;
 
     [Input]
     public float SetValueNoFire(float value)
     {
-        if (!Enabled)
-            return Value;
-
-        this.value = value;
-        Clamp();
-        return Value;
+        if (Enabled && Valid(value)) this.value = Clamp(value);
+        return this.value;
     }
 
-    [Input]
-    public float Reset()
-    {
-        if (!Enabled)
-            return Value;
-
-        return SetValue(InitialValue);
-    }
-
-    [Input]
-    public float Increment()
-    {
-        if (!Enabled)
-            return Value;
-
-        return SetValue(value + 1);
-    }
-
-    [Input]
-    public float Decrement()
-    {
-        if (!Enabled)
-            return Value;
-
-        return SetValue(value - 1);
-    }
-
-    [Input]
-    public float Add(float value)
-    {
-        if (!Enabled)
-            return Value;
-
-        return SetValue(this.value + value);
-    }
-
-    [Input]
-    public float Subtract(float value)
-    {
-        if (!Enabled)
-            return Value;
-
-        return SetValue(this.value - value);
-    }
-
-    [Input]
-    public float Multiply(float value)
-    {
-        if (!Enabled)
-            return Value;
-
-        return SetValue(this.value * value);
-    }
+    [Input] public float Reset() => SetValue(InitialValue);
+    [Input] public float Increment() => Add(1);
+    [Input] public float Decrement() => Subtract(1);
+    [Input] public float Add(float value) => SetValue(this.value + value);
+    [Input] public float Subtract(float value) => SetValue(this.value - value);
+    [Input] public float Multiply(float value) => SetValue(this.value * value);
 
     [Input]
     public float Divide(float value)
     {
-        if (!Enabled)
-            return Value;
-
-        try
+        if (!Enabled || !Valid(value)) return this.value;
+        if (value != 0) return SetValue(this.value / value);
+        if (!warnedZero)
         {
-            return SetValue(this.value / value);
+            warnedZero = true;
+            Engine.LogWarning("math_counter division by zero kept the current value.", TargetName ?? "math_counter");
         }
-        catch (DivideByZeroException)
-        {
-        }
-
-        return Value;
+        return UpdateValue(this.value);
     }
 }

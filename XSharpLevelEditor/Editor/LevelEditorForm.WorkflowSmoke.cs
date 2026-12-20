@@ -10,6 +10,21 @@ public partial class LevelEditorForm
     {
         void Need(bool ok, string message) { if (!ok) throw new InvalidOperationException(message); }
         var document = form.document!;
+        var counterDocument = LevelEditing.MapDocument.Open(document.FilePath);
+        var counter = new LevelEditing.ProjectEntity { ClassName = "math_counter" };
+        counter.Properties["startvalue"] = 7;
+        counterDocument.AddEntity(counter);
+        var counterView = new EntityInspector(counterDocument, counter.Id, form.Definition(counter)?.Schema);
+        var counterFields = counterView.GetProperties();
+        Need(counterFields["startvalue"] != null && counterFields["InitialValue"] == null,
+            "An imported counter should show its initial value only once.");
+        counterFields["startvalue"]!.SetValue(counterView, "9");
+        var stored = counterDocument.Project.Entities.Single(e => e.Id == counter.Id).Properties;
+        Need(stored["startvalue"]!.GetValue<int>() == 9 && !stored.ContainsKey("InitialValue"),
+            "Editing an imported counter duplicated its initial value.");
+        counterFields["startvalue"]!.ResetValue(counterView);
+        Need(counterView.GetProperties()["InitialValue"] != null, "The canonical field should return after reset.");
+
         var timer = document.Project.Entities.First(e => e.ClassName == "logic_timer");
         var view = new EntityInspector(document, timer.Id, form.Definition(timer)?.Schema);
         var fields = view.GetProperties();

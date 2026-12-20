@@ -209,6 +209,12 @@ These fault-tolerance/helper rules extend Source's spawn-only normalization and
 unchecked floating-point arithmetic. References and validation are retained in
 `source-math-remap-reference.json` and `math-remap-validation.json`.
 
+## Counter queries and bounds
+
+See [counter inputs, limits and delayed replies](entities/math-counter.md)
+for the distinction between OnGetValue and OutGetValue, dynamic limits,
+disabled counters and silent assignments.
+
 ## Physical layout input and dialogue outputs
 
 An entity's physical layout-input callback runs with that entity as self,

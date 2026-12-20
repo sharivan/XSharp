@@ -18,7 +18,7 @@ class StudioResearch(unittest.TestCase):
                      "stage-layouts.md", "tile-definitions.md", "session-player-inventory.md",
                      "profile-asset-assemblies.md", "development/goal-status-2026-12-11.md",
                      "development/goal-status-2026-12-19.md", "development/encounter-validation-2026-12-19.json",
-                     "development/configurable-capsules-and-dialogues.md"):
+                     "development/configurable-capsules-and-dialogues.md", "entities/math-counter.md"):
             self.assertEqual(mirror.MIRROR / name, entries.get(Path("docs") / name), name)
         self.assertNotIn(Path("docs/development/commit-attribution.md"), entries)
         self.assertNotIn(Path("docs/development/ci-release-v1.0.4.md"), entries)

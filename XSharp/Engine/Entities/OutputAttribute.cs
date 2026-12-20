@@ -9,4 +9,7 @@ public class OutputAttribute(string name = null) : Attribute
     {
         get;
     } = name;
+
+    /// <summary>For query replies, forward the requesting caller while the emitter retains its fire counts.</summary>
+    public bool ForwardCaller { get; set; }
 }

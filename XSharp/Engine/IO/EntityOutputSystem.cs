@@ -314,7 +314,7 @@ public sealed partial class EntityOutputSystem
                 try
                 {
                     var output = Output(source, connection.Output);
-                    var bridge = new OutputBridge(this, connection.Id, source);
+                    var bridge = new OutputBridge(this, connection.Id, source, ForwardsCaller(output));
                     var handler = bridge.Create(output.EventHandlerType);
                     output.AddEventHandler(source, handler);
                     subscriptions.Add((connection.Id, source), new(source, output, handler));
@@ -344,14 +344,18 @@ public sealed partial class EntityOutputSystem
         return pending.RemoveWhere(call => call.Caller == token);
     }
 
-    private bool CanEmit(Entity source, string output)
+    private static bool ForwardsCaller(EventInfo output) =>
+        output.GetCustomAttribute<OutputAttribute>(true)?.ForwardCaller == true;
+
+    private bool CanEmit(Entity source, string output, out EventInfo declared)
     {
+        declared = null;
         if (!Exists(source)) return false;
         string key = $"emit|{source.GetType().FullName}|{output}";
         if (manualFaults.Contains(key)) return false;
         try
         {
-            Output(source, output);
+            declared = Output(source, output);
             return true;
         }
         catch (InvalidDataException error)
@@ -364,7 +368,7 @@ public sealed partial class EntityOutputSystem
 
     private IEnumerable<LevelOutputConnection> AvailableOutputConnections(Entity source, string output)
     {
-        if (!CanEmit(source, output))
+        if (!CanEmit(source, output, out _))
             return [];
         string token = Token(source);
         return connections.Where(connection => connection.Output.Equals(output, StringComparison.OrdinalIgnoreCase) &&
@@ -381,7 +385,7 @@ public sealed partial class EntityOutputSystem
     public double GetMaxOutputDelay(Entity source, string output) =>
         AvailableOutputConnections(source, output).Select(connection => connection.Delay).DefaultIfEmpty(0).Max();
 
-    private void Queue(Guid id, Entity source, Entity activator, object value, bool hasValue)
+    private void Queue(Guid id, Entity source, Entity activator, object value, bool hasValue, bool forwardCaller)
     {
         if (isolated.Contains(id) || !Exists(source))
             return;
@@ -406,7 +410,10 @@ public sealed partial class EntityOutputSystem
             var payload = connection.HasParameterOverride ? EntityIOValue.FromText(connection.Parameter) :
                 hasValue ? EntityIOValue.FromObject(value, Token) : EntityIOValue.Void;
             payload.Validate();
-            Schedule(new(DueFrame(connection.Delay), checked(order++), id, sourceToken, Token(activator), null, payload));
+            // The action belongs to the emitting entity even when its reply goes
+            // back with the requester's identity (including an absent caller).
+            string caller = forwardCaller ? Token(CurrentContext.Caller) : sourceToken;
+            Schedule(new(DueFrame(connection.Delay), checked(order++), id, caller, Token(activator), null, payload));
             if (connection.FireLimit >= 0)
                 fireCounts[key] = count + 1;
         }
@@ -419,9 +426,10 @@ public sealed partial class EntityOutputSystem
     /// <summary>Alternative to a CLR event for explicitly emitted outputs. Do not emit the same output through both APIs.</summary>
     public void EmitOutput(Entity source, string output, Entity activator, object value = null, bool hasValue = false)
     {
-        if (!CanEmit(source, output)) return;
+        if (!CanEmit(source, output, out var declared)) return;
+        bool forwardCaller = ForwardsCaller(declared);
         foreach (var connection in connections.Where(c => c.Output.Equals(output, StringComparison.OrdinalIgnoreCase) && Sources(c).Any(e => ReferenceEquals(e, source))).ToArray())
-            Queue(connection.Id, source, activator, value, hasValue || value != null);
+            Queue(connection.Id, source, activator, value, hasValue || value != null, forwardCaller);
     }
 
     /// <summary>Queue an explicitly addressed input (including zero-delay calls from scripts or the console).</summary>
@@ -823,11 +831,11 @@ public sealed partial class EntityOutputSystem
         Bind();
     }
 
-    private sealed class OutputBridge(EntityOutputSystem owner, Guid connection, Entity source) : ITransientEventTarget
+    private sealed class OutputBridge(EntityOutputSystem owner, Guid connection, Entity source, bool forwardCaller = false) : ITransientEventTarget
     {
         public void Emit(object value, Entity activator, bool explicitActivator, bool hasValue)
         {
-            owner.Queue(connection, source, explicitActivator ? activator : owner.CurrentContext.Activator, value, hasValue);
+            owner.Queue(connection, source, explicitActivator ? activator : owner.CurrentContext.Activator, value, hasValue, forwardCaller);
         }
 
         public Delegate Create(Type handlerType)

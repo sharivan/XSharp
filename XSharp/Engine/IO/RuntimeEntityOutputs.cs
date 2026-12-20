@@ -35,8 +35,8 @@ public sealed partial class EntityOutputSystem
             var output = engine.GetOutputByTarget(owner, name) ?? schema.Outputs.FirstOrDefault(o => o.Name.Equals(name, StringComparison.OrdinalIgnoreCase)).Event;
             if (output == null)
             {
-                var property = schema.Properties.FirstOrDefault(p => p.GetCustomAttribute<PropertyAttribute>() is { } metadata &&
-                    (metadata.Name ?? p.Name).Equals(name, StringComparison.OrdinalIgnoreCase));
+                var property = schema.Properties.FirstOrDefault(p =>
+                    p.GetCustomAttribute<PropertyAttribute>()?.Matches(p.Name, name) == true);
                 if (property == null) throw new InvalidDataException($"'{name}' is not a declared output or data property.");
                 string json = JsonSerializer.Serialize(value);
                 if (property.PropertyType == typeof(Vector) || property.PropertyType == typeof(XSharp.Math.Geometry.Vector2))

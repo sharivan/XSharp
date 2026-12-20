@@ -127,7 +127,8 @@ public static class EntitySchema
         var values = new Dictionary<string, object>(StringComparer.Ordinal);
         foreach (var entry in properties.EnumerateObject())
         {
-            var property = schema.Properties.FirstOrDefault(p => (p.GetCustomAttribute<PropertyAttribute>()?.Name ?? p.Name).Equals(entry.Name, StringComparison.OrdinalIgnoreCase));
+            var property = schema.Properties.FirstOrDefault(p => p.GetCustomAttribute<PropertyAttribute>()?.Matches(p.Name, entry.Name)
+                ?? p.Name.Equals(entry.Name, StringComparison.OrdinalIgnoreCase));
             if (property == null)
             {
                 if (rejectUnknown)
