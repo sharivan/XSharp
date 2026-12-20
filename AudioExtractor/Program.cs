@@ -196,7 +196,7 @@ try
         AudioLoop? loop = null;
         if (sequence != null && range.Length > 0 && trimLoop)
         {
-            int origin = (int) Math.Max(0, first - sequence!.FrameAt(sequence.FirstNoteTick, core.SampleRate));
+            int origin = sequence.CaptureOrigin(first, core.SampleRate);
             if (sequence.PeriodTicks > 0 && origin + plannedEnd <= audio.Count / 2)
             {
                 first = origin;

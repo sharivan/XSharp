@@ -1,3 +1,4 @@
+using System.Text.Json;
 using XSharp.Tools.Audio;
 using Xunit;
 
@@ -5,6 +6,63 @@ namespace AudioExtractor.Tests;
 
 public sealed class NativeMusicLoopProbeTests
 {
+    private static string? LocalRom => Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2");
+    private static string LocalCore => Environment.GetEnvironmentVariable("XSHARP_TEST_AUDIO_CORE") ??
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "XSharp", "AudioExtractor", "core", "snes9x_libretro.dll");
+
+    private sealed class OriginalDriverAttribute : FactAttribute
+    {
+        public OriginalDriverAttribute()
+        {
+            if (!File.Exists(LocalRom) || !File.Exists(LocalCore))
+                Skip = "Provide the local X2 audio extraction ROM and the reviewed Snes9x audio core.";
+        }
+    }
+
+    [OriginalDriver]
+    public void OriginalDriverReplaysTheReviewedX2BoundaryFromTheSameState()
+    {
+        var json = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+        var sample = JsonSerializer.Deserialize<NativeMusicLoopReport>(
+            File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "x2-native-music-29-boundary.json")), json)!;
+        Assert.Equal(sample.CoreSha256, AudioExport.Hash(LocalCore));
+        var rom = AudioRom.Read(File.ReadAllBytes(LocalRom!));
+        Assert.Equal(sample.RomSha1, rom.Sha1);
+        var result = NativeMusicLoopProbe.Run(rom, LocalCore, checked((byte)sample.Preset), sample.RenderFrames);
+        Assert.True(result.ControlStable);
+        Assert.Equal(sample.CanonicalStateSha256, result.CanonicalStateSha256);
+        Assert.NotNull(result.Boundary);
+        Assert.Equal(sample.Boundary, result.Boundary);
+        Assert.Equal(JsonSerializer.Serialize(sample.ObservedGotos),
+            JsonSerializer.Serialize(result.ObservedGotos));
+    }
+
+    [Fact]
+    public void BoundaryComparesUninterruptedDriverWithTheExactExportedCycle()
+    {
+        var song = new MusicSequence(1, false, 1, 1, 2, 1, [], [new MusicTempo(0, 256, 0)], "looping");
+        const int origin = 7;
+        short[] pcm = new short[2 * (origin + 1025)];
+        pcm[2 * (origin + 512) + 1] = short.MaxValue;
+        pcm[^4] = 100;
+        pcm[^3] = short.MinValue;
+        pcm[^2] = 80;
+        pcm[^1] = short.MinValue + 1;
+        var hit = Assert.IsType<NativeMusicBoundary>(NativeMusicLoopProbe.MeasureBoundary(song, 32040, pcm));
+        Assert.Equal(origin, hit.LeadingTrimFrames);
+        Assert.Equal(512, hit.LoopStart);
+        Assert.Equal(1024, hit.EndExclusive);
+        Assert.Equal(65535, hit.WrappedStep);
+        Assert.Equal(20, hit.UninterruptedStep);
+        Assert.Equal(65534, hit.RestartError);
+        pcm[^1] = 0;
+        Assert.Equal(hit.PcmSha256, NativeMusicLoopProbe.MeasureBoundary(song, 32040, pcm)!.PcmSha256);
+        Assert.Null(NativeMusicLoopProbe.MeasureBoundary(song, 32040, pcm.AsSpan(0, pcm.Length - 2)));
+        Assert.Null(NativeMusicLoopProbe.MeasureBoundary(song with { PeriodTicks = 0 }, 32040, pcm));
+        Assert.Null(NativeMusicLoopProbe.MeasureBoundary(song, 32040, new short[pcm.Length]));
+    }
+
     [Fact]
     public void GotosRetainFrameIntervalsAndNativeChannelMappingWhileFiniteRepeatsAreExcluded()
     {

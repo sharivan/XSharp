@@ -32,6 +32,44 @@ public sealed class NativeMusicDistributionTests : IDisposable
         }
     }
     [EncoderFact]
+    public void Mp3TagsAndManifestKeepTheLastPartialResamplerIntervalOnlyAtEof()
+    {
+        string ffmpeg = NativeMusicDistribution.FindEncoder();
+        foreach (int length in new[] { 30720, 32040 })
+        {
+            var pcm = Enumerable.Range(0, length * 2).Select(i => (short)(1000 * Math.Sin(i / 20.0))).ToArray();
+            var audio = AudioExport.Write(Output, $"loop-{length}", pcm, 32040, "mp3", ffmpeg, 2,
+                new AudioLoop(1024, 30720, 2, 58, 512));
+            long end = length == 30720 ? 42284 : 42283;
+            Assert.Equal(1409, audio.Loop!.StartFrame);
+            Assert.Equal(end, audio.Loop.EndFrameExclusive);
+            Assert.Equal(length == 30720 ? end : 44100, audio.AudioFrames);
+            using var file = File.OpenRead(Path.Combine(Output, audio.File));
+            byte[] header = new byte[512];
+            file.ReadExactly(header);
+            string tags = System.Text.Encoding.ASCII.GetString(header);
+            Assert.Contains("LOOPSTART\0" + "1409\0", tags);
+            Assert.Contains($"LOOPEND\0{end}\0", tags);
+        }
+    }
+
+    [EncoderFact]
+    public void SharedAudioCannotAdvertiseTwoDifferentEmbeddedLoopStarts()
+    {
+        Fixture();
+        string path = Path.Combine(Source, "X2/Music/manifest.json");
+        var manifest = JsonNode.Parse(File.ReadAllText(path))!;
+        var entries = manifest["entries"]!.AsArray();
+        var alias = entries[0]!.DeepClone();
+        alias["id"] = 18;
+        alias["loop"]!["startFrame"] = 768;
+        entries.Add(alias);
+        File.WriteAllText(path, manifest.ToJsonString());
+        Assert.Throws<InvalidDataException>(() => NativeMusicDistribution.Prepare(Source, Output, ["X2"], true));
+        Assert.False(Directory.Exists(Output));
+    }
+
+    [EncoderFact]
     public void DistributionConvertsOnlyMusicRescalesLoopsAndPreservesCanonicalBytes()
     {
         Fixture();

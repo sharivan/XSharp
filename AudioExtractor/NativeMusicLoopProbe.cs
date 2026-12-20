@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 
 namespace XSharp.Tools.Audio;
@@ -7,7 +8,10 @@ public sealed record NativeMusicGoto(int HeaderEntry, int Channel, int SourceAdd
     int[] DestinationCursors, int[] Volumes, int[] FrameIntervals);
 public sealed record NativeMusicLoopReport(string Game, string RomSha1, int Preset, string CoreName,
     string CoreVersion, string CoreSha256, double Fps, int RenderFrames, string CanonicalStateSha256,
-    bool ControlStable, MusicSequence Sequence, NativeMusicGoto[] ObservedGotos, string Scope);
+    bool ControlStable, MusicSequence Sequence, NativeMusicGoto[] ObservedGotos, string Scope,
+    NativeMusicBoundary? Boundary = null);
+public sealed record NativeMusicBoundary(int SampleRate, int LeadingTrimFrames, long LoopStart, long EndExclusive,
+    string PcmSha256, int WrappedStep, int UninterruptedStep, int RestartError);
 
 /// <summary>Samples original music cursors in headless Snes9x. Backward GOTO
 /// observations can disprove a proposed short joint loop; frame sampling cannot
@@ -33,21 +37,33 @@ public static class NativeMusicLoopProbe
         byte[] state = SnesAudioState.WithResources(core.Save(), rom.ReadBank(1).Concat(rom.ReadBank(2)),
             song.Banks.SelectMany(b => rom.ReadBank((byte)b)).Concat(rom.ReadBank((byte)song.Sequence)), header);
         byte[] resourceRam = state.AsSpan(SnesAudioState.FindSoundBlock(state), 65536).ToArray();
-        var observed = Capture();
-        var control = Capture();
+        var observed = Capture(out var boundary);
+        var control = Capture(out var secondBoundary);
         return new(rom.Game, rom.Sha1, preset, core.Name, core.Version, AudioExport.Hash(corePath), core.Fps,
-            renderFrames, Convert.ToHexString(SHA256.HashData(state)), observed.SequenceEqual(control), sequence,
+            renderFrames, Convert.ToHexString(SHA256.HashData(state)), observed.SequenceEqual(control) && boundary == secondBoundary, sequence,
             Analyze(observed, resourceRam, header),
             "Muted original SPC driver; two captures from the same quiet resource-overlaid state. " +
             "One snapshot per SNES frame, changed cursors only. Header entries0..7 map to channels7..0. " +
             "Only observed backward GOTO transitions are listed; short/intermediate events may be missed. " +
-            "Intervals are frame-quantized, not exact sequence ticks, audible equivalence or gameplay parity.");
+            "Intervals are frame-quantized, not exact sequence ticks, audible equivalence or gameplay parity. " +
+            "Boundary is available only for a captured full loop plus its next stereo frame. " +
+            "Steps are peak absolute PCM16 channel differences.", boundary);
 
-        List<NativeMusicCursor> Capture()
+        List<NativeMusicCursor> Capture(out NativeMusicBoundary? measured)
         {
             core.Restore(state);
             rom.Enqueue(core, 0xFB);
             var samples = new List<NativeMusicCursor>();
+            var pcm = new List<short>();
+            // Bound storage by the same two-second allowance as the exporter.
+            // Short cursor probes of long songs need no PCM buffer at all.
+            long end = sequence.FrameAt(sequence.EndTicks, core.SampleRate);
+            if (sequence.PeriodTicks > 0 && end <= Math.Ceiling(renderFrames * core.SampleRate / core.Fps))
+                core.Audio = chunk =>
+                {
+                    if (pcm.Count / 2 <= end + 2 * core.SampleRate)
+                        pcm.AddRange(chunk);
+                };
             int[] previous = Enumerable.Repeat(-1, 8).ToArray();
             for (int frame = 0; frame < renderFrames; frame++)
             {
@@ -64,8 +80,29 @@ public static class NativeMusicLoopProbe
                     samples.Add(new(frame, channel, cursor, snapshot[at + 0x228 + channel]));
                 }
             }
+            core.Audio = null;
+            measured = MeasureBoundary(sequence, core.SampleRate, CollectionsMarshal.AsSpan(pcm));
             return samples;
         }
+    }
+
+    public static NativeMusicBoundary? MeasureBoundary(MusicSequence sequence, int rate, ReadOnlySpan<short> samples)
+    {
+        if (rate <= 0) throw new ArgumentOutOfRangeException(nameof(rate));
+        var (first, length) = WaveFile.AudibleRange(samples);
+        if (sequence.PeriodTicks <= 0 || length == 0) return null;
+        int origin = sequence.CaptureOrigin(first, rate);
+        long start = sequence.FrameAt(sequence.IntroTicks, rate);
+        long end = sequence.FrameAt(sequence.EndTicks, rate);
+        if (end <= start || end >= samples.Length / 2 - origin) return null;
+        var aligned = samples[(origin * 2)..];
+        int loop = (int)start * 2, next = (int)end * 2;
+        return new(rate, origin, start, end,
+            Convert.ToHexString(SHA256.HashData(MemoryMarshal.AsBytes(aligned[..next]))),
+            Step(aligned, next - 2, loop), Step(aligned, next - 2, next), Step(aligned, loop, next));
+
+        static int Step(ReadOnlySpan<short> pcm, int a, int b) =>
+            Math.Max(Math.Abs(pcm[a] - pcm[b]), Math.Abs(pcm[a + 1] - pcm[b + 1]));
     }
 
     /// <summary>Groups sampled backward native $16 GOTO edges, without treating

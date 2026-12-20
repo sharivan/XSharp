@@ -30,7 +30,11 @@ public static class AudioExport
         AudioLoop? exportedLoop = loop == null ? null : loop with
         {
             StartFrame = (long) Math.Round(loop.StartFrame * (double) exportedRate / rate),
-            EndFrameExclusive = (long) Math.Round(loop.EndFrameExclusive * (double) exportedRate / rate),
+            // The resampler emits the last partial interval. Compute the EOF mark
+            // before writing ID3 and the cache key, not only in the manifest.
+            EndFrameExclusive = format == "mp3" && loop.EndFrameExclusive == pcm.LongLength / 2
+                ? (loop.EndFrameExclusive * exportedRate + rate - 1) / rate
+                : (long) Math.Round(loop.EndFrameExclusive * (double) exportedRate / rate),
             PrecisionFrames = (int) Math.Ceiling(loop.PrecisionFrames * (double) exportedRate / rate)
         };
         string key = Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(
@@ -102,11 +106,9 @@ public static class AudioExport
         if (format == "mp3")
         {
             frames = Decode(ffmpeg!, file).Frames;
-            if (exportedLoop != null && loop!.EndFrameExclusive == pcm.LongLength / 2)
-                exportedLoop = exportedLoop with
-                {
-                    EndFrameExclusive = frames
-                };
+            if (exportedLoop != null && loop!.EndFrameExclusive == pcm.LongLength / 2 &&
+                exportedLoop.EndFrameExclusive != frames)
+                throw new InvalidDataException($"Encoded MP3 length {frames} disagrees with LOOPEND {exportedLoop.EndFrameExclusive} for {name}.");
         }
         var result = new ExportedAudio(Path.GetRelativePath(output, file).Replace('\\', '/'), Hash(file), pcmHash,
             frames, exportedRate, exportedLoop, key, format != "mp3");

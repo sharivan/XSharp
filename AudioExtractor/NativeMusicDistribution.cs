@@ -124,7 +124,10 @@ public static class NativeMusicDistribution
                             overrides.Add(Relative(sourceRoot, sidecar));
                         }
                     }
-                    if (retainedLengths[source] != retainedFrames)
+                    var distributedLoop = Rescale(originalLoop, retainedFrames, originalRate, encoded);
+                    if (retainedLengths[source] != retainedFrames ||
+                        distributedLoop?.StartFrame != encoded.Loop?.StartFrame ||
+                        distributedLoop?.EndFrameExclusive != encoded.Loop?.EndFrameExclusive)
                         throw new InvalidDataException("Shared source file has incompatible loop endpoints.");
                     entry["file"] = Path.GetRelativePath(Path.GetDirectoryName(row.Path)!, Safe(sourceRoot, targetRelative)).Replace('\\', '/');
                     entry["sha256"] = encoded.Sha256;
@@ -135,7 +138,7 @@ public static class NativeMusicDistribution
                     entry["pcmSha256"] = encoded.PcmSha256;
                     entry["sourceAudioFrames"] = retainedFrames;
                     entry["distributionTrimmedSourceFrames"] = originalFrames - retainedFrames;
-                    entry["loop"] = JsonSerializer.SerializeToNode(Rescale(originalLoop, retainedFrames, originalRate, encoded), Json);
+                    entry["loop"] = JsonSerializer.SerializeToNode(distributedLoop, Json);
                     entry["deduplicationKey"] = encoded.DeduplicationKey;
                     changed = true;
                 }

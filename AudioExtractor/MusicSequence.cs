@@ -37,6 +37,9 @@ public sealed record MusicSequence(int Sequence, bool Silent, long IntroTicks, l
         return checked((long) Math.Ceiling(Math.Ceiling(frames / quantum - 1e-9) * quantum));
     }
 
+    public int CaptureOrigin(int firstAudibleFrame, int rate) =>
+        (int)Math.Max(0, firstAudibleFrame - FrameAt(FirstNoteTick, rate));
+
     public static MusicSequence Read(AudioRom rom, int preset)
     {
         var song = rom.Catalog().Songs.Single(s => s.Id == preset);

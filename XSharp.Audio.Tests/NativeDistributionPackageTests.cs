@@ -21,6 +21,30 @@ public sealed class NativeDistributionPackageTests
     }
 
     [Distribution]
+    public void EmbeddedMp3LoopTagsMatchEveryDistributedMusicAndCapsuleRange()
+    {
+        string root = Path.Combine(Environment.GetEnvironmentVariable("XSHARP_TEST_NATIVE_DISTRIBUTION_HOST")!,
+            "Assets", "Sounds", "Native");
+        foreach (string game in new[] { "X1", "X2", "X3" })
+        {
+            var stage = AudioAssetManifest.Load(Path.Combine(root, game, "Music", "manifest.json"));
+            var effects = AudioAssetManifest.Load(Path.Combine(root, game, "Sfx", "Common", "manifest.json"));
+            var theme = effects.Entries[game == "X1" ? 0xAE : 0x5B];
+            Assert.NotNull(theme.Loop);
+            foreach (var cue in stage.Entries.Values.Where(e => e.Loop != null).Append(theme))
+            {
+                // Native FFmpeg exports put their only two TXXX frames first, before TSSE.
+                using var file = File.OpenRead(cue.FilePath);
+                byte[] header = new byte[512];
+                file.ReadExactly(header);
+                string tags = System.Text.Encoding.ASCII.GetString(header);
+                Assert.Contains($"LOOPSTART\0{cue.Loop!.StartFrame}\0", tags);
+                Assert.Contains($"LOOPEND\0{cue.Loop.EndFrameExclusive}\0", tags);
+            }
+        }
+    }
+
+    [Distribution]
     public void DistributedMusicWrapsOnTheExactDecodedPcmFrames()
     {
         string host = Environment.GetEnvironmentVariable("XSHARP_TEST_NATIVE_DISTRIBUTION_HOST")!;

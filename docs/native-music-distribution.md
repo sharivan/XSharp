@@ -230,3 +230,72 @@ dotnet test XSharp.Audio.Tests -c Release --filter "FullyQualifiedName~NativeDis
 dotnet test XSharp.Tests -c Release --filter FullyQualifiedName~BossMusicTests
 python -m unittest tools.tests.test_release_package_policy
 ```
+
+## Embedded MP3 loop marks and native continuation
+
+The standalone MP3 writer previously rounded both loop coordinates before
+encoding. When the final resampling interval contained a fraction of a frame,
+FFmpeg emitted that last sample. The exporter updated the JSON exclusive end
+after decoding, leaving the earlier, shorter value in ID3 and the cache key.
+The engine reads JSON. Consumers reading TXXX directly could drop one frame.
+
+The EOF mark now uses integer ceiling before encoding and the decoded frame
+count must agree. Internal loop points retain nearest-frame rounding. For
+example, 30,720 input frames at 32,040 Hz map to 42,284 frames at 44,100 Hz
+at EOF, or a mark at 42,283 when the source continues. Aliases of a distributed
+file must agree on both embedded loop coordinates.
+
+| Bank | Looped music presets | Previously short LOOPEND marks | Distinct affected files | Short capsule marks |
+| --- | ---: | ---: | ---: | ---: |
+| X1 | 27 | 13 | 13 | 0 |
+| X2 | 26 | 13 | 12 | 1 |
+| X3 | 29 | 15 | 14 | 1 |
+
+The music count includes aliases. Capsule themes are separate files from
+the Common effect banks. The package test compares both ID3 marks with the
+manifest for all 82 entries and all three capsule cues.
+
+On the rebuilt Release Sandbox, all 85 pairs agreed. Comparing all 99 native
+MP3 files with the preceding build showed 41 changed ID3 headers, zero size
+difference and zero changes in SHA-256 of the MPEG payload after ID3v2.
+There are 39 distinct corrected music files plus the two capsule files.
+The existing FLAC sources and loop playback positions are unchanged.
+
+### Distinguishing a waveform step from an export error
+
+The [X2 preset $29 measurement](parity/x2-native-music-29-boundary.json)
+compares the end of the declared loop with the next stereo sample from
+the uninterrupted native driver. The headless audio probe runs twice from
+one resource-loaded state. Both native cursor observations and the measured
+boundary must agree. The PCM hash covers exactly the retained range, excluding
+the extra sample. The probe state hash is taken after bank overlay, whereas
+the export manifest names the quiet baseline before overlay.
+
+* The first audible origin is frame 691. Relative to that origin, the loop
+  starts at 31,232 and ends before 864,256 at 32,040 Hz. The SHA-256 of the
+  retained stereo PCM matches the installed FLAC's PCM hash.
+* The largest absolute channel step at that cut is 304 in continuous
+  playback and 15,379 when jumping back. The first returning sample differs
+  from the continuous next sample by up to 15,158 PCM16 units.
+* At tempo 819, the intro and end fall at 60.01465 and 1,687.91209 driver
+  intervals. Rounding up each mark gives 61 and 1,688. Their difference
+  is 1,627 intervals. Rounding the period independently gives 1,628.
+  Moving the start one interval earlier would enter the pre-loop region
+  of header entry 4. The first few samples alone cannot justify that change.
+
+The measurement establishes a discontinuity already present at the
+sequence-defined cut. Fixing the MP3 tags preserves this waveform. There
+is no change to the driver grid, duration, native PCM or playback cursor.
+No audible comparison or sample-exact DSP recurrence is claimed.
+
+```powershell
+$env:XSHARP_TEST_AUDIO_CORE = Join-Path $env:LOCALAPPDATA 'XSharp/AudioExtractor/core/snes9x_libretro.dll'
+$env:XSHARP_TEST_ROM_X2 = (Resolve-Path XSharp/Assets/ROMs/BestGame.mmx).Path
+dotnet test AudioExtractor.Tests -c Release
+dotnet AudioExtractor/bin/Release/net9.0/XSharp.Tools.Audio.dll --rom $env:XSHARP_TEST_ROM_X2 --core $env:XSHARP_TEST_AUDIO_CORE --probe-music 41 --probe-frames 1750 --report x2-boundary.json
+```
+
+The probe returns a null boundary when it cannot observe the full loop plus
+the next frame. The native test requires the reviewed ROM and core. Synthetic
+tests exercise both stereo channels, offset trimming, missing continuation,
+finite music and full-scale differences without any external assets.

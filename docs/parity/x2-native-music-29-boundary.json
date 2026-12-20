@@ -1,0 +1,208 @@
+{
+  "game": "x2",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "preset": 41,
+  "coreName": "Snes9x",
+  "coreVersion": "1.63 fae2fea",
+  "coreSha256": "BCA53F9A6995FFFB642BAE1DB3355D15605104160660049C350095F2B73B0CA2",
+  "fps": 60.098811862348406,
+  "renderFrames": 1750,
+  "canonicalStateSha256": "3FEDE7644A3D5026E307336A4F7DE939FA47F0395E43DC52A30D93F9A805F5AF",
+  "controlStable": true,
+  "sequence": {
+    "sequence": 41,
+    "silent": false,
+    "introTicks": 192,
+    "periodTicks": 5208,
+    "endTicks": 5400,
+    "firstNoteTick": 0,
+    "voices": [
+      {
+        "voice": 0,
+        "introTicks": 0,
+        "periodTicks": 5208,
+        "endTicks": 5208,
+        "firstNoteTick": 0,
+        "tempos": [
+          {
+            "tick": 0,
+            "value": 819,
+            "voice": 0
+          }
+        ]
+      },
+      {
+        "voice": 1,
+        "introTicks": 0,
+        "periodTicks": 5208,
+        "endTicks": 5208,
+        "firstNoteTick": 0,
+        "tempos": []
+      },
+      {
+        "voice": 2,
+        "introTicks": 0,
+        "periodTicks": 5208,
+        "endTicks": 5208,
+        "firstNoteTick": 0,
+        "tempos": []
+      },
+      {
+        "voice": 3,
+        "introTicks": 0,
+        "periodTicks": 5208,
+        "endTicks": 5208,
+        "firstNoteTick": 0,
+        "tempos": []
+      },
+      {
+        "voice": 4,
+        "introTicks": 192,
+        "periodTicks": 5208,
+        "endTicks": 5400,
+        "firstNoteTick": 768,
+        "tempos": []
+      },
+      {
+        "voice": 5,
+        "introTicks": 12,
+        "periodTicks": 5208,
+        "endTicks": 5220,
+        "firstNoteTick": 12,
+        "tempos": []
+      },
+      {
+        "voice": 6,
+        "introTicks": 0,
+        "periodTicks": 0,
+        "endTicks": 0,
+        "firstNoteTick": null,
+        "tempos": []
+      },
+      {
+        "voice": 7,
+        "introTicks": 0,
+        "periodTicks": 0,
+        "endTicks": 0,
+        "firstNoteTick": null,
+        "tempos": []
+      }
+    ],
+    "tempos": [
+      {
+        "tick": 0,
+        "value": 819,
+        "voice": 0
+      },
+      {
+        "tick": 5208,
+        "value": 819,
+        "voice": 0
+      }
+    ],
+    "status": "looping"
+  },
+  "observedGotos": [
+    {
+      "headerEntry": 0,
+      "channel": 7,
+      "sourceAddress": 4002,
+      "frames": [
+        1563
+      ],
+      "destinationCursors": [
+        3580
+      ],
+      "volumes": [
+        37
+      ],
+      "frameIntervals": []
+    },
+    {
+      "headerEntry": 1,
+      "channel": 6,
+      "sourceAddress": 4133,
+      "frames": [
+        1563
+      ],
+      "destinationCursors": [
+        4021
+      ],
+      "volumes": [
+        122
+      ],
+      "frameIntervals": []
+    },
+    {
+      "headerEntry": 2,
+      "channel": 5,
+      "sourceAddress": 4232,
+      "frames": [
+        1564
+      ],
+      "destinationCursors": [
+        4152
+      ],
+      "volumes": [
+        116
+      ],
+      "frameIntervals": []
+    },
+    {
+      "headerEntry": 3,
+      "channel": 4,
+      "sourceAddress": 4542,
+      "frames": [
+        1564
+      ],
+      "destinationCursors": [
+        4263
+      ],
+      "volumes": [
+        42
+      ],
+      "frameIntervals": []
+    },
+    {
+      "headerEntry": 4,
+      "channel": 3,
+      "sourceAddress": 4693,
+      "frames": [
+        1621
+      ],
+      "destinationCursors": [
+        4550
+      ],
+      "volumes": [
+        71
+      ],
+      "frameIntervals": []
+    },
+    {
+      "headerEntry": 5,
+      "channel": 2,
+      "sourceAddress": 4002,
+      "frames": [
+        1567
+      ],
+      "destinationCursors": [
+        3580
+      ],
+      "volumes": [
+        37
+      ],
+      "frameIntervals": []
+    }
+  ],
+  "scope": "Muted original SPC driver; two captures from the same quiet resource-overlaid state. One snapshot per SNES frame, changed cursors only. Header entries0..7 map to channels7..0. Only observed backward GOTO transitions are listed; short/intermediate events may be missed. Intervals are frame-quantized, not exact sequence ticks, audible equivalence or gameplay parity. Boundary is available only for a captured full loop plus its next stereo frame. Steps are peak absolute PCM16 channel differences.",
+  "boundary": {
+    "sampleRate": 32040,
+    "leadingTrimFrames": 691,
+    "loopStart": 31232,
+    "endExclusive": 864256,
+    "pcmSha256": "4FB6A280FB251BF5F37E7DDBABA87D705D85FE3DF7F06470609D7B1BE0EB2625",
+    "wrappedStep": 15379,
+    "uninterruptedStep": 304,
+    "restartError": 15158
+  }
+}
