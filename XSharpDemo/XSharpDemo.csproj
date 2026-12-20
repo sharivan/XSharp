@@ -49,21 +49,39 @@
 
   <ItemGroup><EmbeddedResource Include="Assets/Levels/Penguin.xlevel" LogicalName="XSharp.Demo.Assets.Levels.Penguin.xlevel" /></ItemGroup>
   <Import Project="../build/NativeAudioAssets.targets" />
-  <!-- XSharp also supplies fortress music to full game hosts. Filter those
-       transitive items only for the single-stage Demo and its publish list. -->
+  <!-- The demo mounts XSharp.Assets.X1 at startup. Distribute its native bank
+       once. Standalone hosts, including the Sandbox, keep their loose banks. -->
+  <Target Name="SelectPenguinAudio" BeforeTargets="CopyXSharpNativeAudioToOutput;CopyXSharpNativeAudioToPublish"
+          DependsOnTargets="ValidateXSharpNativeAudioDestination;PrepareXSharpNativeMusic">
+    <ItemGroup>
+      <_XSharpNativeAudioAsset Remove="@(_XSharpNativeAudioAsset)"
+         Condition="$([System.String]::Copy('%(_XSharpNativeAudioAsset.NativeRelativePath)').Replace('\','/').StartsWith('X1/Sfx/')) or '%(_XSharpNativeAudioAsset.Filename)' == 'source-catalog'" />
+    </ItemGroup>
+  </Target>
+  <Target Name="PruneDemoNativeBuild" AfterTargets="CopyXSharpNativeAudioToOutput"
+          Condition="'$(DesignTimeBuild)' != 'true' and '$(TargetDir)' != ''">
+    <MSBuild Projects="../build/PrunePenguinMusic.proj" Targets="PruneNative"
+             Properties="DemoOutput=$(TargetDir);NativeRoot=$(_XSharpNativeAudioSourceRoot);Overlay=$(_XSharpMusicCache)" />
+  </Target>
+  <Target Name="PruneDemoNativePublish" AfterTargets="CopyXSharpNativeAudioToPublish"
+          Condition="'$(DesignTimeBuild)' != 'true' and '$(PublishDir)' != ''">
+    <MSBuild Projects="../build/PrunePenguinMusic.proj" Targets="PruneNative"
+             Properties="DemoOutput=$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(PublishDir)'));NativeRoot=$(_XSharpNativeAudioSourceRoot);Overlay=$(_XSharpMusicCache)" />
+  </Target>
+  <!-- Filter legacy X2 effects and fortress music inherited from XSharp. -->
   <Import Project="../build/PenguinMusic.props" />
   <ItemGroup>
-    <_FortressSource Include="@(_FortressTrack->'$(MSBuildProjectDirectory)/../XSharp/Assets/Sounds/OST/X1/%(Identity)')" />
+    <_ExcludedDemoSource Include="@(_ExcludedDemoSound->'$(MSBuildProjectDirectory)/../XSharp/Assets/Sounds/%(Identity)')" />
   </ItemGroup>
   <Target Name="FilterPenguinBuildMusic" AfterTargets="GetCopyToOutputDirectoryItems">
     <ItemGroup>
-      <_SourceItemsToCopyToOutputDirectory Remove="@(_FortressSource)" MatchOnMetadata="FullPath" MatchOnMetadataOptions="PathLike" />
-      <AllItemsFullPathWithTargetPath Remove="@(_FortressSource)" MatchOnMetadata="FullPath" MatchOnMetadataOptions="PathLike" />
+      <_SourceItemsToCopyToOutputDirectory Remove="@(_ExcludedDemoSource)" MatchOnMetadata="FullPath" MatchOnMetadataOptions="PathLike" />
+      <AllItemsFullPathWithTargetPath Remove="@(_ExcludedDemoSource)" MatchOnMetadata="FullPath" MatchOnMetadataOptions="PathLike" />
     </ItemGroup>
   </Target>
   <Target Name="FilterPenguinPublishMusic" AfterTargets="ComputeFilesToPublish">
     <ItemGroup>
-      <ResolvedFileToPublish Remove="@(_FortressSource)" MatchOnMetadata="FullPath" MatchOnMetadataOptions="PathLike" />
+      <ResolvedFileToPublish Remove="@(_ExcludedDemoSource)" MatchOnMetadata="FullPath" MatchOnMetadataOptions="PathLike" />
     </ItemGroup>
   </Target>
   <!-- A previous Demo build may already contain the transitive fortress OST.

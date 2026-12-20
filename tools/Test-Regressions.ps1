@@ -63,13 +63,40 @@ try {
     foreach ($game in 'X1','X2','X3') {
         $graphicsReady = $graphicsReady -and (Test-Path -LiteralPath (Join-Path $graphicsHost "XSharp.Assets.$game.dll") -PathType Leaf)
     }
-    if ($graphicsReady) {
+    $demoRoot = @('Debug', 'Release') | ForEach-Object {
+        Join-Path $repo "XSharpDemo/bin/$_/net9.0-windows7.0"
+    } | Where-Object { Test-Path -LiteralPath (Join-Path $_ 'XSharpDemo.dll') -PathType Leaf } | Select-Object -First 1
+    if ($graphicsReady -or $demoRoot) {
         if (-not $saved['XSHARP_TEST_LEVEL_SMOKE']) {
             $build = @('build', (Join-Path $repo 'tests/XSharp.LevelSmoke/XSharp.LevelSmoke.csproj'), '--verbosity', 'quiet')
             if ($NoRestore) { $build += '--no-restore' }
             Invoke-RegressionPhase 'native-graphics-host-build' 'dotnet' $build
             [Environment]::SetEnvironmentVariable('XSHARP_TEST_LEVEL_SMOKE', (Join-Path $repo 'tests/XSharp.LevelSmoke/bin/Debug/net9.0-windows7.0/XSharp.LevelSmoke.dll'), 'Process')
         }
+    }
+    if ($demoRoot) {
+        $previousBuster = $env:XSHARP_BUSTER
+        $previousMute = $env:XSHARP_MUTE_AUDIO
+        try {
+            $env:XSHARP_BUSTER = 'x1'
+            $env:XSHARP_MUTE_AUDIO = '1'
+            $demoAssets = @("--content-root=$demoRoot", "--asset-package=$(Join-Path $demoRoot 'XSharp.Assets.X1.dll')")
+            Invoke-RegressionPhase 'demo-penguin-native-audio' 'dotnet' (@(
+                $env:XSHARP_TEST_LEVEL_SMOKE, '--penguin', '0', '--penguin-native-audio'
+            ) + $demoAssets)
+            Invoke-RegressionPhase 'demo-penguin-victory' 'dotnet' (@(
+                $env:XSHARP_TEST_LEVEL_SMOKE, '--penguin', '2', '--boss-victory'
+            ) + $demoAssets)
+        }
+        finally {
+            $env:XSHARP_BUSTER = $previousBuster
+            $env:XSHARP_MUTE_AUDIO = $previousMute
+        }
+    }
+    else {
+        $results.Add([pscustomobject]@{ name = 'demo-audio-fixture'; skipped = $true; reason = 'Build XSharpDemo to check its reduced audio package.' })
+    }
+    if ($graphicsReady) {
         [Environment]::SetEnvironmentVariable('XSHARP_TEST_GRAPHICS_HOST', $graphicsHost, 'Process')
         $sandboxLevels = Join-Path $repo 'XSharp.LevelSandbox/Assets/Levels'
         Invoke-RegressionPhase 'sandbox-stage-selector' 'dotnet' @(

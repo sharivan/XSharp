@@ -3,6 +3,7 @@
 Only 7z is stubbed: these tests verify package admission, not ZIP compression.
 No original audio, build output, Git refs or remote workflow is mutated.
 """
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -42,12 +43,16 @@ class IncrementalDemoMusicTests(unittest.TestCase):
                 for name in ("05 - Sigma Intro 1.mp3", "12 - Chill Penguin.mp3"):
                     shutil.copyfile(source / name, output / music / name)
                 (output / music / "06 - Sigma Boss Battle.mp3").write_bytes(b"custom")
+                legacy = Path("Assets/Sounds/X2/X Semi Charged Shot.wav")
+                (output / legacy).parent.mkdir(parents=True)
+                shutil.copyfile(REPO / "XSharp" / legacy, output / legacy)
             command = ["dotnet", "msbuild", str(project), "-nologo",
                        "-target:PrunePenguinBuildMusic;PrunePenguinPublishMusic",
                        f"-p:TargetDir={build.as_posix()}/", f"-p:PublishDir={publish.as_posix()}/"]
             result = subprocess.run(command, capture_output=True, text=True)
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             for output in (build, publish):
+                self.assertFalse((output / legacy).exists())
                 self.assertFalse((output / music / "05 - Sigma Intro 1.mp3").exists())
                 self.assertTrue((output / music / "12 - Chill Penguin.mp3").is_file())
                 self.assertEqual(b"custom", (output / music / "06 - Sigma Boss Battle.mp3").read_bytes())
@@ -60,8 +65,67 @@ class IncrementalDemoMusicTests(unittest.TestCase):
             self.assertTrue((build / music / track).is_file())
 
 
+
+    def test_deduplicates_only_unmodified_embedded_effects_in_demo_outputs(self):
+        with tempfile.TemporaryDirectory(prefix="xsharp-native-dedup-") as folder:
+            root = Path(folder)
+            source, build, publish = (root / n for n in ("source", "build", "publish"))
+            clip = Path("X1/Sfx/Clips/test.wav")
+            custom = Path("X1/Sfx/Clips/custom.wav")
+            new = Path("X1/Sfx/Clips/new.wav")
+            (source / clip).parent.mkdir(parents=True)
+            for name in (clip, custom, new):
+                (source / name).write_bytes(b"original")
+            for output in (build, publish):
+                native = output / "Assets/Sounds/Native"
+                (native / clip).parent.mkdir(parents=True)
+                (output / "XSharpDemo.dll").touch()
+                (output / "XSharp.Assets.X1.dll").touch()
+                (native / clip).write_bytes(b"original")
+                (native / custom).write_bytes(b"modified")
+            command = ["dotnet", "msbuild", str(REPO / "XSharpDemo/XSharpDemo.csproj"), "-nologo",
+                       "-target:CopyXSharpNativeAudioToOutput;CopyXSharpNativeAudioToPublish",
+                       f"-p:TargetDir={build.as_posix()}/", f"-p:PublishDir={publish.as_posix()}/",
+                       f"-p:XSharpNativeAudioRoot={source}", "-p:XSharpNativeMusicFormat=source"]
+            result = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            for output in (build, publish):
+                native = output / "Assets/Sounds/Native"
+                self.assertFalse((native / clip).exists())
+                self.assertFalse((native / new).exists())
+                self.assertEqual(b"modified", (native / custom).read_bytes())
+            self.assertEqual(b"original", (source / clip).read_bytes())
+
+
 @unittest.skipUnless(shutil.which("pwsh"), "PowerShell 7 is required")
+@unittest.skipUnless(shutil.which("dotnet"), "The .NET SDK is required for the asset fixture")
 class ReleasePackagePolicyTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # Compile a resource-only fixture once. No ROM, original media or host build needed.
+        temp = tempfile.TemporaryDirectory(prefix="xsharp-demo-bank-")
+        cls.addClassCleanup(temp.cleanup)
+        root = Path(temp.name)
+        data = b"synthetic-audio"
+        (root / "shot.bin").write_bytes(data)
+        (root / "common.json").write_text(json.dumps({"entries": [
+            {"id": 4, "file": "../Clips/shot.flac", "sha256": hashlib.sha256(data).hexdigest()}
+        ]}), encoding="utf-8")
+        (root / "catalog.json").write_text("{}", encoding="utf-8")
+        (root / "aliases.json").write_text("{}", encoding="utf-8")
+        (root / "Bank.csproj").write_text("""<Project Sdk="Microsoft.NET.Sdk">
+          <PropertyGroup><TargetFramework>net9.0</TargetFramework></PropertyGroup>
+          <ItemGroup>
+            <EmbeddedResource Include="shot.bin" LogicalName="Sounds/Native/X1/Sfx/Clips/shot.flac" />
+            <EmbeddedResource Include="common.json" LogicalName="Sounds/Native/X1/Sfx/Common/manifest.json" />
+            <EmbeddedResource Include="catalog.json" LogicalName="Sounds/Native/X1/source-catalog.json" />
+            <EmbeddedResource Include="aliases.json" LogicalName="Sounds/Native/X1/Sfx/context-aliases.json" />
+          </ItemGroup>
+        </Project>""", encoding="utf-8")
+        subprocess.run(["dotnet", "build", "Bank.csproj", "--nologo", "-v:q", "-p:NuGetAudit=false"],
+                       cwd=root, check=True)
+        cls.bank = (root / "bin/Debug/net9.0/Bank.dll").read_bytes()
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix="xsharp-release-policy-")
         self.root = Path(self.temporary.name).resolve()
@@ -77,6 +141,9 @@ class ReleasePackagePolicyTests(unittest.TestCase):
                 assets += ["XSharp.Assets.X2.dll", "XSharp.Assets.X3.dll"]
             for asset in assets:
                 self.write(output / asset)
+            if output == self.demo:
+                (self.demo / "XSharp.Assets.X1.dll").write_bytes(self.bank)
+                continue
             for game in games:
                 for manifest in ("source-catalog.json", "Sfx/context-aliases.json", "Sfx/Common/manifest.json"):
                     self.write(output / "Assets/Sounds/Native" / game / manifest)
@@ -135,8 +202,14 @@ class ReleasePackagePolicyTests(unittest.TestCase):
         self.rejected("Missing packaged audio manifest")
 
     def test_demo_still_requires_common_sfx_metadata(self):
-        (self.demo / "Assets/Sounds/Native/X1/Sfx/Common/manifest.json").unlink()
+        (self.demo / "XSharp.Assets.X1.dll").write_bytes(
+            self.bank.replace(b"Common/manifest.json", b"Common/manifest.fake"))
         self.rejected("Missing packaged audio manifest")
+
+    def test_demo_rejects_corrupt_embedded_effect(self):
+        (self.demo / "XSharp.Assets.X1.dll").write_bytes(
+            self.bank.replace(b"synthetic-audio", b"corrupted-audio"))
+        self.rejected("Invalid embedded effect")
 
     def test_demo_requires_common_and_x1_asset_assemblies(self):
         (self.demo / "XSharp.Assets.Common.dll").unlink()
@@ -158,6 +231,14 @@ class ReleasePackagePolicyTests(unittest.TestCase):
     def test_demo_rejects_foreign_game_audio(self):
         self.write(self.demo / "Assets/Sounds/Native/X2/Sfx/Common/manifest.json")
         self.rejected("Unused game audio")
+
+    def test_demo_rejects_foreign_legacy_audio(self):
+        self.write(self.demo / "Assets/Sounds/X2/X Semi Charged Shot.wav")
+        self.rejected("Unused game audio")
+
+    def test_demo_rejects_a_second_copy_of_packaged_effects(self):
+        self.write(self.demo / "Assets/Sounds/Native/X1/Sfx/Clips/duplicate.flac")
+        self.rejected("Duplicate native audio")
 
     def test_demo_requires_its_actual_penguin_soundtrack(self):
         self.ost.unlink()
@@ -191,7 +272,7 @@ class ReleasePackagePolicyTests(unittest.TestCase):
             self.skipTest("The historical v1.0.4 tag is not present")
         # Restore the historical all-game Demo fixture so this older test still
         # isolates the obsolete music requirement, rather than the newer X1 boundary.
-        for game in ("X2", "X3"):
+        for game in ("X1", "X2", "X3"):
             self.write(self.demo / f"XSharp.Assets.{game}.dll")
             for manifest in ("source-catalog.json", "Sfx/context-aliases.json", "Sfx/Common/manifest.json"):
                 self.write(self.demo / "Assets/Sounds/Native" / game / manifest)

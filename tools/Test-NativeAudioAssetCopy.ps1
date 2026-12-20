@@ -38,6 +38,10 @@ try {
                 }
             }
             $common = Join-Path $destination 'Assets/Sounds/Native/X1/Sfx/Common/manifest.json'
+            if ($project -eq 'XSharpDemo') {
+                if (Test-Path -LiteralPath $common) { throw "Duplicate Demo bank: $common" }
+                continue
+            }
             if (!(Test-Path -LiteralPath $common) -or
                 (Get-FileHash -LiteralPath $common).Hash -ne
                 (Get-FileHash -LiteralPath (Join-Path $sfx 'manifest.json')).Hash) {
@@ -53,7 +57,7 @@ try {
     if (($copyItems -join "`n") -match 'Sounds[\\/]+Native') {
         throw 'Native audio still propagates from the engine library.'
     }
-    Write-Output 'Passed: both hosts copy SFX metadata for build/publish; only Sandbox copies native music; engine transitive items exclude native audio.'
+    Write-Output 'Passed: only Sandbox copies loose SFX metadata and native music for build/publish; engine transitive items exclude native audio.'
 }
 finally {
     # This root was created by this invocation, under the validated temp root.

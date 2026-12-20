@@ -41,6 +41,9 @@ effects and its capsule theme. The six authored fortress tracks stay out of
 the Demo build and publish lists. Fortress bosses prepare their shared cues
 independently of Penguin and Jedi Sigma. Sandbox includes all selected
 games. The engine library does not propagate native audio transitively.
+The Demo mounts the X1 effects and metadata from `XSharp.Assets.X1.dll`.
+Only the shared README remains under its loose `Assets/Sounds/Native`.
+Sandbox retains loose audio for all three games.
 
 Prepare the sparse overlay separately with the standalone tool:
 
@@ -120,12 +123,32 @@ Future compact native-resource playback is recorded in
 
 ## Penguin release checks
 
-Incremental builds and publishes can reuse a directory populated before the
-fortress filter was introduced. After copying, the Demo checks the six known
-fortress filenames against the corresponding source SHA-256 hashes and removes
-only identical copies. Modified files and directories containing the Sandbox
-assembly are left alone. Run `python -m unittest tools.tests.test_release_package_policy`
-to check both destinations with temporary outputs.
+The 2026-12-20 timing audit repeated the 101-preset comparison above with
+the same byte counts and no trailing frames. No source music was cut.
+A separate SHA-256 comparison found 295 loose files identical to resources
+already in the X1 assembly. The player also requested a legacy X2 WAV even
+for the strict X1 launch. When that WAV is absent the semi-charged sound
+alias now resolves X1 common command $04 through the native manifest.
+
+| Loose Demo audio | Bytes |
+| --- | ---: |
+| Previous Release tree | 25,053,663 |
+| Duplicate X1 resources removed | 7,782,763 |
+| Legacy X2 shot removed | 73,508 |
+| Remaining Debug, Release and Release publish trees, each | 17,197,392 |
+
+These figures count uncompressed files under `Assets/Sounds` only. Each
+verified output has 41 X1 WAVs, four authored tracks and the shared README.
+The release check opens the X1 assembly, checks required manifests and
+hashes the clips named by its common manifest. It rejects duplicate loose
+banks and foreign audio. The Sandbox validation still checks loose manifests.
+
+For incremental builds and publishes, the Demo compares known former files
+with their source or converted counterparts by relative path and SHA-256.
+It removes matching copies only. The native cleanup requires the X1 assembly.
+Modified files and directories containing the Sandbox assembly are preserved.
+Run `python -m unittest tools.tests.test_release_package_policy` for temporary
+build and publish fixtures and negative release checks.
 
 The local Release build and publish both contained four authored tracks
 (5,024,510 bytes). Sandbox retained all ten (17,696,224 bytes). These legacy
@@ -133,15 +156,19 @@ OST files are counted separately from the native music conversion in the
 [distribution report](native-music-distribution-validation.json).
 
 After building the Demo, run the muted room and audio checks against its own
-reduced asset tree. The first test covers enemy sounds and restored effects.
+reduced asset tree. The first test covers the semi-charged shot, restored effects and
+the slide cue at update 51 after 50 silent wind-up updates.
 The second enters the boss room, checks both tracks, defeats Penguin and
 returns to checkpoint zero. The separate fortress probe checks Sigma intro
 and battle loop coordinates and a 180-frame state round trip.
 
 ```powershell
 $demo = (Resolve-Path XSharpDemo/bin/Release/net9.0-windows7.0).Path
-dotnet run --project tests/XSharp.LevelSmoke -c Release -- --penguin 0 "--content-root=$demo" --penguin-native-audio
-dotnet run --project tests/XSharp.LevelSmoke -c Release -- --penguin 2 "--content-root=$demo" --boss-victory
+$env:XSHARP_MUTE_AUDIO = '1'
+$env:XSHARP_BUSTER = 'x1'
+$bank = Join-Path $demo 'XSharp.Assets.X1.dll'
+dotnet run --project tests/XSharp.LevelSmoke -c Release -- --penguin 0 "--content-root=$demo" "--asset-package=$bank" --penguin-native-audio
+dotnet run --project tests/XSharp.LevelSmoke -c Release -- --penguin 2 "--content-root=$demo" "--asset-package=$bank" --boss-victory
 dotnet run --project tests/XSharp.BosspiderSmoke -c Release
 python -m unittest tools.tests.test_release_package_policy
 ```

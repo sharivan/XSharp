@@ -459,9 +459,11 @@ jobs:
                   throw "Unused game assembly must not be included in the $name release: $path"
                 }
               }
-              $audio = Join-Path $output "Assets/Sounds/Native/$game"
-              if ((Test-Path -LiteralPath $audio) -and @(Get-ChildItem -LiteralPath $audio -File -Recurse).Count -gt 0) {
-                throw "Unused game audio must not be included in the $name release: $audio"
+              foreach ($relative in "Native/$game", $game) {
+                $audio = Join-Path $output "Assets/Sounds/$relative"
+                if ((Test-Path -LiteralPath $audio) -and @(Get-ChildItem -LiteralPath $audio -File -Recurse).Count -gt 0) {
+                  throw "Unused game audio must not be included in the $name release: $audio"
+                }
               }
             }
             # Demo deliberately excludes native Music (NativeAudioAssets.targets).
@@ -469,16 +471,41 @@ jobs:
             $manifests = @('source-catalog.json', 'Sfx/context-aliases.json', 'Sfx/Common/manifest.json')
             if ($package.NativeMusic) { $manifests += 'Music/manifest.json' }
             foreach ($game in $package.NativeGames) {
-              foreach ($manifest in $manifests) {
-                $path = Join-Path $output "Assets/Sounds/Native/$game/$manifest"
-                if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
-                  throw "Missing packaged audio manifest: $path"
+              if ($package.NativeMusic) {
+                foreach ($manifest in $manifests) {
+                  $path = Join-Path $output "Assets/Sounds/Native/$game/$manifest"
+                  if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+                    throw "Missing packaged audio manifest: $path"
+                  }
                 }
-              }
-              if (-not $package.NativeMusic) {
+              } else {
+                $dll = Join-Path $output "XSharp.Assets.$game.dll"
+                $assembly = [Reflection.Assembly]::Load([IO.File]::ReadAllBytes($dll))
+                $names = $assembly.GetManifestResourceNames()
+                $prefix = "Sounds/Native/$game/"
+                foreach ($manifest in $manifests) {
+                  if ($names -cnotcontains "$prefix$manifest") { throw "Missing packaged audio manifest: $prefix$manifest" }
+                }
+                if ($names -match '^Sounds/Native/(X2/|X3/|X1/Music/)') { throw "Unexpected embedded audio in $dll" }
+                $common = [IO.StreamReader]::new($assembly.GetManifestResourceStream("${prefix}Sfx/Common/manifest.json"))
+                try { $entries = ($common.ReadToEnd() | ConvertFrom-Json).entries } finally { $common.Dispose() }
+                if (-not ($entries | Where-Object { $_.id -eq 4 -and $_.file })) { throw "Missing X1 semi-charged shot" }
+                foreach ($entry in $entries) {
+                  if (!$entry.file) { continue }
+                  if ($entry.file -cnotmatch '^\.\./Clips/([^/]+)$') { throw "Invalid packaged effect path: $($entry.file)" }
+                  $resource = "${prefix}Sfx/Clips/$($Matches[1])"
+                  $stream = $assembly.GetManifestResourceStream($resource)
+                  if (!$stream) { throw "Missing embedded effect: $resource" }
+                  try { $hash = (Get-FileHash -InputStream $stream -Algorithm SHA256).Hash } finally { $stream.Dispose() }
+                  if ($hash -ne $entry.sha256) { throw "Invalid embedded effect: $resource" }
+                }
                 $music = Join-Path $output "Assets/Sounds/Native/$game/Music"
                 if ((Test-Path -LiteralPath $music) -and @(Get-ChildItem -LiteralPath $music -File -Recurse).Count -gt 0) {
                   throw "Unused native music must not be included in the $name release: $music"
+                }
+                $bank = Join-Path $output "Assets/Sounds/Native/$game"
+                if ((Test-Path -LiteralPath $bank) -and @(Get-ChildItem -LiteralPath $bank -File -Recurse).Count -gt 0) {
+                  throw "Duplicate native audio in $name release: $bank"
                 }
               }
             }

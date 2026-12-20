@@ -137,7 +137,7 @@ internal static class Program
                     ScriptingSmoke.Configure(host);
                 if (args.Contains("--x1-capsule-native-placement"))
                     host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X1Strict;
-                if (args.Contains("--x1-capsule-strict") || args.Contains("--penguin-capsule-walkout"))
+                if (args.Contains("--x1-capsule-strict") || args.Contains("--penguin-capsule-walkout") || args.Contains("--penguin-native-audio"))
                     host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X1Strict;
                 if (args.FirstOrDefault(a => a.StartsWith("--x1-capsule-hidden-profile=")) is { } hiddenCapsuleProfile)
                     host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.FromName(hiddenCapsuleProfile[28..]);
@@ -979,6 +979,11 @@ internal static class Program
     {
         var requests = new List<XSharp.Engine.Sound.NativeSoundRequest>();
         engine.NativeSoundRequested += requests.Add;
+        if (!engine.PlayBusterShot(XSharp.Engine.Content.PlayerWeaponKind.SemiCharged, "Penguin audio smoke") ||
+            requests.Count != 1 || requests[0].Game != XSharp.Engine.Content.OriginalGame.X1 ||
+            requests[0].Command != 4 || !engine.GetSoundChannelByIndex(1).Playing)
+            throw new InvalidOperationException("Missing native X1 semi-charged shot in the demo package.");
+        requests.Clear();
         var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
         var sounds = (System.Collections.ICollection) typeof(BaseEngine).GetField("precachedSounds", flags)!.GetValue(engine)!;
         int soundCount = sounds.Count;
@@ -1033,8 +1038,11 @@ internal static class Program
             if (requests.Count(r => r.Action == action && r.Command == command) != 1)
                 throw new InvalidOperationException($"{action} did not queue exactly once.");
         boss.State = XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguinState.SLIDING;
-        for (int i = 0; i < 35; i++)
+        for (int i = 0; i < 50; i++)
             BaseEngine.RunSingleFrame();
+        if (requests.Any(r => r.Action == "Chill Penguin slide"))
+            throw new InvalidOperationException("Slide cue preceded the end of the wind-up.");
+        BaseEngine.RunSingleFrame();
         if (requests.Count(r => r.Action == "Chill Penguin slide" && r.Command == 0x49) != 1)
             throw new InvalidOperationException("Penguin slide did not emit its own cue once at launch.");
         var mistProperty = boss.GetType().GetProperty("Mist", flags)!;

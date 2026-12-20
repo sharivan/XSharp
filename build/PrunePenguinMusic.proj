@@ -2,8 +2,8 @@
   <Import Project="PenguinMusic.props" />
   <Target Name="Prune" Condition="'$(DemoOutput)' != '' and Exists('$(DemoOutput)/XSharpDemo.dll') and !Exists('$(DemoOutput)/XSharp.LevelSandbox.dll')">
     <ItemGroup>
-      <Source Include="@(_FortressTrack->'$(MSBuildThisFileDirectory)../XSharp/Assets/Sounds/OST/X1/%(Identity)')" />
-      <Candidate Include="@(_FortressTrack->'$(DemoOutput)/Assets/Sounds/OST/X1/%(Identity)')" />
+      <Source Include="@(_ExcludedDemoSound->'$(MSBuildThisFileDirectory)../XSharp/Assets/Sounds/%(Identity)')" />
+      <Candidate Include="@(_ExcludedDemoSound->'$(DemoOutput)/Assets/Sounds/%(Identity)')" />
       <Source Remove="@(Source)" Condition="!Exists('%(Source.FullPath)')" />
       <Candidate Remove="@(Source)" MatchOnMetadata="FullPath" MatchOnMetadataOptions="PathLike" />
       <Candidate Remove="@(Candidate)" Condition="!Exists('%(Candidate.FullPath)')" />
@@ -20,5 +20,34 @@
       <Copies Remove="@(Keep)" />
     </ItemGroup>
     <Delete Files="@(Copies)" />
+  </Target>
+  <!-- A prior build may have copied these resources beside the assembly.
+       Only remove exact copies of known generated files at the same paths. -->
+  <Target Name="PruneNative" Condition="'$(DemoOutput)' != '' and '$(NativeRoot)' != '' and Exists('$(DemoOutput)/XSharpDemo.dll') and Exists('$(DemoOutput)/XSharp.Assets.X1.dll') and !Exists('$(DemoOutput)/XSharp.LevelSandbox.dll')">
+    <ItemGroup>
+      <Roots Include="$(NativeRoot)" />
+      <Roots Include="$(Overlay)" Condition="'$(Overlay)' != ''" />
+      <NativeSource Include="%(Roots.Identity)X1/Sfx/**/*;%(Roots.Identity)X1/source-catalog.json" />
+      <NativeSource Remove="@(NativeSource)" Condition="!Exists('%(NativeSource.FullPath)')" />
+      <NativeSource Update="@(NativeSource)">
+        <Key>Sfx/%(RecursiveDir)%(Filename)%(Extension)</Key>
+        <Key Condition="'%(Filename)%(Extension)' == 'source-catalog.json'">source-catalog.json</Key>
+      </NativeSource>
+      <Old Include="@(NativeSource->'$(DemoOutput)/Assets/Sounds/Native/X1/%(Key)')" />
+      <Old Remove="@(Old)" Condition="!Exists('%(Old.FullPath)')" />
+      <Old Remove="@(NativeSource)" MatchOnMetadata="FullPath" MatchOnMetadataOptions="PathLike" />
+    </ItemGroup>
+    <GetFileHash Files="@(NativeSource)" Algorithm="SHA256" Condition="'@(Old)' != ''">
+      <Output TaskParameter="Items" ItemName="Expected" />
+    </GetFileHash>
+    <GetFileHash Files="@(Old)" Algorithm="SHA256" Condition="'@(Old)' != ''">
+      <Output TaskParameter="Items" ItemName="Actual" />
+    </GetFileHash>
+    <ItemGroup>
+      <Keep Include="@(Actual)" />
+      <Keep Remove="@(Expected)" MatchOnMetadata="Key;FileHash" />
+      <Actual Remove="@(Keep)" />
+    </ItemGroup>
+    <Delete Files="@(Actual)" />
   </Target>
 </Project>

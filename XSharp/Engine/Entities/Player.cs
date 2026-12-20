@@ -86,7 +86,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     internal static void Precache()
     {
         Engine.PrecacheSound("X Regular Shot", @"X1\01 - MMX - X Regular Shot.wav");
-        Engine.PrecacheSound("X Semi Charged Shot", @"X2\X Semi Charged Shot.wav");
+        // The standalone X1 host mounts the native bank without legacy X2 audio.
+        const string legacySemi = @"X2\X Semi Charged Shot.wav";
+        if (Engine.SoundAssetExists(legacySemi))
+            Engine.PrecacheSound("X Semi Charged Shot", legacySemi);
+        else
+            Engine.PrecacheSoundFromManifest("X Semi Charged Shot", @"Native/X1/Sfx/Common/manifest.json", 4);
         Engine.PrecacheSound("X Charge Shot", @"X1\02 - MMX - X Charge Shot.wav");
         Engine.PrecacheSound("X Charge", @"X1\04 - MMX - X Charge.wav");
         Engine.PrecacheSound("X Dash", @"X1\07 - MMX - X Dash.wav");
