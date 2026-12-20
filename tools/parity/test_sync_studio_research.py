@@ -47,6 +47,7 @@ class StudioResearch(unittest.TestCase):
             ("X2", "mmx2-intro-hatch", 22),
             ("X2", "mmx2-flame-stag", 80),
             ("X2", "mmx2-wire-sponge", 95),
+            ("X2", "mmx2-morph-moth", 155),
             ("X3", "mmx3-room-doors", 27),
             ("X3", "mmx3-neon-tiger", 106),
         ]:

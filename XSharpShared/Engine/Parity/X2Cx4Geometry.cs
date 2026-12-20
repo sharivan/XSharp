@@ -1,10 +1,11 @@
+using System.Linq;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
-namespace XSharp.Enemies.X2;
+namespace XSharp.Engine.Parity;
 
-/// <summary>The Cx4 heading and velocity calculations used for Sea Canthller's waypoints.</summary>
-internal static class X2Cx4Geometry
+/// <summary>Shared X2 Cx4 heading and polar velocity. A full turn has 512 units.</summary>
+public static class X2Cx4Geometry
 {
     private const int QuarterTurn = 128;
     private const int HalfTurn = 256;
@@ -14,7 +15,7 @@ internal static class X2Cx4Geometry
     private static readonly int[] ArcSine = Enumerable.Range(0, QuarterTurn)
         .Select(i => (int) (System.Math.Asin(i / (double) QuarterTurn) * HalfTurn / System.Math.PI)).ToArray();
 
-    internal static int Heading(int dx, int up)
+    public static int Heading(int dx, int up)
     {
         // The DSP normalizes the vertical component using the truncated integer
         // length. Its restoring division uses a strict comparison on equality.
@@ -28,7 +29,7 @@ internal static class X2Cx4Geometry
         return ((angle + HalfTurn) & AngleMask) - HalfTurn;
     }
 
-    internal static Vector Velocity(int heading, int speed)
+    public static Vector Velocity(int heading, int speed)
     {
         int x = (speed * Component(heading + QuarterTurn)) >> 16;
         int up = (speed * Component(heading)) >> 16;

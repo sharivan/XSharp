@@ -4,8 +4,7 @@ The supplied USA image has SHA-1 `637079014421563283CDED6AEAA0604597B2E33C`.
 Its event dispatch maps 3B to `$03:AA8D` and 4B to `$29:8820`.
 The cocoon explicitly creates 4B at `$03:B29E`, transfers its current health,
 sets the integer X low byte to 80 and retires. One controller retains both
-lifetimes. A host consuming ReplaceWithMoth should replace the shell presentation
-and transfer ownership once.
+lifetimes. The [stage adapter](morph-moth/README.md) changes presentation once and retains the same boss and HP display.
 
 ## Evidence and order
 
@@ -54,8 +53,7 @@ weapon eligibility, vulnerability windows, collision damage and the common
 defeat service. Supply resolved Damage and set Weakness for the special
 receiver route. Visual flashing, debris, tile edits, exact pool reuse and
 offscreen scheduling remain outside this logic. Flight markers summarize
-wing requests. Rendering, registration and an original runtime comparison
-are pending.
+wing requests. Stage 01 has a renderer and a registered encounter. An original runtime comparison remains pending.
 
 `X2MorphMothControlTests` exercises entry and timing boundaries, both
 transformation routes, a swing through spin cycle, adult branches and

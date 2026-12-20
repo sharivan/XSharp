@@ -1,4 +1,5 @@
 using XSharp.Math.Fixed;
+using XSharp.Engine.Parity;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X2;

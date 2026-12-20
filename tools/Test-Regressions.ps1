@@ -130,6 +130,7 @@ try {
                 'X2/01 0 cannon-driver-heavy'
                 'X2/01 0 cannon-driver-body'
                 'X2/01 0 idle-unreviewed'
+                'X2/01 4 morph-moth'
                 'X2/02 2 wire-sponge'
                 'X2/04 2 flame-stag'
                 'X2/07 2 ostrich-rocket'

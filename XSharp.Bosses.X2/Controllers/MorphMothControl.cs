@@ -28,6 +28,7 @@ public sealed class MorphMothControl
         BeginDeath, RemoveWings, StageClear, RematchClear
     }
 
+    public readonly record struct Hit(byte Damage, bool Weakness);
     public readonly record struct Signal(Event Kind, int Value = 0, int Detail = 0);
 
     /// <summary>Only fields relevant to the current update are read. Terrain positions
@@ -51,6 +52,10 @@ public sealed class MorphMothControl
         public bool Weakness { get; init; }
         public ushort? Scale { get; init; }
         public byte? ThreadLength { get; init; }
+        public Func<byte>? NextRandom { get; init; }
+        public Func<MorphMothControl, Inputs>? ResolveTerrain { get; init; }
+        public Func<Hit?>? ResolveHit { get; init; }
+        public Action? ResolvePlayer { get; init; }
         public byte Random { get; init; }
         public byte TileBelow { get; init; }
         public bool OnScreen { get; init; }
@@ -79,6 +84,10 @@ public sealed class MorphMothControl
     public byte ThreadLength { get; private set; }
     public bool Rematch { get; private set; }
     public bool Adult { get; private set; }
+    public int WeaponDamageRow { get; private set; }
+    public bool Flight { get; private set; }
+    public Contact LastContact { get; private set; }
+    public bool Burning => burn != 0;
     private bool skip, previousSide, reverseSpin;
     private byte slice, burn, baseScript;
     private const int Mask = 0xFFFFFF;
@@ -91,6 +100,9 @@ public sealed class MorphMothControl
         Rematch = rematch;
         State = Phase.Entry;
         skip = weaponCleared && !rematch;
+        WeaponDamageRow = 0;
+        Flight = false;
+        LastContact = Contact.None;
         Right = Adult = previousSide = reverseSpin = false;
         Horizontal = Upward = AngularSpeed = 0;
         Health = Script = Timer = Count = Shape = Recovery = ThreadLength = 0;
@@ -124,6 +136,7 @@ public sealed class MorphMothControl
             Upward = -0x100;
             Angle = 0x8000;
             Scale = 0x1000;
+            WeaponDamageRow = 0x16;
             Timer = 96;
             Select(0, emit);
             State = Phase.Lower;
@@ -178,7 +191,8 @@ public sealed class MorphMothControl
 
         if (State is Phase.StartChange or Phase.Fall or Phase.WaitForLift or Phase.Lift or Phase.OpenRoof or Phase.Split)
         {
-            ApplyDamage(input.Damage);
+            ApplyDamage(Accepted(input).Damage);
+            input.ResolvePlayer?.Invoke();
             Transform(input, emit);
             return;
         }
@@ -193,16 +207,21 @@ public sealed class MorphMothControl
         }
         RecoverCocoon(input.ScriptEnded, emit);
         Cocoon(input, emit);
-        if (input.Damage != 0)
+        var hit = Accepted(input);
+        if (hit.Damage != 0)
         {
-            ApplyDamage(input.Damage);
+            ApplyDamage(hit.Damage);
             if (Health == 0)
             {
                 BeginChange(emit);
                 return;
             }
-            if (input.Weakness)
+            WeaponDamageRow = 5;
+            if (hit.Weakness)
+            {
                 burn = 1;
+                Recovery = 255;
+            }
             else
             {
                 Recovery = 60;
@@ -210,13 +229,20 @@ public sealed class MorphMothControl
                 Select(5, emit);
             }
         }
+        input.ResolvePlayer?.Invoke();
         NextSlice();
         if (slice == 0)
             emit?.Invoke(new(Event.AdvanceScript));
     }
 
+    private static Hit Accepted(in Inputs input) =>
+        input.ResolveHit?.Invoke() ?? new Hit(input.Damage, input.Weakness);
+
+    public void AdjustScale(int delta) => Scale = unchecked((ushort)(Scale + delta));
+
     private void BeginChange(Action<Signal>? emit)
     {
+        WeaponDamageRow = 0;
         emit?.Invoke(new(Event.ClearLinks));
         if (State is Phase.Catch or Phase.WaitForThread or Phase.Pull or Phase.Rebuild)
             emit?.Invoke(new(Event.ReleaseThread));
@@ -245,16 +271,21 @@ public sealed class MorphMothControl
                 break;
             case 4 when slice == 5:
                 burn = 0;
+                RestoreReceiver();
                 break;
             case 0 when Recovery != 0 && --Recovery == 0:
+                RestoreReceiver();
                 Select(baseScript, emit);
                 break;
         }
     }
 
+    private void RestoreReceiver() =>
+        WeaponDamageRow = State is >= Phase.StartRoll and <= Phase.Brake ? 0 : 0x16;
+
     // $03:AC17..B029. The host supplies the selected link's position and
     // the release vector. The angular clock advances even without a link input.
-    private void Cocoon(in Inputs i, Action<Signal>? emit)
+    private void Cocoon(Inputs i, Action<Signal>? emit)
     {
         switch (State)
         {
@@ -324,6 +355,7 @@ public sealed class MorphMothControl
                 }
                 Right = i.PlayerX < (X >> 8);
                 Timer = (byte)(2 + Draw(i, 7, emit));
+                WeaponDamageRow = 0;
                 BaseScript(3, emit);
                 State = Phase.Roll;
                 break;
@@ -335,7 +367,7 @@ public sealed class MorphMothControl
                 }
                 Horizontal = (short)(Horizontal + (Right ? -8 : 8));
                 Move();
-                Resolve(i);
+                i = Resolve(i);
                 if ((i.Contacts & Walls) != 0)
                 {
                     Sound(0x22, emit);
@@ -362,6 +394,7 @@ public sealed class MorphMothControl
                     Shed(i, 0, emit);
                 break;
             case Phase.Catch:
+                WeaponDamageRow = 0x16;
                 emit?.Invoke(new(Event.ClearLinks));
                 BaseScript(0, emit);
                 emit?.Invoke(new(Event.RequestThread));
@@ -418,6 +451,7 @@ public sealed class MorphMothControl
                     if (--Count == 0)
                     {
                         BaseScript(0, emit);
+                        WeaponDamageRow = 0x16;
                         State = Phase.StartSwing;
                         break;
                     }
@@ -501,6 +535,7 @@ public sealed class MorphMothControl
                     Y &= 0xFFFF00;
                     Horizontal = Upward = AngularSpeed = 0;
                     Adult = true;
+                    Shape = Script = 0;
                     Count = Timer = Recovery = 0;
                     State = Phase.RequestMoth;
                     emit?.Invoke(new(Event.ReplaceWithMoth, 0x4B, Health));
@@ -515,7 +550,7 @@ public sealed class MorphMothControl
     }
 
     // $29:8820..8CBF. The wing child has its own script and allocation clock.
-    private void AdvanceMoth(in Inputs i, Action<Signal>? emit)
+    private void AdvanceMoth(Inputs i, Action<Signal>? emit)
     {
         if (State == Phase.RequestMoth)
         {
@@ -527,6 +562,8 @@ public sealed class MorphMothControl
         {
             if (i.Loading)
                 return;
+            Shape = 0;
+            WeaponDamageRow = 0x16;
             Select(1, emit);
             emit?.Invoke(new(Event.AttachWings, 0x21));
             State = Phase.StartFlight;
@@ -537,12 +574,14 @@ public sealed class MorphMothControl
             Defeat(i, emit);
             return;
         }
-        if (Recovery != 0)
-            Recovery--;
+        Flight = true;
+        if (Recovery != 0 && --Recovery == 0)
+            WeaponDamageRow = 0x16;
         bool scatter = State is Phase.StartDive or Phase.Fold or Phase.Dive or Phase.Sweep or Phase.Recover;
         switch (State)
         {
             case Phase.StartFlight:
+                Shape = 0;
                 Select(1, emit);
                 emit?.Invoke(new(Event.WingPose, 0x80));
                 Horizontal = -0x100;
@@ -566,7 +605,7 @@ public sealed class MorphMothControl
                 }
                 Upward = (short)(Upward + (target < (Y >> 8) ? 16 : -16));
                 Move();
-                Resolve(i);
+                i = Resolve(i);
                 if ((i.Contacts & Walls) != 0)
                 {
                     Horizontal = (short)-Horizontal;
@@ -575,6 +614,7 @@ public sealed class MorphMothControl
                 StopVertical(i);
                 break;
             case Phase.StartDive:
+                Shape = 1;
                 Horizontal = 0;
                 Upward = -0x180;
                 Right = i.PlayerX >= (X >> 8);
@@ -587,7 +627,7 @@ public sealed class MorphMothControl
                 Horizontal = (short)(Horizontal + (Right ? 32 : -32));
                 Upward++;
                 Move();
-                Resolve(i);
+                i = Resolve(i);
                 bool wall = (i.Contacts & Walls) != 0;
                 if (wall)
                 {
@@ -598,6 +638,7 @@ public sealed class MorphMothControl
                 StopVertical(i);
                 if (State == Phase.Fold && i.ScriptEnded)
                 {
+                    Shape = 2;
                     Select(4, emit);
                     State = Phase.Dive;
                 }
@@ -614,6 +655,7 @@ public sealed class MorphMothControl
                         State = Phase.StartBeam;
                     else if ((short)((Y >> 8) - i.PlayerY) >= 48)
                     {
+                        Shape = 1;
                         FoldWings(emit);
                         State = Phase.Recover;
                     }
@@ -624,6 +666,7 @@ public sealed class MorphMothControl
                     State = Phase.StartFlight;
                 break;
             case Phase.StartBeam:
+                Shape = 1;
                 Right = i.PlayerX >= (X >> 8);
                 Horizontal = Right ? (short)512 : (short)-512;
                 Upward = 0;
@@ -635,6 +678,7 @@ public sealed class MorphMothControl
                 if (i.ScriptEnded)
                 {
                     emit?.Invoke(new(Event.WingPose, 0x80));
+                    Shape = 0;
                     Select(1, emit);
                     State = Phase.Traverse;
                 }
@@ -648,7 +692,7 @@ public sealed class MorphMothControl
                     break;
                 }
                 Move();
-                Resolve(i);
+                i = Resolve(i);
                 if ((i.Contacts & Walls) != 0)
                     Horizontal = 0;
                 break;
@@ -686,9 +730,10 @@ public sealed class MorphMothControl
         }
         if (scatter && (i.Frame & 7) == 0)
             emit?.Invoke(new(Event.Scatter));
-        if (i.Damage > 0)
+        var hit = Accepted(i);
+        if (hit.Damage != 0)
         {
-            ApplyDamage(i.Damage);
+            ApplyDamage(hit.Damage);
             Sound(0x21, emit);
             if (Health == 0)
             {
@@ -697,18 +742,21 @@ public sealed class MorphMothControl
             }
             emit?.Invoke(new(Event.StopRay));
             Recovery = 60;
-            if (i.Weakness)
+            WeaponDamageRow = 5;
+            if (hit.Weakness)
                 State = Phase.StartStun;
         }
+        i.ResolvePlayer?.Invoke();
         emit?.Invoke(new(Event.AdvanceScript));
     }
 
     // $29:8CC0..8D95. The shared $2A:BFCB sequence supplies three gates.
-    private void Defeat(in Inputs i, Action<Signal>? emit)
+    private void Defeat(Inputs i, Action<Signal>? emit)
     {
         switch (State)
         {
             case Phase.StartDeath:
+                Shape = 3;
                 emit?.Invoke(new(Event.BeginDeath));
                 emit?.Invoke(new(Event.StopRay));
                 emit?.Invoke(new(Event.WingPose, 0x86));
@@ -723,7 +771,7 @@ public sealed class MorphMothControl
                 Move();
                 if (Upward < -0x400)
                     Upward = -0x400;
-                Resolve(i);
+                i = Resolve(i);
                 if ((i.Contacts & Contact.Ground) != 0)
                     State = Phase.DeathWait;
                 break;
@@ -747,10 +795,14 @@ public sealed class MorphMothControl
         Y = (Y - Upward) & Mask;
     }
 
-    private void Resolve(in Inputs i)
+    private Inputs Resolve(in Inputs i)
     {
-        X = (i.CorrectedX ?? X) & Mask;
-        Y = (i.CorrectedY ?? Y) & Mask;
+        var terrain = i.ResolveTerrain?.Invoke(this) ?? i;
+        X = (terrain.CorrectedX ?? X) & Mask;
+        Y = (terrain.CorrectedY ?? Y) & Mask;
+        LastContact = terrain.Contacts;
+        if ((LastContact & Contact.Ground) != 0) Flight = false;
+        return i with { Contacts = LastContact, TileBelow = terrain.TileBelow };
     }
 
     private void Anchor(in Inputs i)
@@ -768,11 +820,11 @@ public sealed class MorphMothControl
         Angle = (ushort)(Angle + AngularSpeed);
     }
 
-    private void Drop(in Inputs i, Phase landed, Action<Signal>? emit)
+    private void Drop(Inputs i, Phase landed, Action<Signal>? emit)
     {
         Upward -= 64;
         Move();
-        Resolve(i);
+        i = Resolve(i);
         if ((i.Contacts & Walls) != 0)
         {
             Horizontal = 0;
@@ -810,7 +862,7 @@ public sealed class MorphMothControl
     private static int Draw(in Inputs i, int mask, Action<Signal>? emit)
     {
         emit?.Invoke(new(Event.ReadRandom));
-        return i.Random & mask;
+        return (i.NextRandom?.Invoke() ?? i.Random) & mask;
     }
 
     private static void Shed(in Inputs i, int offset, Action<Signal>? emit)

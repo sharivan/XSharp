@@ -112,7 +112,7 @@ public sealed class WireSpongeHook
             {
                 FallStep();
                 Tick();
-                Visible = (++Timer & 1) == (Index & 1);
+                Visible = (++Timer & 1) != (Index & 1);
             }
             return;
         }

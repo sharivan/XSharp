@@ -24,7 +24,8 @@ Aclanda setting.
 module on stages 07 and 12. Its two packaged-map regressions complement
 the controller tests. [Flame Stag](review/flame-stag/README.md) uses the
 same module for the stage 04 room. [Wire Sponge](review/wire-sponge/README.md)
-uses the stage 02 door and its linked entry hook. [Blast Hornet](encounters/X3-BlastHornet.md) on stage
+uses the stage 02 door and its linked entry hook. [Morph Moth](review/morph-moth/README.md)
+enters through the stage 01 door and changes form in the same arena. [Blast Hornet](encounters/X3-BlastHornet.md) on stage
 01, [Blizzard Buffalo](encounters/X3-BlizzardBuffalo.md) on stage 02,
 [Gravity Beetle](review/gravity-beetle/README.md) on stage 03,
 [Toxic Seahorse](review/toxic-seahorse/README.md) on stage 04,
@@ -39,12 +40,12 @@ X3 module with packaged checkpoint tests.
 | Game | Integrated stage or fortress fights | Other encounters with gameplay code |
 | --- | --- | --- |
 | [X1](X1.md) | Chill Penguin, Bosspider | Bee Blader (miniboss) and the scripted Vile encounter in the Intro. First-form Sigma has incomplete combat. |
-| [X2](X2.md) | Wire Sponge (02), Flame Stag (04), Overdrive Ostrich (including stage 12) | Pararoid S-38, Sea Canthller and Chop Register use the enemy module. |
+| [X2](X2.md) | Morph Moth (01), Wire Sponge (02), Flame Stag (04), Overdrive Ostrich (including stage 12) | Pararoid S-38, Sea Canthller and Chop Register use the enemy module. |
 | [X3](X3.md) | Blast Hornet, Blizzard Buffalo, Gravity Beetle, Toxic Seahorse, Volt Catfish, Crush Crawfish, Tunnel Rhino, Neon Tiger | Stage 12 rematch routing remains open. |
 
-These thirteen integrated fights count each opponent once. Twelve are stage Mavericks
-(12 of 24, or 50%) and one is a fortress boss. Eleven belong to the
-23-controller batch below. The other 12 controllers need stage integration.
+These fourteen integrated fights count each opponent once. Thirteen are stage Mavericks
+(13 of 24, or 54.2%) and one is a fortress boss. Twelve belong to the
+23-controller batch below. The other 11 controllers need stage integration.
 The table describes coverage in the Sandbox. The single-stage demo retains
 its own content scope. Each inventory details missing actions or presentation
 work. See the [Intro handoff](../parity/x1-intro/handoff.md) for the separate

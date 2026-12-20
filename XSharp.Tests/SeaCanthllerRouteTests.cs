@@ -1,4 +1,5 @@
 using System.Globalization;
+using XSharp.Engine.Parity;
 using System.Security.Cryptography;
 using XSharp.Enemies.X2;
 using XSharp.Engine;

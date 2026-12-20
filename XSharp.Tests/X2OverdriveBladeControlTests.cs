@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using XSharp.Engine.Parity;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Serialization;
@@ -123,7 +124,7 @@ public sealed class X2OverdriveBladeControlTests
         {
             int speed = i < 128 ? 640 + i : 1280;
             Assert.Equal(speed, blade.Magnitude);
-            var expected = XSharp.Enemies.X2.X2Cx4Geometry.Velocity(right ? 48 : 208, speed);
+            var expected = X2Cx4Geometry.Velocity(right ? 48 : 208, speed);
             blade.Advance(0, 3000, blade.Origin.X.Floor() - 100, blade.Origin.Y.Floor() - 100);
             Assert.Equal(new Vector(expected.X, -expected.Y), blade.Velocity);
             Assert.Equal(Blade.Steering.SeekHeight, blade.Turn);

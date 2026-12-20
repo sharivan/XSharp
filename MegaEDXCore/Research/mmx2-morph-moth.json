@@ -1,0 +1,1411 @@
+{
+  "schema": "mmx2-morph-moth-research-v1",
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "rom_sha256": "F3246755F608A1E1DC9C848B61DA3B824C7853B29B3BE40DF6FC7F2793A887ED",
+  "scope": "Read-only symbols for X2 USA events $3B/$4B, thread actors, scrap, scatter and wings in stage 01 and the rematch path. SHA-256 values identify exact headerless ROM spans. These static observations do not establish native visual, audio or full encounter parity.",
+  "evidence": [
+    "docs/bosses/encounters/X2-MorphMoth.md",
+    "docs/bosses/review/X2-MorphMoth.md",
+    "docs/bosses/review/morph-moth/Timing.md",
+    "XSharp.Tests/X2MorphMothAnimationTests.cs",
+    "XSharp.Tests/X2MorphMothControlTests.cs"
+  ],
+  "symbols": [
+    {
+      "name": "MorphMoth.CocoonPointer",
+      "address": "00:FC04",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Dispatch word for event $3B.",
+      "sha256": "95597D75FCE50D9C7CC1D62004532DBC6BEF42BBA1EE5F92773DD69E0E91AFB2"
+    },
+    {
+      "name": "MorphMoth.CocoonStub",
+      "address": "00:FD81",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Call the handler for event $3B.",
+      "sha256": "196D9EED7E3A35C085EBBB2EF544A0C67E6B2612E55E65410573892761CBD592"
+    },
+    {
+      "name": "MorphMoth.AdultPointer",
+      "address": "00:FC24",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Dispatch word for event $4B.",
+      "sha256": "B4375FC8DA337D6AE6E7CB88574C88F4A22E30162EA9B18D4E9AD01105B8535A"
+    },
+    {
+      "name": "MorphMoth.AdultStub",
+      "address": "00:FDD1",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Call the handler for event $4B.",
+      "sha256": "954642FAE6C7F324F0AB6D42BA56065368B2B17F9B9F21445280D3BD203968CD"
+    },
+    {
+      "name": "MorphMoth.ScrapPointer",
+      "address": "00:FA7B",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Dispatch word for hostile $22.",
+      "sha256": "C3BBF1E6CC4A046338E6F676A8AAD5819360278A5E0F2E61864BC47F2B9205D0"
+    },
+    {
+      "name": "MorphMoth.ScrapStub",
+      "address": "00:FB42",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Call the handler for hostile $22.",
+      "sha256": "4A7B5FC47DBB06DD80D7BBB9DB598241846DF0595FB85EB5224A5A261F1514C3"
+    },
+    {
+      "name": "MorphMoth.ScatterPointer",
+      "address": "00:FA7D",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Dispatch word for hostile $23.",
+      "sha256": "366C039EBAD3F45A494B5B3EF0B78E611E363CDFD0C7D6175D6A8889A85C34EF"
+    },
+    {
+      "name": "MorphMoth.ScatterStub",
+      "address": "00:FB47",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Call the handler for hostile $23.",
+      "sha256": "4361B99A474C2F425301ABED5E3E66354596EF2755F0E5C6D1DB4FC59B507A04"
+    },
+    {
+      "name": "MorphMoth.SwingLinkPointer",
+      "address": "00:F6AD",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Dispatch word for small $2D.",
+      "sha256": "547AA685DFFBAFE3FF3337C29F3CBB972D184E44565E67369A8B1CDC9FBC354C"
+    },
+    {
+      "name": "MorphMoth.SwingLinkStub",
+      "address": "00:F7B8",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Call the handler for small $2D.",
+      "sha256": "A7C07F488D360C475BC7BAA8186EA35CEC12280585B749895C3EF87CC1D70A46"
+    },
+    {
+      "name": "MorphMoth.ExtensionPointer",
+      "address": "00:F6AF",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Dispatch word for small $2E.",
+      "sha256": "EE2FB9E9DD058221D7339A8C7FEF07D538EA7D0C0788E6AFDB06143D6BE8F6EC"
+    },
+    {
+      "name": "MorphMoth.ExtensionStub",
+      "address": "00:F7BD",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Call the handler for small $2E.",
+      "sha256": "35B4C73D1DCDB5485BE92EFDF0937D21B34C818E281F1A5303B46EA5E25365C4"
+    },
+    {
+      "name": "MorphMoth.WingEffectPointer",
+      "address": "00:F673",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Dispatch word for small $10.",
+      "sha256": "E8E6F8E2E6A3BDA037C0D4FA6ABE2D9715C437AE3DB7674021D972C2AB884D0F"
+    },
+    {
+      "name": "MorphMoth.WingEffectStub",
+      "address": "00:F72B",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Call the handler for small $10.",
+      "sha256": "FE4764C306037F625979163A4BDC846AD97C5610563F03AAE8CBB1C239118051"
+    },
+    {
+      "name": "MorphMoth.HalfPointer",
+      "address": "00:F6C1",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Dispatch word for small $37.",
+      "sha256": "748D8E171B1DD28A725ADCD8F2C704C8E9F52352336C41D483373E8D1A95AAB3"
+    },
+    {
+      "name": "MorphMoth.HalfStub",
+      "address": "00:F7EA",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Call the handler for small $37.",
+      "sha256": "8B0F247997046AB633F3F42F3D1240E625A7D99A06619016E32329D8F0ABA21A"
+    },
+    {
+      "name": "MorphMoth.CocoonEvent",
+      "address": "06:A3C1",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u8-pair",
+      "description": "Group $4E and slot $4A for event $3B.",
+      "sha256": "6E21E796D1B752687A08D1111D761124A65228DCFAEBE3193BF65CCF9264528C"
+    },
+    {
+      "name": "MorphMoth.AdultEvent",
+      "address": "06:A3E1",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u8-pair",
+      "description": "Group $50 and slot $4B for event $4B.",
+      "sha256": "FCAB7FCC2B4CFFD9BB45003BFC2E468A04EF6F77CA8200A7341F027631584D25"
+    },
+    {
+      "name": "MorphMoth.Cocoon",
+      "address": "03:AA8D",
+      "kind": "Code",
+      "bytes": 24,
+      "encoding": "65816-entry",
+      "description": "Dispatch event $3B between entry, active combat and transformation.",
+      "sha256": "8B08D56EBF2A351652EB008DDF01384997BC7171C59FB7EB71F23640E9222504"
+    },
+    {
+      "name": "MorphMoth.Entry",
+      "address": "03:AAA5",
+      "kind": "Code",
+      "bytes": 56,
+      "encoding": "65816-entry",
+      "description": "Check the rematch before $1FBF bit 6. Load bank $5A and request the entry cue.",
+      "sha256": "5F2741474D2F7E03DDD117FC701B3420B0ED05DED4CC34BA413009045FC20C02"
+    },
+    {
+      "name": "MorphMoth.CocoonLoad",
+      "address": "03:AADD",
+      "kind": "Code",
+      "bytes": 96,
+      "encoding": "65816-entry",
+      "description": "Wait for task completion and initialize the cocoon with selector zero and scale $1000.",
+      "sha256": "09C00CD3938B97D143C7FC72596C439EE47C26521246157F0E9C1D3CE86EDD59"
+    },
+    {
+      "name": "MorphMoth.Lower",
+      "address": "03:AB3D",
+      "kind": "Code",
+      "bytes": 66,
+      "encoding": "65816-entry",
+      "description": "Lower one pixel for 96 updates, adding a chain segment every eighth movement.",
+      "sha256": "D9C2BF3FD3F6019D0E359F1D4C768127DE2E1E2B0401E9748C38678F010F2CAA"
+    },
+    {
+      "name": "MorphMoth.Fill",
+      "address": "03:AB7F",
+      "kind": "Code",
+      "bytes": 53,
+      "encoding": "65816-entry",
+      "description": "Raise health every second update and release control two updates after reaching 32.",
+      "sha256": "AF4342B760F7182E3E8BD139A5877A21784473A9E7A76CE7F2CAB59840A94D0F"
+    },
+    {
+      "name": "MorphMoth.Combat",
+      "address": "03:ABB4",
+      "kind": "Code",
+      "bytes": 58,
+      "encoding": "65816-entry",
+      "description": "Check health and scale before acting, then resolve weapon and player contact.",
+      "sha256": "0C6A72167D82FA44BD03AFB22CCCF2B8898901A233EEC1186DCDDAEF11C51431"
+    },
+    {
+      "name": "MorphMoth.BeginChange",
+      "address": "03:ABEE",
+      "kind": "Code",
+      "bytes": 33,
+      "encoding": "65816-entry",
+      "description": "Clear links, disable the normal receiver and interrupt active retrieval.",
+      "sha256": "1C1B664AAD242A3FAE2512E8F85B576A4457112FA84A5E04330E003BFD75EF9F"
+    },
+    {
+      "name": "MorphMoth.DispatchTable",
+      "address": "03:AC0F",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "u16le-table",
+      "description": "Cocoon swing, roll, pull and spin handlers indexed by state.",
+      "sha256": "A7A370367844898678F9ED1FA8C00DBF936EC2B7A3DAE70F88CA487DD2E6A864"
+    },
+    {
+      "name": "MorphMoth.Swing",
+      "address": "03:AC17",
+      "kind": "Code",
+      "bytes": 83,
+      "encoding": "65816-entry",
+      "description": "Initialize seven midpoint crossings, then choose the remaining count.",
+      "sha256": "3B3814CE6DA99CC46EA9103EF6636173BE7D52D40598B635BD1422E259796163"
+    },
+    {
+      "name": "MorphMoth.Cross",
+      "address": "03:AC6A",
+      "kind": "Code",
+      "bytes": 43,
+      "encoding": "65816-entry",
+      "description": "Detect crossings, emit scrap and begin a randomized coast.",
+      "sha256": "5BF70EB2E55FA744B7FAB0FC6763F22179116DE3E74ECF6B002E17DAC33E6078"
+    },
+    {
+      "name": "MorphMoth.Coast",
+      "address": "03:AC95",
+      "kind": "Code",
+      "bytes": 41,
+      "encoding": "65816-entry",
+      "description": "Continue rotation before releasing the chain with a projected velocity.",
+      "sha256": "63B1F643F45DD0DE057EB9EA86B2C24F445FFD5F3295AE52BB4AE5BF913B082B"
+    },
+    {
+      "name": "MorphMoth.Fall",
+      "address": "03:ACBE",
+      "kind": "Code",
+      "bytes": 56,
+      "encoding": "65816-entry",
+      "description": "Resolve the drop and queue shake and impact sounds separately for walls and floor.",
+      "sha256": "81A79A0E97A399EC0A2AE5ACCD65C480CB5341727799FD6D7AF4AB560AF0CF84"
+    },
+    {
+      "name": "MorphMoth.Roll",
+      "address": "03:ACF6",
+      "kind": "Code",
+      "bytes": 60,
+      "encoding": "65816-entry",
+      "description": "Set angular alignment speed and reset strip index.",
+      "sha256": "A4392C0BA7F187FC9D99FB5338CF87F99DAFCABF4E06B2B2FDE96A9F0E72AF5C"
+    },
+    {
+      "name": "MorphMoth.Align",
+      "address": "03:AD32",
+      "kind": "Code",
+      "bytes": 73,
+      "encoding": "65816-entry",
+      "description": "Set the rolling direction, disable the receiver and choose a pass counter.",
+      "sha256": "E93E009F5338D96518533F6BFE7A669FA820E8CD12CD9214B46E36D10A2F4A06"
+    },
+    {
+      "name": "MorphMoth.Traverse",
+      "address": "03:AD7B",
+      "kind": "Code",
+      "bytes": 114,
+      "encoding": "65816-entry",
+      "description": "Change velocity and count directional passes at the two horizontal windows.",
+      "sha256": "8692112EEEE27BB5F289AFBF60A58611CC889AE01F59E8BA0E8643A3B078941D"
+    },
+    {
+      "name": "MorphMoth.Brake",
+      "address": "03:ADED",
+      "kind": "Code",
+      "bytes": 47,
+      "encoding": "65816-entry",
+      "description": "Stop the roll and transition to retrieval.",
+      "sha256": "62B1353F2F6FB0BE1A7E09D8C286378A84470D4B27E189B353868144088DE00E"
+    },
+    {
+      "name": "MorphMoth.Catch",
+      "address": "03:AE1C",
+      "kind": "Code",
+      "bytes": 85,
+      "encoding": "65816-entry",
+      "description": "Release previous links, request a thread and restore receiver $16.",
+      "sha256": "582AA5FC26068063A56C96BCA8BD34E1BED01568E39350C4612FCAE5D366055B"
+    },
+    {
+      "name": "MorphMoth.WaitForThread",
+      "address": "03:AE71",
+      "kind": "Code",
+      "bytes": 35,
+      "encoding": "65816-entry",
+      "description": "Wait for the ready flag at $1F55.",
+      "sha256": "1E1B04B0939108E588BCFCB3674B53AECC9C952192C206514B5948413C18FFB4"
+    },
+    {
+      "name": "MorphMoth.Pull",
+      "address": "03:AE94",
+      "kind": "Code",
+      "bytes": 54,
+      "encoding": "65816-entry",
+      "description": "Rise one pixel and remove a link every eight movements until twelve remain.",
+      "sha256": "64DA96D7940EA1860B2DAA9AD90D3053F0AC96F3A529BE4C8C51BCB9611BC899"
+    },
+    {
+      "name": "MorphMoth.Rebuild",
+      "address": "03:AECA",
+      "kind": "Code",
+      "bytes": 51,
+      "encoding": "65816-entry",
+      "description": "Recreate twelve links before spinning.",
+      "sha256": "7DC0360316452E3FE872A24EDBE5AC3D2E7D65CF40E2FE3CC226F189022F6875"
+    },
+    {
+      "name": "MorphMoth.Spin",
+      "address": "03:AEFD",
+      "kind": "Code",
+      "bytes": 72,
+      "encoding": "65816-entry",
+      "description": "Select $06 and initialize the spin direction and random half-turn count.",
+      "sha256": "07632C1353AA1FC1E7C59123AA6D0906A388C2D44ECA7084AC3CF0D929EAFB44"
+    },
+    {
+      "name": "MorphMoth.SpinShot",
+      "address": "03:AF45",
+      "kind": "Code",
+      "bytes": 162,
+      "encoding": "65816-entry",
+      "description": "Allocate hostile $22 variant 2 with separate CX4 projections for position and speed.",
+      "sha256": "BDC374956EDEB92D2172CB1F13066ABE2F52F3BB2B76B7D297F9BB419F98661E"
+    },
+    {
+      "name": "MorphMoth.SpinCounter",
+      "address": "03:AFE7",
+      "kind": "Code",
+      "bytes": 67,
+      "encoding": "65816-entry",
+      "description": "Advance the angle, increase the size index on a crossing and gate cue $71.",
+      "sha256": "175E318439A5E2968ACBF7113CD6D7A7FF73C9017412CD85887663369E344EA0"
+    },
+    {
+      "name": "MorphMoth.Transform",
+      "address": "03:B02A",
+      "kind": "Code",
+      "bytes": 51,
+      "encoding": "65816-entry",
+      "description": "Run the transformation state and advance the animation every update.",
+      "sha256": "D5AC567121E41AF479486A56CD0B5DF23D84BE2425C393DCE664A49E57A4C293"
+    },
+    {
+      "name": "MorphMoth.StartChange",
+      "address": "03:B05D",
+      "kind": "Code",
+      "bytes": 80,
+      "encoding": "65816-entry",
+      "description": "Clamp health to at least twelve and project release speed unless a wall overrides X.",
+      "sha256": "F05388AB467345B90E2958CA04BEA8CA60D81790D04CC0E19772884FB35C25CC"
+    },
+    {
+      "name": "MorphMoth.TransformFall",
+      "address": "03:B0AD",
+      "kind": "Code",
+      "bytes": 93,
+      "encoding": "65816-entry",
+      "description": "Apply gravity, resolve contact and request a lift thread on landing.",
+      "sha256": "D6B2B3A9B4C3D66A1ABF1EEEC0432DBD487B3DCC67A4DEFD95935D5EB70B633D"
+    },
+    {
+      "name": "MorphMoth.WaitForLift",
+      "address": "03:B10A",
+      "kind": "Code",
+      "bytes": 27,
+      "encoding": "65816-entry",
+      "description": "Wait for $1F55 and set the 128-count ascent.",
+      "sha256": "DF86913EFF9CA5E256A70C9B5F931374447D8151FFE0ED708E772EB3CB496263"
+    },
+    {
+      "name": "MorphMoth.Lift",
+      "address": "03:B125",
+      "kind": "Code",
+      "bytes": 71,
+      "encoding": "65816-entry",
+      "description": "Rise 127 times and retire links before selecting the roof coordinates.",
+      "sha256": "7EBFCB3106DEA167256A3DDDBAF535E9EC0D7722FF7256E4D88F9052BCB3B41F"
+    },
+    {
+      "name": "MorphMoth.Roof",
+      "address": "03:B16C",
+      "kind": "Code",
+      "bytes": 188,
+      "encoding": "65816-entry",
+      "description": "Patch one pair of roof columns every four updates, eight pairs total.",
+      "sha256": "136033A3E300E12B7442A5E978489A82564B6D4F7A312B3D7F05E9D04A102C0A"
+    },
+    {
+      "name": "MorphMoth.SplitShell",
+      "address": "03:B228",
+      "kind": "Code",
+      "bytes": 113,
+      "encoding": "65816-entry",
+      "description": "Request two small $37 actors with opposite horizontal speeds and start a 120-count wait.",
+      "sha256": "B9876595FBFE988E324C46960DD0FE6F3E00FFF5ABE5A0C3C88546502CC15DC7"
+    },
+    {
+      "name": "MorphMoth.Replace",
+      "address": "03:B299",
+      "kind": "Code",
+      "bytes": 56,
+      "encoding": "65816-entry",
+      "description": "Transfer health, center the integer X low byte at $80 and create event $4B.",
+      "sha256": "F1E4C1F8E91ABE1FD65E9AF26D1DCCDCFE64B9BF3CC7D9719563B169B9808D3B"
+    },
+    {
+      "name": "MorphMoth.Shed",
+      "address": "03:B2D1",
+      "kind": "Code",
+      "bytes": 56,
+      "encoding": "65816-entry",
+      "description": "Request hostile $22 variant zero every fourth global frame.",
+      "sha256": "8E199B00BF09EC9D3BF121BB36612E8CF1AE968D3B999E0EF208C7473598292A"
+    },
+    {
+      "name": "MorphMoth.Anchor",
+      "address": "03:B309",
+      "kind": "Code",
+      "bytes": 35,
+      "encoding": "65816-entry",
+      "description": "Copy the last active swing link position.",
+      "sha256": "351254638E53BF10CF7A52B805AC99532290FB48153CAAB88F66C213FC924951"
+    },
+    {
+      "name": "MorphMoth.AddLink",
+      "address": "03:B32C",
+      "kind": "Code",
+      "bytes": 56,
+      "encoding": "65816-entry",
+      "description": "Allocate a small $2D segment and record its slot at $7F:BE00.",
+      "sha256": "DB451B531CB7F1BF3AC8D421B7B745DF7FB6FB216AA58AB62A97E15CAFF31401"
+    },
+    {
+      "name": "MorphMoth.Rotate",
+      "address": "03:B364",
+      "kind": "Code",
+      "bytes": 155,
+      "encoding": "65816-entry",
+      "description": "Select the current CX4 strip and transfer the completed sprite on the last slice.",
+      "sha256": "D0C3CA58FB48C5DE0465BAD8229D7B8B595317328419043BAE272E49C57A17D6"
+    },
+    {
+      "name": "MorphMoth.LinkVector",
+      "address": "03:B3FF",
+      "kind": "Code",
+      "bytes": 51,
+      "encoding": "65816-entry",
+      "description": "Project length $0800 from the high byte of the swing angle.",
+      "sha256": "01FF794559B79A48BB4FD942AE735BAEB53905EF721C1D538AA1FDA61F6DBF81"
+    },
+    {
+      "name": "MorphMoth.ReleaseVector",
+      "address": "03:B432",
+      "kind": "Code",
+      "bytes": 49,
+      "encoding": "65816-entry",
+      "description": "Project length $0400 into release velocities.",
+      "sha256": "87FFB50F9A524012F857C0086BB4D71F03B75E0B97313495409ED46CD65991C0"
+    },
+    {
+      "name": "MorphMoth.ClearLinks",
+      "address": "03:B463",
+      "kind": "Code",
+      "bytes": 32,
+      "encoding": "65816-entry",
+      "description": "Release live thread slots and clear the thirty pointers.",
+      "sha256": "DF1CA5F347125A7F98F126CA45B41D2BD203332C5E7EF51D8B6B89BB7D2631AA"
+    },
+    {
+      "name": "MorphMoth.ResetLinks",
+      "address": "03:B483",
+      "kind": "Code",
+      "bytes": 20,
+      "encoding": "65816-entry",
+      "description": "Clear the pointer list on entry.",
+      "sha256": "22B1D06BC94CAA3498E540C36EDEDCE054371160E3BCE37D04BFC61F4268A7A4"
+    },
+    {
+      "name": "MorphMoth.LastLink",
+      "address": "03:B497",
+      "kind": "Code",
+      "bytes": 21,
+      "encoding": "65816-entry",
+      "description": "Search the first twelve links backwards.",
+      "sha256": "4E01BDF4200A70AB11BEAA550069D139AB506575EC6C72877BDF5E98D498297E"
+    },
+    {
+      "name": "MorphMoth.AngularAcceleration",
+      "address": "03:B4AC",
+      "kind": "Code",
+      "bytes": 43,
+      "encoding": "65816-entry",
+      "description": "Accelerate toward angle $8000.",
+      "sha256": "727F3F477A457C8F705ED0ACD721FB6D7D530F2A6A125B47DFA4DC71F86AF23E"
+    },
+    {
+      "name": "MorphMoth.Boost",
+      "address": "03:B4D7",
+      "kind": "Code",
+      "bytes": 33,
+      "encoding": "65816-entry",
+      "description": "Add a signed $80 after a midpoint crossing.",
+      "sha256": "B5B3ED46AECD8D6F2C9757D7EF39B5238F8E0CF08C9AC99318DA52BE71930434"
+    },
+    {
+      "name": "MorphMoth.Recovery",
+      "address": "03:B4F8",
+      "kind": "Code",
+      "bytes": 67,
+      "encoding": "65816-entry",
+      "description": "Dispatch normal hit recovery and weakness burn.",
+      "sha256": "BCE31E2C27D7F15B8FA7B277B04F0D13F7D94C7B39D7FDBB82AF3D1AE4A394CA"
+    },
+    {
+      "name": "MorphMoth.Burn",
+      "address": "03:B53B",
+      "kind": "Code",
+      "bytes": 19,
+      "encoding": "65816-entry",
+      "description": "Play $5F, select $01 and reset the slice counter.",
+      "sha256": "E746276B3FBAB6A0CF2DAB8E94F6F15383F79E8DDF7017A2444D8DD8D46373CB"
+    },
+    {
+      "name": "MorphMoth.BurnPalette",
+      "address": "03:B54E",
+      "kind": "Code",
+      "bytes": 25,
+      "encoding": "65816-entry",
+      "description": "Change the burning palette at slice five.",
+      "sha256": "58D851A27234FF5609DCDBD523F6AB74D1E2AD3D65E893F7DE5D6699F0AAB61D"
+    },
+    {
+      "name": "MorphMoth.BurnEnd",
+      "address": "03:B567",
+      "kind": "Code",
+      "bytes": 21,
+      "encoding": "65816-entry",
+      "description": "Restore the base selector once the burn selector reaches its last step.",
+      "sha256": "A867987D2C774F33A052CA25A5D5BF64A5C87BFF8300327D461FB444886D7801"
+    },
+    {
+      "name": "MorphMoth.BurnRelease",
+      "address": "03:B57C",
+      "kind": "Code",
+      "bytes": 33,
+      "encoding": "65816-entry",
+      "description": "Restore the receiver at the next slice boundary.",
+      "sha256": "80EFD43A8104460355A81373582263B5D2CE0E3CFCF9DFCBA5889B3A6319D778"
+    },
+    {
+      "name": "MorphMoth.BurnParticles",
+      "address": "03:B59D",
+      "kind": "Code",
+      "bytes": 39,
+      "encoding": "65816-entry",
+      "description": "Prepare offsets for small $10 variant $14 during the burn.",
+      "sha256": "3CA1043726CC842874039043BE93575A120986DE652386CA9FA79EF0DA11C858"
+    },
+    {
+      "name": "MorphMoth.EmitParticle",
+      "address": "03:B5C4",
+      "kind": "Code",
+      "bytes": 95,
+      "encoding": "65816-entry",
+      "description": "Sample the frame mask and allocate a randomized particle when possible.",
+      "sha256": "B33CA10FF5D5D133CD356BC571E305970DA2D459977F9E8E53D0CEEAB09AED82"
+    },
+    {
+      "name": "MorphMoth.Hit",
+      "address": "03:B623",
+      "kind": "Code",
+      "bytes": 45,
+      "encoding": "65816-entry",
+      "description": "Start recovery or mark weakness columns $0E, $17 and $23.",
+      "sha256": "492BBC432065DADC91A062E19E0C3873364AFFCA5E0DAA885571BC621EC88815"
+    },
+    {
+      "name": "MorphMoth.BaseSelector",
+      "address": "03:B650",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816-entry",
+      "description": "Save the base selector and apply it unless burn overrides it.",
+      "sha256": "06FF5EF438DCDFD7CA5524CA58DF9C855A52EA18379B82AC5D22C9D918B6C699"
+    },
+    {
+      "name": "MorphMoth.Adult",
+      "address": "29:8820",
+      "kind": "Code",
+      "bytes": 20,
+      "encoding": "65816-entry",
+      "description": "Dispatch event $4B between loading, combat and defeat.",
+      "sha256": "AFAFABF0DB925DD41170896D8789CE45B01C820E7A06253B4802DD0B8F8B12C7"
+    },
+    {
+      "name": "MorphMoth.AdultEntry",
+      "address": "29:8834",
+      "kind": "Code",
+      "bytes": 32,
+      "encoding": "65816-entry",
+      "description": "Select initial bounds and request load task 15 or 1.",
+      "sha256": "639426B8657137FAACF381C846C3CDEF09A020C5003E3D5FCFE818EC5D67BE32"
+    },
+    {
+      "name": "MorphMoth.AdultLoad",
+      "address": "29:8854",
+      "kind": "Code",
+      "bytes": 36,
+      "encoding": "65816-entry",
+      "description": "Wait for $0040, select $01 and use receiver $16.",
+      "sha256": "88895025BFB5E14B9626D2B0B47B97F6D6BA0BBFD65BC8D0E9AAD3027F37DE59"
+    },
+    {
+      "name": "MorphMoth.AttachWings",
+      "address": "29:8878",
+      "kind": "Code",
+      "bytes": 128,
+      "encoding": "65816-entry",
+      "description": "Allocate small $10 variant $21 and set the arena bounds.",
+      "sha256": "6FD5900B8F226F475C422C42E0B3DE25DED44323FEA09D6677D67693BA342E6E"
+    },
+    {
+      "name": "MorphMoth.AdultCombat",
+      "address": "29:88F8",
+      "kind": "Code",
+      "bytes": 102,
+      "encoding": "65816-entry",
+      "description": "Execute flight state, sync wings, resolve weapon and player and advance the selector.",
+      "sha256": "B6FF05EAB6679587E18D95A20D45D82ABB78CB9B3D0B7CC0506C6C6C3623404A"
+    },
+    {
+      "name": "MorphMoth.StartFlight",
+      "address": "29:895E",
+      "kind": "Code",
+      "bytes": 43,
+      "encoding": "65816-entry",
+      "description": "Select $01 and request wing selector zero.",
+      "sha256": "18DB5258ED996489B13F9802D64EAF1AEB13DF12F3F61A8297182066887443F3"
+    },
+    {
+      "name": "MorphMoth.Flight",
+      "address": "29:8989",
+      "kind": "Code",
+      "bytes": 136,
+      "encoding": "65816-entry",
+      "description": "Check alignment, adjust heading every 32 global frames and respond to walls.",
+      "sha256": "88EB530A54139337A24378E3DED13452FD329F9FB29972A6CF0DC2E27B5E5F15"
+    },
+    {
+      "name": "MorphMoth.DiveAction",
+      "address": "29:8A11",
+      "kind": "Code",
+      "bytes": 26,
+      "encoding": "65816-entry",
+      "description": "Dispatch the dive sequence and request scatter every eight global frames.",
+      "sha256": "55953E9F7F7C6300CD6160925648231DAE97F01B9DDEBFF3F1E380E0885E4420"
+    },
+    {
+      "name": "MorphMoth.Fold",
+      "address": "29:8A2B",
+      "kind": "Code",
+      "bytes": 54,
+      "encoding": "65816-entry",
+      "description": "Request folded wings and body selector $02.",
+      "sha256": "745ADA7D6D542AAD406F87E6391EA397771779971B4D5BDC69B371C2A1C55371"
+    },
+    {
+      "name": "MorphMoth.Dive",
+      "address": "29:8A61",
+      "kind": "Code",
+      "bytes": 28,
+      "encoding": "65816-entry",
+      "description": "Advance motion before testing the terminal flag, then hide wings and select $04.",
+      "sha256": "F99818417DC2E3897492C9E621CDCADA09696249C0982104C31D441A050BBB05"
+    },
+    {
+      "name": "MorphMoth.SweepStart",
+      "address": "29:8A7D",
+      "kind": "Code",
+      "bytes": 19,
+      "encoding": "65816-entry",
+      "description": "Enter the sweep on the first terminal tick of $04.",
+      "sha256": "7AD413ABD35239F9D83ECF76310474941C97B8D43AC2B6B375B51DAE28143058"
+    },
+    {
+      "name": "MorphMoth.Sweep",
+      "address": "29:8A90",
+      "kind": "Code",
+      "bytes": 93,
+      "encoding": "65816-entry",
+      "description": "Use the tile sample at Y plus 48 before considering randomness on wall collision.",
+      "sha256": "9DDB0F0EFEF6B01B671D6554393D272E73E74230602DB024E1A605B2ED15349F"
+    },
+    {
+      "name": "MorphMoth.Recover",
+      "address": "29:8AED",
+      "kind": "Code",
+      "bytes": 9,
+      "encoding": "65816-entry",
+      "description": "Wait for the terminal flag of the folded body.",
+      "sha256": "BCEA0C736C48580D100AB92C5153B7728BE27D0C72B32A363F721F0D737722C4"
+    },
+    {
+      "name": "MorphMoth.BeamAction",
+      "address": "29:8AF6",
+      "kind": "Code",
+      "bytes": 15,
+      "encoding": "65816-entry",
+      "description": "Dispatch beam preparation, movement, aim and sustained attack.",
+      "sha256": "61DDB94A484B5732A8A857F17B30A6E5510E20297CEFEE6B930A77BE18398BF6"
+    },
+    {
+      "name": "MorphMoth.StartBeam",
+      "address": "29:8B05",
+      "kind": "Code",
+      "bytes": 90,
+      "encoding": "65816-entry",
+      "description": "Fold wings and copy the initial ray transfer template.",
+      "sha256": "DC9F49C069E74F36E39E1BCA4A9B73CEF9AF4086FF8C7514571AA596C807543B"
+    },
+    {
+      "name": "MorphMoth.Unfold",
+      "address": "29:8B5F",
+      "kind": "Code",
+      "bytes": 31,
+      "encoding": "65816-entry",
+      "description": "Return to flight bounds and start the traversal once the fold reaches its last step.",
+      "sha256": "00C5CB8E3E6EA1E3B3D5E15236CA86A3CDA89FACCEC773393F22793067251514"
+    },
+    {
+      "name": "MorphMoth.BeamTraverse",
+      "address": "29:8B7E",
+      "kind": "Code",
+      "bytes": 51,
+      "encoding": "65816-entry",
+      "description": "Decrement before motion. Start aim at zero after 47 movement updates.",
+      "sha256": "50AE279912D76112C319DA59F1C60B84A0BC492D9801C52E957C8D473E60CFE3"
+    },
+    {
+      "name": "MorphMoth.Aim",
+      "address": "29:8BB1",
+      "kind": "Code",
+      "bytes": 157,
+      "encoding": "65816-entry",
+      "description": "Wait for terminal age 52 and clamp the projected angle according to facing.",
+      "sha256": "D7B6BFB766EB1E8028796FA1440DB405AE7A18ACF0DDE82C483BD8591164A2A1"
+    },
+    {
+      "name": "MorphMoth.Beam",
+      "address": "29:8C4E",
+      "kind": "Code",
+      "bytes": 58,
+      "encoding": "65816-entry",
+      "description": "Advance the beam effect, then check the 16-count timer before applying damage.",
+      "sha256": "8A8211198DB476A9439BCC9C203290214E170B946155FD2832A71893F3733031"
+    },
+    {
+      "name": "MorphMoth.Stun",
+      "address": "29:8C88",
+      "kind": "Code",
+      "bytes": 56,
+      "encoding": "65816-entry",
+      "description": "Select $09 and recover below 30 remaining updates.",
+      "sha256": "952F66E782ECD4180CCC21748FF4739831A22BF36D6249E093E24A1B4E6375F6"
+    },
+    {
+      "name": "MorphMoth.Death",
+      "address": "29:8CC0",
+      "kind": "Code",
+      "bytes": 24,
+      "encoding": "65816-entry",
+      "description": "Dispatch four defeat phases and stop drawing after the burst.",
+      "sha256": "F51DD312011323A54B1A7B3D92F75466E44A08294147147DD3CBC81A51A61BE7"
+    },
+    {
+      "name": "MorphMoth.DeathStart",
+      "address": "29:8CD8",
+      "kind": "Code",
+      "bytes": 66,
+      "encoding": "65816-entry",
+      "description": "Cancel the beam and select the death pose and collision bounds.",
+      "sha256": "CDB11C4835130B2E3756651AFBDA66728D762A9369372151A4535C9C66476025"
+    },
+    {
+      "name": "MorphMoth.DeathFall",
+      "address": "29:8D1A",
+      "kind": "Code",
+      "bytes": 53,
+      "encoding": "65816-entry",
+      "description": "Wait for motion, integrate gravity, clamp fall speed and test the ground.",
+      "sha256": "3E3C1DEA2D2FEDB9C60EEF6CCC43630C633CEFC93ADD4108C1200CCB1AD2636E"
+    },
+    {
+      "name": "MorphMoth.DeathBurst",
+      "address": "29:8D4F",
+      "kind": "Code",
+      "bytes": 18,
+      "encoding": "65816-entry",
+      "description": "Hide wings once the shared burst status becomes nonzero.",
+      "sha256": "2A84417096282DA6E36B5E6C4D5C17E8EAFD32AC3CEF2B766DA447DBF15790D8"
+    },
+    {
+      "name": "MorphMoth.Clear",
+      "address": "29:8D61",
+      "kind": "Code",
+      "bytes": 53,
+      "encoding": "65816-entry",
+      "description": "Retire wings and commit either the weapon award or rematch bit zero.",
+      "sha256": "A6FCA14C7D3A0A9368147A98078EA68418E5A6E1ED938079DB5932EA0089E1F6"
+    },
+    {
+      "name": "MorphMoth.RecoveryFlash",
+      "address": "29:8D96",
+      "kind": "Code",
+      "bytes": 35,
+      "encoding": "65816-entry",
+      "description": "Decrement recovery before contact and choose the damage receiver.",
+      "sha256": "E12D2DE3046D3C77281E6092BBEDDDF602F4B4917526693B0D5B571E34D9BC18"
+    },
+    {
+      "name": "MorphMoth.SyncWings",
+      "address": "29:8DB9",
+      "kind": "Code",
+      "bytes": 44,
+      "encoding": "65816-entry",
+      "description": "Copy integer position, visibility, selector request and attributes to the wing child.",
+      "sha256": "8A0A967A6676496A1B8D72C97DA1994F933F65BAFB1C1E9B273221BACBB5806B"
+    },
+    {
+      "name": "MorphMoth.ScatterSpawn",
+      "address": "29:8DE5",
+      "kind": "Code",
+      "bytes": 42,
+      "encoding": "65816-entry",
+      "description": "Request hostile $23 at the body coordinates.",
+      "sha256": "C2A88DD93C5A12A3D5F8EF6345F4F862DEAECEF840DC57AD6D170AB0AB3B4FEB"
+    },
+    {
+      "name": "MorphMoth.DiveMove",
+      "address": "29:8E0F",
+      "kind": "Code",
+      "bytes": 54,
+      "encoding": "65816-entry",
+      "description": "Accelerate along facing and reverse on side contact.",
+      "sha256": "E909BAE2BFA9774C110D1520C273F74C83942D8768AAB9EEEA963B2422839DE3"
+    },
+    {
+      "name": "MorphMoth.RayHit",
+      "address": "29:8E45",
+      "kind": "Code",
+      "bytes": 48,
+      "encoding": "65816-entry",
+      "description": "Accept the angle interval open at the lower endpoint and closed at the upper.",
+      "sha256": "79C07409817E6F1FAA840CEB3733D6C9334C45543B9F7FC10228FEEEE920074C"
+    },
+    {
+      "name": "MorphMoth.Angle",
+      "address": "29:8E75",
+      "kind": "Code",
+      "bytes": 39,
+      "encoding": "65816-entry",
+      "description": "Use CX4 command $1F on player displacement.",
+      "sha256": "C0AD7EB36691612091E1FAAD71C604DBE625E43E5F02309BE6D819A7830DDEB9"
+    },
+    {
+      "name": "MorphMoth.RayProjection",
+      "address": "29:8E9C",
+      "kind": "Code",
+      "bytes": 90,
+      "encoding": "65816-entry",
+      "description": "Project the ray with command $22 using the camera and facing-dependent origin.",
+      "sha256": "CA244510C8FD26FFA528586259B050E9AE1156693C6E51C079F01C8490BAF0FA"
+    },
+    {
+      "name": "MorphMoth.StopRay",
+      "address": "29:8EF6",
+      "kind": "Code",
+      "bytes": 35,
+      "encoding": "65816-entry",
+      "description": "Clear transfer state and window registers.",
+      "sha256": "D9D098E3D0ACDB9D07E6C172A7B4E663307B76B78705E7171D47B127029CBF7C"
+    },
+    {
+      "name": "MorphMoth.RayTransfer",
+      "address": "29:8F19",
+      "kind": "Code",
+      "bytes": 91,
+      "encoding": "65816-entry",
+      "description": "Alternate the window transfer buffers by frame parity.",
+      "sha256": "E57D980A2ED09B683D62E8A4FF5AD2FB7C71F2D11C0E380561DC93EF754CFA5D"
+    },
+    {
+      "name": "MorphMoth.RayColors",
+      "address": "29:8F74",
+      "kind": "Code",
+      "bytes": 79,
+      "encoding": "65816-entry",
+      "description": "Cycle through seven triples and configure the color window.",
+      "sha256": "922979B0091718A1087F781C85F93AA87A769F4D7D94C6F410CCB0B4ECD81FE8"
+    },
+    {
+      "name": "MorphMoth.Scrap",
+      "address": "29:C7BA",
+      "kind": "Code",
+      "bytes": 81,
+      "encoding": "65816-entry",
+      "description": "Initialize hostile $22 with a random selector in $0C..0F.",
+      "sha256": "F3E09C6100A1603E3D163D2C02FAD0FF9B5782C048FBE08A7668E6DB38F11319"
+    },
+    {
+      "name": "MorphMoth.ScrapAction",
+      "address": "29:C80B",
+      "kind": "Code",
+      "bytes": 56,
+      "encoding": "65816-entry",
+      "description": "Cull the free variant, advance the selected action and process collisions.",
+      "sha256": "DA43576DE81D4C39C5CE165817BF90E9B4C70EA25CD892DE04C5B80316518EC0"
+    },
+    {
+      "name": "MorphMoth.LooseScrap",
+      "address": "29:C843",
+      "kind": "Code",
+      "bytes": 54,
+      "encoding": "65816-entry",
+      "description": "Randomize the launch relative to the owner and use gravity $40.",
+      "sha256": "6CA5FE9DED3B076C79F4DB612E24798676A3FB37969D7A1077F785F881AD19BF"
+    },
+    {
+      "name": "MorphMoth.SpinScrap",
+      "address": "29:C879",
+      "kind": "Code",
+      "bytes": 51,
+      "encoding": "65816-entry",
+      "description": "Test the owner before moving and subtract four from scale when at least $0A00.",
+      "sha256": "D0BBD7D1A3621638E564ABB98E6A4881130D0FED3CEA92AA999162204DEA44C6"
+    },
+    {
+      "name": "MorphMoth.ScrapEnd",
+      "address": "29:C8AC",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816-entry",
+      "description": "Retire hostile $22.",
+      "sha256": "5F64EDA4CF55891C7A727E66C990D71C1D5B38492766B0A5BC289D98BB68CEE1"
+    },
+    {
+      "name": "MorphMoth.Scatter",
+      "address": "29:C8B0",
+      "kind": "Code",
+      "bytes": 78,
+      "encoding": "65816-entry",
+      "description": "Initialize hostile $23 with a downward velocity of two pixels per update.",
+      "sha256": "D70514092CFB51B4F7175D0876FE84B974B346AE2CBAE246947F353B1A8EDDD6"
+    },
+    {
+      "name": "MorphMoth.ScatterAction",
+      "address": "29:C8FE",
+      "kind": "Code",
+      "bytes": 93,
+      "encoding": "65816-entry",
+      "description": "Request trail variant $23 every 16 updates before movement and player contact.",
+      "sha256": "6F699BF2E298A533C32E8BB2FD0A7F13F4E1CFF49DCBE01BC9AEF964E604D00C"
+    },
+    {
+      "name": "MorphMoth.ThreadPointer",
+      "address": "00:F5C0",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Thread actor $13 dispatch word.",
+      "sha256": "5D84490DAC708E67EAEF8C7AF10B771B826398C3D6F711A456B6A096B67C9ECF"
+    },
+    {
+      "name": "MorphMoth.ThreadStub",
+      "address": "00:F62B",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Call the thread actor in bank $03.",
+      "sha256": "2B8FF888BB6087E359BF908DE00FB9EA828C4F99565D60F273010624EB8B7175"
+    },
+    {
+      "name": "MorphMoth.Thread",
+      "address": "03:E768",
+      "kind": "Code",
+      "bytes": 72,
+      "encoding": "65816-entry",
+      "description": "Initialize actor $13 with selector zero and upward velocity four.",
+      "sha256": "4F8FAF06B24359A685B796B2E05D73D772B974B8CAB5C139157D887765998743"
+    },
+    {
+      "name": "MorphMoth.ThreadAction",
+      "address": "03:E7B0",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816-entry",
+      "description": "Dispatch extension and the hold at the ceiling.",
+      "sha256": "34BBCDAC1FBF25615DB83B9854E1BF6165EF330578061C1198A6E85E54AA74F8"
+    },
+    {
+      "name": "MorphMoth.ThreadHead",
+      "address": "03:E7BD",
+      "kind": "Code",
+      "bytes": 114,
+      "encoding": "65816-entry",
+      "description": "Signal $1F55 on ceiling contact. Otherwise request a link on alternate updates.",
+      "sha256": "2287B6A3E65738BA3A2C74818A5BA6761854B063F69240269FE93BC8741AE49F"
+    },
+    {
+      "name": "MorphMoth.ThreadHold",
+      "address": "03:E82F",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816-entry",
+      "description": "Clear the taut signal and retire the head after the hold.",
+      "sha256": "C7494705FE1F6E039833FD4D16DAB9F208085ABA4977BF0D3330EF32F8689DA5"
+    },
+    {
+      "name": "MorphMoth.SwingLink",
+      "address": "03:E83C",
+      "kind": "Code",
+      "bytes": 50,
+      "encoding": "65816-entry",
+      "description": "Initialize small $2D and update the swing pose.",
+      "sha256": "2072A15CB1EF0C433D87B606F2B8BD31375370844B01C06FA1C46E72E745C44D"
+    },
+    {
+      "name": "MorphMoth.Extension",
+      "address": "03:E86E",
+      "kind": "Code",
+      "bytes": 76,
+      "encoding": "65816-entry",
+      "description": "Initialize small $2E and change to a taut pose on the shared signal.",
+      "sha256": "FF6D8DB76C82B9CFF9D9725CCA946C38372B10BD02BE0993597D4DC13D64513C"
+    },
+    {
+      "name": "MorphMoth.LinkPose",
+      "address": "03:E8BA",
+      "kind": "Code",
+      "bytes": 103,
+      "encoding": "65816-entry",
+      "description": "Read a selector and orientation from the angle nibble and project from the previous link.",
+      "sha256": "2B18CA0EAEF7DC350F14E3C57949C33223DE3A3E9FD7A0829E9EDEE66E0D01E5"
+    },
+    {
+      "name": "MorphMoth.LinkInit",
+      "address": "03:E921",
+      "kind": "Code",
+      "bytes": 23,
+      "encoding": "65816-entry",
+      "description": "Assign group $4F and slot $4A to both kinds of links.",
+      "sha256": "7CF2A82FE7D55317F24486283BDC2F68ADFC6524FB7B6080180FFBBEFE627FAA"
+    },
+    {
+      "name": "MorphMoth.SmallEffect",
+      "address": "03:EAC3",
+      "kind": "Code",
+      "bytes": 101,
+      "encoding": "65816-entry",
+      "description": "Select a descriptor for small $10, then dispatch its action by service index.",
+      "sha256": "E100EE7053CB3C2B6DFAC651CD8DBE3C9F3C496635CE5C319DE881B815E4D6C3"
+    },
+    {
+      "name": "MorphMoth.Trail",
+      "address": "03:EBC3",
+      "kind": "Code",
+      "bytes": 20,
+      "encoding": "65816-entry",
+      "description": "Retire a terminal effect before advancing its selector or position.",
+      "sha256": "8C449882D2B3BAE1F5B92F3D0A2D9F34C2B7C21EE2799CA5FCF6BCE939DE5292"
+    },
+    {
+      "name": "MorphMoth.Wings",
+      "address": "03:EC92",
+      "kind": "Code",
+      "bytes": 44,
+      "encoding": "65816-entry",
+      "description": "Select on request or advance before testing visibility.",
+      "sha256": "B124518CD208BBE8843C30046FB69DBC9CD4F17D5882B595AD7ABE8EBC04753B"
+    },
+    {
+      "name": "MorphMoth.ThreadPool",
+      "address": "00:DA7D",
+      "kind": "Code",
+      "bytes": 26,
+      "encoding": "65816-entry",
+      "description": "Search slots from $1518 through $17E8 with stride $30.",
+      "sha256": "27AF48ED5399D7861E6956DB5451AC95EF776F3525B81905D8C1B67BE9CD2D5F"
+    },
+    {
+      "name": "MorphMoth.PatchMap",
+      "address": "2A:A811",
+      "kind": "Code",
+      "bytes": 222,
+      "encoding": "65816-entry",
+      "description": "Select a stage-specific map list and apply the requested tile changes.",
+      "sha256": "EEB1C38467392507E1AB0989DEB210F2005AB7F2807B8995D58C4F311745CBE5"
+    },
+    {
+      "name": "MorphMoth.CocoonBounds",
+      "address": "06:D300",
+      "kind": "Data",
+      "bytes": 80,
+      "encoding": "contact-table",
+      "description": "Eight ten-byte cocoon records selected by half-turn growth.",
+      "sha256": "C9BC9301B145249998F30861CC20E08E8C2F9AEC2A8F49E1C7017C08E1E12242"
+    },
+    {
+      "name": "MorphMoth.StripOffsets",
+      "address": "06:D35A",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "u8-table",
+      "description": "Six CX4 strip offsets for the rotating cocoon.",
+      "sha256": "3451F5E91AD0CD5F970DFA302D9A5587538DD28F214200692880B6012161A83D"
+    },
+    {
+      "name": "MorphMoth.RoofOrder",
+      "address": "06:D360",
+      "kind": "Data",
+      "bytes": 32,
+      "encoding": "u8-table",
+      "description": "Left and right sequences of eight map selectors for both rooms.",
+      "sha256": "17C152497DBFBB5E5484BC845E3FA611AC7B757C4569A1E258F534503B0267FF"
+    },
+    {
+      "name": "MorphMoth.RoofOrigin",
+      "address": "06:D380",
+      "kind": "Data",
+      "bytes": 16,
+      "encoding": "u16le-xy",
+      "description": "First pair of roof columns in each arena.",
+      "sha256": "9535885D9E6F20C36D7BE6CC8AF2EBAE5AFEFADDB36BFBA5DCDDE27CDD9C377B"
+    },
+    {
+      "name": "MorphMoth.FlightBounds",
+      "address": "06:D5FD",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "contact-record",
+      "description": "Normal flight contact and terrain bounds.",
+      "sha256": "B1590D63CF516441B453CF03A9BF69F0A659470DEC8B00649135A4AAF8A88034"
+    },
+    {
+      "name": "MorphMoth.FoldBounds",
+      "address": "06:D607",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "contact-record",
+      "description": "Fold contact and terrain bounds.",
+      "sha256": "931E853A5D44671A21CC8B336378CF034017024134D78897EB6D35A1E478DA6F"
+    },
+    {
+      "name": "MorphMoth.DiveBounds",
+      "address": "06:D611",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "contact-record",
+      "description": "Dive contact and terrain bounds.",
+      "sha256": "DB659F1D7D30BDF43710936F7DA99C118D98182941ACA4BCBEBF7D78676D4577"
+    },
+    {
+      "name": "MorphMoth.DeathBounds",
+      "address": "06:D61B",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "contact-record",
+      "description": "Defeat contact and terrain bounds.",
+      "sha256": "E1833B0142A17B89D238A1CD9052798D81A089BF0263B7CF2930537D2F5ACE0A"
+    },
+    {
+      "name": "MorphMoth.RayTemplates",
+      "address": "06:D625",
+      "kind": "Data",
+      "bytes": 42,
+      "encoding": "hdma-templates",
+      "description": "Initial beam setup and two alternate window transfer descriptors.",
+      "sha256": "032885BDD2597EC36DE24611F06107E2622A9AEDB3263B4F692D5EC7573D0E97"
+    },
+    {
+      "name": "MorphMoth.Colors",
+      "address": "06:D64F",
+      "kind": "Data",
+      "bytes": 21,
+      "encoding": "u8-triples",
+      "description": "Seven color triples cycled during the ray.",
+      "sha256": "4AEABED4DF9897E41313FC4E71E8C21037F39BE7C53B1819E5B0B6E887005B5E"
+    },
+    {
+      "name": "MorphMoth.ScrapBounds",
+      "address": "06:E163",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "contact-record",
+      "description": "Scrap half extents of four pixels.",
+      "sha256": "87F0F9ADDC1BB5B962DFD509B7C8FDB131E95181641036AD13266A0F98E48E0E"
+    },
+    {
+      "name": "MorphMoth.ScatterBounds",
+      "address": "06:E16D",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "contact-record",
+      "description": "Scatter half extents of five pixels.",
+      "sha256": "045E91FF399680A0EA7BDCC8BEBC7605A842E19E57F336CC00D445A4DA45CAD3"
+    },
+    {
+      "name": "MorphMoth.HeadBounds",
+      "address": "06:E6C4",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "contact-record",
+      "description": "Extending thread head collision probes.",
+      "sha256": "045E91FF399680A0EA7BDCC8BEBC7605A842E19E57F336CC00D445A4DA45CAD3"
+    },
+    {
+      "name": "MorphMoth.LinkAngles",
+      "address": "06:E6CE",
+      "kind": "Data",
+      "bytes": 32,
+      "encoding": "u8-pairs",
+      "description": "Sixteen selector and horizontal mirror pairs for the swing.",
+      "sha256": "AF409E8276B3BBEC2A44CF65AA79F6C4B4DED62DCBAC503713611AB737D3F7F0"
+    },
+    {
+      "name": "MorphMoth.FireRecord",
+      "address": "06:E83F",
+      "kind": "Data",
+      "bytes": 4,
+      "encoding": "effect-record",
+      "description": "Burn particle descriptor for small $10 variant $14.",
+      "sha256": "F5D9E99C9CE67AECD177E6B555CFD7577D730F4C936D1B69212DAD49A14531D2"
+    },
+    {
+      "name": "MorphMoth.WingRecord",
+      "address": "06:E873",
+      "kind": "Data",
+      "bytes": 4,
+      "encoding": "effect-record",
+      "description": "Wings use $50 selector zero and priority six.",
+      "sha256": "B11E71109B9F4DD680A06B52E6CA1BB2DCF3E30398B52A5F2CE922FCB7DE89FD"
+    },
+    {
+      "name": "MorphMoth.TrailRecord",
+      "address": "06:E87B",
+      "kind": "Data",
+      "bytes": 4,
+      "encoding": "effect-record",
+      "description": "Scatter trail uses $69 selector one.",
+      "sha256": "27AFED80F71403AFD94BA7948FE3A02928D80A58CBC80D7097EC986256E34994"
+    },
+    {
+      "name": "MorphMoth.HalfRecord",
+      "address": "06:ED3C",
+      "kind": "Data",
+      "bytes": 4,
+      "encoding": "effect-record",
+      "description": "Split shell halves use $4E selector four.",
+      "sha256": "61A1B5F57D2A954FC066F738D148C5724AFDB01A4F14544359CB1E70C453CC24"
+    },
+    {
+      "name": "MorphMoth.NormalRow",
+      "address": "06:F6DB",
+      "kind": "Data",
+      "bytes": 38,
+      "encoding": "u8-table",
+      "description": "Receiver $16 for both forms, with weakness columns $0E, $17 and $23.",
+      "sha256": "EACC8ACFC936D4E4316DD5C5799816934799A0006D134A52351B6BA1C42C370C"
+    },
+    {
+      "name": "MorphMoth.CocoonScriptPointer",
+      "address": "2F:A0EA",
+      "kind": "Data",
+      "bytes": 3,
+      "encoding": "u24le",
+      "description": "Group $4E animation selector table.",
+      "sha256": "2475582BE63D6E154CBAC15E49910D7FF04599D68813574302876B69C6BD4ADA"
+    },
+    {
+      "name": "MorphMoth.CocoonScripts",
+      "address": "2F:F0C9",
+      "kind": "Data",
+      "bytes": 139,
+      "encoding": "animation-group",
+      "description": "7 selectors with relative offsets, durations, flags, poses and signed loop displacements.",
+      "sha256": "F438BA7D573700451B6FDBC03FAA673B458B646AFB52F76804329D76E915DFA7"
+    },
+    {
+      "name": "MorphMoth.ThreadScriptPointer",
+      "address": "2F:A0ED",
+      "kind": "Data",
+      "bytes": 3,
+      "encoding": "u24le",
+      "description": "Group $4F animation selector table.",
+      "sha256": "3BE15D11C448D74667C45F7F70336D5897142748A152FDA24B498B8DB3403387"
+    },
+    {
+      "name": "MorphMoth.ThreadScripts",
+      "address": "2F:F154",
+      "kind": "Data",
+      "bytes": 112,
+      "encoding": "animation-group",
+      "description": "16 selectors with relative offsets, durations, flags, poses and signed loop displacements.",
+      "sha256": "3AD9E74307F4F866E3BCC815777E797D7CF58C0EF5EDFECF82DEA637BC5FFD7A"
+    },
+    {
+      "name": "MorphMoth.AdultScriptPointer",
+      "address": "2F:A0F0",
+      "kind": "Data",
+      "bytes": 3,
+      "encoding": "u24le",
+      "description": "Group $50 animation selector table.",
+      "sha256": "9A7A9A013E71BC8A1E5F00B9AC126F044E4ADB5B56ABBC6745C87A04F9D818A9"
+    },
+    {
+      "name": "MorphMoth.AdultScripts",
+      "address": "2F:F1C4",
+      "kind": "Data",
+      "bytes": 225,
+      "encoding": "animation-group",
+      "description": "12 selectors with relative offsets, durations, flags, poses and signed loop displacements.",
+      "sha256": "A76FB480E1A7DEEAD88B31414F2E18A8AB9EE8FBF93BA6EDA474A7446476F044"
+    },
+    {
+      "name": "MorphMoth.DustScriptPointer",
+      "address": "2F:A13B",
+      "kind": "Data",
+      "bytes": 3,
+      "encoding": "u24le",
+      "description": "Group $69 animation selector table.",
+      "sha256": "EB7E62C634C2164E9C2C16CD823AC8C92B43E8C081816BD0008D8DDD71AE2E04"
+    },
+    {
+      "name": "MorphMoth.DustScripts",
+      "address": "2F:F2A5",
+      "kind": "Data",
+      "bytes": 23,
+      "encoding": "animation-group",
+      "description": "2 selectors with relative offsets, durations, flags, poses and signed loop displacements.",
+      "sha256": "A21F2B9B321172B5D66055115EBA1BF8DFFBCD35D51AFDEA6C528B4D7D0A1FA4"
+    },
+    {
+      "name": "MorphMoth.StageRoofTable",
+      "address": "04:DE56",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "u16le-table",
+      "description": "Stage 01 map patch pointers, including roof selectors 0, 1, 2, 5 and 6.",
+      "sha256": "C80A3883811E34C0151C423D78826F4AAB9FF27439D1AF35E728AF418986F407"
+    },
+    {
+      "name": "MorphMoth.RematchRoofTable",
+      "address": "04:DF7E",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "u16le-table",
+      "description": "Stage 12 map patch pointers for roof selectors 0, 1 and 2.",
+      "sha256": "0A428BBFE9C337314A4325748AD12678AF4E64FED97E74CA8B389B153082BB05"
+    }
+  ],
+  "source_project": "XSharp"
+}

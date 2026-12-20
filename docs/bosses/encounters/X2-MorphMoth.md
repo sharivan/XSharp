@@ -1,12 +1,12 @@
 # X2 Morph Moth integration
 
-Use the USA revision `637079014421563283CDED6AEAA0604597B2E33C` and `XSharp.LevelSandbox/Assets/Levels/X2/`. Addresses and IDs are hex. Map record indices and stage numbers are decimal. This is a static integration plan for `MorphMothControl`.
+Use the USA revision `637079014421563283CDED6AEAA0604597B2E33C` and `XSharp.LevelSandbox/Assets/Levels/X2/`. Addresses and IDs are hex. Map record indices and stage numbers are decimal. These are the original static integration notes for `MorphMothControl`. See [stage 01 implementation and remaining gaps](../review/morph-moth/README.md) for the current host and tests.
 
 ## Choose one room and one owner
 
 - `events/native.json` places type 3 event 3B, variant 0 at `01.xlevel` #158 ($1480,$0710) and `12.xlevel` #22 ($0480,$0510). Use these positions in package tests. Controller fixture coordinates are synthetic.
-- Register 3B in `X2BossesModule.Register`. Use `Engine.Entities.Create<T>`, `SpawnOnCameraColumn` and `Place(respawnable: false)` like `OverdriveOstrich`. Create the 4B successor from `ReplaceWithMoth` only. Preserve the encounter owner, health gauge and the single defeat callback.
-- In stage 01, doors #150 and #157 at ($12F8,$07A7) and ($13F8,$07A7) target camera left $1300 then $1400. `$81:E0BD/E0EC` wait for equality. Checkpoint 4 starts at ($1300,$0700). Wait through `Player.CrossingBossDoor` before `TryBeginPlacedEncounter(false)`. `BossDoor.OnEndClosing` can leave input locked when `BaseEngine.StartBossBattle` finds no Boss. Accept that door lock and release it via `Boss.OnStartBattle`. An early Boss assignment risks a second spawn.
+- Stage 01 registers 3B with `CreateBoss`. The existing second door starts the placed boss. The 4B form reuses that owner and the same HUD.
+- In stage 01, doors #150 and #157 at ($12F8,$07A7) and ($13F8,$07A7) target camera left $1300 then $1400. `$81:E0BD/E0EC` wait for equality. Checkpoint 4 starts at ($1300,$0700). The boss stays dormant while the second door scrolls and starts when it closes.
 - Stage 12 has a hub checkpoint and no boss doors. Route the active destination before `TryBeginPlacedEncounter(true)`. The type 1 event 40 transport selectors 1..9 still need a host service. Loading the hub alone must leave the fight inactive.
 - Supply `Initialize` whole pixels and the ordinary stage 1 completion state from `CampaignContext.DefeatedMavericks` and `HasNativeStageExitWeapon`. `$03:AAA5..AAD8` tests stage 12 before $1FBF bit 6. `$03:AADD` waits on $0040. Use `Inputs.Loading` for that gate and leave the stage 01 load request out of the rematch.
 - `$29:8D76..94` commits $1FBF=$FF and $1F36=1 normally. In a rematch, `$08:E2F1` sets $1FB4=1 and $1F36=$80, then the caller sets bit 0 of $1FD9. `BaseEngine.OnRematchDefeated` only clears the boss and locks. Handle progress and hub return separately.

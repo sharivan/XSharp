@@ -27,6 +27,12 @@ public sealed class X2BossesModule : IGameContentModule
             if (variant != 0 || engine.CurrentStage == 12) return null;
             return engine.CreateBoss<FlameStag>(origin)?.Target;
         }, typeof(FlameStag));
+        registry.Register(OriginalGame.X2, 0x3B, (engine, variant, origin) =>
+        {
+            // Stage 12 needs teleporter admission rather than a second-door event.
+            if (variant != 0 || engine.CurrentStage == 12) return null;
+            return engine.CreateBoss<MorphMoth>(origin)?.Target;
+        }, typeof(MorphMoth));
         registry.Register(OriginalGame.X2, 0x3E, (engine, variant, origin) =>
         {
             if (variant != 0) return null;

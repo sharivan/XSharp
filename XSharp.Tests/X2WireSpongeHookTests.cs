@@ -282,7 +282,15 @@ public sealed class X2WireSpongeHookTests
         Assert.False(debris.Visible);
         debris.Advance(body, 0, 0);
         Assert.Equal(((75 << 8) - 4, (100 << 8) + 64, 95), (debris.XRaw, debris.YRaw, debris.Pose));
+        Assert.False(debris.Visible);
+        debris.Advance(body, 0, 0);
         Assert.True(debris.Visible);
+        var firstSlot = Hook.Debris(hook, 0x104, 0);
+        firstSlot.Advance(body, 0, 0);
+        firstSlot.Advance(body, 0, 0);
+        Assert.True(firstSlot.Visible);
+        firstSlot.Advance(body, 0, 0);
+        Assert.False(firstSlot.Visible);
         var spark = Hook.Spark(hook, true);
         Assert.Equal(96, spark.Y);
         Assert.True(spark.VerticalFlip);

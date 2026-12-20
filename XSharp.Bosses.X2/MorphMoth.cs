@@ -1,0 +1,334 @@
+using XSharp.Engine;
+using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Enemies.Bosses;
+using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Games;
+using XSharp.Engine.Graphics;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+using XSharp.Engine.Levels;
+using XSharp.Engine.Parity;
+using XSharp.Graphics;
+using Event = XSharp.Bosses.X2.MorphMothControl.Event;
+using Body = XSharp.Bosses.X2.MorphMothControl;
+using Phase = XSharp.Bosses.X2.MorphMothControl.Phase;
+using Timeline = XSharp.Bosses.X2.MorphMothAnimation;
+using Contact = XSharp.Bosses.X2.MorphMothContact;
+
+namespace XSharp.Bosses.X2;
+
+public sealed class MorphMoth : Boss, ICameraShakeSource
+{
+    private const string Overlay = "Overlay-5A";
+    private bool outside, ray, hideWings;
+    private int defeatDelay, wingAge, wingScript;
+    private SteppedShakeControl shakeX = new(), shakeY = new();
+    public Vector CameraShakeOffset => new(shakeX.Offset, shakeY.Offset);
+    public int AnimationAge { get; private set; }
+    private Body.Hit? pendingHit;
+    internal MorphMothThread Thread { get; private set; } = new();
+    private int Group => Control.Adult ? 0x50 : 0x4E;
+    public Body Control { get; private set; } = new();
+    public override bool ControlsDoorIntroduction => true;
+    public override bool OwnsWeaponCollisionPass => true;
+    public override OriginalGame SoundGame => OriginalGame.X2;
+
+    [Precache]
+    internal static void Precache()
+    {
+        MorphMothAtlas.Precache(Engine);
+        Engine.PrecacheEntityAssets<MorphMothShot>();
+        Engine.PrecacheEntityAssets<MorphMothLink>();
+        Engine.PrecacheNativeSoundContext(OriginalGame.X2);
+        Engine.PrecacheNativeSoundContext(OriginalGame.X2, Overlay);
+        Engine.PrecacheNativeMusic(OriginalGame.X2, 0x27, 0x1A);
+    }
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        DefaultDirection = Direction.LEFT;
+        SpawnFacedToPlayer = false;
+        SpriteSheetName = MorphMothAtlas.Sheet;
+        PaletteName = MorphMothAtlas.Palette(0x4E);
+        MultiAnimation = true;
+        SetAnimationNames((MorphMothAtlas.Sequence(0x4E), 1), (MorphMothAtlas.Sequence(0x50), 2));
+    }
+
+    protected override void OnSpawn()
+    {
+        PaletteName = MorphMothAtlas.Palette(0x4E);
+        base.OnSpawn();
+        bool cleared = Engine.GameManager?.Context is CampaignContext campaign &&
+            (campaign.DefeatedMavericks.TryGetValue(SoundGame, out var stages) && stages.Contains(1) ||
+             Engine.HasNativeStageExitWeapon(SoundGame, 1));
+        Control.Initialize((ushort)Origin.X.Floor(), (ushort)Origin.Y.Floor(), false, cleared);
+        Thread = new();
+        shakeX = new();
+        shakeY = new();
+        AnimationAge = wingAge = wingScript = defeatDelay = 0;
+        ray = hideWings = false;
+        pendingHit = null;
+        outside = true;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
+        Visible = Animating = HealthHUD.Visible = false;
+        HitResponse = HitResponse.IGNORE;
+        ContactDamage = 0;
+    }
+
+    protected override void DoPhysics() { }
+    protected override void OnPlayBossBattleOST() { }
+    protected override Box GetHitbox() => Contact.Hitbox(Control.Adult, Control.Shape);
+    protected override Box GetCollisionBox() => Contact.CollisionBox(Control.Adult, Control.Shape);
+
+    internal static Vector FromQ8(int horizontal, int vertical) =>
+        new(FixedSingle.FromRawValue(horizontal << 8), FixedSingle.FromRawValue(vertical << 8));
+
+    internal static CollisionData MaterialAt(int x, int y) =>
+        Engine.World.ForegroundLayout.GetMapFrom(new Vector(x, y) + Consts.WORLD_OFFSET)
+            ?.CollisionData ?? CollisionData.NONE;
+
+    internal static ushort Draw() => (ushort)Engine.RNG.NextValue();
+    internal void AdjustScale(int delta) => Control.AdjustScale(delta);
+    internal void PlayCue(byte command) => Engine.PlayNativeSound(SoundGame, command, "Morph Moth",
+        GetType().FullName, command >= 0x70 ? Overlay : "Common", channelIndex: command == 0x15 ? 0 : null);
+
+    protected override void OnThink()
+    {
+        bool exploding = Exploding;
+        base.OnThink();
+        if (exploding)
+        {
+            if (!Exploding)
+            {
+                Control.Advance(new() { DeathComplete = true }, Handle);
+                KillOnNextFrame();
+            }
+            return;
+        }
+
+        var player = Engine.Player;
+        if (player is not { Alive: true, Dying: false } || player.Health <= 0) return;
+        shakeX.Advance();
+        shakeY.Advance();
+        int frame = (int)Engine.FrameCounter;
+        int x = player.Origin.X.Floor(), y = player.Origin.Y.Floor();
+        var previous = Control.State;
+        var input = Thread.Apply(Control, new Body.Inputs
+        {
+            Frame = frame, PlayerX = (ushort)x, PlayerY = (ushort)y,
+            Contacts = Control.LastContact,
+            ResolveTerrain = static body => MorphMothTerrain.Resolve(body, MaterialAt),
+            ResolveHit = ResolveHit, ResolvePlayer = ResolvePlayer,
+            NextRandom = static () => (byte)Draw(),
+            ScriptEnded = Timeline.Terminal(Group, Control.Script, AnimationAge),
+            OnScreen = !outside,
+            AimAngle = (ushort)(X2Cx4Geometry.Heading(x - (Control.X >> 8), y - (Control.Y >> 8)) & 511),
+            BeamBlocked = player.IsDamageImmune,
+            DeathMotionEnabled = previous == Phase.DeathFall && ++defeatDelay >= 60,
+            DeathBurst = previous == Phase.DeathWait
+        });
+        Control.Advance(input, Handle);
+        if (Control.State == Phase.Inactive) return;
+        if (!Control.Adult)
+        {
+            Thread.Advance(Control, frame, MaterialAt);
+            MorphMothLink.Sync(this);
+        }
+        if (Health != Control.Health) InitializeHealth(Control.Health);
+        SyncPosition();
+        var camera = Engine.Camera.LeftTop;
+        outside = OverdriveOstrich.IsOutside(Origin.X.Floor() - camera.X.Floor(), Origin.Y.Floor() - camera.Y.Floor());
+        HitResponse = !outside && Control.State is >= Phase.StartSwing and < Phase.StartDeath ? HitResponse.ACCEPT : HitResponse.IGNORE;
+        if (Control.State == Phase.DeathFinish)
+        {
+            Animations[1].Visible = false;
+            Explode();
+            return;
+        }
+
+        Visible = !outside && Control.State is not (Phase.LoadCocoon or Phase.RequestMoth or Phase.LoadMoth);
+        PaletteName = Control.Recovery > 0 && !Control.Burning && (frame & 2) != 0
+            ? "flashingPalette" : MorphMothAtlas.Palette(Group);
+        var cocoon = Animations[0];
+        var wings = Animations[1];
+        var body = Animations[2];
+        cocoon.Animating = body.Animating = wings.Animating = false;
+        cocoon.Visible = !Control.Adult;
+        body.Visible = Control.Adult;
+        wings.Visible = false;
+        if (!Control.Adult)
+        {
+            cocoon.CurrentFrame = Timeline.Pose(Group, Control.Script, AnimationAge);
+            cocoon.Rotation = (FixedSingle)((128 - (Control.Angle >> 8)) * System.Math.PI / 256);
+            cocoon.Scale = Control.Scale == 0 ? 1 : (FixedSingle)4096 / Control.Scale;
+        }
+        else if (Control.State >= Phase.StartFlight)
+        {
+            body.CurrentFrame = Timeline.Pose(Group, Control.Script, AnimationAge);
+            if (previous == Phase.Fold && Control.State == Phase.Dive) hideWings = true;
+            wings.Visible = !hideWings;
+            wingAge = Timeline.Advance(Group, wingScript, wingAge);
+            wings.CurrentFrame = Timeline.Pose(Group, wingScript, wingAge);
+        }
+    }
+
+    private void Handle(Body.Signal signal)
+    {
+        Thread.Handle(Control, signal);
+        switch (signal.Kind)
+        {
+            case Event.Skip:
+                EndPlacedIntroduction();
+                NotifyDefeated();
+                KillOnNextFrame();
+                break;
+            case Event.Begin:
+                Engine.Player.InputLocked = Engine.Player.Invincible = true;
+                Engine.Player.StopMoving();
+                if (Consts.ENABLE_OST) Engine.PlayNativeMusic(SoundGame, 0x27);
+                break;
+            case Event.AttachHealthBar:
+                HealthHUD.Visible = true;
+                break;
+            case Event.StartFight:
+                if (Consts.ENABLE_OST) Engine.PlayNativeMusic(SoundGame, 0x1A);
+                OnStartBattle();
+                break;
+            case Event.Script: AnimationAge = 0; break;
+            case Event.AdvanceScript: AnimationAge = Timeline.Advance(Group, Control.Script, AnimationAge); break;
+            case Event.Sound: PlayCue((byte)signal.Value); break;
+            case Event.ShakeX: shakeX.Begin((byte)signal.Value, 2, 1); break;
+            case Event.ShakeY: shakeY.Begin((byte)signal.Value, 2, 1); break;
+            case Event.Shed:
+            case Event.SpinShot:
+            case Event.Scatter:
+            case Event.SplitShell:
+                MorphMothShot.Launch(this, signal);
+                break;
+            case Event.RoofPair:
+                var layout = Engine.World.ForegroundLayout;
+                MorphMothTerrain.OpenRoofPair(Control.Rematch, signal.Value,
+                    (x, y, id) => layout.SetMapLocal(new Vector(x, y), layout.GetMapByID(id)));
+                break;
+            case Event.AttachWings:
+                Engine.SetCameraConstraints(Origin, Array.Empty<Vector>(),
+                    new CameraConstraintRequest(5120, 5376, 1568, 2016, CameraConstraintEdges.All));
+                break;
+            case Event.WingPose:
+                wingScript = signal.Value & 127;
+                wingAge = 0;
+                hideWings = false;
+                break;
+            case Event.StartRay: ray = true; break;
+            case Event.StopRay: ray = false; break;
+            case Event.HitPlayer: Hurt(Engine.Player, signal.Value); break;
+            case Event.BeginDeath: Die(); break;
+        }
+    }
+
+    private void SyncPosition()
+    {
+        PlaceWithoutCollision(FromQ8(Control.X, Control.Y));
+        Direction = Control.Adult && Control.Right ? Direction.RIGHT : Direction.LEFT;
+        Velocity = Control.State >= Phase.StartDeath ? Vector.NULL_VECTOR : FromQ8(Control.Horizontal, -Control.Upward);
+        ContactDamage = Control.State >= Phase.StartDeath ? 0 : Contact.ContactDamage(Control.Adult);
+    }
+
+    private void ResolvePlayer()
+    {
+        SyncPosition();
+        var victim = Engine.Player.MountedVehicle ?? Engine.Player;
+        if (!outside && Contact.Overlaps(Control.Adult, Control.Shape, Control.Right, Origin, victim.Hitbox))
+            Hurt(victim, ContactDamage);
+    }
+
+    private Body.Hit? ResolveHit()
+    {
+        SyncPosition();
+        if (pendingHit == null && Contact.CanScanWeapons(!outside, false, Control.Health))
+        {
+            HitResponse = HitResponse.ACCEPT;
+            CheckOriginalWeapons();
+        }
+        var hit = pendingHit;
+        pendingHit = null;
+        return hit;
+    }
+
+    public override void Render(IRenderTarget target)
+    {
+        base.Render(target);
+        if (!ray || !Visible) return;
+        var start = Origin + new Vector(Control.Right ? 6 : -20, 6);
+        var delta = X2Cx4Geometry.Velocity(-Control.Angle, 384 * 256);
+        ReadOnlySpan<int> colors = [0x0000FF, 0x00FF00, 0x00FFFF, 0xFF0000, 0xFF00FF, 0xFFFF00, 0xFFFFFF];
+        for (int i = 0; i < 15; i++)
+        {
+            var point = start + new Vector(i, 0);
+            Engine.DrawLine(point, point + delta, 1, Color.FromBgra(unchecked((int)0xFF000000) | colors[(i + Control.Timer) % 7]));
+        }
+    }
+
+    internal static byte Column(Sprite attacker) =>
+        attacker is INativeWeaponAttack { WeaponGame: OriginalGame.X2, UsesOriginalWeaponDamage: true,
+            NativeWeaponIndex: < Contact.ColumnCount } native ? native.NativeWeaponIndex : byte.MaxValue;
+
+    private byte? Response(Sprite attacker) => Contact.ResolveHit(Control.WeaponDamageRow, Column(attacker)) is { } hit
+        ? hit.Reflected ? Contact.Reflect : hit.Damage : Control.WeaponDamageRow switch { 0 => Contact.Reflect, 5 => (byte)0, _ => null };
+
+    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
+    {
+        if (IgnoreShots || Exploding || pendingHit != null || Control.State is < Phase.StartSwing or >= Phase.StartDeath)
+            return false;
+        byte? response = Response(attacker);
+        if (response is not (0 or Contact.Reflect)) return base.OnTakeDamage(attacker, ref damage);
+        if (attacker is Weapon weapon)
+        {
+            if (response == Contact.Reflect)
+            {
+                weapon.ReflectionSoundGame = SoundGame;
+                weapon.Reflect();
+            }
+            else NotifyBlockedWeapon(weapon);
+        }
+        damage = 0;
+        return false;
+    }
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        damage > 0 && Response(attacker) is byte code ? code == Contact.Reflect ? 0 : code :
+            base.GetWeaponDamage(attacker, damage);
+
+    protected override void OnDamaged(Sprite attacker, FixedSingle damage)
+    {
+        if (damage > 0)
+            pendingHit = new((byte)System.Math.Min(127, damage.Floor()), Contact.IsWeakness(Column(attacker)));
+    }
+
+    // Finish the current contact pass before starting the shared victory sequence.
+    protected override bool OnBreak() => false;
+    protected override void OnDying()
+    {
+        HitResponse = HitResponse.IGNORE;
+        ContactDamage = 0;
+        Engine.Player.Invincible = Engine.Player.InputLocked = true;
+        Engine.FreezeSprites(60, this);
+        ClearChildren();
+    }
+
+    private void ClearChildren()
+    {
+        foreach (var shot in Engine.Entities.OfType<MorphMothShot>().ToArray())
+            if (shot.Owner == this && !shot.MarkedToRemove) shot.Kill();
+    }
+
+    protected override void OnDeath()
+    {
+        ClearChildren();
+        base.OnDeath();
+    }
+}
