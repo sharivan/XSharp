@@ -21,7 +21,7 @@ class ScriptRoundtripTests(unittest.TestCase):
         buffer = io.BytesIO()
         tool.write_package(buffer, {**self.assets, "entities/entities.json": json.dumps(self.rows).encode()})
         with zipfile.ZipFile(buffer) as compiled:
-            tool.validate_script_outputs(self.runtime, compiled, "X1/11")
+            tool.validate_editable_roundtrip(self.runtime, compiled, "X1/11")
 
     def test_runtime_outputs_have_resolvable_sources_before_editor_import(self):
         # The editor can synthesize ids. The binary loaded by a game has no such pass.

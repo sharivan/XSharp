@@ -42,8 +42,6 @@ public sealed class PalettePreview
                 if (!document.Assets.TryGetValue(path, out var bytes)) throw new InvalidDataException("Missing palette program.");
                 var data = ProjectStorage.ReadJsonAsset(bytes).Deserialize<PaletteAnimationData>(JsonSerializerOptions.Web)
                     ?? throw new InvalidDataException("Empty palette program.");
-                if (data.Frames == null || data.Frames.Any(f => f?.Colors == null) || data.FirstColor >= 256)
-                    throw new InvalidDataException("Malformed palette frames.");
                 data.Validate();
                 var track = new Track
                 {

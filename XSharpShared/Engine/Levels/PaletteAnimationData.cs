@@ -14,13 +14,13 @@ public sealed class PaletteAnimationData
 
     public void Validate()
     {
-        if (Frames.Length is < 1 or > 2048 || LoopFrame < -1 || LoopFrame >= Frames.Length || FirstColor < 0)
+        if (Frames is not { Length: >= 1 and <= 2048 } || LoopFrame < -1 || LoopFrame >= Frames.Length)
             throw new InvalidDataException("Invalid palette animation sequence.");
-        int count = Frames[0].Colors.Length;
-        if (count == 0 || FirstColor + count > 256)
-            throw new InvalidDataException("Palette animation exceeds the palette.");
+        int count = Frames[0]?.Colors?.Length ?? 0;
+        if (count is < 1 or > 256 || FirstColor < 0 || FirstColor > 256 - count)
+            throw new InvalidDataException("Invalid palette animation color range.");
         foreach (var frame in Frames)
-            if (frame.Duration is < 1 or > ushort.MaxValue || frame.Colors.Length != count)
+            if (frame?.Colors?.Length != count || frame.Duration is < 1 or > ushort.MaxValue)
                 throw new InvalidDataException("Invalid palette animation frame.");
     }
 }

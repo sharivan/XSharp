@@ -9,7 +9,7 @@ select regional graphics sets; they are distinct from timed animation.
 
 All three supported ROM revisions place small actor33 as event type1/id33.
 The source event's selector chooses a palette bytecode program, not an enemy AI.
-The checked-in map corpus contains340 placements:28 X1,123 X2 and189 X3.
+The checked-in maps contain 340 placements of this actor (28 X1, 123 X2 and 189 X3).
 Several placements may request the same program; the original keeps one live
 instance of each program. The decoded importer preserves the individual
 activation positions and uses the existing proximity/column streaming policy.
@@ -318,10 +318,11 @@ distinguishes WRAM palette data, actual CGRAM data, lag and queued graphics work
 
 ### Additional stage-controller palettes
 
-The common small33 corpus remains340 placements/171 programs. A further palette
-is owned by X2 stage07's type1/id32 controller, at `03:F55D..F5E7`. Its separate
-program21 at `05:833B` rotates colors5..7 in three five-update frames. The runtime
-corpus now contains341 palette placements and172 distinct game/program pairs.
+The common small33 actors reference 171 distinct game/program pairs before
+inventory substitutions. X2 stage 07's type1/id32 controller at
+`03:F55D..F5E7` contributes one more. Its separate program 21 at `05:833B`
+rotates colors 5..7 in three five-update frames. The five Gator sunset
+placements share one sequence. X1 adds seven inventory-dependent sequences.
 
 The controller initializes immediately and can consume its first active tick
 in that same update. It advances only for player X in `[2560,5312)`, remains
@@ -372,6 +373,29 @@ controller, then publishes runtime `.xlevel` assets and editable `.xproject`
 sources. `--check` performs the same extraction/validation without replacing
 destinations. The editable round trip retains program resources and semantic
 entity properties. No runtime `subid` property was introduced.
+
+### Palette programs checked during regeneration
+
+| Game | Maps with palette actors | Placements | Files across maps | Distinct programs per game | Frame records across maps |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| X1 | 9 | 28 | 27 | 27 | 121 |
+| X2 | 12 | 129 | 62 | 62 | 280 |
+| X3 | 15 | 189 | 95 | 91 | 618 |
+| Total | 36 | 346 | 184 | 180 | 1,019 |
+
+The inventory covers all 41 packages. Counts include alternate programs and
+the sunset. A frame record can last multiple updates. The two X3 scenery
+files are checked separately as animation assets.
+
+`tools/levels/palette_programs.py` reads the revision-checked image independently
+of the C# decoder. It checks the destination color, each duration and color
+word, the terminator and relative loop target, and the bounds of primary
+programs. The sunset uses its own end marker and fixed interval. Regeneration
+rejects unused palette programs and fractional placement drift. The editable
+comparison checks every animation JSON asset, including scenery, after
+recompilation. The tests in `tools/levels/test_animation_roundtrip.py` also
+exercise deliberately corrupted data. This covers stored program data.
+Visible update timing still depends on scheduling and transfer gates.
 
 ## Remaining precision boundaries
 

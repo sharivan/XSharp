@@ -15,6 +15,7 @@ import subprocess
 import tempfile
 import zipfile
 import generated_sources
+from palette_programs import validate_palette_programs
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = Path(__file__).with_name("native-levels.json")
@@ -130,18 +131,47 @@ def output_bindings(entities):
     return bindings
 
 
-def validate_script_outputs(entries, compiled, identity):
+def controller_bindings(entities):
+    # ProjectCompiler materializes a missing anchor as (0,0) and writes numeric
+    # coordinates instead of fixed-point strings. Compare the effective anchor,
+    # including the historical spelling of the camera trigger's box.
+    result = {}
+    for index, entity in enumerate(entities):
+        name = entity["ClassName"]
+        if name != "boss_door" and not name.startswith(("trigger_", "env_", "logic_")):
+            continue
+        props = dict(entity["Properties"])
+        box = props.pop("boundingBox", None) or props.pop("boudingBox", None)
+        anchor = dict(box) if box is not None else props
+        origin = anchor.pop("origin", {"x": 0, "y": 0})
+        point = tuple(float(origin[axis]) for axis in "xy")
+        if box is not None:
+            props["boundingBox"] = anchor
+        result[index] = name, point, props
+    return result
+
+
+def validate_editable_roundtrip(entries, compiled, identity):
     files = set(compiled.namelist())
     for path in sorted(set(entries) | files):
         if path.startswith("scripts/") and (
                 path not in files or path not in entries or entries[path] != compiled.read(path)):
             raise ValueError(f"{identity} editable project changed script asset {path}")
+        if path.startswith("animations/") and (
+                path not in files or path not in entries or json.loads(entries[path]) != json.loads(compiled.read(path))):
+            raise ValueError(f"{identity} editable project changed animation asset {path}")
     path = "entities/entities.json"
-    expected = output_bindings(json.loads(entries[path]))
-    actual = output_bindings(json.loads(compiled.read(path)))
+    original, rebuilt = json.loads(entries[path]), json.loads(compiled.read(path))
+    expected, actual = output_bindings(original), output_bindings(rebuilt)
     for row in sorted(expected.keys() | actual.keys()):
         if expected.get(row) != actual.get(row):
             raise ValueError(f"{identity} editable project changed output bindings at entity {row}: "
+                             f"expected {expected.get(row)}, got {actual.get(row)}")
+    expected, actual = controller_bindings(original), controller_bindings(rebuilt)
+    for row in sorted(expected.keys() | actual.keys()):
+        if expected.get(row) != actual.get(row):
+            name = (expected.get(row) or actual[row])[0]
+            raise ValueError(f"{identity} editable project changed {name} at entity {row}: "
                              f"expected {expected.get(row)}, got {actual.get(row)}")
 
 
@@ -178,8 +208,8 @@ def validate_identity(entries, game, stage):
             expected += [(e["x"], e["y"], "animations/gator-sunset.json")
                          for e in native if e["type"] == 2 and e["id"] == 0x12]
             expected.sort()
-        actual = sorted((int(float(e["Properties"]["origin"]["x"])), int(float(e["Properties"]["origin"]["y"])), e["Properties"]["Program"])
-                        for e in entities if e["ClassName"] == "env_palette_animation")
+        actors = (e["Properties"] for e in entities if e["ClassName"] == "env_palette_animation")
+        actual = sorted((float(p["origin"]["x"]), float(p["origin"]["y"]), p["Program"]) for p in actors)
         if expected != actual:
             raise ValueError("Palette animation placements disagree with native events")
         if game == "X1":
@@ -410,6 +440,7 @@ def main():
             apply_hooks(entries, identity, config)
             apply_stage_music(entries, game, stage, images[game])
             validate_identity(entries, game, stage)
+            validate_palette_programs(entries, game, stage, images[game])
             write_package(package, entries)
             # Validate the final hook output through the engine package reader too.
             run(["dotnet", str(importer), "--package", str(package), "--format", "runtime", "--output", str(work / "validated.xlevel")])
@@ -420,7 +451,7 @@ def main():
             run(["dotnet", str(importer), "--package", str(package), "--format", "editable", "--output", str(project)])
             run(["dotnet", str(importer), "--project", str(project), "--output", str(work / "source-validated.xlevel")])
             with zipfile.ZipFile(work / "source-validated.xlevel") as compiled:
-                validate_script_outputs(entries, compiled, identity)
+                validate_editable_roundtrip(entries, compiled, identity)
                 if json.loads(entries["level.json"])["music"] != json.loads(compiled.read("level.json")).get("music"):
                     raise ValueError(f"Music changed during editable round trip for {identity}")
                 if game == "X3" and "events/native.json" in entries:

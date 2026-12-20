@@ -8,6 +8,18 @@ namespace XSharp.Tests;
 
 public sealed class NativeLevelAnimationTests
 {
+    [Theory]
+    [InlineData("""{"Frames":null}""")]
+    [InlineData("""{"Frames":[null]}""")]
+    [InlineData("""{"Frames":[{"Duration":1,"Colors":null}]}""")]
+    [InlineData("""{"Frames":[{"Duration":1,"Colors":[0]},null]}""")]
+    [InlineData("""{"FirstColor":2147483647,"Frames":[{"Duration":1,"Colors":[0,1]}]}""")]
+    public void InvalidPaletteSequencesFailBeforePreparingTheLevel(string json)
+    {
+        var program = JsonSerializer.Deserialize<PaletteAnimationData>(json)!;
+        Assert.Throws<InvalidDataException>(program.Validate);
+    }
+
     private sealed class TileTransferProbe : XSharp.MegaEDX.MMXCore
     {
         internal string Transfer(int game, ushort stage, int selector, int offset, int count)

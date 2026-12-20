@@ -397,6 +397,25 @@ both direction values and multiplicity. The 2026-12-16 check matched 147 X1,
 This verifies the mapping. It does not measure activation timing or reproduce
 native actor slot order in the editor.
 
+### Editable controller checks
+
+`tools/levels/regenerate_levels.py` recompiles each generated project and
+compares the entity index, class, effective origin and remaining properties
+for `trigger_*`, `env_*`, `logic_*` and `boss_door`. This covers 2,104 rows
+across 41 packages, including 476 dynamic splitters, 882 camera locks and
+115 boss doors. The comparison accepts numeric coordinate strings, implicit
+zero origins and the historical `boudingBox` spelling. It checks box extents,
+camera extensions, directional values and outputs. These checks protect
+the conversion from package to project and back. Native activation timing
+requires separate runtime tests.
+
+The importer retains explicit editor identities. For records lacking them,
+it derives stable IDs from the level identity and record kind, using the
+entity ordinal and class, block or scene index, or tilemap name. Moving
+records in the original list can change synthesized IDs. Rebuilding the
+converter alone leaves an unchanged generated snapshot in place. Manual
+edits still stop regeneration before publication.
+
 ## Splitter state
 
 All six dynamic events share a body in each game. Entry is X1 83:FD7B,
