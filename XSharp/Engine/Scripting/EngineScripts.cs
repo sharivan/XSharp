@@ -182,11 +182,23 @@ public sealed class EngineScriptService
         api.Register("play_music", a => { Count(a, 3); engine.PlayOST(a[0].AsString(), a[1].AsNumber(), a[2].AsNumber()); return ScriptValue.Nil; });
         api.Register("sound_input", a =>
         {
-            Count(a, 2);
+            if (a.Count is < 2 or > 3)
+                throw new ScriptException("Expected emitter name, input and optional value.");
+            string input = a[1].AsString();
+            Count(a, input is "Volume" or "FadeIn" or "FadeOut" ? 3 : 2);
             if (Require(a[0].AsString()) is not AmbientGeneric sound)
                 throw new ScriptException("Entity is not an ambient sound emitter.");
-            switch (a[1].AsString())
+            switch (input)
             {
+                case "Volume":
+                    sound.SetVolume((float)a[2].AsNumber());
+                    break;
+                case "FadeIn":
+                    sound.FadeIn((float)a[2].AsNumber());
+                    break;
+                case "FadeOut":
+                    sound.FadeOut((float)a[2].AsNumber());
+                    break;
                 case "PlaySound":
                     sound.PlaySound();
                     break;

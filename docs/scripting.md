@@ -178,7 +178,7 @@ cyclic/aliased tables; they cannot be passed as CLR objects.
 | `set_foreground_map` | world x, world y, source map ID | nil; local cell edit inside the level |
 | `play_sound` | channel (0..3), precached sound name | nil |
 | `play_music` | precached name, stop seconds, loop seconds | nil; -1 selects no explicit stop/loop |
-| `sound_input` | emitter target name, `PlaySound` / `StopSound` / `ToggleSound` | nil; only `AmbientGeneric` targets |
+| `sound_input` | emitter name, input, optional number | `PlaySound`, `StopSound` and `ToggleSound` take no value. `Volume` takes 0 to 10. `FadeIn` and `FadeOut` take seconds. See [level audio](level-audio.md). |
 
 Entity lookup uses the first live entity with the specified target name.
 `!self` and `!player` select the script entity and current player. A missing

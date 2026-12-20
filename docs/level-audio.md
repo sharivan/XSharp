@@ -122,18 +122,37 @@ The loader declares/preloads its sound before gameplay and creates an
 `startSilent: false` (default), the first enabled controller update starts it.
 With `true`, it waits for an input. It is nonphysical and survives offscreen.
 
-Inputs are `PlaySound`, `StopSound` and `ToggleSound`; the ordinary entity I/O
-system can address its target name. `Active` stores the last play/stop intent.
-A fresh spawn resets that intent; full save states serialize it and any pending
-startup, while the audio subsystem serializes the playback cursor. Stopping or
-removing an emitter only stops its own sound if that sound still occupies the
-channel; it never stops a replacement boss track.
+Map outputs can address the following inputs by target name. The emitter
+uses the nonspatial subset of the [Source SDK ambient sound inputs](https://github.com/ValveSoftware/source-sdk-2013/blob/master/src/game/server/sound.cpp#L357-L403).
 
-This is the nonspatial XSharp subset of Valve's
-[`ambient_generic`](https://github.com/ValveSoftware/source-sdk-2013/blob/master/src/game/server/sound.cpp),
-with the Source input names. It does not implement Source's attenuation, pitch
-modulation or fade envelopes. XSharp's normal shared-channel priority rules
-remain in effect. Disable prevents startup/play; `StopSound` remains available.
+| Input | Behavior |
+| --- | --- |
+| PlaySound | Starts the cue. Repeating this input leaves an active loop at its current cursor and restarts a one-shot. |
+| StopSound | Cancels pending startup and stops the emitter's own playback. |
+| ToggleSound | Stops a playing cue or starts it again after completion or replacement. |
+| Volume | Sets the current cue's volume from 0 to 10, rounded to whole percent. |
+| FadeIn / FadeOut | Ramps the current cue up or down. The duration is the full-scale time in whole seconds, truncated and clamped to 0 through 100. Zero cancels a ramp. |
+
+A volume or fade input requires an active playback. Send PlaySound before
+setting Volume to zero and starting FadeIn. A new fade replaces the previous
+direction and begins at the current volume. As in the [SDK ramp](https://github.com/ValveSoftware/source-sdk-2013/blob/master/src/game/server/sound.cpp#L634-L660),
+the first step occurs after six 60 Hz updates and the rest every twelve.
+For a one-second fade from full volume, the gain reaches zero on update 54
+and playback stops on update 66 when the ramp crosses zero. These inputs
+adjust only the cue gain. The user mix and transition gain remain independent.
+Spatial attenuation and pitch modulation are outside this subset.
+
+`Active` stores the last accepted play/stop intent. `Playing` checks the
+current playback revision. After another emitter plays the same file on the
+same channel, the first emitter can no longer stop or fade it. A rejected
+play leaves the previous owner's volume alone. Disable prevents startup
+and new playback. StopSound remains available.
+
+Full saves retain pending startup, the channel cursor and, through the
+optional `xsharp-ambient-audio:v1` extension, the owning entity, gain and
+remaining ramp. A save with displaced emitters can explicitly have no owner.
+For older saves, ownership is inferred only when one active emitter matches
+the restored sound and channel. An ambiguous match leaves the channel alone.
 
 A C# level can create the same entity after explicitly precaching its sound:
 
@@ -152,8 +171,9 @@ music.Spawn();
 Use a deliberately restricted entity input capability:
 
 ```lua
-engine.call("sound_input", "stage_music", "PlaySound")
-engine.call("sound_input", "stage_music", "StopSound")
+engine.sound_input("stage_music", "PlaySound")
+engine.sound_input("stage_music", "Volume", 0)
+engine.sound_input("stage_music", "FadeIn", 2)
 ```
 
 `engine.call("play_music", name, stop, loop)` is also available for explicitly

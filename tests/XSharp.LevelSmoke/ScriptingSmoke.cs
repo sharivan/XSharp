@@ -48,6 +48,12 @@ internal static class ScriptingSmoke
             Require(!emitter.Active && emitter.StartSilent, "A silent package sound emitter started automatically.");
             script.RunScriptCode("engine.call('sound_input', '$audio.smoke', 'PlaySound')");
             Require(emitter.Active && engine.GetSoundChannelByIndex(emitter.Channel).Playing, "Script could not start the package's ambient_generic.");
+            script.RunScriptCode("engine.sound_input('$audio.smoke', 'Volume', 8)");
+            script.RunScriptCode("engine.sound_input('$audio.smoke', 'FadeOut', 2)");
+            Require(emitter.Playing && engine.GetSoundChannelByIndex(emitter.Channel).CueGain == .8f,
+                "Script could not adjust the emitter volume.");
+            Observe(9); // Save between envelope steps, not at a tick boundary.
+            Require(engine.GetSoundChannelByIndex(emitter.Channel).CueGain == .7f, "First ambient fade step was mistimed.");
         }
         script.Schedule("Delayed", 10);
         using var saved = new MemoryStream();
@@ -64,7 +70,8 @@ internal static class ScriptingSmoke
         if (emitter != null)
         {
             emitter = engine.Entities.OfType<AmbientGeneric>().Single(e => e.TargetName == "$audio.smoke");
-            Require(emitter.Active && engine.GetSoundChannelByIndex(emitter.Channel).Playing, "Emitter play intent/audio playback did not survive the save state.");
+            Require(emitter.Active && emitter.Playing && engine.GetSoundChannelByIndex(emitter.Channel).CueGain == .7f,
+                "Emitter ownership or volume did not survive the save state.");
         }
         int before = effects;
         Require(expected.SequenceEqual(Observe(30)), "Script closure/pose/scheduler/RNG continuation diverged after a full save state.");
@@ -82,6 +89,14 @@ internal static class ScriptingSmoke
             Require(effects == before, "Demo restoration repeated script effects.");
             Require(recording.SequenceEqual(Observe(35)), "Demo script state/RNG continuation diverged.");
             Require(effects - before == 35, "Demo playback repeated old script effects.");
+            if (emitter != null)
+            {
+                var restored = engine.Entities.OfType<AmbientGeneric>().Single(e => e.TargetName == "$audio.smoke");
+                Require(restored.Playing && engine.GetSoundChannelByIndex(restored.Channel).CueGain == .2f,
+                    "The ambient fade did not continue through BK2 playback.");
+                restored.StopSound();
+                Require(!engine.GetSoundChannelByIndex(restored.Channel).Playing, "Restored emitter lost its channel.");
+            }
             engine.Demo.StopPlayback();
         }
         finally { if (File.Exists(movie)) File.Delete(movie); }
@@ -101,6 +116,9 @@ internal static class ScriptingSmoke
                 var current = Find();
                 Require(current.LastError == null, "Script callback failed: " + current.LastError);
                 rows.Add($"{engine.FrameCounter}:{engine.RNG.Value}:{current.Origin}:{current.PendingCallCount}:{current.CallFunction("Observe").AsNumber()}");
+                var audio = engine.Entities.OfType<AmbientGeneric>().SingleOrDefault(e => e.TargetName == "$audio.smoke");
+                if (audio != null)
+                    rows.Add($"ambient:{audio.Active}:{audio.Playing}:{engine.GetSoundChannelByIndex(audio.Channel).CueGain}");
                 var packageScript = engine.Entities.OfType<LogicScript>().SingleOrDefault(e => e.TargetName == "$package.smoke");
                 if (packageScript != null)
                     rows.Add("package:" + packageScript.CallFunction("Value").AsNumber());

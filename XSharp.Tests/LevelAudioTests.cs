@@ -32,16 +32,19 @@ public sealed class LevelAudioTests : IDisposable
         Set("precachedSoundsByFileName", new Dictionary<string, int>());
         stream.SetupProperty(s => s.Source);
         stream.SetupProperty(s => s.Playing);
+        stream.SetupProperty(s => s.LoopPoint, -1L);
         stream.Setup(s => s.UpdateSource(It.IsAny<PrecachedSound>(), It.IsAny<double>(), It.IsAny<double>(), It.IsAny<bool>()))
             .Callback<PrecachedSound, double, double, bool>((sound, stop, loop, _) =>
             {
                 stream.Object.Source = sound;
+                stream.Object.LoopPoint = (long)loop;
                 plays.Add((sound.RelativePath, stop, loop));
             });
         stream.Setup(s => s.Play()).Callback(() => stream.Object.Playing = true);
         stream.Setup(s => s.Stop()).Callback(() => { stopped++; stream.Object.Playing = false; });
         var channel = new Mock<SoundChannel>(1f);
         channel.Protected().Setup<ISoundStream>("CreateSoundStream").Returns(stream.Object);
+        channel.SetupProperty(c => c.CueGain, 1f);
         Set("soundChannels", Enumerable.Repeat(channel.Object, 8).ToList());
     }
     private void Set(string name, object value)
@@ -139,6 +142,127 @@ public sealed class LevelAudioTests : IDisposable
         emitter.PlaySound();
         Assert.Equal(3, plays.Count);
         Assert.Throws<InvalidOperationException>(() => new AmbientGeneric { SoundName = "stage", Channel = 8 }.PlaySound());
+    }
+
+    private sealed class TestEmitter : AmbientGeneric
+    {
+        public void Advance(int frames)
+        {
+            for (int i = 0; i < frames; i++)
+                base.OnThink();
+        }
+    }
+
+    [Theory]
+    [InlineData("Volume")]
+    [InlineData("FadeIn")]
+    [InlineData("FadeOut")]
+    public void AmbientGainInputsAreExposedToLevelOutputs(string input)
+    {
+        var schema = EntitySchema.Describe("ambient_generic", typeof(AmbientGeneric));
+        var handler = Assert.Single(schema.Inputs, i => i.Name == input);
+        Assert.Equal(typeof(float), Assert.Single(handler.Method.GetParameters()).ParameterType);
+    }
+
+    [Fact]
+    public void FadeUsesFiveStepsPerSecondAndStopsOnlyAfterCrossingZero()
+    {
+        Sound("""{"name":"stage","file":"Music/stage.wav"}""").Precache(engine);
+        var emitter = new TestEmitter { SoundName = "stage" };
+        var channel = engine.GetSoundChannelByIndex(3);
+        emitter.PlaySound();
+        emitter.FadeOut(1);
+        emitter.Advance(5);
+        Assert.Equal(1f, channel.CueGain);
+        emitter.Advance(1);
+        Assert.Equal(.8f, channel.CueGain);
+        emitter.Advance(48);
+        Assert.Equal(0f, channel.CueGain);
+        Assert.True(emitter.Playing);
+        emitter.Advance(12);
+        Assert.False(emitter.Active);
+        Assert.False(emitter.Playing);
+        Assert.Equal(1, stopped);
+    }
+
+    [Fact]
+    public void VolumeAndReversedRampAffectOnlyTheCurrentPlayback()
+    {
+        Sound("""{"name":"stage","file":"Music/stage.wav"}""").Precache(engine);
+        var emitter = new TestEmitter { SoundName = "stage" };
+        var channel = engine.GetSoundChannelByIndex(3);
+        emitter.PlaySound();
+        emitter.PlaySound();
+        Assert.Equal(2, plays.Count);
+        emitter.SetVolume(4.24f);
+        Assert.Equal(.42f, channel.CueGain);
+        emitter.FadeOut(1);
+        emitter.Advance(6);
+        Assert.Equal(.22f, channel.CueGain);
+        emitter.FadeIn(1);
+        emitter.Advance(6);
+        Assert.Equal(.42f, channel.CueGain);
+        emitter.FadeOut(0);
+        emitter.Advance(60);
+        Assert.Equal(.42f, channel.CueGain);
+        emitter.SetVolume(12);
+        Assert.Equal(1f, channel.CueGain);
+        emitter.FadeOut(1);
+        emitter.Advance(6);
+        engine.PlaySound(3, "stage");
+        Assert.False(emitter.Playing);
+        emitter.SetVolume(0);
+        emitter.Advance(120);
+        Assert.Equal(1f, channel.CueGain);
+        Assert.True(channel.Playing);
+        Assert.Equal(0, stopped);
+    }
+
+    [Fact]
+    public void ReplacedEmitterCannotStopEvenAnIdenticalCue()
+    {
+        Sound("""{"name":"stage","file":"Music/stage.wav"}""").Precache(engine);
+        var first = new AmbientGeneric { SoundName = "stage" };
+        var second = new AmbientGeneric { SoundName = "stage" };
+        first.PlaySound();
+        second.PlaySound();
+        first.StopSound();
+        Assert.True(stream.Object.Playing);
+        second.Channel = 8;
+        second.SoundName = "edited";
+        second.StopSound();
+        Assert.False(stream.Object.Playing);
+    }
+
+    [Fact]
+    public void BlockedPlayNeverTakesOwnershipAndToggleRestartsAnEndedCue()
+    {
+        Sound("""{"name":"stage","file":"Music/stage.wav"}""").Precache(engine);
+        var owner = new AmbientGeneric { SoundName = "stage" };
+        var blocked = new AmbientGeneric { SoundName = "stage" };
+        owner.PlaySound();
+        stream.SetupGet(s => s.IgnoreUpdatesUntilPlayed).Returns(true);
+        var channel = engine.GetSoundChannelByIndex(3);
+        channel.SavedVolume = .5f;
+        blocked.PlaySound();
+        Assert.Equal(.5f, channel.SavedVolume);
+        Assert.False(blocked.Active);
+        blocked.StopSound();
+        Assert.True(stream.Object.Playing);
+        stream.Object.Playing = false;
+        owner.ToggleSound();
+        Assert.Equal(-1f, channel.SavedVolume);
+        Assert.Equal(2, plays.Count);
+    }
+
+    [Fact]
+    public void ExplicitLoopIsNotRestartedByDuplicatePlay()
+    {
+        Sound("""{"name":"stage","file":"Music/stage.wav"}""").Precache(engine);
+        var emitter = new AmbientGeneric { SoundName = "stage", StopTime = 20, LoopTime = 3 };
+        emitter.PlaySound();
+        emitter.PlaySound();
+        Assert.Single(plays);
     }
 
     [Fact]

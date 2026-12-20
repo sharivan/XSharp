@@ -4136,7 +4136,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         string stageLayoutsState = null;
         string consoleState = null, outputState = null, pauseMenuState = null, armorRuntimeState = null, busterRuntimeState = null, busterTrailState = null, techniqueRuntimeState = null, chargeAudioState = null, godRecoveryState = null;
-        string transferState = null;
+        string transferState = null, ambientAudioState = null;
         int restoredSceneBrightness = 15;
         while (reader.BaseStream.CanSeek && reader.BaseStream.Position < reader.BaseStream.Length)
         {
@@ -4157,6 +4157,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 godRecoveryState = payload;
             else if (extension == "xsharp-buster-charge-audio:v1")
                 chargeAudioState = payload;
+            else if (extension == "xsharp-ambient-audio:v1")
+                ambientAudioState = payload;
             else if (extension == "xsharp-buster-trails:v1")
                 busterTrailState = payload;
             else if (extension == "xsharp-outputs:v1")
@@ -4176,6 +4178,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         RestorePlayerArmorRuntime(armorRuntimeState);
         RestorePlayerBusterRuntime(busterRuntimeState);
         RestoreBusterChargeSoundRuntime(chargeAudioState);
+        RestoreAmbientAudio(ambientAudioState);
         RestorePlayerTechniqueRuntime(techniqueRuntimeState);
         RestorePlayerGodRecoveryRuntime(godRecoveryState);
         RestoreNativeBusterTrails(busterTrailState);
@@ -4465,6 +4468,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             serializer.WriteString("xsharp-player-buster:v1", false);
             serializer.WriteString(busterRuntimeState, false);
+        }
+        if (CaptureAmbientAudio() is { } ambientAudioState)
+        {
+            serializer.WriteString("xsharp-ambient-audio:v1", false);
+            serializer.WriteString(ambientAudioState, false);
         }
         if (CaptureBusterChargeSoundRuntime() is { } chargeAudioState)
         {
@@ -6197,8 +6205,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         var sound = precachedSounds[precachedSoundsByName[name]];
         var channel = soundChannels[channelIndex];
 
+        long previous = channel.PlaybackRevision;
         channel.Play(sound, stopTime, loopTime, ignoreUpdatesUntilPlayed);
-        channel.RestoreVolume();
+        if (channel.PlaybackRevision != previous)
+            channel.RestoreVolume();
     }
 
     public void PlaySound(int channel, string name, double loopTime, bool ignoreUpdatesUntilFinished = false)
