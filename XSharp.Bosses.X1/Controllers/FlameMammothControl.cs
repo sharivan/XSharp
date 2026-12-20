@@ -8,13 +8,24 @@ internal enum MammothProjectile { Fire, Oil }
 internal readonly record struct MammothTerrain(bool Ground = false, bool Side = false, bool Ceiling = false,
     int? X256 = null, int? Y256 = null);
 
+internal interface IMammothFrame
+{
+    MammothTerrain Probe(FlameMammothControl body);
+    MammothInput AfterMotion(MammothInput input);
+}
+
+internal interface IMammothShotFrame
+{
+    MammothShotInput AfterMotion(MammothShotInput input);
+}
+
 /// <summary>Coordinates are unsigned integer pixels. WeaponColumn is the first eligible overlapping shot.
 /// FirstSlotOilX refers to the first physical projectile slot only. RightEdge is the right view origin + 256.</summary>
 internal readonly record struct MammothInput(ushort PlayerX, ushort PlayerScreenY,
     MammothTerrain Terrain = default, bool TrunkSlotBusy = false, bool PreviouslyCleared = false,
     bool ShotSlotBusy = false, byte? WeaponColumn = null, bool PlayerGrounded = false,
     bool StunBlocked = false, bool PlayerDead = false, int ActiveOil = 0, ushort? FirstSlotOilX = null,
-    ushort LeftEdge = 0, ushort RightEdge = 0, bool DefeatComplete = false);
+    ushort LeftEdge = 0, ushort RightEdge = 0, bool DefeatComplete = false, IMammothFrame? Frame = null, int CustomDamage = 0);
 
 internal readonly record struct MammothSpawn(MammothProjectile Kind, ushort X, ushort Y, bool Right);
 
@@ -54,6 +65,8 @@ internal sealed class FlameMammothControl
     internal byte FireRemaining { get; private set; }
     internal byte BeltScript { get; private set; } = 2;
     internal byte Repetitions { get; private set; }
+
+    private FlameMammothControl() { }
 
     internal FlameMammothControl(ushort x, ushort y, bool refight = false)
     {
@@ -109,7 +122,7 @@ internal sealed class FlameMammothControl
                 }
                 if (recovering && --Timer == 0)
                     Choose(input, random);
-                CombatContact(input, ref result);
+                CombatContact(input.Frame?.AfterMotion(input) ?? input, ref result);
                 break;
             case MammothPhase.Defeat:
                 if (input.DefeatComplete)
@@ -132,7 +145,7 @@ internal sealed class FlameMammothControl
                 X256 = (X256 + (64 << 8)) & WorldMask;
                 break;
             case 2:
-                Resolve(input.Terrain);
+                Resolve(input);
                 if (unchecked((ushort) ((X256 >> 8) - input.PlayerX)) < 128)
                 {
                     result.LockPlayer = true;
@@ -172,7 +185,7 @@ internal sealed class FlameMammothControl
                 Upward = 0x593;
                 break;
             case 2:
-                Resolve(input.Terrain);
+                Resolve(input);
                 if (++animationAge == 17)
                 {
                     Step = 4;
@@ -181,7 +194,7 @@ internal sealed class FlameMammothControl
                 break;
             case 4:
                 Move();
-                Resolve(input.Terrain);
+                Resolve(input);
                 if (Upward < 0)
                 {
                     Step = 6;
@@ -190,8 +203,7 @@ internal sealed class FlameMammothControl
                 break;
             case 6:
                 Move();
-                Resolve(input.Terrain);
-                if (input.Terrain.Ground)
+                if (Resolve(input).Ground)
                 {
                     Step = 8;
                     Select(4, 10, ref result);
@@ -200,13 +212,13 @@ internal sealed class FlameMammothControl
                 }
                 break;
             case 8:
-                Resolve(input.Terrain);
+                Resolve(input);
                 if (++animationAge == 10)
                     Recover(10, 60, ref result);
                 break;
             case 10:
                 Face(input);
-                Resolve(input.Terrain);
+                Resolve(input);
                 break;
         }
     }
@@ -222,7 +234,7 @@ internal sealed class FlameMammothControl
     {
         if (Step != 2)
             Face(input);
-        Resolve(input.Terrain);
+        Resolve(input);
         if (Step == 0)
         {
             Step = 2;
@@ -245,7 +257,7 @@ internal sealed class FlameMammothControl
     {
         if (Step != 0)
             Face(input);
-        Resolve(input.Terrain);
+        Resolve(input);
         if (Step == 0)
         {
             Step = 2;
@@ -281,7 +293,7 @@ internal sealed class FlameMammothControl
 
     private void Reverse(MammothInput input, ref MammothResult result)
     {
-        Resolve(input.Terrain);
+        Resolve(input);
         switch (Step)
         {
             case 0:
@@ -326,10 +338,12 @@ internal sealed class FlameMammothControl
 
     private void Face(MammothInput input) => Right = input.PlayerX >= (X256 >> 8);
 
-    private void Resolve(MammothTerrain terrain)
+    private MammothTerrain Resolve(MammothInput input)
     {
+        var terrain = input.Frame?.Probe(this) ?? input.Terrain;
         X256 = terrain.X256 ?? X256;
         Y256 = terrain.Y256 ?? Y256;
+        return terrain;
     }
 
     private bool IsRecovering() => Attack switch
@@ -405,9 +419,10 @@ internal sealed class FlameMammothControl
 
     private void CombatContact(MammothInput input, ref MammothResult result)
     {
-        if (!hitDisabled && input.WeaponColumn is byte column)
+        if (!hitDisabled && (input.WeaponColumn.HasValue || input.CustomDamage > 0))
         {
-            int damage = Damage(column, HitClock != 0);
+            int damage = input.WeaponColumn is byte column ? Damage(column, HitClock != 0)
+                : HitClock == 0 ? input.CustomDamage : 0;
             if (damage >= Health)
             {
                 Health = 0;
@@ -424,7 +439,7 @@ internal sealed class FlameMammothControl
             {
                 Health -= (byte) damage;
                 HitClock = 60;
-                if ((column is 13 or 22) && TrunkStrength > 0 && --TrunkStrength == 0)
+                if ((input.WeaponColumn is 13 or 22) && TrunkStrength > 0 && --TrunkStrength == 0)
                     result.DetachTrunk = true;
             }
         }
@@ -466,7 +481,7 @@ internal enum MammothShotPhase { New, Flying, Impact, Puddle, Igniting, Rising, 
 
 internal readonly record struct MammothShotInput(ushort PlayerX, MammothTerrain Terrain = default,
     bool ParentDefeated = false, bool TouchingFire = false, bool TouchingPlayer = false,
-    ushort PreviousPlayerX = 0);
+    ushort PreviousPlayerX = 0, IMammothShotFrame? Frame = null);
 
 internal struct MammothShotResult
 {
@@ -490,12 +505,14 @@ internal sealed class FlameMammothShotControl
     internal byte Animation { get; private set; }
     internal byte BurnRemaining { get; private set; }
 
-    internal FlameMammothShotControl(MammothSpawn spawn)
+    private FlameMammothShotControl() { }
+
+    internal FlameMammothShotControl(MammothSpawn spawn, byte fractionX = 0, byte fractionY = 0)
     {
         Kind = spawn.Kind;
         right = spawn.Right;
-        X256 = spawn.X << 8;
-        Y256 = spawn.Y << 8;
+        X256 = (spawn.X << 8) | fractionX;
+        Y256 = (spawn.Y << 8) | fractionY;
     }
 
     internal MammothShotResult Advance(MammothShotInput input, Func<byte>? random = null)
@@ -526,6 +543,7 @@ internal sealed class FlameMammothShotControl
             X256 = (X256 + Horizontal) & 0xFFFFFF;
             Y256 = (Y256 - Upward) & 0xFFFFFF;
         }
+        input = input.Frame?.AfterMotion(input) ?? input;
         var terrain = input.Terrain;
         X256 = terrain.X256 ?? X256;
         Y256 = terrain.Y256 ?? Y256;

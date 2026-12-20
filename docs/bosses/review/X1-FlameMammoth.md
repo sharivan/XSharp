@@ -1,8 +1,7 @@
 # X1 Flame Mammoth control review
 
-This is an isolated, serializable model for event `0C` in stages 04 and 11.
-The optional module has no new factory or room binding. The existing boss class
-and the other stage actors are unchanged.
+The [LevelSandbox integration](flame-mammoth/README.md) now connects this serializable
+model to event `0C` in stages 04 and 11. The notes below describe its host interface.
 
 ## Source evidence
 

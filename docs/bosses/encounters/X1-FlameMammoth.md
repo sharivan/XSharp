@@ -1,5 +1,8 @@
 # X1 Flame Mammoth integration
 
+See the [packaged implementation and regression scope](../review/flame-mammoth/README.md).
+The following source notes record the requirements used for that integration.
+
 ## Room admission, events and camera
 
 - The X1 USA directory at `$85:82C2` agrees with both sandbox packages. Type 3 ID `0C/00`, flags 4, appears in `04.xlevel` event 94 at (7935,672) (`$85:91A0`) and `11.xlevel` event 82 at (3839,672) (`$85:A535`). Set `refight` from the room. `PreviouslyCleared` removes the ordinary encounter before trunk allocation.
@@ -25,4 +28,4 @@
 - Count every active oil slot for `ActiveOil` (`$87:96C8`). Only physical slot `$1428` supplies `FirstSlotOilX` for reversal (`$87:973C`). Check all eight slots for overlapping fire (`$87:8795..87CF`). Set `ParentDefeated` before shot contact (`$87:8637/$87:86E2`).
 - Fire initialization, splash and ignition request `5B/56/5C` at `$87:86AA/$87:876B/$87:87B8`. Suppress launch audio on allocation failure. Landing, accepted damage and HP increments request `4D/13/0C` at `$87:9433/$87:935A/$87:92B1`, with lethal damage at `$87:934B`.
 - Reverse step 2 to 4 requests `A1` at `$87:95EE`, 60 updates before the belt script changes. Audit `PlayNativeSound` through `NativeSoundRequested`. The API lacks horizontal panning from `$80:88A2`. Commands `0C/A1` use the centered path `$80:88CD`.
-- Extend `X1FlameMammothControlTests` with gate occupancy, offscreen admission, competing weapon hits, reverse cue timing and oil outside slot zero. Map traversal, contact order and audio playback remain unverified.
+- The packaged tests cover gate occupancy, offscreen admission and reverse cue timing. Competing weapon order, full traversal and audio playback remain unverified.

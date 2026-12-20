@@ -1,0 +1,1348 @@
+{
+  "schema": "mmx1-flame-mammoth-research-v1",
+  "rom_sha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "rom_sha256": "3E1209F473BFF8CD4BCBF71D071E7F8DF17A2D564E9A5C4C427EE8198CEBB615",
+  "scope": "X1 USA v1.0 Flame Mammoth. Static spans and packaged encounters in 04 and 11. Full original-frame parity unverified.",
+  "evidence": [
+    "docs/bosses/encounters/X1-FlameMammoth.md",
+    "docs/bosses/review/X1-FlameMammoth.md",
+    "docs/bosses/review/flame-mammoth/README.md",
+    "XSharp.Tests/X1FlameMammothControlTests.cs",
+    "XSharp.Tests/X1MammothAtlasTests.cs",
+    "tests/XSharp.LevelSmoke/MammothSmoke.cs"
+  ],
+  "symbols": [
+    {
+      "name": "FlameMammoth.Trunk",
+      "address": "82:959D",
+      "kind": "Code",
+      "bytes": 229,
+      "encoding": "65816",
+      "description": "Enemy 0E copies the body until severed.",
+      "sha256": "1FFBE3AD2367E19F6784C97784F9AA3DCB61683833677C77CDC7BA060A743CC4"
+    },
+    {
+      "name": "FlameMammoth.Conveyor",
+      "address": "84:98FA",
+      "kind": "Code",
+      "bytes": 50,
+      "encoding": "65816",
+      "description": "Move half a pixel and recheck horizontal collision.",
+      "sha256": "E9A4BAFA8CDFE19763D81978C67F79A8D30AC620900A1F481B91ABA344242CFC"
+    },
+    {
+      "name": "FlameMammoth.FortressRight",
+      "address": "84:B99A",
+      "kind": "Data",
+      "bytes": 9,
+      "encoding": "map strip",
+      "description": "Foreground strip command.",
+      "sha256": "3386F06AB09875BAA567660ABD3746C26EB696452958FC30EA2BE736851DF884"
+    },
+    {
+      "name": "FlameMammoth.FortressLeft",
+      "address": "84:B9A3",
+      "kind": "Data",
+      "bytes": 9,
+      "encoding": "map strip",
+      "description": "Foreground strip command.",
+      "sha256": "964B0908CE06E996278DDE024746A2C5E838E34C83C39BEF3C550FFD8586ECDB"
+    },
+    {
+      "name": "FlameMammoth.FortressRightMaps",
+      "address": "84:B9AC",
+      "kind": "Data",
+      "bytes": 42,
+      "encoding": "u16le",
+      "description": "21 map IDs in strip order.",
+      "sha256": "25589CB04937EB03289E3EF1EBAA4DE53093F796EA6DAA68419D69E8335603BC"
+    },
+    {
+      "name": "FlameMammoth.FortressLeftMaps",
+      "address": "84:B9D6",
+      "kind": "Data",
+      "bytes": 42,
+      "encoding": "u16le",
+      "description": "21 map IDs in strip order.",
+      "sha256": "84757797EB52DFCD30FE3622DCC4D43FB79420DD712F4A97B8CF0A118958B6FB"
+    },
+    {
+      "name": "FlameMammoth.FactoryRight",
+      "address": "84:C0D0",
+      "kind": "Data",
+      "bytes": 9,
+      "encoding": "map strip",
+      "description": "Foreground strip command.",
+      "sha256": "66E0BA91FF9AA12F9B7C2C0E8FAA6D235EF3391E0625A1738340B8FE29B5D719"
+    },
+    {
+      "name": "FlameMammoth.FactoryLeft",
+      "address": "84:C0D9",
+      "kind": "Data",
+      "bytes": 9,
+      "encoding": "map strip",
+      "description": "Foreground strip command.",
+      "sha256": "5AD1A70A0E5D17CCD67C1F467E7E029866DE00D39A5A000017C61EFF189A753D"
+    },
+    {
+      "name": "FlameMammoth.FactoryStop",
+      "address": "84:C0E2",
+      "kind": "Data",
+      "bytes": 9,
+      "encoding": "map strip",
+      "description": "Foreground strip command.",
+      "sha256": "09C393F845A6E30685A527B3C9322DDB1411328EEC3F40F6F35F14DD8600CCED"
+    },
+    {
+      "name": "FlameMammoth.FactoryRightMaps",
+      "address": "84:C0EB",
+      "kind": "Data",
+      "bytes": 42,
+      "encoding": "u16le",
+      "description": "21 map IDs in strip order.",
+      "sha256": "434B338DCDA39A80F850E7BE45B840024D093097F302D7B90FF530F697609189"
+    },
+    {
+      "name": "FlameMammoth.FactoryLeftMaps",
+      "address": "84:C115",
+      "kind": "Data",
+      "bytes": 42,
+      "encoding": "u16le",
+      "description": "21 map IDs in strip order.",
+      "sha256": "B80F420EA46E0117857DDC2A35B4C74483B25D8C853B1E8C083E0F42A714F823"
+    },
+    {
+      "name": "FlameMammoth.FactoryStopMaps",
+      "address": "84:C13F",
+      "kind": "Data",
+      "bytes": 42,
+      "encoding": "u16le",
+      "description": "21 map IDs in strip order.",
+      "sha256": "16C8D51FFF22EBDFBCB81B76C43AE3BF24027D86BCCDC1C5DBFF4ACC55AD84B3"
+    },
+    {
+      "name": "FlameMammoth.Factory",
+      "address": "85:91A0",
+      "kind": "Data",
+      "bytes": 7,
+      "encoding": "event",
+      "description": "Stage 04 event 94.",
+      "sha256": "E8C8AB2A1B27D0A9F2A11C8B0A78654C81AA6EADECAD14ECD96310B5F52FA019"
+    },
+    {
+      "name": "FlameMammoth.Fortress",
+      "address": "85:A535",
+      "kind": "Data",
+      "bytes": 7,
+      "encoding": "event",
+      "description": "Stage 11 event 82.",
+      "sha256": "F67E0340DE4C7447B3A3F164049071A78E5B785664A066F1A6687E4ADDE88026"
+    },
+    {
+      "name": "FlameMammoth.Palette",
+      "address": "85:C6C0",
+      "kind": "Data",
+      "bytes": 32,
+      "encoding": "BGR555",
+      "description": "Body, trunk, oil and fire shot.",
+      "sha256": "65E676AF6A87BE9A5CE06698605BE5F9E7AC6D2EE6980F82F52CC061C19CA65D"
+    },
+    {
+      "name": "FlameMammoth.FlamePalette",
+      "address": "85:C700",
+      "kind": "Data",
+      "bytes": 32,
+      "encoding": "BGR555",
+      "description": "Ignited oil.",
+      "sha256": "876148B0CFCB9959DD595B55AAF69C1C2C8C6EBC740D67417A211C1B4FB5980A"
+    },
+    {
+      "name": "FlameMammoth.Tiles11",
+      "address": "86:B0D7",
+      "kind": "Data",
+      "bytes": 12,
+      "encoding": "2x6",
+      "description": "Same two records during the refight.",
+      "sha256": "2B0F9F4DA82A25E6E77F9E69A86F1230E90E2D26905770A77DB7FEA43986748C"
+    },
+    {
+      "name": "FlameMammoth.Tiles04",
+      "address": "86:B615",
+      "kind": "Data",
+      "bytes": 12,
+      "encoding": "2x6",
+      "description": "Body and flame resources in the factory.",
+      "sha256": "2B0F9F4DA82A25E6E77F9E69A86F1230E90E2D26905770A77DB7FEA43986748C"
+    },
+    {
+      "name": "FlameMammoth.Collision",
+      "address": "86:C839",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "s8",
+      "description": "Contact and terrain probes.",
+      "sha256": "50010040A154C9902CC2DD30FE05408012A01CB5B0834F6E806AFF96D8160C11"
+    },
+    {
+      "name": "FlameMammoth.Attacks",
+      "address": "86:C843",
+      "kind": "Data",
+      "bytes": 96,
+      "encoding": "u8",
+      "description": "Six distance and trunk bands.",
+      "sha256": "1734588715ABFF7E66AB8F63E87EDA2492C839118515A33FD3DE2E3238FA2A42"
+    },
+    {
+      "name": "FlameMammoth.Immune",
+      "address": "86:EF9B",
+      "kind": "Data",
+      "bytes": 30,
+      "encoding": "u8",
+      "description": "Recovery response row 5.",
+      "sha256": "71AD460EFBBEA86553D4E5F9FAA772579C895A04C41309B7C3626FB5EE651EBD"
+    },
+    {
+      "name": "FlameMammoth.Damage",
+      "address": "86:F04F",
+      "kind": "Data",
+      "bytes": 30,
+      "encoding": "u8",
+      "description": "Weapon response row 8.",
+      "sha256": "A84901EE372E0B71CA0BC0A0E4DF852F4505BFFAFC25F87EB72C71306EDD299F"
+    },
+    {
+      "name": "FlameMammoth.FireShot",
+      "address": "87:8637",
+      "kind": "Code",
+      "bytes": 171,
+      "encoding": "65816",
+      "description": "Shot 20, fire and impact.",
+      "sha256": "36095A6B3FE5B79A680E398405A5F57DC6B1F456B37E022B095259A7E1556386"
+    },
+    {
+      "name": "FlameMammoth.OilShot",
+      "address": "87:86E2",
+      "kind": "Code",
+      "bytes": 420,
+      "encoding": "65816",
+      "description": "Shot 21, lob, puddle, ignition and rising flame.",
+      "sha256": "6C86CDB98D92BEC8D6427B4B053EE74D79605060E56E81774C7D3107B47D8C87"
+    },
+    {
+      "name": "FlameMammoth.OilDrag",
+      "address": "87:8886",
+      "kind": "Code",
+      "bytes": 47,
+      "encoding": "65816",
+      "description": "Round movement midpoint toward current player X.",
+      "sha256": "08184FC460795959911199409F7541021AB3DBF7ED1498307092C533DB8F1980"
+    },
+    {
+      "name": "FlameMammoth.Body",
+      "address": "87:91A7",
+      "kind": "Code",
+      "bytes": 19,
+      "encoding": "65816",
+      "description": "Phase dispatch for enemy 0C.",
+      "sha256": "F6BC470B7C8210D38BDE8BB77CE97985BE74ABA1022A9BB9C57E253D1688C130"
+    },
+    {
+      "name": "FlameMammoth.Admission",
+      "address": "87:91BA",
+      "kind": "Code",
+      "bytes": 111,
+      "encoding": "65816",
+      "description": "Retry trunk allocation and count down 60 ticks.",
+      "sha256": "BFDC8600672D8A614E93784B3B3122731D1AC2948A1963BC673B371494AD013D"
+    },
+    {
+      "name": "FlameMammoth.Entrance",
+      "address": "87:9229",
+      "kind": "Code",
+      "bytes": 218,
+      "encoding": "65816",
+      "description": "Extend the camera, wait for X, fill and release.",
+      "sha256": "A78BB2512393D44951FA4D528896DA01F6CBC8D1C85F6DFCBBBE7448BA64C11E"
+    },
+    {
+      "name": "FlameMammoth.Combat",
+      "address": "87:9303",
+      "kind": "Code",
+      "bytes": 153,
+      "encoding": "65816",
+      "description": "Post-action collision, immunity, trunk cuts and defeat.",
+      "sha256": "C44D8D08A845C2F0220C21D23CB440159AF6622A1E88E98F8EF4592E65984208"
+    },
+    {
+      "name": "FlameMammoth.Jump",
+      "address": "87:939C",
+      "kind": "Code",
+      "bytes": 217,
+      "encoding": "65816",
+      "description": "Launch, gravity, floor earthquake and recovery.",
+      "sha256": "B0378B80A8DCA614605A93A9393CB9DE0C228B3A4795329D9FAD58410787ED4A"
+    },
+    {
+      "name": "FlameMammoth.Oil",
+      "address": "87:9475",
+      "kind": "Code",
+      "bytes": 142,
+      "encoding": "65816",
+      "description": "Spout and puddle allocation.",
+      "sha256": "A86206B3B54DFDD90901D0A3C436C0E314AAF897E24F92D4A033F529F30E0691"
+    },
+    {
+      "name": "FlameMammoth.Fire",
+      "address": "87:9503",
+      "kind": "Code",
+      "bytes": 177,
+      "encoding": "65816",
+      "description": "Burst count, allocation and marker timing.",
+      "sha256": "8EC90D270CA2EFF07C1563423CC98B0DB076724E19D9E9E112E27951038697E9"
+    },
+    {
+      "name": "FlameMammoth.Reverse",
+      "address": "87:95B4",
+      "kind": "Code",
+      "bytes": 133,
+      "encoding": "65816",
+      "description": "Cue A1 and delay before the belt strip swap.",
+      "sha256": "0871B69ACF30A4304574263668FDFEEBC13B15EC3F93D72C953F6A50B56884FE"
+    },
+    {
+      "name": "FlameMammoth.Defeat",
+      "address": "87:9639",
+      "kind": "Code",
+      "bytes": 42,
+      "encoding": "65816",
+      "description": "Shared defeat and refight music.",
+      "sha256": "862991F0FA21DE23FA28F515D96ACB56E0089BFBCBD9BFFE6E61D107FF22F1DC"
+    },
+    {
+      "name": "FlameMammoth.Pick",
+      "address": "87:9663",
+      "kind": "Code",
+      "bytes": 184,
+      "encoding": "65816",
+      "description": "Choose attack by distance and trunk availability.",
+      "sha256": "AE5CE6F3BBD9DC1552D617966F4021B85B8B597C9B6A9FA0E3169669A4A06E80"
+    },
+    {
+      "name": "FlameMammoth.Stun",
+      "address": "87:971B",
+      "kind": "Code",
+      "bytes": 33,
+      "encoding": "65816",
+      "description": "Grounded stun opportunity.",
+      "sha256": "7F306B3ABF336E690399EB09F13D730F9494EBCFA8A1BE8420600D2EB41DABAB"
+    },
+    {
+      "name": "FlameMammoth.Edge",
+      "address": "87:973C",
+      "kind": "Code",
+      "bytes": 88,
+      "encoding": "65816",
+      "description": "Physical slot 1428 override for nearby oil.",
+      "sha256": "97FB98FF287040E2D5AD92B512F6C1FED06B6BAFC2023CA2512C1F2B344EDE04"
+    },
+    {
+      "name": "FlameMammoth.BodyPoses",
+      "address": "8D:83BA",
+      "kind": "Data",
+      "bytes": 234,
+      "encoding": "u24le",
+      "description": "Assembly directory.",
+      "sha256": "B5C0C0E1C543520B31C544DCDE7CA276BE3C3D7C47E140549D8D65F66ED08EBD"
+    },
+    {
+      "name": "FlameMammoth.FlamePoses",
+      "address": "8D:85AF",
+      "kind": "Data",
+      "bytes": 39,
+      "encoding": "u24le",
+      "description": "Assembly directory.",
+      "sha256": "372192D2780344FC3A1A44162909375F82BEB8E44F42761B7E8F70F48B8F5E69"
+    },
+    {
+      "name": "FlameMammoth.BodyPose00",
+      "address": "8D:BADF",
+      "kind": "Data",
+      "bytes": 149,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 0.",
+      "sha256": "74B37F2550C003DFC01FC7A19F849B2B874165865DB859D66DAF4CA424414698"
+    },
+    {
+      "name": "FlameMammoth.BodyPose01",
+      "address": "8D:BB74",
+      "kind": "Data",
+      "bytes": 169,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 1.",
+      "sha256": "CD2515317518B7C78DE3947E9E8D5234B215FD427605187C44A59C40655C6875"
+    },
+    {
+      "name": "FlameMammoth.BodyPose26",
+      "address": "8D:BB74",
+      "kind": "Data",
+      "bytes": 169,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 26.",
+      "sha256": "CD2515317518B7C78DE3947E9E8D5234B215FD427605187C44A59C40655C6875"
+    },
+    {
+      "name": "FlameMammoth.BodyPose28",
+      "address": "8D:BB74",
+      "kind": "Data",
+      "bytes": 169,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 28.",
+      "sha256": "CD2515317518B7C78DE3947E9E8D5234B215FD427605187C44A59C40655C6875"
+    },
+    {
+      "name": "FlameMammoth.BodyPose29",
+      "address": "8D:BB74",
+      "kind": "Data",
+      "bytes": 169,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 29.",
+      "sha256": "CD2515317518B7C78DE3947E9E8D5234B215FD427605187C44A59C40655C6875"
+    },
+    {
+      "name": "FlameMammoth.BodyPose02",
+      "address": "8D:BC1D",
+      "kind": "Data",
+      "bytes": 169,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 2.",
+      "sha256": "D05A3CD1D464676C1F76E434198112ADE7707F758527031C6332342CA101E41E"
+    },
+    {
+      "name": "FlameMammoth.BodyPose03",
+      "address": "8D:BCC6",
+      "kind": "Data",
+      "bytes": 145,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 3.",
+      "sha256": "C1DB95087BC2464BC9E184C14EE8181E145C88B677A705CC1D84AE153E8ABCDA"
+    },
+    {
+      "name": "FlameMammoth.BodyPose04",
+      "address": "8D:BD57",
+      "kind": "Data",
+      "bytes": 149,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 4.",
+      "sha256": "CCFA570EC8B1FD1C2B4101E26C8940FD239EB3DF5EE11262A87FD5B46715A19F"
+    },
+    {
+      "name": "FlameMammoth.BodyPose05",
+      "address": "8D:BDEC",
+      "kind": "Data",
+      "bytes": 141,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 5.",
+      "sha256": "6839410743B029AE8C1AFF9ADF450E084E983808799128B3A95FA37966476347"
+    },
+    {
+      "name": "FlameMammoth.BodyPose06",
+      "address": "8D:BE79",
+      "kind": "Data",
+      "bytes": 153,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 6.",
+      "sha256": "C54B8FCFFEE0E4159E777A88D9A8AA4705714A14163416C36061E558916F8C5D"
+    },
+    {
+      "name": "FlameMammoth.BodyPose07",
+      "address": "8D:BF12",
+      "kind": "Data",
+      "bytes": 29,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 7.",
+      "sha256": "BB50EFDDA5C26DD0E964ED16EBE1375CC6D6B4AC8D8D0A8F891C6419499B4D01"
+    },
+    {
+      "name": "FlameMammoth.BodyPose08",
+      "address": "8D:BF2F",
+      "kind": "Data",
+      "bytes": 29,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 8.",
+      "sha256": "7692984EA7156F8B280968EC4983805B752D2C06D5D3F143C966E7B36E73B974"
+    },
+    {
+      "name": "FlameMammoth.BodyPose30",
+      "address": "8D:BF2F",
+      "kind": "Data",
+      "bytes": 29,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 30.",
+      "sha256": "7692984EA7156F8B280968EC4983805B752D2C06D5D3F143C966E7B36E73B974"
+    },
+    {
+      "name": "FlameMammoth.BodyPose09",
+      "address": "8D:BF4C",
+      "kind": "Data",
+      "bytes": 33,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 9.",
+      "sha256": "5328197F008D0688F95986A3F865B9260FCBD64E24F8599C62C60A7306ABBEDA"
+    },
+    {
+      "name": "FlameMammoth.BodyPose10",
+      "address": "8D:BF6D",
+      "kind": "Data",
+      "bytes": 25,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 10.",
+      "sha256": "D4E4B9F44914CBC1F44C00FF288B0071B9073AD579F0FA37301D773F1BDA2247"
+    },
+    {
+      "name": "FlameMammoth.BodyPose11",
+      "address": "8D:BF86",
+      "kind": "Data",
+      "bytes": 33,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 11.",
+      "sha256": "CD252CFA398EC3C428B3BC4CECFAB032CE6E074AB683C816B947ECB53E5E078D"
+    },
+    {
+      "name": "FlameMammoth.BodyPose12",
+      "address": "8D:BFA7",
+      "kind": "Data",
+      "bytes": 29,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 12.",
+      "sha256": "996090FAB982F5DC7BC22127E21E537846CFCDA84C398AAB779A087BEBFB117C"
+    },
+    {
+      "name": "FlameMammoth.BodyPose13",
+      "address": "8D:BFC4",
+      "kind": "Data",
+      "bytes": 29,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 13.",
+      "sha256": "188A65EFDCDF9C7636C8331D35E28136194B898D987F7AD4DAE07ADF34CEA2EE"
+    },
+    {
+      "name": "FlameMammoth.BodyPose14",
+      "address": "8D:BFE1",
+      "kind": "Data",
+      "bytes": 157,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 14.",
+      "sha256": "08DC256CE63110A6A9E55FAB8459078BFF6BAE30374A49EB9EFEEB3B1011B8C1"
+    },
+    {
+      "name": "FlameMammoth.BodyPose15",
+      "address": "8D:C07E",
+      "kind": "Data",
+      "bytes": 157,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 15.",
+      "sha256": "89F5992EDF00AA168E05FADABF00AD0E1CAB1A3B7ECE3998C0FCD99EE1A8C358"
+    },
+    {
+      "name": "FlameMammoth.BodyPose16",
+      "address": "8D:C11B",
+      "kind": "Data",
+      "bytes": 157,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 16.",
+      "sha256": "829D8C30EAD8F27B93DE9B50B3CBDE13F572DDEA2C041C50C62C84255A601AF9"
+    },
+    {
+      "name": "FlameMammoth.BodyPose17",
+      "address": "8D:C1B8",
+      "kind": "Data",
+      "bytes": 149,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 17.",
+      "sha256": "B22C55E39B2538D8932B466A76B6B7CC27BFBAF3B2A654C12FB0A39CC864D090"
+    },
+    {
+      "name": "FlameMammoth.BodyPose18",
+      "address": "8D:C24D",
+      "kind": "Data",
+      "bytes": 149,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 18.",
+      "sha256": "B22C55E39B2538D8932B466A76B6B7CC27BFBAF3B2A654C12FB0A39CC864D090"
+    },
+    {
+      "name": "FlameMammoth.BodyPose19",
+      "address": "8D:C2E2",
+      "kind": "Data",
+      "bytes": 169,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 19.",
+      "sha256": "AEB2FFD91D036B8825CD68C92ABF8F79DC8B83242CFAA5A3981D20E024111CA3"
+    },
+    {
+      "name": "FlameMammoth.BodyPose20",
+      "address": "8D:C38B",
+      "kind": "Data",
+      "bytes": 169,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 20.",
+      "sha256": "A12E1D07692058F4EED9F64A9F784CFB0DC3819931B2FC7525530CDF1A55B157"
+    },
+    {
+      "name": "FlameMammoth.BodyPose21",
+      "address": "8D:C434",
+      "kind": "Data",
+      "bytes": 169,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 21.",
+      "sha256": "A12E1D07692058F4EED9F64A9F784CFB0DC3819931B2FC7525530CDF1A55B157"
+    },
+    {
+      "name": "FlameMammoth.BodyPose22",
+      "address": "8D:C4DD",
+      "kind": "Data",
+      "bytes": 169,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 22.",
+      "sha256": "3E3D055C1D7A3E67717F4E1FECB302DDB9926519DD4C9F4855507881740B5EEF"
+    },
+    {
+      "name": "FlameMammoth.BodyPose23",
+      "address": "8D:C586",
+      "kind": "Data",
+      "bytes": 169,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 23.",
+      "sha256": "ABEE3C8C165DD3EADEA05A959A7C697B4CFDD13A86976948132A55FD944C684B"
+    },
+    {
+      "name": "FlameMammoth.BodyPose25",
+      "address": "8D:C586",
+      "kind": "Data",
+      "bytes": 169,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 25.",
+      "sha256": "ABEE3C8C165DD3EADEA05A959A7C697B4CFDD13A86976948132A55FD944C684B"
+    },
+    {
+      "name": "FlameMammoth.BodyPose24",
+      "address": "8D:C62F",
+      "kind": "Data",
+      "bytes": 169,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 24.",
+      "sha256": "ABEE3C8C165DD3EADEA05A959A7C697B4CFDD13A86976948132A55FD944C684B"
+    },
+    {
+      "name": "FlameMammoth.BodyPose27",
+      "address": "8D:C6D8",
+      "kind": "Data",
+      "bytes": 153,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 27.",
+      "sha256": "FBB47A5607B919D37A9799AE104565EFB5836F56EADBBDAC87A31F2A7AFA2EB8"
+    },
+    {
+      "name": "FlameMammoth.BodyPose31",
+      "address": "8D:C771",
+      "kind": "Data",
+      "bytes": 29,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 31.",
+      "sha256": "8ACDCD58A0524A9C9740246933F29DA09929E74DC7471F27921976F78E8D621B"
+    },
+    {
+      "name": "FlameMammoth.BodyPose32",
+      "address": "8D:C78E",
+      "kind": "Data",
+      "bytes": 29,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 32.",
+      "sha256": "BC097A1DB10AC55EAA2E73B98235B0C536827EF3E1408A5D8AE5E41ABE772B65"
+    },
+    {
+      "name": "FlameMammoth.BodyPose33",
+      "address": "8D:C7AB",
+      "kind": "Data",
+      "bytes": 29,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 33.",
+      "sha256": "7E8D91AF09BD1966843753A861DBC61940DD96402D8DAE98350AB5B513339B84"
+    },
+    {
+      "name": "FlameMammoth.BodyPose34",
+      "address": "8D:C7C8",
+      "kind": "Data",
+      "bytes": 33,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 34.",
+      "sha256": "4CDCE08FF62CE71CE7DC0C8763FE6EA9C835418A5B18DC9EB346CA2E0D04C88C"
+    },
+    {
+      "name": "FlameMammoth.BodyPose35",
+      "address": "8D:C7E9",
+      "kind": "Data",
+      "bytes": 29,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 35.",
+      "sha256": "FE131CB940DC07CCFCB7EE27951AD1E9635828E112C4E53BDE5B0AFF64829902"
+    },
+    {
+      "name": "FlameMammoth.BodyPose36",
+      "address": "8D:C806",
+      "kind": "Data",
+      "bytes": 25,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 36.",
+      "sha256": "6D7626F994B87395974F158948C0F180105A23ED8875AFE1CE68063AAE59823B"
+    },
+    {
+      "name": "FlameMammoth.BodyPose44",
+      "address": "8D:C806",
+      "kind": "Data",
+      "bytes": 25,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 44.",
+      "sha256": "6D7626F994B87395974F158948C0F180105A23ED8875AFE1CE68063AAE59823B"
+    },
+    {
+      "name": "FlameMammoth.BodyPose37",
+      "address": "8D:C81F",
+      "kind": "Data",
+      "bytes": 29,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 37.",
+      "sha256": "4D68467701FD72DB3EC33FCC82010E9375E7C42337779381134C48629603522B"
+    },
+    {
+      "name": "FlameMammoth.BodyPose38",
+      "address": "8D:C83C",
+      "kind": "Data",
+      "bytes": 33,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 38.",
+      "sha256": "87F49BE21F62D9700A896C09D6822C5C4FF17A2C14545A581A80B2542E6AA443"
+    },
+    {
+      "name": "FlameMammoth.BodyPose39",
+      "address": "8D:C85D",
+      "kind": "Data",
+      "bytes": 25,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 39.",
+      "sha256": "74F3FC4A6749B5B9CD989BB2075F460280D44F059289EF867A5013720B4DAB1D"
+    },
+    {
+      "name": "FlameMammoth.BodyPose40",
+      "address": "8D:C876",
+      "kind": "Data",
+      "bytes": 29,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 40.",
+      "sha256": "58435FC6B8CF0B303320D4177A267DEBE92B9D2B80B71016D7EEB23C1D432338"
+    },
+    {
+      "name": "FlameMammoth.BodyPose41",
+      "address": "8D:C893",
+      "kind": "Data",
+      "bytes": 25,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 41.",
+      "sha256": "3046DDD8B42C3D23DEEA10227E23D5019854DBAB53F57FAEEF4D9DF88FCB6604"
+    },
+    {
+      "name": "FlameMammoth.BodyPose42",
+      "address": "8D:C8AC",
+      "kind": "Data",
+      "bytes": 25,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 42.",
+      "sha256": "76829796775773745B3999F91A9BDC7C497FB6EE2530F2FD57C48B1E173B2533"
+    },
+    {
+      "name": "FlameMammoth.BodyPose43",
+      "address": "8D:C8C5",
+      "kind": "Data",
+      "bytes": 29,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 43.",
+      "sha256": "B23F986F61BA0DAB3FE06F672F3D48C47D6F7776278C9E742E1C9FCAA0E9069E"
+    },
+    {
+      "name": "FlameMammoth.BodyPose45",
+      "address": "8D:C8E2",
+      "kind": "Data",
+      "bytes": 33,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 45.",
+      "sha256": "A573E3E1D81283FCDDFB6B7B6E2577AF364BBF9EADD70184E1B574000AB418CF"
+    },
+    {
+      "name": "FlameMammoth.BodyPose46",
+      "address": "8D:C903",
+      "kind": "Data",
+      "bytes": 153,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 46.",
+      "sha256": "A137C4BE73E7636BED438B271170A8233A6542353BEFE08B1FDF8DB3D51164EB"
+    },
+    {
+      "name": "FlameMammoth.BodyPose47",
+      "address": "8D:C99C",
+      "kind": "Data",
+      "bytes": 153,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 47.",
+      "sha256": "A137C4BE73E7636BED438B271170A8233A6542353BEFE08B1FDF8DB3D51164EB"
+    },
+    {
+      "name": "FlameMammoth.BodyPose48",
+      "address": "8D:CA35",
+      "kind": "Data",
+      "bytes": 29,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 48.",
+      "sha256": "6F544BBAB48393522ED3DA5F3F90C6A5BC6039E79DC6BCDC5B71104B33107C5A"
+    },
+    {
+      "name": "FlameMammoth.BodyPose49",
+      "address": "8D:CA52",
+      "kind": "Data",
+      "bytes": 29,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 49.",
+      "sha256": "C9DF13B2C25F4ECC7C2D28516EB8956A00CF81F887B97FF83DE48E133C54EC28"
+    },
+    {
+      "name": "FlameMammoth.BodyPose50",
+      "address": "8D:CA6F",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 50.",
+      "sha256": "7A46F53717C190A56804300FE0B397DF060B3B34DBE18DC246A1953B96555419"
+    },
+    {
+      "name": "FlameMammoth.BodyPose51",
+      "address": "8D:CA74",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 51.",
+      "sha256": "47D319118D131B0CDC7C9C8CA922E34070924BD6396B9441639D0409AC99033B"
+    },
+    {
+      "name": "FlameMammoth.BodyPose52",
+      "address": "8D:CA79",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 52.",
+      "sha256": "48C5AAFAB7B48CB35636A5386975409B556203398BA8671F53F96283197D5B64"
+    },
+    {
+      "name": "FlameMammoth.BodyPose53",
+      "address": "8D:CA7E",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 53.",
+      "sha256": "464AC37695AF51844460D49EB3F01DB1E4D8EFA9A3CB1D4EC17CCAC55CDDF92E"
+    },
+    {
+      "name": "FlameMammoth.BodyPose54",
+      "address": "8D:CA83",
+      "kind": "Data",
+      "bytes": 37,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 54.",
+      "sha256": "39CC89EAC6B05F05777492BFEB640408333042974CF97ABE71AC59E6F8071018"
+    },
+    {
+      "name": "FlameMammoth.BodyPose55",
+      "address": "8D:CAA8",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 55.",
+      "sha256": "87C13833C21687A084D50FA185D44FE89476083D3FBC6B4F6C06A9FA8AC4A95A"
+    },
+    {
+      "name": "FlameMammoth.BodyPose56",
+      "address": "8D:CAB9",
+      "kind": "Data",
+      "bytes": 41,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 56.",
+      "sha256": "F995DC624F253957BC8D9D48B94541E429DC54DFE84D4D9193884F9BB7D5F461"
+    },
+    {
+      "name": "FlameMammoth.BodyPose57",
+      "address": "8D:CAE2",
+      "kind": "Data",
+      "bytes": 41,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 57.",
+      "sha256": "4D7D3663BC1C3EBC5593B45B8BE5B54E9DA4FAD5C4A69D1CC5DEE1B01601D2A6"
+    },
+    {
+      "name": "FlameMammoth.BodyPose58",
+      "address": "8D:CB0B",
+      "kind": "Data",
+      "bytes": 29,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 58.",
+      "sha256": "3CC93EBA520E85EB91EA23BE43A8E10F3724833432848CC5F6DB352CBF11909D"
+    },
+    {
+      "name": "FlameMammoth.BodyPose59",
+      "address": "8D:CB28",
+      "kind": "Data",
+      "bytes": 41,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 59.",
+      "sha256": "A14975C9D448B087EEA9DFC16D4EDA94003328DA6342F53D4196E73F946BDD22"
+    },
+    {
+      "name": "FlameMammoth.BodyPose60",
+      "address": "8D:CB51",
+      "kind": "Data",
+      "bytes": 45,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 60.",
+      "sha256": "ACF3DEB39C9ACAAEE6AB89CAC54898B156009C73DDAAA44B19FBED2F0B870DC4"
+    },
+    {
+      "name": "FlameMammoth.BodyPose61",
+      "address": "8D:CB7E",
+      "kind": "Data",
+      "bytes": 33,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 61.",
+      "sha256": "1A546EC1AC99A066870F691A2E38994FC6FDE46AA1D705C423A5DF98F908F5C6"
+    },
+    {
+      "name": "FlameMammoth.BodyPose62",
+      "address": "8D:CB9F",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 62.",
+      "sha256": "7D0C5B7DFA1D921C7290D1E52A81D45B92F71FAB257994D3A52D3307E40A2352"
+    },
+    {
+      "name": "FlameMammoth.BodyPose63",
+      "address": "8D:CBB0",
+      "kind": "Data",
+      "bytes": 29,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 63.",
+      "sha256": "89D5FE8C2CF3EC3DEE40771CE19D7E0435258D2B0B8F1DD98B3A2830A0D8C2D8"
+    },
+    {
+      "name": "FlameMammoth.BodyPose64",
+      "address": "8D:CBCD",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 64.",
+      "sha256": "4B4F63390C9D9EEF4FA80A77A4F1ACE76DDDB5CA0BA8DF73170CB33FC6F78AF7"
+    },
+    {
+      "name": "FlameMammoth.BodyPose65",
+      "address": "8D:CBD2",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 65.",
+      "sha256": "BF0330B8C16D40FE09BAEE627C704A131C85C32CDAA5D67791131E9ADC8C83B1"
+    },
+    {
+      "name": "FlameMammoth.BodyPose66",
+      "address": "8D:CBD7",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 66.",
+      "sha256": "4FB32D6DA20C32BA066CFEC21A50E6FE70C226204B716CB60B362C88CFD77B73"
+    },
+    {
+      "name": "FlameMammoth.BodyPose67",
+      "address": "8D:CBDC",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 67.",
+      "sha256": "A20F90C6551F39B1088300B770C907940E33DE738AAC56EA9261A21157E40FBE"
+    },
+    {
+      "name": "FlameMammoth.BodyPose68",
+      "address": "8D:CBE1",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 68.",
+      "sha256": "2AB7E2A8668EC928C9EA09CD1249BCF372FFB134A3B7098CC8FD6B8805BAA8EC"
+    },
+    {
+      "name": "FlameMammoth.BodyPose69",
+      "address": "8D:CBF2",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 69.",
+      "sha256": "13D9429848BA06C1977BC6B5D8DB736951289C3A73741BA50E5545CC68CB0A84"
+    },
+    {
+      "name": "FlameMammoth.BodyPose70",
+      "address": "8D:CC03",
+      "kind": "Data",
+      "bytes": 9,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 70.",
+      "sha256": "47EA59AFF3F2B8DC9A9608BC169AEF1444EE51FCDF4856AA7E757A5AE7DB6CEA"
+    },
+    {
+      "name": "FlameMammoth.FlamePose00",
+      "address": "8D:DB03",
+      "kind": "Data",
+      "bytes": 21,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 0.",
+      "sha256": "0202A9FAAA30BD263F404FE5D237ABD12CC9E19FD69E3678E85BFC5A2D9FF225"
+    },
+    {
+      "name": "FlameMammoth.FlamePose01",
+      "address": "8D:DB18",
+      "kind": "Data",
+      "bytes": 29,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 1.",
+      "sha256": "495758009160582C54662600171FA6A739712F92BEABD48C350ED68C7BA4DABD"
+    },
+    {
+      "name": "FlameMammoth.FlamePose02",
+      "address": "8D:DB35",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 2.",
+      "sha256": "A454D9E4F5EB23C63A9D27621678893915500C26ADBCAEC8C879D8BEE1897FE7"
+    },
+    {
+      "name": "FlameMammoth.FlamePose03",
+      "address": "8D:DB46",
+      "kind": "Data",
+      "bytes": 29,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 3.",
+      "sha256": "C09CDF55C4861D30430A1A5158D1AB2DFCF7BB6957B55E4EA9AEFAAE7041C0C7"
+    },
+    {
+      "name": "FlameMammoth.FlamePose04",
+      "address": "8D:DB63",
+      "kind": "Data",
+      "bytes": 21,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 4.",
+      "sha256": "36973B11DD474915057E35397EEB9858B4568E612034B41F627984182C243C4D"
+    },
+    {
+      "name": "FlameMammoth.FlamePose05",
+      "address": "8D:DB78",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 5.",
+      "sha256": "46067CCF5BBD83B74DAA0B437798932B184154B647A38993BB7BC6AE62265A20"
+    },
+    {
+      "name": "FlameMammoth.FlamePose10",
+      "address": "8D:DBD5",
+      "kind": "Data",
+      "bytes": 45,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 10.",
+      "sha256": "EB1F1BFC1D8F7CE748CE18035EFCD09B8235766E80A47EA8A4DD0CFBB68730B5"
+    },
+    {
+      "name": "FlameMammoth.FlamePose11",
+      "address": "8D:DC02",
+      "kind": "Data",
+      "bytes": 65,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 11.",
+      "sha256": "8D8BB28D67FB70368F48D14973752CC304D387C92D43CD1A2C939A25E6D8E66B"
+    },
+    {
+      "name": "FlameMammoth.FlamePose12",
+      "address": "8D:DC43",
+      "kind": "Data",
+      "bytes": 93,
+      "encoding": "count + OAM records",
+      "description": "Assembly for pose 12.",
+      "sha256": "A495D834EEC1C95442E59994442826488D27482D7794D159548BE1630D49AC14"
+    },
+    {
+      "name": "FlameMammoth.BodyScripts",
+      "address": "AF:A637",
+      "kind": "Data",
+      "bytes": 50,
+      "encoding": "u16le",
+      "description": "Relative selector offsets.",
+      "sha256": "7A3C1AF05A001D21BF3181E6027A6E133704546EF9A364ACF07C39C4C37D7A34"
+    },
+    {
+      "name": "FlameMammoth.BodySelector00",
+      "address": "AF:A673",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 0 including its signed loop delta.",
+      "sha256": "6DF852A6CC91842DCE0CD5297E1B33C27075676393A1A390A9D2426091511E3D"
+    },
+    {
+      "name": "FlameMammoth.BodySelector01",
+      "address": "AF:A678",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 1 including its signed loop delta.",
+      "sha256": "0498635827EB1ABEEF8C5A07E6482B883C6A93E7BEB5BF17751D9AC5677E3253"
+    },
+    {
+      "name": "FlameMammoth.BodySelector02",
+      "address": "AF:A681",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 2 including its signed loop delta.",
+      "sha256": "D2C8659D53EE7A706B58E4E5FDBB3FDF49216A5A78DCCA8E1811A072B800D5CC"
+    },
+    {
+      "name": "FlameMammoth.BodySelector03",
+      "address": "AF:A686",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 3 including its signed loop delta.",
+      "sha256": "B9B3C8BB1A29DAE93514288FD61A7EEF612EBBB0932061D08504E34C11546D44"
+    },
+    {
+      "name": "FlameMammoth.BodySelector04",
+      "address": "AF:A68B",
+      "kind": "Data",
+      "bytes": 11,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 4 including its signed loop delta.",
+      "sha256": "8536E22363C4AFDCD3F5C99121C0CFCDBEC00E2B57CF3842EBBC11F3AD50844E"
+    },
+    {
+      "name": "FlameMammoth.BodySelector05",
+      "address": "AF:A696",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 5 including its signed loop delta.",
+      "sha256": "4B539856D3DF6EC90D17A35F1E35409832923CB36A03B9C283EE6BF25E53EC0C"
+    },
+    {
+      "name": "FlameMammoth.BodySelector06",
+      "address": "AF:A6A7",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 6 including its signed loop delta.",
+      "sha256": "7446C8C293A25659D6465C4A0880305A7F9927C6DD49E8E199D9E1F38614AC7D"
+    },
+    {
+      "name": "FlameMammoth.BodySelector07",
+      "address": "AF:A6AC",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 7 including its signed loop delta.",
+      "sha256": "FFAD6EE806327CC4236826C34C2A36FB19FBEFDA8304F2898626741120010C46"
+    },
+    {
+      "name": "FlameMammoth.BodySelector08",
+      "address": "AF:A6B5",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 8 including its signed loop delta.",
+      "sha256": "50C47D87AF387244EC6FA4BE71AC55238216046AF04D2356384004B9C2BE1EF8"
+    },
+    {
+      "name": "FlameMammoth.BodySelector09",
+      "address": "AF:A6BA",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 9 including its signed loop delta.",
+      "sha256": "31E6DF8FB074BB11B93DDA6C587D0FBEAC49C096BA4BBB35EEA4E6192F30A353"
+    },
+    {
+      "name": "FlameMammoth.BodySelector10",
+      "address": "AF:A6BF",
+      "kind": "Data",
+      "bytes": 11,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 10 including its signed loop delta.",
+      "sha256": "BA387C57061E6CDF627BEF1AE1B1D4090A05F4400427A0D382781D675637EA09"
+    },
+    {
+      "name": "FlameMammoth.BodySelector11",
+      "address": "AF:A6CA",
+      "kind": "Data",
+      "bytes": 11,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 11 including its signed loop delta.",
+      "sha256": "65BE3D570E7DE02FBF440570F358A1CFBBFBD74979CCB7DFE209E568095842AB"
+    },
+    {
+      "name": "FlameMammoth.BodySelector12",
+      "address": "AF:A6D5",
+      "kind": "Data",
+      "bytes": 23,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 12 including its signed loop delta.",
+      "sha256": "65F376803E68C1A5EC679760CFC5F190C44DE364754524E4FF206EED29F82476"
+    },
+    {
+      "name": "FlameMammoth.BodySelector13",
+      "address": "AF:A6EC",
+      "kind": "Data",
+      "bytes": 53,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 13 including its signed loop delta.",
+      "sha256": "168A551462D33EE8FC728C4B9F6BA290C9D2788F7346707394C51272D836BE2A"
+    },
+    {
+      "name": "FlameMammoth.BodySelector14",
+      "address": "AF:A721",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 14 including its signed loop delta.",
+      "sha256": "652CF856F7600A063F8D14D38B082719D205950E036F9193F56905D3A60BB72F"
+    },
+    {
+      "name": "FlameMammoth.BodySelector15",
+      "address": "AF:A72F",
+      "kind": "Data",
+      "bytes": 23,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 15 including its signed loop delta.",
+      "sha256": "9C8B204F9D37D55D3CD90C1E578CD6A44B1BFF3AE8E1AD9BCB56D8547E8DCB5D"
+    },
+    {
+      "name": "FlameMammoth.BodySelector16",
+      "address": "AF:A738",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 16 including its signed loop delta.",
+      "sha256": "DBCA48665B251B2435030688B57672BDFA0CBF762A2E68E62890958026667C8A"
+    },
+    {
+      "name": "FlameMammoth.BodySelector17",
+      "address": "AF:A746",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 17 including its signed loop delta.",
+      "sha256": "27026FA4ECE3A8E19215ECAAE25DC7B5D34A0AD154A02F0193750A39F7962C63"
+    },
+    {
+      "name": "FlameMammoth.BodySelector18",
+      "address": "AF:A754",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 18 including its signed loop delta.",
+      "sha256": "A50740D1D4D9BD893DC7685DE7B270CDDBFF23D7AC0BD8CB34553FA10D4C05F2"
+    },
+    {
+      "name": "FlameMammoth.BodySelector19",
+      "address": "AF:A759",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 19 including its signed loop delta.",
+      "sha256": "49196A7EB676614AF87A3C13881CF290464C2BFE0FCE4D9DE499E7DC723994E1"
+    },
+    {
+      "name": "FlameMammoth.BodySelector20",
+      "address": "AF:A76A",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 20 including its signed loop delta.",
+      "sha256": "09711026DF174575A6999B35C2C08E508F60FDA7727A174A008D9A1004FBF31B"
+    },
+    {
+      "name": "FlameMammoth.BodySelector21",
+      "address": "AF:A772",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 21 including its signed loop delta.",
+      "sha256": "8190CDF8C75925A20D397F3D2A17940D79B56BA525B4A2355B16DA7BC084C916"
+    },
+    {
+      "name": "FlameMammoth.BodySelector22",
+      "address": "AF:A77A",
+      "kind": "Data",
+      "bytes": 50,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 22 including its signed loop delta.",
+      "sha256": "BEEEA3309D2FBF87EFC155499004712B6711D466543623E4772BF817E6892214"
+    },
+    {
+      "name": "FlameMammoth.BodySelector23",
+      "address": "AF:A7AC",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 23 including its signed loop delta.",
+      "sha256": "0145480E0568CE38CB5994B0FC54B1E1683E28CEF10A0F8D4BAEDC87AFB59AC9"
+    },
+    {
+      "name": "FlameMammoth.BodySelector24",
+      "address": "AF:A7BA",
+      "kind": "Data",
+      "bytes": 20,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 24 including its signed loop delta.",
+      "sha256": "12090BC7104D82374499DCEF08490EF57E8EE132968170AD6AEA0BC4BBD8FF6C"
+    },
+    {
+      "name": "FlameMammoth.FlameScripts",
+      "address": "AF:AA93",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "u16le",
+      "description": "Relative selector offsets.",
+      "sha256": "366FBCFEB0F74EBD92B651A62CF0495D0187BE3355812D5C541EA688044EF223"
+    },
+    {
+      "name": "FlameMammoth.FlameSelector00",
+      "address": "AF:AA99",
+      "kind": "Data",
+      "bytes": 26,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 0 including its signed loop delta.",
+      "sha256": "45236B222A00E5EFF5499DAADFB1ACE271347625BEE66A88CB847F755454E511"
+    },
+    {
+      "name": "FlameMammoth.FlameSelector02",
+      "address": "AF:AAC7",
+      "kind": "Data",
+      "bytes": 26,
+      "encoding": "duration,flags,pose,s16le loop",
+      "description": "Selector 2 including its signed loop delta.",
+      "sha256": "D95745159CB4244088E227D438253AB629D63B45CC3E05CCE1B855C4B6690A75"
+    }
+  ]
+}
