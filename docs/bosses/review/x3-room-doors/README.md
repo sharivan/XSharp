@@ -19,6 +19,37 @@ depends on the actual camera position. In Toxic Seahorse the special exit
 uses `PostCloseHoldFrames` to represent the water controller's 255-update
 release delay. This models the hold on X independently of the water effect.
 
+## Motion and release timing
+
+The [X2 hatch](../x2-intro-door/Logic.md) writes vertical speed at
+`$01:DD65`. The [X3 room door](Timing.md) writes horizontal speed at
+`$01:E191`. Both writes happen on the transition to open. The first
+displacement belongs to the next update. Each door advances just its own
+axis before comparing the camera position, including the update on which
+the two scroll coordinates match.
+
+The original LevelSmoke check waited two frames before reading speed.
+With the earlier implementation the first open update still reported
+4.5 pixels/update down at the X2 hatch and 1.46875 pixels/update right at
+the first Buffalo door. Those were the approach speeds in the test.
+The expected values are 192/256 down and 116/256 right. The room controller
+now applies each displacement once regardless of whether the chosen
+player profile runs physics before or after actors. The ordinary boss
+doors retain their player-driven motion.
+
+At the special Toxic Seahorse exit, `$01:E23B` restores horizontal speed
+and releases the camera-event mask on closure. The water controller
+retains the input hold until `$39:B876`. The stored speed must not move
+the waiting player. A headless regression touches a camera lock before
+and after closure and checks the held position and input for 255 updates.
+The last held update can release X before the pending player physics pass.
+At the Toxic Seahorse exit this previously produced an extra 376/256 pixel
+step to the right in the packaged test. The handoff now keeps the restored
+speed available until the next input update without displacing idle X.
+The test distinguishes a buffered turn from an unintended forward step.
+The packaged test runs this exit with X2 and X3 player profiles.
+This covers the split release timing independently of rendering the water.
+
 ## Trigger ordering
 
 The Genjibo area has a genuine conflicting write. At $03:E297 the lock at

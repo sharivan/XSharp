@@ -47,24 +47,47 @@ internal static class RoomDoorSmoke
             try { Until(() => door.State == BossDoorState.OPENING, 90); }
             finally { input(Keys.NONE); }
             int activation = frame;
+            var entrySpeed = player.Velocity.X;
             Require(player.CrossingBossDoor && player.InputLocked && sounds.Contains(0x36), "Missing lock or opening cue");
             CheckPanels(door.OpeningMaps);
             var entry = player.Origin;
             Until(() => door.State == BossDoorState.OPEN, 120);
             int opened = frame;
             Require(player.Origin == entry, "Player moved during opening");
-            Tick();
-            Tick();
             var speed = FixedSingle.FromSubpixels(floor ? 192 : 116);
-            Require((floor ? player.Velocity.Y : player.Velocity.X) == speed, "Incorrect crossing speed");
-            Until(() => door.State == BossDoorState.CLOSING, 330);
+            var motion = floor ? new Vector(0, speed) : new Vector(speed, 0);
+            do
+            {
+                var before = player.Origin;
+                bool finalStep = (floor ? camera.Top : camera.Left) == (floor ? origin.Y : origin.X) + 8;
+                Require((floor ? player.Velocity.Y : player.Velocity.X) == speed, "Incorrect crossing speed");
+                Tick();
+                Require(player.Origin == before + motion, $"Incorrect crossing displacement from {before}, expected {motion}");
+                Require((door.State == BossDoorState.CLOSING) == finalStep, "Incorrect scroll equality handoff");
+            } while (door.State == BossDoorState.OPEN && frame - opened < 330);
+            Require(door.State == BossDoorState.CLOSING, "Timed out during crossing");
             int closing = frame;
+            var closingX = player.Origin.X;
             Require((floor ? camera.Top : camera.Left) == (floor ? origin.Y : origin.X) + 8, "Wrong scroll target");
             CheckPanels(door.OpeningMaps);
             Until(() => door.State == BossDoorState.READY, 120);
             int closed = frame;
             CheckPanels(door.ClosingMaps);
-            Until(() => !player.CrossingBossDoor, 260);
+            Require(player.Origin.X == closingX, "Restoring speed added a horizontal step while closing");
+            if (!floor && door.PostCloseHoldFrames > 0)
+            {
+                var heldAt = player.Origin;
+                for (int i = 0; i < door.PostCloseHoldFrames; i++)
+                {
+                    Require(player.InputLocked && player.CrossingBossDoor && player.Velocity.X == entrySpeed,
+                        "The room exit must restore speed while holding input");
+                    Tick();
+                    Require(player.Origin == heldAt, "Stored speed displaced the held player");
+                }
+                Require(!player.CrossingBossDoor, "Post-close control was not released");
+            }
+            else
+                Until(() => !player.CrossingBossDoor, 260);
             Require(player.Origin.X > origin.X || floor, "Player stayed outside");
             Require(engine.CameraConstraintsBox.Width >= camera.Width, "Collapsed camera bounds");
             Console.WriteLine(JsonSerializer.Serialize(new { origin = origin.ToString(), activation, opening = opened - activation,

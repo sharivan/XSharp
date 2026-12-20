@@ -265,6 +265,16 @@ try {
                 $stage, $checkpoint, $option = $case.Split(' ')
                 $env:XSHARP_BUSTER = $stage.Split('/')[0].ToLowerInvariant()
                 $level = Join-Path $repo "XSharp.LevelSandbox/Assets/Levels/$stage.xlevel"
+                if ($option -eq 'room-doors') {
+                    $options = @($level, $checkpoint, "--$option") + $enemyAssets
+                    $name = "enemy-$($stage.Replace('/','-'))-$option"
+                    Invoke-PlayerStartupTest $name $options @{ XSHARP_PLAYER = $env:XSHARP_BUSTER }
+                    if ($stage -eq 'X3/04') {
+                        # The X2 profile runs player physics before the room controller.
+                        Invoke-PlayerStartupTest "$name-x2" $options @{ XSHARP_PLAYER = 'x2' }
+                    }
+                    continue
+                }
                 $arguments = @($env:XSHARP_TEST_LEVEL_SMOKE, $level, $checkpoint, "--$option") + $enemyAssets
                 if ($option -in 'eagle','penguin-rematch','rangda','boss-handoff') { $arguments += '--original-object-slots' }
                 if ($option -in 'octopus','chameleon' -and $stage -eq 'X1/11') { $arguments += '--original-object-slots' }

@@ -414,6 +414,10 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         Engine.Player.Animating = true;
         camera.StopMoving();
         LockDestination(camera);
+        // X2 $01:DD65 / X3 $01:E191 install speed on the last opening
+        // update. The room controller first integrates it on the next update.
+        if (SinglePanel)
+            SetCrossingSpeed();
         if (StartBossBattle && Engine.Boss is IBossRoomPreparation room)
             room.PrepareRoom();
         previousFocus = sampledFocus = (IsVerticalDoor ? Engine.Player.Origin.X : Engine.Player.Origin.Y).Floor();
@@ -429,15 +433,14 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         // The helper advances the gameplay seed once, even without a random effect.
         if (frameCounter == 0 && Engine.CurrentGame == OriginalGame.X1)
             Engine.RNG.NextValue();
+        // X2 $01:DD7D and X3 $01:E1BC integrate once, even on equality.
+        // Player physics may have run already, depending on the player profile.
+        if (SinglePanel)
+            Engine.Player.AdvanceRoomDoorCrossing(IsVerticalDoor);
         var scroll = IsVerticalDoor ? camera.Left : camera.Top;
         if (scroll == destination)
         {
-            // X2 $01:DD7D and X3 $01:E1BC integrate before checking equality.
-            if (SinglePanel)
-                Engine.Player.Origin += Engine.Player.DoorMotion;
-            if (FloorPanel)
-                Engine.Player.DoorMotion = Vector.NULL_VECTOR;
-            else
+            if (!FloorPanel)
                 Engine.Player.BeginDoorLanding();
             // The X2 scroll equality gate fixes X only. In a tall destination
             // the player can fall an entire screen while the panels close.
@@ -451,10 +454,9 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
             return;
         }
 
+        if (!SinglePanel)
+            SetCrossingSpeed();
         var direction = CrossDirection == BossDoorDirection.FORWARD ? 1 : -1;
-        var speed = (FloorPanel ? FixedSingle.FromSubpixels(192) : CROSSING_BOOS_DOOR_SPEED) * direction;
-        Engine.Player.DoorMotion = IsVerticalDoor ? (speed, 0) : (0, speed);
-        Engine.Player.Velocity = IsVerticalDoor ? (speed, entryVelocity.Y) : (entryVelocity.X, speed);
         var focus = sampledFocus;
         sampledFocus = (IsVerticalDoor ? Engine.Player.Origin.X : Engine.Player.Origin.Y).Floor();
         if (frameCounter > 0)
@@ -468,6 +470,16 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
             camera.SetOrigin(camera.Origin + (IsVerticalDoor ? new Vector(step, 0) : new Vector(0, step)), false);
         }
         previousFocus = focus;
+    }
+
+    private void SetCrossingSpeed()
+    {
+        var direction = CrossDirection == BossDoorDirection.FORWARD ? 1 : -1;
+        var speed = (FloorPanel ? FixedSingle.FromSubpixels(192) : CROSSING_BOOS_DOOR_SPEED) * direction;
+        Engine.Player.Velocity = IsVerticalDoor ? (speed, entryVelocity.Y) : (entryVelocity.X, speed);
+        // Standard doors leave the movement to the player physics pass.
+        Engine.Player.DoorMotion = SinglePanel ? Vector.NULL_VECTOR :
+            IsVerticalDoor ? (speed, 0) : (0, speed);
     }
 
     internal void OnStartClosing()
@@ -496,6 +508,10 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
             return;
         if (PostCloseHoldFrames > 0)
         {
+            // X3 $01:E23B releases the camera slots and restores horizontal
+            // speed immediately. The water controller still owns input.
+            if (RoomPanel)
+                Engine.Player.RestoreRoomExitSpeed(entryVelocity.X);
             holdRemaining = PostCloseHoldFrames;
             return;
         }
@@ -517,7 +533,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         if (FloorPanel)
             Engine.Player.Velocity = (0, entryVelocity.Y);
         else if (RoomPanel)
-            Engine.Player.Velocity = (entryVelocity.X, 0);
+            Engine.Player.RestoreRoomExitSpeed(entryVelocity.X);
         else if (IsVerticalDoor)
             Engine.Player.RestoreDoorControllerSpeed(entryVelocity);
         Engine.UnfreezeSprites();

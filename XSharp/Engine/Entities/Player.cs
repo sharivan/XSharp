@@ -4069,6 +4069,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     private bool HoldDoorLanding => !CrossingBossDoor && doorFloorReached && InputLocked && Engine.BossIntroducing;
     private bool resumeDoorIdle;
 
+    internal void AdvanceRoomDoorCrossing(bool horizontalMotion)
+    {
+        PlaceWithoutCollision(Origin + (horizontalMotion ? new Vector(Velocity.X, 0) : new Vector(0, Velocity.Y)));
+    }
+
     internal void RestoreDoorControllerSpeed(Vector entry)
     {
         // $81:E811 restores the speed registers for the handoff only. The
@@ -4157,6 +4162,16 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         jumping = false;
         baseHSpeed = Physics.WalkingSpeed;
         DoorMotion = Vector.NULL_VECTOR;
+    }
+
+    internal void RestoreRoomExitSpeed(FixedSingle entrySpeed)
+    {
+        DoorHoldsCameraTriggers = false;
+        Velocity = (entrySpeed, Velocity.Y);
+        // A delayed release happens in the door controller. The pending player
+        // physics pass must not turn the saved speed into an extra walking step.
+        if (!CrossingBossDoor && Standing)
+            resumeDoorIdle = true;
     }
 
     internal void StopBossDoorCrossing()
