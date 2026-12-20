@@ -45,7 +45,7 @@ doors. Omit OpeningMaps on a custom door to capture existing cells including
 empty ones. Later closings capture the live foreground. Opening restores
 the saved cells. AutoCross defaults to true for touch activation. With
 AutoCross false, or when triggered by the Open input, the door waits in
-Open until Close. OnOpen and OnClose fire on completion. The sprite uses
+Open until Close. See [door inputs and outputs](../entity-io-runtime.md#door-inputs-and-outputs) for lock behavior and animation callbacks. The sprite uses
 the foreground atlas at both closed animation endpoints on SDL and DX9.
 Intermediate frames still use the shared animation sheet. Per-game
 animation art and exact crossing timing require separate verification.

@@ -639,6 +639,8 @@ internal static class Program
                 return CheckAssetPrecache((ScriptedLevelEngine) engine);
             if (args.Contains("--ride-armor"))
                 return CheckRideArmor((ScriptedLevelEngine) engine, capturePath);
+            if (args.Contains("--door-outputs"))
+                return DoorOutputSmoke.Run(engine, keys => ((ScriptedLevelEngine) engine).Input = keys);
             if (args.Contains("--boss-room") || args.Contains("--boss-victory") || args.Contains("--boss-room-god"))
                 return CheckBossRoom((ScriptedLevelEngine) engine, capturePath, args.Contains("--boss-victory"), args.Contains("--boss-room-god"));
             if (capturePath != null)

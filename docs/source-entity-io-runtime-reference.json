@@ -16,9 +16,26 @@
       "path": "src/game/server/logicentities.cpp",
       "gitBlobSha1": "42b911006eba9559f50dcbe748c59738fa82a066",
       "sha256": "cbf8d12633a95ca6677164241ac46f898f22bb6dc702eaac05adaa78f2e47944"
+    },
+    {
+      "path": "src/game/server/doors.cpp",
+      "gitBlobSha1": "60ac7298c6079926c4a988f4bbb30a57a4c45f90",
+      "sha256": "5a6618119f76539cfd729769d3c647b635dd62bc5fe32ed5e33ad69b4e1cc485"
     }
   ],
   "reviewedSymbols": {
+    "doors.cpp": [
+      "CBaseDoor::DoorTouch",
+      "CBaseDoor::InputLock",
+      "CBaseDoor::InputUnlock",
+      "CBaseDoor::InputOpen",
+      "CBaseDoor::InputClose",
+      "CBaseDoor::InputToggle",
+      "CBaseDoor::DoorGoUp",
+      "CBaseDoor::DoorHitTop",
+      "CBaseDoor::DoorGoDown",
+      "CBaseDoor::DoorHitBottom"
+    ],
     "baseentity.cpp": [
       "CBaseEntity::InputFireUser1..4",
       "CBaseEntity::InputAddOutput"
@@ -35,6 +52,7 @@
   },
   "result": "OnUser channels retain input activator and use the receiving entity as caller. AddOutput parses connections/keyvalues; new actions prepend, zero fire count is unlimited, missing input means Use. Timer FireTimer owns its activator even on manual invocation.",
   "implementationNotes": [
+    "Door motion starts and endpoints have separate outputs. Locked touches retain the door as caller in XSharp.",
     "Uses existing XSharp typed schema, declared data properties and frame queue.",
     "Does not expose arbitrary CLR methods or private state.",
     "Preserves XSharp queue, delay and resource bounds and 2D map semantics."

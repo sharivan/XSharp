@@ -67,8 +67,16 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
     private Vector EffectOrigin => SinglePanel ? Origin : Origin - (0, 1);
     private NinetyRotation EffectRotation => IsVerticalDoor || FloorPanel ? NinetyRotation.ANGLE_0 : NinetyRotation.ANGLE_90;
 
-    [Output("OnOpen")] public event EntityEvent Opened;
-    [Output("OnClose")] public event EntityEvent Closed;
+    // Explicit activators keep deferred map outputs independent of the
+    // current input context. The existing C# callbacks keep their signatures.
+    [Output] public event EntityActivatorEvent OnOpen;
+    [Output] public event EntityActivatorEvent OnFullyOpen;
+    [Output] public event EntityActivatorEvent OnClose;
+    [Output] public event EntityActivatorEvent OnFullyClosed;
+    [Output] public event EntityActivatorEvent OnLockedUse;
+
+    public event EntityEvent Opened;
+    public event EntityEvent Closed;
     public event BossDoorEvent OpeningEvent;
     public event BossDoorEvent PlayerCrossingEvent;
     public event BossDoorEvent ClosingEvent;
@@ -135,6 +143,11 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
     [Property]
     public bool AutoCross { get; set; } = true;
 
+    [Property]
+    public bool Locked { get; set; }
+
+    private string touchActivator;
+    private bool lockedUseSent;
     private bool crossing;
     private long placementOrder;
     private Vector panelOrigin;
@@ -198,10 +211,27 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
             SetPanels(ResolvePanels(OpeningMaps));
     }
 
+    [Input("Lock")]
+    public void Lock() => Locked = true;
+
+    [Input("Unlock")]
+    public void Unlock() => Locked = false;
+
+    [Input("Toggle")]
+    public void Toggle()
+    {
+        if (Locked || crossing || Effect == null)
+            return;
+        if (State == BossDoorState.OPEN)
+            Close();
+        else
+            Open();
+    }
+
     [Input("Open")]
     public void Open()
     {
-        if (Effect != null && State == BossDoorState.READY)
+        if (!Locked && !crossing && Effect != null && State == BossDoorState.READY)
             State = BossDoorState.OPENING;
     }
 
@@ -259,6 +289,8 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        touchActivator = null;
+        lockedUseSent = false;
 
         // Native tests include the last integer pixel on each edge.
         Vector radius = RoomPanel ? (13, 12) : FloorPanel ? (12, 13) : (13, 13);
@@ -286,6 +318,13 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         base.OnDeath();
     }
 
+    protected override void OnStartTouch(Entity entity)
+    {
+        if (entity is Player)
+            lockedUseSent = false;
+        base.OnStartTouch(entity);
+    }
+
     protected override void OnTrigger(Entity entity)
     {
         base.OnTrigger(entity);
@@ -302,10 +341,21 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
             x.Teleporting || x.IsCaptured || (x.TakingDamage && !x.Blinking) ||
             (RoomPanel && (x.WallSliding || x.Origin.Y.Floor() <= Origin.Y - 8))))
             return;
+        if (entity is Player && Locked)
+        {
+            // Single panels retry admission every tick during one contact.
+            if (!lockedUseSent)
+            {
+                lockedUseSent = true;
+                OnLockedUse?.Invoke(this, entity);
+            }
+            return;
+        }
         base.OnStartTrigger(entity);
 
-        if (entity is Player player && State == BossDoorState.READY)
+        if (entity is Player player && !Locked && State == BossDoorState.READY)
         {
+            touchActivator = Engine.EntityOutputs.CaptureEntityIdentity(player);
             if (!AutoCross)
             {
                 Open();
@@ -354,9 +404,14 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         if (Effect != null && (ClosingMaps != null || !AwaysVisible))
             Effect.Visible = false;
 
+        var activator = touchActivator;
+        touchActivator = null;
         ClosedEvent?.Invoke(this);
         if (completedClosing)
+        {
+            OnFullyClosed?.Invoke(this, Engine.EntityOutputs.RestoreEntityIdentity(activator));
             Closed?.Invoke(this);
+        }
     }
 
     internal void OnStartOpening()
@@ -369,6 +424,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         }
         if (SinglePanel)
             PlayDoorSound(false);
+        OnOpen?.Invoke(this, this);
         OpeningEvent?.Invoke(this);
     }
 
@@ -406,6 +462,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
 
     internal void OnStartPlayerCrossing()
     {
+        OnFullyOpen?.Invoke(this, this);
         Opened?.Invoke(this);
         if (!crossing)
             return;
@@ -487,6 +544,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         if (SinglePanel)
             Effect.Origin = Origin + (IsVerticalDoor ? new Vector(16, 0) : new Vector(0, 16));
         PlayDoorSound(true);
+        OnClose?.Invoke(this, this);
         ClosingEvent?.Invoke(this);
     }
 

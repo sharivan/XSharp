@@ -247,6 +247,39 @@ See [the dialogue contract](development/configurable-capsules-and-dialogues.md)
 and `dialogue-input-validation.json`. These are XSharp interaction semantics;
 they are not a claim that the custom Markdown entity exists in Source or SNES.
 
+## Door inputs and outputs
+
+A `boss_door` accepts `Open`, `Close`, `Toggle`, `Lock` and `Unlock`. Its
+`Locked` property defaults to false. Locking blocks player entry, opening
+and toggling. An explicit close still works on an open manual door. A
+toggle acts only at rest. Movement inputs cannot reverse an animation or
+interrupt an automatic crossing, including its final control hold.
+
+| Output | When it fires | `!activator` |
+| --- | --- | --- |
+| `OnOpen` | Opening begins | Door |
+| `OnFullyOpen` | Opening finishes, before automatic travel | Door |
+| `OnClose` | Closing begins | Door |
+| `OnFullyClosed` | Closing finishes, excluding initial placement | Player who opened by touch, otherwise empty |
+| `OnLockedUse` | First eligible blocked player attempt per contact | Player |
+
+Custom maps that used `OnOpen` or `OnClose` for completion should switch to
+`OnFullyOpen` or `OnFullyClosed`. Existing C# callbacks keep their timing.
+The closing output stores a touch identity for one cycle, including across
+save/restore. A manual open never borrows the input sender's activator.
+
+The [Source SDK door controller](https://github.com/ValveSoftware/source-sdk-2013/blob/3e957b70b167929f120360115d359d1ecb4c1699/src/game/server/doors.cpp#L613-L1130)
+provides the movement phases and lock rules. XSharp keeps the door as
+`!caller` even for locked touches, where the SDK passes the touching entity
+as both arguments. Single-panel doors can retry admission on later ticks.
+Standard doors check entry on a new touch. XSharp retains its own panel
+animations, camera handoff and travel logic.
+
+`XSharp.LevelSmoke --penguin 2 --door-outputs` tests a manual cycle, a
+locked touch, an automatic crossing and its continuation from a save made
+during opening. The regression checks the ordered output values and both
+entity identities against the actual door state.
+
 ## Source and validation boundary
 
 The review uses Valve Source SDK2013 revision

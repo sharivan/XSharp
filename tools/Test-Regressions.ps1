@@ -132,6 +132,9 @@ try {
             Invoke-RegressionPhase 'demo-penguin-native-audio' 'dotnet' (@(
                 $env:XSHARP_TEST_LEVEL_SMOKE, '--penguin', '0', '--penguin-native-audio'
             ) + $demoAssets)
+            Invoke-RegressionPhase 'demo-door-outputs' 'dotnet' (@(
+                $env:XSHARP_TEST_LEVEL_SMOKE, '--penguin', '2', '--door-outputs'
+            ) + $demoAssets)
             Invoke-RegressionPhase 'demo-penguin-victory' 'dotnet' (@(
                 $env:XSHARP_TEST_LEVEL_SMOKE, '--penguin', '2', '--boss-victory'
             ) + $demoAssets)
