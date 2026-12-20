@@ -185,6 +185,9 @@ class NativeEventHandlersTests(unittest.TestCase):
                           (3712, -512), (3840, -1024), (3968, -2048), (4026, 0)])
         self.assertEqual(read(0x39BB9F, 17), bytes.fromhex("08 C2 30 AD E0 1F A0 40 04 4A 90 03 A0 80 04 8C 00"))
         self.assertEqual(read(0x39BBB1, 9), bytes.fromhex("A0 C0 04 4A 90 03 A0 80 04"))
+        self.assertEqual(read(0x04DB77, 5), bytes.fromhex("20 23 DC F0 27"))
+        self.assertEqual(read(0x04DC23, 29), bytes.fromhex(
+            "AD FF 09 29 7F F0 15 AD DA 09 C9 10 F0 0E C9 12 F0 0A C9 4A F0 06 C9 4C F0 02 C9 2C 60"))
         self.assertEqual(read(0x04DB7E, 8), bytes.fromhex("AD F2 09 0D F4 09 F0 1D"))
         for offset, expected in [(0x06E02B, 0x1A), (0x06E033, 2), (0x06E03B, 0x11)]:
             self.assertEqual(read(offset + 3, 1), bytes([expected]))

@@ -2152,8 +2152,14 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             foreach (var observer in playerObservers)
                 observer.BeforePlayerUpdate(Player);
         if (CanUpdateGameplayEntity(Player)) Player.DoFrame();
-        if (UpdatePlayerPhysicsBeforeActors && CanUpdateGameplayEntity(Player))
+        bool earlyMotion = UpdatePlayerPhysicsBeforeActors && CanUpdateGameplayEntity(Player);
+        if (earlyMotion)
         {
+            // External velocity is consumed and cleared in PostThink. A later push
+            // would miss entry and carry over after leaving or disabling the field.
+            foreach (var entity in aliveEntities)
+                if (entity.UpdateBeforePlayerMotion && CanUpdateGameplayEntity(entity) && CanUpdate(entity))
+                    entity.DoFrame();
             Player.PostThink();
             earlyPostThinkEntities.Add(Player);
             if (pendingMotionEffects != null) FinishPlayerMotion(Player);
@@ -2176,7 +2182,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                     earlyPostThinkEntities.Add(entity);
                 }
             }
-        DispatchRemainingActors(aliveEntities.OrderBy(Priority), initialFreeze, spritesFrozen);
+        var remaining = earlyMotion ? aliveEntities.Where(entity => !entity.UpdateBeforePlayerMotion) : aliveEntities;
+        DispatchRemainingActors(remaining.OrderBy(Priority), initialFreeze, spritesFrozen);
     }
 
     /// <summary>Optional content phase after the camera has consumed completed actor motion.</summary>

@@ -14,10 +14,8 @@ public enum TriggerActivators
 }
 
 /// <summary>Authored volumes fire on entry. Subsequent contacts use each volume's own policy.</summary>
-public abstract class ContactTrigger : BaseTrigger
+public abstract class EntryTrigger : BaseTrigger
 {
-    [Property] public TriggerActivators Activators { get; set; } = TriggerActivators.Player;
-
     // Keep TriggerEvent available to existing projects and CLR subscribers.
     [Output("OnTrigger"), XSharp.Serialization.NotSerializable]
     public event TriggerEvent Activated
@@ -25,6 +23,17 @@ public abstract class ContactTrigger : BaseTrigger
         add => TriggerEvent += value;
         remove => TriggerEvent -= value;
     }
+
+    protected override void OnStartTrigger(Entity entity)
+    {
+        base.OnStartTrigger(entity);
+        TryTrigger(entity);
+    }
+}
+
+public abstract class ContactTrigger : EntryTrigger
+{
+    [Property] public TriggerActivators Activators { get; set; } = TriggerActivators.Player;
 
     protected override bool CheckTouching(Entity entity)
     {
@@ -37,12 +46,6 @@ public abstract class ContactTrigger : BaseTrigger
         };
         return Enabled && (MaxTriggers == 0 || Triggers < MaxTriggers) &&
             (Activators & kind) != 0 && base.CheckTouching(entity);
-    }
-
-    protected override void OnStartTrigger(Entity entity)
-    {
-        base.OnStartTrigger(entity);
-        TryTrigger(entity);
     }
 
     protected static int RefireFrames(double seconds) =>

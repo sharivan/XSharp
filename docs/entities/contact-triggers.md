@@ -29,6 +29,26 @@ These rules apply to the five authored volumes above. Camera locks, splitters
 and other specialized triggers retain their own activation rules. A boss door's
 Toggle continues to operate the door.
 
+## Player currents
+
+Use `trigger_push` for a player-only current. Its rectangle contains the
+player's origin, including the top and left edges and excluding the bottom
+and right edges. Neighboring volumes can share a border without applying
+two impulses. Push is an external velocity vector in pixels per tick.
+OnlyMoving requires a nonzero stored velocity on at least one axis.
+A second current cannot satisfy this condition with external velocity alone.
+
+ExcludedStates accepts a comma-separated set of flags. None is the
+default. WallJump (1) covers the jump pose, WallSlide (2) the sliding
+pose, GroundArmFiring (4) either grounded super shot and Ladder (8)
+ladder movement and transitions. The two halves of the Toxic Seahorse
+current use the first three flags.
+
+OnTrigger and the activation count reflect each accepted nonzero push,
+including the first contact. A stopped player can start moving and receive
+the current without leaving it first. A blocked motion can still count as
+a push because the collision solver runs after the force is added.
+
 ## Occupancy and TouchTest
 
 Every BaseTrigger exposes these signals through the editor and entity I/O.

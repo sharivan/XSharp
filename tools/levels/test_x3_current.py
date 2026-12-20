@@ -36,6 +36,7 @@ class CurrentTests(unittest.TestCase):
                     continue
                 box = p["Hitbox"]
                 self.assertTrue(p["OnlyMoving"])
+                self.assertEqual("WallJump, WallSlide, GroundArmFiring", p["ExcludedStates"])
                 self.assertEqual(top, box["origin"]["y"])
                 self.assertEqual(64, box["maxs"]["y"])
                 self.assertEqual(0, p["Push"]["y"])

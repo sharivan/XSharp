@@ -261,6 +261,7 @@ try {
                 'X3/02 0 room-doors'
                 'X3/03 0 room-doors'
                 'X3/04 0 room-doors'
+                'X3/04 0 current-field'
                 'X3/05 0 room-doors'
                 'X3/06 0 room-doors'
                 'X3/07 0 room-doors'
@@ -273,7 +274,7 @@ try {
                 $stage, $checkpoint, $option = $case.Split(' ')
                 $env:XSHARP_BUSTER = $stage.Split('/')[0].ToLowerInvariant()
                 $level = Join-Path $repo "XSharp.LevelSandbox/Assets/Levels/$stage.xlevel"
-                if ($option -eq 'room-doors') {
+                if ($option -in 'room-doors','current-field') {
                     $options = @($level, $checkpoint, "--$option") + $enemyAssets
                     $name = "enemy-$($stage.Replace('/','-'))-$option"
                     Invoke-PlayerStartupTest $name $options @{ XSHARP_PLAYER = $env:XSHARP_BUSTER }
@@ -293,7 +294,7 @@ try {
                         ) + $enemyAssets) @{ XSHARP_PLAYER = 'x3'; XSHARP_BUSTER = 'x3'; XSHARP_PHYSICS = 'x3' }
                     }
                     if ($stage -eq 'X3/04') {
-                        # The X2 profile runs player physics before the room controller.
+                        # The X2 profile runs player physics before the map controllers.
                         Invoke-PlayerStartupTest "$name-x2" $options @{ XSHARP_PLAYER = 'x2' }
                     }
                     continue

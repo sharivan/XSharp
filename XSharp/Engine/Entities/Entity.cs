@@ -57,6 +57,9 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
     /// <summary>Stable controller phase within the ordinary entity pass; larger values run later.</summary>
     public virtual int ControllerPriority => 0;
 
+    /// <summary>Apply environmental forces before profiles that integrate player motion early.</summary>
+    internal virtual bool UpdateBeforePlayerMotion => false;
+
     /// <summary>
     /// Initializes a pending spawn after this update's controllers, without
     /// running its controller until the next update. Ordinary spawns stay deferred.

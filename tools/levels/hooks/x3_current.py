@@ -21,6 +21,7 @@ def apply(entries, repo):
             origin = {"x": x, "y": y}
             entities.append({"ClassName": "trigger_push", "Properties": {
                 "origin": origin, "targetname": target, "OnlyMoving": True, "Push": {"x": speed, "y": 0},
+                "ExcludedStates": "WallJump, WallSlide, GroundArmFiring",
                 "Hitbox": {"origin": origin, "mins": {"x": 0, "y": 0}, "maxs": {"x": width, "y": 64}}}})
         # The importer emits group 3 using the same terrain tables as the
         # other groups. Only the current shutdown is specific to this map.

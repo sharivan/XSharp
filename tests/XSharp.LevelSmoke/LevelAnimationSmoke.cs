@@ -5,6 +5,7 @@ using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Entities.Objects;
+using XSharp.Engine.Entities.Triggers;
 using XSharp.Math.Fixed.Geometry;
 
 internal static class LevelAnimationSmoke
@@ -79,7 +80,9 @@ internal static class LevelAnimationSmoke
     internal static int RunCurrentField(BaseEngine engine)
     {
         for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
-        var fields = engine.Entities.OfType<XSharp.Engine.Entities.Triggers.TriggerPush>().ToArray();
+        var fields = engine.Entities.OfType<TriggerPush>().ToArray();
+        const PushExclusions excluded = PushExclusions.WallJump | PushExclusions.WallSlide | PushExclusions.GroundArmFiring;
+        Require(fields.All(field => field.OnlyMoving && field.ExcludedStates == excluded), "Unexpected current filters.");
         Require(fields.Length == 12 && fields.All(field => field.Alive), "Missing current volumes.");
         var player = engine.Player;
         player.GodMode = true;
@@ -93,10 +96,13 @@ internal static class LevelAnimationSmoke
         engine.Camera.SetOrigin((3750, 1152), false);
         void Step(int y, int shift)
         {
+            long before = fields.Sum(field => (long)field.Triggers);
             player.Origin = (3750, y);
             player.Velocity = (0, 1);
             BaseEngine.RunSingleFrame();
-            Require(player.Origin.X == 3750 + shift && player.Velocity.X == 0,
+            Require(fields.Sum(field => (long)field.Triggers) == before + (shift == 0 ? 0 : 1),
+                $"Wrong number of current activations at {y}.");
+            Require(player.Origin.X == 3750 + shift && player.Velocity.X == 0 && player.ExternalVelocity == Vector.NULL_VECTOR,
                 $"Current at {y} expected {shift}, got {player.Origin}, velocity {player.Velocity}.");
         }
         Step(1136, -2);

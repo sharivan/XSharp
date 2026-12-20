@@ -144,10 +144,20 @@ passes 04:DC23. The independent cosmetic path starts at 39:BBF2.
 
 The X3/04 regeneration hook merges equal adjacent speeds and emits six
 trigger_push volumes per half. The player origin selects half-open bounds.
-OnlyMoving ignores stationary players. External velocity leaves stored
-velocity unchanged and goes through the host collision solver. The native
-direct position write, all state exemptions, the particle path and the
-exact phase of contact against walls still need frame comparisons.
+The call at 04:DB77 branches out on a zero result from 04:DC23. The
+routine masks HP at 09FF with 7F and rejects zero HP, then compares the
+state at 09DA with 10, 12, 4A, 4C and 2C (hex). At 04:DB7E the OR of
+09F2 and 09F4 rejects a stationary player. The generator sets OnlyMoving
+and excludes wall jump, wall slide and both grounded arm firing poses.
+Air shots remain eligible. The mapping of 2C on X3 still needs confirmation.
+The engine independently rejects mounted players.
+
+External velocity leaves stored velocity unchanged and goes through the
+host collision solver. The native direct position write, the particle
+path and the exact phase of contact against walls still need frame
+comparisons. test_native_event_handlers.py checks the call, predicates
+and table against the ROM. PushTriggerTests covers changes of pose during
+continuous contact, output counts and save-state restoration.
 
 03:C7B3 group 3 allocates two 1A receivers using rows 12 and 11 at
 06:BE51 + 16 * index. They share 07:B9C5 and set separate flags at
@@ -162,8 +172,13 @@ env_map_patch after 4/60 seconds. This preserves the edit after removal
 of the receiver. MapReplacements uses the same ordered relative X,Y,map
 triples and ReplacementTilemap lookup as func_breakable.
 
-LevelSmoke --current-field on X3/04 exercises loaded motion and a forced
-lower motor break, checking all ten cells before and after the delay.
+LevelSmoke --current-field on X3/04 exercises loaded motion with both
+X2 and X3 players and a forced lower motor break. It checks all ten cells
+before and after the delay. X2 integrates motion early, so the engine
+runs push volumes after player control and before that integration and
+skips them in the remaining actor pass. Otherwise the first push would
+arrive one update late and survive the motor shutdown. The test checks
+the activation count and that no unconsumed impulse remains.
 A separate test drives the available X1 Ride Armor's normal and dash fist
 against a configured receiver. Native X3 vehicle controls, other vehicle
 attacks, and motor debris still need verification.

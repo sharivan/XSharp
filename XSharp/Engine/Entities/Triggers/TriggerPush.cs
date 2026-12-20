@@ -2,11 +2,30 @@
 
 namespace XSharp.Engine.Entities.Triggers;
 
-[Entity("trigger_push")]
-public class TriggerPush : BaseTrigger
+[System.Flags]
+public enum PushExclusions
 {
+    None = 0,
+    WallJump = 1,
+    WallSlide = 2,
+    GroundArmFiring = 4,
+    Ladder = 8
+}
+
+[Entity("trigger_push")]
+public class TriggerPush : EntryTrigger
+{
+    internal override bool UpdateBeforePlayerMotion => true;
+
     [Property] public Vector Push { get; set; }
     [Property] public bool OnlyMoving { get; set; }
+
+    [Property]
+    public PushExclusions ExcludedStates
+    {
+        get => GetConfigurationValue(nameof(ExcludedStates), PushExclusions.None);
+        set => SetConfigurationValue(nameof(ExcludedStates), value);
+    }
 
     protected override bool CheckTouching(Entity entity)
     {
@@ -20,25 +39,22 @@ public class TriggerPush : BaseTrigger
                point.Y >= bounds.Top && point.Y < bounds.Bottom;
     }
 
-    private void ApplyPush(Entity entity)
+    protected override bool Activate(Entity entity)
     {
-        if (entity is not Player player || player.NoClip || player.Dying || player.PlayerSpawning ||
-            player.Teleporting || player.CrossingBossDoor || player.IsCaptured || player.MountedVehicle != null ||
+        if (entity is not Player player || Push == Vector.NULL_VECTOR || player.Health <= 0 ||
+            player.NoClip || player.Dying || player.PlayerSpawning || player.Teleporting ||
+            player.CrossingBossDoor || player.IsCaptured || player.MountedVehicle != null ||
             player.Static || (OnlyMoving && player.Velocity == Vector.NULL_VECTOR))
-            return;
+            return false;
+
+        var excluded = ExcludedStates;
+        if (((excluded & PushExclusions.WallJump) != 0 && player.State == PlayerState.WALL_JUMP) ||
+            ((excluded & PushExclusions.WallSlide) != 0 && player.WallSliding) ||
+            ((excluded & PushExclusions.GroundArmFiring) != 0 && player.IsGroundArmFiring) ||
+            ((excluded & PushExclusions.Ladder) != 0 && player.OnLadder))
+            return false;
 
         player.AddExternalVelocity(Push);
-    }
-
-    protected override void OnStartTrigger(Entity entity)
-    {
-        ApplyPush(entity);
-        base.OnStartTrigger(entity);
-    }
-
-    protected override void OnTrigger(Entity entity)
-    {
-        ApplyPush(entity);
-        base.OnTrigger(entity);
+        return true;
     }
 }
