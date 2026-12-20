@@ -2795,7 +2795,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 UnloadLevel();
 
                 CurrentStage = level;
-                Console.BeginMap(CurrentLevelDefinition?.Id ?? $"rom:{ROMPath}:{level}");
+                BeginMapIO(CurrentLevelDefinition?.Id ?? $"rom:{ROMPath}:{level}");
                 LevelLoading?.Invoke(this);
 
                 camera = Entities.Create<Camera>(new
@@ -4201,7 +4201,13 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (outputState != null)
             EntityOutputs.Restore(outputState);
         else
-            levelOutputSystem?.Bind();
+        {
+            if (levelOutputSystem != null)
+            {
+                levelOutputSystem.ResetSession();
+                levelOutputSystem.Bind();
+            }
+        }
         // A state may remove cached clips, so rebuild bank aliases before resuming playback.
         var nativeContexts = nativeSoundPlayback?.GetKnownContexts();
         nativeSoundPlayback = null;
@@ -4501,6 +4507,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             byte[] state = File.ReadAllBytes(fileName);
             var stateHost = (IDemoStateHost)this;
             XSharp.Serialization.SnapshotIO.Restore(state, stateHost.CaptureDemoState, stateHost.RestoreDemoState);
+            // A demo rewind and a rollback must resume the exact saved deadlines.
+            NotifyUserStateLoaded();
 
             ShowInfoMessage($"State #{slot} loaded.");
         }

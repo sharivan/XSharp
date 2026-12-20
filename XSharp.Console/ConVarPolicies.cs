@@ -3,6 +3,7 @@ namespace XSharp.CommandConsole;
 public sealed partial class DeveloperConsole
 {
     private string? mapIdentity;
+    public string? MapIdentity => mapIdentity;
     /// <summary>Trusted host identity. Local single-player consoles are administrators.
     /// Hosts must assign this from their authenticated session, never from command text.</summary>
     public bool Administrator { get; set; } = true;

@@ -21,6 +21,12 @@ internal static class EntityOutputSmoke
         MathCounter requester = engine.Entities.Create<MathCounter>();
         requester.TargetName = "io_requester";
         requester.Spawn();
+        LogicalAuto startup = engine.Entities.Create<LogicalAuto>(new { TargetName = "io_auto", GlobalState = "io_power" });
+        startup.Spawn();
+        EnvironmentGlobal power = engine.Entities.Create<EnvironmentGlobal>(new { TargetName = "io_gate", GlobalState = "io_power" });
+        power.Spawn();
+        MathCounter result = engine.Entities.Create<MathCounter>(new { TargetName = "io_global_result" });
+        result.Spawn();
         BaseEngine.RunSingleFrame();
         engine.EntityOutputs.Configure([new(Guid.NewGuid(), source.TargetName, "OnTimer", target.TargetName, "Increment", "7", 0.5, true)]);
         engine.EntityOutputs.Bind();
@@ -28,6 +34,7 @@ internal static class EntityOutputSmoke
         source.AddOutput("OnUser1 native_io_target:Increment:5:0.25:1");
         source.FireUser1();
         ScheduleQuery();
+        ScheduleMapActivation();
         using var saved = new MemoryStream();
         using (var writer = new BinaryWriter(saved, Encoding.UTF8, true))
             engine.Serialize(writer);
@@ -47,6 +54,7 @@ internal static class EntityOutputSmoke
             source.AddOutput("OnUser1 native_io_target:Increment:4:0.125:1");
             source.FireUser1();
             ScheduleQuery();
+            ScheduleMapActivation();
             engine.Demo.StartRecording(movie);
             expected = Trace(7);
             engine.Demo.StopRecording();
@@ -56,10 +64,51 @@ internal static class EntityOutputSmoke
             engine.Demo.StopPlayback();
         }
         finally { if (File.Exists(movie)) File.Delete(movie); }
-        Console.WriteLine("Entity I/O: full-engine delayed/once/runtime-owner queue restoration and 40-frame BK2 replay matched frame/RNG/target/queue on every observed frame; all eight audio channels remained output-muted.");
+        CheckUserLoad();
+        Console.WriteLine("Entity I/O passed full restore, 40-frame BK2 replay and explicit user load with global counters and muted channels.");
         return 0;
 
         MathCounter Counter(string name) => engine.Entities.OfType<MathCounter>().Single(c => c.TargetName == name);
+
+        void CheckUserLoad()
+        {
+            int slot = Random.Shared.Next(1000000, int.MaxValue);
+            string path = Path.Combine("sstates", $"state.{slot}");
+            Directory.CreateDirectory("sstates");
+            // Never overwrite an existing user slot, even if the random name collides.
+            var file = new FileStream(path, FileMode.CreateNew, FileAccess.Write);
+            try
+            {
+                using (file)
+                {
+                    saved.Position = 0;
+                    saved.CopyTo(file);
+                }
+                engine.Console.Variables["sv_cheats"].Set("1");
+                engine.LoadState(slot);
+            }
+            finally { File.Delete(path); }
+            if (engine.CurrentMapLoadReason != MapLoadReason.LoadGame)
+                throw new InvalidOperationException("The explicit slot load did not reactivate map logic.");
+            for (int frame = 0; frame < 20; frame++)
+                BaseEngine.RunSingleFrame();
+            if (Counter("io_global_result").Value != 19)
+                throw new InvalidOperationException("Manual loading must replace the pending transition with OnLoadGame.");
+        }
+
+        void ScheduleMapActivation()
+        {
+            var gate = engine.Entities.OfType<EnvironmentGlobal>().Single(g => g.TargetName == "io_gate");
+            var auto = engine.Entities.OfType<LogicalAuto>().Single(a => a.TargetName == "io_auto");
+            Counter("io_global_result").SetValueNoFire(0);
+            gate.TurnOn();
+            gate.SetCounter(15);
+            auto.AddOutput("OnMapTransition io_gate:AddToCounter:2:0:1");
+            auto.AddOutput("OnLoadGame io_gate:AddToCounter:4:0:1");
+            auto.AddOutput("OnMapSpawn io_gate:GetCounter::0:1");
+            gate.AddOutput("Counter io_global_result:SetValue::0:1");
+            auto.Activate(MapLoadReason.Transition);
+        }
 
         void ScheduleQuery()
         {
@@ -84,7 +133,7 @@ internal static class EntityOutputSmoke
                 if (i == 20) Counter("io_query").SetValue(6);
                 BaseEngine.RunSingleFrame();
                 var counter = engine.Entities.OfType<LogicalTimer>().Single(t => t.TargetName == "native_io_target");
-                rows.Add($"{engine.FrameCounter}:{engine.RNG.Value}:{counter.TickCounter}:{Counter("io_requester").Value}:{Counter("io_query").Value}:{engine.EntityOutputs.PendingCount}");
+                rows.Add($"{engine.FrameCounter}:{engine.RNG.Value}:{counter.TickCounter}:{Counter("io_requester").Value}:{Counter("io_query").Value}:{engine.EntityOutputs.PendingCount}:{Counter("io_global_result").Value}");
                 for (int channel = 0; channel < 8; channel++)
                     if (engine.GetSoundChannelByIndex(channel) is not NAudioSoundChannel { Muted: true, OutputVolume: 0 })
                         throw new InvalidOperationException("A smoke channel became audible.");
@@ -92,6 +141,8 @@ internal static class EntityOutputSmoke
             var source = engine.Entities.OfType<LogicalTimer>().Single(t => t.TargetName == "native_io_source");
             source.FireUser1();
             long actualCounter = engine.Entities.OfType<LogicalTimer>().Single(t => t.TargetName == "native_io_target").TickCounter;
+            if (Counter("io_global_result").Value != 17)
+                throw new InvalidOperationException("Global counter or map activation diverged during restore.");
             if (Counter("io_requester").Value != 6)
                 throw new InvalidOperationException("Lost query reply or repeated maximum after restore.");
             if (engine.EntityOutputs.PendingCount != 0 || actualCounter != initialCounter + 40 + expectedOutputContribution)

@@ -36,6 +36,22 @@ public partial class LevelEditorForm
         Need(counterDocument.Project.Entities.Single(e => e.Id == multi.Id).Properties["ShouldCompareToValue"]!.GetValue<bool>(),
             "Multi-compare did not persist its reference mode.");
 
+        var gate = new LevelEditing.ProjectEntity { ClassName = "env_global" };
+        counterDocument.AddEntity(gate);
+        var gateSchema = form.Definition(gate)?.Schema;
+        Need(gateSchema?.Inputs.Any(i => i.Name == "AddToCounter") == true &&
+            gateSchema.Outputs.Any(o => o.Name == "Counter"), "Missing global counter routing.");
+        var gateView = new EntityInspector(counterDocument, gate.Id, gateSchema);
+        gateView.GetProperties()["GlobalState"]!.SetValue(gateView, "power");
+        gateView.GetProperties()["InitializeOnSpawn"]!.SetValue(gateView, true);
+        var gateData = counterDocument.Project.Entities.Single(e => e.Id == gate.Id).Properties;
+        Need(gateData["GlobalState"]!.GetValue<string>() == "power" && gateData["InitializeOnSpawn"]!.GetValue<bool>(),
+            "Global state settings were not stored.");
+        var startup = new LevelEditing.ProjectEntity { ClassName = "logic_auto" };
+        var activationOutputs = form.Definition(startup)?.Schema?.Outputs.Select(o => o.Name).ToArray();
+        Need(activationOutputs?.Contains("OnMapSpawn") == true && activationOutputs.Contains("OnLoadGame") &&
+            activationOutputs.Contains("OnMapTransition"), "Missing map activation outputs.");
+
         var router = new LevelEditing.ProjectEntity { ClassName = "logic_case" };
         counterDocument.AddEntity(router);
         var caseSchema = form.Definition(router)?.Schema;

@@ -7,6 +7,7 @@ using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Logical;
 using XSharp.Serialization;
 
 namespace XSharp.Engine.IO;
@@ -30,7 +31,8 @@ public sealed partial class EntityOutputSystem
     private sealed record FireState(Guid Connection, string Source, int Count);
     private sealed record Snapshot(LevelOutputConnection[] Connections, Pending[] Pending, Guid[] Consumed, Identity[] Identities, long Order,
         AuthoredIdentity[] Authored = null, PropertyLink[] Links = null, Guid[] Isolated = null, string[] ManualFaults = null,
-        FireState[] FireCounts = null, string[] Warnings = null, RuntimeOwner[] RuntimeOwners = null);
+        FireState[] FireCounts = null, string[] Warnings = null, RuntimeOwner[] RuntimeOwners = null,
+        Dictionary<string, GlobalEntry> Globals = null, MapLoadReason LoadReason = MapLoadReason.NewGame);
     private sealed record Subscription(Entity Source, EventInfo Event, Delegate Handler);
     private sealed class SubscriptionComparer : IEqualityComparer<(Guid, Entity)>
     {
@@ -86,7 +88,12 @@ public sealed partial class EntityOutputSystem
     public IReadOnlyList<LevelOutputConnection> Connections => connections;
     public int PendingCount => pending.Count;
     public int IsolatedCount => isolated.Count + manualFaults.Count;
-    public bool HasState => connections.Count != 0 || pending.Count != 0 || propertyLinks.Count != 0 || authored.Count != 0 || manualFaults.Count != 0 || warnings.Count != 0 || identities.Count != 0;
+    // Owned by the level queue. Map changes reset subscriptions, not session globals.
+    internal const int MaxGlobals = 4096;
+    internal MapLoadReason LoadReason { get; set; }
+    internal Dictionary<string, GlobalEntry> Globals { get; } = new(StringComparer.Ordinal);
+    internal GlobalEntry GetGlobal(string name) => Globals.GetValueOrDefault(name);
+    public bool HasState => LoadReason != MapLoadReason.NewGame || Globals.Count != 0 || connections.Count != 0 || pending.Count != 0 || propertyLinks.Count != 0 || authored.Count != 0 || manualFaults.Count != 0 || warnings.Count != 0 || identities.Count != 0;
 
     public EntityOutputSystem(BaseEngine engine) : this(engine, null, null) { }
 
@@ -114,6 +121,12 @@ public sealed partial class EntityOutputSystem
         foreach (var item in subscriptions.Values)
             item.Event.RemoveEventHandler(item.Source, item.Handler);
         subscriptions.Clear();
+    }
+
+    internal void ResetSession()
+    {
+        Globals.Clear();
+        LoadReason = MapLoadReason.NewGame;
     }
 
     public void Reset()
@@ -787,7 +800,7 @@ public sealed partial class EntityOutputSystem
         authored.Where(p => Exists(p.Value)).Select(p => new AuthoredIdentity(p.Key, p.Value.Index)).ToArray(), propertyLinks.ToArray(), isolated.ToArray(), manualFaults.ToArray(),
         fireCounts.Where(p => entitiesByToken.TryGetValue(p.Key.Source, out var source) && Exists(source))
             .Select(p => new FireState(p.Key.Connection, p.Key.Source, p.Value)).ToArray(), warnings.ToArray(),
-        runtimeOwners.Select(p => new RuntimeOwner(p.Key, p.Value)).ToArray()));
+        runtimeOwners.Select(p => new RuntimeOwner(p.Key, p.Value)).ToArray(), Globals.Count == 0 ? null : Globals, LoadReason));
     }
 
     public void Restore(string json)
@@ -831,7 +844,15 @@ public sealed partial class EntityOutputSystem
             if (call.Connection == Guid.Empty)
                 ValidateSelector(call.DirectTarget, call.DirectInput);
         }
+        if (!Enum.IsDefined(snapshot.LoadReason) || snapshot.Globals != null && (snapshot.Globals.Count > MaxGlobals ||
+            snapshot.Globals.Any(p => string.IsNullOrWhiteSpace(p.Key) || !Enum.IsDefined(p.Value.State))))
+            throw new InvalidDataException("Invalid global entity state.");
         Configure(snapshot.Connections);
+        LoadReason = snapshot.LoadReason;
+        Globals.Clear();
+        if (snapshot.Globals != null)
+            foreach (var entry in snapshot.Globals)
+                Globals.Add(entry.Key, entry.Value);
         pending.UnionWith(snapshot.Pending);
         legacyConsumed.UnionWith(snapshot.Consumed);
         order = snapshot.Order;

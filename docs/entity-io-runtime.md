@@ -226,6 +226,12 @@ See [counter inputs, limits and delayed replies](entities/math-counter.md)
 for the distinction between OnGetValue and OutGetValue, dynamic limits,
 disabled counters and silent assignments.
 
+## Map activation
+
+See [map activation and global state](entities/map-lifecycle.md) for
+`logic_auto`, `env_global`, the order of load events and the distinction
+between loading a state slot and resuming a recorded demo.
+
 ## Physical layout input and dialogue outputs
 
 An entity's physical layout-input callback runs with that entity as self,
