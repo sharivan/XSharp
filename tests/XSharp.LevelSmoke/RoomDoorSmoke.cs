@@ -8,6 +8,44 @@ using Keys = XSharp.Engine.Keys;
 
 internal static class RoomDoorSmoke
 {
+    internal static void CheckStandardClosing(BaseEngine engine)
+    {
+        var sheet = engine.GetSpriteSheetByName("BoosDoor");
+        var closing = sheet.GetFrameSequence("Closing");
+        int expected = engine.CurrentGame == OriginalGame.X1 ? 85 : 52;
+        if (closing.Count != expected)
+            throw new InvalidOperationException($"{engine.CurrentGame}/{engine.CurrentStage:D2} expected {expected} closing ticks, got {closing.Count}.");
+
+        var opening = sheet.GetFrameSequence("Opening");
+        if (engine.CurrentGame == OriginalGame.X1)
+        {
+            var crossing = sheet.GetFrameSequence("PlayerCrossing")[0];
+            for (int i = 0; i < 17; i++)
+                if (closing[i] != crossing)
+                    throw new InvalidOperationException($"X1 crossing pose ended early at tick {i}.");
+
+            // First tick of each pose after the initial hold, in the original X1 sheet.
+            (int Tick, int Left)[] changes = [
+                (17, 288), (21, 256), (25, 192), (27, 224), (31, 192), (33, 64),
+                (49, 96), (53, 128), (57, 160), (61, 64), (65, 96), (69, 128),
+                (73, 160), (77, 192), (79, 224), (83, 192)
+            ];
+            for (int i = 17, pose = 0; i < closing.Count; i++)
+            {
+                if (pose + 1 < changes.Length && changes[pose + 1].Tick == i)
+                    pose++;
+                if (closing[i].SourceBox.Left != changes[pose].Left)
+                    throw new InvalidOperationException($"X1 incorrect closing pose at tick {i}.");
+            }
+        }
+        else
+        {
+            for (int i = 0; i < closing.Count; i++)
+                if (closing[i].SourceBox.Left != opening[opening.Count - 1 - i].SourceBox.Left)
+                    throw new InvalidOperationException($"{engine.CurrentGame} incorrect closing pose at tick {i}.");
+        }
+    }
+
     internal static int Run(BaseEngine engine, Action<Keys> input)
     {
         bool floor = engine.CurrentGame == OriginalGame.X2;

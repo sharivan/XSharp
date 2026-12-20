@@ -89,8 +89,17 @@ loading. The engine reuses existing sheets, adds the horizontal sheet on
 X2/00 and the room sheet on X3, and prepares the incoming sound context.
 A standalone X1 demo still has no dependency on either special sheet.
 
+The standard vertical door also shares its sheet across games. Before the
+fix, X1/08 followed by X2/00 retained the 85-tick X1 closing sequence.
+Starting in X2/01 and switching to X1/08 retained only 52 ticks. Each map
+now rebuilds the closing sequence from cached poses. X1 counts the entry
+tick plus the 84 updates described above. X2 and X3 keep the existing
+52-tick reverse of the opening sequence. This checks consistency with
+a fresh load, without a new ROM timing measurement for X2 and X3.
+
 The LevelSmoke --room-doors option accepts repeated --switch-level paths
-in load order and exercises the doors on the final map. Test-Regressions
-runs X2/01 to X2/00 and X1/08 to X2/00 to X3/01 to X2/00 to X3/01.
+in load order, checks every standard closing pose on each map, and exercises
+the doors on the final map. Test-Regressions runs X2/01 to X2/00 and
+X1/08 to X2/00 to X3/01 to X1/08 to X2/00 to X3/01.
 These checks use the same LoadLevelPackage entry point as the selector.
 They verify the map change and controlled crossings, without UI automation.

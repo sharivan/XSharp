@@ -19,12 +19,12 @@ internal class BossDoorSprite : Sprite, IFSMEntity<BossDoorState>
     {
         // The cache outlives the map. A previous stage may have needed only
         // the standard sheet, even when it belonged to the same game.
-        if (Engine.GetSpriteSheetByName(StandardSheet) == null)
-            PrecacheStandardDoor();
+        var sheet = Engine.GetSpriteSheetByName(StandardSheet) ?? PrecacheStandardDoor();
+        PrepareStandardClosing(sheet, Engine.CurrentGame);
         PrecacheLevelPanels();
     }
 
-    private static void PrecacheStandardDoor()
+    private static SpriteSheet PrecacheStandardDoor()
     {
         var spriteSheet = Engine.CreateSpriteSheet(StandardSheet, true, true);
         spriteSheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource("Sprites.Objects.BossDoor.png");
@@ -64,49 +64,36 @@ internal class BossDoorSprite : Sprite, IFSMEntity<BossDoorState>
         sequence = spriteSheet.AddFrameSquence("Closing");
         sequence.OriginOffset = -bossDoorHitbox.Mins;
         sequence.Hitbox = bossDoorHitbox;
-        // X1 door slot $1688, cursor $169C, closing frames $B055..$B085.
-        if (Engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X1)
+        spriteSheet.ReleaseCurrentTexture();
+        return spriteSheet;
+    }
+
+    private static void PrepareStandardClosing(SpriteSheet sheet, OriginalGame game)
+    {
+        // Keep the sequence object and reuse its already uploaded poses across map switches.
+        var opening = sheet.GetFrameSequence("Opening");
+        var closing = sheet.GetFrameSequence("Closing");
+        closing.Clear();
+        if (game != OriginalGame.X1)
         {
-            // State entry consumes the first animation tick on the crossing update.
-            sequence.AddRepeated(spriteSheet.GetFrameSequence("PlayerCrossing")[0], 1 + 16);
-            sequence.AddFrame(0, 0, 288, 0, 32, 48, 4);
-            sequence.AddFrame(0, 0, 256, 0, 32, 48, 4);
-            sequence.AddFrame(0, 0, 192, 0, 32, 48, 2);
-            sequence.AddFrame(0, 0, 224, 0, 32, 48, 4);
-            sequence.AddFrame(0, 0, 192, 0, 32, 48, 2);
-            sequence.AddFrame(0, 0, 64, 0, 32, 48, 16);
-            sequence.AddFrame(0, 0, 96, 0, 32, 48, 4);
-            sequence.AddFrame(0, 0, 128, 0, 32, 48, 4);
-            sequence.AddFrame(0, 0, 160, 0, 32, 48, 4);
-            sequence.AddFrame(0, 0, 64, 0, 32, 48, 4);
-            sequence.AddFrame(0, 0, 96, 0, 32, 48, 4);
-            sequence.AddFrame(0, 0, 128, 0, 32, 48, 4);
-            sequence.AddFrame(0, 0, 160, 0, 32, 48, 4);
-            sequence.AddFrame(0, 0, 192, 0, 32, 48, 2);
-            sequence.AddFrame(0, 0, 224, 0, 32, 48, 4);
-            sequence.AddFrame(0, 0, 192, 0, 32, 48, 2);
-        }
-        else
-        {
-            sequence.AddFrame(0, 0, 288, 0, 32, 48, 4);
-            sequence.AddFrame(0, 0, 256, 0, 32, 48, 4);
-            sequence.AddFrame(0, 0, 96, 0, 32, 48, 2);
-            sequence.AddFrame(0, 0, 128, 0, 32, 48, 4);
-            sequence.AddFrame(0, 0, 96, 0, 32, 48, 2);
-            sequence.AddFrame(0, 0, 224, 0, 32, 48, 2);
-            sequence.AddFrame(0, 0, 192, 0, 32, 48, 4);
-            sequence.AddFrame(0, 0, 160, 0, 32, 48, 2);
-            sequence.AddFrame(0, 0, 64, 0, 32, 48, 4);
-            sequence.AddFrame(0, 0, 224, 0, 32, 48, 4);
-            sequence.AddFrame(0, 0, 192, 0, 32, 48, 4);
-            sequence.AddFrame(0, 0, 160, 0, 32, 48, 4);
-            sequence.AddFrame(0, 0, 64, 0, 32, 48, 2);
-            sequence.AddFrame(0, 0, 128, 0, 32, 48, 4);
-            sequence.AddFrame(0, 0, 96, 0, 32, 48, 2);
-            sequence.AddFrame(0, 0, 64, 0, 32, 48, 4);
+            for (int i = opening.Count - 1; i >= 0; i--)
+                closing.Add(opening[i]);
+            return;
         }
 
-        spriteSheet.ReleaseCurrentTexture();
+        // X1 door slot $1688, cursor $169C, closing frames $B055..$B085.
+        // State entry consumes the first animation tick on the crossing update.
+        closing.AddRepeated(sheet.GetFrameSequence("PlayerCrossing")[0], 1 + 16);
+        var poses = new SpriteSheet.Frame[10];
+        for (int i = 0; i < opening.Count; i++)
+            poses[(int)opening[i].SourceBox.Left / 32] = opening[i];
+
+        System.ReadOnlySpan<(int Column, int Ticks)> timing = [
+            (9, 4), (8, 4), (6, 2), (7, 4), (6, 2), (2, 16), (3, 4), (4, 4),
+            (5, 4), (2, 4), (3, 4), (4, 4), (5, 4), (6, 2), (7, 4), (6, 2)
+        ];
+        foreach (var (column, ticks) in timing)
+            closing.AddRepeated(poses[column], ticks);
     }
 
     private static void PrecacheLevelPanels()

@@ -289,7 +289,7 @@ try {
                         $intro = Join-Path $repo 'XSharp.LevelSandbox/Assets/Levels/X2/00.xlevel'
                         Invoke-PlayerStartupTest 'room-doors-round-trip' (@(
                             $firstLevel, '0', '--room-doors', "--switch-level=$intro", "--switch-level=$level",
-                            "--switch-level=$intro", "--switch-level=$level"
+                            "--switch-level=$firstLevel", "--switch-level=$intro", "--switch-level=$level"
                         ) + $enemyAssets) @{ XSHARP_PLAYER = 'x3'; XSHARP_BUSTER = 'x3'; XSHARP_PHYSICS = 'x3' }
                     }
                     if ($stage -eq 'X3/04') {

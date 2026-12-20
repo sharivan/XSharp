@@ -194,10 +194,12 @@ internal static class Program
             var engine = BaseEngine.Engine;
             if (args.Contains("--room-doors"))
             {
+                RoomDoorSmoke.CheckStandardClosing(engine);
                 foreach (string option in args.Where(a => a.StartsWith("--switch-level=")))
                 {
                     for (int i = 0; i < 8; i++) BaseEngine.RunSingleFrame();
                     engine.LoadLevelPackage(option["--switch-level=".Length..]);
+                    RoomDoorSmoke.CheckStandardClosing(engine);
                 }
             }
             if (args.Contains("--demo-assets-only"))
