@@ -1,4 +1,6 @@
-﻿using XSharp.Engine.Collision;
+﻿using System.Linq;
+using XSharp.Engine.Content;
+using XSharp.Engine.Collision;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -92,6 +94,55 @@ internal class BossDoorSprite : Sprite, IFSMEntity<BossDoorState>
         }
 
         spriteSheet.ReleaseCurrentTexture();
+
+        // Native actors animate one panel. The other half is already the open map.
+        if (Engine.CurrentGame == OriginalGame.X3)
+        {
+            // $3F:DB5D, assembly $4C. The return selector holds the first pose one tick longer.
+            (int Pose, int Ticks)[] opening = [
+                (0, 6), (1, 6), (2, 16), (4, 4), (5, 4), (6, 4), (2, 4), (4, 4), (5, 4),
+                (6, 4), (2, 4), (3, 4), (2, 4), (3, 4), (2, 5), (7, 5), (8, 5), (9, 5)
+            ];
+            var closing = opening.Reverse().ToArray();
+            closing[0] = (9, 6);
+            PrecachePanels("RoomDoor", "Objects/X3/RoomDoor.png", 16, 48, opening, closing);
+        }
+        else if (Engine.CurrentGame == OriginalGame.X2 && Engine.CurrentStage == 0)
+        {
+            // $2F:C8E9 and $2F:C91E. Atlas cell zero is native pose 9.
+            PrecachePanels("HorizontalDoor", "Objects/X2/HorizontalDoor.png", 48, 16,
+                [(0, 4), (4, 2), (5, 4), (4, 2), (1, 4), (2, 4), (3, 4), (0, 4),
+                 (1, 2), (2, 4), (3, 2), (4, 2), (5, 4), (4, 2), (6, 4), (7, 4)],
+                [(8, 16), (7, 4), (6, 4), (4, 2), (5, 4), (4, 2), (0, 16), (1, 4),
+                 (2, 4), (3, 4), (0, 4), (1, 4), (2, 4), (3, 4), (4, 2), (5, 4)]);
+        }
+    }
+
+    private static void PrecachePanels(string name, string path, int width, int height,
+        (int Pose, int Ticks)[] opening, (int Pose, int Ticks)[] closing)
+    {
+        var sheet = Engine.CreateSpriteSheet(name, true, true);
+        sheet.CurrentTexture = Engine.CreateImageTextureFromAsset(path);
+        Add("Closed", [(0, 1)]);
+        Add("Opening", opening);
+        Add("PlayerCrossing", [(opening[^1].Pose, 1)]);
+        Add("Closing", closing);
+        sheet.ReleaseCurrentTexture();
+
+        void Add(string sequenceName, (int Pose, int Ticks)[] poses)
+        {
+            var sequence = sheet.AddFrameSquence(sequenceName);
+            sequence.OriginOffset = (width / 2, height / 2);
+            sequence.Hitbox = new Box(Vector.NULL_VECTOR, (-width / 2, -height / 2), (width / 2, height / 2));
+            // The engine advances animation once on the state-entry update.
+            // The native selector starts counting on the following update.
+            for (int i = 0; i < poses.Length; i++)
+            {
+                var (pose, ticks) = poses[i];
+                int entry = i == 0 && poses.Length > 1 ? 1 : 0;
+                sequence.AddFrame(0, 0, pose * width, 0, width, height, ticks + entry, poses.Length == 1);
+            }
+        }
     }
     #endregion
 
@@ -124,16 +175,29 @@ internal class BossDoorSprite : Sprite, IFSMEntity<BossDoorState>
         SetAnimationNames("Closed", "Opening", "PlayerCrossing", "Closing");
 
         SetupStateArray<BossDoorState>();
-        RegisterState(BossDoorState.READY, OnStartClosed, "Closed");
+        RegisterState(BossDoorState.READY, OnStartClosed, OnReady, null, "Closed");
         RegisterState(BossDoorState.OPENING, OnStartOpening, OnOpening, null, "Opening");
         RegisterState(BossDoorState.OPEN, OnStartPlayerCrossing, OnPlayerCrossing, null, "PlayerCrossing");
         RegisterState(BossDoorState.CLOSING, OnStartClosing, null, OnEndClosing, "Closing");
+    }
+
+    protected override void OnCreateResources()
+    {
+        if (!ResourcesCreated && Door != null)
+            SpriteSheetName = Door.RoomPanel ? "RoomDoor" : Door.FloorPanel ? "HorizontalDoor" : "BoosDoor";
+        base.OnCreateResources();
     }
 
     protected override void RenderAnimation(IRenderTarget target, Animation animation)
     {
         // Both endpoints use the live tiles and palette of the placed door.
         var owner = Door;
+        if (owner?.SinglePanel == true)
+        {
+            if (State is BossDoorState.OPENING or BossDoorState.CLOSING)
+                base.RenderAnimation(target, animation);
+            return;
+        }
         if (owner?.ClosingMaps != null && Engine.ForegroundTilemap != null &&
             ((State == BossDoorState.OPENING && animation.CurrentFrame == 0) ||
              (State == BossDoorState.CLOSING && animation.CurrentFrame == animation.SequenceLength - 1)))
@@ -164,6 +228,11 @@ internal class BossDoorSprite : Sprite, IFSMEntity<BossDoorState>
     {
         CollisionData = Door?.ClosingMaps != null ? CollisionData.NONE : CollisionData.SOLID;
         Door?.OnStartClosed(lastState?.ID == (int) BossDoorState.CLOSING);
+    }
+
+    private void OnReady(EntityState state, long frameCounter)
+    {
+        Door?.AdvanceHold();
     }
 
     private void OnStartOpening(EntityState state, EntityState lastState)

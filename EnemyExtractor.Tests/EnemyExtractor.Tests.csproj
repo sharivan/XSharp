@@ -9,6 +9,8 @@
   <ItemGroup>
     <None Include="../docs/bosses/review/crush-crawfish/runtime-art.json;../XSharp.Bosses.X3/Assets/Enemies/CrushCrawfish.json;../XSharp.Bosses.X3/Assets/Enemies/CrushCrawfish.png" Link="Fixtures/CrushCrawfish/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/bosses/review/tunnel-rhino/runtime-art.json;../XSharp.Bosses.X3/Assets/Enemies/TunnelRhino.json;../XSharp.Bosses.X3/Assets/Enemies/TunnelRhino.png" Link="Fixtures/TunnelRhino/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../XSharp.Assets.X2/Objects/HorizontalDoor.png" Link="Fixtures/HorizontalDoor.png" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../XSharp.Assets.X3/Objects/RoomDoor.png" Link="Fixtures/RoomDoor.png" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/bosses/review/neon-tiger/runtime-art.json;../XSharp.Bosses.X3/Assets/Enemies/NeonTiger*.json;../XSharp.Bosses.X3/Assets/Enemies/NeonTiger*.png" Link="Fixtures/NeonTiger/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp/Engine/Players/X3GravityWellData.g.cs" Link="Fixtures/X3GravityWellData.g.cs" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp/Engine/Players/X3TriadThunderData.g.cs" Link="Fixtures/X3TriadThunderData.g.cs" CopyToOutputDirectory="PreserveNewest" />

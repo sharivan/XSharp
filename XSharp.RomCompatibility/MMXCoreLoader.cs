@@ -1,4 +1,5 @@
 ﻿using XSharp.Engine.Collision;
+using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Entities.Triggers;
 using XSharp.Engine.World;
 using XSharp.Graphics;
@@ -340,11 +341,25 @@ public class MMXCoreLoader : MMXCore, XSharp.Engine.IO.IRomLevelRuntime
                                 Engine.AddSubTank((info.xpos, info.ypos));
                                 break;
 
+                            case 0x06 when Type == 1 && Level == 0:
+                            case 0x11 when Type == 2:
                             case 0x07:
-                                var door = Engine.AddBossDoor(info.eventSubId, (info.xpos, info.ypos)).Target;
-                                var doorMaps = ReadBossDoorMaps(info.eventSubId);
+                                var doorMaps = ReadBossDoorMaps(info.eventId, info.eventSubId);
+                                var door = Engine.AddBossDoor(doorMaps.SecondDoor ? (byte)0x80 : (byte)0, (info.xpos, info.ypos)).Target;
                                 door.OpeningMaps = doorMaps.Opening;
                                 door.ClosingMaps = doorMaps.Closing;
+                                if (info.eventId == 0x06)
+                                {
+                                    door.Orientation = BossDoorOrientation.HORIZONTAL;
+                                    door.FinalSound = doorMaps.FinalSound;
+                                    door.MaximumScroll = doorMaps.MaximumScroll;
+                                }
+                                else if (info.eventId == 0x11)
+                                {
+                                    door.Style = BossDoorStyle.Room;
+                                    if (doorMaps.PostCloseHoldFrames != 0)
+                                        door.PostCloseHoldFrames = doorMaps.PostCloseHoldFrames;
+                                }
                                 break;
 
                             case 0x0B:

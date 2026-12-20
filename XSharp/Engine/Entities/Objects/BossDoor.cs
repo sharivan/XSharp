@@ -26,6 +26,12 @@ public enum BossDoorOrientation
     HORIZONTAL
 }
 
+public enum BossDoorStyle
+{
+    Standard,
+    Room
+}
+
 public enum BossDoorDirection
 {
     FORWARD,
@@ -46,10 +52,11 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
     }
     #endregion
 
-    private static Box GetTriggerBoudingBox(Vector origin)
-    {
-        return (origin, (-13, -13), (13, 13));
-    }
+    internal bool RoomPanel => Style == BossDoorStyle.Room && IsVerticalDoor && Engine.CurrentGame == OriginalGame.X3;
+    internal bool FloorPanel => !IsVerticalDoor && Engine.CurrentGame == OriginalGame.X2 && Engine.CurrentStage == 0;
+    internal bool SinglePanel => RoomPanel || FloorPanel;
+    private Vector EffectOrigin => SinglePanel ? Origin : Origin - (0, 1);
+    private NinetyRotation EffectRotation => IsVerticalDoor || FloorPanel ? NinetyRotation.ANGLE_0 : NinetyRotation.ANGLE_90;
 
     [Output("OnOpen")] public event EntityEvent Opened;
     [Output("OnClose")] public event EntityEvent Closed;
@@ -62,16 +69,32 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
 
     private BossDoorSprite Effect => effect;
 
+    [Property]
+    public BossDoorStyle Style { get; set; }
+
+    [Property]
+    public bool FinalSound { get; set; }
+
+    /// <summary>Optional far scroll coordinate after crossing, in pixels.</summary>
+    [Property]
+    public int MaximumScroll { get; set; }
+
+    /// <summary>Additional control hold for a room transition after the panels close.</summary>
+    [Property]
+    public int PostCloseHoldFrames { get; set; }
+
+    [Property]
     public BossDoorOrientation Orientation
     {
         get;
         set
         {
             field = value;
-            Effect?.Rotation = Orientation == BossDoorOrientation.VERTICAL ? NinetyRotation.ANGLE_0 : NinetyRotation.ANGLE_90;
+            Effect?.Rotation = EffectRotation;
         }
     } = BossDoorOrientation.VERTICAL;
 
+    [Property]
     public BossDoorDirection CrossDirection
     {
         get;
@@ -216,8 +239,8 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         {
             Door = this,
             Visible = AwaysVisible,
-            Origin = (Origin.X, Origin.Y - 1),
-            Rotation = Orientation == BossDoorOrientation.VERTICAL ? NinetyRotation.ANGLE_0 : NinetyRotation.ANGLE_90
+            Origin = EffectOrigin,
+            Rotation = EffectRotation
         });
 
         if (AwaysVisible)
@@ -228,10 +251,12 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
     {
         base.OnSpawn();
 
-        Hitbox = GetTriggerBoudingBox(Origin);
+        // Native tests include the last integer pixel on each edge.
+        Vector radius = RoomPanel ? (13, 12) : FloorPanel ? (12, 13) : (13, 13);
+        Hitbox = new Box(Origin, -radius, SinglePanel ? radius + (1, 1) : radius);
 
-        Effect.Origin = (Origin.X, Origin.Y - 1);
-        Effect.Rotation = Orientation == BossDoorOrientation.VERTICAL ? NinetyRotation.ANGLE_0 : NinetyRotation.ANGLE_90;
+        Effect.Origin = EffectOrigin;
+        Effect.Rotation = EffectRotation;
 
         if (!AwaysVisible)
             Effect.Spawn();
@@ -252,9 +277,21 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         base.OnDeath();
     }
 
+    protected override void OnTrigger(Entity entity)
+    {
+        base.OnTrigger(entity);
+        // A player can enter above the admission threshold, then fall into it.
+        if (SinglePanel && AutoCross && entity is Player && !crossing && Enabled)
+            OnStartTrigger(entity);
+    }
+
     protected override void OnStartTrigger(Entity entity)
     {
-        if (State != BossDoorState.READY)
+        if (State != BossDoorState.READY || crossing)
+            return;
+        if (SinglePanel && entity is Player x && (x.CrossingBossDoor || x.Dying || x.PlayerSpawning ||
+            x.Teleporting || x.IsCaptured || (x.TakingDamage && !x.Blinking) ||
+            (RoomPanel && (x.WallSliding || x.Origin.Y.Floor() <= Origin.Y - 8))))
             return;
         base.OnStartTrigger(entity);
 
@@ -280,7 +317,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
                     pending.Signal == player.Velocity.X.Signal && pending.Abs <= player.Velocity.X.Abs)
                     player.Origin += (pending, 0);
             }
-            player.StartBossDoorCrossing();
+            player.StartBossDoorCrossing(SinglePanel);
             Engine.KillAllAliveEnemiesAndWeapons();
 
             ChargingEffect chargingEffect = player.ChargingEffect;
@@ -317,13 +354,18 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
     {
         RevealPanels();
         if (Effect != null)
+        {
+            Effect.Origin = EffectOrigin;
             Effect.Visible = true;
+        }
+        if (SinglePanel)
+            PlayDoorSound(false);
         OpeningEvent?.Invoke(this);
     }
 
     internal void OnOpening(long frameCounter)
     {
-        if (frameCounter == 44)
+        if (!SinglePanel && frameCounter == 44)
             PlayDoorSound(false);
     }
 
@@ -341,13 +383,14 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         var edge = (IsVerticalDoor ? Origin.X : Origin.Y) + 8;
         destination = FixedSingle.Max(0, FixedSingle.Min(limit,
             CrossDirection == BossDoorDirection.FORWARD ? edge : edge - extent));
+        var farEdge = MaximumScroll > 0 ? FixedSingle.Max(destination, FixedSingle.Min(limit, MaximumScroll)) : destination;
         var bounds = Engine.CameraConstraintsBox;
         // Both native horizontal registers store the left scroll coordinate.
         // Engine bounds include the viewport on their far edge.
         var request = IsVerticalDoor
-            ? new CameraConstraintRequest(destination, destination + extent, bounds.Top, bounds.Bottom,
+            ? new CameraConstraintRequest(destination, farEdge + extent, bounds.Top, bounds.Bottom,
                 CameraConstraintEdges.Left | CameraConstraintEdges.Right)
-            : new CameraConstraintRequest(bounds.Left, bounds.Right, destination, destination + extent,
+            : new CameraConstraintRequest(bounds.Left, bounds.Right, destination, farEdge + extent,
                 CameraConstraintEdges.Top | CameraConstraintEdges.Bottom);
         Engine.SetCameraConstraints(Origin, Array.Empty<Vector>(), request);
     }
@@ -378,13 +421,19 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         var scroll = IsVerticalDoor ? camera.Left : camera.Top;
         if (scroll == destination)
         {
-            Engine.Player.BeginDoorLanding();
+            // X2 $01:DD7D and X3 $01:E1BC integrate before checking equality.
+            if (SinglePanel)
+                Engine.Player.Origin += Engine.Player.DoorMotion;
+            if (FloorPanel)
+                Engine.Player.DoorMotion = Vector.NULL_VECTOR;
+            else
+                Engine.Player.BeginDoorLanding();
             State = BossDoorState.CLOSING;
             return;
         }
 
         var direction = CrossDirection == BossDoorDirection.FORWARD ? 1 : -1;
-        var speed = CROSSING_BOOS_DOOR_SPEED * direction;
+        var speed = (FloorPanel ? FixedSingle.FromSubpixels(192) : CROSSING_BOOS_DOOR_SPEED) * direction;
         Engine.Player.DoorMotion = IsVerticalDoor ? (speed, 0) : (0, speed);
         Engine.Player.Velocity = IsVerticalDoor ? (speed, entryVelocity.Y) : (entryVelocity.X, speed);
         var focus = sampledFocus;
@@ -404,6 +453,8 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
 
     internal void OnStartClosing()
     {
+        if (SinglePanel)
+            Effect.Origin = Origin + (IsVerticalDoor ? new Vector(16, 0) : new Vector(0, 16));
         PlayDoorSound(true);
         ClosingEvent?.Invoke(this);
     }
@@ -412,20 +463,43 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
     {
         // X1 $81:E77B opens. $81:E7E8 closes the second (subtype bit 80)
         // door with 41; $81:E7EF uses 40 for the first door's closing movement.
-        byte command = closing && StartBossBattle ? (byte) 0x41 : (byte) 0x40;
-        if (Engine.CurrentGame == OriginalGame.X1 && Engine.PlayNativeSound(OriginalGame.X1, command,
+        bool final = closing && (StartBossBattle || FinalSound);
+        byte command = (byte) ((SinglePanel ? 0x36 : 0x40) + (final ? 1 : 0));
+        if ((SinglePanel || Engine.CurrentGame == OriginalGame.X1) && Engine.PlayNativeSound(Engine.CurrentGame, command,
             closing ? "Boss door closing" : "Boss door opening", GetType().FullName))
             return;
-        Engine.PlaySound(0, closing && StartBossBattle ? "Door Closing" : "Door Opening", true);
+        Engine.PlaySound(0, final ? "Door Closing" : "Door Opening", true);
     }
 
     internal void OnEndClosing()
     {
         if (!crossing)
             return;
+        if (PostCloseHoldFrames > 0)
+        {
+            holdRemaining = PostCloseHoldFrames;
+            return;
+        }
+        ReleasePlayer();
+    }
+
+    private int holdRemaining;
+
+    internal void AdvanceHold()
+    {
+        if (holdRemaining > 0 && --holdRemaining == 0)
+            ReleasePlayer();
+    }
+
+    private void ReleasePlayer()
+    {
         crossing = false;
         Engine.Player.StopBossDoorCrossing();
-        if (IsVerticalDoor)
+        if (FloorPanel)
+            Engine.Player.Velocity = (0, entryVelocity.Y);
+        else if (RoomPanel)
+            Engine.Player.Velocity = (entryVelocity.X, 0);
+        else if (IsVerticalDoor)
             Engine.Player.RestoreDoorControllerSpeed(entryVelocity);
         Engine.UnfreezeSprites();
         Engine.Camera.NoConstraints = false;

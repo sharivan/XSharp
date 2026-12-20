@@ -22,6 +22,8 @@ bool x1SpikyArt = false;
 bool x1FlammingleArt = false;
 bool x1GulpferArt = false;
 bool x3CapsuleArt = false;
+bool x2RoomDoorArt = false;
+bool x3RoomDoorArt = false;
 bool x1CapsuleArt = false;
 bool x2CapsuleArt = false;
 bool capsuleCelebrationArt = false;
@@ -97,6 +99,12 @@ try
             case "--x1-terrain-art":
                 x1TerrainArt = true;
                 break;
+            case "--x2-room-door-art":
+                x2RoomDoorArt = true;
+                break;
+            case "--x3-room-door-art":
+                x3RoomDoorArt = true;
+                break;
             case "--x3-capsule-art":
                 x3CapsuleArt = true;
                 break;
@@ -151,6 +159,20 @@ try
             default:
                 throw new ArgumentException($"Unknown option {args[index]}.");
         }
+    }
+    if (x2RoomDoorArt)
+    {
+        if (roms.Count != 1 || output == null || args.Length != 5)
+            throw new ArgumentException("X2 room door art requires --x2-room-door-art, one --rom and --output directory.");
+        X2RoomDoorArtExporter.Export(RomImage.Load(roms[0]), output);
+        return 0;
+    }
+    if (x3RoomDoorArt)
+    {
+        if (roms.Count != 1 || output == null || args.Length != 5)
+            throw new ArgumentException("X3 room door art requires --x3-room-door-art, one --rom and --output directory.");
+        X3RoomDoorArtExporter.Export(RomImage.Load(roms[0]), output);
+        return 0;
     }
     if (x1GulpferArt)
     {
@@ -441,6 +463,8 @@ static void Help() => Console.WriteLine("""
     EnemyExtractor --rom <X1-USA.sfc> --x1-terrain-art --output <directory>
       Extracts actor2B terrain fragments with original per-stage palettes and source provenance.
     EnemyExtractor --rom <X3-USA.sfc> --x3-capsule-art --output <directory>
+    EnemyExtractor --rom <X2-USA.sfc> --x2-room-door-art --output <directory>
+    EnemyExtractor --rom <X3-USA.sfc> --x3-room-door-art --output <directory>
       Extracts blue/pink capsule, hologram and all four complete part overlays, including scatter-loaded shared effects.
     EnemyExtractor --rom <X1-USA.sfc> --x1-capsule-art --output <directory>
       Extracts the ordinary X1 capsule body and Dr. Light atlases with original tile residency and palette.

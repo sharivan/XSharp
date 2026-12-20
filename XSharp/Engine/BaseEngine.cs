@@ -4781,6 +4781,13 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 edges.HasFlag(CameraConstraintEdges.Bottom) ? limits.Bottom : requested.Bottom,
                 requested.ChangedEdges | edges);
             CameraConstraintsBox = requested.Bounds;
+            // X3 can write a stale far scroll behind a room entrance that
+            // has already advanced the minimum ($03:E297). Keep the directed
+            // request for observers, but never clip X into a zero-width room.
+            if (CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && Camera != null &&
+                (edges & (CameraConstraintEdges.Left | CameraConstraintEdges.Right)) == CameraConstraintEdges.Right &&
+                requested.Right < requested.Left + Camera.Width)
+                CameraConstraintsBox = new Box(requested.Left, requested.Top, Camera.Width, requested.Bottom - requested.Top);
         }
         // An optional policy may retain different effective bounds. Notify equal
         // requests too, and retain this request while observers publish their state.

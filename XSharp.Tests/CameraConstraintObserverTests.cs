@@ -171,6 +171,27 @@ public sealed class CameraConstraintObserverTests : IDisposable
         Assert.Equal(CameraConstraintEdges.Left | CameraConstraintEdges.Right, Assert.Single(observer.Edges));
     }
 
+    [Fact]
+    public void FloorDoorKeepsHorizontalBoundsAndAllowsDownwardScrollAfterTheHandoff()
+    {
+        EdgeObserver observer = engine.Entities.Create<EdgeObserver>();
+        active.Add(observer);
+        typeof(BaseEngine).GetProperty("World")!.SetValue(engine, new World(8, 32));
+        Camera camera = engine.Entities.Create<Camera>(new { Width = (FixedSingle)256, Height = (FixedSingle)224 });
+        engine.CameraConstraintsBox = new Box(6688, 0, 960, 768);
+        var door = new XSharp.Engine.Entities.Objects.BossDoor
+        {
+            Origin = (7304, 759),
+            Orientation = XSharp.Engine.Entities.Objects.BossDoorOrientation.HORIZONTAL,
+            MaximumScroll = 1296
+        };
+        door.LockDestination(camera);
+        Assert.Equal(new Box(6688, 767, 960, 1296 + 224 - 767), engine.CameraConstraintsBox);
+        Assert.Equal(CameraConstraintEdges.Top | CameraConstraintEdges.Bottom, Assert.Single(observer.Edges));
+        Assert.Equal(new XSharp.Math.Fixed.Geometry.Vector(7288, 759), door.Panel(0));
+        Assert.Equal(new XSharp.Math.Fixed.Geometry.Vector(7320, 775), door.Panel(5));
+    }
+
     private Dictionary<string, PrecacheAction> GetActions() =>
         (Dictionary<string, PrecacheAction>)typeof(BaseEngine).GetField("precacheActions", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
 

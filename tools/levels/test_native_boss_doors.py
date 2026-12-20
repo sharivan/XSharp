@@ -39,6 +39,68 @@ class BossDoorTests(unittest.TestCase):
                 for key in ("OpeningMaps", "ClosingMaps"):
                     self.assertEqual(original[key], compiled[key], level)
                     self.assertTrue(all(0 <= value < len(maps) for value in compiled[key]), level)
+                for key in ("origin", "Style", "Orientation", "secondDoor", "FinalSound",
+                            "MaximumScroll", "PostCloseHoldFrames"):
+                    self.assertEqual(original.get(key), compiled.get(key), level)
+
+    def test_horizontal_hatch_and_special_rooms_match_closed_foreground(self):
+        for game, stages, event_id, counts in [
+            ("X2", [0], 0x06, [1]),
+            ("X3", range(1, 9), 0x11, [4, 2, 3, 4, 2, 3, 3, 4]),
+        ]:
+            for stage, count in zip(stages, counts):
+                with zipfile.ZipFile(LEVELS / game / f"{stage:02}.xlevel") as archive:
+                    events = json.loads(archive.read("events/native.json"))
+                    entities = json.loads(archive.read("entities/entities.json"))
+                    layout = json.loads(archive.read("layouts/layouts.json"))[0]["scenes"]
+                    scenes = json.loads(archive.read("scenes/scenes.json"))
+                    blocks = json.loads(archive.read("blocks/blocks.json"))
+                    maps = json.loads(archive.read("tilemaps/ForegroundTilemap.json"))["maps"]
+                sites = [e for e in events if (e["type"], e["id"]) == (0, event_id)]
+                self.assertEqual(len(sites), count)
+
+                def map_at(x, y):
+                    scene = layout[y // 256][x // 256]
+                    block = scenes[scene]["blocks"][y // 32 % 8][x // 32 % 8]
+                    return blocks[block]["maps"][y // 16 % 2][x // 16 % 2]
+
+                for site in sites:
+                    with self.subTest(game=game, stage=stage, event=site["index"]):
+                        doors = [e["Properties"] for e in entities if e["ClassName"] == "boss_door"
+                                 and all(float(e["Properties"]["origin"][k]) == site[k] for k in "xy")]
+                        self.assertEqual(len(doors), 1)
+                        door = doors[0]
+                        self.assertFalse(door["secondDoor"])
+                        if game == "X2":
+                            self.assertEqual(door["Orientation"], "HORIZONTAL")
+                            self.assertTrue(door["FinalSound"])
+                            self.assertEqual(door["MaximumScroll"], 1296)
+                        else:
+                            self.assertEqual(door["Style"], "Room")
+                            hold = 255 if stage == 4 and site["index"] == 98 else 0
+                            self.assertEqual(door.get("PostCloseHoldFrames", 0), hold)
+                        closed = []
+                        for i in range(6):
+                            strip, offset = divmod(i, 3)
+                            dx, dy = (offset - 1, strip) if game == "X2" else (strip, offset - 1)
+                            index = map_at(site["x"] + dx * 16, site["y"] + dy * 16)
+                            self.assertEqual(maps[index]["collision"], 0x3D)
+                            closed.append(index)
+                        self.assertEqual(door["ClosingMaps"], closed)
+                        self.assertEqual(len(door["OpeningMaps"]), 6)
+                        wet = {(4, 94): 6, (4, 98): 3}.get((stage, site["index"]), 0)
+                        for i, index in enumerate(door["OpeningMaps"]):
+                            self.assertTrue(0 <= index < len(maps))
+                            self.assertEqual(maps[index]["collision"], 0x0D if i < wet else 0)
+                        if game == "X3":
+                            x, y = site["x"], site["y"]
+                            for dx in (0, 16):
+                                for dy in (-32, 32):
+                                    self.assertEqual(maps[map_at(x + dx, y + dy)]["collision"], 0x3B)
+                            for side, dx in enumerate((-16, 32)):
+                                for dy in (-16, 0, 16):
+                                    self.assertEqual(maps[map_at(x + dx, y + dy)]["collision"],
+                                                     0x0D if side * 3 < wet else 0)
 
     def test_original_camera_target_and_arrival_condition(self):
         checked = 0
@@ -60,7 +122,7 @@ class BossDoorTests(unittest.TestCase):
         if not checked:
             self.skipTest("Original ROMs unavailable")
 
-    def test_all_standard_doors(self):
+    def test_door_tables_from_original_sources(self):
         receipt = json.loads((ROOT / "docs/levels/native-boss-doors-source.json").read_text())
         checked = 0
         for game, name, opened, closed, mask in [
@@ -81,17 +143,25 @@ class BossDoorTests(unittest.TestCase):
                     events = json.loads(archive.read("events/native.json"))
                     entities = json.loads(archive.read("entities/entities.json"))
                 for e in events:
-                    if (e["type"], e["id"]) != (0, 7):
+                    if e["type"] != 0:
+                        continue
+                    if e["id"] == 7:
+                        opening_table, closing_table = opened, closed
+                        checked += 1
+                    elif game == "X2" and level.stem == "00" and e["id"] == 6:
+                        opening_table, closing_table = 0xE365, 0xE375
+                    elif game == "X3" and e["id"] == 0x11:
+                        opening_table, closing_table = 0xD737, 0xD5F9
+                    else:
                         continue
                     props = [d["Properties"] for d in entities if d["ClassName"] == "boss_door"]
                     doors = [d for d in props if all(float(d["origin"][k]) == e[k] for k in "xy")]
                     with self.subTest(game=game, level=level.stem, event=e["index"]):
                         self.assertEqual(len(doors), 1)
-                        opening = struct.unpack_from("<6H", rom, bank + opened + 12 * (e["subtype"] & mask))
-                        closing = struct.unpack_from("<3H", rom, bank + closed + 6 * int(level.stem))
+                        opening = struct.unpack_from("<6H", rom, bank + opening_table + 12 * (e["subtype"] & mask))
+                        closing = struct.unpack_from("<3H", rom, bank + closing_table + 6 * int(level.stem))
                         self.assertEqual(doors[0]["OpeningMaps"], list(opening))
                         self.assertEqual(doors[0]["ClosingMaps"], list(closing) * 2)
-                        checked += 1
             self.assertEqual(checked - start, profile["placements"])
         if not checked:
             self.skipTest("Original ROMs unavailable")

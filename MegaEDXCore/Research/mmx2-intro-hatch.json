@@ -1,0 +1,213 @@
+{
+  "schema": "mmx2-intro-hatch-research-v1",
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "rom_sha256": "F3246755F608A1E1DC9C848B61DA3B824C7853B29B3BE40DF6FC7F2793A887ED",
+  "scope": "Read-only X2 USA LoROM symbol spans for the horizontal hatch in stage 00, native event 71 at (7304,759). Static inspection and packaged map checks only. Each SHA-256 covers the indicated bytes of the headerless ROM.",
+  "evidence": [
+    "docs/bosses/review/x2-intro-door/Logic.md",
+    "docs/bosses/review/x2-intro-door/Art.md",
+    "MegaEDXCore/MegaEDX/BossDoorMaps.cs",
+    "tools/levels/test_native_boss_doors.py"
+  ],
+  "symbols": [
+    {
+      "name": "IntroHatch.ItemHandler",
+      "address": "00:F5EA",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Type 0 ID $06 calls the hatch dispatcher. The next handler selects the vertical door.",
+      "sha256": "2F80570EEA427413572609DE4AD86CBAFD803172FE3585E52A9E438A1B7BEE45"
+    },
+    {
+      "name": "IntroHatch.Dispatch",
+      "address": "01:DC93",
+      "kind": "Code",
+      "bytes": 6,
+      "encoding": "65816-entry",
+      "description": "Dispatch by even mode at object offset +$01.",
+      "sha256": "F12FEB8DB97037505678CDE07F43169BE122D65522DC543211026F965BA8A1B2"
+    },
+    {
+      "name": "IntroHatch.Modes",
+      "address": "01:DC99",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "u16le-bank01",
+      "description": "Five local pointers for initialization, admission, opening, crossing and closing.",
+      "sha256": "8C9E58483703085B6A803EF8A7614E50467489A41242F1100AEAFD211224EAA5"
+    },
+    {
+      "name": "IntroHatch.Initialize",
+      "address": "01:DCA3",
+      "kind": "Code",
+      "bytes": 46,
+      "encoding": "65816-entry",
+      "description": "Save event Y at +$1A, bind the descriptor and select assembly $1B script 2.",
+      "sha256": "B83AD76CB8C5559888B6AA2AA62999EC4FC57D6AF954B7A52BFF8CA0BA97229D"
+    },
+    {
+      "name": "IntroHatch.Admission",
+      "address": "01:DCD1",
+      "kind": "Code",
+      "bytes": 126,
+      "encoding": "65816-entry",
+      "description": "Require player $0A08 clear or $0A43 nonzero and inclusive overlap. Save Y speed, hold updates, clear object pools, reveal panels and issue sound $36.",
+      "sha256": "BCA606E52EBEC13887DA0B4086E369ECCB376FAFCCA745BD25B07A144DA82A89"
+    },
+    {
+      "name": "IntroHatch.Opening",
+      "address": "01:DD4F",
+      "kind": "Code",
+      "bytes": 46,
+      "encoding": "65816-entry",
+      "description": "Advance script 2 to the marked record. Request signed 8.8 speed $FF40 and vertical scroll bounds at saved Y + 8 and $0510.",
+      "sha256": "CA1425CF34139E7AA70BDDAAD4A54B8B118A63D4D5711BDB7C0F634AE1C39F5D"
+    },
+    {
+      "name": "IntroHatch.MaximumScroll",
+      "address": "01:DD75",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Immediate operand for requested maximum scroll Y at $1E7E, 1296 pixels.",
+      "sha256": "BE6554D953B60391E44550AF171D537225A8072962F97F178FADE3252FA8774F"
+    },
+    {
+      "name": "IntroHatch.Crossing",
+      "address": "01:DD7D",
+      "kind": "Code",
+      "bytes": 62,
+      "encoding": "65816-entry",
+      "description": "Move down 0.75 pixel before comparing camera Y $1E60 to minimum $1E78. On equality displace the sprite by 16 pixels, select script 3 and play $37 when bit 7 is set.",
+      "sha256": "A7CC66B2EE505BC28F0C7A2A08ABAD4CDB76513ED49BDFFDE66099CC2014224F"
+    },
+    {
+      "name": "IntroHatch.Closing",
+      "address": "01:DDBB",
+      "kind": "Code",
+      "bytes": 56,
+      "encoding": "65816-entry",
+      "description": "Restore closed panels at the original Y, release the player, restore Y speed and retire. The next room's boss is a separate event.",
+      "sha256": "8B0D2F294E13965F5413D7171E8FBFBABC34EF66A9F910BC662CDFE0FA6B13B5"
+    },
+    {
+      "name": "IntroHatch.WriteClosed",
+      "address": "01:DDF3",
+      "kind": "Code",
+      "bytes": 159,
+      "encoding": "65816-entry",
+      "description": "Repeat the stage-specific triplet on two rows at saved Y and saved Y + 16.",
+      "sha256": "2E7C5C4BB8ED8F39D81C66D73D3DA42E21F44FEB8B93664827C0DA6ED86232EB"
+    },
+    {
+      "name": "IntroHatch.WriteOpen",
+      "address": "01:DE92",
+      "kind": "Code",
+      "bytes": 183,
+      "encoding": "65816-entry",
+      "description": "Read six map words at 12 times the low seven parameter bits from the open table. X offsets are -16, 0 and 16 in each row.",
+      "sha256": "C4C9D25EA616D281E64D2C08B74CA1AABE6D433220C8CEE429AFE9EDABD49A9F"
+    },
+    {
+      "name": "IntroHatch.WriteMap",
+      "address": "08:CBCD",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816-entry",
+      "description": "Foreground map update wrapper.",
+      "sha256": "F79399E81DBE919F656600DFCA1C4DF05A9B522F5A9F13AF67BEB2A53F25C290"
+    },
+    {
+      "name": "IntroHatch.QueueMap",
+      "address": "00:B69A",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816-entry",
+      "description": "Queue the corresponding display update.",
+      "sha256": "400DF286D0646353A016BE5ECA42E466D4190469113CED0189D29BC218D777E5"
+    },
+    {
+      "name": "IntroHatch.Contact",
+      "address": "06:E361",
+      "kind": "Data",
+      "bytes": 4,
+      "encoding": "s8x2-u8x2",
+      "description": "Centered contact rectangle with inclusive horizontal and vertical radii of 12 and 13 pixels.",
+      "sha256": "F8FB22CB397FC2B01C588F81788BF158FA2C9CF09FFB7D7163728819B29597CF"
+    },
+    {
+      "name": "IntroHatch.OpeningMaps",
+      "address": "06:E365",
+      "kind": "Data",
+      "bytes": 12,
+      "encoding": "u16le-row-major",
+      "description": "Pattern zero restores six empty foreground maps. Event parameter $80 selects this pattern.",
+      "sha256": "15EC7BF0B50732B49F8228E07D24365338F9E3AB994B00AF08E5A3BFFE55FD8B"
+    },
+    {
+      "name": "IntroHatch.ClosingMaps",
+      "address": "06:E375",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "u16le",
+      "description": "First stage triplet $16, $17, $18. The closed surface has material $3D.",
+      "sha256": "A3D24D317441823CD495855A999C23EBB52B7A7E1741D549E4F6C52F9FF4D3AD"
+    },
+    {
+      "name": "IntroHatch.GraphicsBinding",
+      "address": "AA:B4D7",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "resource-record",
+      "description": "Stage resource binds graphics $38 to palette $34.",
+      "sha256": "13EA6768004B8CBCCCDF8E0E9C251AA250DF0998C3AF2E52F1D6501DB44D0233"
+    },
+    {
+      "name": "IntroHatch.GraphicsDescriptor",
+      "address": "06:FB19",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "u24le-u16le",
+      "description": "Compressed graphics at $20:DBB3 expand to $0160 bytes of 4bpp tile data.",
+      "sha256": "DB29102D60FFD696380A52269B6E9FBBEB4E1F3B9B19319248734681DB7621CF"
+    },
+    {
+      "name": "IntroHatch.Assembly",
+      "address": "0D:8051",
+      "kind": "Data",
+      "bytes": 3,
+      "encoding": "u24le",
+      "description": "Assembly $1B points to the native pose table.",
+      "sha256": "538408CF5A6CCD63EA345F01B098A3B78CB63685DFF3BCAF50B1A15935F36067"
+    },
+    {
+      "name": "IntroHatch.Poses",
+      "address": "0D:8B10",
+      "kind": "Data",
+      "bytes": 54,
+      "encoding": "u24le",
+      "description": "First 18 pose pointers. The hatch uses poses 9 through 17, each 48 by 16 with anchor (24,8).",
+      "sha256": "E7E5C583610F6656F28157730551DF17D75D70C93D2EF86873DCAB05A32C0CAE"
+    },
+    {
+      "name": "IntroHatch.OpeningScript",
+      "address": "2F:C8E9",
+      "kind": "Data",
+      "bytes": 51,
+      "encoding": "duration-flags-pose",
+      "description": "Script 2 reaches marker bit 7 after 52 updates. The last triple selects pose 17.",
+      "sha256": "BA8F09BF0BAC4EDDED4D96BF96DA3A166BCD0161F83AF4E94ABD90575B2D8A05"
+    },
+    {
+      "name": "IntroHatch.ClosingScript",
+      "address": "2F:C91E",
+      "kind": "Data",
+      "bytes": 51,
+      "encoding": "duration-flags-pose",
+      "description": "Script 3 reaches marker bit 7 after 82 updates. The last triple selects pose 13.",
+      "sha256": "208B2FFD92E82046079592D2F3215F69BFCC8A0D740DAC6CD7324CD775DC4E51"
+    }
+  ],
+  "source_project": "XSharp"
+}

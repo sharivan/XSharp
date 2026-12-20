@@ -1,0 +1,259 @@
+{
+  "schema": "mmx3-room-doors-research-v1",
+  "rom_sha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "rom_sha256": "65B03268AFAC296330E8FF8D60DD0825879E13ED658B37713C034A3BD074F1D7",
+  "scope": "Read-only X3 USA LoROM symbol spans for the 25 type 0 ID $11 intermediate doors in stages 01 through 08. Static inspection and packaged map checks only. Each SHA-256 covers the indicated bytes of the headerless ROM.",
+  "evidence": [
+    "docs/bosses/review/x3-room-doors/Rooms.md",
+    "docs/bosses/review/x3-room-doors/Timing.md",
+    "docs/bosses/review/x3-room-doors/Art.md",
+    "MegaEDXCore/MegaEDX/BossDoorMaps.cs",
+    "tools/levels/test_native_boss_doors.py"
+  ],
+  "symbols": [
+    {
+      "name": "RoomDoor.ItemHandler",
+      "address": "00:F50E",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Item $11 calls the vertical dispatcher also used by item $07.",
+      "sha256": "E3A9F0F11D496764AFD84F9441E4F969AB3CD312DACD0F6995E043210CA6C0A6"
+    },
+    {
+      "name": "RoomDoor.Dispatch",
+      "address": "01:E037",
+      "kind": "Code",
+      "bytes": 32,
+      "encoding": "65816-entry",
+      "description": "Index by even mode at object offset +$01. Mode $0A jumps to the retirement helper.",
+      "sha256": "BB2D33C30676AD02F1980C746EA7D5BDC6B5DBACE8DA412B8028AC6BA496A285"
+    },
+    {
+      "name": "RoomDoor.Modes",
+      "address": "01:E057",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "u16le-bank01",
+      "description": "Seven local mode pointers. The normal sequence runs modes $00 through $0A.",
+      "sha256": "E9245A5774D709068AF2879A980F9B4481142C31CE068031163CAD9D0CE6EFA4"
+    },
+    {
+      "name": "RoomDoor.Initialize",
+      "address": "01:E065",
+      "kind": "Code",
+      "bytes": 73,
+      "encoding": "65816-entry",
+      "description": "Save event X at +$1A. Item $11 selects graphics $56 and assembly $4C, while $07 uses $19 and $1B.",
+      "sha256": "2F0FE22D8903A2AA2256532BC09483FD64DEC3002A9C6A78ECDA78CDB54AD77C"
+    },
+    {
+      "name": "RoomDoor.Admission",
+      "address": "01:E0AE",
+      "kind": "Code",
+      "bytes": 67,
+      "encoding": "65816-entry",
+      "description": "Gate on player flags, hurt or blink, state, integer player Y greater than door Y minus 8 and inclusive descriptor overlap.",
+      "sha256": "3FAB6B4348E4A4AA6F40C525C33620CF9EBB81EA9B5272905B695DC7456E637D"
+    },
+    {
+      "name": "RoomDoor.Activate",
+      "address": "01:E0F1",
+      "kind": "Code",
+      "bytes": 118,
+      "encoding": "65816-entry",
+      "description": "Save horizontal speed, request held state $18, suspend other pools, reveal panels and play $36.",
+      "sha256": "89B697DA690C9D766F7D90D803416B6763FA9C4A6A44B8152B9F133DD2F0F2FA"
+    },
+    {
+      "name": "RoomDoor.Opening",
+      "address": "01:E167",
+      "kind": "Code",
+      "bytes": 85,
+      "encoding": "65816-entry",
+      "description": "Advance to marker bit 7, request crossing state $1C and set horizontal speed $0074. Both requested camera X limits become saved X + 8.",
+      "sha256": "5F871EB951696702778B428039D79E33C6395903339122F44ADC7DC0BB55F9CD"
+    },
+    {
+      "name": "RoomDoor.Crossing",
+      "address": "01:E1BC",
+      "kind": "Code",
+      "bytes": 70,
+      "encoding": "65816-entry",
+      "description": "Integrate horizontal movement before comparing camera X $1E5D to $1E70. On equality start script 1 at saved X + 16 and request player state $1E.",
+      "sha256": "4647C7A220BB24216C6108F55CF75A944DB80BAD44031BC28B149C2D34C65DF3"
+    },
+    {
+      "name": "RoomDoor.Closing",
+      "address": "01:E202",
+      "kind": "Code",
+      "bytes": 102,
+      "encoding": "65816-entry",
+      "description": "On the marked step restore both columns at saved X. Restore horizontal speed and normally release the held player. The $11/$0A combination delays release.",
+      "sha256": "9D4F5FDADCA63E7E47F142FCB15A7DC1DC75A84BA8CD4B10ED27F09C4688427B"
+    },
+    {
+      "name": "RoomDoor.WriteClosed",
+      "address": "01:E269",
+      "kind": "Code",
+      "bytes": 174,
+      "encoding": "65816-entry",
+      "description": "Read three map words at six times the stage number and repeat the column at X + 16.",
+      "sha256": "C122843C0F9D05A7752652131A060553825125A446ADA144DFE6BC8AA6A300D9"
+    },
+    {
+      "name": "RoomDoor.WriteOpen",
+      "address": "01:E317",
+      "kind": "Code",
+      "bytes": 198,
+      "encoding": "65816-entry",
+      "description": "Index by 12 times the low six parameter bits. Columns use Y offsets -16, 0 and 16.",
+      "sha256": "2A8052F8F77FA2CCD0DBCD9438F381C35C6DB885DE81175BC3664A5AF499E9A8"
+    },
+    {
+      "name": "RoomDoor.WriteMap",
+      "address": "04:BEC0",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816-entry",
+      "description": "Foreground map update wrapper.",
+      "sha256": "D58AF445F6F4DE4894D49CC473188AF79221EE78681965C6143AF2175BBA516F"
+    },
+    {
+      "name": "RoomDoor.QueueMap",
+      "address": "00:BB6C",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816-entry",
+      "description": "Queue the corresponding display update.",
+      "sha256": "D083C54B8938C5889363B2C955F0E4B8438EC6D63F1967C1CD658F0220E5785F"
+    },
+    {
+      "name": "RoomDoor.Contact",
+      "address": "06:D597",
+      "kind": "Data",
+      "bytes": 4,
+      "encoding": "s8x2-u8x2",
+      "description": "Centered contact rectangle with horizontal and vertical radii of 13 and 12 pixels.",
+      "sha256": "7C45756D48F6FB677BCE8F3E6DE9F28C7A93786B4322E680D05358956DCA0BCB"
+    },
+    {
+      "name": "RoomDoor.ClosingMaps",
+      "address": "06:D5F9",
+      "kind": "Data",
+      "bytes": 54,
+      "encoding": "u16le-triplets",
+      "description": "Table prefix through stage 08. Each Maverick stage uses its own three-word column twice with material $3D.",
+      "sha256": "C1C4FB811A05E634E43C7159F57B3EB992A86535AED217C0275E2BA1AD33AA08"
+    },
+    {
+      "name": "RoomDoor.OpeningMaps",
+      "address": "06:D737",
+      "kind": "Data",
+      "bytes": 192,
+      "encoding": "u16le-column-major",
+      "description": "Patterns $00 through $0F cover all 25 placements. Stage 04 pattern $0F restores six water maps and $0A restores water on the left only.",
+      "sha256": "765467F1DA5591ADDA51BB528D015D43986040EDACB258B7E8306D426E9846CF"
+    },
+    {
+      "name": "RoomDoor.GraphicsBinding",
+      "address": "08:893B",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "resource-record",
+      "description": "Bind graphics $56 to palette $34.",
+      "sha256": "90A8E9F1F2EE51AB06B30213163659918E93C4EEB043153A69B7A84E6E1C731B"
+    },
+    {
+      "name": "RoomDoor.GraphicsDescriptor",
+      "address": "06:F8E0",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "u24le-u16le",
+      "description": "Compressed tiles at $22:A1F3 expand to $0160 bytes.",
+      "sha256": "2A64711168AFC90F10A998AD3B4C58A14F9D31D2E4354474EE4DF0C695FA3D78"
+    },
+    {
+      "name": "RoomDoor.Graphics",
+      "address": "22:A1F3",
+      "kind": "Data",
+      "bytes": 287,
+      "encoding": "compressed-4bpp",
+      "description": "Compressed source for eleven 4bpp tiles used by the ten poses.",
+      "sha256": "CDBCD5CAD08C612C3258925986DBF02F443F6FBBF3992A5E141B8967A3BB7BD2"
+    },
+    {
+      "name": "RoomDoor.Palette",
+      "address": "8C:A740",
+      "kind": "Data",
+      "bytes": 32,
+      "encoding": "bgr555le",
+      "description": "Palette $34 contains sixteen colors. Index zero is transparent.",
+      "sha256": "A5F93235F8FDA534CBC6C440FB8FC889E2E50EEFC3C13754EAC4AF7C32DF0543"
+    },
+    {
+      "name": "RoomDoor.Poses",
+      "address": "0D:9B42",
+      "kind": "Data",
+      "bytes": 30,
+      "encoding": "u24le",
+      "description": "Ten pose pointers for the 16 by 48 panel with anchor (8,24).",
+      "sha256": "12605B3DD96A2B4BB41B071390D9A52F4AABFC3B0A4DBB9BB3352F2E6A066343"
+    },
+    {
+      "name": "RoomDoor.ScriptTable",
+      "address": "3F:80E4",
+      "kind": "Data",
+      "bytes": 3,
+      "encoding": "u24le",
+      "description": "Assembly $4C animation pointer to $3F:DB5D.",
+      "sha256": "CB26948B3221B81067820DFB98E169C7913661E941F78A669E825302BC07D4CF"
+    },
+    {
+      "name": "RoomDoor.OpeningScript",
+      "address": "3F:DB61",
+      "kind": "Data",
+      "bytes": 57,
+      "encoding": "duration-flags-pose",
+      "description": "Script zero reaches marker bit 7 after 92 updates. The marked duration of 80 adds no wait.",
+      "sha256": "D13879CB3A1A49611F92EA17F53E1D23690B27C33A166514004D37B06B3ED290"
+    },
+    {
+      "name": "RoomDoor.ClosingScript",
+      "address": "3F:DB9C",
+      "kind": "Data",
+      "bytes": 57,
+      "encoding": "duration-flags-pose",
+      "description": "Script one reaches marker bit 7 after 93 updates. The marked duration of 80 adds no wait.",
+      "sha256": "BA1C09DF3B59B80C66002C01676D0F1925299D88328534F87DC78E5B97C54AAA"
+    },
+    {
+      "name": "RoomDoor.WaterTrigger",
+      "address": "39:B7F3",
+      "kind": "Code",
+      "bytes": 15,
+      "encoding": "65816-entry",
+      "description": "Stage 04 window controller checks scroll X at least $1200 and initializes the counter to $0500 on the special exit.",
+      "sha256": "E5C8477A3277FC8441F7435346E5E7D79B19A152621982DCAAC1AD93351F8AAE"
+    },
+    {
+      "name": "RoomDoor.WaterCounter",
+      "address": "39:B861",
+      "kind": "Code",
+      "bytes": 16,
+      "encoding": "65816-entry",
+      "description": "Increment before comparing to $05FF. The transition takes 255 controller updates.",
+      "sha256": "D00240D8C88B5496DF0BDC8D06596E9A5A8B02C70FD41F7EEF0C4D69F3D6BD31"
+    },
+    {
+      "name": "RoomDoor.WaterRelease",
+      "address": "39:B876",
+      "kind": "Code",
+      "bytes": 15,
+      "encoding": "65816-entry",
+      "description": "Call $04:D1EF to resume X and clear the three remaining hold bytes $1F25 through $1F27.",
+      "sha256": "76A641610D6187B6264109A7C1911A86882216C93C9138B018FADD90A88A31CF"
+    }
+  ],
+  "source_project": "XSharp"
+}

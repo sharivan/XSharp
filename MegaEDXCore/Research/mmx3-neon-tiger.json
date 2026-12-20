@@ -1,0 +1,974 @@
+{
+  "schema": "mmx3-neon-tiger-research-v1",
+  "rom_sha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "rom_sha256": "65B03268AFAC296330E8FF8D60DD0825879E13ED658B37713C034A3BD074F1D7",
+  "scope": "Read-only symbols for X3 USA event $56 and hostile slot $25. Static ROM findings cover the stage 08 encounter and the stage 12 rematch route. The XSharp packaged regression covers only stage 08. The portal, slot arbitration, native display and audio timing and complete encounter parity remain unverified in live play.",
+  "evidence": [
+    "docs/bosses/encounters/X3-NeonTiger.md",
+    "docs/bosses/review/X3-NeonTiger.md",
+    "docs/bosses/review/neon-tiger/README.md",
+    "docs/bosses/review/neon-tiger/Contact.md",
+    "docs/bosses/review/neon-tiger/Projectiles.md",
+    "docs/bosses/review/neon-tiger/Terrain.md",
+    "docs/bosses/review/neon-tiger/Timing.md",
+    "docs/bosses/review/neon-tiger/Art.md",
+    "docs/bosses/review/neon-tiger/runtime-art.json"
+  ],
+  "symbols": [
+    {
+      "name": "NeonTiger.EventPointer",
+      "address": "00:FADB",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Event $56 dispatch word in bank $00.",
+      "sha256": "2B2FB0185DF20A42798656139C480F5508C073711EA3DA8FD15E68FFB0BA3D73"
+    },
+    {
+      "name": "NeonTiger.EventStub",
+      "address": "00:FCB5",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Call the bank $13 body dispatcher.",
+      "sha256": "28A0EC21C99606D6E1016AA951C354FAB1F8AD58DF6E7B6A8E8F54CF4D561D57"
+    },
+    {
+      "name": "NeonTiger.Event",
+      "address": "06:E437",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "assembly-graphics-attack-health-receiver",
+      "description": "Assembly $79, graphics $26, base attack 1, HP 32, receiver $19. Entry replaces attack with 3 and starts the HP gauge at zero.",
+      "sha256": "50E826F321AE54F219609365DA41BBE6D8B6349D6B7B34E600F479B5125650B4"
+    },
+    {
+      "name": "NeonTiger.Body",
+      "address": "13:DCA0",
+      "kind": "Code",
+      "bytes": 64,
+      "encoding": "65816-entry",
+      "description": "Dispatch entry, fight, defeat and shared status modes through the actor mode at +$01.",
+      "sha256": "FEA7EDDB73ABB1B4A068F5C1DB18F4B3D45BEEC7F5561D98B854A0518C61F17B"
+    },
+    {
+      "name": "NeonTiger.Room",
+      "address": "13:DCE0",
+      "kind": "Code",
+      "bytes": 81,
+      "encoding": "65816-entry",
+      "description": "Stage 08 native event 107 at (7632,1408) checks $1FC4 bit 6. Stage $0C event 61 at (2944,1152) requires $1FE0 = $0B and $09DA clear. Entry requests $59 and conditionally $27 when $1F39 is nonzero.",
+      "sha256": "3D9F43C51F278413C5386EC39C5D0E68F4A3F87BF4A00A9C8A979748430DF92D"
+    },
+    {
+      "name": "NeonTiger.Admission",
+      "address": "13:DD31",
+      "kind": "Code",
+      "bytes": 98,
+      "encoding": "65816-entry",
+      "description": "Wait for $0040 clear and player contact $0A03 bit 2. Face X before moving to camera plus (208,-32). Install $06:ECA1 collision, $05:F23C transfers and OBJ row 4.",
+      "sha256": "47B613B8D215C53AE3A73999772056237F3BDDADE8369829698CA3F6080A7D75"
+    },
+    {
+      "name": "NeonTiger.Entrance",
+      "address": "13:DD93",
+      "kind": "Code",
+      "bytes": 113,
+      "encoding": "65816-entry",
+      "description": "Select script 11, then fall three pixels per movement. Probe strictly below camera Y + 152. Scripts 12 and 2 wait for terminal markers. Advance animation after the action.",
+      "sha256": "1CD9FE2306AD93ECCB99583F97B314D479BE2B0FD070F4432A8010DD9F4BE2AF"
+    },
+    {
+      "name": "NeonTiger.HealthFill",
+      "address": "13:DE04",
+      "kind": "Code",
+      "bytes": 60,
+      "encoding": "65816-entry",
+      "description": "Raise HP and request $15 every two updates to 32. Enter combat on the following two-update boundary. Request $1A if $1F39 is nonzero.",
+      "sha256": "CDA25EAAB543677AF7135A090CF6B984CB4A8C5A61BD7C440534CD71ED803DE6"
+    },
+    {
+      "name": "NeonTiger.Combat",
+      "address": "13:DE40",
+      "kind": "Code",
+      "bytes": 144,
+      "encoding": "65816-entry",
+      "description": "Restore receiver before the action, then scan weapons. Positive nonlethal hits request $21 and grant 60 updates of immunity. Columns $0A and $13 trigger recoil. No hit permits player contact except in player mode $74. Publish modes at $1F54..$1F56, then advance animation.",
+      "sha256": "EFE4D01046670DBCB4DB1A8242047B6A625C1D488971BE6A4834AAE319A9FD60"
+    },
+    {
+      "name": "NeonTiger.Guard",
+      "address": "13:DED0",
+      "kind": "Code",
+      "bytes": 66,
+      "encoding": "65816-entry",
+      "description": "Start a 60-update wait and turn toward X. Only before expiry, $0A0B = 0 and $0A55 nonzero select script 17 and receiver $0D for a fresh 60 updates without turning. Holding a charge alone does not trigger guard.",
+      "sha256": "1A0A3922944126A3232D88AF8C68B40C12FB25BDFF9FBB9C3EAF534387E6FA44"
+    },
+    {
+      "name": "NeonTiger.Choose",
+      "address": "13:DF12",
+      "kind": "Code",
+      "bytes": 57,
+      "encoding": "65816-entry",
+      "description": "Player mode $74 cancels selection. Otherwise draw the low two RNG bits and split at 10 HP. Restore receiver $19 at selection.",
+      "sha256": "38EC0235821FD72702CB7DEE26622FF26C59B1B98C91D5E597FAD379873492EA"
+    },
+    {
+      "name": "NeonTiger.Traversal",
+      "address": "13:DF4B",
+      "kind": "Code",
+      "bytes": 68,
+      "encoding": "65816-entry",
+      "description": "Use all four traversal legs, waiting for each contact animation to finish.",
+      "sha256": "94F6995F3DF4F4801E549AE05EF826A2E9C478DD4662AB809A3D4573A44B0BCD"
+    },
+    {
+      "name": "NeonTiger.WallApproach",
+      "address": "13:DF8F",
+      "kind": "Code",
+      "bytes": 51,
+      "encoding": "65816-entry",
+      "description": "Use the first leg and enter wall wait with a 30-update countdown.",
+      "sha256": "E8BC1A4FFD0AAEFDE882F150CF20690C906C7DA0C4CEF13E935330480A65304C"
+    },
+    {
+      "name": "NeonTiger.WallDecision",
+      "address": "13:DFC2",
+      "kind": "Code",
+      "bytes": 40,
+      "encoding": "65816-entry",
+      "description": "Draw two low RNG bits after the countdown. Resume traversal on leg 1, shoot from the wall or dive.",
+      "sha256": "9324876542786981D4722B6B523F41018C9A3E2F6DA4E637A010B9BC9B64EF56"
+    },
+    {
+      "name": "NeonTiger.Dive",
+      "address": "13:DFEA",
+      "kind": "Code",
+      "bytes": 97,
+      "encoding": "65816-entry",
+      "description": "Set horizontal velocity to the player X delta divided by 32, initial downward speed 2 and gravity 0.25. Floor contact requests $73, then a ground claw and script 15.",
+      "sha256": "616D25BF9DD16E2BCC15D92E25F4E15C938D653619707E7115344E30553812DB"
+    },
+    {
+      "name": "NeonTiger.Volley",
+      "address": "13:E04B",
+      "kind": "Code",
+      "bytes": 112,
+      "encoding": "65816-entry",
+      "description": "Lock integer aim once for five releases. Scripts 13 and 14 release once per attack marker. Request $72 after the allocation attempt even on a full pool. Return to wall wait or idle.",
+      "sha256": "9ECFE3A824BCF80F3A7D568F6F5A22326E02A644D10B8AC8857BEE64F6438A5C"
+    },
+    {
+      "name": "NeonTiger.Charge",
+      "address": "13:E0BB",
+      "kind": "Code",
+      "bytes": 128,
+      "encoding": "65816-entry",
+      "description": "Receiver $01, script 19 and four ten-update intervals. Refresh palettes at levels 1 to 3. At level 4 restore OBJ row 4, face X, store target X low byte in $7F:CDB0 and prepare horizontal speed 4.",
+      "sha256": "47E5D9BFCFD385A3EDA84AA8157D7D5ED531FAAA5BDD65FA3C0C086A72943BB2"
+    },
+    {
+      "name": "NeonTiger.GroundAttack",
+      "address": "13:E13B",
+      "kind": "Code",
+      "bytes": 126,
+      "encoding": "65816-entry",
+      "description": "Before horizontal movement test player deltas in [-48,48) by [-24,24). On success cue $73 before allocating a ground claw. Otherwise move, probe terrain and compare low X bytes against the stored target.",
+      "sha256": "A274F810E1AC4F6BA285DA36743C5472F0B6BB73E8728AC575556768B1F903AA"
+    },
+    {
+      "name": "NeonTiger.AirAttack",
+      "address": "13:E1B9",
+      "kind": "Code",
+      "bytes": 116,
+      "encoding": "65816-entry",
+      "description": "Start at upward speed 8 with gravity 0.25. Apply gravity and motion before testing the same deltas. Request $73 before an air claw and select script 16. Keep moving during attack.",
+      "sha256": "2D601E3BEED6B53D1AF262FB71CCF0DDD268EF59666CDF301AB9A4B0E451A049"
+    },
+    {
+      "name": "NeonTiger.ChargeRecovery",
+      "address": "13:E22D",
+      "kind": "Code",
+      "bytes": 87,
+      "encoding": "65816-entry",
+      "description": "On descent probe the floor, request $70 and select landing script 12. After its terminal marker decrement charge every ten updates and restore receiver $19 at zero.",
+      "sha256": "9E5EAF8CB466FB8B2B819BFC66AABD991CA3AC28A43318E581424F118BC0DF29"
+    },
+    {
+      "name": "NeonTiger.Flight",
+      "address": "13:E284",
+      "kind": "Code",
+      "bytes": 166,
+      "encoding": "65816-entry",
+      "description": "Mirror horizontal velocity on facing bit 6. Set +$2F for flight. Move before probing sides on even legs and vertical surfaces on odd legs. Clear the latch on selected contact. After side turns flip facing and select script 8. Final leg requests $70.",
+      "sha256": "67FDB369959C64026E5B13D77B5643862A5E6F23AB315CBFF0ABF6717459E169"
+    },
+    {
+      "name": "NeonTiger.Recoil",
+      "address": "13:E32A",
+      "kind": "Code",
+      "bytes": 99,
+      "encoding": "65816-entry",
+      "description": "Start with 240 immunity updates, velocity one pixel away and two up, gravity 0.25. Decay residual charge every ten updates, stop horizontal motion on walls and set 90 immunity updates on landing.",
+      "sha256": "E6ADBEC99D2ED1D51FD93DC769D652B4888C2E94C315C00B430512CC7AE3414B"
+    },
+    {
+      "name": "NeonTiger.Defeat",
+      "address": "13:E38D",
+      "kind": "Code",
+      "bytes": 50,
+      "encoding": "65816-entry",
+      "description": "Call shared defeat phases. Normal completion writes $FF at $1FC4 and increments $1F36. Rematch completion sets $1FDA bit 3.",
+      "sha256": "8CA10F55009A4424DBCD909A1A25ECA7D07ED1706996201A38C91779E822CC13"
+    },
+    {
+      "name": "NeonTiger.LoadPalette",
+      "address": "13:E3BF",
+      "kind": "Code",
+      "bytes": 41,
+      "encoding": "65816-entry",
+      "description": "Index both descriptor tables by charge modulo four. Write OBJ rows 6 then 7. Recovery and recoil call this loader without the alternating row selector.",
+      "sha256": "147D73F0A66A53C94DDB3448E4B0B1C78A1C8DBA69E2E4202D8FB8F9ABD93379"
+    },
+    {
+      "name": "NeonTiger.Flash",
+      "address": "13:E3E8",
+      "kind": "Code",
+      "bytes": 25,
+      "encoding": "65816-entry",
+      "description": "Bit 1 of $09CB selects OBJ row 6 when set, row 4 otherwise. Before the first charge reload, row 6 depends on prior contents.",
+      "sha256": "9C4C713975336F87F0558009417CB270E3159EBCA70288CC93295A884A61FC53"
+    },
+    {
+      "name": "NeonTiger.ClawAllocation",
+      "address": "13:E401",
+      "kind": "Code",
+      "bytes": 24,
+      "encoding": "65816-entry",
+      "description": "Claim a hostile slot for a claw, subtype 0 ground or 1 air. Failure consumes the opportunity.",
+      "sha256": "5856B2D3FCB234CF2D83D1B281B0A030C887C1E3C914E3F4A0EF254C9D78CF79"
+    },
+    {
+      "name": "NeonTiger.RayAllocation",
+      "address": "13:E419",
+      "kind": "Code",
+      "bytes": 72,
+      "encoding": "65816-entry",
+      "description": "Encode twice the angle and wall bit. Offset the ray origin for the selected stance, mirroring X with facing.",
+      "sha256": "90E607486F67A18174684E2DC002EFC4F7E633476AD1891581D485CFB5AFC188"
+    },
+    {
+      "name": "NeonTiger.ChildSetup",
+      "address": "13:E461",
+      "kind": "Code",
+      "bytes": 50,
+      "encoding": "65816-entry",
+      "description": "Set type $25. Copy integer position, tile offset and parent address. Increment the assembly and add two to the combined palette attributes. Keep the original facing.",
+      "sha256": "B617A7FBD52DDA3C9BA1CD3904555C71349EB9C12366EFD28E10CFA7A55F3F29"
+    },
+    {
+      "name": "NeonTiger.HostilePointer",
+      "address": "80:F922",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Hostile $25 dispatch word in bank $80.",
+      "sha256": "877C8490C646825B75035B8393EFE8FD51317D55EA3A0336BC7E41F691A2FCF7"
+    },
+    {
+      "name": "NeonTiger.HostileStub",
+      "address": "80:F9F2",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Call the bank $08 hostile dispatcher.",
+      "sha256": "9B06A7A002609D1AC74B5EAF0BD7F646EE1A2C59E773BC816F589EE74F9B7937"
+    },
+    {
+      "name": "NeonTiger.Hostile",
+      "address": "08:AAB6",
+      "kind": "Code",
+      "bytes": 35,
+      "encoding": "65816-entry",
+      "description": "Initialize before the first active update. Initialization returns before motion, contact or drawing.",
+      "sha256": "55F2A4A3A42CA9ECFAAFEAF6A10975254641BAA4AAEBD2C756D7B35C6E43231D"
+    },
+    {
+      "name": "NeonTiger.RaySetup",
+      "address": "08:AAD9",
+      "kind": "Code",
+      "bytes": 46,
+      "encoding": "65816-entry",
+      "description": "Set HP, damage and receiver to 2, double both signed angle components, install the ray descriptor and select projectile script 1 at age zero.",
+      "sha256": "DC44B8068E8EDD6EE2CFB1B4DFB8343E7C0BEBBFADD443A042EC6ADA216C996F"
+    },
+    {
+      "name": "NeonTiger.ClawSetup",
+      "address": "08:AB07",
+      "kind": "Code",
+      "bytes": 30,
+      "encoding": "65816-entry",
+      "description": "Set bit 6 of slot flags, receiver 2, HP and damage 8. Select the ground or air descriptor. Claws have no independent animation.",
+      "sha256": "7FB996EFDF990751CC94BACDDA4255F46E5320F3E792C80497AF37F491F60C84"
+    },
+    {
+      "name": "NeonTiger.Ray",
+      "address": "08:AB44",
+      "kind": "Code",
+      "bytes": 32,
+      "encoding": "65816-entry",
+      "description": "Retire before motion on owner defeat ($1F54 = 4). Otherwise move, check visibility, offer contact and advance the animation only while visible.",
+      "sha256": "B5C14CE5392D219C3B805A4DCC64ACAFB4AFCB95D5AA397786F600ACEC720D2D"
+    },
+    {
+      "name": "NeonTiger.Claw",
+      "address": "08:AB64",
+      "kind": "Code",
+      "bytes": 51,
+      "encoding": "65816-entry",
+      "description": "Copy only the low bytes of parent integer coordinates, retaining original page and facing. Owner marker $40 enables contact with temporary visibility $81. Retire on the first clear marker after activity.",
+      "sha256": "CA0FC41122CECE5249910F9DC68A908DBCE1419EAD6419316FDAC91EE2BB49E8"
+    },
+    {
+      "name": "NeonTiger.Retire",
+      "address": "08:AB97",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816-entry",
+      "description": "Release the hostile slot on the update after entering removal.",
+      "sha256": "41DE2D9A435B831C5CCBF23F6D13C51148F0358D5D06BCB5AEBCDBDA6FB324B1"
+    },
+    {
+      "name": "NeonTiger.Pool",
+      "address": "02:D8DE",
+      "kind": "Code",
+      "bytes": 36,
+      "encoding": "65816-entry",
+      "description": "Scan eight 64-byte slots starting at $1318. Return a nonzero result if all are occupied.",
+      "sha256": "1D641234ADDCADC86A63CE1FFEED112B310AC30EDE7AD9C89A0C4D2FF69B6E59"
+    },
+    {
+      "name": "NeonTiger.FreeSlot",
+      "address": "02:D933",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816-entry",
+      "description": "Clear the slot mode, substates and visibility.",
+      "sha256": "D500562E2FD0BAA71D04CAA7212E787FDFDA1B4FE656A8F9B41A0DF65CCDF3A0"
+    },
+    {
+      "name": "NeonTiger.Visibility",
+      "address": "02:D636",
+      "kind": "Code",
+      "bytes": 43,
+      "encoding": "65816-entry",
+      "description": "Integer screen bounds for rays are [-32,288) by [-32,256).",
+      "sha256": "EEF552A90CFC0EBA5F14A7267E2A3EDFA1C8EC395C2C53C12AC8EED1AD9A0A7E"
+    },
+    {
+      "name": "NeonTiger.Motion",
+      "address": "02:D78E",
+      "kind": "Code",
+      "bytes": 52,
+      "encoding": "65816-entry",
+      "description": "Add fixed-point X and subtract positive-up Y velocity from the actor origin.",
+      "sha256": "2605F82BF0F7D5DC4C9476CC8AC279D065664B9AB909C7AA6F2B1F95CB34578E"
+    },
+    {
+      "name": "NeonTiger.Acceleration",
+      "address": "02:D6F8",
+      "kind": "Code",
+      "bytes": 33,
+      "encoding": "65816-entry",
+      "description": "Subtract acceleration before integrating the two velocity components.",
+      "sha256": "E90E347483CDAF043EFE3159F3B3C73D540D8477E1F60166E4A59180BE1CA4D6"
+    },
+    {
+      "name": "NeonTiger.Aim",
+      "address": "04:D308",
+      "kind": "Code",
+      "bytes": 140,
+      "encoding": "65816-entry",
+      "description": "Use integer player and actor coordinates, octant and slope thresholds to select a fixed aim angle.",
+      "sha256": "ED25D9091D993A2F796645D70A31F4D370637B804D5042E7D9F5E333DFBED82A"
+    },
+    {
+      "name": "NeonTiger.AimTable",
+      "address": "06:B42C",
+      "kind": "Data",
+      "bytes": 64,
+      "encoding": "u8-octant-angle",
+      "description": "Eight octant rows at stride eight. The first five values in each row encode 32-way aim.",
+      "sha256": "F638D4CF27A30ADB194614BE6ECB799E446467D33D18F2D97D8C02AE7E2DFD2F"
+    },
+    {
+      "name": "NeonTiger.RayVelocities",
+      "address": "06:E18E",
+      "kind": "Data",
+      "bytes": 128,
+      "encoding": "s16le-xy-fixed8-positive-up",
+      "description": "32 pairs of velocity components before doubling. The first pair is (0,512).",
+      "sha256": "FC1F9F572DBDDE7BF520DDB365DB2D42F08F80C12DAFE50ED94762043DEBAFF7"
+    },
+    {
+      "name": "NeonTiger.LaunchOrigins",
+      "address": "06:ECC7",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "s16le-xy",
+      "description": "Left-facing launch offsets are (-48,8) on the ground and (-36,-8) on the wall.",
+      "sha256": "8F3044BD070C084C267568740581ACB2AA71E48F9C3362BBFBE402D5A7C3040D"
+    },
+    {
+      "name": "NeonTiger.ShotOffsets",
+      "address": "06:ECDB",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "s8",
+      "description": "Read backwards to produce +1, -1, 0, +3 and -3 modulo 32.",
+      "sha256": "D8AADE6F855BAA6A575646D1A34BD0BC51E28E4DEE6D402C971D9502783CB7FC"
+    },
+    {
+      "name": "NeonTiger.Choices",
+      "address": "06:ECCF",
+      "kind": "Data",
+      "bytes": 12,
+      "encoding": "u8-action",
+      "description": "Three four-entry rows for HP below 10, HP at least 10 and wall continuation. Action codes 2, 4, 8, 10 and 12 mean traversal, wall approach, dive, volley and charge.",
+      "sha256": "2F62B931C4D6AAED6D78A62D16D72EF3EB414F266016C5D38F4DD485190F05AD"
+    },
+    {
+      "name": "NeonTiger.Random",
+      "address": "04:BE35",
+      "kind": "Code",
+      "bytes": 26,
+      "encoding": "65816-entry",
+      "description": "Update the shared seed $09D6 only when an action selection invokes this service.",
+      "sha256": "0D57D4AF1BE519606AE337D700A773903153E91441E0BB7C0CB55715BDF21411"
+    },
+    {
+      "name": "NeonTiger.Facing",
+      "address": "02:E13F",
+      "kind": "Code",
+      "bytes": 25,
+      "encoding": "65816-entry",
+      "description": "Set facing bit 6 when player X is greater than or equal to actor X.",
+      "sha256": "113A1A8E672C05D056561ACE154F6ADA78F46E69AE7A96ED98E24B475659FD4F"
+    },
+    {
+      "name": "NeonTiger.AttackRange",
+      "address": "02:DA99",
+      "kind": "Code",
+      "bytes": 66,
+      "encoding": "65816-entry",
+      "description": "Horizontal and vertical range helpers add the radius to a signed delta then compare against twice the radius.",
+      "sha256": "4E60ED97B6ED82CA75D45800134728146E61C0493C7A6BBD1DB25376FABEB25B"
+    },
+    {
+      "name": "NeonTiger.PlayerContact",
+      "address": "04:CB31",
+      "kind": "Code",
+      "bytes": 67,
+      "encoding": "65816-entry",
+      "description": "Check player or mounted vehicle with health, visibility and immunity gates.",
+      "sha256": "7EF83FA1356443A0CB3893C12DD8F0448AEDB2AD3C0D87AD5C2DC95235FA913F"
+    },
+    {
+      "name": "NeonTiger.WeaponScan",
+      "address": "04:CB74",
+      "kind": "Code",
+      "bytes": 80,
+      "encoding": "65816-entry",
+      "description": "Scan 64-byte slots from $10D8 to $1318 exclusive. Columns $0C and $15 stop the scan. A nonzero flight latch skips a single $12 slot.",
+      "sha256": "51E601405280B1461F0E87B5D9AA154B9FE2157D4F8DFEDCA67DCE5D92795E02"
+    },
+    {
+      "name": "NeonTiger.Overlap",
+      "address": "04:CC5C",
+      "kind": "Code",
+      "bytes": 265,
+      "encoding": "65816-entry",
+      "description": "Use integer origins and mirrored signed center offsets. Shared edges count as overlap.",
+      "sha256": "4BD765B4A11E4FC7457B9FE5EFBCC662042A51414E26E425AED9A9202A4ED9E5"
+    },
+    {
+      "name": "NeonTiger.Damage",
+      "address": "04:CEDC",
+      "kind": "Code",
+      "bytes": 264,
+      "encoding": "65816-entry",
+      "description": "Index the receiver row then weapon column. Handle zero, positive, lethal and reaction results separately.",
+      "sha256": "071433DA235A3DCD9012FEDAE2ECBAE1D25EA6C8F208A8EF9997E6413E7DC3E4"
+    },
+    {
+      "name": "NeonTiger.Reflect",
+      "address": "04:CFEC",
+      "kind": "Code",
+      "bytes": 34,
+      "encoding": "65816-entry",
+      "description": "Response $80 dispatches a projectile reaction without HP loss.",
+      "sha256": "C17A06C30AF27A38A87723B6C5B4F4B600EC0CC58CFF8C0EFFC5A5E582779A0C"
+    },
+    {
+      "name": "NeonTiger.Immunity",
+      "address": "02:DF64",
+      "kind": "Code",
+      "bytes": 38,
+      "encoding": "65816-entry",
+      "description": "At expiry restore the saved receiver from $1F57 before the action.",
+      "sha256": "273D982A9CFB620C13C1C6D7AE22FE2F997BD87C56D958C97A113F74BEDB40A4"
+    },
+    {
+      "name": "NeonTiger.ReceiverOffsets",
+      "address": "06:E4A5",
+      "kind": "Data",
+      "bytes": 52,
+      "encoding": "u16le-relative",
+      "description": "Offsets for receivers $00 through $19 relative to this table. Each row contains 38 weapon columns.",
+      "sha256": "1C4864FDD568855F5E0189800F294A138C93F25A324CF93E016E6EA6EAC1D0A0"
+    },
+    {
+      "name": "NeonTiger.NormalRow",
+      "address": "06:E855",
+      "kind": "Data",
+      "bytes": 38,
+      "encoding": "u8-damage-or-reaction",
+      "description": "Receiver $19. Columns 0 through 5 cause 1, 1, 16, 2, 8 and 4 damage. Recoil columns $0A and $13 cause 2 and 4.",
+      "sha256": "D0450D6E33D20DACF442718C3C948300D3A7D30521817C32BF186CFE9A6496A6"
+    },
+    {
+      "name": "NeonTiger.GuardRow",
+      "address": "06:E667",
+      "kind": "Data",
+      "bytes": 38,
+      "encoding": "u8-damage-or-reaction",
+      "description": "Receiver $0D reflects except for zero at $08, $0C, $15 and $1E.",
+      "sha256": "C81A1B5DD9CFEC0201C7D2B739E28402331380036A373A27A29695A70F2223F9"
+    },
+    {
+      "name": "NeonTiger.ChargeRow",
+      "address": "06:E641",
+      "kind": "Data",
+      "bytes": 38,
+      "encoding": "u8-damage-or-reaction",
+      "description": "Receiver $01 reflects only $04. All other entries are zero.",
+      "sha256": "245B00A556171B37289228B9A498CDA6168EDF6F09DF9BC823C0693F29E0B1B1"
+    },
+    {
+      "name": "NeonTiger.WeaponSelection",
+      "address": "00:D65D",
+      "kind": "Code",
+      "bytes": 3,
+      "encoding": "65816-entry",
+      "description": "Store weapon at $0A0B, with zero selecting the buster.",
+      "sha256": "F7B41638A2E0268BA0482C8E854708BE0712284B25AA0244A1970027B00B799A"
+    },
+    {
+      "name": "NeonTiger.ChargedSpawn",
+      "address": "01:898B",
+      "kind": "Code",
+      "bytes": 3,
+      "encoding": "65816-entry",
+      "description": "Increment the live charged shot count at $0A55.",
+      "sha256": "2BCD5181344179A8584A2905276E0E043941488846E02D4294EA95DD1B09AA82"
+    },
+    {
+      "name": "NeonTiger.ChargedRemove",
+      "address": "01:8AE1",
+      "kind": "Code",
+      "bytes": 3,
+      "encoding": "65816-entry",
+      "description": "Decrement $0A55 on removal.",
+      "sha256": "F15419598125161ABC450F853DD884A3AD03E3C2F0DB7CD2FB24E928321A2029"
+    },
+    {
+      "name": "NeonTiger.SecondSpawn",
+      "address": "01:8D16",
+      "kind": "Code",
+      "bytes": 3,
+      "encoding": "65816-entry",
+      "description": "The other charged shot path also increments $0A55.",
+      "sha256": "2BCD5181344179A8584A2905276E0E043941488846E02D4294EA95DD1B09AA82"
+    },
+    {
+      "name": "NeonTiger.SecondRemove",
+      "address": "01:8DBB",
+      "kind": "Code",
+      "bytes": 3,
+      "encoding": "65816-entry",
+      "description": "The matching removal path decrements $0A55.",
+      "sha256": "F15419598125161ABC450F853DD884A3AD03E3C2F0DB7CD2FB24E928321A2029"
+    },
+    {
+      "name": "NeonTiger.ClawPointers",
+      "address": "06:EF96",
+      "kind": "Data",
+      "bytes": 4,
+      "encoding": "u16le",
+      "description": "Ground and air claw descriptors in bank $06.",
+      "sha256": "35F097325CA818201BA9CE3A125A086A2A6AB4E04DA79756F438E3AECF124120"
+    },
+    {
+      "name": "NeonTiger.BodyBox",
+      "address": "06:ECA1",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "contact-terrain-s8xy-u8radii-inset",
+      "description": "Centered contact radii (20,24), terrain radii (14,24), inset 4.",
+      "sha256": "42F7D90D932BE81D6E9A30CD764D26626FC20776798799865ABA23657290BA43"
+    },
+    {
+      "name": "NeonTiger.RayBox",
+      "address": "06:EF9A",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "contact-terrain-s8xy-u8radii-inset",
+      "description": "Centered radii (8,8).",
+      "sha256": "374AE9851590E7179343617B90B9F96FADDA3D4A7772B3C48CC5800841B9A738"
+    },
+    {
+      "name": "NeonTiger.GroundBox",
+      "address": "06:EFA4",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "contact-terrain-s8xy-u8radii-inset",
+      "description": "Left-facing center (-26,-2), radii (30,40).",
+      "sha256": "60330DBDAA9A1A55E253CED5908D080711F4214C7048336083F3CF12283B609F"
+    },
+    {
+      "name": "NeonTiger.AirBox",
+      "address": "06:EFAE",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "contact-terrain-s8xy-u8radii-inset",
+      "description": "Left-facing center (-26,-8), radii (28,46).",
+      "sha256": "687F254874C76C7896256EC26035E44B0D91F586C134A377AEFA44EB537D603B"
+    },
+    {
+      "name": "NeonTiger.LegMotion",
+      "address": "06:ECAB",
+      "kind": "Data",
+      "bytes": 16,
+      "encoding": "s16le-xy-fixed8-positive-up",
+      "description": "Four left-start velocities in downward-positive pixels are (-4,-2), (2,-4), (4,2) and (-2,4).",
+      "sha256": "C088631CDE898DDD220BD3BF44871BB72333AB96301741BBDAD50CE8354C33B6"
+    },
+    {
+      "name": "NeonTiger.LegSelectors",
+      "address": "06:ECBB",
+      "kind": "Data",
+      "bytes": 12,
+      "encoding": "u8-selector",
+      "description": "Four values each for startup, flight and contact. Startup zero retains the existing animation.",
+      "sha256": "8DF370830BA875F6B497C8CE124747F1495F76027F5287E362D0D58B57B0948E"
+    },
+    {
+      "name": "NeonTiger.Terrain",
+      "address": "04:C0F7",
+      "kind": "Code",
+      "bytes": 32,
+      "encoding": "65816-entry",
+      "description": "Correct horizontal motion before the vertical probes.",
+      "sha256": "E8FBBB245AA4D56489F5A76CD84174FE7433C962877E71426976844E0D2FD30F"
+    },
+    {
+      "name": "NeonTiger.Vertical",
+      "address": "04:C126",
+      "kind": "Code",
+      "bytes": 191,
+      "encoding": "65816-entry",
+      "description": "Probe center, left and right. Downward reach normally includes four pixels, six if $1F2E is set and zero in flight.",
+      "sha256": "93E6D7C4FE564330FAA3E82E88729907AF3C24CC3D49AF3931F3425D97ED8F84"
+    },
+    {
+      "name": "NeonTiger.Horizontal",
+      "address": "04:C1E5",
+      "kind": "Code",
+      "bytes": 92,
+      "encoding": "65816-entry",
+      "description": "Probe the leading side at center height, then 20 pixels above and below for this body.",
+      "sha256": "02559049A5BA8AE8764C4733A26F5B66BBCAC4818F9BFA2488EC1B34E9F4450E"
+    },
+    {
+      "name": "NeonTiger.FlatFloor",
+      "address": "04:C622",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "A successful flat-floor correction clears +$2F even after a recoil interrupts traversal.",
+      "sha256": "4C48456ACE441BE5D71680AC7D49CA7ABBD7FBC120A9D5FC151FB540A91803B4"
+    },
+    {
+      "name": "NeonTiger.SelectAnimation",
+      "address": "04:B967",
+      "kind": "Code",
+      "bytes": 75,
+      "encoding": "65816-entry",
+      "description": "Resolve relative selector offsets and load duration, flags and pose. The high pose bit requests an update.",
+      "sha256": "340084DA6D4F8BC69E9BCA122BE030D68EFE569939FEBF01831F5F4C55A060E1"
+    },
+    {
+      "name": "NeonTiger.AdvanceAnimation",
+      "address": "04:B94A",
+      "kind": "Code",
+      "bytes": 29,
+      "encoding": "65816-entry",
+      "description": "Decrement the timer. At zero, move by three bytes and apply the signed displacement when the old flags include $80. The body acts before advancing the newly selected script.",
+      "sha256": "0BCC04087ADED3904055B8569317D7FAF0D6EF3B26F15A74D8851923F086BCA4"
+    },
+    {
+      "name": "NeonTiger.AssemblyPointers",
+      "address": "3F:816B",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "u24le",
+      "description": "Assembly $79 body and $7A projectile script pointers.",
+      "sha256": "D9ACC7C5B6027B24F951E8D29E944DAFBDA184CACE1ED758778A9BEFEE53D391"
+    },
+    {
+      "name": "NeonTiger.BodyScripts",
+      "address": "3F:BC68",
+      "kind": "Data",
+      "bytes": 311,
+      "encoding": "u16le-offsets-duration-flags-pose-s16le-loop",
+      "description": "20 scripts. Flag $40 marks attack and $80 the final step. Scripts 13 and 14 attack at ages [14,16), script 15 at [6,16) and script 16 at [3,15). Scripts 16 and 17 loop to ages 15 and 14.",
+      "sha256": "E95789D6379CBD03CD22A2DA8A6E96EB386D6294B5982C16E0EFD5F01584645F"
+    },
+    {
+      "name": "NeonTiger.RayScripts",
+      "address": "3F:BD9F",
+      "kind": "Data",
+      "bytes": 33,
+      "encoding": "u16le-offsets-duration-flags-pose-s16le-loop",
+      "description": "Three scripts. Script 1 cycles poses 0, 1 and 2 for two updates each. Its first age is consumed by the first successful movement.",
+      "sha256": "995205F4072946783BC9ED4C458EF39A4910EE9DBA91C90B9563921AB1A4CC3D"
+    },
+    {
+      "name": "NeonTiger.BodyPoses",
+      "address": "0D:AA87",
+      "kind": "Data",
+      "bytes": 138,
+      "encoding": "u24le",
+      "description": "46 unflipped left-facing body poses. Claws use the body art.",
+      "sha256": "0A37935251B887E28E59CB025FDD4D1A0083E54BC351A9F2709C57541B926BC3"
+    },
+    {
+      "name": "NeonTiger.RayPoses",
+      "address": "0D:AB11",
+      "kind": "Data",
+      "bytes": 18,
+      "encoding": "u24le",
+      "description": "Six poses in assembly $7A, using nine distinct tile indices in the static range.",
+      "sha256": "8544F1F285C03FC3AB3E0A534B3E3FCE63E6B8F0D94F2D3197B1F5B7DFD5A59F"
+    },
+    {
+      "name": "NeonTiger.StageLoad",
+      "address": "08:8E45",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "stage-object-load",
+      "description": "Stage 08 load 9 begins with graphics $26 and palette descriptor $0122.",
+      "sha256": "FB94A107B89A32ECA945308160A3EA2C0B72293BE49E9E6799E29EBFD5E5BC49"
+    },
+    {
+      "name": "NeonTiger.RematchLoad",
+      "address": "08:9076",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "stage-object-load",
+      "description": "Stage $0C load $0B uses the same graphics and initial palette.",
+      "sha256": "FB94A107B89A32ECA945308160A3EA2C0B72293BE49E9E6799E29EBFD5E5BC49"
+    },
+    {
+      "name": "NeonTiger.Graphics",
+      "address": "06:F7F0",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "u24le-u16le",
+      "description": "Compressed graphics pointer and expanded size $1600.",
+      "sha256": "C52FD571876EC9B7224C4912EBABF009C600F34D6DDC7B6766082E800301A45C"
+    },
+    {
+      "name": "NeonTiger.CompressedTiles",
+      "address": "1F:AA4E",
+      "kind": "Data",
+      "bytes": 4213,
+      "encoding": "x3-compressed-obj",
+      "description": "Static tile stream. Subtract $40 from an OBJ index when reading the expanded resource directly.",
+      "sha256": "EFEDEC23773A75A07422AF83CBCD6A8D843E1451DD1F8B51C3F0619ABAB0B44C"
+    },
+    {
+      "name": "NeonTiger.StaticTransfers",
+      "address": "08:DA63",
+      "kind": "Data",
+      "bytes": 17,
+      "encoding": "obj-upload-layout",
+      "description": "Six uploads cover VRAM words $7400 through $7EFF after adding $1000.",
+      "sha256": "FB559446A04EB22CDF27A3D713C5D264C027B2F2C9D22A6823C8B62A8A733C82"
+    },
+    {
+      "name": "NeonTiger.DynamicUpload",
+      "address": "04:BCA2",
+      "kind": "Code",
+      "bytes": 173,
+      "encoding": "65816-entry",
+      "description": "Use twice the changed body pose to select one dynamic list before combining with static tiles.",
+      "sha256": "D4697A7B6C5FD0A57717F1E955D82C3194BAC1CEE62CF48385294542744E7568"
+    },
+    {
+      "name": "NeonTiger.PoseTransfers",
+      "address": "05:F23C",
+      "kind": "Data",
+      "bytes": 92,
+      "encoding": "u16le-relative",
+      "description": "One offset per body pose, selecting lists $5C, $74 or $8C.",
+      "sha256": "7CD08BD245F1AFC17886635BCCF0E1D6A385054F052E978FBDB203F131E785CA"
+    },
+    {
+      "name": "NeonTiger.Transfer5C",
+      "address": "05:F298",
+      "kind": "Data",
+      "bytes": 24,
+      "encoding": "length16-u24le-source-u16le-destination",
+      "description": "Copy 512, 512, 256 and 256 bytes to VRAM words $7000, $7100, $7200 and $7300.",
+      "sha256": "2ADFB6DE731D306F11133175FB6C432268A447D72BB5F0F87189D798A56AA1B2"
+    },
+    {
+      "name": "NeonTiger.Tiles5C",
+      "address": "3B:A3C0",
+      "kind": "Data",
+      "bytes": 1536,
+      "encoding": "snes-obj-4bpp",
+      "description": "Dynamic tile payload for transfer list $5C.",
+      "sha256": "E79544EBCE7250F67FD17DA335940B2E015F6B63F21DCCDA89F31895728327D1"
+    },
+    {
+      "name": "NeonTiger.Transfer74",
+      "address": "05:F2B0",
+      "kind": "Data",
+      "bytes": 24,
+      "encoding": "length16-u24le-source-u16le-destination",
+      "description": "Copy 512, 512, 480 and 480 bytes to VRAM words $7000, $7100, $7200 and $7300.",
+      "sha256": "9787708039B5C666B163157457EDB3C5A0A9A4E9073896E4DC6EA6CB51381EAB"
+    },
+    {
+      "name": "NeonTiger.Tiles74",
+      "address": "3B:A9C0",
+      "kind": "Data",
+      "bytes": 1984,
+      "encoding": "snes-obj-4bpp",
+      "description": "Dynamic tile payload for transfer list $74.",
+      "sha256": "FC60C1F0CD821FCF361C8941E9B3EB2899DE82975BAFEC556AE902E07E3790EF"
+    },
+    {
+      "name": "NeonTiger.Transfer8C",
+      "address": "05:F2C8",
+      "kind": "Data",
+      "bytes": 24,
+      "encoding": "length16-u24le-source-u16le-destination",
+      "description": "Copy 512, 512, 512 and 480 bytes to VRAM words $7000, $7100, $7200 and $7300.",
+      "sha256": "4ADFD01B55F925A12DA5A517A8E0B5E442BB62BE848C4C181497E36F8AC6ECEE"
+    },
+    {
+      "name": "NeonTiger.Tiles8C",
+      "address": "3B:B180",
+      "kind": "Data",
+      "bytes": 2016,
+      "encoding": "snes-obj-4bpp",
+      "description": "Dynamic tile payload for transfer list $8C.",
+      "sha256": "98392F488A6A791E43D7C37D631A4EFEE2BEB24DB6E94F7E23C541948FD3B983"
+    },
+    {
+      "name": "NeonTiger.PaletteDescriptors",
+      "address": "86:85FF",
+      "kind": "Data",
+      "bytes": 20,
+      "encoding": "palette-descriptors",
+      "description": "Descriptors $0122, $0124, $0126 and $0128. The first loads 32 colors, the others 16.",
+      "sha256": "8612F87648C5B3890BA5C9239BBF32F18467947722A3E0337A59B72A896C8182"
+    },
+    {
+      "name": "NeonTiger.OriginalPalette",
+      "address": "8C:EC08",
+      "kind": "Data",
+      "bytes": 64,
+      "encoding": "bgr555le",
+      "description": "Body OBJ row 4 and ray OBJ row 5, 16 colors each. Index zero is transparent.",
+      "sha256": "EF0C0FF0D1FF82139592320B0E50F0B8D3E9091A7C518364F5DEBED7A6200962"
+    },
+    {
+      "name": "NeonTiger.ChargePalettes",
+      "address": "8C:EC48",
+      "kind": "Data",
+      "bytes": 96,
+      "encoding": "bgr555le",
+      "description": "Three 16-color charge rows at $8C:EC48, $8C:EC68 and $8C:EC88.",
+      "sha256": "06247B538AD9434F689D3A364E6D0B8AF7D11CF756A87EE34E5CFDF5CEC42F0F"
+    },
+    {
+      "name": "NeonTiger.ChargeDescriptors",
+      "address": "06:EC91",
+      "kind": "Data",
+      "bytes": 16,
+      "encoding": "u16le",
+      "description": "Row 6 uses $0122, $0124, $0126, $0128. Row 7 uses $0124, $0122, $0122, $0122.",
+      "sha256": "6CA0977F3786C795E4B4796AA7A1163552281B1D7428323209EE2E527AB72D11"
+    },
+    {
+      "name": "NeonTiger.DoorTarget",
+      "address": "81:E199",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816-entry",
+      "description": "Write saved door X plus eight to both horizontal limits. Stage 08 doors 98 and 105 target 7168 and 7424.",
+      "sha256": "F8C33B06FE7FF56E9AA9CAD4366799DD2DA35BE69A2FDAD2CBB3A5B9DD5D107A"
+    },
+    {
+      "name": "NeonTiger.Portal",
+      "address": "01:EC4C",
+      "kind": "Code",
+      "bytes": 128,
+      "encoding": "65816-entry",
+      "description": "Stage $0C item $0D variant 4 waits for ground, fixes both X limits to current scroll and runs two 24-update phases. Set checkpoint 6, encounter $0B and $1F36 to $80.",
+      "sha256": "05358F64180E66F7BB2697791E9AAE0BCD2588983551CED28C0B0FA3C06A9768"
+    },
+    {
+      "name": "NeonTiger.RematchMask",
+      "address": "06:D84D",
+      "kind": "Data",
+      "bytes": 1,
+      "encoding": "u8",
+      "description": "Mask $08 for the stage $0C portal at (1192,1186).",
+      "sha256": "BEEAD77994CF573341EC17B58BBF7EB34D2711C993C1D976B128B3188DC1829A"
+    },
+    {
+      "name": "NeonTiger.RematchCheckpoint",
+      "address": "06:D86D",
+      "kind": "Data",
+      "bytes": 1,
+      "encoding": "u8",
+      "description": "Portal variant 4 selects native checkpoint 6.",
+      "sha256": "67586E98FAD27DA0B9968BC039A1EF34C939B9B8E523A8BEF89D478608C5ECF6"
+    },
+    {
+      "name": "NeonTiger.RematchSelection",
+      "address": "06:D879",
+      "kind": "Data",
+      "bytes": 1,
+      "encoding": "u8",
+      "description": "Portal variant 4 selects encounter $0B.",
+      "sha256": "E7CF46A078FED4FAFD0B5E3AFF144802B853F8AE459A4F0C14ADD3314B7CC3A6"
+    },
+    {
+      "name": "NeonTiger.RematchSpawn",
+      "address": "06:AF2C",
+      "kind": "Data",
+      "bytes": 24,
+      "encoding": "x3-checkpoint-prefix",
+      "description": "Checkpoint 6 starts X at (2864,1024) and the camera at (2816,1024) with both horizontal limits at 2816.",
+      "sha256": "07E49E555A5DA7DA9F46F77E8ED05F929BAA041FF94C0700846AEAFD5E3317E4"
+    }
+  ],
+  "source_project": "XSharp"
+}

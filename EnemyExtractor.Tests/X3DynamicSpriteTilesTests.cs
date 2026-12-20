@@ -161,6 +161,53 @@ public sealed class X3DynamicSpriteTilesTests
     public void TunnelRhinoRecipeRegeneratesTheEmbeddedAtlas() => CheckAtlas(0x55, "TunnelRhino");
 
     [X3RomFact]
+    public void RoomDoorArtMatchesSourceAndEmbeddedStrip()
+    {
+        var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        var sheet = X3RoomDoorArtExporter.Compose(rom);
+        Assert.Equal((160, 48), (sheet.Width, sheet.Height));
+        Assert.Equal("F7E3225D2082E742CEF75BB76EE651424BC7D4ADDD736C2867E0E304B324EA6F",
+            Convert.ToHexString(SHA256.HashData(sheet.Pixels)));
+        var temp = Directory.CreateTempSubdirectory();
+        try
+        {
+            X3RoomDoorArtExporter.Export(rom, temp.FullName);
+            Assert.Equal(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Fixtures", "RoomDoor.png")),
+                File.ReadAllBytes(Path.Combine(temp.FullName, "RoomDoor.png")));
+        }
+        finally
+        {
+            temp.Delete(true);
+        }
+    }
+
+    [X3RomFact]
+    public void RoomDoorScriptsReachTheirTerminalMarkersAfter92And93Ticks()
+    {
+        var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        int table = rom.Number(0x3F8000 + 0x4C * 3, 3);
+        Assert.Equal(0x3FDB5D, table);
+        (int Pose, int Duration)[] open = [
+            (0, 6), (1, 6), (2, 16), (4, 4), (5, 4), (6, 4), (2, 4), (4, 4), (5, 4),
+            (6, 4), (2, 4), (3, 4), (2, 4), (3, 4), (2, 5), (7, 5), (8, 5), (9, 5)
+        ];
+        var close = open.Reverse().ToArray();
+        close[0] = (9, 6);
+        for (int script = 0; script < 2; script++)
+        {
+            var sequence = script == 0 ? open : close;
+            Assert.Equal(92 + script, sequence.Sum(pair => pair.Duration));
+            int cursor = table + rom.Number(table + script * 2, 2);
+            foreach (var (pose, duration) in sequence)
+            {
+                Assert.Equal((pose, duration, 0), (rom.Number(cursor + 2), rom.Number(cursor), rom.Number(cursor + 1)));
+                cursor += 3;
+            }
+            Assert.Equal((sequence[^1].Pose, 80, 0x80), (rom.Number(cursor + 2), rom.Number(cursor), rom.Number(cursor + 1)));
+        }
+    }
+
+    [X3RomFact]
     public void NeonTigerRecipeRegeneratesTheBodyAndRayAtlases() => CheckAtlas(0x56, "NeonTiger", "NeonTigerProjectile");
 
     private static void CheckAtlas(int eventId, string name, params string[] children)

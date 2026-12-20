@@ -4110,8 +4110,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     }
 
 
-    internal void StartBossDoorCrossing()
+    internal bool DoorHoldsCameraTriggers { get; private set; }
+
+    internal void StartBossDoorCrossing(bool holdCameraTriggers = false)
     {
+        DoorHoldsCameraTriggers = holdCameraTriggers;
         doorFloorReached = doorLanding = false;
         CrossingBossDoor = true;
         CheckCollisionWithWorld = false;
@@ -4126,6 +4129,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     internal void StopBossDoorCrossing()
     {
+        DoorHoldsCameraTriggers = false;
         doorLanding = false;
         CrossingBossDoor = false;
         CheckCollisionWithWorld = true;

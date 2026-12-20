@@ -1,0 +1,56 @@
+import hashlib
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+
+import sync_studio_research as mirror
+
+
+class StudioResearch(unittest.TestCase):
+    def test_sync_is_checked_and_preserves_studio_edits(self):
+        with tempfile.TemporaryDirectory() as name:
+            target = Path(name)
+            (target / "HunterBaseStudio.sln").touch()
+            (target / ".git").mkdir()
+            catalog = Path("MegaEDXCore/Research/mmx2-intro-hatch.json")
+            dest = Path("src/HunterBaseStudio.Games.Mmx2/Research") / catalog.name
+            files = [(catalog, dest)]
+            with self.assertRaises(ValueError):
+                mirror.sync(target, files=files)
+            self.assertFalse((target / dest).exists())
+            mirror.sync(target, apply=True, files=files)
+            mirror.sync(target, files=files)
+            self.assertEqual((mirror.ROOT / catalog).read_bytes(), (target / dest).read_bytes())
+            (target / dest).write_bytes(b"edited locally")
+            with self.assertRaisesRegex(ValueError, "modified"):
+                mirror.sync(target, apply=True, files=files)
+            self.assertEqual((target / dest).read_bytes(), b"edited locally")
+
+    def test_symbol_spans_for_supplied_revisions(self):
+        for game, name, expected in [
+            ("X2", "mmx2-intro-hatch", 22),
+            ("X3", "mmx3-room-doors", 27),
+            ("X3", "mmx3-neon-tiger", 106),
+        ]:
+            catalog = json.loads((mirror.ROOT / f"MegaEDXCore/Research/{name}.json").read_bytes())
+            self.assertEqual(expected, len(catalog["symbols"]))
+            self.assertEqual(expected, len({s["name"] for s in catalog["symbols"]}))
+            image = Path(os.environ.get("XSHARP_TEST_ROM_" + game, "") or ".")
+            if not image.is_file():
+                continue
+            data = image.read_bytes()
+            if len(data) % 0x8000 == 512:
+                data = data[512:]
+            self.assertEqual(catalog["rom_sha256"].upper(), hashlib.sha256(data).hexdigest().upper())
+            for entry in catalog["symbols"]:
+                bank, address = [int(v, 16) for v in entry["address"].split(":")]
+                start = (bank & 127) * 32768 + (address & 32767)
+                span = data[start:start + entry["bytes"]]
+                self.assertEqual(entry["bytes"], len(span))
+                self.assertEqual(entry["sha256"].upper(), hashlib.sha256(span).hexdigest().upper(), entry["name"])
+
+
+if __name__ == "__main__":
+    unittest.main()

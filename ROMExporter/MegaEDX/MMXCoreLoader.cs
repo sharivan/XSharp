@@ -404,11 +404,25 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
                                 writer.AddEntity("sub_tank", props);
                                 break;
 
+                            case 0x06 when Type == 1 && Level == 0:
+                            case 0x11 when Type == 2:
                             case 0x07:
-                                var doorMaps = ReadBossDoorMaps(info.eventSubId);
+                                var doorMaps = ReadBossDoorMaps(info.eventId, info.eventSubId);
                                 props.OpeningMaps = doorMaps.Opening;
                                 props.ClosingMaps = doorMaps.Closing;
-                                props.secondDoor = (info.eventSubId & 0x80) != 0;
+                                props.secondDoor = doorMaps.SecondDoor;
+                                if (info.eventId == 0x06)
+                                {
+                                    props.Orientation = "HORIZONTAL";
+                                    props.FinalSound = doorMaps.FinalSound;
+                                    props.MaximumScroll = doorMaps.MaximumScroll;
+                                }
+                                else if (info.eventId == 0x11)
+                                {
+                                    props.Style = "Room";
+                                    if (doorMaps.PostCloseHoldFrames != 0)
+                                        props.PostCloseHoldFrames = doorMaps.PostCloseHoldFrames;
+                                }
                                 writer.AddEntity("boss_door", props);
                                 break;
 
