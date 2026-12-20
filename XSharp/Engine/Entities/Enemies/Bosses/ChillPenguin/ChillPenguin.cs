@@ -1106,7 +1106,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
         State = ChillPenguinState.IDLE;
     }
 
-    internal override bool UseX1DefeatSequence => Engine.Player?.Physics is StrictMegaManXPhysicsProfile;
+    protected internal override bool UseX1DefeatSequence => Engine.Player?.Physics is StrictMegaManXPhysicsProfile;
 
     protected override void OnDying()
     {

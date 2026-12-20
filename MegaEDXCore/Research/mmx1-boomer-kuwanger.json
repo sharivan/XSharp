@@ -1,0 +1,2161 @@
+{
+  "schema": "mmx1-boomer-kuwanger-research-v1",
+  "rom_sha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "rom_sha256": "3E1209F473BFF8CD4BCBF71D071E7F8DF17A2D564E9A5C4C427EE8198CEBB615",
+  "scope": "X1 USA v1.0 Boomer Kuwanger. Static analysis of regular and fortress encounters, timers, hit responses and audio. Live parity remains unverified.",
+  "evidence": [
+    "docs/bosses/encounters/X1-BoomerKuwanger.md",
+    "docs/bosses/review/X1-BoomerKuwanger.md",
+    "docs/bosses/review/boomer-kuwanger/README.md",
+    "docs/bosses/review/boomer-kuwanger/Art.md",
+    "docs/bosses/review/boomer-kuwanger/Capture.md",
+    "docs/bosses/review/boomer-kuwanger/Children.md",
+    "docs/bosses/review/boomer-kuwanger/Contact.md",
+    "docs/bosses/review/boomer-kuwanger/Timing.md",
+    "XSharp.Tests/X1BoomerKuwangerControlTests.cs"
+  ],
+  "symbols": [
+    {
+      "name": "BoomerKuwanger.Music",
+      "address": "80:87A2",
+      "kind": "Code",
+      "bytes": 14,
+      "encoding": "65816",
+      "description": "Select the requested music and sound bank.",
+      "sha256": "BF6216CD1A4A8684A352E1ED7FE6EA325E9F1F884B7D8862B9A39D5E14DFCDC0"
+    },
+    {
+      "name": "BoomerKuwanger.SoundArgument",
+      "address": "80:887F",
+      "kind": "Code",
+      "bytes": 12,
+      "encoding": "65816",
+      "description": "Queue an audio command with the supplied Y parameter.",
+      "sha256": "B2E49E6BAB623DF9EC8FC0067CDD3FF1817AF2A008D5A7FB1F3016C3933BAB41"
+    },
+    {
+      "name": "BoomerKuwanger.SoundSpatial",
+      "address": "80:88A2",
+      "kind": "Code",
+      "bytes": 43,
+      "encoding": "65816",
+      "description": "Halve and clamp actor displacement from the player for pan.",
+      "sha256": "AF89A4454DF32EFC6B363754462D67581D0A426598D8B86914FE04D709AB5CB6"
+    },
+    {
+      "name": "BoomerKuwanger.SoundCenter",
+      "address": "80:88CD",
+      "kind": "Code",
+      "bytes": 7,
+      "encoding": "65816",
+      "description": "Use zero pan.",
+      "sha256": "244D21F65B854C1E0DF3A0A8848131A2EE94FA72C0A3F4C5BF2AC7527984283C"
+    },
+    {
+      "name": "BoomerKuwanger.Frame",
+      "address": "80:D203",
+      "kind": "Code",
+      "bytes": 176,
+      "encoding": "65816",
+      "description": "Order player, weapons, projectiles, body, effects and room actors with per-pool freeze branches.",
+      "sha256": "A3168BC52C7379007B0D33FD2412FD6B8CD0940C7255CB3A514B771A5EB543AE"
+    },
+    {
+      "name": "BoomerKuwanger.EffectPass",
+      "address": "80:D35B",
+      "kind": "Code",
+      "bytes": 37,
+      "encoding": "65816",
+      "description": "Process $1928 through $1D07 after regular actors.",
+      "sha256": "C02FB24091F47FB10070A7DA1EF963D24040307AD4227A59C18B1959DDC79A53"
+    },
+    {
+      "name": "BoomerKuwanger.GatePass",
+      "address": "80:D3B1",
+      "kind": "Code",
+      "bytes": 33,
+      "encoding": "65816",
+      "description": "Process the room actor pool at $1D08 after effects.",
+      "sha256": "44E76D3816EBBF7AAE95F97E2E2CB3784FF2CC456C69F2A7FDA3EA67A98A98AE"
+    },
+    {
+      "name": "BoomerKuwanger.WeaponsPass",
+      "address": "80:D3F3",
+      "kind": "Code",
+      "bytes": 29,
+      "encoding": "65816",
+      "description": "Process the player weapon pool at $1228.",
+      "sha256": "A5286AEE860A965168C1CE28B4EC918D2ABCDEBCCA2352A6F82C074DEAC6C6A3"
+    },
+    {
+      "name": "BoomerKuwanger.ProjectilePass",
+      "address": "80:D4A3",
+      "kind": "Code",
+      "bytes": 29,
+      "encoding": "65816",
+      "description": "Process $1428 through $1627 before regular actors.",
+      "sha256": "DDC46DFC209B7086B22B5ED64F51D2BA2B23840598FC178F3D62590E70547CFF"
+    },
+    {
+      "name": "BoomerKuwanger.BodyPass",
+      "address": "80:D500",
+      "kind": "Code",
+      "bytes": 29,
+      "encoding": "65816",
+      "description": "Process $0E68 through $1227 after projectiles.",
+      "sha256": "CEFB9908FDF65E18013AFDD6529306FF6342DC220A38B358B6DCF89A891B92E6"
+    },
+    {
+      "name": "BoomerKuwanger.TrailSlot",
+      "address": "80:F437",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16-le",
+      "description": "Dispatch to $80:F54F.",
+      "sha256": "3C1E39FDE9FD7BCFE19945B221EFAFE0675F1644D156F1338EC898A53FE736FF"
+    },
+    {
+      "name": "BoomerKuwanger.TrailCall",
+      "address": "80:F54F",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816",
+      "description": "Small effect ID 34.",
+      "sha256": "CC814CADA54907CCF740A79CBEA408228B7718F631002FA5BB2FFB17E5FEC332"
+    },
+    {
+      "name": "BoomerKuwanger.GateSlot",
+      "address": "80:F5B4",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16-le",
+      "description": "Dispatch to $80:F600.",
+      "sha256": "6775AD8BF1895FF2D867C9008219752F8F42C78B5FD101ACE5255283B35145C9"
+    },
+    {
+      "name": "BoomerKuwanger.GateCall",
+      "address": "80:F600",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816",
+      "description": "Type 2 ID 02 runs the clear gate.",
+      "sha256": "6A0F4AB4D6C3A79B4DD656412F51C0A684966FBE420ACCFCF00074FE91E8071A"
+    },
+    {
+      "name": "BoomerKuwanger.HornSlot",
+      "address": "80:F7C9",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16-le",
+      "description": "Dispatch to $80:F87B.",
+      "sha256": "D1A2C8B085D248D2781F665BE5003716B5A2688B74F3069EF88C514C0C338401"
+    },
+    {
+      "name": "BoomerKuwanger.HornCall",
+      "address": "80:F87B",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816",
+      "description": "Enemy projectile ID 1B.",
+      "sha256": "26F4927B974BE94CBECB8A0D6049056D94AD796BE0DBA3DE7B14C91B19385D66"
+    },
+    {
+      "name": "BoomerKuwanger.BodySlot",
+      "address": "80:F8FD",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16-le",
+      "description": "Dispatch to $80:F9E0.",
+      "sha256": "91041EAB4975F8EFD810CB62185076E21B16C9236CA8C9D60B397D137D9B2079"
+    },
+    {
+      "name": "BoomerKuwanger.BodyCall",
+      "address": "80:F9E0",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816",
+      "description": "Regular actor ID 05.",
+      "sha256": "C7BCCEAABCA19DF6C0AA2420F97B16CADD982D2A503BB43BEC808582D87AEF38"
+    },
+    {
+      "name": "BoomerKuwanger.DoorFreeze",
+      "address": "81:E715",
+      "kind": "Code",
+      "bytes": 50,
+      "encoding": "65816",
+      "description": "Save player state, then freeze object pools for the door transition.",
+      "sha256": "A02EA9E0B220F9DF81705DEF3364EA8E9CE99931547DAE777461FBCD76D05578"
+    },
+    {
+      "name": "BoomerKuwanger.DoorOpening",
+      "address": "81:E767",
+      "kind": "Code",
+      "bytes": 33,
+      "encoding": "65816",
+      "description": "Consume a new animation marker, with opening cue $40.",
+      "sha256": "257582F1BA25580F9615F95AD5889606BD40B5690AE4C2C0C8ED9505F6BAE66B"
+    },
+    {
+      "name": "BoomerKuwanger.DoorCrossing",
+      "address": "81:E788",
+      "kind": "Code",
+      "bytes": 23,
+      "encoding": "65816",
+      "description": "Start player movement and apply the temporary open map.",
+      "sha256": "1A840ED09F170A31346820FE3AAF905EF77A7645F8A8E43EC487CE7C7D43359B"
+    },
+    {
+      "name": "BoomerKuwanger.DoorLimits",
+      "address": "81:E79F",
+      "kind": "Code",
+      "bytes": 15,
+      "encoding": "65816",
+      "description": "Set both horizontal camera limits to stored X plus eight.",
+      "sha256": "26E6A9DDD9D57484853A9F6732401142B651FE52201943B016DF6367D8997412"
+    },
+    {
+      "name": "BoomerKuwanger.DoorIntegrate",
+      "address": "81:E7AE",
+      "kind": "Code",
+      "bytes": 12,
+      "encoding": "65816",
+      "description": "Advance player X before the camera comparison.",
+      "sha256": "7EE8F30542CA6723BD9D4DD567AD5A3B640307DF85EF4A6C20A0BF0ACC727262"
+    },
+    {
+      "name": "BoomerKuwanger.DoorAligned",
+      "address": "81:E7BA",
+      "kind": "Code",
+      "bytes": 40,
+      "encoding": "65816",
+      "description": "Wait for exact equality, place closing door at stored X plus sixteen.",
+      "sha256": "261736E8AEB911E555AB854B7720A31FD31A8D2BC7DB5CC360E8A1FDDB1DD25C"
+    },
+    {
+      "name": "BoomerKuwanger.DoorCloseSound",
+      "address": "81:E7E2",
+      "kind": "Code",
+      "bytes": 18,
+      "encoding": "65816",
+      "description": "Choose $41 for a final door or $40 for an intermediate door.",
+      "sha256": "5C925E348521EDC768703E6E15208DBC659597268F6E44005CBF1DD096F0C23E"
+    },
+    {
+      "name": "BoomerKuwanger.DoorClosing",
+      "address": "81:E7F4",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816",
+      "description": "Advance the closing script and wait for its end marker.",
+      "sha256": "6ACAF12DD6378026CF0ADF083DF3650425DE64CEDD264038D705CDCCC5472C0F"
+    },
+    {
+      "name": "BoomerKuwanger.DoorRelease",
+      "address": "81:E801",
+      "kind": "Code",
+      "bytes": 43,
+      "encoding": "65816",
+      "description": "Restore closed maps, release the player, unfreeze the pools and restore velocity.",
+      "sha256": "51311C12ACA64F34C51CE52876F6FBD84F07D28CE9285CA353D7FCADE6F926E7"
+    },
+    {
+      "name": "BoomerKuwanger.ClosedMaps",
+      "address": "81:E82C",
+      "kind": "Code",
+      "bytes": 159,
+      "encoding": "65816",
+      "description": "Use the stage index times six to restore three pairs of cells.",
+      "sha256": "1AB4CAD1F1F8E60414751C691C524B60EFF75546372DC1E69445D3965087BE31"
+    },
+    {
+      "name": "BoomerKuwanger.OpenMaps",
+      "address": "81:E8CB",
+      "kind": "Code",
+      "bytes": 183,
+      "encoding": "65816",
+      "description": "Use the masked door selector times twelve to locate six map words.",
+      "sha256": "D559B69794F744C2F8C6F36A60D819727F0E0882E896EF6275C3129CA95B85DE"
+    },
+    {
+      "name": "BoomerKuwanger.Move",
+      "address": "82:820A",
+      "kind": "Code",
+      "bytes": 52,
+      "encoding": "65816",
+      "description": "Integrate fixed-point horizontal and vertical components.",
+      "sha256": "2605F82BF0F7D5DC4C9476CC8AC279D065664B9AB909C7AA6F2B1F95CB34578E"
+    },
+    {
+      "name": "BoomerKuwanger.MoveX",
+      "address": "82:823E",
+      "kind": "Code",
+      "bytes": 31,
+      "encoding": "65816",
+      "description": "Integrate the signed 8.8 X component.",
+      "sha256": "CCB5B3D5E3F0D551FC9F57D4C21A64D295AED652FD4519CAC2C13D619A41A4F7"
+    },
+    {
+      "name": "BoomerKuwanger.MoveY",
+      "address": "82:825D",
+      "kind": "Code",
+      "bytes": 32,
+      "encoding": "65816",
+      "description": "Subtract the signed 8.8 upward component.",
+      "sha256": "E6858B13A7D4C5B5FA10FB4CC82DD4B240A9D76A2C3A7FC7B5DEDC69645A0146"
+    },
+    {
+      "name": "BoomerKuwanger.ActorInit",
+      "address": "82:827D",
+      "kind": "Code",
+      "bytes": 47,
+      "encoding": "65816",
+      "description": "Set state, group, tile and palette, then clear motion.",
+      "sha256": "83864F1AFF56B1CB4892A03F3D4E25DA8AAFD71D2B92602D3E0FF5CEDF0AC6B5"
+    },
+    {
+      "name": "BoomerKuwanger.EffectAllocator",
+      "address": "82:82D3",
+      "kind": "Code",
+      "bytes": 26,
+      "encoding": "65816",
+      "description": "Find a free 32-byte effect slot starting at $1928.",
+      "sha256": "D0F02B27EAAF79DC38014D776F51EF0F2C97C4587B50AD81D65141994D802937"
+    },
+    {
+      "name": "BoomerKuwanger.ProjectileAllocator",
+      "address": "82:8358",
+      "kind": "Code",
+      "bytes": 26,
+      "encoding": "65816",
+      "description": "Find a free 64-byte enemy shot slot starting at $1428.",
+      "sha256": "BA0373283D9B00109B257B77C1BAB7C97F7894C1880E00F46F7FA564609C9B4A"
+    },
+    {
+      "name": "BoomerKuwanger.ReleaseActor",
+      "address": "82:8398",
+      "kind": "Code",
+      "bytes": 11,
+      "encoding": "65816",
+      "description": "Clear the current actor slot.",
+      "sha256": "C2CCD061CD15F9A137C25239CAA5154D4CACE4070F2C8D5A807A54A992BD8E15"
+    },
+    {
+      "name": "BoomerKuwanger.ReleaseShot",
+      "address": "82:83A3",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816",
+      "description": "Release the current projectile slot.",
+      "sha256": "D500562E2FD0BAA71D04CAA7212E787FDFDA1B4FE656A8F9B41A0DF65CCDF3A0"
+    },
+    {
+      "name": "BoomerKuwanger.Horn",
+      "address": "83:AB58",
+      "kind": "Code",
+      "bytes": 12,
+      "encoding": "65816",
+      "description": "Retire when owner HP is zero, then check the previous animation marker.",
+      "sha256": "3A8728B92FB485D162669D96DCF762067CE05D4FD9A48FD0E8C328F135A5FE73"
+    },
+    {
+      "name": "BoomerKuwanger.HornMarker",
+      "address": "83:AB64",
+      "kind": "Code",
+      "bytes": 10,
+      "encoding": "65816",
+      "description": "Trigger $51 on the previous loop end.",
+      "sha256": "6D69A7E69D883B0F1B7B5DE31CF9DCD39DB24B80EC211955666DE50AEB5C769F"
+    },
+    {
+      "name": "BoomerKuwanger.HornCue",
+      "address": "83:AB6A",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Send $51 through $80:88A2.",
+      "sha256": "DC84D8747960BB9F64096FA6754478C302D55740B838EEF3455A7DF41CC93EB8"
+    },
+    {
+      "name": "BoomerKuwanger.HornDispatch",
+      "address": "83:AB6E",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816",
+      "description": "Dispatch the projectile by its primary phase.",
+      "sha256": "8492CF6E79838EC7DBCCC2C26EF78539E5908ABDA1563A2F35BFEE923103B7D9"
+    },
+    {
+      "name": "BoomerKuwanger.TableHorn",
+      "address": "83:AB73",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "u16-le",
+      "description": "Aim, outbound and return.",
+      "sha256": "F69FFB4BE9DE35EA521BA1E4A7FF068E17AD3947A4B0287689E1B30DFD4E9F6A"
+    },
+    {
+      "name": "BoomerKuwanger.HornAim",
+      "address": "83:AB79",
+      "kind": "Code",
+      "bytes": 25,
+      "encoding": "65816",
+      "description": "Aim at player and double the selected vector components.",
+      "sha256": "412753513D5B854066886DC38ACEBCB7D29C187A272E78F36875D571C7600D5F"
+    },
+    {
+      "name": "BoomerKuwanger.HornSetup",
+      "address": "83:AB92",
+      "kind": "Code",
+      "bytes": 43,
+      "encoding": "65816",
+      "description": "Install collision, 40-tick outbound timer, graphics and selector $16.",
+      "sha256": "9545ABF898BB4720311A0D66E390FE7D943BA7857B0588A9E9F0A892C81876DA"
+    },
+    {
+      "name": "BoomerKuwanger.HornFirstContact",
+      "address": "83:ABBD",
+      "kind": "Code",
+      "bytes": 8,
+      "encoding": "65816",
+      "description": "Check player collision on the aim update without moving.",
+      "sha256": "88ABDE09FCF7C3180F3BB29CC69DEE5A0D4F182F5C641C4979824E1563D14013"
+    },
+    {
+      "name": "BoomerKuwanger.HornOutbound",
+      "address": "83:ABC5",
+      "kind": "Code",
+      "bytes": 24,
+      "encoding": "65816",
+      "description": "Move straight for 40 updates before switching to return.",
+      "sha256": "6AC92B3EDF99FB47DD6950B4715A76860FB29F21355CAE3FC874BB8C964895D3"
+    },
+    {
+      "name": "BoomerKuwanger.HornTarget",
+      "address": "83:ABDD",
+      "kind": "Code",
+      "bytes": 32,
+      "encoding": "65816",
+      "description": "Prepare the return aim point at owner Y minus sixteen.",
+      "sha256": "040CCD924D49C01ACDFEA3DFF0736D08FFB22B1CED2390235B45435083832D05"
+    },
+    {
+      "name": "BoomerKuwanger.HornTurn",
+      "address": "83:ABFD",
+      "kind": "Code",
+      "bytes": 19,
+      "encoding": "65816",
+      "description": "Turn by one sector toward the target.",
+      "sha256": "A26A6551CABF8E22A10B4937A98E6C3CD17B9B323C05B23DF0FB629F89AE2FE9"
+    },
+    {
+      "name": "BoomerKuwanger.HornVelocity",
+      "address": "83:AC10",
+      "kind": "Code",
+      "bytes": 23,
+      "encoding": "65816",
+      "description": "Mask heading to 32 sectors and install doubled velocity.",
+      "sha256": "E61732D2FAC1556E4FAD92061884815416298190274B2920FF66E5A25B3CED11"
+    },
+    {
+      "name": "BoomerKuwanger.HornMove",
+      "address": "83:AC27",
+      "kind": "Code",
+      "bytes": 44,
+      "encoding": "65816",
+      "description": "Apply the new velocity and compare both integer coordinates with the target.",
+      "sha256": "256B1260F98AAC335E93E6CF21392B3BAD5E0B5FDA303B5B71057D75A1314BA9"
+    },
+    {
+      "name": "BoomerKuwanger.HornCaught",
+      "address": "83:AC53",
+      "kind": "Code",
+      "bytes": 9,
+      "encoding": "65816",
+      "description": "Increment the owner catch latch and retire without another contact.",
+      "sha256": "695EBFA14ED0904C43AEFA5A0AFB692E6C330EE642F616B6E3335B7985FCF478"
+    },
+    {
+      "name": "BoomerKuwanger.HornContact",
+      "address": "83:AC5C",
+      "kind": "Code",
+      "bytes": 14,
+      "encoding": "65816",
+      "description": "Advance the animation, test contact and submit the image.",
+      "sha256": "FE9EE41B1FE4196B6795FB37C3F8FAD82C6BEDFEAFD1B97E1A7AAEB50C8612C8"
+    },
+    {
+      "name": "BoomerKuwanger.AdvanceScript",
+      "address": "84:8EEA",
+      "kind": "Code",
+      "bytes": 29,
+      "encoding": "65816",
+      "description": "Decrement the pose timer. Follow a signed displacement at an end marker.",
+      "sha256": "31656331B4617CC375406319DE0E50AE330C952B1B582D07C823A86C8465331F"
+    },
+    {
+      "name": "BoomerKuwanger.SetScript",
+      "address": "84:8F07",
+      "kind": "Code",
+      "bytes": 51,
+      "encoding": "65816",
+      "description": "Resolve animation group and relative selector offset.",
+      "sha256": "100A999A156F803FBC59B61EFA535C2E3FC16C78F79718F02070E39E9A3B73E5"
+    },
+    {
+      "name": "BoomerKuwanger.LoadRecord",
+      "address": "84:8F3A",
+      "kind": "Code",
+      "bytes": 24,
+      "encoding": "65816",
+      "description": "Read the duration, marker and image, marking a new frame.",
+      "sha256": "20B61D21D811E48E039BAB710E1421174D475262473326B334EBAE863DDA7470"
+    },
+    {
+      "name": "BoomerKuwanger.Random",
+      "address": "84:9086",
+      "kind": "Code",
+      "bytes": 26,
+      "encoding": "65816",
+      "description": "Advance the shared $0BA6 seed and return the low byte.",
+      "sha256": "B002B6A934AC62A1AA74860CFFFC267D750316FF7FAF75E23EA42976E691AF39"
+    },
+    {
+      "name": "BoomerKuwanger.Terrain",
+      "address": "84:91BE",
+      "kind": "Code",
+      "bytes": 32,
+      "encoding": "65816",
+      "description": "Recompute collision flags for an actor with an active box.",
+      "sha256": "613383C4697B4F90BF4020A60E4F6AE5467DCBD803AE1CEB567CC468E3EDFC00"
+    },
+    {
+      "name": "BoomerKuwanger.PlayerContact",
+      "address": "84:9B03",
+      "kind": "Code",
+      "bytes": 64,
+      "encoding": "65816",
+      "description": "Gate physical contact and route the player or the occupied ride armor.",
+      "sha256": "CFEEDBD7E074B13536C8EF00318443F06341A1AF9572E654091AAF7C1C3BBEF3"
+    },
+    {
+      "name": "BoomerKuwanger.CheckWeapons",
+      "address": "84:9B43",
+      "kind": "Code",
+      "bytes": 59,
+      "encoding": "65816",
+      "description": "Search player shots at $1228 with 64-byte stride.",
+      "sha256": "B9AF8D584EB298F9EA3FDB959FA4C9481CF99F87A3924C452094CDC7245BAB0C"
+    },
+    {
+      "name": "BoomerKuwanger.Lookup",
+      "address": "84:9E10",
+      "kind": "Code",
+      "bytes": 213,
+      "encoding": "65816",
+      "description": "Combine the relative row and current weapon ID to look up damage.",
+      "sha256": "37B53E2FFE7A32A8E5D9789D7802C326E25B0DBFD7E5F35A4CD6C9E53AE961CA"
+    },
+    {
+      "name": "BoomerKuwanger.PlayerGrab",
+      "address": "84:9F14",
+      "kind": "Code",
+      "bytes": 17,
+      "encoding": "65816",
+      "description": "Force the captive player action and clear its substate.",
+      "sha256": "55F734D948EBC8D3DC7F9B1F36AE69437131E6314E2FB70FB124498A274C95C2"
+    },
+    {
+      "name": "BoomerKuwanger.PlayerHurt",
+      "address": "84:9F2A",
+      "kind": "Code",
+      "bytes": 16,
+      "encoding": "65816",
+      "description": "Select the hit action before charging player damage.",
+      "sha256": "EE3011DA68BC32C7FF76AB3232983F890141A2FFBC2E5EB85C650FADDDE9B15B"
+    },
+    {
+      "name": "BoomerKuwanger.Armor",
+      "address": "84:9F3A",
+      "kind": "Code",
+      "bytes": 63,
+      "encoding": "65816",
+      "description": "Subtract pending damage with the body armor adjustment.",
+      "sha256": "84B5772DE2520B4D0897DE5DA5A4C8FCB8FC77A8B7EB7A27447F9B5D0E07475B"
+    },
+    {
+      "name": "BoomerKuwanger.PlayerFree",
+      "address": "84:9F79",
+      "kind": "Code",
+      "bytes": 12,
+      "encoding": "65816",
+      "description": "Clear the player hold and force the release action.",
+      "sha256": "E7AD45A2DD982318D89171AD021A7907274BDA29CE35814B1CAD0DA9B28D19A8"
+    },
+    {
+      "name": "BoomerKuwanger.LockPlayer",
+      "address": "84:9FE6",
+      "kind": "Code",
+      "bytes": 12,
+      "encoding": "65816",
+      "description": "Enter the player waiting action.",
+      "sha256": "7EA7446E27AA35D3545324C72076D19E054C5FC9925B86BA776CA588CD47D836"
+    },
+    {
+      "name": "BoomerKuwanger.UnlockPlayer",
+      "address": "84:9FFE",
+      "kind": "Code",
+      "bytes": 10,
+      "encoding": "65816",
+      "description": "Clear the waiting action and substate.",
+      "sha256": "6ADFD2B9FEF637232085BB6112C0889F6167AF847883FAC3B2459B2B42F1B092"
+    },
+    {
+      "name": "BoomerKuwanger.AimPlayer",
+      "address": "84:A07C",
+      "kind": "Code",
+      "bytes": 27,
+      "encoding": "65816",
+      "description": "Copy shot and player coordinates into the aim scratch words.",
+      "sha256": "C91DF79F446FE0E7C163CE66CC23F72642CAC0C00B44BBC7341D0109F129B0B1"
+    },
+    {
+      "name": "BoomerKuwanger.Aim",
+      "address": "84:A097",
+      "kind": "Code",
+      "bytes": 113,
+      "encoding": "65816",
+      "description": "Compute a 32-sector heading from scratch coordinates.",
+      "sha256": "EC1FFC2CD7798BFC89D917D3F5BDBE9417596D928A9907E102BE6CE656126152"
+    },
+    {
+      "name": "BoomerKuwanger.DefeatService",
+      "address": "84:A66D",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816",
+      "description": "Dispatch the common defeat program using the phase at +$03.",
+      "sha256": "A4C77C69C8C8F17A1D9D8EA760F98F1A9BAE7F5017074AEDBE175E45BA3F7C0B"
+    },
+    {
+      "name": "BoomerKuwanger.DefeatTable",
+      "address": "84:A672",
+      "kind": "Data",
+      "bytes": 26,
+      "encoding": "u16-le",
+      "description": "Shared defeat stage pointers.",
+      "sha256": "7AB4EE5A4F4DD8FE82891107DDE904A8EF76EF9F289FAE376B2AF8149918E506"
+    },
+    {
+      "name": "BoomerKuwanger.Cleared",
+      "address": "84:AAD3",
+      "kind": "Code",
+      "bytes": 25,
+      "encoding": "65816",
+      "description": "Bypass prior-clear checks from stage 09 onward. Test bit 6 at $1F94 on stage 07.",
+      "sha256": "7B57409C5B2A423D261A14A2B16DEDA8102B524758C2D232EC1182410849AD6A"
+    },
+    {
+      "name": "BoomerKuwanger.FacePlayer",
+      "address": "84:AC9B",
+      "kind": "Code",
+      "bytes": 25,
+      "encoding": "65816",
+      "description": "Compare player and body X to set facing.",
+      "sha256": "3A5C30AF8A8990D7DE6114BA3DF37667097375E00ADA1EF5016B52FC584F4012"
+    },
+    {
+      "name": "BoomerKuwanger.Door07",
+      "address": "85:99F0",
+      "kind": "Data",
+      "bytes": 7,
+      "encoding": "x1-event",
+      "description": "Stage 07 event 77, final door at (1784,87). Bit 7 selects final close audio.",
+      "sha256": "DBEE014DC9DDFC6D832E90FDC86A41F29A4743F306F8E64AE9B0ACA388DDBAAD"
+    },
+    {
+      "name": "BoomerKuwanger.Tiles07",
+      "address": "85:9A06",
+      "kind": "Data",
+      "bytes": 7,
+      "encoding": "x1-event",
+      "description": "Stage 07 event 80, object tile set A on both sides of X=1792.",
+      "sha256": "0D9175B21158E494F1287DA141C9A8D7F0D7186748C5650B0BA2F5BACC904701"
+    },
+    {
+      "name": "BoomerKuwanger.Event07",
+      "address": "85:9A0E",
+      "kind": "Data",
+      "bytes": 7,
+      "encoding": "x1-event",
+      "description": "Stage 07 event 81, body at (1920,40).",
+      "sha256": "C5A79855A6A2B9DE8321EC643D59549D51CA40CA5FA5E64C2DC5BC775183C6A6"
+    },
+    {
+      "name": "BoomerKuwanger.Door09",
+      "address": "85:9F9C",
+      "kind": "Data",
+      "bytes": 7,
+      "encoding": "x1-event",
+      "description": "Stage 09 event 91, intermediate door at (4088,343).",
+      "sha256": "4104C4C95CB94EAB6D50CB58BC36229A31F835B3FE12506D3F3C040ED6275E80"
+    },
+    {
+      "name": "BoomerKuwanger.Tiles09",
+      "address": "85:9FA4",
+      "kind": "Data",
+      "bytes": 7,
+      "encoding": "x1-event",
+      "description": "Stage 09 event 92, object tile sets 7 and 6 at X=4096.",
+      "sha256": "2D624E3CF722CDFD8B175DBD5657871C650EA0FCDFAAB31182A608E3A488DB80"
+    },
+    {
+      "name": "BoomerKuwanger.Event09",
+      "address": "85:9FAC",
+      "kind": "Data",
+      "bytes": 7,
+      "encoding": "x1-event",
+      "description": "Stage 09 event 93, body at (4224,296).",
+      "sha256": "46FDF1901A84F34ECAFD9A0E79C12043CFA393BC87AA3350C188E1E154E2C92B"
+    },
+    {
+      "name": "BoomerKuwanger.Gate09",
+      "address": "85:9FB4",
+      "kind": "Data",
+      "bytes": 7,
+      "encoding": "x1-event",
+      "description": "Stage 09 event 94, type 2 gate at (4344,392), variant 1.",
+      "sha256": "182EF7E5FCCF2D2A199797C4DA750039E4A15BD84A37D9D83FBA46738BE29C68"
+    },
+    {
+      "name": "BoomerKuwanger.BodyArt",
+      "address": "86:A5EC",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u8",
+      "description": "Group $75 and graphics key $69 for actor 05.",
+      "sha256": "D3EF7DE562F9A4A34A9A0B05A112955FDECDD0102C3FAAE5EEB03A195091A5E4"
+    },
+    {
+      "name": "BoomerKuwanger.HornBox",
+      "address": "86:C319",
+      "kind": "Data",
+      "bytes": 4,
+      "encoding": "s8,s8,u8,u8",
+      "description": "Centered collision box with five-pixel half sizes.",
+      "sha256": "B9AA0BA2F190C7534154A104F51B4670C82BE1422BF624046B1D76E30BC574E0"
+    },
+    {
+      "name": "BoomerKuwanger.BodyBox",
+      "address": "86:C58D",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "x1-box",
+      "description": "Body center (0,4), half sizes 10 and 18, followed by physical probes.",
+      "sha256": "B1328EFC43DAA2874DFFC89F992A163D1550035123FEE4C0D05738174753D360"
+    },
+    {
+      "name": "BoomerKuwanger.Selectors",
+      "address": "86:C597",
+      "kind": "Data",
+      "bytes": 12,
+      "encoding": "u8",
+      "description": "Seven primary action selectors then five horn-away alternatives.",
+      "sha256": "359288DB52F9C2C320055AFAE9C58CFA3F8F6E7B081093C492DF4BBA0D7313A0"
+    },
+    {
+      "name": "BoomerKuwanger.ShortDash",
+      "address": "86:C5A3",
+      "kind": "Data",
+      "bytes": 16,
+      "encoding": "u8",
+      "description": "Under nine movement ticks, eight throws, six warps and two dashes.",
+      "sha256": "366C041C1A569B9C8E2C8E80231D56D35E1CAE2B3F9BE3409E8D2271C2800CE7"
+    },
+    {
+      "name": "BoomerKuwanger.LongDash",
+      "address": "86:C5B3",
+      "kind": "Data",
+      "bytes": 16,
+      "encoding": "u8",
+      "description": "At least nine movement ticks, four throws, six warps and six dashes.",
+      "sha256": "95086A7F3D17F55A9BE21FD202590ECDE462AE99CED975D2CC469ACA6CC6CC85"
+    },
+    {
+      "name": "BoomerKuwanger.FarWarp",
+      "address": "86:C5C3",
+      "kind": "Data",
+      "bytes": 16,
+      "encoding": "u8",
+      "description": "Distance at least 128, five throws, seven warps and four dashes.",
+      "sha256": "0521DEB6C3EF9883DE38D2973D64EA0B2F22279CABA55030AB3AF7022F13A666"
+    },
+    {
+      "name": "BoomerKuwanger.NearWarp",
+      "address": "86:C5D3",
+      "kind": "Data",
+      "bytes": 16,
+      "encoding": "u8",
+      "description": "Distance under 128, ten warps and six dashes.",
+      "sha256": "A29A17BAAB1FCA03197F81532CC7BF9FFE05D914029F8348F0B888EBB4D8661E"
+    },
+    {
+      "name": "BoomerKuwanger.Closed07",
+      "address": "86:D8F5",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "u16-le",
+      "description": "Closed rows for stage 07, used for both columns.",
+      "sha256": "DF229148E9094AAAA370DC7EBF0476D2A782E0A9BD79A1D693E055A7DF90CEC0"
+    },
+    {
+      "name": "BoomerKuwanger.Closed09",
+      "address": "86:D901",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "u16-le",
+      "description": "Closed rows for stage 09, used for both columns.",
+      "sha256": "82B4F1D68CE492A79AA54D1DC552DFB579C1623EB4AD425E9B0CCC6C4281CAEB"
+    },
+    {
+      "name": "BoomerKuwanger.Open07",
+      "address": "86:D967",
+      "kind": "Data",
+      "bytes": 12,
+      "encoding": "u16-le",
+      "description": "Open map IDs for door selector 07.",
+      "sha256": "9712E41F49216C8EC24848AF5EF65CF0B382701EC66619382C0C925C3A2C3899"
+    },
+    {
+      "name": "BoomerKuwanger.Open09",
+      "address": "86:D9A3",
+      "kind": "Data",
+      "bytes": 12,
+      "encoding": "u16-le",
+      "description": "Open map IDs for door selector 0C.",
+      "sha256": "15EC7BF0B50732B49F8228E07D24365338F9E3AB994B00AF08E5A3BFFE55FD8B"
+    },
+    {
+      "name": "BoomerKuwanger.GateTiles",
+      "address": "86:E420",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "u16-le",
+      "description": "Gate variant 1 replaces the three cells with zero.",
+      "sha256": "B0F66ADC83641586656866813FD9DD0B8EBB63796075661BA45D1AA8089E1D44"
+    },
+    {
+      "name": "BoomerKuwanger.GateLimit",
+      "address": "86:E446",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16-le",
+      "description": "Camera left can move up to $1400 after the gate opens.",
+      "sha256": "F431A7F47862C05A44C40EF1F447D207BA15D339CEF1FB9357564974137C1673"
+    },
+    {
+      "name": "BoomerKuwanger.GateThreshold",
+      "address": "86:E453",
+      "kind": "Data",
+      "bytes": 1,
+      "encoding": "u8",
+      "description": "Variant 1 has $FF, preventing a checkpoint write.",
+      "sha256": "A8100AE6AA1940D0B663BB31CD466142EBBDBD5187131B92D93818987832EB89"
+    },
+    {
+      "name": "BoomerKuwanger.Vectors",
+      "address": "86:EE37",
+      "kind": "Data",
+      "bytes": 128,
+      "encoding": "s16-le",
+      "description": "32 pairs of signed horizontal and upward speeds, doubled by the horn.",
+      "sha256": "FC1F9F572DBDDE7BF520DDB365DB2D42F08F80C12DAFE50ED94762043DEBAFF7"
+    },
+    {
+      "name": "BoomerKuwanger.DamageRows",
+      "address": "86:EF37",
+      "kind": "Data",
+      "bytes": 40,
+      "encoding": "u16-le",
+      "description": "Relative offsets to the X1 response rows.",
+      "sha256": "1154786EADE1DEED49F872F16BC03E23E16F4CAC4B5AFCDA8E4A8F8E37A676D8"
+    },
+    {
+      "name": "BoomerKuwanger.Immune",
+      "address": "86:EF9B",
+      "kind": "Data",
+      "bytes": 30,
+      "encoding": "u8",
+      "description": "Row 05 blocks all except column $1B.",
+      "sha256": "71AD460EFBBEA86553D4E5F9FAA772579C895A04C41309B7C3626FB5EE651EBD"
+    },
+    {
+      "name": "BoomerKuwanger.Normal",
+      "address": "86:F0E5",
+      "kind": "Data",
+      "bytes": 30,
+      "encoding": "u8",
+      "description": "Row 0D includes torpedo responses 3 and 4.",
+      "sha256": "EF57A803001D248FC9BB0F79AA794C66292CBD3158D68A85A49320C6A1660B60"
+    },
+    {
+      "name": "BoomerKuwanger.Body",
+      "address": "87:8A7E",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816",
+      "description": "Dispatch on the primary body state.",
+      "sha256": "E93A5C2F9D326B75E1A8C4C58B4F8F0EAB64BF908EFBB5EFFE45A410FDD015CC"
+    },
+    {
+      "name": "BoomerKuwanger.TableBody",
+      "address": "87:8A83",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "u16-le",
+      "description": "Admission, arrival, combat and defeat entries.",
+      "sha256": "048B08AAA668B3C1F42361D2582CDFAD3109949164214ED5F582EB9B920E62F3"
+    },
+    {
+      "name": "BoomerKuwanger.Admission",
+      "address": "87:8A8B",
+      "kind": "Code",
+      "bytes": 14,
+      "encoding": "65816",
+      "description": "Check completion only on first entry and retire when already cleared.",
+      "sha256": "A0706EA1D6D7100B578517B2F962C66F45CE6B45E02086B4658B7EEE1A8B6A80"
+    },
+    {
+      "name": "BoomerKuwanger.Lock",
+      "address": "87:8A99",
+      "kind": "Code",
+      "bytes": 21,
+      "encoding": "65816",
+      "description": "Lock player, start a 60-tick timer and request music if enabled.",
+      "sha256": "F47DD6FBD36DB5692EA074F86B5B60BDDC8077A019F302FBEB66C72BB8ECE704"
+    },
+    {
+      "name": "BoomerKuwanger.IntroMusic",
+      "address": "87:8AAA",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Send $2E through $80:87A2.",
+      "sha256": "1610352AEC8D2FC9D15E4F920913996144365E3EC2EF0F840680CA183CB6299B"
+    },
+    {
+      "name": "BoomerKuwanger.Countdown",
+      "address": "87:8AAE",
+      "kind": "Code",
+      "bytes": 36,
+      "encoding": "65816",
+      "description": "Count the admission update and activate the body on expiry.",
+      "sha256": "3C82BD124071CEF79E3643651637FAE7CDCB311D42EDC7705193340F0815F295"
+    },
+    {
+      "name": "BoomerKuwanger.Introduction",
+      "address": "87:8AD2",
+      "kind": "Code",
+      "bytes": 9,
+      "encoding": "65816",
+      "description": "Run the current entry phase and draw the body.",
+      "sha256": "635CB43EC88CC4F703415BA34BC84F0D3F9C46B8545FAF01429D4051773FAECD"
+    },
+    {
+      "name": "BoomerKuwanger.TableIntroduction",
+      "address": "87:8ADB",
+      "kind": "Data",
+      "bytes": 12,
+      "encoding": "u16-le",
+      "description": "Arrival, three sweeps, filling and ready phases.",
+      "sha256": "54108B6A4D78E34D9DFA068AD6E0926640F4209F54C470A8F2620D309F3E3B8F"
+    },
+    {
+      "name": "BoomerKuwanger.Arrival",
+      "address": "87:8AE7",
+      "kind": "Code",
+      "bytes": 51,
+      "encoding": "65816",
+      "description": "Anchor to camera left plus 16, initialize both velocities and install selector $18.",
+      "sha256": "DAA3DAC39DF3C9E6CBC7534087BB3550EBE5F5CB116EEE243CC948D9285DE4C8"
+    },
+    {
+      "name": "BoomerKuwanger.SweepRight",
+      "address": "87:8B1A",
+      "kind": "Code",
+      "bytes": 63,
+      "encoding": "65816",
+      "description": "Horizontal runs from seven down to one, stepping the anchor by 16.",
+      "sha256": "9323414751B99F2F4B9BF9CB06BE63E2CE053E9201CF41AD25914BCE27374C85"
+    },
+    {
+      "name": "BoomerKuwanger.SweepDown",
+      "address": "87:8B59",
+      "kind": "Code",
+      "bytes": 59,
+      "encoding": "65816",
+      "description": "Vertical runs from nine down to one.",
+      "sha256": "C4ABD0B14B7EF1A19688E520E2B36120FAD9569686EBC31312FFA439E9178625"
+    },
+    {
+      "name": "BoomerKuwanger.SweepFinal",
+      "address": "87:8B94",
+      "kind": "Code",
+      "bytes": 55,
+      "encoding": "65816",
+      "description": "Repeat the horizontal sweep, restore the display state and clear health.",
+      "sha256": "761112A5B77E921199A6B4D6D58F3042526B46F896842148FE474FDC8CED1741"
+    },
+    {
+      "name": "BoomerKuwanger.HealthPose",
+      "address": "87:8BCB",
+      "kind": "Code",
+      "bytes": 9,
+      "encoding": "65816",
+      "description": "Advance selector $18 until its end marker.",
+      "sha256": "708C0D5AEDD35385A74546CAEB8D28A9EEC2ED7BD1DDDC6FD205D8933CF4D575"
+    },
+    {
+      "name": "BoomerKuwanger.Fill",
+      "address": "87:8BD4",
+      "kind": "Code",
+      "bytes": 36,
+      "encoding": "65816",
+      "description": "Increment HP on odd global ticks up to 32 and schedule a delay.",
+      "sha256": "23C0A7CFDE29E275F6B9FA3C47F6BD5116A6106C7B53AAC0B90F81EAFE1B6DCF"
+    },
+    {
+      "name": "BoomerKuwanger.FillCue",
+      "address": "87:8BDC",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Send $0C through $80:88CD.",
+      "sha256": "EF64EC81E4ADC68847CEF823F74FBB09BD8CC8F95EAA2F31E2DCEEB6FA2A2558"
+    },
+    {
+      "name": "BoomerKuwanger.Ready",
+      "address": "87:8BF8",
+      "kind": "Code",
+      "bytes": 34,
+      "encoding": "65816",
+      "description": "Wait 30 updates, release the player and start combat music.",
+      "sha256": "DC9BBF5E93E867569425FFC28CCE1AB439D0CD76C74A3E923432EE7ADC9FB3B3"
+    },
+    {
+      "name": "BoomerKuwanger.BattleMusic",
+      "address": "87:8C15",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Send $1E through $80:87A2.",
+      "sha256": "1610352AEC8D2FC9D15E4F920913996144365E3EC2EF0F840680CA183CB6299B"
+    },
+    {
+      "name": "BoomerKuwanger.Combat",
+      "address": "87:8C1A",
+      "kind": "Code",
+      "bytes": 9,
+      "encoding": "65816",
+      "description": "Restore palette bits and run the current action.",
+      "sha256": "F8012CF479A419B1D875ECF0F9CBF59D4589DA553EDB28B5A9E7EF0A27BCCABC"
+    },
+    {
+      "name": "BoomerKuwanger.Catch",
+      "address": "87:8C23",
+      "kind": "Code",
+      "bytes": 22,
+      "encoding": "65816",
+      "description": "Clear horn-away on return and reselect while retaining the pose timer.",
+      "sha256": "DE3F2239549BB9681A0B1073946FEB605B9E6813207D18637B1DA14A5F416379"
+    },
+    {
+      "name": "BoomerKuwanger.Receiver",
+      "address": "87:8C39",
+      "kind": "Code",
+      "bytes": 21,
+      "encoding": "65816",
+      "description": "Use ordinary or immune row, allowing column processing while hidden for equipment 02.",
+      "sha256": "65806B0D3AE09E9B44D4DAFD51C0143117FDFFD17BE14FA598358906B9148B9D"
+    },
+    {
+      "name": "BoomerKuwanger.WeaponScan",
+      "address": "87:8C4E",
+      "kind": "Code",
+      "bytes": 10,
+      "encoding": "65816",
+      "description": "Scan player shots and suppress renewed recoil during immunity.",
+      "sha256": "2491342F60186A15B82D0F672F252CD35BADFFB036B3ABAB189C0D1AD90B64B2"
+    },
+    {
+      "name": "BoomerKuwanger.RecoilStart",
+      "address": "87:8C58",
+      "kind": "Code",
+      "bytes": 39,
+      "encoding": "65816",
+      "description": "Store the interrupted action, reset invisibility and release a pinned player.",
+      "sha256": "8E84A5941EA9E4F8D3D89F79C81BFE7E30C7ABEB88B39FD959AC6E0119CAC174"
+    },
+    {
+      "name": "BoomerKuwanger.RecoilType",
+      "address": "87:8C7F",
+      "kind": "Code",
+      "bytes": 28,
+      "encoding": "65816",
+      "description": "Set 24 ticks for weapon $07 or $10, otherwise 16.",
+      "sha256": "EC91F8ABA632957CE98C6A6433A525190FEAC532B6CE9A460B4BF34119EA9E83"
+    },
+    {
+      "name": "BoomerKuwanger.HitCue",
+      "address": "87:8C97",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Send $13 through $80:88A2.",
+      "sha256": "DC84D8747960BB9F64096FA6754478C302D55740B838EEF3455A7DF41CC93EB8"
+    },
+    {
+      "name": "BoomerKuwanger.Immunity",
+      "address": "87:8C9B",
+      "kind": "Code",
+      "bytes": 15,
+      "encoding": "65816",
+      "description": "Consume the first of 60 immunity updates immediately and cycle palette bits.",
+      "sha256": "C3974EC452F60718DD44CA4C7A0E73080030FD6EE70FA5F6BD4F9CDD982F61B1"
+    },
+    {
+      "name": "BoomerKuwanger.Lethal",
+      "address": "87:8CAA",
+      "kind": "Code",
+      "bytes": 31,
+      "encoding": "65816",
+      "description": "Enter defeat action and suppress ordinary player contact.",
+      "sha256": "3D31B011F399B75A288E4C7E34ACDD0992B09839A725B4C03F7892F0F68981E8"
+    },
+    {
+      "name": "BoomerKuwanger.Contact",
+      "address": "87:8CC9",
+      "kind": "Code",
+      "bytes": 23,
+      "encoding": "65816",
+      "description": "Ignore physical contact while hidden or flickering.",
+      "sha256": "A000233D834F6FB468575DDAB280E5A884217ED64FEA6412AC8CE8432A33C3E7"
+    },
+    {
+      "name": "BoomerKuwanger.LiftAndFlicker",
+      "address": "87:8CE0",
+      "kind": "Code",
+      "bytes": 18,
+      "encoding": "65816",
+      "description": "Apply the grab follow-up and alternate visibility.",
+      "sha256": "2C35EE2BB5F9FD100D4CF65AE4515018C608FA9D5815F241E56C59EFC34981AA"
+    },
+    {
+      "name": "BoomerKuwanger.TableActions",
+      "address": "87:8CF2",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "u16-le",
+      "description": "Dash, throw, warp, grab and recoil pointers.",
+      "sha256": "CC7C1C58B9556E48DBE50C88DF0C3B88E6D3EC4B54FE57D144974B4F5B3B0E74"
+    },
+    {
+      "name": "BoomerKuwanger.Dash",
+      "address": "87:8CFC",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816",
+      "description": "Dispatch dash substate.",
+      "sha256": "816AB5F1FF7F9CEC93E35A1A3E21DF659B90376E771817DD8A19602D10B9554C"
+    },
+    {
+      "name": "BoomerKuwanger.TableDash",
+      "address": "87:8D01",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "u16-le",
+      "description": "Setup, wind-up, movement and rest.",
+      "sha256": "C4585CFBCFF34B2607694CBF373F153B0C9D5E25E8A4C29649BDC954F2C682B0"
+    },
+    {
+      "name": "BoomerKuwanger.DashSetup",
+      "address": "87:8D09",
+      "kind": "Code",
+      "bytes": 37,
+      "encoding": "65816",
+      "description": "Face player, request $53 and select a speed of four pixels per update.",
+      "sha256": "2C902913ABDC469823BFCFD6B04F0B0143DD9A986AAEF87322AA3A44883716EC"
+    },
+    {
+      "name": "BoomerKuwanger.DashCue",
+      "address": "87:8D13",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Send $53 through $80:88A2.",
+      "sha256": "DC84D8747960BB9F64096FA6754478C302D55740B838EEF3455A7DF41CC93EB8"
+    },
+    {
+      "name": "BoomerKuwanger.DashDuration",
+      "address": "87:8D2E",
+      "kind": "Code",
+      "bytes": 63,
+      "encoding": "65816",
+      "description": "Start with one plus the quarter distance, then use distance 128 and a roll against six.",
+      "sha256": "ACCE34502D0AF83D579A705DDE0E36321FF19A2ADC907B0FFB95B1A2444F49ED"
+    },
+    {
+      "name": "BoomerKuwanger.DashWindup",
+      "address": "87:8D6D",
+      "kind": "Code",
+      "bytes": 12,
+      "encoding": "65816",
+      "description": "Wait for the dash pose marker before requesting a trail.",
+      "sha256": "3F73EFA7625C11319A25006689D06EA2832C23997C62EC230C2CB3242AB25850"
+    },
+    {
+      "name": "BoomerKuwanger.TrailRequest",
+      "address": "87:8D79",
+      "kind": "Code",
+      "bytes": 27,
+      "encoding": "65816",
+      "description": "Allocate effect $34, storing a back reference only on success.",
+      "sha256": "BFC407E8E737BE3EAA07F9A99D5F659250FCA1CE5FDC33E29A5A49DA2371EE02"
+    },
+    {
+      "name": "BoomerKuwanger.DashMovement",
+      "address": "87:8D94",
+      "kind": "Code",
+      "bytes": 20,
+      "encoding": "65816",
+      "description": "Move first, solve terrain and leave on side contact or expiry.",
+      "sha256": "867EC06870A8E5C68BDF74F52D1708CF583ADD991D5239DD1B0C7997BFC52CFB"
+    },
+    {
+      "name": "BoomerKuwanger.DashStop",
+      "address": "87:8DA8",
+      "kind": "Code",
+      "bytes": 18,
+      "encoding": "65816",
+      "description": "Set the 20-tick rest, clear the trail link and try a grab.",
+      "sha256": "D6DF866DED648B2DF550164D74ED96B8E834763C42CA05D6B7E10DE146A53403"
+    },
+    {
+      "name": "BoomerKuwanger.DashRest",
+      "address": "87:8DBA",
+      "kind": "Code",
+      "bytes": 16,
+      "encoding": "65816",
+      "description": "Face the player and wait for both rest expiry and a free horn.",
+      "sha256": "219C425ACF60EFCAB8028ED8D30E695BB32E65AA19CCAC9B9EFB79C4EA009007"
+    },
+    {
+      "name": "BoomerKuwanger.DashDecision",
+      "address": "87:8DCA",
+      "kind": "Code",
+      "bytes": 28,
+      "encoding": "65816",
+      "description": "Choose from two tables based on whether movement took at least nine updates.",
+      "sha256": "A33C4A12F378EFD69FD50025DCDEF244FAE19B7DB7A495B794640D2BA03FD915"
+    },
+    {
+      "name": "BoomerKuwanger.Throw",
+      "address": "87:8DE6",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816",
+      "description": "Dispatch throw substate.",
+      "sha256": "19E4EAD6C0E69CE9C27A82178B63CA82917DA1A54BA66FB3D6AD52DC95D0913C"
+    },
+    {
+      "name": "BoomerKuwanger.TableThrow",
+      "address": "87:8DEB",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "u16-le",
+      "description": "Setup, facing and release, recovery.",
+      "sha256": "7C1A4C387BBC3F54721E5C34B9351D789D41014FE8706C8379EED36B8E907AE0"
+    },
+    {
+      "name": "BoomerKuwanger.ThrowSetup",
+      "address": "87:8DF1",
+      "kind": "Code",
+      "bytes": 14,
+      "encoding": "65816",
+      "description": "Select throw action and face the player.",
+      "sha256": "A5625DE3860E49C4324C3DB5B9F45B2A30882DBD7C4F0851752F787F8A2C6A27"
+    },
+    {
+      "name": "BoomerKuwanger.ThrowMarker",
+      "address": "87:8DFF",
+      "kind": "Code",
+      "bytes": 22,
+      "encoding": "65816",
+      "description": "Consume a fresh frame marker with a nonzero low flag.",
+      "sha256": "DCFEA98A436C27632DD6428CAD52BCE496CEC9E1F8D26E479E11B7DBA03265D4"
+    },
+    {
+      "name": "BoomerKuwanger.HornRequest",
+      "address": "87:8E15",
+      "kind": "Code",
+      "bytes": 38,
+      "encoding": "65816",
+      "description": "Try projectile $1B at current X and Y minus 24.",
+      "sha256": "3A1900A5164ABBDD921115BBAB04724CC81663771E91B8DE9CA5DAF207D76936"
+    },
+    {
+      "name": "BoomerKuwanger.ThrowFinish",
+      "address": "87:8E3B",
+      "kind": "Code",
+      "bytes": 18,
+      "encoding": "65816",
+      "description": "At the end marker select idle and prepare an eight-tick delay.",
+      "sha256": "D01CF4FA34901F8E8F2D429225CE071F8174457E69CBDC1EC5FD42BF9B1D7ED2"
+    },
+    {
+      "name": "BoomerKuwanger.ThrowRest",
+      "address": "87:8E4D",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816",
+      "description": "Return to dash setup after eight updates.",
+      "sha256": "C66E6B36125790EC9C66224FF4A136E63C905A2696E819EC1B81D99BC36E5FAE"
+    },
+    {
+      "name": "BoomerKuwanger.Warp",
+      "address": "87:8E5A",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816",
+      "description": "Dispatch warp substate.",
+      "sha256": "AC50EB9CF6344567A8CA084A72B7B3856E091F0A67557FDAD15EEAF96196AEF2"
+    },
+    {
+      "name": "BoomerKuwanger.TableWarp",
+      "address": "87:8E5F",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "u16-le",
+      "description": "Departure, disappearance, movement, reappearance and recovery.",
+      "sha256": "A25B7BF126AC2CC508B75DAF23151E18568418985C23CB844BB81F7850B43A1A"
+    },
+    {
+      "name": "BoomerKuwanger.WarpSetup",
+      "address": "87:8E69",
+      "kind": "Code",
+      "bytes": 38,
+      "encoding": "65816",
+      "description": "Choose destination, set signed speed eight and play departure sound.",
+      "sha256": "D6CF09F5FD581AC70EB038BD9B67E054DA2D6AD269E9A38C019785D852FABA78"
+    },
+    {
+      "name": "BoomerKuwanger.DepartureCue",
+      "address": "87:8E8A",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Send $50 through $80:88A2.",
+      "sha256": "DC84D8747960BB9F64096FA6754478C302D55740B838EEF3455A7DF41CC93EB8"
+    },
+    {
+      "name": "BoomerKuwanger.FadeOut",
+      "address": "87:8E8F",
+      "kind": "Code",
+      "bytes": 34,
+      "encoding": "65816",
+      "description": "Hide at the animation marker and wait for the departure flicker to end.",
+      "sha256": "78915799AC09803C80D30546D8F3CAB8146EC6EFA8EE8015000F5B91CBACBD5B"
+    },
+    {
+      "name": "BoomerKuwanger.WarpMovement",
+      "address": "87:8EB1",
+      "kind": "Code",
+      "bytes": 42,
+      "encoding": "65816",
+      "description": "Move, check side collision and snap when less than five pixels away.",
+      "sha256": "A147D14518B084D93F00EA5C12F00E21B75EED618E00EE5FD0A731A89FFE91D2"
+    },
+    {
+      "name": "BoomerKuwanger.WarpArrive",
+      "address": "87:8EDB",
+      "kind": "Code",
+      "bytes": 17,
+      "encoding": "65816",
+      "description": "Play arrival sound and start a second 20-update flicker.",
+      "sha256": "F6E26A9028846891506423E4068B924CA5ACD0A57C8ADE60D5C7549357298090"
+    },
+    {
+      "name": "BoomerKuwanger.ArrivalCue",
+      "address": "87:8EE1",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Send $50 through $80:88A2.",
+      "sha256": "DC84D8747960BB9F64096FA6754478C302D55740B838EEF3455A7DF41CC93EB8"
+    },
+    {
+      "name": "BoomerKuwanger.FadeIn",
+      "address": "87:8EEC",
+      "kind": "Code",
+      "bytes": 25,
+      "encoding": "65816",
+      "description": "Face player until the flicker expires, then reveal and wait eight updates.",
+      "sha256": "88AB5CB6530117E03C04E74BBCF71789469999453782219DEDEEFA154C56C497"
+    },
+    {
+      "name": "BoomerKuwanger.WarpRest",
+      "address": "87:8F05",
+      "kind": "Code",
+      "bytes": 21,
+      "encoding": "65816",
+      "description": "Run a queued repeat or draw a new choice.",
+      "sha256": "6284CFE337CB701BCC78F2247D30E8EFCF10CDD25BBBEEF732CD8DF1C5DFB7F2"
+    },
+    {
+      "name": "BoomerKuwanger.WarpDecision",
+      "address": "87:8F1A",
+      "kind": "Code",
+      "bytes": 44,
+      "encoding": "65816",
+      "description": "Select by distance 128 and a random low nibble.",
+      "sha256": "814EF5C99521BD5117E8B024EB0F52D5A1E1C56C0FC9E0B963067EF9DC71B389"
+    },
+    {
+      "name": "BoomerKuwanger.Grab",
+      "address": "87:8F46",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816",
+      "description": "Dispatch grab substate.",
+      "sha256": "AAFDA32D0F94CC4CA418D9926B06FB963A702FCF24F28C62FFA669102BFFA2BE"
+    },
+    {
+      "name": "BoomerKuwanger.TableGrab",
+      "address": "87:8F4B",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "u16-le",
+      "description": "Setup, reach, hold, toss and recovery.",
+      "sha256": "65BC95246DF97316611AA7B957E9D141D2602A17FCC6C2B6B933DE07B2483275"
+    },
+    {
+      "name": "BoomerKuwanger.GrabSetup",
+      "address": "87:8F55",
+      "kind": "Code",
+      "bytes": 14,
+      "encoding": "65816",
+      "description": "Set selector $17 and face the player.",
+      "sha256": "D8C2A4B6C43E03D5CF7C427BA67874DEF0F4659ADF6E49D08196335FBE4E738C"
+    },
+    {
+      "name": "BoomerKuwanger.Reach",
+      "address": "87:8F63",
+      "kind": "Code",
+      "bytes": 17,
+      "encoding": "65816",
+      "description": "Check the wider range at the first grip marker.",
+      "sha256": "DCC9536FFF42B6B9E473C08E446B3FB66E85B9A6B07E123640AF64AE9EB38863"
+    },
+    {
+      "name": "BoomerKuwanger.GrabStart",
+      "address": "87:8F74",
+      "kind": "Code",
+      "bytes": 18,
+      "encoding": "65816",
+      "description": "Immobilize the player, set grab latch and request $52.",
+      "sha256": "C56539CA69304FF249225CAC617DE6AEAE52F61F9BF9DB6AE193B5D9727A1E7D"
+    },
+    {
+      "name": "BoomerKuwanger.GrabCue",
+      "address": "87:8F7E",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Send $52 through $80:88CD.",
+      "sha256": "EF64EC81E4ADC68847CEF823F74FBB09BD8CC8F95EAA2F31E2DCEEB6FA2A2558"
+    },
+    {
+      "name": "BoomerKuwanger.Pin",
+      "address": "87:8F86",
+      "kind": "Code",
+      "bytes": 28,
+      "encoding": "65816",
+      "description": "Place player X 32 pixels in front of the body.",
+      "sha256": "655A1EB4829B5857EB35B1CE352C3A219F4945A8B26D1B9A39F3923E49DF4054"
+    },
+    {
+      "name": "BoomerKuwanger.Hold",
+      "address": "87:8FA2",
+      "kind": "Code",
+      "bytes": 26,
+      "encoding": "65816",
+      "description": "Reapply the horizontal pin and suspend animation for 20 updates.",
+      "sha256": "258C12F7DF62DD2351453A7A14A7FEB402C78AA8ECEAD7F4AFBA58F012A426AB"
+    },
+    {
+      "name": "BoomerKuwanger.StartLift",
+      "address": "87:8FBC",
+      "kind": "Code",
+      "bytes": 20,
+      "encoding": "65816",
+      "description": "Resume script until the next grip marker and set the high bit of the latch.",
+      "sha256": "E21A3C1E44D57F45264F72F35C624A0AE02D1E273E9E790727775F766B616707"
+    },
+    {
+      "name": "BoomerKuwanger.Toss",
+      "address": "87:8FD0",
+      "kind": "Code",
+      "bytes": 23,
+      "encoding": "65816",
+      "description": "At the ending marker start a 30-update recovery.",
+      "sha256": "924C477A322244425E8D6A5E8F5C24D5E174DD0221F5FAFEB3B80B896E5989A4"
+    },
+    {
+      "name": "BoomerKuwanger.GrabRest",
+      "address": "87:8FE7",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816",
+      "description": "Resume the dash action after recovery.",
+      "sha256": "FA0C32D6F4882A3B76BE4758ACCF3A4F93E817694DA9D3DACF773FB836A3EB3C"
+    },
+    {
+      "name": "BoomerKuwanger.Hurt",
+      "address": "87:8FF4",
+      "kind": "Code",
+      "bytes": 33,
+      "encoding": "65816",
+      "description": "Move two pixels away from the hit and resolve wall contact.",
+      "sha256": "6DE46DD760A938AB4C2905D1652F54FB9209DD5ACECCCEB4F9CD6D52B6A93074"
+    },
+    {
+      "name": "BoomerKuwanger.RepeatCheck",
+      "address": "87:9015",
+      "kind": "Code",
+      "bytes": 26,
+      "encoding": "65816",
+      "description": "A free horn, no repeats and HP at most 16 allow a roll for a warp chain.",
+      "sha256": "4EA4732A05E54A748B2330E77B01A709EE5DE2D68E93CD190538FA7C42E646D0"
+    },
+    {
+      "name": "BoomerKuwanger.RepeatCount",
+      "address": "87:902F",
+      "kind": "Code",
+      "bytes": 18,
+      "encoding": "65816",
+      "description": "Set six through thirteen repeats.",
+      "sha256": "3A04AB5AC679804BA8D070A90A8ED557AC11186E8C96FD0884CC7BE396E62697"
+    },
+    {
+      "name": "BoomerKuwanger.Resume",
+      "address": "87:9041",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816",
+      "description": "Dispatch by the stored pre-hit action.",
+      "sha256": "55353D62D4554E494E649C9CC25B53242E29E131DBFFAEFF6153BC6FE365A0DA"
+    },
+    {
+      "name": "BoomerKuwanger.TableResume",
+      "address": "87:9046",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "u16-le",
+      "description": "Recovery targets for the five combat actions.",
+      "sha256": "942A65695609C3562D8170034FCEAC9DD0FB389ACB50589D701B056B2BBCE79D"
+    },
+    {
+      "name": "BoomerKuwanger.ResumeDash",
+      "address": "87:9050",
+      "kind": "Code",
+      "bytes": 9,
+      "encoding": "65816",
+      "description": "Restart the dash from idle.",
+      "sha256": "A96FC3EFF56A6B0583C9B1D61A91D81B02B7AA85FD1BCEF4ACD776937FC77B46"
+    },
+    {
+      "name": "BoomerKuwanger.ResumeThrow",
+      "address": "87:9059",
+      "kind": "Code",
+      "bytes": 17,
+      "encoding": "65816",
+      "description": "Fall back to dash if the horn is still away or the throw ended.",
+      "sha256": "2C6385DDC5D5F82EDC6681A393D378DD09C3B66E0EF14E476727CEC5B9F231A2"
+    },
+    {
+      "name": "BoomerKuwanger.ResumeWarp",
+      "address": "87:906A",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816",
+      "description": "Restart only before the travel substate.",
+      "sha256": "6E592A0C3CD45F360C5F1D03DA6A17551E6F6BECC8384777450F594EF39C3E6B"
+    },
+    {
+      "name": "BoomerKuwanger.ResumeGrab",
+      "address": "87:9077",
+      "kind": "Code",
+      "bytes": 7,
+      "encoding": "65816",
+      "description": "Return to the close-range check.",
+      "sha256": "C039740D75C9AD6B3E92C74848D6C8DD932BB9F7E4E235F859B0B5518B7B5BAD"
+    },
+    {
+      "name": "BoomerKuwanger.Defeat",
+      "address": "87:907E",
+      "kind": "Code",
+      "bytes": 27,
+      "encoding": "65816",
+      "description": "Call the shared defeat service, then test whether to resume fortress music.",
+      "sha256": "987C59882885F9996898977664171C4ACCF5DF158D04E3B1253258B9A2551D73"
+    },
+    {
+      "name": "BoomerKuwanger.FortressMusic",
+      "address": "87:908D",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Send $1A through $80:87A2.",
+      "sha256": "1610352AEC8D2FC9D15E4F920913996144365E3EC2EF0F840680CA183CB6299B"
+    },
+    {
+      "name": "BoomerKuwanger.FortressParameter",
+      "address": "87:9095",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Request $F5 with parameter 3 after restoring fortress music.",
+      "sha256": "8594976AAF28F270AE4374B188A9219E6C7D115CCA7E9B9B6E23B218ABEBF729"
+    },
+    {
+      "name": "BoomerKuwanger.Retire",
+      "address": "87:9099",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Release the actor on completion.",
+      "sha256": "06266302394C4C7542BD937951D38AD5670A8C3147D80A99D3E38F6360B6491A"
+    },
+    {
+      "name": "BoomerKuwanger.DefeatPose",
+      "address": "87:909D",
+      "kind": "Code",
+      "bytes": 20,
+      "encoding": "65816",
+      "description": "Respect frozen animation and skip drawing after substate $14.",
+      "sha256": "2DF948AA2F7C02B511A228B2C248252EFE98079881C940FE58CCBF5823BC41D2"
+    },
+    {
+      "name": "BoomerKuwanger.SelectPose",
+      "address": "87:90B1",
+      "kind": "Code",
+      "bytes": 16,
+      "encoding": "65816",
+      "description": "Index the selector table by action plus seven when the horn is away.",
+      "sha256": "71451CDCDDD7B963505E77492F782C4279B9073DD5F156CEFEEB974672BE3688"
+    },
+    {
+      "name": "BoomerKuwanger.WarpChoice",
+      "address": "87:90C1",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816",
+      "description": "Draw a two-bit index for the destination.",
+      "sha256": "D61C14E18FE2DC8E6CAB75ADA30F13E06A9F6F578AD02F1C0D07A5C308A3FC58"
+    },
+    {
+      "name": "BoomerKuwanger.TableDestinations",
+      "address": "87:90CE",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "u16-le",
+      "description": "Three player offsets and a room edge.",
+      "sha256": "FC7DDAA7BD667AE4430F0A173840532715192A55FBB9197C03B6ABA5B52E171F"
+    },
+    {
+      "name": "BoomerKuwanger.WarpNear",
+      "address": "87:90D6",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816",
+      "description": "Pick 28 pixels.",
+      "sha256": "4E71E8CB3E6609E0C4A07FE762F15CF5D6E33FE991F991B042F7EC2606024ED3"
+    },
+    {
+      "name": "BoomerKuwanger.WarpMiddle",
+      "address": "87:90DB",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816",
+      "description": "Pick 48 pixels.",
+      "sha256": "3A0DC3DE5B73E3F528D5278092F3DB7283EC5ECEB81762E440CC143A6CEA4316"
+    },
+    {
+      "name": "BoomerKuwanger.WarpFar",
+      "address": "87:90E0",
+      "kind": "Code",
+      "bytes": 3,
+      "encoding": "65816",
+      "description": "Pick 80 pixels.",
+      "sha256": "40440BC932E96E61D73023614C486B599DE6F400B3952E61C0E2083213D607F4"
+    },
+    {
+      "name": "BoomerKuwanger.WarpPlayerSide",
+      "address": "87:90E3",
+      "kind": "Code",
+      "bytes": 27,
+      "encoding": "65816",
+      "description": "Place the target toward the room center.",
+      "sha256": "14627CBEF006D0E3E353B78D83B364D207EC2C5AF452CF836410C6E6CFC72678"
+    },
+    {
+      "name": "BoomerKuwanger.WarpEdge",
+      "address": "87:90FE",
+      "kind": "Code",
+      "bytes": 21,
+      "encoding": "65816",
+      "description": "Select camera left plus 32 or 224.",
+      "sha256": "97E95E4F83E909D265A5586BADD3604F44C2CE9B6240C92C9A0341809A0CE025"
+    },
+    {
+      "name": "BoomerKuwanger.GrabProbe",
+      "address": "87:9113",
+      "kind": "Code",
+      "bytes": 22,
+      "encoding": "65816",
+      "description": "Request a grab inside 32 pixels and end the trail.",
+      "sha256": "67D1E61EFA777ED993454DC4041D70F7967B8A70B0699229A7FCBFADE35D88A3"
+    },
+    {
+      "name": "BoomerKuwanger.GrabConfirm",
+      "address": "87:9129",
+      "kind": "Code",
+      "bytes": 8,
+      "encoding": "65816",
+      "description": "Check again inside 40 pixels.",
+      "sha256": "E3C906A505E6EC638B219059BDD056EE2F5B5FE93A6A9DDE6A7ECAE911060D5C"
+    },
+    {
+      "name": "BoomerKuwanger.GrabConditions",
+      "address": "87:9131",
+      "kind": "Code",
+      "bytes": 63,
+      "encoding": "65816",
+      "description": "Require free horn, clear grab and player latches, correct facing and ground.",
+      "sha256": "4D9DB2C68EFAF319DB6C6C39F98EB2F56BF4B691FD2935B9E6DCA76E618FB90B"
+    },
+    {
+      "name": "BoomerKuwanger.Lift",
+      "address": "87:9170",
+      "kind": "Code",
+      "bytes": 11,
+      "encoding": "65816",
+      "description": "Test the active lift latch and ceiling contact.",
+      "sha256": "4529D2DBBB46A755C3A1F4D7F4FD1D1A76AC95A5CD54191138B9F3956F3F194E"
+    },
+    {
+      "name": "BoomerKuwanger.Ceiling",
+      "address": "87:917B",
+      "kind": "Code",
+      "bytes": 29,
+      "encoding": "65816",
+      "description": "Apply four raw damage on a ceiling collision and clear the grab.",
+      "sha256": "7BFF8A1E307A698E0D62406C34F8B4661DF028BBB7BC559DE2CD12DE37569857"
+    },
+    {
+      "name": "BoomerKuwanger.LiftStep",
+      "address": "87:9198",
+      "kind": "Code",
+      "bytes": 15,
+      "encoding": "65816",
+      "description": "Subtract eight from player Y when the ceiling is still clear.",
+      "sha256": "6729AC621DB3C8573217A068F9687CF10911BDD7E7D3FC2B2D8CF9DB76A07826"
+    },
+    {
+      "name": "BoomerKuwanger.Trail",
+      "address": "87:F3C0",
+      "kind": "Code",
+      "bytes": 35,
+      "encoding": "65816",
+      "description": "Read the owner, set group and palette, lower priority and copy initial facing.",
+      "sha256": "F2D355E1778D806400FFA530D190E99C69EE574AA0604526705FF71237274760"
+    },
+    {
+      "name": "BoomerKuwanger.TrailOffset",
+      "address": "87:F3E3",
+      "kind": "Code",
+      "bytes": 28,
+      "encoding": "65816",
+      "description": "Set a trailing displacement of 16 and copy initial Y.",
+      "sha256": "7AF31B99E20F4566176CBAD3E4B5B2D5DB37BC79CC6A42CE5187649AF1BDE6E0"
+    },
+    {
+      "name": "BoomerKuwanger.TrailDelay",
+      "address": "87:F3FF",
+      "kind": "Code",
+      "bytes": 9,
+      "encoding": "65816",
+      "description": "Increment the effect age and wait until update four.",
+      "sha256": "B238B4ADAD82EFB1495A9563B3245B826D6222BDA9256F86DC2253E1C753728E"
+    },
+    {
+      "name": "BoomerKuwanger.TrailEcho",
+      "address": "87:F408",
+      "kind": "Code",
+      "bytes": 21,
+      "encoding": "65816",
+      "description": "On even ages offset by 16 and on odd ages by 32, copying the current image.",
+      "sha256": "23953C54F20B20195FAD3D85929C87DC3B886D599A02325314776A7E4F63121F"
+    },
+    {
+      "name": "BoomerKuwanger.TrailRelease",
+      "address": "87:F41D",
+      "kind": "Code",
+      "bytes": 13,
+      "encoding": "65816",
+      "description": "Draw only while the owner trail link remains set.",
+      "sha256": "3718CBB7A349191ED3821FE8B5CBCE255C46D40CD78EA622A5BC4272F4EFCCEC"
+    },
+    {
+      "name": "BoomerKuwanger.Gate",
+      "address": "87:F797",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816",
+      "description": "Dispatch the room gate.",
+      "sha256": "7CA0BD1642207BE79FFBEE98B2E54AAA593CC2F3959E7E16104998C11A133D61"
+    },
+    {
+      "name": "BoomerKuwanger.TableGate",
+      "address": "87:F79C",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "u16-le",
+      "description": "Four pointers for admission and successive map rows.",
+      "sha256": "222BF2D40500114DA22ED1C8746A570CFBB85D7570887EE8584E0A9DAC0CAB08"
+    },
+    {
+      "name": "BoomerKuwanger.GateCheckpoint",
+      "address": "87:F7A4",
+      "kind": "Code",
+      "bytes": 28,
+      "encoding": "65816",
+      "description": "Compare the current checkpoint to the variant threshold.",
+      "sha256": "82887EB5CDA704A35AE6245C3D5D05FEEB11DAF613E8080E2468EA335848C4FD"
+    },
+    {
+      "name": "BoomerKuwanger.GateWait",
+      "address": "87:F7C0",
+      "kind": "Code",
+      "bytes": 49,
+      "encoding": "65816",
+      "description": "Wait for every regular object slot to be free, then arm the first delay.",
+      "sha256": "1D05C5594CAF8FA9C2466E3B864CB35A8B59966C9BE93F99FA26A5D5365D9522"
+    },
+    {
+      "name": "BoomerKuwanger.GateRow1",
+      "address": "87:F7F1",
+      "kind": "Code",
+      "bytes": 56,
+      "encoding": "65816",
+      "description": "Wait 60 updates, emit an effect and edit the first cell.",
+      "sha256": "D9A60DDA3EFAA6DC8C0725571EC5AE1ADE880CB2C533C0D488E425019851F4A9"
+    },
+    {
+      "name": "BoomerKuwanger.GateRow2",
+      "address": "87:F829",
+      "kind": "Code",
+      "bytes": 56,
+      "encoding": "65816",
+      "description": "Wait ten updates and edit the second cell.",
+      "sha256": "084534D7C72ED43234F83134128520AB6ECBF498C9BD9569298E0DEC66160BF6"
+    },
+    {
+      "name": "BoomerKuwanger.GateRow3",
+      "address": "87:F861",
+      "kind": "Code",
+      "bytes": 63,
+      "encoding": "65816",
+      "description": "Wait ten updates, extend the camera limit, edit the third cell and skip negative checkpoints.",
+      "sha256": "0557580FDB078402ADD1C39D29DC85B0D958E18628CAF8F56B7BF458E5DB8EE6"
+    },
+    {
+      "name": "BoomerKuwanger.Group",
+      "address": "AF:A15F",
+      "kind": "Data",
+      "bytes": 3,
+      "encoding": "u24-le",
+      "description": "Group $75 points to $AF:D367.",
+      "sha256": "712FD72B6B63112926A77B58E805CF4A08FB98D6035736FDD7F8D22F6B2F1948"
+    },
+    {
+      "name": "BoomerKuwanger.Scripts",
+      "address": "AF:D367",
+      "kind": "Data",
+      "bytes": 58,
+      "encoding": "u16-le",
+      "description": "Relative offsets for the 29 entry points in group $75.",
+      "sha256": "C74C6F8B83C95D893A34506030E74BD54A58136E7C4D77C7D9C1C65580003E25"
+    },
+    {
+      "name": "BoomerKuwanger.Script00",
+      "address": "AF:D3A1",
+      "kind": "Data",
+      "bytes": 3,
+      "encoding": "x1-anim",
+      "description": "Record span starting at selector $00. Unmarked spans continue at the following entry.",
+      "sha256": "0C8D0ED650B85B064B221F4631E8A5B0E678EC02ACF8FC18DB25888AD8D4A0AB"
+    },
+    {
+      "name": "BoomerKuwanger.Script01",
+      "address": "AF:D3A4",
+      "kind": "Data",
+      "bytes": 3,
+      "encoding": "x1-anim",
+      "description": "Record span starting at selector $01. Unmarked spans continue at the following entry.",
+      "sha256": "A425FD43895536F408368BD27A84C65D583B790EF3322D98DB810F38179229C5"
+    },
+    {
+      "name": "BoomerKuwanger.Script02",
+      "address": "AF:D3A7",
+      "kind": "Data",
+      "bytes": 3,
+      "encoding": "x1-anim",
+      "description": "Record span starting at selector $02. Unmarked spans continue at the following entry.",
+      "sha256": "6437B1A756ABDD37FC22678432496CE1204B88918AAEC2E2434E4BD1A8922875"
+    },
+    {
+      "name": "BoomerKuwanger.Script03",
+      "address": "AF:D3AA",
+      "kind": "Data",
+      "bytes": 3,
+      "encoding": "x1-anim",
+      "description": "Record span starting at selector $03. Unmarked spans continue at the following entry.",
+      "sha256": "CA946243632DA59A6B5C3024E078CD1412FF47005D553C9F2738A5E80080B450"
+    },
+    {
+      "name": "BoomerKuwanger.Script04",
+      "address": "AF:D3AD",
+      "kind": "Data",
+      "bytes": 3,
+      "encoding": "x1-anim",
+      "description": "Record span starting at selector $04. Unmarked spans continue at the following entry.",
+      "sha256": "259FD2D72BF37FE093A5E71BBD4A851FE13B7943517F6FE830A8B41F832CBBC9"
+    },
+    {
+      "name": "BoomerKuwanger.Script05",
+      "address": "AF:D3B0",
+      "kind": "Data",
+      "bytes": 3,
+      "encoding": "x1-anim",
+      "description": "Record span starting at selector $05. Unmarked spans continue at the following entry.",
+      "sha256": "6B28BD3623D4BD3D1463469DFC4C9C67C65C74D5FD7C361D0EC3AD2651830579"
+    },
+    {
+      "name": "BoomerKuwanger.Script06",
+      "address": "AF:D3B3",
+      "kind": "Data",
+      "bytes": 3,
+      "encoding": "x1-anim",
+      "description": "Record span starting at selector $06. Unmarked spans continue at the following entry.",
+      "sha256": "88727B5BEA9BE529E3B374DDE4A677E4EACF4D9F3BC1F37077AD1AF1B544F3DF"
+    },
+    {
+      "name": "BoomerKuwanger.Script07",
+      "address": "AF:D3B6",
+      "kind": "Data",
+      "bytes": 3,
+      "encoding": "x1-anim",
+      "description": "Record span starting at selector $07. Unmarked spans continue at the following entry.",
+      "sha256": "C5E8AD8BF1548D94C9B6F1D9986CD679ACB239DBEDF5C9ADB87D2334EBF2F8E6"
+    },
+    {
+      "name": "BoomerKuwanger.Script08",
+      "address": "AF:D3B9",
+      "kind": "Data",
+      "bytes": 3,
+      "encoding": "x1-anim",
+      "description": "Record span starting at selector $08. Unmarked spans continue at the following entry.",
+      "sha256": "65A893A370D8C12BE30E41B8D452623723AB6456E0FE4A14DEF78CE81FA7AC52"
+    },
+    {
+      "name": "BoomerKuwanger.Script09",
+      "address": "AF:D3BC",
+      "kind": "Data",
+      "bytes": 3,
+      "encoding": "x1-anim",
+      "description": "Record span starting at selector $09. Unmarked spans continue at the following entry.",
+      "sha256": "0A988FDCDD1905E6E768C1FFC7415927D15409D52BE70D5AEF12C3932FEBCBBB"
+    },
+    {
+      "name": "BoomerKuwanger.Script0A",
+      "address": "AF:D3BF",
+      "kind": "Data",
+      "bytes": 3,
+      "encoding": "x1-anim",
+      "description": "Record span starting at selector $0A. Unmarked spans continue at the following entry.",
+      "sha256": "DD39B56FBCBE8701F16555AA424229382F52A529916FB91F67BC9589F104BAD2"
+    },
+    {
+      "name": "BoomerKuwanger.Script0B",
+      "address": "AF:D3C2",
+      "kind": "Data",
+      "bytes": 3,
+      "encoding": "x1-anim",
+      "description": "Record span starting at selector $0B. Unmarked spans continue at the following entry.",
+      "sha256": "6DBA913DAB815CBCF59F0CC9EEE0CE22D84EA2AE283D909969B0BB6BFE4BA318"
+    },
+    {
+      "name": "BoomerKuwanger.Script0C",
+      "address": "AF:D3C5",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "x1-anim",
+      "description": "Record span starting at selector $0C. Unmarked spans continue at the following entry.",
+      "sha256": "4A35F454BB3C4DCBA26009CC83005DCD069886E4F0D34101A968CD7182CA27BB"
+    },
+    {
+      "name": "BoomerKuwanger.Script0D",
+      "address": "AF:D3CA",
+      "kind": "Data",
+      "bytes": 3,
+      "encoding": "x1-anim",
+      "description": "Record span starting at selector $0D. Unmarked spans continue at the following entry.",
+      "sha256": "027F1C42D5C0501867F868012BA48E026CB661A711158747C75255F702B85EDB"
+    },
+    {
+      "name": "BoomerKuwanger.Script0E",
+      "address": "AF:D3CD",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "x1-anim",
+      "description": "Record span starting at selector $0E. Unmarked spans continue at the following entry.",
+      "sha256": "A1102B0B89344BC42A4B320F29E45D1983D620CA2494CEF339E6BEDC0B761A09"
+    },
+    {
+      "name": "BoomerKuwanger.Script0F",
+      "address": "AF:D3D2",
+      "kind": "Data",
+      "bytes": 3,
+      "encoding": "x1-anim",
+      "description": "Record span starting at selector $0F. Unmarked spans continue at the following entry.",
+      "sha256": "EDB1270EC76ADDAEA190348109C1B1D3DD9013B66600F17F2D24584C0B1184DC"
+    },
+    {
+      "name": "BoomerKuwanger.Script10",
+      "address": "AF:D3D5",
+      "kind": "Data",
+      "bytes": 3,
+      "encoding": "x1-anim",
+      "description": "Record span starting at selector $10. Unmarked spans continue at the following entry.",
+      "sha256": "7E540462C5073FB7DE7C1DB0070A78A55DE6DAEF2A6DD4FACBB9A61E1A357288"
+    },
+    {
+      "name": "BoomerKuwanger.Script11",
+      "address": "AF:D3D8",
+      "kind": "Data",
+      "bytes": 3,
+      "encoding": "x1-anim",
+      "description": "Record span starting at selector $11. Unmarked spans continue at the following entry.",
+      "sha256": "82D031673B650B6F2389083BBFF254DDC8E730A528C7B572DA4E665E4A2CBD47"
+    },
+    {
+      "name": "BoomerKuwanger.Script12",
+      "address": "AF:D3DB",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "x1-anim",
+      "description": "Record span starting at selector $12. Unmarked spans continue at the following entry.",
+      "sha256": "BBC906EA5F0694403F967761C9A1CA365637C26B6055A0B4571F05DC787468A9"
+    },
+    {
+      "name": "BoomerKuwanger.Script13",
+      "address": "AF:D3E0",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "x1-anim",
+      "description": "Record span starting at selector $13. Unmarked spans continue at the following entry.",
+      "sha256": "640D934BEEB3952D4C65867D0E4AAB74B3D1FF37C7DF7A2C0007AC8BD0CF24B4"
+    },
+    {
+      "name": "BoomerKuwanger.Script14",
+      "address": "AF:D3E8",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "x1-anim",
+      "description": "Record span starting at selector $14. Unmarked spans continue at the following entry.",
+      "sha256": "34584D3995D6F522A630B381E1DF32E809B2C1458082AD6D6234165E377624E2"
+    },
+    {
+      "name": "BoomerKuwanger.Script15",
+      "address": "AF:D3F0",
+      "kind": "Data",
+      "bytes": 29,
+      "encoding": "x1-anim",
+      "description": "Record span starting at selector $15. Unmarked spans continue at the following entry.",
+      "sha256": "ADA8BD90509B8D1C733BFF48DE1B30AEA409E3DD2F43BD5EEABA90B141E28A0D"
+    },
+    {
+      "name": "BoomerKuwanger.Script16",
+      "address": "AF:D40D",
+      "kind": "Data",
+      "bytes": 29,
+      "encoding": "x1-anim",
+      "description": "Record span starting at selector $16. Unmarked spans continue at the following entry.",
+      "sha256": "F784FBF8282F1998E4C234B203D3170D0F958991BA6A6C43D2C8CFD39EB1DE00"
+    },
+    {
+      "name": "BoomerKuwanger.Script17",
+      "address": "AF:D42A",
+      "kind": "Data",
+      "bytes": 29,
+      "encoding": "x1-anim",
+      "description": "Record span starting at selector $17. Unmarked spans continue at the following entry.",
+      "sha256": "3781F45C835097B4257BACF45CE1D9EC338C5DC2863EA77C85F439E1F648F193"
+    },
+    {
+      "name": "BoomerKuwanger.Script18",
+      "address": "AF:D447",
+      "kind": "Data",
+      "bytes": 20,
+      "encoding": "x1-anim",
+      "description": "Record span starting at selector $18. Unmarked spans continue at the following entry.",
+      "sha256": "90A0FDEC92C05CC295464194C3DC35D25A925F984ABF8B988F58C68F3F3ECE59"
+    },
+    {
+      "name": "BoomerKuwanger.Script19",
+      "address": "AF:D45B",
+      "kind": "Data",
+      "bytes": 41,
+      "encoding": "x1-anim",
+      "description": "Record span starting at selector $19. Unmarked spans continue at the following entry.",
+      "sha256": "74AEECFE34090F227EEF7A54C87C8BBCC4146A4AE0F1F91278EB5F27297FE657"
+    },
+    {
+      "name": "BoomerKuwanger.Script1A",
+      "address": "AF:D484",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "x1-anim",
+      "description": "Record span starting at selector $1A. Unmarked spans continue at the following entry.",
+      "sha256": "CD77524857BF66DB25C1912318589C91858B00FC457266908E0B66F690547F03"
+    },
+    {
+      "name": "BoomerKuwanger.Script1B",
+      "address": "AF:D48C",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "x1-anim",
+      "description": "Record span starting at selector $1B. Unmarked spans continue at the following entry.",
+      "sha256": "3458646FA3EA86AEEC91F8EC20F77AE826262FF1CA1B6DF574F20FB72A95659A"
+    },
+    {
+      "name": "BoomerKuwanger.Script1C",
+      "address": "AF:D49A",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "x1-anim",
+      "description": "Record span starting at selector $1C. Unmarked spans continue at the following entry.",
+      "sha256": "940A55DF5F554F692B81520F282E41989F12B937DABB9223E25A2E067A4B6590"
+    }
+  ]
+}

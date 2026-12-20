@@ -11,8 +11,8 @@ The supplied X1 revision 449A00631208FBCC8D58209E66D0D488674B7FB1 maps catalog e
 - $87:8F46..8FF3 and $87:9113..91A6 check the grounded player in front first within 32 pixels, then within 40. Selector 23 checks reach on advance 5, pauses 20 updates on success, begins the lift at 19 and finishes at 43. Apply PinPlayer at PinX, then LiftPlayer upward by LiftPixels. CeilingHit requests the original four damage before armor.
 - $87:8FF4..907D handles recoil and low-health repeat decisions. Supply ExtendedHurt for the two extended reactions in $87:8C7F. Selectors and action marker timings were checked against $86:C597 and the script references under $AF:D367. These are control timings only.
 
-## Integration limits
+## Runtime integration
 
-The caller owns room selection, terrain response, player locks, collision and damage resolution, allocation, the dash trail, sounds and the shared defeat sequence at $84:A66D. Set DefeatFinished when that sequence completes. No stage registration or boss graphics are included. The controller tracks action markers and does not reproduce individual display frames or all intermediate reattachment pose changes. A hit during a hold emits the cancellation request and retains the native grab latch. Interrupted animation details, child contacts, room transitions and original-runtime comparisons remain unverified.
+The [optional X1 actor](boomer-kuwanger/README.md) supplies room admission, terrain, capture, the weapon pass, projectile and effect allocation, animation and sound requests. The controller keeps its random source external. The host signals DefeatFinished after the shared defeat sequence. A hit during a hold emits the cancellation request and retains the native grab latch.
 
-X1BoomerKuwangerControlTests covers admission, coordinate resets, RNG boundaries, wall termination, horn allocation and return, snapshot continuation, fade timing, both grab thresholds, hit immunity and defeat handoff. These are isolated logic regressions.
+X1BoomerKuwangerControlTests covers admission, coordinate resets, RNG boundaries, wall termination, horn allocation and return, snapshot continuation, fade timing, both grab thresholds, hit immunity and defeat handoff. The [timing notes](boomer-kuwanger/Timing.md) distinguish source timing from observed engine ticks.

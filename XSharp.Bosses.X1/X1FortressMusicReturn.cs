@@ -1,0 +1,40 @@
+using XSharp.Engine;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Logical;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.Sound;
+
+namespace XSharp.Bosses.X1;
+
+// The stage track must fade in after the defeated actor leaves the gate.
+public sealed class X1FortressMusicReturn : LogicalEntity, IStageMusicEffect
+{
+    private NativeMusicFadeControl fade = new();
+    public float StageMusicGain => fade.Gain;
+
+    [Precache]
+    internal static void Precache() { }
+
+    internal static void Start()
+    {
+        if (!Engine.PlayNativeMusic(OriginalGame.X1, 0x1A)) return;
+        X1FortressMusicReturn actor = Engine.Entities.Create<X1FortressMusicReturn>();
+        actor?.Spawn();
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        KillOnOffscreen = CheckTouchingEntities = false;
+        fade.Submit(0xF5, 3);
+    }
+
+    public void AdvanceAudioFrame()
+    {
+        fade.Advance();
+        if (fade.EffectiveLevel == ushort.MaxValue ||
+            Engine.GetSoundChannelByIndex(3)?.Stream.Source?.Names.Contains("Native/X1/Music/1A") != true)
+            Kill();
+    }
+}

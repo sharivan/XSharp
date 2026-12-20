@@ -88,6 +88,8 @@ internal static class Program
             Action<BaseEngine> configure = host =>
             {
                 host.ConsoleAutoConfig = false;
+                if (args.Contains("--kuwanger"))
+                    host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X1Strict;
                 if (args.Contains("--shotgun-ice") || args.Contains("--boomerang-cutter"))
                 {
                     host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X1Strict;
@@ -556,6 +558,8 @@ internal static class Program
                 return TunnelRhinoSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--room-doors"))
                 return RoomDoorSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
+            if (args.Contains("--kuwanger"))
+                return KuwangerSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--wheel-gator"))
                 return WheelGatorSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--magna-centipede"))

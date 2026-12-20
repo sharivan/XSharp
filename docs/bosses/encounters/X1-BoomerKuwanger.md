@@ -1,5 +1,7 @@
 # X1 Boomer Kuwanger integration
 
+This design record describes the pre-integration host. See [the implemented paths and remaining checks](../review/boomer-kuwanger/README.md).
+
 ## Room admission, events and camera
 
 - In the X1 sandbox packages, type 3 ID `05/00` (flags 4) dispatches via `$80:F9E0` to `$87:8A7E`. Keep the adapter in the same assembly as the internal controller and register it in `X1BossesModule.Register`. `LevelEntityLoader` sends `original_object` through `BaseEngine.AddObjectEvent`, which checks content before the empty `AddBoomerKuwanger` target.
@@ -7,7 +9,7 @@
 - `09.xlevel` event 93 places it at (4224,296). Door 91 at (4088,343) has `secondDoor=false`, so `BossDoor.OnEndClosing` releases player control. Event 92 selects tile set 7 forward, 6 backward. Explicitly acquire the rematch and player lock here.
 - `BossDoor.LockDestination` and `$81:E79F/$81:E7BA` give camera left 1792 or 4096. Preserve the Y constraints. Pass `Engine.Camera.Left.Floor()` to `KuwangerInput.CameraLeft`. Arrival at `$87:8AE7` resets X to 1808 or 4112.
 - `$84:AAD3` checks bit `40` at `$1F94` for stage 07. Set `Fortress` for 09 to bypass it. Coordinate the controller's 60 admission ticks with the separate `Boss.IntroSpawnDelay` on stage 07.
-- Use `Boss.TryBeginPlacedEncounter(true)` for the live refight actor. Prevent the door path from also scheduling a spawn. `OnRematchDefeated` clears `Engine.Boss`. Select Bosspider before the later door at (5624,407).
+- Use `Boss.TryBeginPlacedEncounter(true)` for the live refight actor. Prevent the door path from also scheduling a spawn. The host suspends Bosspider and restores it in `OnRematchDefeated` before the later door at (5624,407).
 - Gate 94 at (4344,392) needs a live or spawning enemy or occupied regular slot before its first empty check. `ClearGate.OnThink` never rechecks during its 60/10/10 row countdown. It extends `CameraRight` to 5376 without a checkpoint.
 
 ## Weapons, contact and immunity
@@ -23,4 +25,4 @@
 - Supply `HornSlotFree` at `$87:8E15`. Reserve one projectile slot on `SpawnHorn` for `1B`. The first `AdvanceHorn` aims without moving. Check player contact immediately at 1/256-pixel `HornX/HornY` with damage 2 and centered half-extents (5,5) per `$83:AB92..ABBD/$86:C319`.
 - `$83:AB58` checks owner health. `$83:AC55` retires the caught horn before the body clears `HornAway`. Track this independently. Selector `16` at `$AF:D40D` loops every 16 advances. Its previous end marker requests `51` at `$83:AB64..AB6A`.
 - Warp departure and arrival both request `50` (`$87:8E8A/$87:8EE1`). Grab, hit and health increment request `52/13/0C` (`$87:8F7E/$87:8C97/$87:8BDC`). Check `Engine.PlayNativeSound` via `NativeSoundRequested` and avoid a second HUD cue.
-- Extend `X1BoomerKuwangerControlTests` with both door paths, an occupied gate before admission, hidden weapon exceptions, catch timing and trail cleanup on a same-update hit. The controller lacks a separate catch event and horn animation clock. Natural traversal and sound playback remain unverified.
+- Extend `X1BoomerKuwangerControlTests` with both door paths, an occupied gate before admission, hidden weapon exceptions, catch timing and trail cleanup on a same-update hit. The projectile clock now runs in `KuwangerChildren`. The owner consumes the catch after its action. Natural traversal and sound playback remain unverified.

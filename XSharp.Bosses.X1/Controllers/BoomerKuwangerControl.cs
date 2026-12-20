@@ -53,6 +53,8 @@ internal sealed class BoomerKuwangerControl
     internal int PinX => X + (FacingRight ? 32 : -32);
     internal const int LiftPixels = 8, CeilingDamage = 4, ContactDamage = 4;
     internal bool HornAway { get; private set; }
+    internal bool HornCaught => caught;
+    internal bool CanTouch { get; private set; }
     internal int HornX { get; private set; }
     internal int HornY { get; private set; }
     internal int HornHorizontal { get; private set; }
@@ -71,7 +73,26 @@ internal sealed class BoomerKuwangerControl
 
     internal BoomerKuwangerControl Snapshot() => (BoomerKuwangerControl) MemberwiseClone();
 
-    internal KuwangerEvent Advance(KuwangerInput input, Func<ushort> random)
+    internal void CancelCapture()
+    {
+        lifting = grabLatched = false;
+        if (Phase == KuwangerPhase.Hold) Phase = KuwangerPhase.Toss;
+    }
+
+    // $87:8E24 writes only the two integer words of the allocated slot.
+    internal void RetainHornFractions(int x, int y)
+    {
+        HornX = (HornX & ~255) | (x & 255);
+        HornY = (HornY & ~255) | (y & 255);
+    }
+
+    internal void CancelHornLaunch()
+    {
+        if (hornPending) hornPending = HornAway = false;
+    }
+
+    internal KuwangerEvent Advance(KuwangerInput input, Func<ushort> random,
+        Func<KuwangerInput, KuwangerInput> resolveWeapons = null)
     {
         if (Phase == KuwangerPhase.Gone)
             return KuwangerEvent.None;
@@ -90,13 +111,17 @@ internal sealed class BoomerKuwangerControl
         {
             // $87:8C23 preserves the remaining animation counter on reattachment.
             caught = HornAway = false;
-            if (Animation == 25)
-                Animation = 0;
-            else if (Animation == 26)
-                Animation = 13;
+            // The four alternate scripts follow the same visible pose sequence
+            // as their horned counterparts for the duration of each action.
+            Animation = Animation switch
+            {
+                25 => 0, 26 => 13, 27 => 15, 28 => 19, _ => Animation
+            };
         }
         // $87:8C40..8CAD. The receiver debits HP before the hurt guard. During immunity
         // row $05 ($86:EF9B) returns nonzero damage only for column $1B ($7F).
+        if (resolveWeapons != null && (!Hidden || input.CanHitHidden))
+            input = resolveWeapons(input);
         bool weaponHit = input.Damage > 0 && (!Hidden || input.CanHitHidden);
         if (weaponHit && (Invulnerability == 0 || input.Damage == 0x7F))
             Health = System.Math.Max(0, Health - input.Damage);
@@ -131,6 +156,8 @@ internal sealed class BoomerKuwangerControl
             else
                 events |= KuwangerEvent.LiftPlayer;
         }
+        // $87:8CC9 checks body contact before decrementing the flicker counter.
+        CanTouch = !Hidden && Flicker == 0;
         if (Flicker > 0)
             Flicker--;
         return events;

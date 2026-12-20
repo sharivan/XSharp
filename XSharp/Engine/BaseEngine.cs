@@ -6650,6 +6650,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (!actor.Alive || actor.MarkedToRemove || BossBattle || Boss is { Alive: true } && Boss != actor)
             return false;
 
+        if (rematch && Boss is { Alive: false, Spawning: false, MarkedToRemove: false } && Boss != actor)
+            actor.SuspendedBoss = boss;
         Boss = actor;
         BossBattle = BossIntroducing = true;
         if (rematch)
@@ -6664,7 +6666,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (Boss != actor) return;
         actor.BossDefeatedEvent -= OnRematchDefeated;
         BossBattle = BossIntroducing = false;
-        Boss = null;
+        boss = actor.SuspendedBoss;
+        actor.SuspendedBoss = null;
         player.InputLocked = false;
         player.Invincible = false;
     }

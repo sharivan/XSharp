@@ -486,7 +486,10 @@ public abstract class Boss : Enemy
         return false;
     }
 
-    internal virtual bool UseX1DefeatSequence => false;
+    protected internal virtual bool UseX1DefeatSequence => false;
+
+    // A mid-stage refight temporarily borrows the room slot from the dormant final boss.
+    internal EntityReference<Boss> SuspendedBoss { get; set; }
     private bool holdingDefeatedPlayer;
 
     protected virtual void OnDying()

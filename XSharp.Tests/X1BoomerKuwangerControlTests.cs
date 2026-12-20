@@ -26,6 +26,59 @@ public sealed class X1BoomerKuwangerControlTests
         return control;
     }
 
+    [Theory]
+    [InlineData(false, 28, 19, 42)]
+    [InlineData(true, 27, 15, 28)]
+    public void CatchDuringRecoilRestoresTheHornAtTheSamePoseAge(bool extended, int away, int restored, int pose)
+    {
+        var body = AfterShortDash(7);
+        Run(body, Room, 59);
+        Tick(body, Room with { Damage = 1, ExtendedHurt = extended });
+        Run(body, Room, 3);
+        Assert.Equal(away, body.Animation);
+        for (int i = 0; i < 200 && !body.HornCaught; i++)
+            body.AdvanceHorn(Room.PlayerX, Room.PlayerY);
+        Assert.True(body.HornCaught);
+        Tick(body, Room);
+        Assert.Equal((restored, 4), (body.Animation, body.AnimationAge));
+        Assert.Equal(pose, KuwangerAnimation.Pose(body.Animation, body.AnimationAge));
+    }
+
+    [Fact]
+    public void WeaponPassSeesMovementBeforeResolvingTheHit()
+    {
+        var body = Ready();
+        Tick(body, Room);
+        Run(body, Room, 6);
+        Assert.Equal(KuwangerPhase.Dash, body.Phase);
+        int before = body.X;
+        var events = body.Advance(Room, () => 0, input =>
+        {
+            Assert.Equal(before - 4, body.X);
+            return input with { Damage = 3, HitFromRight = true, ExtendedHurt = true };
+        });
+        Assert.Equal(KuwangerEvent.Hit, events);
+        Assert.Equal((29, 24, 59), (body.Health, body.Timer, body.Invulnerability));
+        Assert.True(body.FacingRight);
+    }
+
+    [Fact]
+    public void HiddenWarpSuppressesTheWeaponPassUntilAnEligibleWeaponIsEquipped()
+    {
+        var body = AfterShortDash(8);
+        Run(body, Room, 9);
+        Assert.True(body.Hidden);
+        int visits = 0;
+        KuwangerInput Check(KuwangerInput input) { visits++; return input with { Damage = 3 }; }
+        body.Advance(Room, () => 0, Check);
+        Assert.Equal(0, visits);
+        Assert.False(body.CanTouch);
+        var hit = body.Advance(Room with { CanHitHidden = true }, () => 0, Check);
+        Assert.Equal((1, 29), (visits, body.Health));
+        Assert.Equal(KuwangerEvent.Hit, hit);
+        Assert.False(body.CanTouch);
+    }
+
     [Fact]
     public void AdmissionCountsInitialUpdateAndDistinguishesFortressFromClearedTower()
     {

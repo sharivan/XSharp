@@ -26,6 +26,18 @@ public sealed class X1BossesModule : IGameContentModule
             ship.Place(respawnable: false);
             return ship;
         }, typeof(BeeBlader));
+        registry.Register(OriginalGame.X1, 0x05, (engine, variant, origin) =>
+        {
+            if (variant != 0) return null;
+            if (engine.CurrentStage != 9)
+                return engine.CreateBoss<Kuwanger>(origin)?.Target;
+
+            // Spawn with the room column so the clear gate sees the occupant
+            // even while the door is still closing. Bosspider keeps its placement.
+            Kuwanger body = engine.Entities.Create<Kuwanger>(new { Origin = origin, Fortress = true, SpawnOnCameraColumn = true });
+            body?.Place(respawnable: false);
+            return body;
+        }, typeof(Kuwanger));
         registry.Register(OriginalGame.X1, 0x63, (engine, subtype, origin) => (Sprite) engine.AddBosspider(subtype, origin));
     }
 }
