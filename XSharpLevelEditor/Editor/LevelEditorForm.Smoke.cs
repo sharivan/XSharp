@@ -79,9 +79,19 @@ public partial class LevelEditorForm
             Need(form.outputs.BeginEdit(false), "Input cell did not enter edit mode.");
             var choices = form.outputs.EditingControl as InputChoiceControl;
             Need(choices != null && choices.DropDownStyle == ComboBoxStyle.DropDown && choices.Items.Contains("Increment"), "Inputs are not an editable target-aware dropdown.");
-            choices!.Text = "MyCustomInput";
+            Need(choices!.Items.Contains("SetParent") && choices.Items.Contains("ClearParent") && choices.Items.Contains("KillHierarchy"),
+                "Hierarchy inputs are missing from the timer input list.");
+            choices.Text = "MyCustomInput";
             Need(form.outputs.EndEdit(), "Custom input could not be committed.");
             Need(document.Project.Entities.Single().Outputs.Single().Input == "MyCustomInput", "An input outside the suggestion list was rejected.");
+            document.UpdateEntity(timer.Id, e => e.Outputs[0].Input = "SetParent");
+            form.SelectEntity(timer.Id);
+            form.outputs.CurrentCell = form.outputs.Rows[0].Cells[3];
+            Need(form.outputs.BeginEdit(false), "Parent parameter cell did not enter edit mode.");
+            var parents = form.outputs.EditingControl as InputChoiceControl;
+            Need(parents != null && parents.Items.Contains("!activator") && parents.Items.Contains("!caller"),
+                "SetParent must suggest procedural entity parameters.");
+            form.outputs.EndEdit();
             document.UpdateEntity(timer.Id, e => e.Outputs[0].Input = "Disable");
             document.Save();
             string copy = Path.Combine(root, "SavedAs.xproject");

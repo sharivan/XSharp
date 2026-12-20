@@ -343,6 +343,48 @@ cannot be inferred reliably.
 `XSharp.Tests/LogicalControllerLifetimeTests.cs` exercises respawn, synchronous
 callbacks, manual rearm, queue restoration, capacity and layout transfers.
 
+## Parent links and hierarchy inputs
+
+To move a trigger with a platform, give the platform a unique targetname
+such as `lift` and set the trigger's `Parent` to `lift`. Editable level data
+also accepts `parentname`. To attach a sensor at runtime, send these inputs
+to the **sensor** from an output, the console or a script.
+
+| Input | Parameter | Effect |
+| --- | --- | --- |
+| `SetParent` | Targetname, entity reference or procedural name | Retain the current world position and follow subsequent movement of the selected parent. |
+| `ClearParent` | None | Stop following at the current position. |
+| `Kill` | None | Retire the receiver and release its children at cleanup. |
+| `KillHierarchy` | None | Retire the active or spawning members of the subtree, descendants first, through each entity's usual Kill path. |
+
+For example, a trigger's `OnTrigger` can send `SetParent` with parameter
+`!activator` to a separate named marker. A subsequent `ClearParent` to the
+marker leaves it at the last position. The editor and runtime use the same
+input declarations. Existing XSharp direction and mirroring settings still
+apply when the parent turns. An input sent during spawn takes precedence
+over reapplying the placement's initial parent. A successful change also
+cancels any unresolved startup link. A missing or cyclic parent leaves the
+current link intact and produces a deduplicated warning. Later valid inputs
+can still succeed. Use `ClearParent` for explicit detachment.
+
+Parent links are local to one layout. A transfer releases links after exit
+callbacks, including links created by those callbacks. Changing render layers
+within the same layout keeps the links. Killing a hierarchy snapshots the
+members before callbacks run, so a death notification that detaches a sibling
+cannot accidentally spare it. Normal respawn settings still apply.
+
+The reference for name resolution and child-first removal is Valve's
+[Source SDK 2013 parent lookup](https://github.com/ValveSoftware/source-sdk-2013/blob/3e957b70b167929f120360115d359d1ecb4c1699/src/game/server/baseentity.cpp#L1051-L1069)
+and [base entity inputs](https://github.com/ValveSoftware/source-sdk-2013/blob/3e957b70b167929f120360115d359d1ecb4c1699/src/game/server/baseentity.cpp#L4285-L4387).
+XSharp uses its own 2D hierarchy and layout clocks. This covers translation
+and detachment, without model bone attachments or 3D transforms.
+
+`EntityHierarchyInputTests` covers schema discovery, typed handles, procedural
+names, startup links, cycles, transfers and kill ordering. The muted
+`--entity-io` smoke records and replays a trigger attached to a moving parent,
+detached at tick 3, attached to another parent at tick 6 and removed with it
+at tick 9. It checks world position, both child lists and the two death outputs.
+
 ## Physical contacts for point controllers
 
 A timer, relay, counter or other `LogicalEntity` runs its logic and I/O

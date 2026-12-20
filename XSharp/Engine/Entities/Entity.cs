@@ -139,6 +139,7 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
         internal set => SetConfigurationValue(nameof(MapClassName), value);
     }
 
+    [Property(Alias = "parentname")]
     public Entity Parent
     {
         get => parent;
@@ -148,7 +149,7 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
             if ((Entity) parent == value)
                 return;
 
-            if (value != null && value.IsParent(this))
+            if (value == this || value != null && value.IsParent(this))
                 throw new ArgumentException("Cyclic parenting is not allowed.");
 
             Parent?.childs.Remove(this);
@@ -546,8 +547,12 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
 
     // Some values are already resolved by a controller before its spawn output.
     // Camera event slots also retain the position and subpixels set by the event.
-    protected virtual bool RestorePropertyOnSpawn(string name) =>
-        name != nameof(Origin) || !(UseX1CameraEventSlot || UseX3CameraEventSlot);
+    protected virtual bool RestorePropertyOnSpawn(string name) => name switch
+    {
+        nameof(Parent) => !parentChangedDuringSpawn,
+        nameof(Origin) => !(UseX1CameraEventSlot || UseX3CameraEventSlot),
+        _ => true
+    };
 
     private void ApplyInitParams(bool postSpawn)
     {
@@ -558,6 +563,10 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
             if (postSpawn && !RestorePropertyOnSpawn(name))
                 continue;
             object value = kv.Value;
+            // A placement can outlive its original owner or move to another layout.
+            if (name == nameof(Parent) && value is Entity owner &&
+                (owner.Index < 0 || Engine.EntityLayout(owner) != Engine.EntityLayout(this)))
+                continue;
 
             var properties = type.GetProperties(BindingFlags.Instance | BindingFlags.Public).Where(prop => prop.Name == name);
             var property = properties.FirstOrDefault(prop => prop.DeclaringType == type) ?? properties.First();
@@ -1155,15 +1164,9 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
 
     protected virtual void OnCleanup()
     {
-        if (childs.Count != 0)
-        {
-            foreach (Entity child in childs)
-                child.Parent = null;
-            childs.Clear();
-        }
+        DetachHierarchy();
         touchingEntities.Clear();
 
-        Parent = null;
         frameToKill = -1;
         currentStateID = -1;
         MarkedToRemove = false;
@@ -1191,6 +1194,7 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
         FrameCounter = 0;
         KilledOnOffscreen = false;
         SpawnFrame = LifecycleFrame;
+        parentChangedDuringSpawn = false;
         Spawning = true;
         CheckTouchingEntities = ContactsEnabledByDefault || GetConfigurationValue(nameof(CheckTouchingEntities), false);
         frameToKill = -1;

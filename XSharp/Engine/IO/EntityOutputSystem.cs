@@ -179,11 +179,16 @@ public sealed partial class EntityOutputSystem
             Warn(message);
     }
 
+    internal void CancelPropertyLink(Entity owner, string property)
+    {
+        if (propertyLinks.Count != 0 && identities.TryGetValue(owner, out var token))
+            propertyLinks.RemoveAll(p => p.Owner == token && p.Property == property);
+    }
+
     public void LinkProperty(Entity owner, string property, string target)
     {
-        string token = Token(owner);
-        propertyLinks.RemoveAll(p => p.Owner == token && p.Property == property);
-        propertyLinks.Add(new(token, property, target));
+        CancelPropertyLink(owner, property);
+        propertyLinks.Add(new(Token(owner), property, target));
     }
 
     // Compatibility overload: historically the caller was also the searching entity.
@@ -331,7 +336,10 @@ public sealed partial class EntityOutputSystem
                 {
                     var target = ResolveReference(new(link.Target, property.PropertyType), context);
                     if (target == null) continue;
-                    owner.ApplyLevelProperty(link.Property, target);
+                    if (property.Name == nameof(Entity.Parent) && engine.EntityLayout(target) != engine.EntityLayout(owner))
+                        WarnOnce($"parent-layout|{link.Owner}|{link.Target}", $"Parent '{link.Target}' belongs to another layout.");
+                    else
+                        owner.ApplyLevelProperty(link.Property, target);
                 }
             }
             catch (Exception error) { engine.LogError(error.GetBaseException().Message, "Entity property link"); }

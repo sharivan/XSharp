@@ -73,10 +73,68 @@ internal static class EntityOutputSmoke
         CheckUserLoad();
         CheckTeleportPlayback();
         CheckLayoutTransferPlayback();
-        Console.WriteLine("Entity I/O passed full restore, 40-frame BK2 replay and explicit user load with trigger occupancy, global counters and muted channels. Teleports, activator filters, simulated contact release and delayed layout exits also passed.");
+        CheckHierarchyPlayback();
+        Console.WriteLine("Entity I/O passed full restore, 40-frame BK2 replay and explicit user load with trigger occupancy, global counters and muted channels. Teleports, activator filters, simulated contact release, delayed layout exits and hierarchy inputs also passed.");
         return 0;
 
         MathCounter Counter(string name) => engine.Entities.OfType<MathCounter>().Single(c => c.TargetName == name);
+
+        void CheckHierarchyPlayback()
+        {
+            var io = engine.EntityOutputs;
+            LogicalTimer platform = engine.Entities.Create<LogicalTimer>(new { TargetName = "io_platform", Origin = new Vector(100, 200) });
+            LogicalTimer lift = engine.Entities.Create<LogicalTimer>(new { TargetName = "io_lift", Origin = new Vector(400, 300) });
+            TriggerMultiple area = engine.Entities.Create<TriggerMultiple>(new
+            {
+                TargetName = "io_sensor", Activators = TriggerActivators.None, Origin = new Vector(110, 220)
+            });
+            MathCounter count = engine.Entities.Create<MathCounter>(new { TargetName = "io_deaths" });
+            platform.Spawn();
+            lift.Spawn();
+            area.Spawn();
+            count.Spawn();
+            runFrame();
+            io.FireTextInput("io_sensor", "SetParent", "io_platform");
+            area.AddOutput("OnKilled io_deaths:Add:1:0:1");
+            lift.AddOutput("OnKilled io_deaths:Add:2:0:1");
+            platform.AddOutput("OnUser1 io_sensor:ClearParent::0.05:1");
+            platform.AddOutput("OnUser1 io_sensor:SetParent:!activator:0.1:1");
+            platform.AddOutput("OnUser1 io_lift:KillHierarchy::0.15:1");
+            io.FireInput(new(platform, lift, platform), "io_platform", "FireUser1");
+
+            string path = Path.Combine(Path.GetTempPath(), $"xsharp-parent-{Guid.NewGuid():N}.bk2");
+            try
+            {
+                engine.Demo.StartRecording(path);
+                ObserveHierarchy();
+                engine.Demo.StopRecording();
+                engine.Demo.StartPlayback(path);
+                ObserveHierarchy();
+                engine.Demo.StopPlayback();
+            }
+            finally { if (File.Exists(path)) File.Delete(path); }
+
+            void ObserveHierarchy()
+            {
+                var first = engine.Entities.OfType<LogicalTimer>().Single(t => t.TargetName == "io_platform");
+                var second = engine.Entities.OfType<LogicalTimer>().Single(t => t.TargetName == "io_lift");
+                var sensor = engine.Entities.OfType<TriggerMultiple>().Single(t => t.TargetName == "io_sensor");
+                for (int i = 0; i < 9; i++)
+                {
+                    if (sensor.Parent != (i < 3 ? first : i < 6 ? null : second) ||
+                        first.Contains(sensor) != (i < 3) || second.Contains(sensor) != (i >= 6))
+                        throw new InvalidOperationException($"Invalid restored parent at tick {i}.");
+                    first.Origin += new Vector(1, 0);
+                    second.Origin += new Vector(0, 2);
+                    if (sensor.Origin != new Vector(110 + Math.Min(3, i + 1), 220 + 2 * Math.Max(0, i - 5)))
+                        throw new InvalidOperationException($"Invalid parent offset at tick {i}.");
+                    runFrame();
+                }
+                runFrame();
+                if (!first.Alive || second.Alive || sensor.Alive || Counter("io_deaths").Value != 3)
+                    throw new InvalidOperationException("KillHierarchy did not retire both members and emit their outputs.");
+            }
+        }
 
         void CheckLayoutTransferPlayback()
         {

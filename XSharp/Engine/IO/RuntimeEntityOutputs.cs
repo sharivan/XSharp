@@ -60,6 +60,8 @@ public sealed partial class EntityOutputSystem
                     if (owner is LogicalBranchListener listener && property.PropertyType == typeof(LogicalBranch))
                         return BindBranchGroup(listener, property, reference.Target, context, placement: false);
                     converted = ResolveReference(reference, context);
+                    if (property.Name == nameof(Entity.Parent))
+                        return owner.SetParent((Entity)converted);
                 }
                 // Runtime KeyValue must not rewrite a proximity placement's startup defaults.
                 property.SetValue(owner, converted);

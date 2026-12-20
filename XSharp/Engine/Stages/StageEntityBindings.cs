@@ -48,18 +48,23 @@ public sealed partial class Stage
         destination?.InvalidateContactCandidates();
         var source = previous?.Outputs ?? engine.LevelOutputs;
         source.MoveControllerInputs(entity, destination?.Outputs ?? engine.LevelOutputs);
-        if (entity.contactTriggers == null && entity is not (BaseTrigger or Player)) return;
-
-        // The old output bindings still own the exit. Do not wait for another
-        // contact pass, which may never run while the layout is paused.
-        engine.WithEntityOutputs(source, () =>
+        if (entity.contactTriggers != null || entity is BaseTrigger or Player)
         {
-            engine.ReleaseTriggerContacts(entity);
-            if (entity is BaseTrigger volume) volume.EndLayoutContacts();
-            if (entity is Player)
-                foreach (var item in engine.Entities)
-                    if (item is SplitterTrigger line) line.ForgetObservedSide(entity);
-        });
+            // The old output bindings still own the exit, even while paused.
+            engine.WithEntityOutputs(source, () =>
+            {
+                engine.ReleaseTriggerContacts(entity);
+                if (entity is BaseTrigger volume) volume.EndLayoutContacts();
+                if (entity is Player)
+                    foreach (var item in engine.Entities)
+                        if (item is SplitterTrigger line) line.ForgetObservedSide(entity);
+            });
+        }
+
+        // Exit callbacks may create new links. Break them before changing clocks
+        // so that a parent cannot move an actor in a paused layout.
+        source.CancelPropertyLink(entity, nameof(Entity.Parent));
+        entity.DetachHierarchy();
     }
 
     internal void AttachEntity(MenuLayout layout, Entity hud, string layer, int order)
