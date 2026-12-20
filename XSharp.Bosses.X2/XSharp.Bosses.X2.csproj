@@ -9,5 +9,8 @@
     <EmbeddedResource Include="../XSharp/Assets/Sprites/Enemies/Bosses/X2/Overdrive Ostrich.png"
                       Link="Assets/OverdriveOstrich.png"
                       LogicalName="XSharp.Bosses.X2.Assets.OverdriveOstrich.png" />
+    <EmbeddedResource Include="../XSharp/Assets/Sprites/Enemies/Bosses/X2/Flame Stag.png"
+                      Link="Assets/FlameStag.png"
+                      LogicalName="XSharp.Bosses.X2.Assets.FlameStag.png" />
   </ItemGroup>
 </Project>

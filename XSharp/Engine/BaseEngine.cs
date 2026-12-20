@@ -2605,9 +2605,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         Camera.LeftTop = cameraPos;
 
-        // X1 and X3 checkpoints deliberately descend through upper platforms.
-        // X3 $04:9216/$04:B58A uses the same +64 countdown gate; X2 is unreviewed.
-        SpawnX(spawnPos, romLoaded && CurrentGame is XSharp.Engine.Content.OriginalGame.X1 or XSharp.Engine.Content.OriginalGame.X3
+        // All three native games use checkpoint telDwn to pass through overhead terrain.
+        // X2 $08:A60A/$08:C31D and X3 $04:9216/$04:B58A test the +64 countdown.
+        SpawnX(spawnPos, romLoaded && CurrentGame is XSharp.Engine.Content.OriginalGame.X1
+            or XSharp.Engine.Content.OriginalGame.X2 or XSharp.Engine.Content.OriginalGame.X3
             ? mmx.TeleportCollisionDelay : CurrentCheckpoint?.TeleportCollisionDelay ?? (byte) 0);
         GameManager?.OnPlayerSpawned(this);
         CurrentLevelDefinition?.OnPlayerSpawned(this);

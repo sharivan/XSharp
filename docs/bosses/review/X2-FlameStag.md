@@ -29,4 +29,4 @@ The host supplies accepted contact and weapon results after the behavior update,
 
 Spawn requests identify the linked head flame and trail roles of event `38`, plus the dash, rising, shot and grab roles of `1A`. Positions on linked requests identify the owner. The host must allocate and execute these actors separately. `AttackSlotsFull` describes the attack pool. Trail requests use a separate allocation attempt. `TrailActive` represents the shared trail count being nonzero.
 
-`X2FlameStagControlTests` exercises the body using synthetic terrain, including marker boundaries, row precedence, failed allocations, grab save continuity and the defeat handshake. There is no module registration, integrated fight, child simulation, rendering or paired runtime capture in this change.
+`X2FlameStagControlTests` exercises the body using synthetic terrain, including marker boundaries, row precedence, failed allocations, grab save continuity and the defeat handshake. See the [stage 04 integration](flame-stag/README.md) for the runtime, linked actors, contact, art and remaining coverage gaps.

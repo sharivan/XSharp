@@ -9,6 +9,16 @@ import sync_studio_research as mirror
 
 
 class StudioResearch(unittest.TestCase):
+    def test_cross_cutting_native_notes_join_the_studio_mirror(self):
+        entries = dict(mirror.research_files())
+        for name in ("physics.md", "reverse-engineering-coverage.md", "demos.md",
+                     "player-weapon-energy.md", "development/player-armors.md",
+                     "development/player-weapons.md", "development/weapon-gameplay-regressions.md",
+                     "development/configurable-capsules-and-dialogues.md"):
+            self.assertEqual(mirror.MIRROR / name, entries.get(Path("docs") / name), name)
+        self.assertNotIn(Path("docs/development/commit-attribution.md"), entries)
+        self.assertNotIn(Path("docs/development/ci-release-v1.0.4.md"), entries)
+
     def test_sync_is_checked_and_preserves_studio_edits(self):
         with tempfile.TemporaryDirectory() as name:
             target = Path(name)
@@ -31,6 +41,7 @@ class StudioResearch(unittest.TestCase):
     def test_symbol_spans_for_supplied_revisions(self):
         for game, name, expected in [
             ("X2", "mmx2-intro-hatch", 22),
+            ("X2", "mmx2-flame-stag", 80),
             ("X3", "mmx3-room-doors", 27),
             ("X3", "mmx3-neon-tiger", 106),
         ]:

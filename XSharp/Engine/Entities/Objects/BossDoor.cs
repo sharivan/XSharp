@@ -428,6 +428,14 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
                 Engine.Player.DoorMotion = Vector.NULL_VECTOR;
             else
                 Engine.Player.BeginDoorLanding();
+            // The X2 scroll equality gate fixes X only. In a tall destination
+            // the player can fall an entire screen while the panels close.
+            if (IsVerticalDoor && !SinglePanel && Engine.CurrentGame == OriginalGame.X2 &&
+                Engine.CameraConstraintsBox.Height > camera.Height)
+            {
+                camera.NoConstraints = false;
+                camera.FocusOn = Engine.Player;
+            }
             State = BossDoorState.CLOSING;
             return;
         }

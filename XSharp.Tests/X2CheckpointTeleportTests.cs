@@ -1,0 +1,120 @@
+using System.Runtime.CompilerServices;
+using XSharp.Engine;
+using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.IO;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+using XSharp.Tools.Enemies;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public sealed partial class LadderGapPhysicsTests
+{
+    [Fact]
+    public void X2FlameStagCheckpointEnablesContactOnTheLastCountdownTick()
+    {
+        // Translate checkpoint 2 to camera-local coordinates. At world X 3200
+        // the ceiling occupies [256,384), the floor begins at 432.
+        for (int y = 0; y < 128; y += 16)
+            engine.World.ForegroundLayout.AddMap((128, y), CollisionData.SOLID);
+        engine.World.ForegroundLayout.AddMap((128, 176), CollisionData.SOLID);
+        engine.PlayerPhysics = PlayerPhysicsProfile.MegaManX2;
+        Probe player = engine.Entities.Create<Probe>(new { Origin = new Vector(128, 0) });
+        player.Prepare(engine.PlayerPhysics);
+        player.Origin = (128, 0);
+        player.BeginTeleport(18);
+
+        for (int tick = 1; tick <= 21; tick++)
+        {
+            player.Tick(Keys.NONE, true);
+            Assert.Equal(tick >= 18, player.CheckCollisionWithWorld);
+            Assert.Equal((FixedSingle)System.Math.Min(8 * tick, 159), player.Origin.Y);
+            Assert.Equal((FixedSingle)8, player.Velocity.Y);
+            Assert.Equal(tick > 20 ? PlayerState.SPAWN_END : PlayerState.SPAWN, player.State);
+        }
+        Assert.True(player.Landed);
+    }
+}
+
+public sealed class X2CheckpointTeleportTests
+{
+    private const string UsaSha1 = "637079014421563283CDED6AEAA0604597B2E33C";
+
+    private sealed class SourceFactAttribute : FactAttribute
+    {
+        public SourceFactAttribute()
+        {
+            if (!File.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")))
+                Skip = "Set XSHARP_TEST_ROM_X2 to the supplied X2 image.";
+        }
+    }
+
+    [SourceFact]
+    public void OriginalCheckpointDirectoryAndTeleportInstructionsMatchTheImportedRecords()
+    {
+        var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
+        Assert.Equal(UsaSha1, rom.Sha1);
+        Check(0x089591, "225BE600");         // Load checkpoint.
+        Check(0x08959F, "A953A18520");       // Select the beam descriptor.
+        Check(0x06A158, "00FF061108");       // Y - 1, radius 17.
+        Check(0x0895C4, "A908852F");         // Suppress the floor lookahead.
+        Check(0x00E663, "BDE2A48564");       // $A4C5 + 29,X -> +$64.
+        Check(0x00CEA4, "22289408");         // Run player before map contact.
+        Check(0x00CF1A, "2214C308");
+        Check(0x089436, "A52B052C855E");     // Latch prior contact.
+        Check(0x08A5F3, "A900F8851C");       // Up-positive signed 8.8 speed.
+        Check(0x08A60A, "A564F002C664A55E8904");
+        Check(0x08A621, "4C1FC6");           // Move if the prior floor bit was clear.
+        Check(0x08C61F, "22AFD900");
+        Check(0x08C31D, "A564D004225ECD08"); // Skip world contact while +$64 != 0.
+
+        const int directory = 0x06A4C5;
+        CheckPackages((stage, point, record) =>
+        {
+            int group = directory + rom.Number(directory + 2 * stage, 2);
+            int address = directory + rom.Number(group + 2 * point, 2);
+            if (stage == 4 && point == 2)
+                Assert.Equal(0x06A807, address);
+            for (int i = 0; i < record.Length; i++)
+                Assert.Equal(rom.Number(address + i), (int)record[i]);
+        });
+
+        void Check(int address, string hex)
+        {
+            foreach (byte value in Convert.FromHexString(hex))
+                Assert.Equal((int)value, rom.Number(address++));
+        }
+    }
+
+    [Fact]
+    public void AllShippedX2CheckpointsPreserveTheTeleportCounter() => CheckPackages(null);
+
+    private static void CheckPackages(Action<int, int, byte[]>? compare, [CallerFilePath] string source = "")
+    {
+        int count = 0;
+        for (int stage = 0; stage < 13; stage++)
+        {
+            using var stream = File.OpenRead(Path.Combine(Path.GetDirectoryName(source)!,
+                "..", "XSharp.LevelSandbox", "Assets", "Levels", "X2", $"{stage:D2}.xlevel"));
+            var entries = LevelPackage.Read(stream).Entries;
+            var level = entries["level.json"];
+            Assert.Equal(UsaSha1, level.GetProperty("sourceSha1").GetString());
+            foreach (var checkpoint in entries["checkpoints/checkpoints.json"].EnumerateArray())
+            {
+                int point = checkpoint.GetProperty("id").GetInt32();
+                byte[] record = Convert.FromHexString(checkpoint.GetProperty("nativeRecord").GetString()!);
+                Assert.Equal(31, record.Length);
+                Assert.Equal(record[29], checkpoint.GetProperty("teleportCollisionDelay").GetByte());
+                Assert.Equal(record[29], JsonLevelLoader.ReadTeleportCollisionDelay(OriginalGame.X2, level, checkpoint));
+                if (stage == 4 && point == 2)
+                    Assert.Equal(18, record[29]);
+                compare?.Invoke(stage, point, record);
+                count++;
+            }
+        }
+        Assert.Equal(42, count);
+    }
+}

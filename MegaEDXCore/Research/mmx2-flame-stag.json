@@ -1,0 +1,737 @@
+{
+  "schema": "mmx2-flame-stag-research-v1",
+  "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "rom_sha256": "F3246755F608A1E1DC9C848B61DA3B824C7853B29B3BE40DF6FC7F2793A887ED",
+  "scope": "Read-only symbols for X2 USA event $38 and hostile $1A, covering the stage 04 checkpoint 2 descent, body and stage 12 gates. SHA-256 values identify exact headerless ROM spans. These static observations do not establish native visual, audio or full encounter parity.",
+  "evidence": [
+    "docs/bosses/encounters/X2-FlameStag.md",
+    "docs/bosses/review/X2-FlameStag.md",
+    "docs/bosses/review/flame-stag/README.md",
+    "docs/bosses/review/flame-stag/Timing.md",
+    "XSharp.Tests/X2FlameStagAnimationTests.cs",
+    "XSharp.Tests/X2FlameStagControlTests.cs"
+  ],
+  "symbols": [
+    {
+      "name": "FlameStag.EventPointer",
+      "address": "00:FBFE",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Event $38 dispatch word in bank $00.",
+      "sha256": "D184909B8E14B73E5FDFA78F06493FB98A4C2B75220EA6166BE3CD940555557A"
+    },
+    {
+      "name": "FlameStag.EventStub",
+      "address": "00:FD72",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Call the bank $04 dispatcher.",
+      "sha256": "9749648EEC2319C2AC4C42F231562269A99D7A6861340D7644FEB9C236D569A9"
+    },
+    {
+      "name": "FlameStag.Event",
+      "address": "06:A3BB",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "assembly-graphics",
+      "description": "Event $38 uses assembly $58 and graphics slot $5D.",
+      "sha256": "A22411E05E32E793040E2DBA0916B09C3334C06235AF14403378B8D6A4C5E349"
+    },
+    {
+      "name": "FlameStag.Body",
+      "address": "04:BE8F",
+      "kind": "Code",
+      "bytes": 37,
+      "encoding": "65816-entry",
+      "description": "Dispatch event $38 by variant. Zero is the boss, 2 the linked head flame and 4 the trail. Body modes select entry, combat or defeat.",
+      "sha256": "DCE181468FC2E1E03DFF56B37517928C79982724E0C13DDD88EC160F993C387E"
+    },
+    {
+      "name": "FlameStag.Admission",
+      "address": "04:BEB4",
+      "kind": "Code",
+      "bytes": 68,
+      "encoding": "65816-entry",
+      "description": "Stage 04 native event 103 at (3456,408) checks $1FC9 bit 6. Stage $0C event 23 at (1408,1176) waits for player mode zero. Lock X, request $59 and conditionally $27. Outside rematch request stage setup 5.",
+      "sha256": "399C45B89B4F82507D5D4FD84C8900624D76A68E1DA4D32B5EAC619E26EB48CF"
+    },
+    {
+      "name": "FlameStag.Load",
+      "address": "04:BEF8",
+      "kind": "Code",
+      "bytes": 133,
+      "encoding": "65816-entry",
+      "description": "Wait for $0040 clear. Set contact 2, HP zero, clear $7F:CD90..93 and power up outside stage 04. Install temporary page-relative position and the air descriptor, then allocate the linked head before falling through.",
+      "sha256": "96F98A7DA25D4CB3C59A187C4AA471878C9DF52D00EB2B15E6675D1DBDD76BDF"
+    },
+    {
+      "name": "FlameStag.Entrance",
+      "address": "04:BF7D",
+      "kind": "Code",
+      "bytes": 66,
+      "encoding": "65816-entry",
+      "description": "First substate overwrites the temporary origin with player X and player Y minus 128. Face right, set horizontal speed 7, upward speed zero and gravity 0.25. Return at age zero of selector 12.",
+      "sha256": "67161E6C79FD698973C25050AFB6C2CB0969B356206A1AD2358D7EDFD150D23C"
+    },
+    {
+      "name": "FlameStag.EntryMotion",
+      "address": "04:BFBF",
+      "kind": "Code",
+      "bytes": 96,
+      "encoding": "65816-entry",
+      "description": "Apply gravity before motion, probe terrain and clamp fall speed to 6. Floor wins over wall. After the wall terminal marker, flip and select air with horizontal speed -4.5 and zero vertical speed.",
+      "sha256": "EE8B64C3A6CF31564D354526F1C94969558A33C7C0870F25E6618CAB4A1A4F23"
+    },
+    {
+      "name": "FlameStag.EntryPoses",
+      "address": "04:C01F",
+      "kind": "Code",
+      "bytes": 42,
+      "encoding": "65816-entry",
+      "description": "Wait for landing and raise terminal flags, selecting scripts 6 and 7. Advance on the selection updates.",
+      "sha256": "E8936D0EB6213021CA879DD58D6406EC61CC6678486AAA6EB7FFE2C513E4D09B"
+    },
+    {
+      "name": "FlameStag.HealthFill",
+      "address": "04:C049",
+      "kind": "Code",
+      "bytes": 67,
+      "encoding": "65816-entry",
+      "description": "First HP increment after 60 updates, then one every two updates with $15. Increments return before animation advance. Unlock two updates after HP reaches 32, select idle, conditionally request $1A and begin wall jump.",
+      "sha256": "0D08750A95CC3EF829CD18D4DDC44A24DAE67FE6AB5E22CB900E1AEBD0E67FE0"
+    },
+    {
+      "name": "FlameStag.Combat",
+      "address": "04:C08C",
+      "kind": "Code",
+      "bytes": 167,
+      "encoding": "65816-entry",
+      "description": "Act, decrement recovery and forced jump counters, select receiver, test player contact then weapons. Accepted hits request $21. Columns $08 and $11 select recoil. A lethal hit clears grab state and hands control to defeat.",
+      "sha256": "B5BE604B616A0E8D1FDD51607CA4D5C0201BB2BBD2E26C0FE4F14A2B606CFA61"
+    },
+    {
+      "name": "FlameStag.Choose",
+      "address": "04:C133",
+      "kind": "Code",
+      "bytes": 107,
+      "encoding": "65816-entry",
+      "description": "Power up below 16 HP. Boss Y minus player Y at least 56 overrides power. Offscreen and forced jump have higher priority. Draw the low RNG nibble, reset standing shape and select idle at age zero.",
+      "sha256": "9F6FDF2D30800FD433B54EBFB65BD195043E5533E8768E1F3E54C20CDA1FC55C"
+    },
+    {
+      "name": "FlameStag.Recoil",
+      "address": "04:C19E",
+      "kind": "Code",
+      "bytes": 178,
+      "encoding": "65816-entry",
+      "description": "Suppress the head, reverse the next jump and kick back at one pixel with upward velocity $0221. Ground contact selects idle. At its terminal flag clear recovery and forced jump, start a 60-update flash and select volley.",
+      "sha256": "C615DC94407DC1A3A1975D3D79EC91DB943FC845EEEC82DBCB670BCCF69A9644"
+    },
+    {
+      "name": "FlameStag.Defeat",
+      "address": "04:C250",
+      "kind": "Code",
+      "bytes": 171,
+      "encoding": "65816-entry",
+      "description": "Select hurt. After the initial hold, require both player and boss grounded for effect progression. Normal completion sets $1FC9 and increments $1F36. Rematch sets bit 3 in $1FD9.",
+      "sha256": "0C0A7896A6FA734A425E2961BA7FA69FAEFD4D3D110BB11AE2C4A1A2F88F73D1"
+    },
+    {
+      "name": "FlameStag.DefeatEffect",
+      "address": "2A:BFCB",
+      "kind": "Code",
+      "bytes": 183,
+      "encoding": "65816-entry",
+      "description": "Wait 60 updates. Request an explosion, cue $29 at status 5 in $0058, then wait for its high bit and 60 fade updates before completion.",
+      "sha256": "4A2A0A7099B7E36E61AA0D02823F11F42A71567FEB40F4C98FF1F5B937BC3934"
+    },
+    {
+      "name": "FlameStag.WallJump",
+      "address": "04:C2FB",
+      "kind": "Code",
+      "bytes": 345,
+      "encoding": "65816-entry",
+      "description": "Start with horizontal speed 7, upward speed 5 and gravity 0.25. At wall contact choose the drop turn when Y minus 64 is below the requested upper limit $1E78 or X is at least 128 pixels lower. Otherwise rebound with upward speed 6.",
+      "sha256": "1E25FF8369515034639D244D8C2340BC41B6DCEA275094892B5201D01467F635"
+    },
+    {
+      "name": "FlameStag.Dash",
+      "address": "04:C454",
+      "kind": "Code",
+      "bytes": 199,
+      "encoding": "65816-entry",
+      "description": "Retry the initial flame allocation. Wind up for 20 updates, cue $74 and dash at speed 4. Request a trail on every fourth global update. Timer expiry precedes movement. Wall or timeout selects wall jump.",
+      "sha256": "C19BDC92C1F8245D9F38E90DFF2FD7F865BB152A80892E8CAA61F069F10E4E8C"
+    },
+    {
+      "name": "FlameStag.WallRise",
+      "address": "04:C51B",
+      "kind": "Code",
+      "bytes": 223,
+      "encoding": "65816-entry",
+      "description": "Cling, then rise at 7 pixels per update. Only try to allocate the rising flame once. Turn to drop and cue $74 when boss Y plus 96 is strictly less than player Y.",
+      "sha256": "9621A155EA36DFEDC678997932D1CE659CB3C9310E80B77C75A38584BB42A67C"
+    },
+    {
+      "name": "FlameStag.Volley",
+      "address": "04:C5FA",
+      "kind": "Code",
+      "bytes": 217,
+      "encoding": "65816-entry",
+      "description": "Wait for $7F:CD93 zero. Launch the first shot and clear flash at the raise marker. After 30 updates retry the gap while occupied. Select swing for the second shot without advancing it on launch. Cue $73 on successful allocation. Rest 40 updates.",
+      "sha256": "11C72494F14DE7AA01A01E16CADB1C110D9E71392A0C92908EF2866F0B1356DA"
+    },
+    {
+      "name": "FlameStag.GrabApproach",
+      "address": "04:C6D3",
+      "kind": "Code",
+      "bytes": 230,
+      "encoding": "65816-entry",
+      "description": "Retry allocation before a 40-update windup. Rush at 4.25 pixels. Use the previous contact after motion, then test facing. Select swing and $FF contact for a grab.",
+      "sha256": "EBCFF09663DF2DAD4D2C9E6B994C020AF98D959FA5F4B19B4FF4E2ED5626F810"
+    },
+    {
+      "name": "FlameStag.Carry",
+      "address": "04:C7B9",
+      "kind": "Code",
+      "bytes": 143,
+      "encoding": "65816-entry",
+      "description": "Flag $40 at swing age 7 starts the hold. Wait for the 15 counter to become negative. Cue $75, lift with upward speed 12.5 and horizontal magnitude $90/256. At Y minus 24 below $1E78 select apex, downward speed 4 and gravity $68/256.",
+      "sha256": "D28D7ACD1C64A0D9F6A60F0C91435F77AA71A5787D6DE63601F33719E6A522BF"
+    },
+    {
+      "name": "FlameStag.Slam",
+      "address": "04:C848",
+      "kind": "Code",
+      "bytes": 111,
+      "encoding": "65816-entry",
+      "description": "After motion, test raw material at center plus (0,40) before clamping fall to 12 and correcting terrain. An attached player is released on nonzero material with shake, five damage before armor and sound $22. Floor contact also requests shake.",
+      "sha256": "75E830E5439D244631DCC50A843ED232BA99A2A9645BCF4A1DE3F9BC7C820D72"
+    },
+    {
+      "name": "FlameStag.Bounce",
+      "address": "04:C8B7",
+      "kind": "Code",
+      "bytes": 108,
+      "encoding": "65816-entry",
+      "description": "After the slam terminal marker bounce backward at speed 2 with upward speed 3. A wall or downward velocity switches to landing. The next floor contact returns to selection.",
+      "sha256": "C858BBD6339AF66458C209C4565E7C1332757D592674187919BA99EE3896BEBC"
+    },
+    {
+      "name": "FlameStag.Head",
+      "address": "04:C923",
+      "kind": "Code",
+      "bytes": 233,
+      "encoding": "65816-entry",
+      "description": "Follow owner pointer +$33. Use low six animation flag bits for the anchor. Reselect only when the script changes. Advance before the suppression check and release on owner defeat.",
+      "sha256": "69B4351E0FB137A752C985DC7A395E59CC360326A3E27D6AE9363E792E820682"
+    },
+    {
+      "name": "FlameStag.Trail",
+      "address": "04:CA0C",
+      "kind": "Code",
+      "bytes": 181,
+      "encoding": "65816-entry",
+      "description": "Increment $7F:CD93, select group $59 script 6 and attempt effect $26. The low flag nibble selects a collision shape. On the first terminal check decrement occupancy and retire before contact.",
+      "sha256": "DC38AEDA7627D6012A68A97887D61C5FE7C4F9CD136D4B50ECD139A1251A2739"
+    },
+    {
+      "name": "FlameStag.Flash",
+      "address": "04:CAC1",
+      "kind": "Code",
+      "bytes": 20,
+      "encoding": "65816-entry",
+      "description": "Test bit 1 of $09CC for flicker before decrementing the flash timer.",
+      "sha256": "2D05EBD72BB4DD652880BF74E2F102553CA1DEAA61DE1678EE1EA9E085D64AE1"
+    },
+    {
+      "name": "FlameStag.SpawnTrail",
+      "address": "04:CB0A",
+      "kind": "Code",
+      "bytes": 47,
+      "encoding": "65816-entry",
+      "description": "Allocate variant 4 in the enemy pool. The caller supplies offsets 22 pixels behind and 9 below the body.",
+      "sha256": "17808C310D1AE5E12FFA2C11DD7AE6216903EBC89F282DB3C7B8526D783665AA"
+    },
+    {
+      "name": "FlameStag.Lift",
+      "address": "04:CB39",
+      "kind": "Code",
+      "bytes": 39,
+      "encoding": "65816-entry",
+      "description": "Raise a live player by seven pixels for each positive lift count. At zero release the player.",
+      "sha256": "DC5A1FFFD0747AD157240533657AA5FEF9706ADC73BE83061BDBE84249122EC0"
+    },
+    {
+      "name": "FlameStag.Attach",
+      "address": "04:CB60",
+      "kind": "Code",
+      "bytes": 46,
+      "encoding": "65816-entry",
+      "description": "On contact attach X six pixels behind and 44 below the boss until release.",
+      "sha256": "378F15D673BF8D16525D5EF34601D937960C11EB0FD255AA187E26A0603F4FC8"
+    },
+    {
+      "name": "FlameStag.ProjectilePointer",
+      "address": "80:FA6B",
+      "kind": "Data",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Hostile $1A dispatch word in bank $80.",
+      "sha256": "63A12EB1E6C57D4306FE942F777AAEC789CCA3EF09011BAC31E25EA26DBC14B1"
+    },
+    {
+      "name": "FlameStag.ProjectileStub",
+      "address": "80:FB1A",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Call the bank $07 projectile dispatcher.",
+      "sha256": "80A2F7D7A95A94FEA3F3BC9683EBACC849D036024C2DB3FD841D4E62FB52D518"
+    },
+    {
+      "name": "FlameStag.Projectile",
+      "address": "07:E838",
+      "kind": "Code",
+      "bytes": 19,
+      "encoding": "65816-entry",
+      "description": "Low subtype nibble 0, 2, 4, 6 or 8 selects dash, rise, first shot, second shot or grab.",
+      "sha256": "D9C240CB2183C8D18B2CCCAA427F6DB89DF051EFDC89703A4C2ECD9D526B7F7D"
+    },
+    {
+      "name": "FlameStag.DashFlame",
+      "address": "07:E84B",
+      "kind": "Code",
+      "bytes": 182,
+      "encoding": "65816-entry",
+      "description": "Follow the parent facing and origin. Use group $58 scripts 3 and 9. During rush check contact each update and draw on even frames.",
+      "sha256": "DA070E39A6BD865769BD81FC719FFBA020369A1277F3A4DBAE612B68AF03AE9D"
+    },
+    {
+      "name": "FlameStag.RisingFlame",
+      "address": "07:E901",
+      "kind": "Code",
+      "bytes": 118,
+      "encoding": "65816-entry",
+      "description": "Follow the parent during wall rise with script 10. Check contact and advance each update, draw on even frames.",
+      "sha256": "6ACB559D6D437FEBC9E4D6A3C920D9AC4AA324FAE9E3300FDDD683296818F461"
+    },
+    {
+      "name": "FlameStag.FirstShot",
+      "address": "07:E977",
+      "kind": "Code",
+      "bytes": 299,
+      "encoding": "65816-entry",
+      "description": "Count occupancy, wait for script 0 terminal, then offset 20 forward and 5 down. Launch at speed 5 with downward acceleration 16/256. On landing switch to script 4 and slide until a wall or culling.",
+      "sha256": "892F5777921BD46F0AED47B54FFD7EB0BCFD4134C6254D80B0680B0B6B7E9172"
+    },
+    {
+      "name": "FlameStag.SecondShot",
+      "address": "07:EAA2",
+      "kind": "Code",
+      "bytes": 306,
+      "encoding": "65816-entry",
+      "description": "Count occupancy. Wait for scripts 2 then 3. Offset 28 forward and launch at speed 5 with upward acceleration 40/256. At a wall switch to script 5 and rise at 5 until vertical contact or culling.",
+      "sha256": "E67206607DD65EC24D12F3487EAF1AD47B4AF05EC65B7979E12B63057BE5232F"
+    },
+    {
+      "name": "FlameStag.GrabFlame",
+      "address": "07:EBD4",
+      "kind": "Code",
+      "bytes": 338,
+      "encoding": "65816-entry",
+      "description": "Follow the parent during grab. Select group $58 scripts 3, 9, 10 and 19 as the body changes phases. Retire when the grab or slam ends.",
+      "sha256": "2A1B58233C08A33FF28999553D53A82697E563121376E3F29C0ACF5D6D8EE96D"
+    },
+    {
+      "name": "FlameStag.ProjectileArt",
+      "address": "07:ED26",
+      "kind": "Code",
+      "bytes": 66,
+      "encoding": "65816-entry",
+      "description": "Read slots $5D or $5E. Offset the base attributes by two and add another two when powered.",
+      "sha256": "459A3CFD7F8C158FF4A6D996A2B7F338212F432FBFD8CF341BE7516E77EAFB33"
+    },
+    {
+      "name": "FlameStag.Culling",
+      "address": "00:D813",
+      "kind": "Code",
+      "bytes": 33,
+      "encoding": "65816-entry",
+      "description": "Accepted integer screen positions for shots are [-64,320) by [-64,288).",
+      "sha256": "533E6EBBA9B11D474FBCAAD2BCAF3EBDB1DB43E02E05182E078A82FB18AD2412"
+    },
+    {
+      "name": "FlameStag.Gravity",
+      "address": "00:D98D",
+      "kind": "Code",
+      "bytes": 19,
+      "encoding": "65816-entry",
+      "description": "Subtract unsigned gravity from upward velocity before motion.",
+      "sha256": "CF38A7E2EC463337FB43552BB11EECC2869307CB8EE0F6759B9C06D7D11D06CB"
+    },
+    {
+      "name": "FlameStag.Acceleration",
+      "address": "00:D9A0",
+      "kind": "Code",
+      "bytes": 15,
+      "encoding": "65816-entry",
+      "description": "Add unsigned acceleration to upward velocity before motion.",
+      "sha256": "DF998414B15F1AC6C16754BF06BFAB2ECE4184F4C903C5ADF3C63028B0A0A72E"
+    },
+    {
+      "name": "FlameStag.Motion",
+      "address": "00:D9AF",
+      "kind": "Code",
+      "bytes": 52,
+      "encoding": "65816-entry",
+      "description": "Add signed horizontal velocity and subtract upward velocity from fixed-point coordinates.",
+      "sha256": "2605F82BF0F7D5DC4C9476CC8AC279D065664B9AB909C7AA6F2B1F95CB34578E"
+    },
+    {
+      "name": "FlameStag.EnemyPool",
+      "address": "00:DAE5",
+      "kind": "Code",
+      "bytes": 29,
+      "encoding": "65816-entry",
+      "description": "Scan fifteen 64-byte enemy slots at $0D18 for linked flames and trails.",
+      "sha256": "7B9E4E5D1DF3CC12FBCAD2D45F19B2E207418C0749514F8C3B3B44A493DB8418"
+    },
+    {
+      "name": "FlameStag.AttackPool",
+      "address": "00:DB1C",
+      "kind": "Code",
+      "bytes": 26,
+      "encoding": "65816-entry",
+      "description": "Scan eight 64-byte attack slots at $1318 for hostile $1A.",
+      "sha256": "9B3DD3BA27F94CC7A9BDC7117E5AAA7E7F4553B3C7A4198AF163B762E580F8E4"
+    },
+    {
+      "name": "FlameStag.Rematch",
+      "address": "08:E2DF",
+      "kind": "Code",
+      "bytes": 6,
+      "encoding": "65816-entry",
+      "description": "Compare stage $1FAD with $0C.",
+      "sha256": "A20F65B0DEE9F982DE1C0D8754BC159A0FD3CB176688A32C20501312B215769F"
+    },
+    {
+      "name": "FlameStag.Facing",
+      "address": "08:F625",
+      "kind": "Code",
+      "bytes": 31,
+      "encoding": "65816-entry",
+      "description": "Check whether X lies in front after grab movement. Equality succeeds only for left-facing orientation.",
+      "sha256": "B84F577393CF4308544C71FD63283C63C3573A50874532DBB9772FA8BDDCD939"
+    },
+    {
+      "name": "FlameStag.Random",
+      "address": "08:CB42",
+      "kind": "Code",
+      "bytes": 26,
+      "encoding": "65816-entry",
+      "description": "Update the seed at $09D6 when choosing an action or dash duration.",
+      "sha256": "0D57D4AF1BE519606AE337D700A773903153E91441E0BB7C0CB55715BDF21411"
+    },
+    {
+      "name": "FlameStag.DashPeriods",
+      "address": "06:D078",
+      "kind": "Data",
+      "bytes": 4,
+      "encoding": "u8",
+      "description": "The low two random bits select 16, 24, 32 or 40 updates. Expiry suppresses the final movement.",
+      "sha256": "AFDB08717E80B79941B73F5357A7829B305345DF1E08343CBF0F9964CF7FC191"
+    },
+    {
+      "name": "FlameStag.ActionWeights",
+      "address": "06:D07C",
+      "kind": "Data",
+      "bytes": 80,
+      "encoding": "u8-action",
+      "description": "Five rows of 16 entries for ordinary, height, powered, offscreen and forced jump. Action IDs 4, 6, 8, 10, 12 mean wall jump, dash, wall rise, volley and grab.",
+      "sha256": "09F145389C9F960E140741E38F080DBAFE7419F07DB39D56A45D608E4B0F74EE"
+    },
+    {
+      "name": "FlameStag.SelectAnimation",
+      "address": "08:C690",
+      "kind": "Code",
+      "bytes": 75,
+      "encoding": "65816-entry",
+      "description": "Select by bank $2F group pointer and relative offset. Copy duration, flags and pose. The high pose bit requests an update.",
+      "sha256": "064AAA377621D19117CB38269B048214C93638DABB8CE7C20F5E743A25656543"
+    },
+    {
+      "name": "FlameStag.AdvanceAnimation",
+      "address": "08:C673",
+      "kind": "Code",
+      "bytes": 29,
+      "encoding": "65816-entry",
+      "description": "Decrement duration. On expiry advance three bytes, adding the signed displacement if the previous flags included $80.",
+      "sha256": "0747AE887AB82D1C7A66F6CAAE71B351DC423E28B29E748BEDFFC565D3D495EA"
+    },
+    {
+      "name": "FlameStag.AnimationPointers",
+      "address": "2F:A108",
+      "kind": "Data",
+      "bytes": 6,
+      "encoding": "u24le",
+      "description": "Pointers to the $58 and $59 selector tables.",
+      "sha256": "5E3AF99C37879863F8DB3E9EA825B58982FC0296FF46F10DD8EACECA93DA923C"
+    },
+    {
+      "name": "FlameStag.BodyScripts",
+      "address": "2F:C17D",
+      "kind": "Data",
+      "bytes": 447,
+      "encoding": "u16le-offsets-duration-flags-pose-s16le-loop",
+      "description": "Group $58 contains 27 scripts. Swing holds pose 28 across ages 6 and 7. Only age 7 sets $40. Swing terminal starts at age 19.",
+      "sha256": "1B6335BE68D1037AC901E756D36AB10FF7CDBE18BF6C2CD95F1104087B98A71B"
+    },
+    {
+      "name": "FlameStag.ProjectileScripts",
+      "address": "2F:C33C",
+      "kind": "Data",
+      "bytes": 179,
+      "encoding": "u16le-offsets-duration-flags-pose-s16le-loop",
+      "description": "Group $59 contains eight scripts. Trail script 6 reaches terminal at age 54 and would loop at 59 if left active.",
+      "sha256": "B21EFF829D65B01BBCC9C4D06764C12C92C57EE5032DAC056CF5F82265363C4E"
+    },
+    {
+      "name": "FlameStag.HeadAnchors",
+      "address": "06:D0CC",
+      "kind": "Data",
+      "bytes": 152,
+      "encoding": "selector-s8xy-flips",
+      "description": "38 head anchors indexed by the low six body flag bits. Selectors 1, 5 and 21 share body assembly $58.",
+      "sha256": "3F724257508BADF7A496D06C424FB6B8C4E9F52B3F15C019F1749D04E4A65A48"
+    },
+    {
+      "name": "FlameStag.ProjectileTransfers",
+      "address": "05:A5CB",
+      "kind": "Data",
+      "bytes": 86,
+      "encoding": "u16le-relative",
+      "description": "43 pose offsets select transfer lists $56, $6E, $86 or the empty $98 list.",
+      "sha256": "63ADABF44B7E220432F42C175FEDD3FD377CA2A0ED36340E29302970ED38E257"
+    },
+    {
+      "name": "FlameStag.TransferLists",
+      "address": "05:A621",
+      "kind": "Data",
+      "bytes": 67,
+      "encoding": "obj-transfer-lists",
+      "description": "Staged OBJ transfers from bank $7F for shots and trails. The final zero represents an empty list.",
+      "sha256": "E86A98FA77B5EE9849D5D4C1A8160C2E1D1EAE71149CA85AB0A433FCE464D672"
+    },
+    {
+      "name": "FlameStag.Terrain",
+      "address": "08:CD5E",
+      "kind": "Code",
+      "bytes": 32,
+      "encoding": "65816-entry",
+      "description": "Correct horizontal motion before vertical motion.",
+      "sha256": "B998A2475BDFD5C39B2AC62158C440EEE398A8B23CBB69027496DF8BB7630A54"
+    },
+    {
+      "name": "FlameStag.DownProbe",
+      "address": "08:CDE2",
+      "kind": "Code",
+      "bytes": 106,
+      "encoding": "65816-entry",
+      "description": "The body checks Y plus 24 at the center, then X minus 10 and plus 10.",
+      "sha256": "B73C5A1C60BA75A0F8C342200A36BFA0E145A8F86E5F6486E183EA9A849B85ED"
+    },
+    {
+      "name": "FlameStag.SideProbe",
+      "address": "08:CE4C",
+      "kind": "Code",
+      "bytes": 92,
+      "encoding": "65816-entry",
+      "description": "Body side probes use the leading edge at X plus or minus 10 with vertical offsets 5, -8 and 18.",
+      "sha256": "D6C311AA6EC092BB29453E957840E7D276CB4E46A58DC39A6AD1B2C67933FFBC"
+    },
+    {
+      "name": "FlameStag.StandingBox",
+      "address": "06:D044",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "contact-terrain-s8xy-u8radii-inset",
+      "description": "Contact center (0,5) with radii (17,22). Terrain uses (0,5), radii (10,19) and inset 6.",
+      "sha256": "DC3D270C328FC8DBC90BF513BD2C5CF35CFCA02C1A4B9B0D3FE0968745AC284F"
+    },
+    {
+      "name": "FlameStag.AirBox",
+      "address": "06:D04E",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "contact-terrain-s8xy-u8radii-inset",
+      "description": "Contact center (0,-3) with radii (13,12). Terrain uses (0,5), radii (10,19) and inset 6.",
+      "sha256": "F3AB24C5E4F5790B730906158C83D35E5CC1A98FDC2383020B97289A81C9FE8E"
+    },
+    {
+      "name": "FlameStag.DashBox",
+      "address": "06:D058",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "contact-terrain-s8xy-u8radii-inset",
+      "description": "Contact center (0,8) with radii (13,12). Terrain uses (0,5), radii (10,19) and inset 6.",
+      "sha256": "870C56862B8DB50ACE0B779C74A23143807FD33998E74DC66C340AF7716F6E46"
+    },
+    {
+      "name": "FlameStag.CarryBox",
+      "address": "06:D062",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "contact-terrain-s8xy-u8radii-inset",
+      "description": "Contact center (0,-2) with radii (25,29). Terrain uses (0,5), radii (10,19) and inset 6.",
+      "sha256": "1599E640F443E177A87256B7268992B49BD54DEBEC00678745741B83A52CAA7D"
+    },
+    {
+      "name": "FlameStag.TrailBoxes",
+      "address": "06:D06C",
+      "kind": "Data",
+      "bytes": 12,
+      "encoding": "s8xy-u8radii",
+      "description": "Offsets 0, 4 and 8 select trail contact radii (8,16), (8,8) and (8,4).",
+      "sha256": "A4ED53E52AF3BD9034A421D2A8B0E7E0509162989A9FC584D39AC85C307B4969"
+    },
+    {
+      "name": "FlameStag.FlameBoxes",
+      "address": "06:E104",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "s8xy-u8radii-inset",
+      "description": "Dash and grab use center (5,6). Rise uses (0,6). Both use radii (24,26).",
+      "sha256": "878D60A38F6578C059082749F378709F8C5D32C48EA213466CD4C8E33D329F10"
+    },
+    {
+      "name": "FlameStag.ShotBoxes",
+      "address": "06:E10E",
+      "kind": "Data",
+      "bytes": 20,
+      "encoding": "contact-terrain-s8xy-u8radii-inset",
+      "description": "First shot center (0,0) with radii (9,6), second center (-2,0) with radii (6,9).",
+      "sha256": "4501E1778C782F03AE7F3C43C48B1A8C6BD5D7121B1C785E193BE0810A590D5A"
+    },
+    {
+      "name": "FlameStag.PlayerContact",
+      "address": "08:D752",
+      "kind": "Code",
+      "bytes": 72,
+      "encoding": "65816-entry",
+      "description": "Check health, visibility and immunity before player or mounted vehicle contact.",
+      "sha256": "D5F106E5C6A0F6C55346808F1909519D9E944B7D1C61ED7D3BEFD33D67D3F417"
+    },
+    {
+      "name": "FlameStag.GrabContact",
+      "address": "08:D95E",
+      "kind": "Code",
+      "bytes": 11,
+      "encoding": "65816-entry",
+      "description": "A negative contact byte such as $FF returns success without ordinary player damage.",
+      "sha256": "2EC7EE4B68CFA6376E7E2FA2E684E2A3072B78689BDA9A309CC39B1F5A867BD1"
+    },
+    {
+      "name": "FlameStag.WeaponScan",
+      "address": "08:D79A",
+      "kind": "Code",
+      "bytes": 59,
+      "encoding": "65816-entry",
+      "description": "Scan player weapon slots in ascending address order from $10D8 to $1318 exclusive, stride 64.",
+      "sha256": "4D24F372ECE6D0DF11CC4269E70A091DEA150AC7C63CB9E063370E12FB945D2D"
+    },
+    {
+      "name": "FlameStag.Damage",
+      "address": "08:DA9B",
+      "kind": "Code",
+      "bytes": 222,
+      "encoding": "65816-entry",
+      "description": "Resolve the receiver row and native weapon column before damage or a projectile reaction.",
+      "sha256": "4532C7E62835035BAF2D46A5610D895656ED40427EEC84D2EFDD626B24B7154F"
+    },
+    {
+      "name": "FlameStag.Reject",
+      "address": "08:DB7D",
+      "kind": "Code",
+      "bytes": 38,
+      "encoding": "65816-entry",
+      "description": "Response $80 sets projectile mode 4, clears the damage result and requests sound $2A.",
+      "sha256": "3270287E2F365BF451BC94A7F79FAB06A0B1EDFAA1DB5C7EDED29566613F3681"
+    },
+    {
+      "name": "FlameStag.ReceiverOffsets",
+      "address": "06:F3A4",
+      "kind": "Data",
+      "bytes": 30,
+      "encoding": "u16le-relative",
+      "description": "Relative receiver offsets through index 14.",
+      "sha256": "0D7F2EDA3DE950353AAA54B561EEDF96BC4252C9DDA65712E1A4D9E6041533CB"
+    },
+    {
+      "name": "FlameStag.FlashRow",
+      "address": "06:F430",
+      "kind": "Data",
+      "bytes": 38,
+      "encoding": "u8-damage-or-reaction",
+      "description": "Receiver 5 allows damage 8 at column $04 and 1 at $1D. Column $07 triggers rejection.",
+      "sha256": "07ECD13E8E560DCA1127C2B22432E8DCB9C6D429D75EC7A688A732D53DB8789D"
+    },
+    {
+      "name": "FlameStag.NormalRow",
+      "address": "06:F61D",
+      "kind": "Data",
+      "bytes": 38,
+      "encoding": "u8-damage-or-reaction",
+      "description": "Receiver 14. Columns $00, $01, $03 and $06 debit 1, 1, 2 and 2. Recoil columns $08 and $11 debit 2 each.",
+      "sha256": "BCAF0FCE76CF81A4E115C781EF7BA6BBD48D3729D73FED988A2DCEB392347746"
+    },
+    {
+      "name": "FlameStag.Checkpoint2",
+      "address": "06:A807",
+      "kind": "Data",
+      "bytes": 31,
+      "encoding": "x2-checkpoint-record",
+      "description": "Stage 04 checkpoint 2. Player (3200,256), scroll (3072,256). The byte at +$1D is $12 (18 updates). The next byte $40 goes to +$69.",
+      "sha256": "712B245EC57842B78E0153C9786580BDA7CDA1C5173B2578DAEDC8EAAA1FB644"
+    },
+    {
+      "name": "FlameStag.LoadCollisionDelay",
+      "address": "00:E663",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Load the checkpoint byte at $06:A4E2 + X into player +$64. The resolver at $00:E690 returns X = $0342 for stage 04 checkpoint 2.",
+      "sha256": "C7A60F4874041F6C537D48533F086168ABBE7735590491F208903EA55295D21F"
+    },
+    {
+      "name": "FlameStag.TeleportVelocity",
+      "address": "08:A5F3",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816-entry",
+      "description": "Initialize player upward velocity +$1C to $F800 in signed 8.8 fixed point, moving down eight pixels per update.",
+      "sha256": "DC94D90C4700099780D16A1AC9B93D5DF1C47B02721F6168D67C3D73B75E75FE"
+    },
+    {
+      "name": "FlameStag.TeleportCountdown",
+      "address": "08:A60A",
+      "kind": "Code",
+      "bytes": 6,
+      "encoding": "65816-entry",
+      "description": "During descent decrement player +$64 only when nonzero. At zero the counter stays zero.",
+      "sha256": "D1DB9BE435938F65154D1769CDAF949377530AB796071150235AACF1F9139290"
+    },
+    {
+      "name": "FlameStag.TeleportCollisionGate",
+      "address": "08:C31D",
+      "kind": "Code",
+      "bytes": 8,
+      "encoding": "65816-entry",
+      "description": "With player direct page $09D8, skip the world collision call at $08:CD5E while +$64 is nonzero. A zero counter allows the ordinary solver.",
+      "sha256": "819BAD58354F89EED40FE1F8CA66DDD647C071A451E627D92AE6BBBC17F9C6E3"
+    }
+  ],
+  "source_project": "XSharp"
+}

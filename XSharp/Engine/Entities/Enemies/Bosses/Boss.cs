@@ -387,7 +387,7 @@ public abstract class Boss : Enemy
                 Engine.World.BackgroundLayout.FadingControl.FadingLevel = level;
                 Engine.World.BackgroundLayout.FadingControl.FadingColor = Color.White;
             }
-            else if (ExplodingFrameCounter >= (UseX1DefeatSequence ? 443 : 78 * 5 + 32 + 2 * 60))
+            else if (ExplosionFinished)
             {
                 Exploding = false;
                 if (holdingDefeatedPlayer)
@@ -454,6 +454,9 @@ public abstract class Boss : Enemy
     protected void EndPlacedIntroduction() => Engine.FinishBossIntroduction();
 
     protected void NotifyDefeated() => BossDefeatedEvent?.Invoke(this, Engine.Player);
+
+    protected virtual bool ExplosionFinished =>
+        ExplodingFrameCounter >= (UseX1DefeatSequence ? 443 : 78 * 5 + 32 + 2 * 60);
 
     protected virtual void PlayExplosionLoop() => Engine.PlayBossExplosionLoop();
 

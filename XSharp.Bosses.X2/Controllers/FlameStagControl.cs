@@ -38,6 +38,9 @@ public sealed class FlameStagControl
     {
         // Player and arena coordinates are integer pixels. Random is consumed only on request.
         public byte Random { get; init; }
+        public Func<byte> NextRandom { get; init; }
+        public Func<int, int, bool> CheckBelowGrab { get; init; }
+        public Func<(bool Contact, Hit? Damage)> ResolveContacts { get; init; }
         public byte Frame { get; init; }
         public bool PlayerBusy { get; init; }
         public bool AlreadyCleared { get; init; }
@@ -222,7 +225,7 @@ public sealed class FlameStagControl
                 ContactDamage = 2;
                 Collider = Shape.Standing;
                 result.ConsumeRandom = true;
-                Start(Choose(input.Random, Y - input.PlayerY, Powered, input.OffScreen, ForceJump != 0));
+                Start(Choose(input.NextRandom?.Invoke() ?? input.Random, Y - input.PlayerY, Powered, input.OffScreen, ForceJump != 0));
                 Select(Pose.Idle);
                 break;
             case Behavior.Recoil:
@@ -245,9 +248,10 @@ public sealed class FlameStagControl
             Recovery--;
         if (ForceJump > 0)
             ForceJump--;
-        WeaponDamageRow = Flash == 0 ? 14 : 5;
-        contacted = input.AcceptedContact;
-        if (input.AcceptedHit is { } hit)
+        WeaponDamageRow = FlameStagContact.Receiver(Flash);
+        var collision = input.ResolveContacts?.Invoke() ?? (Contact: input.AcceptedContact, Damage: input.AcceptedHit);
+        contacted = collision.Contact;
+        if (collision.Damage is { } hit)
         {
             Health = (byte) (hit.HealthAfterHit & 0x7F);
             result.Signals |= Signal.PlayHit;
@@ -260,7 +264,7 @@ public sealed class FlameStagControl
                 return;
             }
             Flash = 60;
-            if (hit.Weapon is 0x08 or 0x11)
+            if (FlameStagContact.IsWeakness(hit.Weapon))
             {
                 FacingRight = hit.FacingRight;
                 Start(Behavior.Recoil);
@@ -448,7 +452,7 @@ public sealed class FlameStagControl
                     if (!grab)
                     {
                         result.ConsumeRandom = true;
-                        Timer = 16 + 8 * (input.Random & 3);
+                        Timer = 16 + 8 * ((input.NextRandom?.Invoke() ?? input.Random) & 3);
                     }
                     Collider = Shape.Dash;
                     FacingRight = input.PlayerX >= X;
@@ -468,7 +472,7 @@ public sealed class FlameStagControl
                 }
                 int oldX = X256, oldY = Y256;
                 Integrate(false);
-                if (grab && contacted && FacingRight == (X < input.PlayerX))
+                if (grab && FlameStagContact.CanCatch(contacted, FacingRight, X, input.PlayerX))
                 {
                     Phase = Step.Catch;
                     Select(Pose.Swing);
@@ -485,7 +489,7 @@ public sealed class FlameStagControl
                 }
                 break;
             case Step.Catch:
-                if (AnimationAge == 7) // $40 marker in the swing, before its terminal marker.
+                if ((FlameStagAnimation.Flags((int)Animation, AnimationAge) & 0x40) != 0) // $40 marker in the swing, before its terminal marker.
                 {
                     Phase = Step.Hold;
                     Timer = 15;
@@ -553,7 +557,7 @@ public sealed class FlameStagControl
     {
         int oldX = X256, oldY = Y256;
         Integrate(true);
-        if (attached && !released && input.SolidBelowGrab)
+        if (attached && !released && (input.CheckBelowGrab?.Invoke(X, Y) ?? input.SolidBelowGrab))
         {
             released = true;
             result.Signals |= Signal.Shake | Signal.ReleasePlayer | Signal.SlamDamage;
@@ -758,32 +762,14 @@ public sealed class FlameStagControl
         return result;
     }
 
-    // Only marker timing from selector table $2F:C17D. Ages count calls to $08:C673.
+    // Selector table $2F:C17D. Ages count calls to $08:C673.
     private void Select(Pose pose)
     {
         Animation = pose;
         AnimationAge = 0;
     }
 
-    private int TerminalAge => Animation switch
-    {
-        Pose.Idle => 14, Pose.Charge => 3, Pose.Raise => 24, Pose.Swing => 19,
-        Pose.Jump => 7, Pose.Wall or Pose.Cling => 15, Pose.Land => 31,
-        Pose.Apex => 11, Pose.Slam => 12, Pose.Hurt => 20, Pose.Bounce => 22,
-        _ => 0
-    };
+    public bool Marker => FlameStagAnimation.Terminal((int)Animation, AnimationAge);
 
-    public bool Marker => AnimationAge >= TerminalAge;
-
-    private void Tick()
-    {
-        int cycle = Animation switch
-        {
-            Pose.Idle => 23, Pose.Charge => 6, Pose.Air or Pose.Dash or Pose.Rise => 16, _ => 0
-        };
-        if (cycle != 0)
-            AnimationAge = (AnimationAge + 1) % cycle;
-        else if (!Marker)
-            AnimationAge++;
-    }
+    private void Tick() => AnimationAge = FlameStagAnimation.Advance((int)Animation, AnimationAge);
 }

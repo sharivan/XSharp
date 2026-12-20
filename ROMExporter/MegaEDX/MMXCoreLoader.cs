@@ -358,7 +358,7 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
                 new Vector(ReadWord(info.bkgX), ReadWord(info.bkgY)),
                 new Vector(ReadShort(info.forceX), ReadShort(info.forceY)),
                 ReadByte(info.scroll),
-                Type is 0 or 2 ? ReadByte(info.telDwn) : (byte) 0,
+                Type is 0 or 1 or 2 ? ReadByte(info.telDwn) : (byte) 0,
                 ReadByte(info.objLoad), ReadByte(info.tileLoad), ReadByte(info.palLoad),
                 Convert.ToHexString(rom.AsSpan((int) info.objLoad, Type == 0 ? 29 : Type == 1 ? 31 : 32))
             );

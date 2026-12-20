@@ -413,8 +413,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     private bool importedLandingTick;
     private byte spawnCollisionUpdatesRemaining;
 
-    /// <summary>Collision-free descent updates at the next spawn. ROM hosts supply
-    /// the X1 checkpoint's telDwn counter; custom hosts may leave it at zero.</summary>
+    private bool LatchTeleportContact => Physics is StrictMegaManXPhysicsProfile ||
+        Physics is MegaManX2PhysicsProfile && SpawnCollisionDelay != 0;
+
+    /// <summary>Checkpoint telDwn countdown for the next descent. A custom spawn can leave it at zero.</summary>
     public byte SpawnCollisionDelay
     {
         get; set;
@@ -1314,7 +1316,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 Velocity = Velocity.XVector;
             }
         }
-        else if (Physics is not StrictMegaManXPhysicsProfile)
+        else if (!LatchTeleportContact)
         {
             SetState(PlayerState.SPAWN_END, Engine.Demo.ImportingReady ? 1 : 0);
         }
@@ -1933,8 +1935,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                     spawnSoundPlayed = true;
                 }
 
-                if (Physics is StrictMegaManXPhysicsProfile)
+                if (LatchTeleportContact)
                 {
+                    // X2 $08:A60A/$08:C31D follows the same order as X1.
                     // $81:8A25 samples the previous contact ($5E) before
                     // movement. $81:9D67 checks the decremented $64 later
                     // in the same update, so the final step can hit the floor.
@@ -3820,7 +3823,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     {
         // X1 keeps the beam's downward speed until the first idle dispatch.
         if (importedLandingTick || spawning && state == PlayerState.SPAWN_END &&
-            (Engine.Demo.ImportingReady || Physics is StrictMegaManXPhysicsProfile))
+            (Engine.Demo.ImportingReady || LatchTeleportContact))
         {
             importedLandingTick = false;
             return Vector.NULL_VECTOR;

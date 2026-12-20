@@ -11,7 +11,17 @@ INDEX = MIRROR / "manifest.json"
 SUBJECTS = {"bosses", "enemies", "entities", "levels", "objects", "parity", "physics"}
 TOPICS = ("aclanda-", "audio-", "buster-", "enemy-", "entity-spawn-", "level-audio",
           "local-terrain-", "megaman-", "native-", "penguin-", "physics-", "ride-",
-          "snes-", "weapon-", "x1-", "x2-", "x3-")
+          "player-", "snes-", "weapon-", "x1-", "x2-", "x3-")
+CROSS_CUTTING = {
+    "demos.md", "physics.md", "reverse-engineering-coverage.md", "render-sprite-palettes.md",
+    "development/active-armor-followups.md", "development/active-runtime-regressions.md",
+    "development/configurable-capsules-and-dialogues.md", "development/native-audit-resume-checkpoint.md",
+    "development/native-precision-policy.md", "development/optional-native-glitches.md",
+    "development/pause-settings-sounds.md", "development/player-armors.md",
+    "development/player-weapons.md", "development/player-weapon-follow-ups.md",
+    "development/regression-testing.md", "development/runtime-fixture-contracts.md",
+    "development/sigma-fortress-collision-investigation.md", "development/weapon-gameplay-regressions.md",
+}
 
 
 def research_files():
@@ -25,8 +35,8 @@ def research_files():
             if path.suffix == ".json" and path.name.startswith(("mmx1-", "mmx2-", "mmx3-")):
                 yield path, Path(f"src/HunterBaseStudio.Games.Mmx{path.name[3]}/Research") / path.name
         elif path.suffix in (".md", ".json", ".csv", ".txt") and (
-            path.parts[1] in SUBJECTS or path.name in ("native-audit-resume-checkpoint.md",
-                "native-precision-policy.md", "optional-native-glitches.md") or len(path.parts) == 2 and path.name.startswith(TOPICS)
+            path.parts[1] in SUBJECTS or path.relative_to("docs").as_posix() in CROSS_CUTTING
+            or len(path.parts) == 2 and path.name.startswith(TOPICS)
         ):
             yield path, MIRROR / path.relative_to("docs")
 

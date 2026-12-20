@@ -102,7 +102,7 @@ public sealed class BossMusicTests : IDisposable
             engine.StartBossBattle();
         Assert.True(engine.BossBattle);
         Assert.True(engine.BossIntroducing);
-        if (boss is XSharp.Bosses.X3.BlizzardBuffalo or XSharp.Bosses.X3.BlastHornet or XSharp.Bosses.X3.GravityBeetle or
+        if (boss is XSharp.Bosses.X2.FlameStag or XSharp.Bosses.X3.BlizzardBuffalo or XSharp.Bosses.X3.BlastHornet or XSharp.Bosses.X3.GravityBeetle or
             XSharp.Bosses.X3.ToxicSeahorse or XSharp.Bosses.X3.VoltCatfish or XSharp.Bosses.X3.CrushCrawfish or
             XSharp.Bosses.X3.TunnelRhino or XSharp.Bosses.X3.NeonTiger)
         {

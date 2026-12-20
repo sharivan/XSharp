@@ -330,7 +330,7 @@ public partial class MMXCore : SNESCore
 
     /// <summary>Raw checkpoint telDwn byte. X1 uses it as the teleport descent's
     /// world-collision suppression counter, not as a flag or a Y coordinate.
-    /// X3 uses the same gate at $04:9216/$04:B58A. X2 interpretation is unreviewed.</summary>
+    /// The same gate appears in X2 at $08:A60A/$08:C31D and X3 at $04:9216/$04:B58A.</summary>
     public byte TeleportCollisionDelay => checkpointInfoTable.Count == 0
         ? (byte) 0 : ReadByte(checkpointInfoTable[Point].telDwn);
 

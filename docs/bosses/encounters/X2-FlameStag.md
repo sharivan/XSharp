@@ -1,13 +1,13 @@
 # X2 Flame Stag integration
 
 Static review of the supplied X2 USA image and XSharp.LevelSandbox/Assets/Levels/X2 packages.
-Addresses are hexadecimal bank and offset. Stage numbers and map coordinates are decimal. No build or gameplay verification.
+Addresses are hexadecimal bank and offset. Stage numbers and map coordinates are decimal. This pre-integration survey is complemented by the [stage 04 implementation and validation](../review/flame-stag/README.md).
 
 ## Placement and room ownership
 
 - Register OriginalGame.X2 event $38 variant 0 via X2BossesModule.Register. Only two of the 13 events/native.json lists place it, 04 #103 (3456,408) and 12 #23 (1408,1176). Keep event $33 separate.
-- Follow OverdriveOstrich for a single Place(false) and Boss.TryBeginPlacedEncounter(rematch). BaseEngine.TryBeginPlacedBoss selects OnRematchDefeated or OnBossDefeated. Avoid duplicating the placed body when the door opens.
-- In 04, doors at (3064,407) and (3320,407) flank checkpoint 2. Its camera starts at (3072,256). BossDoor.LockDestination shifts the horizontal bounds and preserves vertical scrolling. Read ArenaTop from Engine.Camera.LeftTop.Y on each update.
+- Use CreateBoss for the ordinary stage. Reserve Boss.TryBeginPlacedEncounter(rematch) for a teleporter-owned rematch. BaseEngine.TryBeginPlacedBoss selects OnRematchDefeated or OnBossDefeated. Avoid duplicating the placed body when the door opens.
+- In 04, doors at (3064,407) and (3320,407) flank checkpoint 2. Its camera starts at (3072,256). BossDoor.LockDestination shifts the horizontal bounds and preserves vertical scrolling. Read ArenaTop from Engine.MinCameraPos.Y ($1E78) on each update. The scrolling view origin $1E60 serves the visibility check.
 - Event 104 maps to trigger_camera_lock in entities/entities.json. The serialized boudingBox starts at (3328,624), size 256×32. BaseEngine.SetCameraConstraints receives X 3328..3584 and Y 256..768. Distinguish these world bounds from a camera-origin clamp.
 - In 12 the only checkpoint starts at camera (0,768), with bounds X 0..256 and Y 256..992. There is no boss_door or camera lock. The host must transfer to the rematch room before activation.
 - $04:BEB4 checks stage $1FAD, player state $09DA and $1FC9 bit 6 via the $08:E2DF rematch gate. $04:BEE7 invokes $00:AD18 with $1F18 = 5 outside rematch. $04:BEF8 waits on $0040. Keep PlayerBusy, AlreadyCleared and Loading independent.
@@ -38,4 +38,4 @@ Addresses are hexadecimal bank and offset. Stage numbers and map coordinates are
 - ForegroundLayout.GetMapFrom(point + Consts.WORLD_OFFSET)?.CollisionData gives interior X [3344,3568) and a $3B floor at Y 688 in 04. The left wall is $3D at Y [384,432). In 12 the interior is [1312,1504) and the $3B floor is Y 1472.
 - All four terrain records have offset (0,5), radii (10,19) and inset 6. $08:CE4C resolves X first at X ±10 using Y +5, -8, +18. $08:CDE2 tests Y +24 at center, then X -10 and +10. Preserve Q8 fractions in Contact.
 - $04:C848..C891 calls $08:CB5C at the moved center plus (0,40) before the 12 px fall clamp and floor correction. Test the raw nonzero material. FlameStagControl.Slam needs this post-move probe in place of an early SolidBelowGrab sample.
-- Assert player release across Y 647 → 648 in 04 and 1431 → 1432 in 12. Body floor probes only reach these floors at Y 664 and 1448. Keep ReleasePlayer, SlamDamage and Shake independent and release control on interrupted grabs.
+- Assert player release across Y 647 → 648 in 04 and 1431 → 1432 in 12. The four-pixel NPC lookahead admits descending contact at Y 660 and 1444. The body settles at Y 663 and 1447. Keep ReleasePlayer, SlamDamage and Shake independent and release control on interrupted grabs.
