@@ -128,6 +128,7 @@ try {
                 'X3/02 2 blizzard-buffalo'
                 'X3/03 2 gravity-beetle'
                 'X3/04 2 toxic-seahorse'
+                'X3/05 2 volt-catfish'
                 'X2/00 0 slidame-encounter'
                 'X2/09 0 slidame-encounter'
                 'X3/05 0 trapper-native-audio'

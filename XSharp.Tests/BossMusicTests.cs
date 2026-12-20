@@ -102,7 +102,8 @@ public sealed class BossMusicTests : IDisposable
             engine.StartBossBattle();
         Assert.True(engine.BossBattle);
         Assert.True(engine.BossIntroducing);
-        if (boss is XSharp.Bosses.X3.BlizzardBuffalo or XSharp.Bosses.X3.BlastHornet or XSharp.Bosses.X3.GravityBeetle or XSharp.Bosses.X3.ToxicSeahorse)
+        if (boss is XSharp.Bosses.X3.BlizzardBuffalo or XSharp.Bosses.X3.BlastHornet or XSharp.Bosses.X3.GravityBeetle or
+            XSharp.Bosses.X3.ToxicSeahorse or XSharp.Bosses.X3.VoltCatfish)
         {
             Assert.Equal(0, engine.DelayedActionFrames);
             Assert.Same(boss, engine.DelayedAction?.Target);

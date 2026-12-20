@@ -58,12 +58,70 @@ public class X3VoltCatfishControlTests
         Assert.Equal(0, body.Health);
         body.Step(Room);
         Assert.Equal(1, body.Health);
+        Assert.Equal(0x15, body.Sound);
         Tick(body, 62);
         Assert.Equal(32, body.Health);
+        Assert.Equal(0x15, body.Sound);
         body.Step(Room);
         Assert.Equal(Phase.Fill, body.Phase);
         body.Step(Room);
         Assert.Equal(Phase.JumpStart, body.Phase);
+        Assert.Equal(0, body.Sound);
+    }
+
+    [Fact]
+    public void PlacementRetainsSubpixelsAndOrdinaryTakeoffSkipsTheProbe()
+    {
+        Vector fraction = (FixedSingle.FromSubpixels(32), FixedSingle.FromSubpixels(64));
+        var body = new VoltCatfishControl(fraction);
+        Tick(body, 2);
+        Assert.Equal(fraction + (464, 96), body.Origin);
+        Assert.Equal(8, body.Pose);
+        Assert.Equal(7, body.FrameTime);
+        int probes = 0, scans = 0;
+        var input = Room with
+        {
+            Terrain = (position, movement, airborne) =>
+            {
+                probes++;
+                if (probes == 1)
+                {
+                    Assert.False(airborne);
+                    Assert.Equal(fraction + (464, 282), position);
+                    return new(position - (0, 2), 4);
+                }
+                Assert.True(airborne);
+                Assert.Equal(body.Velocity, movement);
+                return new(position + (1, 0), 2);
+            }
+        };
+        for (int i = 0; i < 62 + 21 + 20 + 66 + 9; i++)
+            body.Step(input, () => { scans++; return null; });
+        Assert.Equal(Phase.Jump, body.Phase);
+        Assert.Equal(1, probes);
+        Assert.Equal(9, scans);
+        Assert.False(body.Airborne);
+        body.Step(input, () =>
+        {
+            Assert.Equal(2, probes);
+            Assert.True(body.Airborne);
+            Assert.Equal(461, body.Origin.X.Floor());
+            Assert.Equal(0, body.Velocity.X.Floor());
+            return VoltCatfishContact.ResolveHit(body.Receiver, 0x17);
+        });
+        Assert.Equal(29, body.Health);
+        Assert.Equal(Phase.StunStart, body.Phase);
+        Assert.Equal(42, body.Pose);
+        Assert.Equal(0x21, body.HitSound);
+        body.Step(Room);
+        Assert.Equal(Vector.NULL_VECTOR, body.Velocity);
+        Assert.Equal(180, body.FlashTime);
+        Assert.Equal(0, body.HitSound);
+        body.Step(Room with { Terrain = (position, _, airborne) => new(position, 4) });
+        Assert.False(body.Airborne);
+        Assert.Equal(60, body.Timer);
+        body.Step(Room);
+        Assert.Equal(59, body.Timer);
     }
 
     private static VoltCatfishControl AtFirstLanding()
@@ -138,6 +196,38 @@ public class X3VoltCatfishControlTests
     }
 
     [Fact]
+    public void LandingDrawsOnceAndEmptyVolleyKeepsTheCueWithoutRepeatingIt()
+    {
+        var body = AtFirstLanding();
+        Tick(body, 23);
+        int draws = 0;
+        bool Draw() { draws++; return true; }
+        body.Step(Room with { FloorY = 280 }, nextRandom: Draw);
+        for (int i = 0; i < 7; i++)
+            body.Step(Room, nextRandom: Draw);
+        Assert.Equal(0, draws);
+        Assert.Equal(0, body.Pose);
+        body.Step(Room, nextRandom: Draw);
+        Assert.Equal(Phase.VolleyStart, body.Phase);
+        for (int i = 0; i < 8; i++)
+            body.Step(Room, nextRandom: Draw);
+        Assert.Equal(1, draws);
+        Assert.Equal(17, body.Pose);
+        Assert.Equal(0, body.Sound);
+        body.Step(Room with { Damage = 1 });
+        Assert.Equal(0x3C, body.Sound);
+        Assert.Equal(0x21, body.HitSound);
+        Assert.Equal(0, body.ProjectileCount);
+        for (int i = 0; i < 6; i++)
+        {
+            body.Step(Room with { FreeProjectileSlots = 3 });
+            Assert.Equal(0, body.Sound);
+            Assert.Equal(Shot.None, body.Projectile);
+        }
+        Assert.Equal(Phase.WaitForSecond, body.Phase);
+    }
+
+    [Fact]
     public void VolleyRequiresFacingInwardAndWaitsForChildAcknowledgements()
     {
         var wrongSide = AfterBounce(true);
@@ -159,16 +249,26 @@ public class X3VoltCatfishControlTests
         Tick(body, 7);
         body.Step(Room with { FreeProjectileSlots = 3 });
         Assert.Equal(Shot.SecondVolley, body.Projectile);
+        Assert.Equal(0x3D, body.Sound);
         Assert.Equal(0, body.ProjectileIndex(2));
         Tick(body, 4);
         Assert.Equal(Phase.WaitForPull, body.Phase);
         body.Step(Room with { Signals = VoltCatfishSignal.Second });
+        Assert.Equal(18, body.Pose);
+        Tick(body, 9);
+        Assert.Equal(19, body.Pose);
+        Tick(body, 30);
+        Assert.Equal(34, body.Pose);
+        Tick(body, 2);
+        Assert.Equal(19, body.Pose);
         body.Step(Room with { PlayerX = 321 });
         Assert.Equal(-1, body.PlayerDeltaX);
         body.Step(Room with { PlayerX = 321, PullBlocked = true });
         Assert.Equal(0, body.PlayerDeltaX);
         body.Step(Room with { Signals = VoltCatfishSignal.Finish, FreeProjectileSlots = 3 });
         Assert.Equal(Shot.Finisher, body.Projectile);
+        Assert.Equal(0x3E, body.Sound);
+        Assert.Equal(35, body.Pose);
         Assert.Equal(2, body.ProjectileCount);
         Tick(body, 23);
         Assert.Equal(Phase.FinishVolley, body.Phase);
@@ -191,6 +291,9 @@ public class X3VoltCatfishControlTests
             restored.Step(input);
             Assert.Equal(body.Phase, restored.Phase);
             Assert.Equal(body.AnimationAge, restored.AnimationAge);
+            Assert.Equal(body.Pose, restored.Pose);
+            Assert.Equal(body.FrameTime, restored.FrameTime);
+            Assert.Equal(body.Sound, restored.Sound);
             Assert.Equal(body.Origin, restored.Origin);
             Assert.Equal(body.Velocity, restored.Velocity);
             Assert.Equal(body.Projectile, restored.Projectile);
@@ -224,7 +327,18 @@ public class X3VoltCatfishControlTests
         Assert.Equal(new Vector(FixedSingle.FromSubpixels(320), -7), body.Velocity);
         Tick(body, 5);
         Assert.Equal(new Vector(320, 280), body.Origin);
-        body.Step(Room);
+        bool probed = false;
+        body.Step(Room with
+        {
+            Terrain = (position, velocity, airborne) =>
+            {
+                Assert.True(airborne);
+                Assert.Equal(new Vector(320, 280) + velocity, position);
+                probed = true;
+                return new(position);
+            }
+        });
+        Assert.True(probed);
         Assert.Equal(Phase.ChargeJump, body.Phase);
         Assert.Equal(new Vector(FixedSingle.FromSubpixels(321 * 256 + 64),
             FixedSingle.FromSubpixels(273 * 256 + 64)), body.Origin);
@@ -237,10 +351,12 @@ public class X3VoltCatfishControlTests
         Assert.Equal(Phase.ChargeLanding, body.Phase);
         Tick(body, 8);
         Assert.True(body.ChargeEffect);
+        Assert.Equal(0x74, body.Sound);
         Tick(body, 19);
         Assert.Equal(0x16, body.Receiver);
         body.Step(Room);
         Assert.Equal(0x0D, body.Receiver);
+        Assert.Equal(0x70, body.Sound);
         Tick(body, 71);
         Assert.Equal(Shot.None, body.Projectile);
         body.Step(Room with { FreeProjectileSlots = 1 });
@@ -249,15 +365,19 @@ public class X3VoltCatfishControlTests
         Assert.Equal(0, body.ProjectileIndex(0));
         Tick(body, 20);
         Assert.Equal(Phase.Pulsing, body.Phase);
+        Assert.Equal(0x71, body.Sound);
+        Assert.Equal(40, body.Pose);
         for (int group = 0; group < 8; group++)
         {
             for (int remaining = 39; remaining >= 0; remaining--)
             {
                 body.Step(Room with { FreeProjectileSlots = 1 });
+                Assert.Equal(0, body.Sound);
                 Assert.Equal(remaining is 32 or 16 or 0 ? Shot.Pulse : Shot.None, body.Projectile);
             }
             Assert.Equal(Phase.Pulsing, body.Phase);
             body.Step(Room);
+            Assert.Equal(0x48, body.Sound);
         }
         Assert.Equal(Phase.DashStart, body.Phase);
         body.Step(Room);
@@ -266,6 +386,25 @@ public class X3VoltCatfishControlTests
         Vector dashOrigin = body.Origin;
         body.Step(Room);
         Assert.Equal(dashOrigin + (-3, 0), body.Origin);
+        var beforeWall = BossSnapshot.Restore(body);
+        beforeWall.Step(Room with
+        {
+            Terrain = (position, movement, airborne) =>
+            {
+                Assert.False(airborne);
+                Assert.Equal(new Vector(-3, 0), movement);
+                Assert.Equal(dashOrigin + (-6, 0), position);
+                return new(position + (1, 0), 2);
+            }
+        }, () =>
+        {
+            Assert.Equal(Phase.IdleStart, beforeWall.Phase);
+            Assert.Equal(0x16, beforeWall.Receiver);
+            Assert.Equal(dashOrigin + (-5, 0), beforeWall.Origin);
+            return VoltCatfishContact.ResolveHit(beforeWall.Receiver, 0x17);
+        });
+        Assert.Equal(12, beforeWall.Health);
+        Assert.Equal(Phase.StunStart, beforeWall.Phase);
         body.Step(Room with { WallX = 376 });
         Assert.Equal(Phase.IdleStart, body.Phase);
         Assert.Equal(0x16, body.Receiver);

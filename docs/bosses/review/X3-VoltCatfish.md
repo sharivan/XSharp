@@ -6,6 +6,8 @@ The initializer record selects assembly `$AE`, graphics `$CD`, HP 32 and
 receiver `$16`. The body overwrites HP with zero, sets contact damage to
 two and samples facing before writing the camera-relative position.
 
+See [the integrated stage encounter](volt-catfish/README.md) for the live host and remaining work.
+
 ## Control evidence
 
 - `$13:EAA5..EBEB` checks the room and transition gates. The drop advances

@@ -116,8 +116,44 @@ public sealed class X3DynamicSpriteTilesTests
             Assert.True(used.Add(index));
         }
         Assert.Equal(Enumerable.Range(0, 240), used.Order());
-
-        static IEnumerable<int> Indices(SpriteFrame frame) => frame.Parts.SelectMany(part => part.Size == 8
-            ? new[] { part.Tile } : new[] { part.Tile, part.Tile + 1, part.Tile + 16, part.Tile + 17 }).Distinct().Order();
     }
+
+    [X3RomFact]
+    public void VoltCatfishBodyAndElectricityOccupyComplementaryTiles()
+    {
+        var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        Assert.Equal(0x8CF1E8, SpriteExtractor.ReadPalette(rom, 0x1FE).Address);
+        var pages = new X3DynamicSpriteTiles(rom, 0xCD, 0x05F5B0);
+        var used = new HashSet<int>();
+        // $AF only uses the static $CD resource, uploaded to slots 64..239.
+        var raw = GraphicsDecoder.Decompress(rom.RawBytes, rom.Offset(0x2A8E88), 0x1600, "x3").Bytes;
+        var staticTiles = GraphicsDecoder.Tiles4Bpp(raw);
+        Check(0xAE, 43, 152, "B1B1495E864E25CA581880E97923134EC11053AADB21CDF1A3D96AF9DD42D450");
+        Check(0xAF, 52, 88, "C888255DF89900FE692B49DDE1760DA3F76C6FD3F2D627096668FFE0233136E1");
+        Assert.Equal(Enumerable.Range(0, 240), used.Order());
+
+        void Check(int group, int count, int distinct, string digest)
+        {
+            var frames = SpriteExtractor.Frames(rom, group).Frames;
+            Assert.Equal(count, frames.Count);
+            using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+            var tiles = new HashSet<int>();
+            foreach (var pose in frames)
+            {
+                var page = group == 0xAE ? pages.ForFrame(pose) : staticTiles;
+                foreach (int index in Indices(pose))
+                {
+                    tiles.Add(index);
+                    hash.AppendData(page[group == 0xAE ? index : index - 64]);
+                }
+            }
+            Assert.Equal(distinct, tiles.Count);
+            Assert.False(used.Overlaps(tiles));
+            used.UnionWith(tiles);
+            Assert.Equal(digest, Convert.ToHexString(hash.GetHashAndReset()));
+        }
+    }
+
+    private static IEnumerable<int> Indices(SpriteFrame frame) => frame.Parts.SelectMany(part => part.Size == 8
+        ? new[] { part.Tile } : new[] { part.Tile, part.Tile + 1, part.Tile + 16, part.Tile + 17 }).Distinct().Order();
 }

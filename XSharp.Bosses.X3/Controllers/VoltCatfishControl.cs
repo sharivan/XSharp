@@ -26,6 +26,7 @@ public readonly record struct VoltCatfishInput(Vector Camera, int PlayerX)
     public bool Rematch { get; init; }
     public bool AlreadyCleared { get; init; }
     public bool TransitionBusy { get; init; }
+    public Func<Vector, Vector, bool, VoltCatfishTerrain.Contact>? Terrain { get; init; }
     public int? FloorY { get; init; }
     public int? WallX { get; init; }
     public bool RandomBit { get; init; }
@@ -42,12 +43,19 @@ public readonly record struct VoltCatfishInput(Vector Camera, int PlayerX)
 [XSharp.Serialization.Serializable]
 public sealed class VoltCatfishControl
 {
+    public const byte EventId = 0x58;
+    public const byte ProjectileId = 0x27;
+
     public VoltCatfishPhase Phase { get; private set; }
     public Vector Origin { get; private set; }
     public Vector Velocity { get; private set; }
     public bool FacingRight { get; private set; }
     public int Animation { get; private set; }
     public int AnimationAge { get; private set; }
+    public byte Pose => CurrentFrame.Pose;
+    public byte FrameTime { get; private set; }
+    public bool Airborne => airborne;
+    public int FlashTime => receiverTimer;
     public int Timer { get; private set; }
     public int Health { get; private set; }
     public int Receiver { get; private set; }
@@ -56,11 +64,14 @@ public sealed class VoltCatfishControl
     // Requests last for one update. A zero count still consumes the release marker.
     public VoltCatfishProjectile Projectile { get; private set; }
     public int ProjectileCount { get; private set; }
+    public byte Sound { get; private set; }
+    public byte HitSound { get; private set; }
     public bool LandingEffects { get; private set; }
     public bool ChargeEffect { get; private set; }
     public int PlayerDeltaX { get; private set; }
     public int ShakeTicks { get; private set; }
 
+    private byte frameIndex;
     private int landings, groups, receiverTimer, savedReceiver;
     private bool airborne;
     private VoltCatfishSignal signals;
@@ -80,14 +91,47 @@ public sealed class VoltCatfishControl
         };
     }
 
+    // Assembly $AE at $3F:BA24. Selector 10 continues into 11, whose
+    // relative branch repeats poses 19..34 without the initial hold.
+    private readonly record struct Frame(byte Duration, byte Pose, byte Flags = 0);
+    private sealed record Script(int RepeatFrom, Frame[] Frames);
+    private static readonly Dictionary<int, Script> Scripts = new()
+    {
+        [0] = new(0, [new(8, 0), new(8, 1, 0x80)]),
+        [2] = new(0, [new(8, 0), new(8, 4), new(4, 5), new(255, 6, 0x80)]),
+        [3] = new(0, [new(6, 7), new(6, 7, 0x80)]),
+        [4] = new(0, [new(8, 8), new(8, 9, 0x80)]),
+        [5] = new(0, [new(255, 10, 0x80)]),
+        [6] = new(0, [new(6, 11), new(6, 12), new(255, 13, 0x80)]),
+        [7] = new(0, [new(4, 14), new(4, 15), new(8, 0, 0x80)]),
+        [8] = new(0, [new(8, 4), new(4, 5, 0x40), new(60, 6, 0x80)]),
+        [9] = new(0, [new(8, 16), new(6, 17, 0x40), new(255, 17, 0x80)]),
+        [10] = new(1, [new(10, 18), new(2, 19), new(2, 20), new(2, 21), new(2, 22),
+            new(2, 23), new(2, 24), new(2, 25), new(2, 26), new(2, 27), new(2, 28),
+            new(2, 29), new(2, 30), new(2, 31), new(2, 32), new(2, 33), new(2, 34, 0x80)]),
+        [12] = new(0, [new(12, 35), new(12, 35, 0x40), new(255, 36, 0x80)]),
+        [14] = new(0, [new(60, 35), new(6, 37), new(6, 38), new(255, 39, 0x80)]),
+        [15] = new(0, [new(2, 40), new(2, 41, 0x80)]),
+        [16] = new(0, [new(30, 42, 0x80)]),
+        [17] = new(0, [new(8, 9), new(255, 10, 0x80)])
+    };
+
+    private Frame CurrentFrame => Scripts[Animation].Frames[frameIndex];
+    private bool EndMarker => (CurrentFrame.Flags & 0x80) != 0;
+    private bool ReleaseMarker => (CurrentFrame.Flags & 0x40) != 0 && FrameTime == CurrentFrame.Duration;
+
     private void Select(int animation)
     {
         Animation = animation;
         AnimationAge = 0;
+        frameIndex = 0;
+        FrameTime = CurrentFrame.Duration;
     }
 
-    public void Step(VoltCatfishInput input)
+    public void Step(VoltCatfishInput input, Func<VoltCatfishContact.ResolvedHit?>? weapons = null,
+        Func<bool>? nextRandom = null)
     {
+        Sound = HitSound = 0;
         Projectile = VoltCatfishProjectile.None;
         ProjectileCount = PlayerDeltaX = ShakeTicks = 0;
         LandingEffects = ChargeEffect = false;
@@ -108,7 +152,9 @@ public sealed class VoltCatfishControl
                     return;
                 // $13:EB0D faces the player before writing the camera-relative origin.
                 Face(input);
-                Origin = (input.Camera.X.Floor() + 208, input.Camera.Y.Floor() - 32);
+                // $13:EB12 writes only the integer words of the placement.
+                Origin += (input.Camera.X.Floor() + 208 - Origin.X.Floor(),
+                    input.Camera.Y.Floor() - 32 - Origin.Y.Floor());
                 Velocity = (0, 3);
                 Receiver = savedReceiver = 0x16;
                 ContactDamage = 2;
@@ -117,7 +163,7 @@ public sealed class VoltCatfishControl
                 break;
             case VoltCatfishPhase.Drop:
                 Origin += Velocity;
-                if (Origin.Y.Floor() > input.Camera.Y.Floor() + 152 && ResolveTerrain(input))
+                if (Origin.Y.Floor() > input.Camera.Y.Floor() + 152 && ResolveTerrain(input).Grounded)
                 {
                     Timer = 20;
                     Select(7);
@@ -134,7 +180,7 @@ public sealed class VoltCatfishControl
                 }
                 break;
             case VoltCatfishPhase.Intro:
-                if (AnimationAge == 20)
+                if (EndMarker)
                 {
                     Phase = VoltCatfishPhase.Fill;
                     Timer = 2;
@@ -145,7 +191,10 @@ public sealed class VoltCatfishControl
                 {
                     Timer = 2;
                     if (Health < 32)
+                    {
                         Health++;
+                        Sound = 0x15;
+                    }
                     else
                     {
                         Timer = 30;
@@ -158,12 +207,19 @@ public sealed class VoltCatfishControl
                 if (receiverTimer > 0 && --receiverTimer == 0)
                     Receiver = savedReceiver;
                 signals |= input.Signals;
-                Act(input);
+                Act(input, nextRandom);
+                if (weapons?.Invoke() is { } hit)
+                    input = input with { Damage = hit.Damage, Weakness = hit.Weakness, Deflected = hit.Reflected };
                 ApplyHit(input);
                 break;
         }
         // $04:B94A runs after decisions, including on an animation's selection tick.
         AnimationAge++;
+        if (--FrameTime == 0)
+        {
+            frameIndex = EndMarker ? (byte) Scripts[Animation].RepeatFrom : (byte) (frameIndex + 1);
+            FrameTime = CurrentFrame.Duration;
+        }
     }
 
     private void Face(VoltCatfishInput input) => FacingRight = input.PlayerX >= Origin.X.Floor();
@@ -174,19 +230,29 @@ public sealed class VoltCatfishControl
         Origin += Velocity;
     }
 
-    private bool ResolveTerrain(VoltCatfishInput input)
+    private (bool Grounded, bool Wall) ResolveTerrain(VoltCatfishInput input)
     {
         // $04:C0F7 corrects integer position words, retaining the subpixels.
+        if (input.Terrain is { } terrain)
+        {
+            Vector movement = Phase == VoltCatfishPhase.Dash ? (Velocity.X, 0) : Velocity;
+            var hit = terrain(Origin, movement, airborne);
+            Origin = hit.Position;
+            if (hit.Grounded)
+                airborne = false;
+            return (hit.Grounded, hit.Wall);
+        }
         if (input.WallX is int x)
             Origin += (x - Origin.X.Floor(), 0);
-        if (input.FloorY is not int y)
-            return false;
-        Origin += (0, y - Origin.Y.Floor());
-        airborne = false;
-        return true;
+        if (input.FloorY is int y)
+        {
+            Origin += (0, y - Origin.Y.Floor());
+            airborne = false;
+        }
+        return (input.FloorY.HasValue, input.WallX.HasValue);
     }
 
-    private void Act(VoltCatfishInput input)
+    private void Act(VoltCatfishInput input, Func<bool>? nextRandom)
     {
         switch (Phase)
         {
@@ -214,7 +280,7 @@ public sealed class VoltCatfishControl
                 Phase = VoltCatfishPhase.JumpWindup;
                 break;
             case VoltCatfishPhase.JumpWindup:
-                if (AnimationAge == 8)
+                if (EndMarker)
                 {
                     Fall(); // $13:ED12 performs the first step without a collision call.
                     Select(4);
@@ -224,7 +290,8 @@ public sealed class VoltCatfishControl
             case VoltCatfishPhase.Jump:
                 airborne = true;
                 Fall();
-                if (ResolveTerrain(input))
+                var contact = ResolveTerrain(input);
+                if (contact.Grounded)
                 {
                     LandingEffects = true;
                     if (--landings == 0)
@@ -238,15 +305,16 @@ public sealed class VoltCatfishControl
                         Select(6);
                     }
                 }
-                else if (input.WallX.HasValue)
+                else if (contact.Wall)
                     Velocity = (0, Velocity.Y);
                 break;
             case VoltCatfishPhase.JumpLanding:
-                if (AnimationAge == 8)
+                if (EndMarker)
                 {
                     Face(input);
                     Select(0);
-                    Phase = input.RandomBit ? VoltCatfishPhase.VolleyStart : VoltCatfishPhase.SingleStart;
+                    Phase = (nextRandom?.Invoke() ?? input.RandomBit)
+                        ? VoltCatfishPhase.VolleyStart : VoltCatfishPhase.SingleStart;
                 }
                 break;
             case VoltCatfishPhase.SingleStart:
@@ -255,14 +323,14 @@ public sealed class VoltCatfishControl
                 Phase = VoltCatfishPhase.SingleWindup;
                 break;
             case VoltCatfishPhase.SingleWindup:
-                if (AnimationAge == 8)
+                if (ReleaseMarker)
                 {
                     Fire(input, VoltCatfishProjectile.Single, 1);
                     Phase = VoltCatfishPhase.SingleRecovery;
                 }
                 break;
             case VoltCatfishPhase.SingleRecovery:
-                if (AnimationAge == 12)
+                if (EndMarker)
                     Idle();
                 break;
             case VoltCatfishPhase.StunStart:
@@ -307,6 +375,14 @@ public sealed class VoltCatfishControl
 
     private void Fire(VoltCatfishInput input, VoltCatfishProjectile projectile, int count)
     {
+        // $13:EE10/EE47/EE7E request sound before trying the first allocation.
+        Sound = projectile switch
+        {
+            VoltCatfishProjectile.FirstVolley => 0x3C,
+            VoltCatfishProjectile.SecondVolley => 0x3D,
+            VoltCatfishProjectile.Finisher => 0x3E,
+            _ => 0
+        };
         Projectile = projectile;
         ProjectileCount = System.Math.Min((int) input.FreeProjectileSlots, count);
         if (projectile is VoltCatfishProjectile.FirstVolley or VoltCatfishProjectile.SecondVolley or VoltCatfishProjectile.Finisher)
@@ -329,9 +405,9 @@ public sealed class VoltCatfishControl
                 Phase = VoltCatfishPhase.FirstVolley;
                 break;
             case VoltCatfishPhase.FirstVolley:
-                if (AnimationAge == 8)
+                if (ReleaseMarker)
                     Fire(input, VoltCatfishProjectile.FirstVolley, 3);
-                if (AnimationAge == 14)
+                if (EndMarker)
                 {
                     Select(0);
                     Phase = VoltCatfishPhase.WaitForSecond;
@@ -345,9 +421,9 @@ public sealed class VoltCatfishControl
                 }
                 break;
             case VoltCatfishPhase.SecondVolley:
-                if (AnimationAge == 8)
+                if (ReleaseMarker)
                     Fire(input, VoltCatfishProjectile.SecondVolley, 3);
-                if (AnimationAge == 12)
+                if (EndMarker)
                 {
                     Select(0);
                     Phase = VoltCatfishPhase.WaitForPull;
@@ -371,7 +447,7 @@ public sealed class VoltCatfishControl
                     PlayerDeltaX = FacingRight ? -1 : 1;
                 break;
             case VoltCatfishPhase.FinishVolley:
-                if (AnimationAge == 24)
+                if (EndMarker)
                     Idle();
                 break;
         }
@@ -389,7 +465,7 @@ public sealed class VoltCatfishControl
                 Phase = VoltCatfishPhase.ChargeWindup;
                 break;
             case VoltCatfishPhase.ChargeWindup:
-                if (AnimationAge != 6)
+                if (!EndMarker)
                     break;
                 Select(4);
                 Phase = VoltCatfishPhase.ChargeJump;
@@ -399,7 +475,7 @@ public sealed class VoltCatfishControl
                 if (Animation == 4 && Velocity.Y > 0)
                     Select(5);
                 Fall();
-                if (ResolveTerrain(input))
+                if (ResolveTerrain(input).Grounded)
                 {
                     ShakeTicks = 10;
                     Select(7);
@@ -407,9 +483,10 @@ public sealed class VoltCatfishControl
                 }
                 break;
             case VoltCatfishPhase.ChargeLanding:
-                if (AnimationAge == 8)
+                if (EndMarker)
                 {
                     ChargeEffect = true;
+                    Sound = 0x74;
                     Timer = 20;
                     Select(12);
                     Phase = VoltCatfishPhase.ChargeDelay;
@@ -418,13 +495,14 @@ public sealed class VoltCatfishControl
             case VoltCatfishPhase.ChargeDelay:
                 if (--Timer == 0)
                 {
+                    Sound = 0x70;
                     Receiver = savedReceiver = 0x0D;
                     Select(14);
                     Phase = VoltCatfishPhase.ChargeWind;
                 }
                 break;
             case VoltCatfishPhase.ChargeWind:
-                if (AnimationAge == 72)
+                if (EndMarker)
                 {
                     Timer = 20;
                     Fire(input, VoltCatfishProjectile.ChargePair, 2);
@@ -434,6 +512,7 @@ public sealed class VoltCatfishControl
             case VoltCatfishPhase.ChargePause:
                 if (--Timer == 0)
                 {
+                    Sound = 0x71;
                     groups = 8;
                     Timer = ShakeTicks = 40;
                     Select(15);
@@ -444,6 +523,7 @@ public sealed class VoltCatfishControl
                 // $13:EFD0 tests zero before decrement. Each group has 40 ticks and a boundary tick.
                 if (Timer == 0)
                 {
+                    Sound = 0x48;
                     Timer = 40;
                     if (--groups == 0)
                         Phase = VoltCatfishPhase.DashStart;
@@ -462,8 +542,7 @@ public sealed class VoltCatfishControl
                 break;
             case VoltCatfishPhase.Dash:
                 Origin += (Velocity.X, 0);
-                ResolveTerrain(input);
-                if (input.WallX.HasValue)
+                if (ResolveTerrain(input).Wall)
                 {
                     ContactDamage = 2;
                     Receiver = savedReceiver = 0x16;
@@ -492,6 +571,7 @@ public sealed class VoltCatfishControl
             Select(16);
             Phase = VoltCatfishPhase.StunStart;
         }
+        HitSound = 0x21;
         receiverTimer = 60;
         Receiver = 1;
     }

@@ -1,7 +1,7 @@
 # Volt Catfish encounter integration (X3)
 
 Static review of the supplied X3 image (SHA-1 `B226F7EC59283B05C1E276E2F433893F45027CAC`) and LevelSandbox packages.
-See [body timing](../review/X3-VoltCatfish.md) for the isolated controller. These notes cover the missing host connections.
+See [body timing](../review/X3-VoltCatfish.md) for the isolated controller. These notes describe the stage and rematch requirements. See the [stage integration](../review/volt-catfish/README.md) for implemented paths.
 
 ## Admission and camera
 
