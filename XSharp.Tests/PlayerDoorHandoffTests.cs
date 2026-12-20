@@ -43,6 +43,29 @@ public sealed partial class LadderGapPhysicsTests
         }
     }
 
+    [Fact]
+    public void FinalDoorWithoutARegisteredEncounterReturnsControl()
+    {
+        var player = SolidPlayer("x1-strict");
+        Set("player", engine.Entities.GetReferenceTo<Player>(player));
+        Set("aliveEntities", new EntitySet<Entity>());
+        var door = new BossDoor { StartBossBattle = true };
+        typeof(BossDoor).GetField("crossing", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(door, true);
+        player.StartBossDoorCrossing();
+        player.InputLocked = true;
+        player.Invincible = true;
+        player.BeginDoorLanding();
+
+        door.OnEndClosing();
+
+        Assert.False(engine.BossBattle);
+        Assert.False(engine.BossIntroducing);
+        Assert.False(player.CrossingBossDoor);
+        Assert.False(player.InputLocked);
+        Assert.False(player.Invincible);
+        Assert.Same(player, engine.Camera.FocusOn);
+    }
+
     [Theory]
     [InlineData("legacy", true)]
     [InlineData("x1-strict", false)]

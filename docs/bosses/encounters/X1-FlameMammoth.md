@@ -11,6 +11,7 @@ The following source notes record the requirements used for that integration.
 - Register an adapter inside `XSharp.Bosses.X1` for the internal controllers. `BaseEngine.AddObjectEvent` consults module registrations before `AddFlameMammoth`, which otherwise replaces the global boss and subscribes to stage victory during map load.
 - Both doors have `secondDoor=true`. Select the matching room before close. For a live actor use `Boss.TryBeginPlacedEncounter(refight)` and suppress the other delayed `StartBossBattle` spawn. Wire `LockPlayer`, `ReleasePlayer`, `StartDefeat` and `EndRefight` to the host. Notify defeat once.
 - Stage 11 gate 83 at (3944,632), `$85:A53D`, starts its 60/10/10 countdown on the first empty check. Keep an enemy or regular slot occupied during admission. After clearance `ClearGate` extends `CameraRight` to 4352 and records checkpoint 5 at camera (4096,512). D-Rex has its own door at X=4344.
+- In the packaged X1/11 test the arena floor is Y=704 and the corridor floor is Y=672. Holding right alone stops at the ledge. A short jump enters the 48-pixel opening. The smoke test now follows the player from the cleared arena through the last door, checks checkpoint 5, and verifies that the camera settles at (4352,512) with the previously suspended boss as the delayed spawn target. See [room handoff](../../levels/boss-room-entry.md) for reload and save coverage.
 
 ## Weapons, contact and immunity
 

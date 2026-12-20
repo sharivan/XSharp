@@ -164,6 +164,20 @@ public sealed class BossMusicTests : IDisposable
     }
 
     [Fact]
+    public void RepeatedDoorAdmissionDoesNotRestartTheIntroduction()
+    {
+        var boss = new ChillPenguin();
+        Set("boss", new DirectBossReference(boss));
+        engine.StartBossBattle();
+        var pending = engine.DelayedAction;
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.DelayedActionFrameCounter))!.SetValue(engine, 12);
+        engine.StartBossBattle();
+        Assert.Equal(12, engine.DelayedActionFrameCounter);
+        Assert.Same(pending, engine.DelayedAction);
+        Assert.Single(played);
+    }
+
+    [Fact]
     public void JediSigmaRetainsItsSharedIntroductionAndSpecializedBattleTrack()
     {
         var boss = new JediSigma();

@@ -6,12 +6,14 @@ intentionally keep `romLoaded` false. A boss door therefore completed its full
 animation and crossing, but never scheduled the boss spawn. The player remained
 input-locked in the arena.
 
-Both shared entry points now require the registered `Boss` only. Their music,
-introduction flags and 64-update spawn delay remain the same. This applies to
-any authored/imported stage using the normal door lifecycle or the specialized
-Sigma entry; it is not a Penguin stage-ID exception. A missing boss remains a
-no-op. The change neither creates missing boss implementations nor replaces
-stage-specific scripted geometry/entry logic.
+The ordinary door first looks for a placed rematch at the current camera
+position. A rematch borrows the encounter slot and gives it back on defeat.
+Otherwise the registered boss controls entry. Most legacy introductions wait
+64 updates, Penguin waits 59, and room-owned introductions schedule a spawn
+on the next update with their own music timing. A repeated door notification
+leaves the active introduction and its timer intact. When no encounter takes
+ownership, the closing door releases the player's controls. The specialized
+Sigma entry retains its separate music and timing.
 
 ## Source-availability audit
 
@@ -30,14 +32,25 @@ convention; they are not used to decide whether an asset-backed boss may start.
 
 `BossMusicTests` now exercises every concrete, parameterless boss type present in
 the core and optional X1/X2/X3 assemblies with `romLoaded` both false and true.
-The current set is 20 types / 40 source-mode cases. Tests check intro selection,
-battle/introduction flags, the delayed callback and its boss target. Existing
-normal/fortress music-loop checks and no-boss cases make 49 cases in this suite.
-Some types are unfinished placeholders: accepting entry does not validate their
-combat implementation.
-Together with the package/reader/resource and game-manager checks, the focused
-suite passed 99 cases. The ordinary Penguin campaign/state smoke also passed
-727 updates after introducing the scripted room test host.
+Tests check intro selection, battle and introduction flags, the delayed
+callback, its target, repeated entry and missing bosses. The door handoff
+tests also check the return of player input in an empty room. Registration
+and scheduling alone do not certify combat for unfinished actors.
+
+### Changing maps and restoring a pending encounter
+
+Unloading a level discards its boss reference, delayed action, gameplay
+freeze and sprite freeze without executing callbacks. A new level can reuse
+the same entity indices. It must never run the previous level's spawn or
+release callback. Snapshot loading reconstructs the saved references,
+exceptions and timers after preparing the package.
+
+The packaged `X1/11 5 --boss-handoff` test walks to the last door from
+checkpoint 5. It saves during opening and verifies that a fresh reload
+cancels the freeze while restoring the snapshot resumes the crossing.
+After admission it repeats the check for the scheduled spawn and asserts
+that only the restored actor receives it at the saved deadline.
+This checks engine lifecycle, without asserting a native delay for D-Rex.
 
 The scripted DX9 runner starts the embedded Penguin at checkpoint 2, walks right
 through the actual imported second-door trigger, observes opening/crossing/

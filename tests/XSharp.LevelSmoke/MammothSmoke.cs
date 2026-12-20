@@ -173,9 +173,31 @@ internal static class MammothSmoke
             if (Consts.ENABLE_OST) Require(music.Last() == 0x1C, "Fortress music did not return.");
             Until(() => engine.CameraConstraintsBox.Right == 4352, 90, "Fortress gate remained closed.");
         }
+        int cleared = frame;
+        if (fortress)
+        {
+            var finalBoss = engine.Boss;
+            var finalDoor = engine.Entities.OfType<BossDoor>().Single(d => d.Origin.X == 4344);
+            input(Keys.RIGHT);
+            try
+            {
+                // The exit corridor starts 32 pixels above the arena floor.
+                Until(() => player.Origin.X >= 3904 && player.Landed, 280, "Exit ledge unreachable.");
+                input(Keys.RIGHT | Keys.JUMP);
+                for (int i = 0; i < 10; i++) Tick();
+                input(Keys.RIGHT);
+                Until(() => finalDoor.State == BossDoorState.OPENING, 360, "Final door unreachable after the refight.");
+            }
+            finally { input(Keys.NONE); }
+            Require(engine.CurrentCheckpoint?.Point == 5 && !engine.BossBattle, "Incorrect final checkpoint or early battle.");
+            Until(() => engine.BossBattle, 500, "Final door failed to admit the encounter.");
+            Require(ReferenceEquals(engine.Boss, finalBoss) && ReferenceEquals(engine.DelayedAction?.Target, finalBoss)
+                && engine.BossIntroducing && camera.LeftTop == new Vector(4352, 512),
+                "Final door targeted a different boss.");
+        }
         Console.WriteLine(JsonSerializer.Serialize(new
         {
-            mammoth = true, fortress, admission, approach, filled, battle, landing, reversal, splash, fire, cleared = frame,
+            mammoth = true, fortress, admission, approach, filled, battle, landing, reversal, splash, fire, cleared, frame,
             noRom = engine.ROMPath == null
         }));
         return 0;

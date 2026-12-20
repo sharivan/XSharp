@@ -526,13 +526,15 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         if (StartBossBattle)
         {
             Engine.StartBossBattle();
+            if (Engine.BossBattle)
+                return;
         }
-        else
-        {
-            var player = Engine.Player;
-            player.Invincible = false;
-            player.Blinking = false;
-            player.InputLocked = false;
-        }
+
+        // An optional encounter may be absent from this content package.
+        // Only an admitted battle takes ownership of the input lock.
+        var player = Engine.Player;
+        player.Invincible = false;
+        player.Blinking = false;
+        player.InputLocked = false;
     }
 }

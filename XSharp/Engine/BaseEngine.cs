@@ -2908,9 +2908,18 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         delayedConsoleInputs.Clear();
         LevelAssetsPrecached = false;
         UnloadLevelLogic();
-        // Battle flags belong to this level instance, not to the game/session.
-        BossBattle = false;
-        BossIntroducing = false;
+        // Cancel work owned by the old room without invoking its callbacks.
+        // A snapshot restore reinstates the saved timers after loading the map.
+        boss = null;
+        BossBattle = BossIntroducing = false;
+        DelayedAction = null;
+        DelayedActionFrames = DelayedActionFrameCounter = 0;
+        FreezingSprites = false;
+        FreezingSpritesFrames = FreezingSpritesFrameCounter = 0;
+        OnFreezeSpritesComplete = null;
+        Freezing = false;
+        FreezingFrames = FreezingFrameCounter = FreezeFrameCounter = 0;
+        OnFreezeComplete = null;
         // The password owns the stage after X leaves. The session can still
         // change before the next spawn, including through a snapshot restore.
         int livesWithoutPlayer = IntroPasswordScreen != null ? GameManager?.Context.Lives ?? lastLives : X_INITIAL_LIVES;
@@ -6674,6 +6683,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     internal void StartBossBattle()
     {
+        // A second door notification must not restart a running introduction
+        // or replace the active rematch with the dormant final encounter.
+        if (BossBattle)
+            return;
+
         if (Camera is { } camera)
             foreach (var occupant in aliveEntities.OfType<Boss>())
                 if (occupant.IsDoorRematchAt(camera.LeftTop) && TryBeginPlacedBoss(occupant, true))
