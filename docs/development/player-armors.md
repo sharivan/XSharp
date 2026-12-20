@@ -107,6 +107,32 @@ cheat convars according to the console's existing policy.
 
 ## Environment/convar association
 
+The [strict demo](../player-profiles.md) applies its X1 gameplay rules
+without clearing the equipment supplied by a player asset. For each slot the
+explicit environment setting wins over `initialArmor`. An absent setting
+leaves the slot alone. A value of `none` removes the piece.
+
+With the corresponding desktop builds available, `tools/Test-Regressions.ps1`
+runs these muted checks through LevelSmoke.
+
+- `demo-unarmored` checks default equipment, the strict dash restriction and
+  the X1 Legs reward. On a deferred landing during the placed capsule exit,
+  the last falling update must be followed by animated walking with zero
+  vertical velocity.
+- `demo-penguin-capsule-release` and `demo-penguin-capsule-walkout` exercise
+  the exported Penguin map with Right released and held during entry.
+  The camera crosses the placement column from the left. A direct jump to
+  the center can bypass that column after the initial scan. The tests place
+  the player inside the open capsule and check the exit animation. They do
+  not establish full movie parity.
+- `demo-initial-armor` mounts a test-only player profile alongside common and
+  X1 assets. It verifies a retained helmet, an explicit empty arm slot, an
+  enhanced X3 body and X1 boots, with cheats off. Removing the boots and
+  equipping arms must survive a checkpoint reload.
+- `sandbox-startup-map-switch` uses X3 arms, enhanced boots and Z-Saber from
+  the environment. It checks the level loader used by F8 across Buffalo,
+  Penguin and Buffalo again. It does not automate the Windows dialog.
+
 The console previously had no generic environment binding. `ConVar.EnvironmentVariable`
 now declares an explicit association; the trusted host calls
 `Console.ApplyEnvironment()` after profile/host configuration and before entity

@@ -255,9 +255,19 @@ requires X1 Legs specifically. The ordinary `x1` profile still allows mixed
 boots, as required by general fangame use. `BaseEngine.CanPlayerDash` is the
 source-aware admission used by both button and command dash.
 
-XSharpDemo selects the strict bundle and clears initial equipment after startup
-convar imports. Acquired parts persist through later checkpoint reloads. Its
-native Legs capsule unlocks dash through the normal equipment reward API.
+XSharpDemo selects the strict bundle. By default X starts unequipped and
+unlocks dash through the Legs capsule. An explicit player asset can supply
+`initialArmor`. Launch variables override individual slots once before the
+first map loads. The current equipment survives checkpoint reloads, including
+parts acquired or removed after startup.
+
+For example, set `XSHARP_ARMOR_LEGS=x1` to start the demo with dash.
+Set `XSHARP_ARMOR_LEGS=none` to clear boots supplied by the profile.
+Equipping X2 or X3 boots leaves strict X1 dash locked. See the
+[slot and convar table](development/player-armors.md#environmentconvar-association).
+The demo continues to load only common and X1 packages by default.
+A mixed loadout does not install optional game content.
+
 LevelSandbox's X1 Visual Studio debug profiles select this bundle with
 `XSHARP_PLAYER=x1-strict`, `XSHARP_PHYSICS=x1-strict` and
 `XSHARP_BUSTER=x1-strict`. No Sandbox code

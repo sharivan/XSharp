@@ -16,15 +16,15 @@ internal static class PenguinCapsuleWalkoutSmoke
             e.Game == XSharp.Engine.Content.OriginalGame.X1 && e.Part == ArmorParts.Legs);
         var player = engine.Player;
         player.NoClip = true; player.Origin = capsule.Origin + new Vector(-64, 14);
-        engine.Camera.NoConstraints = true;
-        engine.Camera.MoveToLeftTop(capsule.Origin - new Vector(128, 112), new Vector(32767, 32767));
+        X1CapsuleWorldSmoke.ApproachCapsule(engine, capsule);
         for (int i = 0; i < 180; i++) Tick();
         player.NoClip = false; player.StopMoving();
         bool entered = false, complete = false;
-        var frames = new HashSet<int>(); var trace = new List<object>();
+        var walkout = new X1CapsuleWorldSmoke.WalkoutCheck(); var trace = new List<object>();
         for (int i = 0; i < 3000; i++)
         {
             Tick(holdRight || !entered ? Keys.RIGHT : Keys.NONE);
+            walkout.Observe(player, capsule);
             if (capsule.X1Dialogue is { } dialogue) dialogue.InputOverride = Keys.START;
             if (!entered && capsule.X1ControlState?.Phase == X1ArmorCapsuleWorldControl.Phase.Open &&
                 capsule.PlayerScene?.Phase == X1CapsulePlayerScene.ScenePhase.Released)
@@ -41,23 +41,18 @@ internal static class PenguinCapsuleWalkoutSmoke
                 WalkoutEntry: 2, WalkoutRemaining: < 35 } walk)
             {
                 trace.Add(new { walk.WalkoutRemaining, state=player.State.ToString(), x=player.Origin.X.ToString(),
-                    y=player.Origin.Y.ToString(), vx=player.Velocity.X.ToString(), floor=player.Landed,
+                    y=player.Origin.Y.ToString(), vx=player.Velocity.X.ToString(), vy=player.Velocity.Y.ToString(), floor=player.Landed,
                     animation=player.CurrentAnimation?.Name, frame=player.CurrentAnimation?.CurrentFrame,
                     running=player.CurrentAnimation?.Animating });
-                if (player.Landed && player.Velocity.X > 0)
-                {
-                    if (!player.Walking || player.CurrentAnimation?.Animating != true)
-                        throw new InvalidOperationException("Penguin boots exit slides: " + JsonSerializer.Serialize(trace));
-                    frames.Add(player.CurrentAnimation.CurrentFrame);
-                }
             }
             if (capsule.X1ControlState?.Phase == X1ArmorCapsuleWorldControl.Phase.WaitForDespawn)
             { complete = true; break; }
         }
-        if (!complete || frames.Count < 2)
+        if (!complete || !entered)
             throw new InvalidOperationException("Native Penguin capsule did not animate walking: " + JsonSerializer.Serialize(new { complete, entered, phase=capsule.X1ControlState?.Phase.ToString(), trace }));
+        walkout.Verify(capsule);
         Console.WriteLine(JsonSerializer.Serialize(new { penguinCapsuleWalkout=true, strictX1=true,
-            animatedFrames=frames.Count, holdRight, nativeMap=true, complete, trace, muted=true, noRom=engine.ROMPath==null }));
+            animatedFrames=walkout.AnimatedFrames, holdRight, nativeMap=true, complete, trace, muted=true, noRom=engine.ROMPath==null }));
         return 0;
     }
 }

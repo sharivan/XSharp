@@ -16,6 +16,7 @@
     <Compile Include="../../XSharp.LevelSandbox/SandboxLevelSelector.cs" Link="Sandbox/SandboxLevelSelector.cs" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="demo-armor.json" LogicalName="Profiles/Tests/demo-armor.json" />
     <None Include="../../docs/enemies/native/captures/amenhopper-terrain-service-tiles.csv" Link="Fixtures/AmenhopperTerrain.csv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

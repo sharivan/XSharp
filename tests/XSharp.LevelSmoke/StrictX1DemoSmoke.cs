@@ -6,6 +6,41 @@ using Keys = XSharp.Engine.Keys;
 
 internal static class StrictX1DemoSmoke
 {
+    internal static int RunStartupArmor(BaseEngine engine)
+    {
+        var expected = new ArmorLoadout
+        {
+            Helmet = new(OriginalGame.X1),
+            Body = new(OriginalGame.X3, Enhanced: true),
+            Legs = new(OriginalGame.X1)
+        };
+        Verify(expected, "first map");
+        for (int i = 0; i < 240; ++i) BaseEngine.RunSingleFrame();
+        Verify(expected, "player spawn");
+
+        engine.EquipArmor(ArmorParts.Legs, null);
+        engine.EquipArmor(ArmorParts.Arms, new(OriginalGame.X1));
+        engine.ReloadLevel();
+        for (int i = 0; i < 240; ++i) BaseEngine.RunSingleFrame();
+        Verify(expected with { Legs = null, Arms = new(OriginalGame.X1) }, "checkpoint reload");
+        Console.WriteLine("PASS strict X1 profile, mixed initial equipment, convar precedence and checkpoint reload.");
+        return 0;
+
+        void Verify(ArmorLoadout loadout, string stage)
+        {
+            if (engine.PlayerProfile.Name != "x1-strict" || engine.PlayerBuster.SourceGame != OriginalGame.X1 ||
+                engine.PlayerPhysics != PlayerProfile.X1Strict.Physics || engine.Console.Cheats ||
+                engine.PlayerArmorEquipment != loadout || engine.CanPlayerDash != (loadout.Legs?.Game == OriginalGame.X1))
+                throw new InvalidOperationException($"Unexpected demo settings at {stage}: {engine.PlayerArmorEquipment}, dash={engine.CanPlayerDash}, cheats={engine.Console.Cheats}.");
+            foreach (var slot in new[] { ArmorParts.Helmet, ArmorParts.Body, ArmorParts.Arms, ArmorParts.Legs })
+            {
+                string key = "player_armor_" + slot.ToString().ToLowerInvariant();
+                if (engine.Console.Variables[key].String != (loadout.Get(slot)?.ToString() ?? "none"))
+                    throw new InvalidOperationException($"Stale {key} at {stage}.");
+            }
+        }
+    }
+
     internal static int Run(BaseEngine engine, Action<Keys> input)
     {
         void Require(bool value, string message) { if (!value) throw new InvalidOperationException(message); }

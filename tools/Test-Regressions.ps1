@@ -51,6 +51,31 @@ try {
         if ($code -ne 0) { Get-Content -LiteralPath $log -Tail 35; throw "$Name failed ($code). See $log" }
         Get-Content -LiteralPath $log -Tail 3
     }
+    function Invoke-PlayerStartupTest([string]$Name, [string[]]$Options, [hashtable]$Settings) {
+        # Isolate launch overrides without changing the caller's environment.
+        $prior = @{}
+        try {
+            $keys = @('XSHARP_PLAYER','XSHARP_PHYSICS','XSHARP_BUSTER','XSHARP_COMMON_AUDIO','XSHARP_PAUSE_MENU',
+                'XSHARP_WEAPONS','XSHARP_WEAPON','XSHARP_ARMOR_ABILITY','XSHARP_MUTE_AUDIO','XSHARP_CVAR_SV_CHEATS',
+                'XSHARP_Z_SABER','XSHARP_HADOUKEN','XSHARP_SHORYUKEN','XSHARP_PLAYER_MAX_HEALTH')
+            foreach ($part in 'HELMET','BODY','ARMS','LEGS') { $keys += "XSHARP_ARMOR_$part" }
+            foreach ($property in 'ARMOR_HELMET','ARMOR_BODY','ARMOR_ARMS','ARMOR_LEGS','MAX_HEALTH',
+                'Z_SABER','HADOUKEN','SHORYUKEN','WEAPONS','WEAPON') { $keys += "XSHARP_CVAR_PLAYER_$property" }
+            foreach ($key in $keys) {
+                $prior[$key] = [Environment]::GetEnvironmentVariable($key, 'Process')
+                if ($null -eq $Settings[$key]) { Remove-Item -LiteralPath "Env:$key" -ErrorAction SilentlyContinue }
+                else { [Environment]::SetEnvironmentVariable($key, $Settings[$key], 'Process') }
+            }
+            $env:XSHARP_MUTE_AUDIO = '1'
+            Invoke-RegressionPhase $Name 'dotnet' (@($env:XSHARP_TEST_LEVEL_SMOKE) + $Options)
+        }
+        finally {
+            foreach ($key in $prior.Keys) {
+                if ($null -eq $prior[$key]) { Remove-Item -LiteralPath "Env:$key" -ErrorAction SilentlyContinue }
+                else { [Environment]::SetEnvironmentVariable($key, $prior[$key], 'Process') }
+            }
+        }
+    }
     # Native menu/resource lifecycle tests use the host's existing assets rather
     # than duplicating regenerated audio into every test output directory.
     foreach ($key in 'XSHARP_TEST_GRAPHICS_HOST','XSHARP_TEST_LEVEL_SMOKE') {
@@ -81,6 +106,24 @@ try {
             $env:XSHARP_BUSTER = 'x1'
             $env:XSHARP_MUTE_AUDIO = '1'
             $demoAssets = @("--content-root=$demoRoot", "--asset-package=$(Join-Path $demoRoot 'XSharp.Assets.X1.dll')")
+            Invoke-PlayerStartupTest 'demo-unarmored' (@('--penguin','0','--demo-assets-only','--demo-strict-x1') + $demoAssets) @{}
+            Invoke-PlayerStartupTest 'demo-penguin-capsule-release' (@(
+                '--penguin','0','--demo-assets-only','--penguin-capsule-walkout'
+            ) + $demoAssets) @{}
+            Invoke-PlayerStartupTest 'demo-penguin-capsule-walkout' (@(
+                '--penguin','0','--demo-assets-only','--penguin-capsule-walkout','--hold-right'
+            ) + $demoAssets) @{}
+            Invoke-PlayerStartupTest 'demo-initial-armor' (@(
+                '--penguin','0','--demo-assets-only','--demo-initial-armor',
+                "--asset-package=$((Resolve-Path -LiteralPath $env:XSHARP_TEST_LEVEL_SMOKE).Path)",
+                '--player-profile-asset=Profiles/Tests/demo-armor.json'
+            ) + $demoAssets) @{
+                XSHARP_CVAR_SV_CHEATS = '0'
+                XSHARP_ARMOR_LEGS = 'x1'
+                XSHARP_CVAR_PLAYER_ARMOR_LEGS = 'x3'
+                XSHARP_ARMOR_ARMS = 'none'
+                XSHARP_CVAR_PLAYER_ARMOR_BODY = 'x3:enhanced'
+            }
             Invoke-RegressionPhase 'demo-penguin-native-audio' 'dotnet' (@(
                 $env:XSHARP_TEST_LEVEL_SMOKE, '--penguin', '0', '--penguin-native-audio'
             ) + $demoAssets)
@@ -106,6 +149,18 @@ try {
             "--asset-package=$(Join-Path $graphicsHost 'XSharp.Assets.X2.dll')",
             "--asset-package=$(Join-Path $graphicsHost 'XSharp.Assets.X3.dll')"
         )
+        Invoke-PlayerStartupTest 'sandbox-startup-map-switch' @(
+            (Join-Path $sandboxLevels 'X3/02.xlevel'), '0', '--sandbox-profile-switch', '--startup-from-environment',
+            "--switch-level=$(Join-Path $sandboxLevels 'X1/08.xlevel')", "--content-root=$graphicsHost",
+            "--asset-package=$(Join-Path $graphicsHost 'XSharp.Assets.X1.dll')",
+            "--asset-package=$(Join-Path $graphicsHost 'XSharp.Assets.X2.dll')",
+            "--asset-package=$(Join-Path $graphicsHost 'XSharp.Assets.X3.dll')"
+        ) @{
+            XSHARP_PLAYER = 'x3'
+            XSHARP_Z_SABER = '1'
+            XSHARP_ARMOR_LEGS = 'x3:enhanced'
+            XSHARP_CVAR_PLAYER_ARMOR_ARMS = 'x3'
+        }
         $inventoryEnvironment = @{}
         try {
             foreach ($key in 'XSHARP_CVAR_PLAYER_WEAPONS','XSHARP_WEAPONS','XSHARP_WEAPON','XSHARP_ARMOR_ABILITY','XSHARP_ARMOR_ARMS') {

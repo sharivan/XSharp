@@ -116,7 +116,7 @@ internal static class Program
                 }
                 if (args.FirstOrDefault(a => a.StartsWith("--settings-profile=")) is { } settingsProfile)
                     host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.FromName(settingsProfile[19..]);
-                if (args.Contains("--sandbox-profile-switch"))
+                if (args.Contains("--sandbox-profile-switch") && !args.Contains("--startup-from-environment"))
                 {
                     host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X3;
                     host.PlayerHasZSaber = true;
@@ -209,6 +209,8 @@ internal static class Program
                 throw new InvalidOperationException("Production level load acquired a ROM dependency.");
             for (int channel = 0; channel < 8; channel++)
                 engine.GetSoundChannelByIndex(channel).Volume = 0;
+            if (args.Contains("--demo-initial-armor"))
+                return StrictX1DemoSmoke.RunStartupArmor(engine);
             if (args.Contains("--x1-checkpoint-background"))
                 return LevelAnimationSmoke.RunCheckpointBackground(engine);
             if (args.Contains("--fortress-platforms"))
@@ -347,7 +349,8 @@ internal static class Program
                   return PauseSettingsSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys,
                       callback => ((ScriptedLevelEngine)engine).BeforePresent = callback, capturePath);
             if (args.Contains("--sandbox-profile-switch"))
-                return SandboxProfileSwitchSmoke.Run(engine, file!, args.First(a => a.StartsWith("--switch-level="))[15..]);
+                return SandboxProfileSwitchSmoke.Run(engine, file!, args.First(a => a.StartsWith("--switch-level="))[15..],
+                    args.Contains("--startup-from-environment"));
             if (args.Contains("--player-health-settings"))
                 return PlayerHealthSettingsSmoke.Run(engine);
             if (args.Contains("--demo-strict-x1"))

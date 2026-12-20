@@ -13,6 +13,55 @@ internal static class X1CapsuleWorldSmoke
 {
     private static void Require(bool condition, string message)
     { if (!condition) throw new InvalidOperationException(message); }
+
+    internal sealed class WalkoutCheck
+    {
+        private readonly HashSet<int> frames = new();
+        private bool descending, pendingTouchdown;
+
+        public int AnimatedFrames => frames.Count;
+
+        public void Observe(XSharp.Engine.Entities.Player player, ArmorCapsule capsule)
+        {
+            var acquisition = capsule.X1ControlState?.Acquisition;
+            bool walkingOut = acquisition is { Phase: X1ArmorCapsuleAcquisitionControl.Phase.Walkout,
+                WalkoutEntry: 2, WalkoutRemaining: < 35 };
+            if (pendingTouchdown)
+                Require(player.Landed && player.Velocity.Y == 0 && player.Velocity.X > 0 &&
+                    player.Walking && player.CurrentAnimation?.Animating == true,
+                    $"X1 {capsule.Part} did not resume walking on the update after floor contact.");
+
+            // Strict X1 latches floor contact while FALL still retains its vertical speed.
+            // Allow only that transition and require animated walking on the very next tick.
+            pendingTouchdown = walkingOut && descending && player.Physics.DeferFlatFloorContact &&
+                player.Landed && player.Falling && player.Velocity.Y > 0 && player.Velocity.X > 0;
+            descending = player.Falling && !player.Landed && player.Velocity.Y > 0;
+            if (!walkingOut || !player.Landed || player.Velocity.X == 0 || pendingTouchdown) return;
+
+            Require(player.Walking && player.CurrentAnimation?.Animating == true,
+                $"X1 {capsule.Part} acquisition walkout slid: state={player.State}, animation={player.CurrentAnimation?.Name}, velocity={player.Velocity}, input={player.Keys}.");
+            frames.Add(player.CurrentAnimation!.CurrentFrame);
+        }
+
+        public void Verify(ArmorCapsule capsule) =>
+            Require(!pendingTouchdown && frames.Count > 1, $"X1 {capsule.Part} did not animate its grounded exit walk.");
+    }
+
+    internal static void ApproachCapsule(BaseEngine engine, ArmorCapsule capsule)
+    {
+        // Centering the camera immediately skips the entering 32-pixel column.
+        int boundary = (capsule.Origin.X.Floor() & ~31) - 256;
+        engine.Camera.FocusOn = null!;
+        engine.Camera.NoConstraints = true;
+        const int halfWidth = 128;
+        engine.Camera.SetOrigin(new Vector(boundary - 1 + halfWidth, capsule.Origin.Y), false);
+        BaseEngine.RunSingleFrame();
+        Require(!capsule.Alive && !capsule.Spawning, "Capsule spawned before its camera column.");
+        engine.Camera.SetOrigin(new Vector(boundary + halfWidth, capsule.Origin.Y), false);
+        BaseEngine.RunSingleFrame();
+        engine.Camera.MoveToLeftTop(capsule.Origin - new Vector(128, 112), new Vector(32767, 32767));
+    }
+
     internal static int ValidateNativePlacement(BaseEngine engine)
     {
         Require(engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X1 && engine.CurrentLevel is 2 or 4 or 5 or 8,
@@ -26,8 +75,7 @@ internal static class X1CapsuleWorldSmoke
         Require(capsule.RequireStrictX1Dash == (engine.CurrentLevel == 8), "Native boots capsule lost its configurable strict-player gate.");
         engine.Player.NoClip = true;
         engine.Player.Origin = capsule.Origin + new Vector(-60, 0);
-        engine.Camera.NoConstraints = true;
-        engine.Camera.MoveToLeftTop(capsule.Origin - new Vector(128, 112), new Vector(32767, 32767));
+        ApproachCapsule(engine, capsule);
         for (int i = 0; i < 180; i++) BaseEngine.RunSingleFrame();
         if (engine.CurrentLevel == 8 && (engine.PlayerProfile.Name != "x1-strict" || engine.CanPlayerDash))
         {
@@ -75,10 +123,11 @@ internal static class X1CapsuleWorldSmoke
                 DialogueEntity = custom, KillOnOffscreen = false, CameraTarget = (Vector?)(engine.Camera.LeftTop + new Vector(16, 0)) }).Target;
             capsule.Spawn(); bool entered = false, savedLight = false, savedBeam = false, completed = false;
             bool sawWindow = false, sawCapture = false, sawCelebration = false;
-            var exitWalkFrames = new HashSet<int>();
+            var walkout = new WalkoutCheck();
             for (int update = 0; update < 2400; update++)
             {
                 Tick(); totalUpdates++;
+                walkout.Observe(player, capsule);
                 if (capsule.X1ControlState?.Phase == X1ArmorCapsuleWorldControl.Phase.Idle)
                     player.Origin = origin + new Vector(-30, 14);
                 if (capsule.X1Dialogue is { } hud) { hud.InputOverride = Keys.START; sawWindow = true; }
@@ -93,13 +142,6 @@ internal static class X1CapsuleWorldSmoke
                 }
                 sawCapture |= capsule.Acquiring;
                 sawCelebration |= capsule.PlayerScene?.Phase == X1CapsulePlayerScene.ScenePhase.Celebration;
-                if (capsule.X1ControlState?.Acquisition is { Phase: X1ArmorCapsuleAcquisitionControl.Phase.Walkout,
-                    WalkoutEntry: 2, WalkoutRemaining: < 35 } && player.Landed && player.Velocity.X != 0)
-                {
-                    Require(player.Walking && player.CurrentAnimation?.Animating == true,
-                        $"X1 {sequence} acquisition walkout slid: state={player.State}, animation={player.CurrentAnimation?.Name}, velocity={player.Velocity}, input={player.Keys}.");
-                    exitWalkFrames.Add(player.CurrentAnimation!.CurrentFrame);
-                }
                 if (!savedLight && engine.Entities.OfType<X1ArmorCapsuleHologramEffect>()
                     .Any(e => e.ControlState?.Phase == X1ArmorCapsuleHologramControl.Phase.Materialize))
                 { RoundTrip(); savedLight = true; }
@@ -117,7 +159,7 @@ internal static class X1CapsuleWorldSmoke
             }
             Require(completed && entered && sawWindow && sawCapture && sawCelebration && savedLight && savedBeam,
                 $"X1 {sequence} did not complete its placed scene: {JsonSerializer.Serialize(capsule.X1ControlState)}.");
-            Require(exitWalkFrames.Count > 1, $"X1 {sequence} did not animate its grounded exit walk.");
+            walkout.Verify(capsule);
             Require(engine.PlayerArmorParts == capsule.Part && !player.InputLocked && !player.Invincible && player.GodMode,
                 "X1 world capsule lost its marker reward or restored the wrong player flags.");
             Require(engine.CameraConstraintsBox == bounds, "X1 acquisition changed restored camera constraints.");
