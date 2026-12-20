@@ -74,6 +74,25 @@ PreserveVelocity defaults to false, clearing the sprite's velocity and external
 velocity. A mounted player is skipped to avoid separating the rider from the
 vehicle. The map author is responsible for a clear exit and any camera changes.
 
+## Initial enable state
+
+A controller or trigger establishes its initial state before publishing its
+spawn output. An authored Enabled=false keeps it disabled. Where available,
+StartDisabled=true or StartEnabled=false also keeps it disabled, even if
+an editor wrote Enabled=true alongside the startup flag. Use Enable after
+spawn to change that state.
+
+Logical controllers publish OnEnabled and OnDisabled only on changes made
+at runtime. Loading a disabled logic_timer no longer queues both signals
+before its first update. An explicit Enable in a spawn callback still emits
+OnEnabled and remains effective when initialization finishes. The separate
+OnSpawn signal retains its own timing, including the deferred logic_relay
+output.
+
+ControllerStartupTests covers timer, branch, relay, counter, script,
+palette controller and contact volume startup. The output tests bind the
+controllers to a counter before finishing the deferred spawn.
+
 ## Controller checks
 
 * `logic_gate` evaluates AND, OR, NOT (input A), NAND, NOR, XOR and XNOR.

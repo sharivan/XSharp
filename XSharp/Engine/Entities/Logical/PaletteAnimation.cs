@@ -86,6 +86,8 @@ public sealed class PaletteAnimation : LogicalEntity
         data = definition;
     }
     [Input] public void Reset() { clock.Reset(StartFrame, InitialDelay); lastForeground = lastBackground = null; }
+    protected override bool StartsEnabled => GetConfigurationValue(nameof(StartEnabled), StartEnabled);
+
     protected override void OnSpawn()
     {
         base.OnSpawn();
@@ -94,7 +96,6 @@ public sealed class PaletteAnimation : LogicalEntity
             bool acquired = Engine.GameManager?.Context.WeaponEnergy.ContainsKey(AlternateWeapon) == true;
             data = Engine.LevelPalettePrograms[acquired ? AlternateProgram : Program];
         }
-        Enabled = StartEnabled;
         KillOnOffscreen = false;
         CheckTouchingEntities = false;
         Reset();

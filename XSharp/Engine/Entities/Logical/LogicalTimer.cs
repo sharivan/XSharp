@@ -74,10 +74,11 @@ public class LogicalTimer : LogicalEntity
         private set => SetConfigurationValue(nameof(NextHigh), value);
     }
 
+    protected override bool StartsEnabled => !StartDisabled;
+
     protected override void OnPostSpawn()
     {
         base.OnPostSpawn();
-        if (StartDisabled) Disable();
         if (UpDown) NextHigh = false;
         if (UseRandomTime || RefireTime != 0) ResetTimer();
     }

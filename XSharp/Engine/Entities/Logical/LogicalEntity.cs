@@ -27,11 +27,16 @@ public abstract class LogicalEntity : Entity, IEnableDisable
         return Box.EMPTY_BOX;
     }
 
+    protected virtual bool StartsEnabled => true;
+
+    protected override bool RestorePropertyOnSpawn(string name) =>
+        name != nameof(Enabled) && base.RestorePropertyOnSpawn(name);
+
     protected override void OnSpawn()
     {
+        // Establish initial state silently. Only runtime changes emit OnEnabled/OnDisabled.
+        enabled = StartsEnabled && GetConfigurationValue(nameof(Enabled), true);
         base.OnSpawn();
-
-        Enabled = true;
     }
 
     public void SetEnabled(bool value)

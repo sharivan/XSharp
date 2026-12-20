@@ -38,6 +38,8 @@ public class MathCounter : LogicalEntity
     [Property(Alias = "max")] public float MaxValue { get; set; } = 100;
     [Property] public bool StartDisabled { get; set; }
 
+    protected override bool StartsEnabled => !GetConfigurationValue(nameof(StartDisabled), StartDisabled);
+
     protected override void OnPostSpawn()
     {
         // Apply the authored Value and limits before initializing, independent
@@ -51,7 +53,6 @@ public class MathCounter : LogicalEntity
             (MinValue, MaxValue) = (MaxValue, MinValue);
         float start = GetConfigurationValue(nameof(Value), InitialValue);
         value = Valid(start) ? Clamp(start) : 0;
-        if (StartDisabled) Disable();
     }
 
     private bool HasLimits => MinValue != 0 || MaxValue != 0;

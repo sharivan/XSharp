@@ -525,15 +525,20 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
     /// <summary>Persist configuration for both snapshot continuation and proximity respawn without adding positional snapshot fields.</summary>
     protected void SetConfigurationValue<T>(string name, T value) => initParams[name] = value;
 
-    protected internal void ResetFromInitParams() => ApplyInitParams(preserveOrigin: false);
+    protected internal void ResetFromInitParams() => ApplyInitParams(postSpawn: false);
 
-    private void ApplyInitParams(bool preserveOrigin)
+    // Some values are already resolved by a controller before its spawn output.
+    // Camera event slots also retain the position and subpixels set by the event.
+    protected virtual bool RestorePropertyOnSpawn(string name) =>
+        name != nameof(Origin) || !(UseX1CameraEventSlot || UseX3CameraEventSlot);
+
+    private void ApplyInitParams(bool postSpawn)
     {
         var type = GetType();
         foreach (var kv in initParams)
         {
             string name = kv.Key;
-            if (preserveOrigin && name == nameof(Origin))
+            if (postSpawn && !RestorePropertyOnSpawn(name))
                 continue;
             object value = kv.Value;
 
@@ -1195,9 +1200,7 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
         Alive = true;
         Dead = false;
 
-        // The camera event has already set the placement and any reused
-        // subpixels. The map origin remains unchanged for the next spawn.
-        ApplyInitParams(preserveOrigin: UseX1CameraEventSlot || UseX3CameraEventSlot);
+        ApplyInitParams(postSpawn: true);
 
         UpdatePartition(true);
     }

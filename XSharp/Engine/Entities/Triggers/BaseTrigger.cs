@@ -83,10 +83,13 @@ public abstract class BaseTrigger : Entity, IEnableDisable
         protected set;
     } = 0;
 
+    protected override bool RestorePropertyOnSpawn(string name) =>
+        name != nameof(Enabled) && base.RestorePropertyOnSpawn(name);
+
     protected override void OnSpawn()
     {
         Triggers = 0;
-        if (StartDisabled) Disable();
+        if (StartDisabled || !GetConfigurationValue(nameof(Enabled), true)) Disable();
         base.OnSpawn();
     }
 

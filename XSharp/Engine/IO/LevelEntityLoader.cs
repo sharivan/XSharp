@@ -324,7 +324,7 @@ internal static class LevelEntityLoader
                 {
                     var script = engine.AddLogicScript(id, target);
                     script.ThinkFunction = think;
-                    // Spawn is deferred: initialize Enabled through init parameters to survive PostSpawn reset.
+                    // StartEnabled also guards level events delivered before the deferred spawn.
                     script.StartEnabled = enabled;
                     script.ReceiveLevelEvents = levelEvents;
                     ApplyMetadata(script, properties, editorTarget, outputIdentity);

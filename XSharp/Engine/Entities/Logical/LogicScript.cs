@@ -74,17 +74,13 @@ public class LogicScript : LogicalEntity
         base.Spawn();
     }
 
+    protected override bool StartsEnabled => GetConfigurationValue(nameof(StartEnabled), StartEnabled);
+
     protected override void OnSpawn()
     {
         base.OnSpawn();
         KillOnOffscreen = false;
         CheckTouchingEntities = false;
-    }
-
-    protected override void OnPostSpawn()
-    {
-        base.OnPostSpawn();
-        Enabled = StartEnabled;
     }
 
     private ScriptSession Session()

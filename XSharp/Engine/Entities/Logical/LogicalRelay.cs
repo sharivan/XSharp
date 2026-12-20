@@ -18,11 +18,12 @@ public class LogicalRelay : LogicalEntity
     private long spawnOutputFrame = -1;
     public bool WaitingForRefire => waitingForRefire;
 
+    protected override bool StartsEnabled => !GetConfigurationValue(nameof(StartDisabled), StartDisabled);
+
     protected override void OnSpawn()
     {
         waitingForRefire = false;
         base.OnSpawn();
-        if (StartDisabled) Disable();
     }
 
     protected override void FireSpawnOutput()
