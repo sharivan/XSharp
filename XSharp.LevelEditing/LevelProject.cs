@@ -193,6 +193,23 @@ public sealed class ProjectEntity
     /// <summary>Opaque adapter data retained from imports; never presented as authoring keyvalues.</summary>
     public JsonObject RuntimeProperties { get; set; } = [];
     public List<EntityOutput> Outputs { get; set; } = [];
+    /// <summary>Move the marker and its world-space volumes as one edit. Local Bounds stay relative.</summary>
+    public void MoveTo(double x, double y)
+    {
+        foreach (var pair in Properties)
+        {
+            if (pair.Value is not JsonObject box ||
+                !(pair.Key.Equals("Hitbox", StringComparison.OrdinalIgnoreCase) ||
+                  pair.Key is "boundingBox" or "boudingBox")) continue;
+            var origin = box["origin"];
+            box["origin"] = ProjectTemplate.Position(
+                LevelSettingsEditor.Number(origin?["x"]) + x - X,
+                LevelSettingsEditor.Number(origin?["y"]) + y - Y);
+        }
+        X = x;
+        Y = y;
+    }
+
     [JsonIgnore] public string TargetName => Properties["targetname"]?.GetValue<string>() ?? "";
 }
 public sealed class EntityOutput

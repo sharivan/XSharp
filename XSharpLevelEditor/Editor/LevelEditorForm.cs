@@ -442,7 +442,8 @@ public partial class LevelEditorForm : Form
     {
         if (document == null || catalogList.SelectedItem is not CatalogItem item)
             return;
-        var entity = new ProjectEntity { ClassName = item.ClassName, X = p.X / 8 * 8, Y = p.Y / 8 * 8, Properties = (JsonObject) item.Defaults.DeepClone() };
+        var entity = new ProjectEntity { ClassName = item.ClassName, Properties = (JsonObject) item.Defaults.DeepClone() };
+        entity.MoveTo(p.X / 8 * 8, p.Y / 8 * 8);
         if (item.ClassName == "logic_script")
         {
             if (!document.Assets.TryGetValue("scripts/scripts.json", out var definitions))
@@ -499,15 +500,7 @@ public partial class LevelEditorForm : Form
             return;
         var clone = LevelProject.Clone(source);
         clone.Id = Guid.NewGuid();
-        clone.X = canvasPosition.X;
-        clone.Y = canvasPosition.Y;
-        // Imported camera locks carry world-space activation bounds; other configurable hitboxes are local.
-        foreach (string key in new[] { "boundingBox", "boudingBox", "Hitbox" })
-            if (clone.Properties[key] is JsonObject box)
-            {
-                var bounds = LevelSettingsEditor.Bounds(box);
-                clone.Properties[key] = LevelSettingsEditor.Box(bounds with { X = bounds.X + clone.X - source.X, Y = bounds.Y + clone.Y - source.Y });
-            }
+        clone.MoveTo(canvasPosition.X, canvasPosition.Y);
         foreach (var o in clone.Outputs)
             o.Id = Guid.NewGuid();
         document.AddEntity(clone);

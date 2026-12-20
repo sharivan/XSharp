@@ -349,7 +349,7 @@ internal sealed partial class MapCanvas : AcceleratedViewport
                 {
                     var p = dragEntity.Value;
                     if (p.X != oldX || p.Y != oldY)
-                        Document.UpdateEntity(SelectedEntity.Value, t => { t.X = p.X; t.Y = p.Y; }, "Move entity");
+                        Document.UpdateEntity(SelectedEntity.Value, t => t.MoveTo(p.X, p.Y), "Move entity");
                 }
                 else if (Layer != null && Tool == MapTool.Line)
                     Document.Line(Layer.Name, start.X, start.Y, last.X, last.Y, Tile);
@@ -433,7 +433,7 @@ internal sealed partial class MapCanvas : AcceleratedViewport
             float tolerance = 5 / Zoom;
             return RectangleF.FromLTRB(System.Math.Min(a.X, b.X) - tolerance, System.Math.Min(a.Y, b.Y) - tolerance, System.Math.Max(a.X, b.X) + tolerance, System.Math.Max(a.Y, b.Y) + tolerance);
         }
-        if (TriggerBounds && CameraPreview.TriggerBounds(entity) is { } region) return Rect(region);
+        if (TriggerBounds && CameraPreview.TriggerBounds(entity) is { } region) return Rect(DragPreview(entity.Id, region));
         return image == null ? new(x - 8, y - 8, 16, 16) : new(x - (float) (Mirrored(entity) ? image.Bitmap.Width - image.PivotX : image.PivotX),
                 y - (float) (Flipped(entity) ? image.Bitmap.Height - image.PivotY : image.PivotY), image.Bitmap.Width, image.Bitmap.Height);
     }

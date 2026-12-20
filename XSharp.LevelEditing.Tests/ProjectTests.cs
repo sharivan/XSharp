@@ -8,6 +8,71 @@ namespace XSharp.LevelEditing.Tests;
 public sealed class ProjectTests : IDisposable
 {
     [Theory]
+    [InlineData("trigger_splitter", 256, 224)]
+    [InlineData("trigger_checkpoint_splitter", 256, 224)]
+    [InlineData("trigger_change_dynamic_property", 256, 224)]
+    [InlineData("trigger_once", 32, 32)]
+    [InlineData("trigger_multiple", 32, 32)]
+    [InlineData("trigger_teleport", 32, 32)]
+    [InlineData("trigger", 32, 32)]
+    public void TriggerPreviewMatchesUnconfiguredRuntimeVolume(string name, int width, int height)
+    {
+        var entity = new ProjectEntity { ClassName = name, X = 311, Y = 200 };
+        Assert.Equal(new CameraRegion(311 - width / 2, 200 - height / 2, width, height), CameraPreview.TriggerBounds(entity));
+        Assert.Empty(entity.Properties);
+    }
+
+    [Theory]
+    [InlineData("trigger_once", "Hitbox")]
+    [InlineData("trigger_splitter", "hitbox")]
+    [InlineData("trigger_camera_lock", "boundingBox")]
+    [InlineData("trigger_camera_lock", "boudingBox")]
+    public void MovingTriggerPreservesLocalExtentsAndUndo(string name, string key)
+    {
+        var doc = New();
+        var entity = new ProjectEntity { ClassName = name, X = 55, Y = 78 };
+        entity.Properties[key] = new JsonObject {
+            ["origin"] = ProjectTemplate.Position(55, 78),
+            ["mins"] = ProjectTemplate.Position(-8, -4),
+            ["maxs"] = ProjectTemplate.Position(14, 7)
+        };
+        if (name == "trigger_camera_lock") entity.Properties["extensions"] = new JsonArray();
+        doc.AddEntity(entity);
+        doc.UpdateEntity(entity.Id, e => e.MoveTo(103.5, 128));
+        var next = doc.Project.Entities.Single();
+        Assert.Equal(new CameraRegion(95.5, 124, 22, 11), CameraPreview.TriggerBounds(next));
+        Assert.Equal(-8, LevelSettingsEditor.Number(next.Properties[key]!["mins"]!["x"]));
+        doc.Undo();
+        Assert.Equal(new CameraRegion(47, 74, 22, 11), CameraPreview.TriggerBounds(doc.Project.Entities.Single()));
+        doc.Redo();
+        var entries = ProjectCompiler.Compile(doc.Project, doc.Assets);
+        var props = JsonNode.Parse(entries["entities/entities.json"])![0]!["Properties"]!;
+        Assert.Equal(new CameraRegion(95.5, 124, 22, 11), LevelSettingsEditor.Bounds(props[key]));
+    }
+
+    [Fact]
+    public void CameraPreviewSkipsInitiallyDisabledLocksAndDynamicCrossings()
+    {
+        var project = New().Project;
+        var gate = new ProjectEntity { ClassName = "trigger_change_dynamic_property", X = 100, Y = 80,
+            Properties = new() { ["orientation"] = "VERTICAL", ["prop"] = "palette", ["forward"] = 3, ["backward"] = 1, ["StartDisabled"] = true } };
+        var region = new ProjectEntity { ClassName = "trigger_camera_lock", X = 90, Y = 0, Properties = new()
+            { ["boundingBox"] = LevelSettingsEditor.Box(new(90, 0, 100, 160)), ["MinimumX"] = 96, ["startdisabled"] = true } };
+        project.Entities.Add(gate);
+        project.Entities.Add(region);
+        var preview = new CameraPreview();
+        preview.Reset(project);
+        var original = preview.Resources;
+        var bounds = preview.Bounds;
+        preview.MoveTarget(project, 80, 80);
+        preview.MoveTarget(project, 120, 80);
+        Assert.Equal(original, preview.Resources);
+        Assert.Equal(bounds, preview.Bounds);
+        Assert.Null(preview.LastTrigger);
+        Assert.Null(preview.LastDynamicTrigger);
+    }
+
+    [Theory]
     [InlineData(null, 32)]
     [InlineData(true, 32)]
     [InlineData(false, 96)]

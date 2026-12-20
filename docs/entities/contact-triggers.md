@@ -29,6 +29,31 @@ These rules apply to the five authored volumes above. Camera locks, splitters
 and other specialized triggers retain their own activation rules. A boss door's
 Toggle continues to operate the door.
 
+## Placement and crossing
+
+The common `trigger` evaluates an eligible contact on its first update and
+on subsequent updates while occupied. Use Once to limit the action to one
+activation or MaxTriggers to set a count. Zero means unlimited.
+
+For placements without an explicit Hitbox, entry triggers use a centered
+32 by 32 pixel box (two map tiles per axis). The two finite splitters
+`trigger_splitter` and `trigger_checkpoint_splitter` use a centered 256 by
+224 pixel box. An authored box overrides the default. A finite splitter
+records the side on entry, emits the directional output when that side
+changes during contact, and forgets it on exit. Skipping the entire
+volume between observations does not count as a crossing. Streamed
+camera events keep their separate player tracking rules.
+
+Moving or duplicating an entity in the editor translates the world-space
+Hitbox or camera activation box with its marker, including asymmetric
+offsets. Local Bounds remain relative. Resizing a camera activation box
+also updates its placement anchor. Camera and dynamic-property preview
+honor the initial Enabled and StartDisabled settings.
+
+PlacedTriggerTests exercises the runtime volumes. LevelEditing tests and
+the editor self-test cover preview, dragging, inspector edits, duplication,
+saving, reopening and package validation.
+
 ## Damage and healing
 
 The Source SDK [hurt trigger](https://github.com/ValveSoftware/source-sdk-2013/blob/3e957b70b167929f120360115d359d1ecb4c1699/src/game/server/triggers.cpp#L613-L840)

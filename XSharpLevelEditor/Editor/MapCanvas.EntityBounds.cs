@@ -53,7 +53,7 @@ internal sealed partial class MapCanvas
     private void DrawEntityBounds(ViewportGraphics graphics)
     {
         if (ActiveTool != MapTool.Select || IsBackground || !ShowEntities || SelectedBounds is not { } bounds) return;
-        var region = resizeBounds == null ? bounds.Region : resizedRegion;
+        var region = resizeBounds == null ? DragPreview(SelectedEntity!.Value, bounds.Region) : resizedRegion;
         using var pen = new Pen(Color.Orange, 1.5f / Zoom); var r = Rect(region);
         graphics.DrawRectangle(pen, r.X, r.Y, r.Width, r.Height);
         foreach (var (point, _) in Handles(region)) graphics.FillRectangle(Brushes.Orange, point.X - 3 / Zoom, point.Y - 3 / Zoom, 6 / Zoom, 6 / Zoom);

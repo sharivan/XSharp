@@ -26,7 +26,8 @@ internal sealed record EditableEntityBounds(string Key, bool WorldSpace, CameraR
             if (region.Width <= 0 || region.Height <= 0) continue;
             // Entity.Hitbox's public setter accepts world coordinates. Bounds (e.g. func_breakable) is local.
             bool world = !name.Equals("Bounds", StringComparison.OrdinalIgnoreCase);
-            if (!world) region = region with { X = region.X + entity.X, Y = region.Y + entity.Y };
+            // An unsaved constructor default is centered at the origin of the prototype.
+            if (!world || authored.Value == null) region = region with { X = region.X + entity.X, Y = region.Y + entity.Y };
             return new(authored.Key ?? name, world, region);
         }
         return null;
@@ -35,6 +36,12 @@ internal sealed record EditableEntityBounds(string Key, bool WorldSpace, CameraR
     {
         document.UpdateEntity(id, entity => {
             if (!WorldSpace) region = region with { X = region.X - entity.X, Y = region.Y - entity.Y };
+            if (Key is "boundingBox" or "boudingBox")
+            {
+                // The package compiler anchors these boxes at the entity position.
+                entity.X = region.X;
+                entity.Y = region.Y;
+            }
             entity.Properties[Key] = LevelSettingsEditor.Box(region);
         }, "Resize entity hitbox");
     }

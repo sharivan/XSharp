@@ -1,5 +1,6 @@
 using System;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Triggers;
 
@@ -16,6 +17,10 @@ public enum TriggerActivators
 /// <summary>Authored volumes fire on entry. Subsequent contacts use each volume's own policy.</summary>
 public abstract class EntryTrigger : BaseTrigger
 {
+    public static readonly Box DefaultBounds = new(-16, -16, 32, 32);
+
+    protected EntryTrigger() => Hitbox = DefaultBounds;
+
     protected override void OnStartTrigger(Entity entity)
     {
         base.OnStartTrigger(entity);

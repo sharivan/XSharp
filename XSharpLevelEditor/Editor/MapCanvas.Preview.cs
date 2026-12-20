@@ -181,13 +181,21 @@ internal sealed partial class MapCanvas
         for (int y = System.Math.Max(0, top.Y / 256 * 256); y <= System.Math.Min(height, bottom.Y); y += 256) g.DrawLine(pen, System.Math.Max(0, top.X), y, System.Math.Min(width, bottom.X), y);
     }
     internal bool IsSplitter(ProjectEntity entity) => entity.ClassName is "trigger_splitter" or "trigger_checkpoint_splitter" or "trigger_change_dynamic_property" || Document != null && EntitySprites?.IsSplitter(entity, Document.Project) == true;
+    private CameraRegion DragPreview(Guid id, CameraRegion region)
+    {
+        if (dragEntity is not { } target || SelectedEntity != id) return region;
+        return region with { X = region.X + target.X - oldX, Y = region.Y + target.Y - oldY };
+    }
+
     internal (PointF Start, PointF End, bool Horizontal) SplitterLine(ProjectEntity entity)
     {
         var orientation = entity.Properties.FirstOrDefault(p => p.Key.Equals("orientation", StringComparison.OrdinalIgnoreCase)).Value?.ToString();
         bool horizontal = orientation?.Equals("horizontal", StringComparison.OrdinalIgnoreCase) == true;
         var box = CameraPreview.TriggerBounds(entity) ?? new CameraRegion(entity.X - 128, entity.Y - 112, 256, 224);
-        return horizontal ? (new((float)box.X, (float)entity.Y), new((float)(box.X + box.Width), (float)entity.Y), true)
-            : (new((float)entity.X, (float)box.Y), new((float)entity.X, (float)(box.Y + box.Height)), false);
+        box = DragPreview(entity.Id, box);
+        var origin = dragEntity.HasValue && SelectedEntity == entity.Id ? dragEntity.Value : new PointF((float)entity.X, (float)entity.Y);
+        return horizontal ? (new((float)box.X, origin.Y), new((float)(box.X + box.Width), origin.Y), true)
+            : (new(origin.X, (float)box.Y), new(origin.X, (float)(box.Y + box.Height)), false);
     }
     private void DrawSplitter(ViewportGraphics g, ProjectEntity entity)
     {

@@ -4,7 +4,8 @@ namespace XSharp.Engine.Entities.Triggers;
 [Entity("trigger_player_crossing")]
 public class PlayerCrossingTrigger : SplitterTrigger
 {
-    public PlayerCrossingTrigger()
+    // Camera-resident markers sample the player independently of contact.
+    public PlayerCrossingTrigger() : base(XSharp.Math.Fixed.Geometry.Box.EMPTY_BOX)
     {
         SpawnOnNear = KillOnOffscreen = Enabled = true;
         Respawnable = false;

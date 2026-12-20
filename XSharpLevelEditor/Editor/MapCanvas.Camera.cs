@@ -59,6 +59,7 @@ internal sealed partial class MapCanvas
                 if (IsSplitter(entity)) DrawSplitter(graphics, entity);
                 else if (CameraPreview.TriggerBounds(entity) is { } trigger)
                 {
+                    trigger = DragPreview(entity.Id, trigger);
                     using var triggerPen = new Pen(entity.Id == SelectedEntity ? Color.Orange : Color.Cyan, 1 / Zoom);
                     triggerPen.DashStyle = System.Drawing.Drawing2D.DashStyle.Dash;
                     graphics.DrawRectangle(triggerPen, Rect(trigger).X, Rect(trigger).Y, Rect(trigger).Width, Rect(trigger).Height);

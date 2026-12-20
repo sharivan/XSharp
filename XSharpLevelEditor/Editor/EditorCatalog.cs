@@ -57,18 +57,6 @@ internal static class EditorCatalog
             var defaults = new JsonObject();
             if (name == "trigger_checkpoint")
                 defaults["id"] = 0;
-            if (name == "trigger_camera_lock")
-            {
-                defaults["boundingBox"] = new JsonObject { ["origin"] = ProjectTemplate.Position(0, 0), ["mins"] = ProjectTemplate.Position(0, 0), ["maxs"] = ProjectTemplate.Position(256, 224) };
-                defaults["extensions"] = new JsonArray();
-            }
-            if (name == "trigger_change_dynamic_property")
-            {
-                defaults["prop"] = "palette";
-                defaults["orientation"] = "VERTICAL";
-                defaults["forward"] = 0;
-                defaults["backward"] = 0;
-            }
             if (name == "logic_script")
             {
                 defaults["script"] = "";
@@ -152,6 +140,19 @@ internal static class EditorCatalog
         }
         foreach (var item in result)
         {
+            // Attribute-discovered types also use the package loader's special keys.
+            if (item.ClassName == "trigger_camera_lock")
+            {
+                item.Defaults["boundingBox"] = LevelSettingsEditor.Box(new(0, 0, 256, 224));
+                item.Defaults["extensions"] = new JsonArray();
+            }
+            if (item.ClassName == "trigger_change_dynamic_property")
+            {
+                item.Defaults["prop"] = "palette";
+                item.Defaults["orientation"] = "VERTICAL";
+                item.Defaults["forward"] = 0;
+                item.Defaults["backward"] = 0;
+            }
             if (item.ClassName == "logic_script")
                 item.Defaults["script"] = "";
             if (item.ClassName == "ambient_generic")

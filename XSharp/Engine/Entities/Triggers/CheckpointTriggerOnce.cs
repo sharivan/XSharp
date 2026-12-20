@@ -109,12 +109,6 @@ public class CheckpointTriggerOnce : Trigger
 
     protected override bool RepeatWhileTouching => false;
 
-    protected override void OnStartTrigger(Entity entity)
-    {
-        base.OnStartTrigger(entity);
-        TryTrigger(entity);
-    }
-
     protected override bool Activate(Entity entity)
     {
         if (Triggered || entity is not Player player || Checkpoint == null)

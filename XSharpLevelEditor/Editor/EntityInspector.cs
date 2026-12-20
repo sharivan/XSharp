@@ -241,7 +241,7 @@ internal sealed class EntityInspector(MapDocument document, Guid id, EntityClass
                 double n = Convert.ToDouble(value, CultureInfo.InvariantCulture);
                 if (!double.IsFinite(n) || System.Math.Abs(n) > 65536)
                     throw new ArgumentOutOfRangeException(name);
-                owner.document.UpdateEntity(owner.id, e => { if (name == "X") e.X = n; else e.Y = n; });
+                owner.document.UpdateEntity(owner.id, e => e.MoveTo(name == "X" ? n : e.X, name == "Y" ? n : e.Y));
                 return;
             }
             string text = Convert.ToString(value, CultureInfo.InvariantCulture) ?? "";

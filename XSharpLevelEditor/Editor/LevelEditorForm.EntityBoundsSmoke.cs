@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Reflection;
 using XSharp.LevelEditing;
+using XSharp.Engine.IO;
 
 namespace XSharp.Editor;
 
@@ -40,7 +41,49 @@ public partial class LevelEditorForm
         Need(extensions.GetProperties().Count>=2,"Camera extensions are not expandable in the normal entity inspector.");
         form.UpdatePositionPresentation(new(600,200)); form.DuplicateEntity();
         Need(form.Selected!.X==600&&CameraPreview.TriggerBounds(form.Selected)?.X==600,"Duplicating a camera lock left its activation box at the source position.");
+        form.catalogCategory.SelectedItem = "Engine/Triggers";
+        form.FilterCatalog();
+        ProjectEntity Place(string name)
+        {
+            form.catalogList.SelectedItem = form.catalog.Single(c => c.ClassName == name);
+            form.PlaceEntity(new(192, 128));
+            Need(form.Selected?.ClassName == name, $"Could not place {name}.");
+            return form.Selected!;
+        }
+        var placedLock = Place("trigger_camera_lock");
+        Need(CameraPreview.TriggerBounds(placedLock) == new CameraRegion(192, 128, 256, 224), "Lock started at the template origin.");
+        var lockBounds = EditableEntityBounds.Read(placedLock, form.Definition(placedLock)!.Schema)!;
+        lockBounds.Write(doc, placedLock.Id, new CameraRegion(176, 112, 272, 240));
+        var movedLock = doc.Project.Entities.Single(e => e.Id == placedLock.Id);
+        Need(movedLock.X == 176 && movedLock.Y == 112, "Resizing a lock left a stale compiler anchor.");
+        foreach (string name in new[] { "trigger_splitter", "trigger_checkpoint_splitter", "trigger_change_dynamic_property", "trigger_once", "trigger_multiple", "trigger_teleport" })
+        {
+            var placed = Place(name);
+            var editable = EditableEntityBounds.Read(placed, form.Definition(placed)!.Schema);
+            Need(editable != null && editable.Region == CameraPreview.TriggerBounds(placed), $"Missing or displaced handles on {name}.");
+            if (name != "trigger_splitter") continue;
+            editable!.Write(doc, placed.Id, new(180, 100, 24, 64));
+            var properties = (EntityInspector)form.inspector.SelectedObject!;
+            properties.GetProperties()["X"]!.SetValue(properties, 240d);
+            var updated = doc.Project.Entities.Single(e => e.Id == placed.Id);
+            Need(CameraPreview.TriggerBounds(updated) == new CameraRegion(228, 100, 24, 64), "Inspector move detached a splitter.");
+            Mouse("OnMouseDown", Screen(240, 128));
+            Mouse("OnMouseMove", Screen(272, 144));
+            var preview = canvas.SplitterLine(updated);
+            Need(preview.Start == new PointF(272, 116) && preview.End == new PointF(272, 180) && updated.X == 240, "Splitter preview lost the drag offset or edited the document.");
+            Mouse("OnMouseUp", Screen(272, 144));
+            var moved = doc.Project.Entities.Single(e => e.Id == placed.Id);
+            Need(canvas.SplitterLine(moved) == preview && moved.X == 272 && moved.Y == 144, "Committed splitter differs from drag preview.");
+            form.UpdatePositionPresentation(new(400, 160));
+            form.DuplicateEntity();
+            Need(CameraPreview.TriggerBounds(form.Selected!) == new CameraRegion(388, 132, 24, 64), "Duplicate lost its asymmetric extents.");
+        }
+
         doc.Save(); var reopened=MapDocument.Open(path);
+        var package = Path.Combine(root, "Bounds.xlevel");
+        reopened.Build(package);
+        using var stream = File.OpenRead(package);
+        LevelPackage.Read(stream).ValidateForRuntime();
         Need(EditableEntityBounds.Read(reopened.Project.Entities.Single(e=>e.Id==actor.Id),schema)!.Region==resized,"Resized hitbox did not survive saving.");
     }
 }

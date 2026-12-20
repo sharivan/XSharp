@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using XSharp.Engine.IO;
 using XSharp.Engine.Entities.Logical;
+using XSharp.Engine.Entities.Triggers;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.LevelEditing;
@@ -88,10 +89,23 @@ public sealed class CameraPreview
     private JsonNode? CurrentCheckpoint(LevelProject project) => project.Checkpoints.Count > Checkpoint ? project.Checkpoints[Checkpoint] : null;
     public static CameraRegion? TriggerBounds(ProjectEntity entity)
     {
-        var box = entity.Properties["boundingBox"] ?? entity.Properties["boudingBox"] ?? entity.Properties["Hitbox"];
-        if (!entity.ClassName.StartsWith("trigger_", StringComparison.Ordinal)) return null;
+        if (entity.ClassName != "trigger" && !entity.ClassName.StartsWith("trigger_", StringComparison.Ordinal)) return null;
+        var box = entity.Properties["boundingBox"] ?? entity.Properties["boudingBox"] ??
+            entity.Properties.FirstOrDefault(p => p.Key.Equals("Hitbox", StringComparison.OrdinalIgnoreCase)).Value;
         if (box is not JsonObject)
-            return entity.ClassName == "trigger_checkpoint" ? new(entity.X, entity.Y - 112, 128, 224) : null;
+        {
+            if (entity.ClassName == "trigger_checkpoint") return new(entity.X, entity.Y - 112, 128, 224);
+            var local = entity.ClassName switch
+            {
+                "trigger_splitter" or "trigger_checkpoint_splitter" or "trigger_change_dynamic_property" => SplitterTrigger.DefaultBounds,
+                "trigger" or "trigger_once" or "trigger_multiple" or "trigger_hurt" or "trigger_push" or
+                    "trigger_teleport" or "trigger_teleport_relative" or "trigger_checkpoint_once" => EntryTrigger.DefaultBounds,
+                _ => Box.EMPTY_BOX
+            };
+            return local.Width > 0 && local.Height > 0
+                ? new(entity.X + local.Left.DoubleValue, entity.Y + local.Top.DoubleValue, local.Width.DoubleValue, local.Height.DoubleValue)
+                : null;
+        }
         var result = LevelSettingsEditor.Bounds(box);
         return result.Width > 0 && result.Height > 0 ? result : null;
     }
@@ -130,12 +144,25 @@ public sealed class CameraPreview
         var initial = cp?["boundingBox"] is { } box ? LevelSettingsEditor.Bounds(box) : new CameraRegion(0, 0, project.Width * 16, project.Height * 16);
         return ApplyLock(initial, entity);
     }
+    private static bool InitiallyEnabled(ProjectEntity entity)
+    {
+        foreach (var property in entity.Properties)
+        {
+            string? value = property.Value?.ToString();
+            if (property.Key.Equals("Enabled", StringComparison.OrdinalIgnoreCase) &&
+                (value == "0" || string.Equals(value, "false", StringComparison.OrdinalIgnoreCase))) return false;
+            if (property.Key.Equals("StartDisabled", StringComparison.OrdinalIgnoreCase) &&
+                (value == "1" || string.Equals(value, "true", StringComparison.OrdinalIgnoreCase))) return false;
+        }
+        return true;
+    }
+
     public void MoveTarget(LevelProject project, double x, double y)
     {
         // Segment intersections avoid missing thin triggers during fast pointer movement.
         var hits = new List<(double Time, ProjectEntity Entity, bool? Forward)>();
         if (hasTarget)
-            foreach (var entity in project.Entities.Where(e => e.ClassName == "trigger_change_dynamic_property" && e.Properties["Enabled"]?.ToString().Equals("false", StringComparison.OrdinalIgnoreCase) != true))
+            foreach (var entity in project.Entities.Where(e => e.ClassName == "trigger_change_dynamic_property" && InitiallyEnabled(e)))
             {
                 bool horizontal = entity.Properties["orientation"]?.ToString().Equals("horizontal", StringComparison.OrdinalIgnoreCase) == true;
                 double previous = horizontal ? TargetY : TargetX, next = horizontal ? y : x, axis = horizontal ? entity.Y : entity.X;
@@ -143,12 +170,11 @@ public sealed class CameraPreview
                 if (!forward && !backward) continue;
                 double time = (axis - previous) / (next - previous);
                 double cross = horizontal ? TargetX + (x - TargetX) * time : TargetY + (y - TargetY) * time;
-                // AddChangeDynamicPropertyTrigger uses a centered 256x224 activation box.
-                var box = TriggerBounds(entity) ?? new CameraRegion(entity.X - 128, entity.Y - 112, 256, 224);
+                if (TriggerBounds(entity) is not { } box) continue;
                 if (cross >= (horizontal ? box.X : box.Y) && cross < (horizontal ? box.X + box.Width : box.Y + box.Height)) hits.Add((time, entity, forward));
             }
         foreach (var entity in project.Entities.Where(e => e.ClassName == "trigger_camera_lock"))
-            if (entity.Properties["Enabled"]?.ToString().Equals("false", StringComparison.OrdinalIgnoreCase) != true && TriggerBounds(entity) is { } region)
+            if (InitiallyEnabled(entity) && TriggerBounds(entity) is { } region)
             {
                 // Box.Contains includes the top and left edges only. Process locks still
                 // touching the final point after crossings, in stable placement order.

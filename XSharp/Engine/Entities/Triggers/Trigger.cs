@@ -1,7 +1,7 @@
 ﻿namespace XSharp.Engine.Entities.Triggers;
 
 [Entity("trigger")]
-public class Trigger : BaseTrigger
+public class Trigger : EntryTrigger
 {
     [Property]
     public new bool Once

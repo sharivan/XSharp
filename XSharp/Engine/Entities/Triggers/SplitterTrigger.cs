@@ -35,8 +35,13 @@ public class SplitterTrigger : BaseTrigger
         get; set;
     } = SplitterTriggerOrientation.VERTICAL;
 
-    public SplitterTrigger()
+    public static readonly Box DefaultBounds = new(-128, -112, 256, 224);
+
+    public SplitterTrigger() : this(DefaultBounds) { }
+
+    protected SplitterTrigger(Box localBounds)
     {
+        Hitbox = localBounds;
         TouchingKind = TouchingKind.VECTOR;
     }
 
