@@ -407,6 +407,37 @@ put X against the wall. The wall was a consequence of the wrong attack.
 
 The consecutive comparison through 537 now checks selection and energy.
 The independent jump test checks both impacts, the receiver timer,
-player health and continued upward motion. It does not require identical
-launch coordinates or resolve the hold at 538. See the
-[Head Gunner review](../../enemies/native/review/X3-HeadGunner.md).
+player health, continued upward motion and the first drill's position
+relative to X. See the [Head Gunner review](../../enemies/native/review/X3-HeadGunner.md).
+
+## X3 ordinary weapon launch coordinates
+
+In the US revision, the input pass reserves a weapon slot. The weapon
+pass reads the integrated player coordinates and the current firing
+image. At $01:8B99..8C23 the low seven bits of $09EF index $39:9000.
+The result selects signed Y and X offsets at $39:9064. Facing right
+negates the X offset. The routine writes the pixel words at +05 and
++08, retaining the previous slot's fractional bytes at +04 and +07.
+
+Tornado Fang ($01:AA2A), Frost Shield ($01:A6A0) and Gravity Well
+($01:A3FE) use this placement for ordinary shots. The lower split drill
+uses the upper drill's pixel position and retains its own fractions.
+Charged attachments use separate controllers. Gravity Well is covered
+by code inspection and bidirectional launch tests only.
+
+The table and retained bytes agree with all 23 ordinary allocations in
+the captured traces (nine in Tornado Fang, ten in Frost Shield and
+four in Catfish Stage (begin)). The Catfish smoke test checks these
+four against captured player state independently of the host clock.
+
+| Update | Image | X offset | Y offset |
+| --- | --- | --- | --- |
+| 553 | 34 | +22 | -9 |
+| 634 | 59 | +33 | +1 |
+| 1014 | 36 | -23 | -7 |
+| 1095 | 59 | -33 | +1 |
+
+At 553 the replay previously launched at (+18, -6) relative to the
+player. It now checks (+22, -9) using the actual replayed shot and
+player. Absolute coordinates remain outside the consecutive comparison
+because of the unresolved hold at 538.

@@ -65,7 +65,11 @@ public sealed class X3FrostShieldWeapon : Weapon, INativeWeaponAttack, IPlayerFi
             if (!Detached)
                 charge.Step(ShieldInput(PlayerOwner), Resolve);
         }
-        else normal.Begin(Origin, Direction == Direction.RIGHT, Material(), PlayerOwner.FrostGraphicsResident);
+        else
+        {
+            Origin = PlayerOwner.X3WeaponLaunchOrigin(Origin, Direction);
+            normal.Begin(Origin, Direction == Direction.RIGHT, Material(), PlayerOwner.FrostGraphicsResident);
+        }
         PlayerOwner.FrostGraphicsResident = !Charged;
         Sync();
     }

@@ -49,7 +49,16 @@ public sealed class X3GravityWellWeapon : Weapon, INativeWeaponAttack, IGravityW
         KillOnOffscreen = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = AutoAdjustOnTheFloor = false;
         // $04:A255, selectors $23 (ground) and $24 (air), up to the first bit-6 marker.
         castTicks = Charged && PlayerOwner.Landed ? 36 : 25;
+        if (!Charged)
+            Origin = PlayerOwner.X3WeaponLaunchOrigin(Origin, Direction);
         control.Begin(Origin, Direction == Direction.RIGHT, Charged, Sample(PlayerOwner));
+        Sync();
+    }
+
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();
+        // Restore the controller position after the creation parameters are reapplied.
         Sync();
     }
 

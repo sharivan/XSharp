@@ -99,6 +99,33 @@ internal static class LevelAnimationSmoke
             $"Camera bounds at {frame}: {controller.EffectiveBounds}/{controller.RequestedBounds}, expected {effective}/{requested}.");
     }
 
+    // Check the gun table against the captured player, independently of replay timing.
+    private static void CheckCatfishDrillLaunches(byte[] scene)
+    {
+        const int stride = 8192;
+        var launches = new List<int>();
+        for (int i = 1; i < scene.Length / stride; i++)
+        {
+            var ram = scene.AsSpan(i * stride, stride);
+            var previous = scene.AsSpan((i - 1) * stride, stride);
+            for (int slot = 0x10D8; slot < 0x1318; slot += 64)
+            {
+                if (previous[slot] != 0 || ram[slot] == 0 || ram[slot + 10] != 0x0E) continue;
+                launches.Add(i);
+                var position = new Vector(Word(ram, 0x9DD), Word(ram, 0x9E0));
+                var actual = new Vector(Word(ram, slot + 5), Word(ram, slot + 8));
+                Require(XSharp.Engine.Players.X3BusterControl.TryGunOrigin(position, ram[0x9EF],
+                    (ram[0x9E9] & 64) != 0, out var gun) && gun == actual, $"Captured drill pose at {i}.");
+                Require(ram[slot + 4] == previous[slot + 4] && ram[slot + 7] == previous[slot + 7],
+                    $"Captured drill slot fractions at {i}.");
+            }
+        }
+        Require(launches.SequenceEqual(new[] { 553, 634, 1014, 1095 }), "Unexpected Catfish drill launches.");
+
+        static int Word(ReadOnlySpan<byte> ram, int address) =>
+            System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(ram[address..]);
+    }
+
     internal static int RunCatfishOpening(BaseEngine engine, string folder)
     {
         for (int i = 0; i < 1200; i++)
@@ -109,6 +136,7 @@ internal static class LevelAnimationSmoke
         var movie = XSharp.Engine.Demos.Bk2MovieFile.Read(Path.Combine(folder, "source.bk2"));
         var scene = File.ReadAllBytes(Path.Combine(folder, "scene-memory.bin"));
         Require(scene.AsSpan(0, 8192).SequenceEqual(movie.BizHawk!.LowRam.Span), "The captured start differs from the movie.");
+        CheckCatfishDrillLaunches(scene);
         engine.Demo.StartPartialPlayback(movie);
         int word(int i, int address) => System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(scene.AsSpan(8192 * i + address));
         var programs = engine.Entities.OfType<PaletteAnimation>().Where(p => p.Alive).ToDictionary(p => p.Program);
@@ -245,6 +273,13 @@ internal static class LevelAnimationSmoke
                 engine.GetWeaponEnergy(BaseEngine.TornadoFangWeaponId) == (word(i, 0x1FC9) & 0x3FFF), $"Drill selection or energy at {i}.");
             Require(player.Health == ram[0x9FF] && !player.TakingDamage, $"Player hit by drilling gunner at {i}.");
             Require(gunner.Health == (ram[0xDBF] & 127), $"Head Gunner HP at {i}: {gunner.Health}.");
+            if (i == 553)
+            {
+                var drill = engine.Entities.OfType<XSharp.Engine.Entities.Weapons.X3TornadoFangWeapon>().Single(s => s.Alive);
+                var offset = new Vector(word(i, 0x10DD) - word(i, 0x9DD), word(i, 0x10E0) - word(i, 0x9E0));
+                var actual = drill.Origin.RoundToFloor() - player.Origin.RoundToFloor();
+                Require(actual == offset, $"Catfish drill muzzle from X at {i}: {actual}, expected {offset}.");
+            }
             Require(gunner.DrillTicks == ram[0xDC8], $"Head Gunner drill timer at {i}: {gunner.DrillTicks}.");
             if (i >= 553 && i <= 566)
                 Require(player.State == PlayerState.GOING_UP && player.Velocity.X == player.Physics.DashSpeed,

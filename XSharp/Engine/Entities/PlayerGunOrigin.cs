@@ -1,3 +1,4 @@
+using XSharp.Engine.Content;
 using XSharp.Gameplay.X2;
 using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Engine.Entities;
@@ -30,6 +31,21 @@ public partial class Player
         gun=X2BusterControl.GunOrigin(Origin,(byte)(pair*2),direction==Direction.RIGHT);
         return true;
     }
+    // X3 $01:8BA0 reads the player image and coordinates in the weapon pass.
+    // Only the integer bytes are written. The slot keeps both subpixels.
+    internal Vector X3WeaponLaunchOrigin(Vector reserved, Direction direction)
+    {
+        if (!armMotionIntegrated || !Engine.UpdatePlayerPhysicsBeforeActors ||
+            Engine.PlayerProfile.SourceGame != OriginalGame.X3)
+            return reserved;
+
+        byte image = Shooting && Physics is MegaManX3PhysicsProfile && AirPresentation is { } air
+            ? air.Image : X3ArmGunPose;
+        return Players.X3BusterControl.TryGunOrigin(ArmAttachmentOrigin, image, direction == Direction.RIGHT, out var gun)
+            ? gun + (reserved - reserved.RoundToFloor())
+            : reserved;
+    }
+
     internal Vector FiringGunOrigin
     {
         get

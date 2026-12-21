@@ -59,6 +59,7 @@ public sealed class X3TornadoFangWeapon : Weapon, INativeWeaponAttack, IPlayerFi
         }
         else
         {
+            Origin = PlayerOwner.X3WeaponLaunchOrigin(Origin, Direction);
             var layout=Engine.World.ForegroundLayout;var point=Origin+Consts.WORLD_OFFSET;
             var material=point.X<0 || point.Y<0 || point.X>=layout.Width || point.Y>=layout.Height ? CollisionData.NONE :
                 layout.GetMapFrom(point)?.CollisionData??CollisionData.NONE;
