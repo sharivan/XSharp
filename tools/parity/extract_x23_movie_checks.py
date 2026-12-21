@@ -72,7 +72,32 @@ def camera_transitions(scene, movie):
         previous = current
 
 
+def clock_summary(scene, rows, movie):
+    """Count observed X3 logic holds without prescribing a replay schedule."""
+    count = len(rows) - 1
+    holds = dispatched = flags = exceptions = 0
+    memory = memoryview(scene)
+    for frame in range(1, count + 1):
+        index = frame * 8192
+        before, after = memory[index-8192:index], memory[index:index+8192]
+        pending = before[0x9CE] == 0xFF
+        if before[0x9CB] != after[0x9CB]:
+            exceptions += int(pending)
+            continue
+        holds += 1
+        dispatched += int(after[0x9D9] == 2)
+        flags += int(rows[frame]["lag"])
+        if not pending or (after[0x9CF] - before[0x9CF]) % 256 != 1:
+            raise ValueError(f"{movie} at {frame}: unexpected interrupt clock")
+        for start, end in ((0x9CC, 0x9CD), (0x9D6, 0xA98), (0xD58, 0x12D8),
+                           (0x1818, 0x1D18), (0x1E5D, 0x1E62), (0x1E66, 0x1E80)):
+            if before[start:end] != after[start:end]:
+                raise ValueError(f"{movie} at {frame}: changed range {start:X}..{end-1:X} during logic hold")
+    return [movie, count, holds, dispatched, flags, exceptions]
+
+
 def extract(root, output):
+    clocks = []
     camera = []
     recovery = []
     scans = []
@@ -121,6 +146,8 @@ def extract(root, output):
             rows = list(csv.DictReader(stream))
         if [int(row["frame"]) for row in rows] != list(range(count + 1)):
             raise ValueError(f"Frame gap in {name}")
+        if game == "x3":
+            clocks.append(clock_summary(scene, rows, name))
         if name.startswith("Catfish Stage"):
             camera.extend(camera_transitions(scene, name))
         manifest.append(dict(movie=meta["movie"], game=game, stage=int(rows[0]["stage"]),
@@ -378,6 +405,10 @@ def extract(root, output):
         writer = csv.writer(stream, lineterminator=chr(10))
         writer.writerow("start frame tick playerImage right routine phase image remaining visible shards timer requestedX requestedY actorX actorY".split())
         writer.writerows(shields)
+    with (output / "clock-summary.csv").open("w", newline="") as stream:
+        writer = csv.writer(stream, lineterminator=chr(10))
+        writer.writerow("movie inputs logicHolds holdsAfterDispatch inputLagDuringHolds pendingButAdvanced".split())
+        writer.writerows(clocks)
     with (output / "camera-limits.csv").open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator=chr(10))
         writer.writerow(("movie frame update scene cameraX cameraY playerX playerY previousX previousY "

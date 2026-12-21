@@ -257,3 +257,33 @@ transition. The isolated planner test checks 610 samples using measured
 player and scroll coordinates. Only the separate level test generates the
 player motion, requests and camera positions together from movie inputs.
 No measured coordinates or capture timing enter the running level.
+
+## Interrupt and gameplay clocks in X3
+
+The first remaining Catfish opening discrepancy is a scheduler boundary.
+At update 538 the video interrupt counter ($09CF) advances from FA to FB.
+The task pass counter ($09CB) stays at 8D and the gameplay counter ($09CC)
+stays at 48. Low WRAM changes in 37 bytes including stack and task records.
+The camera, RNG, player, actors and weapon pools remain stationary.
+
+In the US revision, $08:8014 increments $09CF. $08:8034 writes FF to $09CE.
+$00:8103 waits for a nonzero $09CE before incrementing $09CB and dispatching
+tasks. $00:8128 and $00:812E clear the handshake. $00:D957 copies the
+player coordinates for the scroll delta when allowed and $00:D970 advances
+$09CC. The return at $013A..013B still points inside the level update
+($9C5C) at sample 537. At 538 that task has yielded with the continuation
+at $998E in $013C..013D. The frame log reports zero input lag in both samples.
+
+[The clock report](clock-summary.csv) is generated from the six X3 captures
+by the extraction command above. Across 11,449 inputs, 73 samples retain
+$09CB while $09CF advances. The check requires unchanged $09CC, RNG and
+player record, enemy and weapon pools, small actors, scroll and limit words.
+36 of these samples occur after player dispatch. All 73 have a previous
+$09CE of FF. The reverse implication fails at Catfish opening 833 and
+Frost Shield 828. The timer flag alone cannot determine the next update.
+
+These are observations from the capture, not a scheduler for the engine.
+Predicting task completion from work performed, including transfer and
+interrupt timing, remains open. Startup already models elapsed READY time.
+Applying an extra hold to every repeated counter would count some loading
+time twice. The runtime never reads this report or skips recorded inputs.
