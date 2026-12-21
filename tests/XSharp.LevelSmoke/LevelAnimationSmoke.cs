@@ -891,6 +891,77 @@ internal static class LevelAnimationSmoke
         Console.WriteLine("PASS Catfish mid-trip partial BK2 import and first supported step");
     }
 
+    internal static int RunX2Opening(BaseEngine engine, string path, string? capture)
+    {
+        for (int i = 0; i < 1200 && engine.Player is not { Alive: true, State: PlayerState.STAND }; i++)
+            BaseEngine.RunSingleFrame();
+        var movie = XSharp.Engine.Demos.Bk2MovieFile.Read(path);
+        var start = movie.BizHawk!;
+        var scene = capture == null ? null : File.ReadAllBytes(Path.Combine(capture, "scene-memory.bin"));
+        if (scene != null)
+            Require(scene.AsSpan(0, 8192).SequenceEqual(start.LowRam.Span), "The captured start differs from the movie.");
+        engine.Demo.StartPartialPlayback(movie);
+        Require(start.ReadyFrames > 0 && !engine.Demo.PlayerDispatched, "Expected a pre-teleport movie.");
+        var chargeProperty = typeof(Player).GetProperty("NativeBusterChargeState",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+        for (int i = 0; i <= start.ReadyFrames + 69; i++)
+        {
+            if (i != 0) BaseEngine.RunSingleFrame();
+            Require(engine.Demo.Position == i, $"Input position differs at {i}.");
+            var x = engine.Player;
+            Require(x.Health == start.HealthCapacity, $"Health at {i} is {x.Health}.");
+            Require(engine.Demo.PlayerDispatched == (i > start.ReadyFrames), $"Unexpected dispatch at {i}.");
+            if (!engine.Demo.PlayerDispatched)
+                Require(engine.Camera.LeftTop == new Vector(start.CameraX, start.CameraY),
+                    $"Camera moved during READY at {i}.");
+            else if (i == start.ReadyFrames + 1)
+                Require(x.State == PlayerState.SPAWN && x.Velocity == Vector.NULL_VECTOR,
+                    $"Expected a stationary teleport on first player dispatch, got {x.State}/{x.Velocity}.");
+            if (scene == null) continue;
+            var ram = scene.AsSpan(i * 8192, 8192);
+            int Word(int address) => System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(scene.AsSpan(8192 * i + address));
+            Require(engine.Demo.PlayerDispatched == (ram[0x9D9] == 2), $"Player dispatch differs at {i}.");
+            Require(engine.RNG.Value == Word(0x9D6), $"RNG at {i} is {engine.RNG.Value:X4}, expected {Word(0x9D6):X4}.");
+            var camera = new Vector(Word(0x1E5D), Word(0x1E60));
+            Require(engine.Camera.LeftTop == camera, $"Camera at {i} is {engine.Camera.LeftTop}, expected {camera}.");
+            string? selected = ram[0xA0B] switch
+            {
+                0 => null,
+                20 => BaseEngine.ItemTracerWeaponId,
+                16 => BaseEngine.SpeedBurnerWeaponId,
+                _ => throw new InvalidDataException($"Unexpected selected weapon at {i}.")
+            };
+            Require(engine.SelectedSpecialWeapon?.Id == selected,
+                $"Selected weapon at {i} is {engine.SelectedSpecialWeapon?.Id}, expected {selected}.");
+            var charge = (XSharp.Engine.Players.SnesBusterChargeControl.State)chargeProperty.GetValue(x)!;
+            Require(charge.Counter == ram[0xA2F] && charge.Phase == ram[0xA30],
+                $"Charge at {i} is {charge.Counter}/{charge.Phase}, expected {ram[0xA2F]}/{ram[0xA30]}.");
+            if (ram[0x1818] != 0 && ram[0x1822] == 0x33 && ram[0x1819] == 4)
+            {
+                var palette = engine.Entities.OfType<PaletteAnimation>().Single(a => a.Alive && a.Program == "animations/palette-20.json");
+                Require(0x8128 + 3 * palette.AnimationFrame == Word(0x182C) && palette.Remaining == ram[0x182B],
+                    $"Moth palette at {i} is {palette.AnimationFrame}/{palette.Remaining}, expected {(Word(0x182C) - 0x8128) / 3}/{ram[0x182B]}.");
+            }
+            if (!engine.Demo.PlayerDispatched) continue;
+            var position = new Vector(
+                XSharp.Math.Fixed.FixedSingle.FromPixelsAndSubPixels(Word(0x9DD), ram[0x9DC]),
+                XSharp.Math.Fixed.FixedSingle.FromPixelsAndSubPixels(Word(0x9E0), ram[0x9DF]));
+            var velocity = new Vector(XSharp.Math.Fixed.FixedSingle.FromSubpixels((short)Word(0x9F2)),
+                XSharp.Math.Fixed.FixedSingle.FromSubpixels(-(short)Word(0x9F4)));
+            var state = (ram[0x9DA], ram[0x9DB]) switch
+            {
+                (0x22, 0 or 2) => PlayerState.SPAWN,
+                (0x22, 4) => PlayerState.SPAWN_END,
+                (0, _) => PlayerState.STAND,
+                _ => throw new InvalidDataException($"Unexpected reference pose at {i}.")
+            };
+            Require(x.Origin == position && x.Velocity == velocity && x.State == state,
+                $"X at {i} is {x.Origin}/{x.Velocity}/{x.State}, expected {position}/{velocity}/{state}.");
+        }
+        Console.WriteLine($"PASS {Path.GetFileName(path)} through {engine.Demo.Position}, READY {start.ReadyFrames}.");
+        return 0;
+    }
+
     internal static int RunX2PaletteMovie(BaseEngine engine, string path)
     {
         for (int i = 0; i < 1200 && engine.Player is not { Alive: true, State: PlayerState.STAND }; i++)

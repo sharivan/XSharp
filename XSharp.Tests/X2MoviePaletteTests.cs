@@ -3,6 +3,7 @@ using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Levels;
+using XSharp.Engine.IO;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
 
@@ -10,6 +11,36 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    private void PrepareX2PaletteStage(bool bounded)
+    {
+        PrepareEventSpawning();
+        engine.UseOriginalObjectSlots = bounded;
+        var fixture = LevelPackageTests.Fixture();
+        fixture["level.json"]["game"] = "X2";
+        using var archive = LevelPackageTests.Archive(fixture);
+        Set("customLevel", new JsonLevelLoader(LevelPackage.Read(archive)));
+        engine.Camera.SetOrigin(128, 128, false);
+    }
+
+    [Fact]
+    public void X2CameraAdmissionChecksDuplicatesOneUpdateBeforeStartingItsPalette()
+    {
+        PrepareX2PaletteStage(false);
+        var actor = X2TestPalette(0x20, 128, 896, 120, 12, 4, 6);
+        actor.Spawn();
+        actor.NotifySpawn();
+        actor.PostSpawn();
+        TickPalette(actor);
+        Assert.Equal(0, actor.Remaining);
+        TickPalette(actor);
+        Assert.Equal(12, actor.Remaining);
+        TickPalette(actor);
+        Assert.Equal(11, actor.Remaining);
+        engine.RestoreX2Palettes(new byte[8192], opening: true);
+        Assert.False(actor.Alive || actor.Spawning);
+        Assert.True(actor.Respawnable);
+    }
+
     private PaletteAnimation X2TestPalette(int selector, int x, int y, int first, int duration, int count, int frames)
     {
         Get<Dictionary<string, PrecacheAction>>("precacheActions")[typeof(PaletteAnimation).AssemblyQualifiedName!] =
@@ -37,7 +68,7 @@ public partial class CommonEnemyIntegrationTests
     [InlineData("slope jumps", 1, 3)]
     public void X2MoviePaletteRestoresMothBeforeInputAndAdvancesAtTheDeadline(string clip, int frame, int remaining)
     {
-        PrepareTerrainGroup(true, 0);
+        PrepareX2PaletteStage(true);
         var palette = new AnimationPalette();
         engine.ForegroundPalette = engine.BackgroundPalette = palette;
         var actor = X2TestPalette(0x20, 128, 896, 120, 12, 4, 6);
@@ -82,7 +113,7 @@ public partial class CommonEnemyIntegrationTests
     [Fact]
     public void X2MoviePaletteWaitsAtTheSpatialGateAndIgnoresOldClockBytes()
     {
-        PrepareTerrainGroup(false, 0);
+        PrepareX2PaletteStage(false);
         var a = X2TestPalette(9, 128, 384, 42, 79, 2, 6);
         var b = X2TestPalette(11, 448, 800, 71, 79, 4, 6);
         var ram = new byte[8192];
@@ -109,7 +140,7 @@ public partial class CommonEnemyIntegrationTests
     [InlineData(24, 5)]
     public void X2MoviePaletteRejectsInvalidRangesAndInstructions(int field, byte value)
     {
-        PrepareTerrainGroup(true, 0);
+        PrepareX2PaletteStage(true);
         var actor = X2TestPalette(0x20, 128, 896, 120, 12, 4, 6);
         var ram = new byte[8192];
         Convert.FromHexString("81040000008000008003332007FA00F000000006378100000400000000000000").CopyTo(ram, 0x1818);

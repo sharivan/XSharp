@@ -26,7 +26,7 @@ namespace XSharp.Engine
             if (Player is not { Alive: true, Dying: false } player || player.State != PlayerState.STAND)
                 throw new InvalidDataException("Wait until the player is standing before importing a movie.");
             // The interrupted load still has the previous scene's HP.
-            // X1 $80:E68E and X3 $00:E5CC install the checkpoint before spawning X.
+            // X1 $80:E68E, X2 $00:9828 and X3 $00:E5CC install the checkpoint before spawning X.
             if (start.LoadingCheckpoint)
             {
                 if (CurrentCheckpoint?.Point != 0 || start.HealthCapacity is < 16 or > 32 ||
@@ -177,6 +177,14 @@ namespace XSharp.Engine
             // $1FD7 combines vehicle ownership with the four enhancement chips.
             // Replace the low nibble even at a checkpoint or when importing an empty inventory.
             session.RideArmors = (Games.RideArmorModels)(ram[0x1FD7] & 15);
+            RestoreMovieWeapons(ram, loadingCheckpoint, OriginalGame.X3, X3MenuWeaponIds, 0x1FB9);
+        }
+
+        // X2 $01:D2D6 reads the six whole energy bits at $1FB9,Y.
+        private void RestoreMovieWeapons(ReadOnlySpan<byte> ram, bool loadingCheckpoint, OriginalGame game,
+            string[] ids, int baseAddress)
+        {
+            if (GameManager?.Context is not { } session) return;
             TrySelectWeapon(null);
             foreach (string id in OwnedWeaponIds().ToArray())
                 session.WeaponEnergy.Remove(id);
@@ -187,10 +195,10 @@ namespace XSharp.Engine
             for (int slot = 1; slot <= 8; slot++)
             {
                 int offset = slot * 2;
-                int record = BinaryPrimitives.ReadUInt16LittleEndian(ram[(0x1FB9 + offset)..]);
-                string id = X3MenuWeaponIds[slot - 1];
+                int record = BinaryPrimitives.ReadUInt16LittleEndian(ram[(baseAddress + offset)..]);
+                string id = ids[slot - 1];
                 if ((record & 0x4000) == 0 || !specialWeapons.TryGetValue(id, out var weapon) ||
-                    weapon.Definition.SourceGame != OriginalGame.X3 || !TryUnlockWeapon(id))
+                    weapon.Definition.SourceGame != game || !TryUnlockWeapon(id))
                     continue;
 
                 int energy = (record & 0x3FFF) * weapon.Definition.EnergyUnitsPerPoint / 256;
@@ -233,6 +241,8 @@ namespace XSharp.Engine
             EquipArmor(start.Armor);
             if (start.Game == OriginalGame.X3)
                 RestoreX3WeaponInventory(ram, start.LoadingCheckpoint);
+            if (start.Game == OriginalGame.X2)
+                RestoreMovieWeapons(ram, start.LoadingCheckpoint, OriginalGame.X2, X2MenuWeaponIds, 0x1FB8);
             PlayerMaxHealthOverride = start.HealthCapacity;
             player.ApplyBizHawkPlayer(start, position);
             player.Health = start.LoadingCheckpoint ? start.HealthCapacity : start.HP;
@@ -274,8 +284,8 @@ namespace XSharp.Engine
                 // The enemy records already include every lift admitted in this view.
                 restored.Add(typeof(VerticalLift));
             }
-            if (start.Game == OriginalGame.X2 && start.PlayerInitialized)
-                RestoreX2Palettes(ram);
+            if (start.Game == OriginalGame.X2 && (start.PlayerInitialized || start.ReadyFrames > 0))
+                RestoreX2Palettes(ram, opening: start.ReadyFrames > 0);
             if (start.Game == OriginalGame.X3 && !start.LoadingCheckpoint && (start.PlayerInitialized || start.ReadyFrames > 0))
                 RestoreX3SmallEffects(ram);
             RestartImportedCameraEvents(restored);
@@ -342,6 +352,15 @@ namespace XSharp.Engine.Entities
     {
         internal void AdvanceImportedTeleportClock() =>
             x1WallDustPhase = unchecked((byte)(x1WallDustPhase + 1));
+
+        // $08:946D tests shoulder edges before dispatching the player.
+        // $08:9602 first runs the charge controller in the next update.
+        internal void AdvanceImportedX2SpawnInput(Keys keys, bool initializing)
+        {
+            PushKeys(keys);
+            if (initializing) ReadWeaponSwitchInput();
+            else UpdateWeaponInput();
+        }
 
         internal void BeginImportedTeleport()
         {

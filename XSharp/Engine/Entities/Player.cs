@@ -4468,7 +4468,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             UpdateX1BusterInput();
             return;
         }
-        if (UsesNativeCharge && Engine.SelectedSpecialWeapon == null)
+        // $08:BBDB tests the arm upgrade before checking the selected slot.
+        // A held charge can build behind an armor tool during teleport,
+        // even though firing is still disabled.
+        if (UsesNativeCharge && (Engine.SelectedSpecialWeapon == null ||
+            spawning && HasX2ArmUpgrade && Engine.SelectedSpecialWeapon is
+                { SourceGame: Content.OriginalGame.X2, ArmorAbility: not null }))
         {
             UpdateNativeBusterInput();
             return;

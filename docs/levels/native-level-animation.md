@@ -86,12 +86,71 @@ The packaged checks use the following selector and frame/remaining pairs.
 These six starts cover 13 controllers and 65 color comparisons including
 shared destinations. When the shared colors differ, the test saves the
 imported state and compares eight further engine updates with an
-uninterrupted run. The input recordings remain external. Basic Movements,
-Gator Capsule and the two Moth opening clips lack an initialized player
-at the start and are outside this path. This checks palette animation
-only. Direct VRAM tile writes, queue timing and whole-scene parity require
-separate evidence. Existing editable and packaged programs supply the
-frame data without a runtime ROM or map changes.
+uninterrupted run. The input recordings remain external. Direct VRAM
+tile writes, queue timing and whole-scene parity require separate
+evidence. Existing editable and packaged programs supply the frame
+data without a runtime ROM or map changes.
+
+### X2 opening movies and the first streamed palette
+
+The X2 US task at $00:9785 dispatches $00:984F in mode 02/04/02.
+With $D3 = 1, slot $1CF8 holds effect $0A. Its $2F:C7D1 program
+matches the X1 and X3 READY durations, including the delay at +$0C
+and the terminal image. Basic Movements and Gator Capsule start with
+11 ticks of delay left, 142 updates before READY releases the player.
+Both packaged tests reach the first teleport dispatch and continue to
+update 211. These two recordings only provide a starting reference here.
+
+The two Moth openings start earlier with $D3 = 0. $00:9846 indexes
+$06:883A and calls $00:8465 for cue $12. The directory at $06:80AD
+lists instrument banks $4D, $4F, $50, $53 and $5A. $00:837B resolves
+transfer records through $09:8000. The stack saved during the $00:83DF
+loop still reports the tail of bank $50 when the direct page already
+points at $53. Its 142 pending bytes, the 5896-byte sample crossing
+into bank $0C, the last two payloads of 12 and 548 bytes, and the
+1934-byte song account for the remaining data. In these captures the
+steady byte loop consumes 382 bytes per input. The model distinguishes
+the ACK wait, payload loop and return to the stage dispatcher. It checks
+the saved cursor against the expected block end and validates the call
+chain. This is a timing estimate for these transfer phases only. The
+tests check the remaining time at every captured suspension. Other
+loading tasks and scripted entrances remain unsupported.
+
+| Input update | Reference observation in both Moth captures |
+| --- | --- |
+| 0–23 | Player uninitialized. The old health byte is $A0. Use the checkpoint and the 26 HP capacity at $1FD1. |
+| 24–188 | READY allocated at 24, enabled at 58 and retired at 188. Brightness rises every other tick from 1 to 15. No gameplay RNG calls. |
+| 189–190 | $08:946D samples shoulder edges before player dispatch. $08:9602 first advances the charge controller on the following update. The teleport is stationary for both samples. |
+| 191–224 | The beam descends eight pixels per update. The camera starts following vertically at 211. |
+| 225–227 | The entering camera band exposes (128,896). The $33/$20 effect is allocated at 225. $01:F1C6 checks for duplicates at 226 and returns. $01:F1FA first writes frame 0 with 12 ticks remaining at 227. |
+| 248–257 | X reaches Y 943 at 248, enters the landing pose at 249 and stands at 257. |
+
+The original camera scan is described in [native spatial triggers](native-spatial-triggers.md).
+Importing into a standing host must retire camera placements that were
+only admitted during its previous descent. A surviving placement of
+$20 had already reached frame 1 with six ticks left by the first
+recorded write. An additional one-tick error remained until the
+duplicate check was separated from the first color write.
+
+X2 $08:BF2B and $08:BF51 test bit 6 of $1FB9 plus the even selector.
+$01:D2D6 masks off the two upper bits for the energy check. Restore
+the eight Maverick records with their fractional bytes at $1FB8 plus
+selector. Equipment grants the extra slots. In the burner recording,
+the first shoulder edge selects Item Tracer at 189 and the next selects
+Speed Burner at 199. The arm check at $08:BBDB precedes the selected
+slot check. X can build charge during the teleport with the helmet
+tool selected. The neons recording retains the buster.
+
+Use `playdemo "<movie path>" partial` after the initial checkpoint
+finishes loading with the X2 profile. Set `XSHARP_TEST_X2_MOVIES`
+to the BK2 folder and `XSHARP_TEST_X2_OPENINGS` to the parent of the
+two Moth capture folders documented in [X2/X3 movie checks](../parity/x23-movies/README.md).
+The latter enables digest checks and per-update comparisons of the two
+WRAM traces. The packaged smoke compares input count, camera, player
+dispatch, RNG, weapon, charge and the active palette clock, plus
+position, velocity and pose after dispatch through 257. These are
+logical checks. Rendered pixels, all other actors, the remainder of
+both routes and complete replay parity are still open.
 
 ### Restoring X3 palette programs at a movie start
 

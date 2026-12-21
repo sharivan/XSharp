@@ -2279,6 +2279,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             highwayLight?.AdvanceOpening(opening);
             return false;
         }
+        if (Demo.X2Opening is { } second)
+        {
+            if (second.Remaining < StageReadySequence.Allocated) AdvanceOpeningPalettes();
+            return false;
+        }
         if (Demo.X3Opening is { } third)
         {
             if (third.DispatchEffects) AdvanceX3OpeningEffects();
@@ -2287,13 +2292,15 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (Demo.ImportingReady && Demo.ReadyRemaining is -1 or -2)
         {
             if (Demo.ImportingX3Ready) AdvanceX3OpeningEffects();
+            else if (Demo.ImportingX2Ready) AdvanceOpeningPalettes();
             else Player.AdvanceImportedTeleportClock();
         }
         if (Demo.ReadyRemaining == -1 && Demo.ImportingReady)
         {
             RNG.NextValue();
-            if (!Demo.ImportingX3Ready) RNG.NextValue();
+            if (Demo.ImportingX1Ready) RNG.NextValue();
             Player.BeginImportedTeleport();
+            if (Demo.ImportingX2Ready) Player.AdvanceImportedX2SpawnInput(keys, initializing: true);
             highwayLight?.Control.Advance(Camera.Left.Floor());
             Player.Velocity = Vector.NULL_VECTOR;
             return false;
@@ -2302,7 +2309,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             RNG.NextValue();
             Player.Velocity = Player.Physics.TeleportSpeed * Vector.DOWN_VECTOR;
-            if (!Demo.ImportingX3Ready) Player.AdvanceImportedX1SpawnCharge(keys);
+            if (Demo.ImportingX1Ready) Player.AdvanceImportedX1SpawnCharge(keys);
+            if (Demo.ImportingX2Ready) Player.AdvanceImportedX2SpawnInput(keys, initializing: false);
             return false;
         }
 
@@ -3443,15 +3451,17 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         }
 
         var opening = Demo.PresentedOpening;
+        var second = Demo.PresentedX2Opening;
         var third = Demo.PresentedX3Opening;
         if (GameplayLayerVisible("hud"))
         {
             if (opening is { Enabled: true } banner) ReadyHUD.RenderOpening(this, banner.Image);
+            else if (second is { Enabled: true } x2) ReadyHUD.RenderOpening(this, x2.Image);
             else if (third is { Enabled: true } ready) ReadyHUD.RenderOpening(this, ready.Image);
         }
         Stage.RenderAdditionalGameplayLayers(this);
         SetRenderTarget(0, backBuffer);
-        int? openingBrightness = opening?.Brightness ?? third?.Brightness;
+        int? openingBrightness = opening?.Brightness ?? second?.Brightness ?? third?.Brightness;
         int brightness = NativePauseStageBrightness ?? (openingBrightness.HasValue
             ? System.Math.Min(SceneBrightness, openingBrightness.Value) : GameplayBrightness);
         nativePauseStageBrightnessApplied = brightness < 15 &&

@@ -108,6 +108,11 @@ public sealed class PaletteAnimation : LogicalEntity
         }
         KillOnOffscreen = false;
         Reset();
+        // X2 $01:F1C6..F1F9 returns after the duplicate scan. Only the
+        // next dispatch tests the player rectangle and writes the first colors.
+        if (SpawnOnCameraColumn && Engine.CurrentGame == Content.OriginalGame.X2 &&
+            !InitializeImmediately && InitialDelay == 0)
+            clock.Reset(StartFrame, 1);
     }
     protected override void OnPostSpawn()
     {

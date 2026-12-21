@@ -41,13 +41,13 @@ public abstract partial class BaseEngine
         0x82F2, 0x8561, 0x8572,
     ];
 
-    internal void RestoreX2Palettes(ReadOnlySpan<byte> ram)
+    internal void RestoreX2Palettes(ReadOnlySpan<byte> ram, bool opening = false)
     {
         var palettes = Entities.OfType<PaletteAnimation>().Where(p => !p.MarkedToRemove && !IsInterfaceEntity(p)).ToArray();
         if (palettes.Length == 0) return;
         var slots = UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(this, 0x1818, 32, 40) : null;
         slots?.Pool.RestoreVacantRecords(ram);
-        RestoreMoviePalettes(ram, palettes, slots, X2PaletteStarts, restoreColors: true);
+        RestoreMoviePalettes(ram, palettes, slots, X2PaletteStarts, restoreColors: true, opening: opening);
     }
 
     // $04:BC2D reads the program directory at $05:8000. These are the
@@ -70,7 +70,7 @@ public abstract partial class BaseEngine
     ];
 
     private void RestoreMoviePalettes(ReadOnlySpan<byte> ram, PaletteAnimation[] palettes,
-        SnesObjectPoolController slots, ReadOnlySpan<ushort> starts, bool restoreColors)
+        SnesObjectPoolController slots, ReadOnlySpan<ushort> starts, bool restoreColors, bool opening = false)
     {
         var matches = new System.Collections.Generic.Dictionary<PaletteAnimation, (ushort Source, int Frame)>();
         for (ushort source = 0x1818; source < 0x1D18; source += 32)
@@ -101,8 +101,11 @@ public abstract partial class BaseEngine
         // the same program. Its duplicate check would kill the recorded one.
         foreach (var previous in palettes)
         {
-            if ((!previous.Alive && !previous.Spawning) || matches.ContainsKey(previous) ||
-                !matches.Keys.Any(p => p.Program == previous.Program)) continue;
+            if ((!previous.Alive && !previous.Spawning) || matches.ContainsKey(previous)) continue;
+            // A standing host can have crossed additional camera bands while
+            // teleporting. Return those placements to the scanner on rewind.
+            bool rewind = opening && previous.SpawnOnCameraColumn && previous.Respawnable;
+            if (!rewind && !matches.Keys.Any(p => p.Program == previous.Program)) continue;
             previous.Kill();
             spawnedEntities.Remove(previous);
             if (removedEntities.Remove(previous)) RemoveEntity(previous);

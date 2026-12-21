@@ -531,6 +531,35 @@ public sealed class NativeLevelAnimationTests
     }
 
     [SupportedRomFact(1)]
+    public void X2OpeningTracksTheUsMusicDirectoryAndReadyDurations()
+    {
+        var rom = File.ReadAllBytes(RomPath(1));
+        int header = rom.Length % 32768;
+        int Offset(int address) => header + (address >> 16) * 32768 + (address & 0x7FFF);
+        int Word(int address) => System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(rom.AsSpan(Offset(address)));
+        int Bank(int id)
+        {
+            int entry = 0x098000 + id * 3;
+            return (9 + rom[Offset(entry + 2)]) << 16 | 0x8000 | Word(entry);
+        }
+        Assert.Equal(0x12, rom[Offset(0x06883B)]);
+        Assert.Equal("124D4F50535AFF", Convert.ToHexString(rom.AsSpan(Offset(0x0680AD), 7)));
+        Assert.Equal(2260, Word(Bank(0x50) + 18));
+        Assert.Equal(5896, Word(Bank(0x53) + 18));
+        Assert.Equal(12, Word(Bank(0x5A)));
+        Assert.Equal(548, Word(Bank(0x5A) + 16));
+        Assert.Equal(1934, Word(Bank(0x12)));
+        for (int i = 0; i <= 25; i++)
+        {
+            int entry = Offset(0x2FC7D1 + 3 * i);
+            Assert.Equal(i < 12 ? 2 : i == 12 ? 10 : 8, rom[entry]);
+            Assert.Equal(i <= 12 ? i : i == 25 ? 12 : 12 + i % 2, rom[entry + 2]);
+        }
+        Assert.Equal(0xBECC, Word(0x08946E));
+        Assert.Equal(0xBBD1, Word(0x089603));
+    }
+
+    [SupportedRomFact(1)]
     public void X2MoviePaletteInstructionDirectoryAndSharedDestinationMatchTheUsRom()
     {
         var rom = File.ReadAllBytes(RomPath(1));

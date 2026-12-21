@@ -229,6 +229,21 @@ try {
             $enemyAssets += "--asset-package=$(Join-Path $graphicsHost "XSharp.Assets.$game.dll")"
         }
         if ($env:XSHARP_TEST_X2_MOVIES) {
+            foreach ($fixture in '01 Moth Stage (begin with neons)', '01 Moth Stage (begin with burner)',
+                '02 Basic Movements', '08 Gator Capsule') {
+                $id, $movie = $fixture -split ' ', 2
+                $path = Join-Path $env:XSHARP_TEST_X2_MOVIES "$movie.bk2"
+                $playback = @((Join-Path $sandboxLevels "X2/$id.xlevel"), '0', "--x2-opening=$path") + $enemyAssets
+                if ($id -eq '01' -and $env:XSHARP_TEST_X2_OPENINGS) {
+                    $playback += "--opening-capture=$(Join-Path $env:XSHARP_TEST_X2_OPENINGS $movie)"
+                }
+                $label = $movie -replace '[^a-zA-Z]+','-'
+                Invoke-PlayerStartupTest "x2-opening-$label" $playback @{
+                    XSHARP_PLAYER = 'x2'
+                    XSHARP_BUSTER = 'x2'
+                    XSHARP_PHYSICS = 'x2'
+                }
+            }
             foreach ($fixture in @(
                 '01 Moth Stage (reaching the capsule)'
                 '01 Moth Stage (capsule)'

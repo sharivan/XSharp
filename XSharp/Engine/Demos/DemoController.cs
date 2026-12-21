@@ -10,17 +10,15 @@ public sealed class DemoController
     private readonly DemoSession session = new();
     private string recordingPath;
     private int readyFrames;
-    private bool x3Opening;
     private int openingScroll;
     internal BizHawkStart ImportedStart { get; private set; }
 
     internal void EndReady()
     {
-        if (ImportingReady && !x3Opening && host is BaseEngine engine)
+        if (ImportingX1Ready && host is BaseEngine engine)
             engine.EndHighwayOpening();
         SetOpeningScroll(0);
         readyFrames = 0;
-        x3Opening = false;
     }
 
     // $80:99C0 fills the map above the checkpoint during forced blank.
@@ -37,10 +35,14 @@ public sealed class DemoController
     internal bool ImportingReady => readyFrames > 0;
     internal int ReadyRemaining => readyFrames == 0 ? -1 : readyFrames - Position;
     public bool PlayerDispatched => ReadyRemaining < 0;
-    internal bool ImportingX3Ready => x3Opening;
-    public X3StageOpening? X3Opening => x3Opening && ReadyRemaining >= 0 ? new X3StageOpening(ReadyRemaining) : null;
+    internal bool ImportingX1Ready => ImportingReady && ImportedStart?.Game == Content.OriginalGame.X1;
+    internal bool ImportingX2Ready => ImportingReady && ImportedStart?.Game == Content.OriginalGame.X2;
+    internal bool ImportingX3Ready => ImportingReady && ImportedStart?.Game == Content.OriginalGame.X3;
+    public X2StageOpening? X2Opening => ImportingX2Ready && ReadyRemaining >= 0 ? new X2StageOpening(ReadyRemaining) : null;
+    internal X2StageOpening? PresentedX2Opening => X2Opening.HasValue ? new X2StageOpening(ReadyRemaining + 1) : null;
+    public X3StageOpening? X3Opening => ImportingX3Ready && ReadyRemaining >= 0 ? new X3StageOpening(ReadyRemaining) : null;
     internal X3StageOpening? PresentedX3Opening => X3Opening.HasValue ? new X3StageOpening(ReadyRemaining + 1) : null;
-    public X1StageOpening? Opening => !x3Opening && ReadyRemaining >= 0 ? new X1StageOpening(ReadyRemaining) : null;
+    public X1StageOpening? Opening => ImportingX1Ready && ReadyRemaining >= 0 ? new X1StageOpening(ReadyRemaining) : null;
     // OAM and brightness are presented one video update after the controller.
     internal X1StageOpening? PresentedOpening => Opening.HasValue ? new X1StageOpening(ReadyRemaining + 1) : null;
     public DemoMode Mode => session.Mode;
@@ -95,7 +97,6 @@ public sealed class DemoController
         }
         finally { RestoringState = false; }
         readyFrames = movie.BizHawk.ReadyFrames;
-        x3Opening = readyFrames > 0 && movie.BizHawk.Game == Content.OriginalGame.X3;
         session.BeginPlayback(movie, inputsOnly: true);
         ImportedStart = movie.BizHawk;
     }

@@ -23,11 +23,13 @@ public sealed class BizHawkStart
     public int ReadyFrames => PlayerInitialized ? 0 : Game switch
     {
         OriginalGame.X1 => RemainingReadyFrames(LowRam.Span),
+        OriginalGame.X2 => X2StageOpening.ReadRemaining(LowRam.Span),
         OriginalGame.X3 => X3StageOpening.ReadRemaining(LowRam.Span),
         _ => 0
     };
 
     internal bool LoadingCheckpoint => LoadingIntro ||
+        Game == OriginalGame.X2 && ReadyFrames > 0 && LowRam.Span[0xD3] == 0 ||
         Game == OriginalGame.X3 && ReadyFrames > 0 && LowRam.Span[0xD2] == 0;
 
     internal static int RemainingReadyFrames(ReadOnlySpan<byte> ram) => X1StageOpening.ReadRemaining(ram);

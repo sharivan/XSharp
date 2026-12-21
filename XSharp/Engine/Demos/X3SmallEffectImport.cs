@@ -24,11 +24,16 @@ public abstract partial class BaseEngine
         }
     }
 
-    internal void AdvanceX3OpeningEffects()
+    private void AdvanceOpeningPalettes()
     {
         foreach (var actor in Entities.OfType<PaletteAnimation>())
             if (actor.Alive && !actor.MarkedToRemove && !IsInterfaceEntity(actor))
                 actor.AdvanceSequence();
+    }
+
+    internal void AdvanceX3OpeningEffects()
+    {
+        AdvanceOpeningPalettes();
         foreach (var burst in Entities.OfType<X3SmallExplosionEffect>())
             if (burst.Alive && !burst.MarkedToRemove && !IsInterfaceEntity(burst))
                 burst.AdvanceBurst();

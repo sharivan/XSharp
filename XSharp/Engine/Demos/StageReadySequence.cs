@@ -3,7 +3,7 @@ using System.Buffers.Binary;
 
 namespace XSharp.Engine.Demos;
 
-/// <summary>Common READY program at X1 $AF:AF76 and X3 $3F:AAC4.</summary>
+/// <summary>Common READY program at X1 $AF:AF76, X2 $2F:C7D1 and X3 $3F:AAC4.</summary>
 internal static class StageReadySequence
 {
     private const int LastEntry = 24;
