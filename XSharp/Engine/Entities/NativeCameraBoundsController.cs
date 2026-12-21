@@ -1,0 +1,226 @@
+using System;
+using XSharp.Engine.Parity;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Engine.Entities;
+
+/// <summary>Optional native camera-limit transitions, driven by the engine's own level requests.</summary>
+public abstract class NativeCameraBoundsController : Entity, IPlayerUpdateObserver, ICameraUpdateObserver, ICameraConstraintRequestObserver
+{
+    private NativeCameraBoundsControl control = new();
+    private bool initialized;
+    private bool nativeInitialImported;
+    private Box published;
+    private Box pendingRequest;
+    private bool hasPendingRequest;
+    private Vector previousPlayer;
+    private long observedFrame = -1;
+    public override int ControllerPriority => int.MaxValue;
+    public X2CameraLimits EffectiveBounds => control.Effective;
+    public X2CameraLimits RequestedBounds => control.Requested;
+    protected override Box GetHitbox()
+    {
+        return Box.EMPTY_BOX;
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        KillOnOffscreen = false;
+        CheckTouchingEntities = false;
+    }
+
+    public void BeforePlayerUpdate(Player player)
+    {
+        // A teleport or a door can move the viewport with follow suspended.
+        // The destination room must own the first player step after handoff.
+        if (hasPendingRequest && initialized && CanFollow)
+        {
+            var camera = Engine.Camera;
+            if (!ContainsViewport(published, camera) && ContainsViewport(pendingRequest, camera))
+            {
+                var limits = ToLimits(pendingRequest, camera);
+                control.Initialize(limits, limits);
+                hasPendingRequest = false;
+                Publish();
+            }
+        }
+        previousPlayer = player.Origin;
+        observedFrame = Engine.FrameCounter;
+    }
+
+    private static bool ContainsViewport(Box bounds, Camera camera) =>
+        bounds.Left <= camera.Left && camera.Left + camera.Width <= bounds.Right &&
+        bounds.Top <= camera.Top && camera.Top + camera.Height <= bounds.Bottom;
+
+    public void AfterPlayerMotion(Player player)
+    {
+    }
+
+    public void OnCameraConstraintsRequested(Box bounds)
+    {
+        // A request can equal the currently published effective box, cancelling
+        // an older transition. Comparing boxes alone would lose that request.
+        pendingRequest = bounds;
+        hasPendingRequest = true;
+        if (initialized && CanFollow)
+            Publish();
+    }
+
+    public void OnCameraConstraintsRequested(CameraConstraintRequest request)
+    {
+        // Effective bounds may be between destinations. A partial level request
+        // replaces only explicit edges, including repeated equal-edge requests.
+        // Multiple requests in one update compose against the newest pending one.
+        Box previous = hasPendingRequest ? pendingRequest : initialized ? ToWorldBox(control.Requested, Engine.Camera) : request.Bounds;
+        var left = (request.ChangedEdges & CameraConstraintEdges.Left) != 0 ? request.Left : previous.Left;
+        var right = (request.ChangedEdges & CameraConstraintEdges.Right) != 0 ? request.Right : previous.Right;
+        var top = (request.ChangedEdges & CameraConstraintEdges.Top) != 0 ? request.Top : previous.Top;
+        var bottom = (request.ChangedEdges & CameraConstraintEdges.Bottom) != 0 ? request.Bottom : previous.Bottom;
+        NormalizeFarEdges(left, top, ref right, ref bottom);
+        OnCameraConstraintsRequested(new Box(left, top, right - left, bottom - top));
+    }
+
+    protected virtual void NormalizeFarEdges(FixedSingle left, FixedSingle top, ref FixedSingle right, ref FixedSingle bottom) { }
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (!CanFollow)
+            return;
+        var camera = Engine.Camera;
+        Box incoming = Engine.CameraConstraintsBox;
+        if (incoming.Width < camera.Width || incoming.Height < camera.Height)
+            return;
+        if (!initialized)
+        {
+            var limits = ToLimits(incoming, camera);
+            control.Initialize(limits, limits);
+            initialized = true;
+            ConfigureFocus();
+            published = incoming;
+        }
+        // Player.PostThink may already have triggered a level camera lock. Treat
+        // that new box as a request, retaining the effective box for this update.
+        if (incoming != published)
+        {
+            pendingRequest = incoming;
+            hasPendingRequest = true;
+        }
+        if (observedFrame != Engine.FrameCounter)
+            previousPlayer = Engine.Player.Origin; // Ordinary deferred-physics controller phase.
+        Publish();
+    }
+
+    public void OnCameraUpdated()
+    {
+        if (!initialized || !CanFollow)
+            return;
+        var camera = Engine.Camera;
+        var position = camera.LeftTop;
+        var clamped = control.Clamp(position.X.Floor(), position.Y.Floor());
+        // Native following is clamped before the pending boundaries advance.
+        // Also cover a contracting limit that already lies beyond the follow cap.
+        if (clamped.X != position.X || clamped.Y != position.Y)
+            camera.SetOrigin(new Vector(clamped.X, clamped.Y) +
+                new Vector(camera.Width, camera.Width) * FixedSingle.HALF, false);
+        control.CompleteUpdate(clamped.X, clamped.Y, Engine.Player.Origin.X.Floor(), Engine.Player.Origin.Y.Floor(),
+            previousPlayer.X.Floor(), previousPlayer.Y.Floor());
+        // Native stage requests become visible after this camera update's limit
+        // advancement. Keep the previous requests for CompleteUpdate (Stag 189).
+        if (hasPendingRequest)
+        {
+            control.Request(ToLimits(pendingRequest, camera));
+            hasPendingRequest = false;
+        }
+        Publish();
+    }
+
+    /// <summary>Align a comparison session once with the captured camera state.</summary>
+    public void ImportInitialState(ReadOnlySpan<byte> memory)
+    {
+        if (nativeInitialImported)
+            throw new InvalidOperationException("Native camera state was already imported.");
+        var imported = new NativeCameraBoundsControl();
+        imported.ImportInitialState(memory);
+        Restore(imported);
+        nativeInitialImported = true;
+    }
+
+    protected void Restore(NativeCameraBoundsControl imported)
+    {
+        control = imported;
+        initialized = true;
+        hasPendingRequest = false;
+        previousPlayer = Engine.Player.Origin;
+        Engine.Camera.SmoothSpeed = control.FollowSpeed;
+        ConfigureFocus();
+        Publish();
+    }
+
+    protected Box FocusRegion => new(control.LeftTarget, control.TopTarget,
+        control.RightTarget - control.LeftTarget, control.BottomTarget - control.TopTarget);
+
+    protected abstract void ConfigureFocus();
+
+    // A scene owner runs before the camera pass. Unlike a streamed trigger,
+    // it writes the destination consumed by this very update.
+    internal bool TrySetSceneBounds(Box bounds, out Box saved)
+    {
+        saved = default;
+        if (!initialized || !CanFollow)
+            return false;
+        saved = ToWorldBox(control.Requested, Engine.Camera);
+        control.Request(ToLimits(bounds, Engine.Camera));
+        hasPendingRequest = false;
+        return true;
+    }
+
+    private bool CanFollow => Engine.Camera != null && Engine.Player != null && Engine.Player.Alive &&
+        Engine.Camera.FocusOn == Engine.Player && !Engine.NoCameraConstraints && !Engine.Camera.NoConstraints;
+
+    private void Publish()
+    {
+        published = ToWorldBox(control.Effective, Engine.Camera);
+        Engine.CameraConstraintsBox = published;
+    }
+
+    private static Box ToWorldBox(X2CameraLimits limits, Camera camera)
+    {
+        return new(limits.MinX, limits.MinY, limits.MaxX - limits.MinX + camera.Width,
+            limits.MaxY - limits.MinY + camera.Height);
+    }
+
+    private static X2CameraLimits ToLimits(Box box, Camera camera)
+    {
+        return new(box.Left.Floor(), (box.Right - camera.Width).Floor(), box.Top.Floor(), (box.Bottom - camera.Height).Floor());
+    }
+}
+
+/// <summary>X3 camera limits belong to the stage, independently of the equipped player profile.</summary>
+public sealed class X3CameraBoundsController : NativeCameraBoundsController
+{
+    protected override void ConfigureFocus() => Engine.Camera.NativeFocusScreenBounds = FocusRegion;
+
+    // $03:E297 may write a stale far edge behind the current minimum.
+    protected override void NormalizeFarEdges(FixedSingle left, FixedSingle top, ref FixedSingle right, ref FixedSingle bottom)
+    {
+        if (right < left + Engine.Camera.Width)
+            right = left + Engine.Camera.Width;
+        if (bottom < top + Engine.Camera.Height)
+            bottom = top + Engine.Camera.Height;
+    }
+
+    internal void RestoreMovie(ReadOnlySpan<byte> memory)
+    {
+        var imported = new NativeCameraBoundsControl();
+        // The loader installs the limits before setting up follow speed and
+        // targets. Preserve their defaults during the interrupted READY.
+        if (memory.Length == X2SceneMemory.BytesPerFrame && memory[0x1E59] == 0)
+            imported.Initialize(X2SceneMemory.DecodeCameraLimits(memory), X2SceneMemory.DecodeRequestedCameraLimits(memory));
+        else
+            imported.ImportInitialState(memory);
+        Restore(imported);
+    }
+}

@@ -510,6 +510,9 @@ internal static class LevelEntityLoader
                 throw new InvalidDataException($"Entity '{name}' is not supported by independent level packages.");
             }
         }
+        if (package.Game == Content.OriginalGame.X3 && package.NativeControllersEnabled &&
+            package.Entries.ContainsKey("events/native.json"))
+            result.Add(engine => engine.Entities.Create<X3CameraBoundsController>().Target.Spawn());
         result.Add(engine => engine.EntityOutputs.Bind());
         return result;
     }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities.Effects;
@@ -61,6 +62,7 @@ public sealed partial class ArmorCapsule : Sprite, IPlayerInputEffect, IPlayerPa
     private EntityReference<CapsuleSolid> ceiling, floor;
     private EntityReference savedCameraFocus;
     private Box savedCameraBounds;
+    private EntityReference<X3CameraBoundsController> sceneCamera;
     private bool cameraOwned, playerOwned, captured, continuation;
     private bool solidsOpen;
     private Direction playerBlockingSides, playerWallJumpSide;
@@ -181,7 +183,8 @@ public sealed partial class ArmorCapsule : Sprite, IPlayerInputEffect, IPlayerPa
             reserved.Add(result.Target); return true;
         }
         var step = control.Advance(new(InteractionSuppressed: suppressed, OuterContact: Contact(X3CapsuleWorldData.Colliders[8]),
-            InnerContact: Contact(X3CapsuleWorldData.Colliders[9]), CameraSettled: !CameraTarget.HasValue || Engine.Camera.LeftTop == CameraTarget.Value,
+            InnerContact: Contact(X3CapsuleWorldData.Colliders[9]), CameraSettled: !CameraTarget.HasValue ||
+                (sceneCamera?.Target != null ? Engine.Camera.LeftTop == Engine.Camera.PreviousScroll : Engine.Camera.LeftTop == CameraTarget.Value),
             OverlayInAcquisition: overlay?.Target?.AcquisitionAnimationActive == true), AllocateParticle, Engine.RNG.NextValue);
         if (step.Remove) { Kill(); return; }
         Visible = step.Draw;
@@ -253,7 +256,17 @@ public sealed partial class ArmorCapsule : Sprite, IPlayerInputEffect, IPlayerPa
         savedCameraFocus = Engine.Entities.GetReferenceTo(Engine.Camera.FocusOn); cameraOwned = true;
         if (CameraTarget is { } target)
         {
-            Engine.CameraConstraintsBox = new Box(target.X, target.Y, Engine.Camera.Width, Engine.Camera.Height);
+            var bounds = new Box(target.X, target.Y, Engine.Camera.Width, Engine.Camera.Height);
+            // $13:C179 saves requested edges before pinning the view. Keep
+            // focus on X so the same transition planner advances all edges.
+            var controller = Engine.Entities.OfType<X3CameraBoundsController>().FirstOrDefault();
+            if (controller != null && controller.TrySetSceneBounds(bounds, out var saved))
+            {
+                sceneCamera = Engine.Entities.GetReferenceTo(controller);
+                savedCameraBounds = saved;
+                return;
+            }
+            Engine.CameraConstraintsBox = bounds;
             Engine.Camera.MoveToLeftTop(target);
         }
     }
@@ -313,7 +326,11 @@ public sealed partial class ArmorCapsule : Sprite, IPlayerInputEffect, IPlayerPa
         { player.InputLocked = savedInputLocked; player.Static = savedStatic; player.Invincible = savedInvincible; }
         playerOwned = captured = false; forcedHeld = forcedPressed = Keys.NONE;
         if (!cameraOwned) return;
-        Engine.CameraConstraintsBox = savedCameraBounds; Engine.Camera.FocusOn = savedCameraFocus?.Target;
+        Engine.Camera.FocusOn = savedCameraFocus?.Target;
+        // $05:C9E6 restores all four requests before the next scroll.
+        if (sceneCamera?.Target?.TrySetSceneBounds(savedCameraBounds, out _) != true)
+            Engine.CameraConstraintsBox = savedCameraBounds;
+        sceneCamera = null;
         cameraOwned = false;
     }
     public void ReadPhysicalInput(Player player, Keys physical) { }

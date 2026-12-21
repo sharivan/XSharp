@@ -550,6 +550,14 @@ public sealed class NativeLevelAnimationTests
         void Check(int address, string expected) =>
             Assert.Equal(expected, Convert.ToHexString(Read(address, expected.Length / 2)));
 
+        // The four edges use the prior effective bounds to clamp this scroll.
+        Check(0x00E379, "A516C50EF03AC505300B");
+        Check(0x00E3B9, "A518C510F03AC505100B");
+        Check(0x00E3F9, "A520C512F03DC508300B");
+        Check(0x00E43C, "A526C514F03DC508100B");
+        Check(0x13C1A3, "8D6E1E8D701EBDA1CD8D781E8D7E1E");
+        Check(0x05C9E6, "AF00F07F8D6E1EAF02F07F8D701EAF04F07F8D781EAF06F07F8D7E1E");
+
         Check(0x068910, "2B");
         Check(0x068152, "2B4D4F515CFF");
         for (int i = 0; i <= 25; i++)

@@ -91,6 +91,14 @@ internal static class LevelAnimationSmoke
         return 0;
     }
 
+    private static void RequireCameraLimits(X3CameraBoundsController controller, ReadOnlySpan<byte> ram, int frame)
+    {
+        var effective = XSharp.Engine.Parity.X2SceneMemory.DecodeCameraLimits(ram);
+        var requested = XSharp.Engine.Parity.X2SceneMemory.DecodeRequestedCameraLimits(ram);
+        Require(controller.EffectiveBounds == effective && controller.RequestedBounds == requested,
+            $"Camera bounds at {frame}: {controller.EffectiveBounds}/{controller.RequestedBounds}, expected {effective}/{requested}.");
+    }
+
     internal static int RunCatfishOpening(BaseEngine engine, string folder)
     {
         for (int i = 0; i < 1200; i++)
@@ -106,11 +114,13 @@ internal static class LevelAnimationSmoke
         var programs = engine.Entities.OfType<PaletteAnimation>().Where(p => p.Alive).ToDictionary(p => p.Program);
         var chargeProperty = typeof(Player).GetProperty("NativeBusterChargeState",
             System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
-        for (int i = 0; i <= 532; i++)
+        var bounds = engine.Entities.OfType<X3CameraBoundsController>().Single();
+        for (int i = 0; i <= 537; i++)
         {
             if (i != 0) BaseEngine.RunSingleFrame();
             Require(engine.Demo.Position == i, $"Input count mismatch at {i}.");
             var ram = scene.AsSpan(i * 8192, 8192);
+            RequireCameraLimits(bounds, ram, i);
             var camera = new Vector(word(i, 0x1E5D), word(i, 0x1E60));
             if (i >= 313 && i <= 360)
             {
@@ -176,7 +186,7 @@ internal static class LevelAnimationSmoke
                     $"Palette {selector:X2} at {i} is {actor.AnimationFrame}/{actor.Remaining}, expected {frame}/{ram[slot + 19]}.");
             }
         }
-        Console.WriteLine("PASS Catfish opening, camera, two palette clocks, RNG, charge and player motion and Crablaster impacts through update 532");
+        Console.WriteLine("PASS Catfish opening, camera, two palette clocks, RNG, charge and player motion and Crablaster impacts through update 537");
         return 0;
     }
 
@@ -193,6 +203,7 @@ internal static class LevelAnimationSmoke
         var movie = XSharp.Engine.Demos.Bk2MovieFile.Read(path);
         engine.Demo.StartPartialPlayback(movie);
         var ram = movie.BizHawk!.LowRam.Span;
+        RequireCameraLimits(engine.Entities.OfType<X3CameraBoundsController>().Single(), ram, 0);
         var actors = engine.Entities.OfType<PaletteAnimation>().ToArray();
         int matched = 0;
         for (int slot = 0x1818; slot < 0x1D18; slot += 32)

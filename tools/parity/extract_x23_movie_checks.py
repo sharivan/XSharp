@@ -37,7 +37,43 @@ def attachment(scene, base, player, actor):
     return [x, y, struct.unpack_from("<H", actor, 5)[0], struct.unpack_from("<H", actor, 8)[0]]
 
 
+def camera_transitions(scene, movie):
+    """Retain the first follow state and every changed or unfinished scroll request."""
+    def sample(frame):
+        return memoryview(scene)[frame * 8192:(frame + 1) * 8192]
+
+    def word(row, offset):
+        return struct.unpack_from("<H", row, offset)[0]
+
+    def bounds(row):
+        return tuple(word(row, k) for k in (0x1E66, 0x1E68, 0x1E6A, 0x1E6C,
+                                            0x1E6E, 0x1E70, 0x1E78, 0x1E7E))
+
+    def scene_request(before, after):
+        # $13:C179 pins the capsule before scroll, $05:C9E6 restores it.
+        for a in range(0xD58, 0x10D8, 64):
+            if before[a] and after[a] and before[a+10] == after[a+10]:
+                if after[a+10] == 0x4D and (before[a+2], after[a+2]) == (2, 4):
+                    return 1
+                if after[a+10] == 0x5C and (before[a+1], after[a+1]) == (2, 4):
+                    return 2
+        return 0
+
+    previous = None
+    for frame in range(len(scene) // 8192):
+        row = sample(frame)
+        if word(row, 0x1E62) != 2:
+            continue
+        current = bounds(row)
+        if previous is None or previous != current or current[:4] != current[4:]:
+            before = sample(frame - 1) if previous else row
+            yield [movie, frame, int(row[0x9CC] != before[0x9CC]), scene_request(before, row),
+                   *(word(row, k) for k in (0x1E5D, 0x1E60, 0x9DD, 0x9E0, 0x9FA, 0x9FC)), *current]
+        previous = current
+
+
 def extract(root, output):
+    camera = []
     recovery = []
     scans = []
     shields = []
@@ -85,6 +121,8 @@ def extract(root, output):
             rows = list(csv.DictReader(stream))
         if [int(row["frame"]) for row in rows] != list(range(count + 1)):
             raise ValueError(f"Frame gap in {name}")
+        if name.startswith("Catfish Stage"):
+            camera.extend(camera_transitions(scene, name))
         manifest.append(dict(movie=meta["movie"], game=game, stage=int(rows[0]["stage"]),
                              core=meta["header"]["Core"], inputs=count,
                              lag_flags=sum(int(row["lag"]) for row in rows[1:]),
@@ -340,6 +378,11 @@ def extract(root, output):
         writer = csv.writer(stream, lineterminator=chr(10))
         writer.writerow("start frame tick playerImage right routine phase image remaining visible shards timer requestedX requestedY actorX actorY".split())
         writer.writerows(shields)
+    with (output / "camera-limits.csv").open("w", newline="") as stream:
+        writer = csv.writer(stream, lineterminator=chr(10))
+        writer.writerow(("movie frame update scene cameraX cameraY playerX playerY previousX previousY "
+                         "left right top bottom requestLeft requestRight requestTop requestBottom").split())
+        writer.writerows(camera)
     with (output / "charged-drill.csv").open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator=chr(10))
         writer.writerow("start frame shot playerImage right routine image age uploads wallTicks energy requestedX requestedY actorX actorY".split())

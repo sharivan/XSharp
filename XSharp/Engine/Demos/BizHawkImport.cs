@@ -205,6 +205,8 @@ namespace XSharp.Engine
             RNG.UpdateSeed(BinaryPrimitives.ReadUInt16LittleEndian(ram[(start.PlayerSlot - 2)..]));
             Camera.SetOrigin(new Vector(start.CameraX, cameraY) + new Vector(Camera.Width, Camera.Width) * FixedSingle.HALF, false);
             Camera.StopMoving();
+            if (start.Game == OriginalGame.X3)
+                Entities.OfType<X3CameraBoundsController>().SingleOrDefault()?.RestoreMovie(ram);
             var restored = new System.Collections.Generic.HashSet<Type>();
             if (enemies != null && start.PlayerInitialized)
             {

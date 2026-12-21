@@ -211,11 +211,49 @@ Set `XSHARP_TEST_X3_OPENING` to the capture directory containing
 `source.bk2` and `scene-memory.bin`. The unit test pins the WRAM hash and
 checks the opening scheduler. The level regression compares input index,
 camera, RNG, both running palette clocks and, after dispatch, player position,
-velocity, movement state and charge through update 532. Updates 313–360
+velocity, movement state, charge and both camera limit sets through update 537. Updates 313–360
 also compare the two projectiles and Crablaster's active controller.
-The first remaining difference is camera Y at 533 (2568 versus 2560).
-Update 538 also repeats the recorded gameplay state while XSharp advances.
-The test runs with and
-without original object slots. These are partial checks. The remaining
+The first remaining difference is at update 538. The native logic counter
+at $09CC remains $48, with unchanged player, scroll, RNG and palette clocks.
+Other low WRAM bytes change. The engine advances one gameplay update.
+The test runs with and without original object slots. These are partial checks. The remaining
 inputs, complete actor lifetimes, rendered pixels and audio still need
 independent verification before this movie can enter the full parity suite.
+
+## X3 camera limit transitions
+
+The US X3 camera uses direct page $1E58. The mover follows X and clamps the
+top-left scroll against $1E66..6C. The four routines at $00:E379, E3B9,
+E3F9 and E43C then approach the requested limits at $1E6E, 70, 78 and 7E.
+The positive scroll adjustment uses the current integer displacement of X
+minus the previous coordinate ($09FA/$09FC) only when moving toward that
+edge, plus $1E62 (two pixels). The opposite edges use the negative part.
+The target comparison retains the subtraction carry just as in X2.
+The camera follows within Y 96..128 and X 128 at native resolution.
+
+| Opening update | Requested bottom | Effective bottom | Scroll Y |
+| --- | ---: | ---: | ---: |
+| 532 | 2560 | 2560 | 2560 |
+| 533 | 2816 | 2560 | 2560 |
+| 534 | 2816 | 2563 | 2560 |
+| 535 | 2816 | 2566 | 2563 |
+| 536 | 2816 | 2570 | 2566 |
+| 537 | 2816 | 2574 | 2570 |
+
+A room trigger writes after the camera pass. Capsule actor $4D runs earlier.
+At update 920 of the climb to the body armor, $13:C179 saves the requested
+words in $7F:F000..F007. $13:C1A3 pins them to (1024, 512) and the bottom
+advances from 1536 to 554 with scroll Y still 556. $13:C1D4 compares the
+current scroll with the previous one ($1E7A/$1E7C). The view reaches Y 512
+at 942. At 1313 the hologram ($5C) restores the four saved requests at
+$05:C9E6. The bottom advances to 514 immediately and the view follows at 1314.
+
+Regenerate [camera-limits.csv](camera-limits.csv) with the same
+`tools/parity/extract_x23_movie_checks.py` command used for the other
+measurements. It keeps the first configured state, changed requests and
+every unfinished transition in all four Catfish captures. The scene column
+identifies activation (1) and restoration (2) by actor identity and state
+transition. The isolated planner test checks 610 samples using measured
+player and scroll coordinates. Only the separate level test generates the
+player motion, requests and camera positions together from movie inputs.
+No measured coordinates or capture timing enter the running level.

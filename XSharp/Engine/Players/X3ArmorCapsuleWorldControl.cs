@@ -23,7 +23,7 @@ public sealed class X3ArmorCapsuleWorldControl
     /// meaning is unconfirmed; it gates both outer and inner contacts.</param>
     /// <param name="OuterContact">Result of04:CB31 using86:CCB6.</param>
     /// <param name="InnerContact">Result of04:CB31 using86:CCBA.</param>
-    /// <param name="CameraSettled">Current camera1E5D/1E60 equals target1E7A/1E7C.</param>
+    /// <param name="CameraSettled">Current scroll $1E5D/$1E60 equals previous scroll $1E7A/$1E7C.</param>
     /// <param name="Despawn">The general02:D58A culling result. Not screen visibility.</param>
     /// <param name="OverlayInAcquisition">A live reward child in native main state02.</param>
     public readonly record struct Input(bool InteractionSuppressed = false, bool OuterContact = false,

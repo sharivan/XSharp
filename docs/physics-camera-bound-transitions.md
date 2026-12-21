@@ -72,7 +72,11 @@ requests, including requests equal to the effective box which can cancel an
 older transition. Publishing an effective box is separate. Every observer gets
 the same request snapshot even when an earlier observer changes effective bounds.
 The X2 controller is registered only with `EnableNativeCameraBounds = true`;
-common/legacy/X1/X3 and ordinary X2 module selection retain existing behavior.
+ordinary X2 and X1 retain their existing selection. X3 packages with native
+events and enabled native controllers share the underlying planner and
+observer. The X3 focus region belongs to that stage's camera, so it cannot
+leak into a subsequent level. See [the X3 measurements](parity/x23-movies/README.md#x3-camera-limit-transitions)
+for the distinct trigger and capsule phases.
 
 The isolated, hash-pinned `stag-camera-bounds.json.gz` fixture checks all **3,488**
 source states, including held logic updates. It supplies original player/camera

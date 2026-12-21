@@ -11,6 +11,8 @@ public class Camera : Entity
 {
     private EntityReference focusOn = null;
     private Vector moveDistance;
+    internal Box? NativeFocusScreenBounds { get; set; }
+    private Box? FocusBounds => Engine.CameraFocusScreenBounds ?? NativeFocusScreenBounds;
     private FixedSingle? focusReturnSpeed;
     private FixedSingle previousVerticalPulse;
 
@@ -334,7 +336,7 @@ public class Camera : Entity
             return;
 
         Vector dest = FocusOn.Origin;
-        if (Engine.CameraFocusScreenBounds is Box screenBounds)
+        if (FocusBounds is Box screenBounds)
         {
             Vector screenPosition = dest - LeftTop;
             FixedSingle dx = screenPosition.X < screenBounds.Left ? screenPosition.X - screenBounds.Left :
@@ -400,8 +402,11 @@ public class Camera : Entity
         CheckTouchingWithDeadEntities = true;
     }
 
+    internal Vector PreviousScroll { get; private set; }
+
     private bool DoMoving()
     {
+        PreviousScroll = LeftTop;
         if (FocusOn != null)
             MoveToFocus();
         previousVerticalPulse = 0;
@@ -509,7 +514,7 @@ public class Camera : Entity
         base.OnPostThink();
 
         if (FocusOn is not Player { Physics: StrictMegaManXPhysicsProfile, NoClip: false } player
-            || NoConstraints || Engine.NoCameraConstraints || Engine.CameraFocusScreenBounds != null)
+            || NoConstraints || Engine.NoCameraConstraints || FocusBounds != null)
         {
             followLeft = null;
             requestedTop = followTop = requestedBottom = followBottom = null;

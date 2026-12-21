@@ -213,6 +213,7 @@ public sealed class CameraConstraintObserverTests : IDisposable
             [typeof(Player).AssemblyQualifiedName!] = new PrecacheAction(typeof(Player)) { Called = true },
             [typeof(Camera).AssemblyQualifiedName!] = new PrecacheAction(typeof(Camera)) { Called = true },
             [typeof(Observer).AssemblyQualifiedName!] = new PrecacheAction(typeof(Observer)) { Called = true },
+            [typeof(X3CameraBoundsController).AssemblyQualifiedName!] = new PrecacheAction(typeof(X3CameraBoundsController)) { Called = true },
             [typeof(CameraBoundsController).AssemblyQualifiedName!] = new PrecacheAction(typeof(CameraBoundsController)) { Called = true }
         });
     }
@@ -266,7 +267,7 @@ public sealed class CameraConstraintObserverTests : IDisposable
         Assert.Empty(precise.CreateLevelControllers(OriginalGame.X3, 4, engine));
     }
 
-    private CameraBoundsController CreatePolicy(X2CameraLimits effective, X2CameraLimits requested)
+    private NativeCameraBoundsController CreatePolicy(X2CameraLimits effective, X2CameraLimits requested, bool x3 = false)
     {
         void Set(string name, object value) => typeof(BaseEngine).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(engine, value);
         typeof(BaseEngine).GetProperty("World")!.SetValue(engine, new World(32, 16));
@@ -287,7 +288,9 @@ public sealed class CameraConstraintObserverTests : IDisposable
         Set("player", engine.Entities.GetReferenceTo(player));
         camera.FocusOn = player;
         camera.SetOrigin(new Vector(5380 + 128, 200 + 128), false);
-        CameraBoundsController policy = engine.Entities.Create<CameraBoundsController>();
+        NativeCameraBoundsController policy = x3
+            ? engine.Entities.Create<X3CameraBoundsController>().Target
+            : engine.Entities.Create<CameraBoundsController>().Target;
         active.Add(policy);
         var memory = new byte[X2SceneMemory.BytesPerFrame];
         void Word(int address, int value) => BinaryPrimitives.WriteUInt16LittleEndian(memory.AsSpan(address), (ushort) value);
@@ -307,6 +310,55 @@ public sealed class CameraConstraintObserverTests : IDisposable
         Word(0x1E86, 128);
         policy.ImportInitialState(memory);
         return policy;
+    }
+
+    [Fact]
+    public void X3CapsulePinsBeforeScrollAndRestoresTheUnfinishedDestination()
+    {
+        var requested = new X2CameraLimits(1024, 1024, 512, 1536);
+        var controller = CreatePolicy(requested with { MaxY = 600 }, requested, x3: true);
+        var camera = engine.Camera;
+        camera.SetOrigin((1152, 684), false);
+        engine.Player.Origin = (1200, 671);
+        controller.BeforePlayerUpdate(engine.Player);
+        var capsule = new XSharp.Engine.Entities.Objects.ArmorCapsule { CameraTarget = (1024, 512) };
+        void Invoke(string name) => capsule.GetType().GetMethod(name, BindingFlags.NonPublic | BindingFlags.Instance)!
+            .Invoke(capsule, null);
+        Invoke("EnterCamera");
+        Assert.Same(engine.Player, camera.FocusOn);
+        Assert.Equal(512, controller.RequestedBounds.MaxY);
+        Assert.Equal(600, controller.EffectiveBounds.MaxY);
+        Assert.Null(engine.CameraFocusScreenBounds);
+        for (int i = 0; i <= 22; ++i)
+        {
+            camera.PostThink();
+            controller.OnCameraUpdated();
+            Assert.Equal(556 - 2 * i, camera.Top.Floor());
+            Assert.Equal(System.Math.Max(512, 554 - 2 * i), controller.EffectiveBounds.MaxY);
+        }
+        Invoke("ReleaseScene");
+        Assert.Equal(requested, controller.RequestedBounds);
+        controller.OnCameraUpdated();
+        Assert.Equal(514, controller.EffectiveBounds.MaxY);
+        camera.PostThink();
+        Assert.Equal(514, camera.Top.Floor());
+    }
+
+    [Fact]
+    public void TeleportIntoAnotherRoomHandsOffBeforeFirstPlayerStep()
+    {
+        var current = new X2CameraLimits(256, 1536, 2560, 2560);
+        var policy = CreatePolicy(current, current, x3: true);
+        var destination = new Box(2304, 1024, 256, 224);
+        engine.SetCameraConstraints(Vector.NULL_VECTOR, Array.Empty<Vector>(),
+            new CameraConstraintRequest(destination.Left, destination.Right, destination.Top, destination.Bottom,
+                CameraConstraintEdges.All));
+        Assert.Equal(current, policy.EffectiveBounds);
+        engine.Camera.SetOrigin((2432, 1152), false);
+        policy.BeforePlayerUpdate(engine.Player);
+        Assert.Equal(destination, engine.CameraConstraintsBox);
+        Assert.Equal(new X2CameraLimits(2304, 2304, 1024, 1024), policy.EffectiveBounds);
+        Assert.Equal(policy.RequestedBounds, policy.EffectiveBounds);
     }
 
     [Fact]

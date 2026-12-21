@@ -1,6 +1,8 @@
 ﻿using System.Buffers.Binary;
 using System.Security.Cryptography;
 using XSharp.Engine.Demos;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Parity;
 using Xunit;
 
 namespace XSharp.Tests;
@@ -43,6 +45,51 @@ public sealed class X3StageOpeningTests
             Assert.Equal(0, X3StageOpening.ReadRemaining(ram));
             ram[offset] ^= 1;
         }
+    }
+
+    [Fact]
+    public void NativeLimitsMatchAllFourCatfishTransitionTraces()
+    {
+        // Isolate the limit planner. Scroll and player coordinates here are
+        // measured inputs. The separate level smoke computes them in-engine.
+        var path = Path.Combine(AppContext.BaseDirectory, "Fixtures", "X3", "camera-limits.csv");
+        var movies = File.ReadLines(path).Skip(1).Select(line => line.Split(',')).GroupBy(row => row[0]).ToArray();
+        Assert.Equal(4, movies.Length);
+        int samples = 0, sceneChanges = 0;
+        foreach (var movie in movies)
+        {
+            var control = new NativeCameraBoundsControl();
+            int previousFrame = -1;
+            foreach (var row in movie)
+            {
+                int Read(int index) => int.Parse(row[index], System.Globalization.CultureInfo.InvariantCulture);
+                var effective = new X2CameraLimits(Read(10), Read(11), Read(12), Read(13));
+                var requested = new X2CameraLimits(Read(14), Read(15), Read(16), Read(17));
+                int frame = Read(1);
+                if (previousFrame < 0)
+                    control.Initialize(effective, requested);
+                else
+                {
+                    Assert.True(frame > previousFrame);
+                    if (control.Requested != control.Effective)
+                        Assert.Equal(previousFrame + 1, frame);
+                    if (Read(3) != 0)
+                    {
+                        sceneChanges++;
+                        control.Request(requested);
+                    }
+                    if (Read(2) != 0)
+                        control.CompleteUpdate(Read(4), Read(5), Read(6), Read(7), Read(8), Read(9));
+                    Assert.True(control.Effective == effective,
+                        $"{movie.Key} at {frame}: {control.Effective}, expected {effective}.");
+                    control.Request(requested);
+                }
+                previousFrame = frame;
+                samples++;
+            }
+        }
+        Assert.Equal(610, samples);
+        Assert.Equal(2, sceneChanges);
     }
 
     [Fact]
