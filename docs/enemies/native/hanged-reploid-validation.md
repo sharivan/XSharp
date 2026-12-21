@@ -73,6 +73,29 @@ values. The continuous movie test also checks the weapon position
 and body release against the capture. This does not verify every
 fragment pixel, slot or subsequent enemy action.
 
+## Moth arm shot and support collision
+
+After initialization, $01:BE9A advances the sway before $01:BEE4
+checks the support via $01:C298 and $08:D79A. At sample 483 the second
+arm shot uses X's updated attachment ($2A:C218 calling $01:892B).
+The core begins at (729,795). Satellites use its integer coordinates.
+
+$08:D7AC checks occupancy and byte +30. A satellite retained offscreen
+by $2A:C402 can still hit the support. At sample 530 a satellite at
+(942,814) hits the support near X=929. $08:DB19 increments +30 only
+if the target survives. The lethal branch requests routine 06, then
+the trail resumes with a new timer at 532. It releases the slot at
+562 and charging resumes at 563. The controller comparison checks
+the three weapon actors and the affected support. Reused slot fractions
+require the original slot allocator. The ordinary allocator starts the
+second support at integer Y instead of the captured half-pixel offset.
+
+At 444 the previous occupant leaves $80 in the fractional Y byte at
+$0D5F. Camera admission at 527 reuses $0D58 with Y=848.5. At 528
+post-spawn initialization must preserve this origin. Restoring the
+integer map placement at that point lost the fraction for one update.
+The placement itself stays unchanged for future camera admissions.
+
 ## Native sound assets
 
 Common command `$41` is now named `Hanged Reploid Projectile Impact`. The extractor

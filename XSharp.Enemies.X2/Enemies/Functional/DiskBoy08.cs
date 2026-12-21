@@ -80,20 +80,31 @@ public sealed class DiskBoy08 : ContentEnemy
         if (Control?.Motion != null)
             Sync();
     }
+    protected override bool AutomaticallyRetireOffscreen => false;
+
     protected override void UpdateController()
     {
-        if (FrameCounter == 0 || EnsureControl()?.Motion is not { } m)
+        if (FrameCounter == 0 || EnsureControl() is not { Motion: { } m } owner)
             return;
-        if (X2ActorCulling.IsOutsideCamera(PixelOrigin.X.Floor(), PixelOrigin.Y.Floor(), Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor()))
+        if (owner.Retiring)
         {
-            Kill();
+            RetireForProximity();
+            return;
+        }
+        // $05:8C79 checks the previous position before advancing the hop.
+        // $05:8CB8 switches to routine 04, freeing both slots next update.
+        if (KillOnOffscreen && X2ActorCulling.IsOutsideCamera(PixelOrigin.X.Floor(), PixelOrigin.Y.Floor(), Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor()))
+        {
+            owner.Retiring = true;
+            Visible = CheckTouchingEntities = false;
             return;
         }
         // 1F1E is a successful weapon-allocation pulse, not the held fire key.
         byte fired = Engine.Entities.OfType<Weapon>().Any(w => w.Shooter == Engine.Player &&
             !w.MarkedToRemove && (w.Spawning || w.Alive && w.SpawnFrame == Engine.FrameCounter)) ? (byte) 1 : (byte) 0;
-        byte protectedPlayer = Engine.Player is { Invincible: true } ? (byte) 8 : (byte) 0;
-        byte cue = m.Advance(Engine.Player?.PixelOrigin.X.Floor() ?? Origin.X.Floor() + 256, fired, protectedPlayer,
+        // $05:8CE6 reads the movement response at player +2F.
+        byte airborne = Engine.Player is { AirborneForEnemyReaction: true } ? (byte) 8 : (byte) 0;
+        byte cue = m.Advance(Engine.Player?.PixelOrigin.X.Floor() ?? Origin.X.Floor() + 256, fired, airborne,
             Engine.RNG.NextValue, p => Engine.World.ForegroundLayout.GetMapFrom(p + Consts.WORLD_OFFSET)?.CollisionData ?? 0, ThrowDisk);
         Sync();
         if (cue == 9)

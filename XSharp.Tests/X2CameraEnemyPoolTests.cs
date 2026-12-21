@@ -22,6 +22,33 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
+    public void X2CameraEnemyKeepsRecycledSubpixelsThroughPostSpawn()
+    {
+        PrepareX2CameraPool(true);
+        Prepare(typeof(HangedReploid));
+        Target();
+        Assert.True(engine.Content.TryCreate(engine.CurrentGame, (ushort) HangedReploid.Data.Art.EventId,
+            engine, 0, (100, 100), out var body));
+        Assert.IsType<HangedReploid>(body);
+        var dispatcher = X2EnemyFactories.EnsureDispatcher(engine);
+        dispatcher.NotifySpawn();
+        dispatcher.PostSpawn();
+        var ram = new byte[8192];
+        ram[0xD18 + 4] = 64;
+        ram[0xD18 + 7] = 128;
+        dispatcher.ImportInitialEnemyPool(ram);
+        Assert.Single(engine.Entities.OfType<CameraEventSpawner>()).OnCameraUpdated();
+        Assert.True(body.Spawning);
+        var expected = new Vector(100.25, 100.5);
+        Assert.Equal(expected, body.Origin);
+        body.CreateResources();
+        body.NotifySpawn();
+        body.PostSpawn();
+        Assert.Equal(expected, body.Origin);
+        Assert.Equal(new Vector(100, 100), body.ProximitySpawnOrigin);
+    }
+
+    [Fact]
     public void X2CameraDiskBoyUsesItsReservationAndAllocatesShieldAfterOtherPlacements()
     {
         PrepareX2CameraPool(true);

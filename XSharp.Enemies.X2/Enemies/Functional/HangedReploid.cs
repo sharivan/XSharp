@@ -45,7 +45,8 @@ public sealed class HangedReploid : ContentEnemy
     }
     public bool HeadOnly => Control?.Motion.HeadOnly == true;
     public bool BodyOnly => Control?.Motion.BodyOnly == true;
-    public override int ControllerAge => Control?.Motion.Age ?? 0;
+    // Initialization counts toward the actor's age, before its first motion step.
+    public override int ControllerAge => (int) FrameCounter;
     protected override void OnCreate()
     {
         base.OnCreate();
@@ -76,6 +77,10 @@ public sealed class HangedReploid : ContentEnemy
     }
     protected override void UpdateController()
     {
+        // The first actor update runs initialization. The live dispatcher
+        // enters $01:BE4F on the following update, before the first sway.
+        if (FrameCounter == 0)
+            return;
         var owner = EnsureControl();
         if (owner.Defeat != HangedReploidDefeat.None)
         {
@@ -85,11 +90,12 @@ public sealed class HangedReploid : ContentEnemy
         var motion = owner.Motion;
         // A growing stored shot may already have been overlapping the
         // support on its non-damaging setup update.
-        if (!Released)
+        if (!Released && motion.State is 6 or 8)
             CheckStoredShots();
         byte previousHealth = motion.Health;
         byte cue = motion.Advance(Engine.Player?.PixelOrigin.X.Floor() ?? motion.Origin.X.Floor() + 128,
-            point => Engine.World.ForegroundLayout.GetMapFrom(point + Consts.WORLD_OFFSET)?.CollisionData ?? CollisionData.NONE);
+            point => Engine.World.ForegroundLayout.GetMapFrom(point + Consts.WORLD_OFFSET)?.CollisionData ?? CollisionData.NONE,
+            checkHangingShots: CheckHangingShots);
         Origin = motion.Origin;
         Velocity = motion.Velocity;
         Direction = motion.Facing;
@@ -120,11 +126,18 @@ public sealed class HangedReploid : ContentEnemy
     }
     [NotSerializable] private bool checkingStoredShots;
 
+    private void CheckHangingShots(Vector position)
+    {
+        Origin = position;
+        CheckStoredShots();
+    }
+
     private void CheckStoredShots()
     {
         foreach (var entity in Engine.Entities)
         {
-            if (entity is not X2StoredBuster shot || !shot.Alive || shot.MarkedToRemove || !shot.CanHit(this))
+            if (entity is not Weapon shot || shot is not (X2StoredBuster or X2PurpleBuster) ||
+                !shot.Alive || shot.MarkedToRemove || !shot.CanHit(this))
                 continue;
             checkingStoredShots = true;
             try { shot.Hit(this); }
@@ -195,7 +208,7 @@ public sealed class HangedReploid : ContentEnemy
     }
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {
-        if (attacker is X2StoredBuster && !checkingStoredShots)
+        if (attacker is (X2StoredBuster or X2PurpleBuster) && !checkingStoredShots)
             return false;
         var motion = EnsureControl().Motion;
         var zone = SelectHitZone(attacker.Hitbox, Origin, motion.State, motion.Step);

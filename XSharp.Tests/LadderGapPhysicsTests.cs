@@ -1077,6 +1077,7 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         {
             player.Tick(input);
             Assert.True(player.WallJumping);
+            Assert.False(player.AirborneForEnemyReaction);
             Assert.Equal(origin, player.Origin);
             Assert.Equal(contactSpeed, player.Velocity);
         }
@@ -1103,6 +1104,7 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         player.PushKeys(left ? Keys.LEFT : Keys.RIGHT);
         player.Tick((left ? Keys.LEFT : Keys.RIGHT) | Keys.JUMP);
         Assert.True(player.WallJumping);
+        Assert.True(player.AirborneForEnemyReaction);
         Assert.Equal(left ? 0 : 0x40, player.WalkingResumeUpdates);
     }
 
@@ -2408,6 +2410,41 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
             Assert.Equal(state == 0, player.Standing);
             Assert.Equal(state == 32, player.PostDashing);
         }
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void X2IdleDashChecksOppositeInputBeforeChangingFacing(bool left, bool reverse)
+    {
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2);
+        player.Direction = left ? Direction.LEFT : Direction.RIGHT;
+        player.Tick(Keys.NONE);
+        var start = player.Origin;
+        var initial = player.Direction;
+        var speed = left ? -player.Physics.DashSpeed : player.Physics.DashSpeed;
+        var input = Keys.DASH | (left != reverse ? Keys.LEFT : Keys.RIGHT);
+        player.Tick(input, animate: true);
+        Assert.Equal(initial, player.Direction);
+        Assert.Equal(speed, player.Velocity.X);
+        if (!reverse)
+        {
+            Assert.True(player.Dashing);
+            Assert.Equal(start.X + speed, player.Origin.X);
+            return;
+        }
+
+        Assert.True(player.PostDashing);
+        Assert.Equal(start, player.Origin);
+        player.Tick(input, animate: true);
+        Assert.True(player.WalkingOnly);
+        Assert.Equal(start, player.Origin);
+        Assert.Equal(speed, player.Velocity.X);
+        player.Tick(input, animate: true);
+        Assert.Equal(left ? Direction.RIGHT : Direction.LEFT, player.Direction);
+        Assert.Equal(start.X + (left ? player.Physics.WalkingSpeed : -player.Physics.WalkingSpeed), player.Origin.X);
     }
 
     [Fact]

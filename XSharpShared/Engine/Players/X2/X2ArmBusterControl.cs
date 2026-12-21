@@ -25,7 +25,10 @@ public sealed class X2ArmBusterControl
         get; private set;
     }
     public bool Visible => visible && Alive;
-    public bool CanDamage => Alive && damageFlags == 0 && routine is 2 or 6;
+    // $08:D7AC checks occupancy and +30, even for an offscreen trail.
+    // $2A:C402 retains satellite slots for 30 updates without setting +30.
+    public bool CanDamage => Alive && damageFlags == 0 &&
+        (routine == 2 || routine == 10 && variant != 0);
     public Vector Origin => new(FixedSingle.FromSubpixels(x), FixedSingle.FromSubpixels(y));
     public Vector Velocity => new(FixedSingle.FromSubpixels(vx), FixedSingle.FromSubpixels(-vy));
     public X2ArmBusterState OriginalState => routine == 0 ? default : new(variant, routine, state, renderClass, patternIndex, patternTimer,
@@ -97,9 +100,13 @@ public sealed class X2ArmBusterControl
         if (!CanDamage)
             return;
         routine = lethal ? (byte) 6 : (byte) 8;
-        damageFlags = 1;
+        // $08:DB19 increments +30 only for a surviving target. Routine
+        // 06 itself suppresses a duplicate hit until dispatch resumes.
         if (!lethal)
+        {
+            damageFlags = 1;
             state = 0;
+        }
     }
 
     public void Reflect()

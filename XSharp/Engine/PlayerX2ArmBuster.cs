@@ -40,6 +40,7 @@ public abstract partial class BaseEngine
             {
                 PlayerOwner = owner,
                 Origin = origin,
+                PoseIndex = pose,
                 InitialDirection = direction
             });
             root.Spawn();

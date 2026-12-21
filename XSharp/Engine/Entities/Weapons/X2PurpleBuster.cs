@@ -23,6 +23,7 @@ public sealed class X2PurpleBuster : BusterWeapon
     {
         get => core; set => core = Engine.Entities.GetReferenceTo(value);
     }
+    public byte PoseIndex { get; set; }
     public byte Variant
     {
         get; set;
@@ -54,11 +55,19 @@ public sealed class X2PurpleBuster : BusterWeapon
         KillOnOffscreen = false;
         if (Variant == 0)
         {
+            // $2A:C218 calls $01:892B after X moves, as for the first shot.
+            if (Engine.UpdatePlayerPhysicsBeforeActors)
+                Origin = X2ArmBusterControl.GunOrigin(PlayerOwner.ArmAttachmentOrigin, PoseIndex,
+                    Direction == Direction.RIGHT, Origin);
             control.InitializeCore(Direction == Direction.RIGHT, Origin, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
             Engine.PlayNativeSound(OriginalGame.X2, 6, "Upgraded second arm shot", GetType().FullName, channelIndex: 1);
         }
         else
+        {
+            if (Core != null)
+                Origin = Core.Origin.RoundToFloor();
             control.InitializeSatellite(Variant, Direction == Direction.RIGHT, Origin, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
+        }
         Sync();
     }
     protected override void OnPostSpawn()

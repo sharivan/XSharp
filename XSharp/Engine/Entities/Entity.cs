@@ -329,6 +329,9 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
     internal bool UseX1CameraEventSlot => SpawnOnCameraColumn && Engine.UseOriginalObjectSlots &&
         Engine.CurrentGame == Content.OriginalGame.X1 &&
         (columnActivation == true || this is Enemies.Enemy or Objects.ArmorCapsule);
+    internal bool UseX2CameraEventSlot => SpawnOnCameraColumn && Engine.UseOriginalObjectSlots &&
+        Engine.CurrentGame == Content.OriginalGame.X2 && this is Enemies.Enemy &&
+        Engine.Content.HasCameraEnemyAdmission(Content.OriginalGame.X2);
     internal bool UseX3CameraEventSlot => SpawnOnCameraColumn && Engine.UseOriginalObjectSlots &&
         Engine.CurrentGame == Content.OriginalGame.X3 && this is Enemies.Enemy or Objects.VerticalLift;
 
@@ -550,7 +553,7 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
     protected virtual bool RestorePropertyOnSpawn(string name) => name switch
     {
         nameof(Parent) => !parentChangedDuringSpawn,
-        nameof(Origin) => !(UseX1CameraEventSlot || UseX3CameraEventSlot),
+        nameof(Origin) => !(UseX1CameraEventSlot || UseX2CameraEventSlot || UseX3CameraEventSlot),
         _ => true
     };
 

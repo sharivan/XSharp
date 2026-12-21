@@ -23,8 +23,7 @@ source-derived threshold cases cover decision outcomes absent from this capture.
 
 `$1F1E` is reset after incrementing the logic counter and receives emitted player
 weapon ID plus one in the firing path. `$0A07` is also written by native player-hit
-services; it must not be guessed to mean charge level. Both bytes remain explicit
-model inputs until their engine adapters are verified. This capture does not
+services. Both bytes remain explicit model inputs. This capture does not
 establish global RNG parity or complete actor/stage equivalence.
 
 The held shield is enemy 4A, with one HP and its own collision/return handshake.
@@ -84,5 +83,17 @@ The complete suite reports 2,497 passed, 24 skipped and the same 25 existing
 failing names as the previous milestone. The suite is not green. Exact native
 player firing/protection context, global scheduling/lag/collision equivalence,
 special-weapon response opcodes and drop allocation remain outside the claim.
-The host currently adapts `1F1E` from newly spawned player weapons and `A07` from
-player invincibility. The adapters do not establish complete encounter parity.
+The host infers the firing pulse from newly spawned player weapons. For
+`$0A07` it uses X's airborne reaction, independently of invincibility.
+In the Moth neons capture, $05:8CC7..8D3F selects a hop at sample 457
+with RNG $CB27 (roll 7). The erroneous throw changed later RNG calls.
+$08:BA57 clears the reaction on a wall slide. $08:BA48 preserves it
+through a kick. Fall entry at $08:BA25 writes 8. The flat floor path
+at $08:D265 clears it immediately. Slope contact at $08:D282 can retain
+it until the next grounded action, as seen at 616. A walking step off
+a ledge has the converse delay at 819..820.
+
+$05:8C79 checks the prior position before moving. $05:8CB8 requests
+routine 04 at sample 606. The body and shield retire on 607. The smoke
+test checks presence, position, action, timer and shield against the
+capture. Other firing sources and damage states still need coverage.

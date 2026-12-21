@@ -69,6 +69,11 @@ internal sealed class DiskBoyShield : Enemy
             Kill();
             return;
         }
+        if (control.Retiring)
+        {
+            Visible = false;
+            return;
+        }
         if (initializedFrame == Engine.FrameCounter)
             return;
         var m = control.Motion;

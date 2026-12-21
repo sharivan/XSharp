@@ -90,7 +90,8 @@ internal sealed class HangedReploidMotion
         Set(2);
     }
 
-    internal byte Advance(int playerX, Func<Vector, CollisionData> collisionAt, int gravity = 64)
+    internal byte Advance(int playerX, Func<Vector, CollisionData> collisionAt, int gravity = 64,
+        Action<Vector>? checkHangingShots = null)
     {
         Age++;
         if (BodyCleanupPending)
@@ -126,6 +127,8 @@ internal sealed class HangedReploidMotion
             }
             if (State == 2)
             {
+                // $01:BE9A updates sway before $01:BEE4 tests the support.
+                checkHangingShots?.Invoke(Origin);
                 // $01:BE45 dispatches 6 to C08D and 8 to C0EE, in that order.
                 if (pendingHit == HangedReploidHitZone.Support)
                     Release();

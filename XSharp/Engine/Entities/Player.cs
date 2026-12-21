@@ -569,6 +569,18 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     public bool WallSliding => state == PlayerState.WALL_SLIDE;
 
+    // X2 $08:BA57 clears the airborne reaction on wall slide. $08:BA48
+    // preserves it on a kick, so jumping directly from a side contact
+    // differs from kicking after a slide until fall entry ($08:BA25).
+    private bool wallKickFromSlide;
+    public bool AirborneForEnemyReaction => !OnLadder && !WallSliding &&
+        !(wallKickFromSlide && (WallJumping || GoingUp)) &&
+        // Flat floor resolution clears +2F immediately ($08:D265).
+        // The slope path at $08:D282 leaves it for walk/land entry.
+        // Walking checks the preceding support at $08:97FA, one
+        // update after the sweep first loses the ground.
+        (TakingDamage || !Landed && !Walking || Falling && LandedOnSlope);
+
     public bool WallJumping
     {
         get;
@@ -1073,6 +1085,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             x1WalkGunFrame = x1WalkGunRemaining = 0;
         if (state == PlayerState.FALL && this.state != state)
             x1FallGunAge = 0;
+        if (state is PlayerState.FALL or PlayerState.LAND or PlayerState.STAND or PlayerState.SPAWN or PlayerState.JUMP)
+            wallKickFromSlide = false;
         var previousAnimation = CurrentAnimation;
         this.state = state;
         stateDirection = direction;
@@ -1860,6 +1874,14 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 x1ControllerGunPose = null;
                 UpdateX1ChargeEffects();
             }
+            else if (Physics is MegaManX2PhysicsProfile && UsesNativeCharge && Engine.SelectedSpecialWeapon == null)
+            {
+                // $08:9602 runs $08:BBD1 before dispatching the outgoing
+                // ground action. Losing support consumes no movement, but
+                // the charge clock still sees this update's fire input.
+                UpdateWeaponInput();
+                UpdateBusterChargeEffects();
+            }
             if (Dashing)
             {
                 // $08:9CD5 calls dash-effect cleanup before requesting $08/00.
@@ -2033,7 +2055,13 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             else if (!spawning)
             {
                 Direction lastDirection = Direction;
-                if (Physics.UseOriginalWalkingStopTiming && Standing && Landed && !InputLocked)
+                // X2 dispatches the idle dash before $08:B96A reads a new facing.
+                // $08:BE74 keeps the old signed speed, then $08:C2ED cancels
+                // opposite input into post-dash before the first displacement.
+                bool idleDashReversal = Physics is MegaManX2PhysicsProfile && Physics.UseOriginalDashStopTiming &&
+                    Standing && PressedDash && !PressedJump &&
+                    (lastDirection == Direction.LEFT ? Keys.HasRight() : Keys.HasLeft()) && Landed;
+                if (Physics.UseOriginalWalkingStopTiming && Standing && Landed && !InputLocked && !idleDashReversal)
                 {
                     // X2 idle control updates facing from current hardware input
                     // before the gun request, even while movement entry is stationary.
@@ -2098,7 +2126,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                     if (originalPostDash)
                         UpdateOriginalPostDash();
 
-                    if (!jumpBeforeSupportLoss && !commandDashStarted && !originalLandingComplete && !WallJumping && !(Physics.UseOriginalWallSlideTiming && WallSliding) && !originalPostDash)
+                    if (!idleDashReversal && !jumpBeforeSupportLoss && !commandDashStarted && !originalLandingComplete && !WallJumping && !(Physics.UseOriginalWallSlideTiming && WallSliding) && !originalPostDash)
                     {
                         if (!OnLadder)
                         {
@@ -2468,6 +2496,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                 // accepts Jump on the slide's first controller update.
                                 if (Physics.UseOriginalWallSlideTiming && WallSliding && wallSlideFrameCounter == 0)
                                     PrepareOriginalWallSlideSpeeds();
+                                wallKickFromSlide = WallSliding;
                                 WallJumping = true;
                                 BreakArmorBootTerrain(wallJumpDir);
                                 wallJumpFrameCounter = 0;
@@ -2496,12 +2525,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                 if (!reserveWallDash && PressedDash && !commandDashStarted && !Dashing)
                                 {
                                     dashReleased = false;
-                                    if (Landed && (Direction == Direction.LEFT ? !BlockedLeft : !BlockedRight))
+                                    if (idleDashReversal || Landed && (Direction == Direction.LEFT ? !BlockedLeft : !BlockedRight))
                                     {
                                         baseHSpeed = Physics.DashSpeed;
                                         dashFrameCounter = 0;
                                         Velocity = new Vector(Direction == Direction.LEFT ? -Physics.DashSpeed : Physics.DashSpeed, Velocity.Y);
-                                        SetState(PlayerState.PRE_DASH, 0);
+                                        SetState(idleDashReversal ? PlayerState.POST_DASH : PlayerState.PRE_DASH, 0);
                                         PlaySound("X Dash");
                                     }
                                 }

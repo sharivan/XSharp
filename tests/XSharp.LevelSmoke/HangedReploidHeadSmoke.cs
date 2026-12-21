@@ -13,9 +13,14 @@ internal static class HangedReploidHeadSmoke
         engine.Camera.FocusOn = null!;
         engine.Camera.NoConstraints = true;
         engine.Camera.StopMoving();
-        engine.Camera.LeftTop = (256, 760);
+        // Cross the 352 admission column for the hanging actor at X=373.
+        engine.Camera.LeftTop = (95, 760);
         engine.Player.NoClip = true;
         engine.Player.Origin = (325, 879);
+        for (int i = 0; i < 3; i++) BaseEngine.RunSingleFrame();
+        engine.Camera.LeftTop = (96, 760);
+        BaseEngine.RunSingleFrame();
+        engine.Camera.LeftTop = (256, 760);
         for (int i = 0; i < 30; i++)
             BaseEngine.RunSingleFrame();
         HangedReploid Body() => engine.Entities.OfType<HangedReploid>().Single(a => a.Alive && !a.MarkedToRemove);

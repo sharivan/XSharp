@@ -173,6 +173,7 @@ public sealed class X2ArmBusterTests
         Assert.Equal(10, child.OriginalState.Routine);
         child.Step(0, 0, core);
         Assert.Equal(30, child.OriginalState.PatternTimer);
+        Assert.False(child.CanDamage);
         for (int i = 0; i < 29; i++)
         {
             child.Step(0, 0, core);
@@ -216,6 +217,35 @@ public sealed class X2ArmBusterTests
             Assert.False(model.CanDamage);
         }
         Assert.False(model.Alive);
+    }
+
+    [Fact]
+    public void UnspentSatelliteCanSeverSupportWhileItsTrailIsRetiring()
+    {
+        // Moth: child 1 leaves the screen, then the next hanging support
+        // enters its hitbox while the trail is still in the weapon pool.
+        var child = new X2ArmBusterControl();
+        child.InitializeSatellite(1, true, (934, 835), 654, 682);
+        child.Step(658, 682);
+        Assert.Equal(10, child.OriginalState.Routine);
+        child.Step(661, 682);
+        for (int n = 0; n < 6; n++)
+            child.Step(682, 682);
+        Assert.True(child.CanDamage);
+        Assert.Equal(24, child.OriginalState.PatternTimer);
+        child.Hit(true);
+        Assert.Equal(6, child.OriginalState.Routine);
+        Assert.False(child.CanDamage);
+        child.Step(686, 682);
+        Assert.Equal(10, child.OriginalState.Routine);
+        Assert.Equal(0, child.OriginalState.State);
+        Assert.Equal(new Vector(942, 814), child.Origin);
+        child.Step(690, 682);
+        Assert.Equal(30, child.OriginalState.PatternTimer);
+        for (int n = 0; n < 30; n++)
+            child.Step(697, 661);
+        Assert.False(child.Alive);
+        Assert.False(child.CanDamage);
     }
 
     [Fact]

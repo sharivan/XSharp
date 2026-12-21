@@ -37,6 +37,8 @@ internal sealed class DiskBoyControl : Entity, IEntityUpdateOwner
         Shield = Engine.Entities.GetReferenceTo(shield);
         return true;
     }
+    internal bool Retiring { get; set; }
+
     internal void RemoveShield()
     {
         Shield?.Target?.Kill();

@@ -917,9 +917,27 @@ internal static class LevelAnimationSmoke
             "Moth Stage (begin with neons)" => 483,
             _ => throw new InvalidDataException("Unknown X2 opening capture.")
         };
-        for (int i = 0; i <= last; i++)
+        byte? retainedReploidY = null;
+        int controllerEnd = scene != null && !burner ? 917 : last;
+        int holds = 0;
+        Require(controllerEnd <= movie.FrameCount && (scene == null || scene.Length >= (controllerEnd + 1) * 8192),
+            "The Moth comparison requires a complete input and memory window.");
+        for (int i = 0; i <= controllerEnd; i++)
         {
-            if (i != 0) BaseEngine.RunSingleFrame();
+            // Beyond the video prefix this is an isolated controller comparison.
+            // Consume repeated inputs only if the native task did no relevant work.
+            if (i > last && scene[8192 * i + 0x9CB] == scene[8192 * (i - 1) + 0x9CB])
+            {
+                holds++;
+                var previous = scene.AsSpan(8192 * (i - 1), 8192);
+                var next = scene.AsSpan(8192 * i, 8192);
+                Require(previous[0x9CC] == next[0x9CC] && previous[0x9D6..0x1D18].SequenceEqual(next[0x9D6..0x1D18]) &&
+                    previous[0x1E5D..0x1E62].SequenceEqual(next[0x1E5D..0x1E62]) && movie[i - 1] == movie[i - 2],
+                    $"Task boundary at {i} altered the controls, player, actors or camera.");
+                Require(engine.Demo.TryResolveInput(XSharp.Engine.Keys.NONE, out var held) && held == movie[i - 1],
+                    $"Could not consume unchanged input at {i}.");
+            }
+            else if (i != 0) BaseEngine.RunSingleFrame();
             Require(engine.Demo.Position == i, $"Input position differs at {i}.");
             var x = engine.Player;
             if (scene == null || !engine.Demo.PlayerDispatched)
@@ -990,6 +1008,48 @@ internal static class LevelAnimationSmoke
                         !engine.Entities.OfType<DiskBoy08>().Any(e => e.Alive && !e.MarkedToRemove && e.Origin.X == 720),
                         $"Off-screen crystal or captive remained active at {i}.");
             }
+            if (!burner && i >= 398)
+            {
+                var disk = engine.Entities.OfType<DiskBoy08>().SingleOrDefault(e => e.Alive && !e.MarkedToRemove);
+                Require(x.AirborneForEnemyReaction == (ram[0xA07] != 0), $"Airborne reaction differs at {i}, state {x.State}.");
+                Require((disk != null) == (ram[0xD18] != 0 && ram[0xD22] == 0x49), $"Disk Boy presence differs at {i}.");
+                if (disk != null)
+                {
+                    var body = disk.OriginalState;
+                    Require(body.State == ram[0xD1A] && body.Step == ram[0xD1B] && body.Timer == ram[0xD4D] &&
+                        body.ShieldCondition == ram[0xD4E] && body.ShieldVisible == (ram[0xD4F] != 0) &&
+                        disk.Origin.Y == XSharp.Math.Fixed.FixedSingle.FromPixelsAndSubPixels(Word(0xD20), ram[0xD1F]),
+                        $"Disk Boy at {i} has {body} at {disk.Origin}, expected {ram[0xD1A]}/{ram[0xD1B]}/{ram[0xD4D]} at {Word(0xD20)}.");
+                }
+            }
+            if (!burner && i >= 483)
+            {
+                var parts = engine.Entities.OfType<X2PurpleBuster>().Where(e => e.Alive && !e.MarkedToRemove)
+                    .ToDictionary(e => e.Variant);
+                for (int slot = 0x10D8; slot <= 0x1158; slot += 64)
+                {
+                    if (ram[slot] == 0 || ram[slot + 10] != 0x1D) continue;
+                    Require(parts.Remove(ram[slot + 11], out var part), $"Missing purple shot at {i} in {slot:X}.");
+                    var state = part!.OriginalState;
+                    Require(state.Routine == ram[slot + 1] && state.State == ram[slot + 2] &&
+                        state.TrailIndex == ram[slot + 61] && state.PatternTimer == ram[slot + 56] &&
+                        state.DamageFlags == ram[slot + 48] && part.Origin == new Vector(
+                            XSharp.Math.Fixed.FixedSingle.FromPixelsAndSubPixels(Word(slot + 5), ram[slot + 4]),
+                            XSharp.Math.Fixed.FixedSingle.FromPixelsAndSubPixels(Word(slot + 8), ram[slot + 7])),
+                        $"Purple shot {part.Variant} at {i} has {part.Origin}/{state.Routine}/{state.State}, expected {Word(slot + 5)}/{Word(slot + 8)}/{ram[slot + 1]}/{ram[slot + 2]}.");
+                }
+                Require(parts.Count == 0, $"Unexpected purple shot at {i}.");
+                if (ram[0xD58] != 0 && ram[0xD59] == 2 && ram[0xD62] == 0x11)
+                {
+                    var target = engine.Entities.OfType<HangedReploid>().Single(e => e.Alive && e.Origin.X > 900);
+                    retainedReploidY ??= ram[0xD5F];
+                    var targetY = XSharp.Math.Fixed.FixedSingle.FromPixelsAndSubPixels(Word(0xD60), ram[0xD5F]);
+                    if (!engine.UseOriginalObjectSlots)
+                        targetY -= XSharp.Math.Fixed.FixedSingle.FromSubpixels(retainedReploidY.Value);
+                    Require(target.Released == (ram[0xD5A] == 4) && target.Origin == new Vector(Word(0xD5D), targetY),
+                        $"Reploid at {i} has {target.Origin}/{target.Released}, expected {Word(0xD5D)}/{targetY}/{ram[0xD5A]}.");
+                }
+            }
             Require(engine.RNG.Value == Word(0x9D6), $"RNG at {i} is {engine.RNG.Value:X4}, expected {Word(0x9D6):X4}.");
             var camera = new Vector(Word(0x1E5D), Word(0x1E60));
             Require(engine.Camera.LeftTop == camera, $"Camera at {i} is {engine.Camera.LeftTop}, expected {camera}.");
@@ -1032,18 +1092,27 @@ internal static class LevelAnimationSmoke
                         body.Released == (ram[0xD5A] == 4 || ram[0xD59] == 4), $"Reploid contact differs at {i}.");
                 }
             }
-            if (ram[0x1858] != 0 && ram[0x1862] == 0x2B)
+            if (!burner && i >= 444)
             {
                 var fragments = engine.Entities.OfType<X2EnemyDebris>()
                     .Where(e => e.Alive && !e.MarkedToRemove && e.FragmentSubtype is >= 0x94 and <= 0x99)
-                    .OrderByDescending(e => e.FragmentSubtype).ToArray();
-                Require(fragments.Length == 6, $"Expected six Reploid fragments at {i}.");
-                for (int part = 0; part < fragments.Length; part++)
+                    .ToDictionary(e => e.FragmentSubtype);
+                for (int part = 0; part < 6; part++)
                 {
                     int slot = 0x1858 + part * 32;
-                    var fragment = fragments[part];
-                    Require(fragment.FragmentSubtype == 0x99 - part && fragment.OriginalState.AnimationFrame == (ram[slot + 23] & 0x7F),
-                        $"Reploid fragment {part} at {i} has image {fragment.OriginalState.AnimationFrame}, expected {ram[slot + 23] & 0x7F}.");
+                    bool present = fragments.TryGetValue((byte)(0x99 - part), out var fragment);
+                    Require(present == (ram[slot] != 0 && ram[slot + 10] == 0x2B),
+                        $"Reploid fragment {part} presence differs at {i}.");
+                    if (fragment == null) continue;
+                    Require(fragment.OriginalState.AnimationFrame == (ram[slot + 23] & 0x7F) &&
+                        fragment.OriginalState.Counter == ram[slot + 16] &&
+                        fragment.Velocity == new Vector(XSharp.Math.Fixed.FixedSingle.FromSubpixels((short)Word(slot + 26)),
+                            XSharp.Math.Fixed.FixedSingle.FromSubpixels(-(short)Word(slot + 28))) &&
+                        (!engine.UseOriginalObjectSlots || fragment.NativeSlotAddress == slot &&
+                            fragment.Origin == new Vector(
+                                XSharp.Math.Fixed.FixedSingle.FromPixelsAndSubPixels(Word(slot + 5), ram[slot + 4]),
+                                XSharp.Math.Fixed.FixedSingle.FromPixelsAndSubPixels(Word(slot + 8), ram[slot + 7]))),
+                        $"Reploid fragment {part} at {i} has {fragment.Origin}/{fragment.Velocity}/{fragment.OriginalState}.");
                 }
             }
             if (ram[0xD18] != 0 && ram[0xD22] == 0x49 && ram[0x10E2] == 7)
@@ -1110,7 +1179,7 @@ internal static class LevelAnimationSmoke
                 (0x0A, 2) => x.Landing,
                 (0x20, 0) => x.PostDashing,
                 (2, 0 or 2) => x.PreWalking && x.CurrentAnimation.CurrentFrame == ram[0x9DB] / 2,
-                (4, 2) => x.WalkingOnly,
+                (4, 0 or 2) => x.WalkingOnly,
                 (6, 0) => x.State == PlayerState.JUMP,
                 (6, 2) => x.State is PlayerState.JUMP or PlayerState.GOING_UP,
                 (8, 0 or 2) => x.Falling && !x.AirDashing && !x.RecoveringAirDash && !arm.Active,
@@ -1121,14 +1190,25 @@ internal static class LevelAnimationSmoke
                 (0x50, 0 or 2) => arm is { Active: true, Air: true, Second: true },
                 (0x54, 1) => x.AirDashing,
                 (0x56, 0) => x.RecoveringAirDash,
-                (0x18, 0) when ram[0x1522] == 0x0B && ram[0x1523] == 1 => burning,
+                // $08:DC64 saves the interrupted action and step at $0A42/$0A7E.
+                (0x18, 0) when ram[0x1522] == 0x0B && ram[0x1523] == 1 => (ram[0xA42], ram[0xA7E]) switch
+                {
+                    (0x5E, 1) => burning,
+                    (8, 2) => x.Falling && !x.AirDashing && !arm.Active,
+                    _ => throw new InvalidDataException($"Unexpected interrupted action at {i}.")
+                },
                 (0x5E, 1) => burning,
                 _ => throw new InvalidDataException($"Unexpected reference pose at {i}.")
             };
             Require(x.Origin == position && x.Velocity == velocity && pose,
                 $"X at {i} is {x.Origin}/{x.Velocity}/{x.State}, expected {position}/{velocity}/{ram[0x9DA]:X2}.{ram[0x9DB]:X2}.");
         }
-        Console.WriteLine($"PASS {Path.GetFileName(path)} through {engine.Demo.Position}, READY {start.ReadyFrames}.");
+        Console.WriteLine($"PASS {Path.GetFileName(path)} through {last}, READY {start.ReadyFrames}.");
+        if (controllerEnd > last)
+        {
+            Require(holds == 2, $"Expected two captured task boundaries, got {holds}.");
+            Console.WriteLine($"PASS additional controller comparison through {controllerEnd} with {holds} captured task boundaries (not video parity).");
+        }
         return 0;
     }
 

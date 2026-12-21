@@ -1058,6 +1058,8 @@ public partial class CommonEnemyIntegrationTests : IDisposable
             actor.PostThink();
         }
         engine.Player.Origin = body.Origin;
+        Tick(body);
+        Assert.False(body.Released);
         for (int i = 0; i < 3; i++) Tick(body);
         Assert.True(body.Released);
         Assert.Equal(8, body.Health.Floor());

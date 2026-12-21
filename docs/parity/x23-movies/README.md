@@ -333,6 +333,29 @@ enters XSharp. Set `XSHARP_TEST_X2_CAPTURES` to the capture root
 and `XSHARP_TEST_ROM_X2` to the US ROM for the optional checks in
 `test_x2_clock_summary.py`.
 
+## Moth controller comparison after the first hold
+
+The uninterrupted neons test still ends at 483. When scene memory is
+available the test also checks the controller through sample 917.
+At 484 and 491 it consumes the repeated input without simulating a tick.
+It requires equal task and gameplay clocks, controls, player and actor
+bytes and scroll coordinates across those boundaries. This diagnostic
+uses external timing and cannot establish whole-scene or video parity.
+
+The comparison includes the [Disk Boy decision and retirement](../../enemies/native/disk-boy-validation.md),
+[Hanged Reploid and satellite hit](../../enemies/native/hanged-reploid-validation.md)
+and debris lifetimes. The heart pickup at $08:DC64 saves the interrupted
+action and step at $0A42 and $0A7E. These are 08/02 for falling and
+5E/01 for the burner route.
+
+At 811 the idle dash enters $08:9C70 before walking selects a new
+direction. $08:BE74 sets the speed from the previous facing. Opposite
+input at $08:C2ED sends X to post-dash without movement. The walk
+request at 812 still retains VX=+885 subpixels. At 813 X moves with
+VX=-376. $08:9602 calls $08:BBD1 before action dispatch, so at 820
+the charge counter advances from 177 to 178 even though the walking
+controller only requests fall after losing support.
+
 ## Interrupt and gameplay clocks in X3
 
 The first remaining Catfish opening discrepancy is a scheduler boundary.
