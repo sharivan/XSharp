@@ -32,9 +32,17 @@ public static class X3VerticalLiftControl
     // $04:CC5C, $04:BFCF. The 65816 computes inclusive penetration before
     // selecting which axis to resolve. Offsets preserve the player's fractions.
     public static (Direction Side, int X, int Y) Contact(int dx, int dy, int halfWidth, bool dash)
+        => Resolve(dx, dy, halfWidth, 6, dash ? 8 : 14);
+
+    // $04:BF72 temporarily selects the second box (+5) of $06:B50D
+    // when empty or $06:B503 when piloted. Both feet end at origin +32.
+    public static (Direction Side, int X, int Y) VehicleContact(int dx, int dy, int halfWidth, bool piloted)
+        => Resolve(dx, dy + (piloted ? -1 : 9), halfWidth, 15, piloted ? 33 : 23);
+
+    private static (Direction Side, int X, int Y) Resolve(int dx, int dy, int halfWidth, int width, int height)
     {
-        int gapX = halfWidth + 6 - System.Math.Abs(dx);
-        int gapY = 8 + (dash ? 8 : 14) - System.Math.Abs(dy);
+        int gapX = halfWidth + width - System.Math.Abs(dx);
+        int gapY = 8 + height - System.Math.Abs(dy);
         if (gapX < 0 || gapY < 0) return default;
         if (gapY >= 7)
         {

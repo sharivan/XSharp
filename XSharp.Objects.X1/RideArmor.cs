@@ -2,6 +2,7 @@ using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Levels;
 using XSharp.Engine.Graphics;
@@ -14,7 +15,7 @@ namespace XSharp.Objects.X1;
 
 /// <summary>The optional X1 vehicle, independent of hostile actors and ROM loading.
 /// Original global vehicle controller: $83:8000. Armor Soldier owns its separate AI.</summary>
-public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, IPlayerUpdateObserver, ICameraShakeSource, INativeWeaponAttack, IWeaponAttackIdentity
+public sealed class RideArmor : OriginalObjectSprite, ILiftVehicle, IPlayerUpdateObserver, ICameraShakeSource, INativeWeaponAttack, IWeaponAttackIdentity
 {
     public static OriginalObjectDefinition Data { get; } = new(typeof(RideArmor));
     public override OriginalObjectDefinition Definition => Data;
@@ -28,6 +29,7 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, IPlayerUpd
     public XSharp.Engine.Content.OriginalGame WeaponGame => XSharp.Engine.Content.OriginalGame.X1;
     public byte NativeWeaponIndex => (byte) Control.PunchKind;
     public WeaponAttackIdentity AttackIdentity => new("ride_armor", Control.PunchKind == 0x1A ? "dash_punch" : "punch");
+    private EntityReference<VerticalLift> lift;
     private EntityReference<Player> rider;
     private EntityReference<RideArmorRider> riderSprite;
     private Keys held, pressed;
@@ -62,6 +64,7 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, IPlayerUpd
             Origin += (fromRight ? -32 : 32, -16);
         }
         landingShake = new();
+        lift = null;
         Control = new();
         Control.Reset(Direction.GetHorizontalSignal());
         Health = 16;
@@ -84,6 +87,22 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, IPlayerUpd
         Origin = origin;
         Direction = facing;
     }
+    bool ILiftVehicle.AcceptsLiftContact => !Control.Overheating && !Control.Destroyed;
+
+    void ILiftVehicle.OnLiftContact(VerticalLift source)
+    {
+        lift = Engine.Entities.GetReferenceTo(source);
+        SynchronizeRider();
+    }
+
+    private Direction LiftContact => !NoClip && CheckCollisionWithSolidSprites && !Control.Overheating
+        ? lift?.Target?.GetVehicleContact(this) ?? Direction.NONE : Direction.NONE;
+
+    public override bool Landed => Velocity.Y >= 0 && LiftContact == Direction.DOWN || base.Landed;
+    public override bool BlockedUp => LiftContact == Direction.UP || base.BlockedUp;
+    public override bool BlockedLeft => LiftContact == Direction.LEFT || base.BlockedLeft;
+    public override bool BlockedRight => LiftContact == Direction.RIGHT || base.BlockedRight;
+
     public bool TryMount(Player player)
     {
         var storedVelocity = player.Velocity;
@@ -201,7 +220,7 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, IPlayerUpd
         bool supported = Landed || GroundTravel && TryRoofSupport(Origin, out var support) && support == Origin;
         // An empty falling body must actually sweep into the floor to
         // latch support. Adjacency at the end of an unobstructed step is early.
-        bool fallingFreely = !Control.Mounted && Control.State == RideArmorState.Fall &&
+        bool fallingFreely = !Control.Mounted && Control.State == RideArmorState.Fall && LiftContact != Direction.DOWN &&
             Velocity.Y > 0 && RequestedPhysicsOrigin.Y == Origin.Y;
         Control.Step(held, pressed, !startingFall && !fallingFreely && supported, BlockedUp, BlockedLeft || BlockedRight);
         pressed = Keys.NONE;

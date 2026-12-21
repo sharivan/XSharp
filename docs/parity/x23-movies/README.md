@@ -382,7 +382,40 @@ Keep the consecutive reference comparison at 537. No timer, movie or
 position correction is used in gameplay.
 
 The deck still uses temporary art. The motor uses procedural exhaust.
-Original graphics, Ride Armor passenger contacts and the video hold remain open.
+Original graphics and the video hold remain open.
+
+### X3 lift contact with a vehicle
+
+The US ROM tests two actors. At $07:E483 the waiting lift probes X,
+saves the result in +39, clears the top-contact bit and probes the
+vehicle. Either top contact can start a trip. The movement paths at
+$07:E520 and $07:E5A8 probe the vehicle first. The progress gate and
+endpoint delay apply to both actors.
+
+* $04:BF72 requires an active slot at $0CC8 and nonzero low seven bits
+  of $0CEF (HP). $04:BFB3 skips the independent player probe with bit
+  6 of $0CD3 set. $03:A39E copies integer vehicle coordinates to the
+  rider. $03:9624 uses bit 2 of the combined terrain and object contacts
+  to keep the empty armor from falling.
+* $03:9616 installs $B50D for the empty vehicle. $03:9670 selects
+  $B503 during boarding. $04:BF8A advances the pointer by five for
+  $04:CC5C, then restores it. At $06:B512 the center offset is (0,9)
+  with half extents (15,23). At $06:B508 the occupied box has offset
+  (0,-1) and half extents (15,33). Both feet are at Y+32. A deck with
+  half height 8 first supports the vehicle at deck Y-40.
+* $04:BFCF supplies the same bounded separation used on foot.
+  $04:C0BD adds integer displacement to the vehicle and calls the
+  terrain probes again. The rising path checks support before the
+  deck moves and the descending path carries after movement.
+
+The engine exposes this interaction through optional ILiftVehicle.
+X3LiftVehicleTests use the available X1 Ride Armor on a vertical lift,
+including empty and piloted trips, side and underside separation,
+overheating, locked support and release. The actor retains its own
+terrain physics. These checks do not establish equivalence of the
+post-carry terrain pass at a ceiling or a wall. Dedicated X3 armor
+controllers and restoration of the $0CC8 slot remain open. The Catfish
+opening capture only covers X on foot.
 
 ### Vertical lift motor
 

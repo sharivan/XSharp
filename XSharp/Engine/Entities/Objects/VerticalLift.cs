@@ -12,7 +12,8 @@ namespace XSharp.Engine.Entities.Objects;
 [Entity("func_vertical_lift")]
 public sealed class VerticalLift : Sprite, IPlayerSolidContactSource
 {
-    private Direction contact;
+    private Direction contact, vehicleContact;
+    private EntityReference vehicle;
     private int home;
     private int? importedWeapons;
     private bool importedLock;
@@ -61,7 +62,7 @@ public sealed class VerticalLift : Sprite, IPlayerSolidContactSource
         home = ProximitySpawnOrigin.Y.Floor();
         InTransit = Returning = retiring = false;
         Delay = 0;
-        contact = Direction.NONE;
+        ClearContacts();
         Invincible = true;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
     }
@@ -84,6 +85,7 @@ public sealed class VerticalLift : Sprite, IPlayerSolidContactSource
         InTransit = moving;
         Returning = returning;
         Delay = delay;
+        ClearContacts();
         contact = supportingPlayer ? Direction.DOWN : Direction.NONE;
     }
 
@@ -106,9 +108,34 @@ public sealed class VerticalLift : Sprite, IPlayerSolidContactSource
 
     public PlayerSolidContact GetPlayerSolidContact(Player player) => new(contact);
 
+    private void ClearContacts()
+    {
+        contact = vehicleContact = Direction.NONE;
+        vehicle = null;
+    }
+
+    public Direction GetVehicleContact(Sprite passenger) =>
+        Alive && !MarkedToRemove && vehicle?.Target == passenger ? vehicleContact : Direction.NONE;
+
+    private void ResolveVehicle(Player player)
+    {
+        foreach (var entity in Engine.Entities)
+        {
+            if (entity is not ILiftVehicle { AcceptsLiftContact: true } ||
+                entity is not Sprite { Alive: true, MarkedToRemove: false, NoClip: false, CheckCollisionWithSolidSprites: true } armor)
+                continue;
+            var hit = X3VerticalLiftControl.VehicleContact(armor.Origin.X.Floor() - Origin.X.Floor(),
+                armor.Origin.Y.Floor() - Origin.Y.Floor(), HalfWidth, player?.MountedVehicle == armor);
+            if (hit.Side == Direction.NONE) continue;
+            vehicle = Engine.Entities.GetReferenceTo(entity.Index);
+            vehicleContact = hit.Side;
+            if (hit.X != 0 || hit.Y != 0) armor.Origin += (hit.X, hit.Y);
+            return; // The original has one vehicle slot.
+        }
+    }
+
     private void ResolveContact(Player player)
     {
-        contact = Direction.NONE;
         if (player is not { Alive: true, Dying: false, NoClip: false, IsCaptured: false, CheckCollisionWithSolidSprites: true }
             || player.MountedVehicle != null || player.PlayerSpawning || player.MarkedToRemove) return;
         bool dash = player.Dashing;
@@ -134,15 +161,26 @@ public sealed class VerticalLift : Sprite, IPlayerSolidContactSource
             // shared enemy slot only on the next dispatch.
             retiring = true;
             Visible = InTransit = false;
-            contact = Direction.NONE;
+            ClearContacts();
             return;
         }
         var player = Engine.Player;
+        ClearContacts();
+        // $07:E47F tests X first while waiting. The two moving routines
+        // test the vehicle first. The pilot skips the on-foot probe.
+        if (InTransit) ResolveVehicle(player);
         ResolveContact(player);
+        if (!InTransit) ResolveVehicle(player);
+        AdvanceDeck(player, y);
+        if (vehicle?.Target is ILiftVehicle passenger) passenger.OnLiftContact(this);
+    }
+
+    private void AdvanceDeck(Player player, int y)
+    {
         if (!InTransit)
         {
             if (Delay > 0) Delay--;
-            else if (contact == Direction.DOWN && Travel != 0 && MayDepart())
+            else if ((contact == Direction.DOWN || vehicleContact == Direction.DOWN) && Travel != 0 && MayDepart())
             {
                 InTransit = true;
                 VerticalLiftMotor.Start(this, (Travel > 0) != Returning);
@@ -162,7 +200,12 @@ public sealed class VerticalLift : Sprite, IPlayerSolidContactSource
         // Both transfer integer displacement and retain the rider's fraction.
         int step = (Travel > 0) != Returning ? X3VerticalLiftControl.Speed : -X3VerticalLiftControl.Speed;
         Origin += (0, FixedSingle.FromSubpixels(step));
-        if (contact == Direction.DOWN && step > 0 && Origin.Y.Floor() != y)
-            player.Origin += (0, Origin.Y.Floor() - y);
+        int displacement = Origin.Y.Floor() - y;
+        if (step > 0 && displacement != 0)
+        {
+            if (contact == Direction.DOWN) player.Origin += (0, displacement);
+            if (vehicleContact == Direction.DOWN && vehicle?.Target is Sprite armor)
+                armor.Origin += (0, displacement);
+        }
     }
 }

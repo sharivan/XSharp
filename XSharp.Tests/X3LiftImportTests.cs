@@ -10,7 +10,7 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
-    private VerticalLift PrepareLiftImport(bool bounded)
+    private VerticalLift PrepareLiftImport(bool bounded, Vector? origin = null)
     {
         PrepareTerrainGroup(bounded, 0);
         PrepareFacingSprite<VerticalLift>(nameof(VerticalLift), "Wide", 1);
@@ -18,7 +18,7 @@ public partial class CommonEnemyIntegrationTests
         sheet.AddFrameSquence("Narrow").AddFrame(new Box(0, 0, 8, 8), new Box(-4, -4, 8, 8));
         var lift = engine.Entities.Create<VerticalLift>(new
         {
-            Origin = new Vector(1224, 2736), Travel = 280, RequiresProgress = true, KillOnOffscreen = false
+            Origin = origin ?? new Vector(1224, 2736), Travel = 280, RequiresProgress = true, KillOnOffscreen = false
         }).Target;
         lift.Place();
         return lift;
