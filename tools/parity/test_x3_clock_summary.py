@@ -173,6 +173,19 @@ class X3ClockTests(unittest.TestCase):
         self.assertEqual(bytes.fromhex("add71f8901f024ade11f8904"), read(0x03D75C, 12))
         self.assertEqual(bytes.fromhex("01020408"), read(0x06C46D, 4))
         self.assertEqual(bytes.fromhex("a5081869d9ff8dd00c"), read(0x03DA51, 9))
+        # Each 32-wide panel opens for 52 updates. Shot wins over jump.
+        self.assertEqual(bytes.fromhex("a838a8a83838383838a8a83838a8"), read(0x06B0F4, 14))
+        self.assertEqual(bytes.fromhex("a93485356434"), read(0x03D877, 6))
+        self.assertEqual(bytes.fromhex("ad130a8940d03e8980d0468908"), read(0x03D8B1, 13))
+        self.assertEqual(bytes.fromhex("a9348535"), read(0x03D90C, 4))
+        # Beam hold, graphics load, vehicle creation and station release.
+        self.assertEqual(bytes.fromhex("a91d8535"), read(0x03D9BF, 4))
+        self.assertEqual(bytes.fromhex("a9788535"), read(0x03DA22, 4))
+        self.assertEqual(bytes.fromhex("a93c8535"), read(0x03DA38, 4))
+        self.assertEqual(bytes.fromhex("a9002a8dc90c"), read(0x03DA5A, 6))
+        self.assertEqual(bytes.fromhex("a91e8535"), read(0x03DA72, 4))
+        self.assertEqual(bytes.fromhex("a695"), read(0x039516 + 0x2A, 2))
+        self.assertEqual(bytes.fromhex("2049a1"), read(0x0395AC, 3))
         for stage, x, y in ((1, 1712, 432), (2, 1360, 656), (3, 4784, 1168), (4, 2992, 624),
                             (5, 2896, 896), (6, 352, 896), (8, 3136, 624), (10, 4016, 400),
                             (11, 1712, 1392), (14, 1712, 1392)):

@@ -764,6 +764,17 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
                     case 0x03:
                         props.origin = new Vector(info.xpos, info.ypos);
                         // Native packed bytes belong to the importer, not the authored entity API.
+                        if (Type == 2 && info.eventId == 0x2F && Level is >= 1 and <= 14)
+                        {
+                            // $03:D6C4 keeps the event column but relocates the deck.
+                            int station = (int)Snes2pc(0x06B0BC) + (Level - 1) * 4;
+                            props.StationCenter = new Vector(ReadWord(station), ReadWord(station + 2));
+                            props.SelectorOffsetX = unchecked((sbyte)rom[Snes2pc(0x06B0F4) + Level - 1]);
+                            props.SpawnOnNear = true;
+                            props.SpawnOnCameraColumn = true;
+                            writer.AddEntity("func_ride_armor_station", props);
+                            break;
+                        }
                         if (Type == 0 && info.eventId == 0x4D && Level is 2 or 4 or 5 or 8)
                         {
                             var capsule = X1CapsulePlacement.Read(Level,

@@ -143,7 +143,7 @@ public sealed partial class ChimeraRideArmor : INativeWeaponAttack, IWeaponAttac
         a.Left <= b.Right && b.Left <= a.Right && a.Top <= b.Bottom && b.Top <= a.Bottom;
 
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage) =>
-        Rider != null && DamageCooldown == 0 && !Overheating && damage > 0 && damage < 128 &&
+        !StationHeld && Rider != null && DamageCooldown == 0 && !Overheating && damage > 0 && damage < 128 &&
         base.OnTakeDamage(attacker, ref damage);
 
     protected override void OnTakeDamagePost(Sprite attacker, FixedSingle damage)
@@ -153,7 +153,11 @@ public sealed partial class ChimeraRideArmor : INativeWeaponAttack, IWeaponAttac
         int strength = System.Math.Min(7, damage.Ceil());
         recoil = (attacker.Origin.X.Floor() < Origin.X.Floor() ? strength : -strength) * 256;
         if (Health == 0)
+        {
             warningInterval = warningTicks = 30;
+            foreach (var entity in Engine.Entities)
+                if (entity is RideArmorStation station) station.Disabled = true;
+        }
         PlayCue(0x0D);
         base.OnTakeDamagePost(attacker, damage);
     }

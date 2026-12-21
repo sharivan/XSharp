@@ -19,6 +19,28 @@ MUSIC_TABLES = {
 
 
 class RegenerationTests(unittest.TestCase):
+    def test_x3_ride_armor_stations_keep_camera_events_separate_from_decks(self):
+        root = tool.ROOT / "XSharp.LevelSandbox/Assets/Levels/X3"
+        placements = []
+        for path in sorted(root.glob("*.xlevel")):
+            with zipfile.ZipFile(path) as archive:
+                events = json.loads(archive.read("events/native.json"))
+                entities = json.loads(archive.read("entities/entities.json"))
+            native = [(e["x"], e["y"]) for e in events if e["type"] == 3 and e["id"] == 0x2F]
+            stations = [e["Properties"] for e in entities if e["ClassName"] == "func_ride_armor_station"]
+            self.assertEqual(len(native), len(stations), path)
+            for anchor, station in zip(native, stations):
+                self.assertNotIn("subid", station)
+                self.assertEqual(anchor, (int(station["origin"]["x"]), int(station["origin"]["y"])))
+                self.assertTrue(station["SpawnOnNear"] and station["SpawnOnCameraColumn"])
+                center = station["StationCenter"]
+                placements.append((path.stem, int(center["x"]), int(center["y"]), station["SelectorOffsetX"]))
+        self.assertEqual([
+            ("01", 1712, 432, -88), ("02", 1360, 656, 56), ("03", 4784, 1168, -88),
+            ("04", 2992, 624, -88), ("05", 2896, 896, 56), ("06", 352, 896, 56),
+            ("08", 3136, 624, 56), ("10", 4016, 400, -88), ("11", 1712, 1392, -88),
+            ("14", 1712, 1392, -88)], placements)
+
     def test_x3_ride_armor_modules_are_authored_at_the_native_item_events(self):
         root = tool.ROOT / "XSharp.LevelSandbox/Assets/Levels/X3"
         placements = []

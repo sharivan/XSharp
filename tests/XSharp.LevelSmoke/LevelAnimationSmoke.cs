@@ -7,10 +7,92 @@ using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Entities.Triggers;
+using XSharp.Engine.Games;
 using XSharp.Math.Fixed.Geometry;
 
 internal static class LevelAnimationSmoke
 {
+    internal static int RunStation(BaseEngine engine, Action<XSharp.Engine.Keys> input)
+    {
+        void Drive(XSharp.Engine.Keys keys, int frames = 1)
+        {
+            input(keys);
+            for (int i = 0; i < frames; i++) BaseEngine.RunSingleFrame();
+        }
+        Drive(XSharp.Engine.Keys.NONE, 300);
+        var station = engine.Entities.OfType<RideArmorStation>().Single();
+        var player = engine.Player;
+        engine.Camera.FocusOn = null!;
+        engine.NoCameraConstraints = true;
+        player.GodMode = player.NoClip = true;
+        var inventory = engine.GameManager.Context;
+        inventory.RideArmors = RideArmorModels.Hawk;
+        var center = station.StationCenter;
+        var anchor = station.Origin;
+        for (int x = anchor.X.Floor() - 256; x <= anchor.X.Floor() + 128; x += 16)
+        {
+            player.Origin = (x, anchor.Y);
+            engine.Camera.SetOrigin(player.Origin, false);
+            Drive(XSharp.Engine.Keys.NONE);
+        }
+        engine.Camera.SetOrigin(center + (0, -64), false);
+        player.Origin = center + (-12, -54);
+        player.NoClip = false;
+        Drive(XSharp.Engine.Keys.NONE, 40);
+        Require(station.Alive && station.Origin == center && station.Phase == StationPhase.Ready &&
+            !player.InputLocked && (player.Hitbox.Bottom - center.Y + 8).Abs <= 1,
+            $"Deck at {station.Origin}, expected {center}, alive={station.Alive}, phase={station.Phase}, player {player.Origin} bottom={player.CollisionBox.Bottom} hit={player.Hitbox.Bottom}.");
+        void Wait(StationPhase phase, int limit)
+        {
+            for (int i = 0; i < limit && station.Phase != phase; i++) Drive(XSharp.Engine.Keys.NONE);
+            Require(station.Phase == phase, $"Expected {phase}, saw {station.Phase} at {player.Origin}.");
+        }
+        inventory.RideArmors |= RideArmorModels.Chimera;
+        Wait(StationPhase.Opening, 40);
+        Drive(XSharp.Engine.Keys.DOWN, 52);
+        Require(station.Phase == StationPhase.Selecting && player.InputLocked &&
+            station.Selection == RideArmorModels.Chimera, "Wrong initial station selection.");
+        Drive(XSharp.Engine.Keys.NONE);
+        Drive(XSharp.Engine.Keys.DOWN);
+        Require(station.Selection == RideArmorModels.Hawk, "Did not skip Kangaroo.");
+        Drive(XSharp.Engine.Keys.JUMP);
+        Wait(StationPhase.WaitingForExit, 53);
+        Require(!player.InputLocked && player.MountedVehicle == null, "Cancel left controls locked.");
+        Drive(XSharp.Engine.Keys.NONE, 4);
+        Require(station.Phase == StationPhase.WaitingForExit, "Station incorrectly rearmed.");
+        player.NoClip = true;
+        player.Origin = center + (96, -48);
+        Drive(XSharp.Engine.Keys.NONE, 3);
+        Require(station.Phase == StationPhase.Ready, "Station did not rearm.");
+        player.Origin = center + (10, -48);
+        player.NoClip = false;
+        Wait(StationPhase.Selecting, 120);
+        Drive(XSharp.Engine.Keys.DOWN);
+        Drive(XSharp.Engine.Keys.SHOT);
+        Wait(StationPhase.Deploying, 325);
+        Require(player.MountedVehicle is ChimeraRideArmor { Model: RideArmorModels.Hawk } &&
+            player.Origin.RoundToFloor() == center + (0, -39), $"Deployment failed at {player.Origin}.");
+        Wait(StationPhase.WaitingForExit, 91);
+        Drive(XSharp.Engine.Keys.NONE, 4);
+        Require(player.MountedVehicle is ChimeraRideArmor { Landed: true } && !player.EncounterHeld,
+            "Vehicle was not released on the deck.");
+        var vehicle = player.MountedVehicle as ChimeraRideArmor ??
+            throw new InvalidOperationException("Pilot lost control of the deployed vehicle.");
+        vehicle.Origin = center + (-90, -56);
+        Drive(XSharp.Engine.Keys.NONE, 3);
+        Require(station.Phase == StationPhase.Ready, "Pilot failed to clear the station.");
+        vehicle.Origin = center + (0, -40);
+        vehicle.Velocity = Vector.NULL_VECTOR;
+        Wait(StationPhase.Selecting, 96);
+        Drive(XSharp.Engine.Keys.SHOT | XSharp.Engine.Keys.JUMP);
+        Wait(StationPhase.WaitingForExit, 430);
+        Require(vehicle.Model == RideArmorModels.Chimera && vehicle.Rider == player &&
+            engine.Entities.OfType<ChimeraRideArmor>().Count(v => v.Alive) == 1,
+            "Changing modules failed to preserve a single occupied chassis.");
+        Console.WriteLine($"Ride Armor station at {center} passed cancellation, rearming, selection, boarding and replacement.");
+        return 0;
+    }
+
     internal static int RunChimera(BaseEngine engine, Action<XSharp.Engine.Keys> input)
     {
         for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
@@ -140,6 +222,8 @@ internal static class LevelAnimationSmoke
         Require(vehicle.DamageCooldown == 0, "Contact immunity persisted.");
         vehicle.Health = 1;
         hazard.Hurt(vehicle, 1);
+        Require(engine.Entities.OfType<RideArmorStation>().Single().Disabled,
+            "Vehicle failure must disable the station even when the activation column is offscreen.");
         hazard.Kill();
         Drive(XSharp.Engine.Keys.NONE, 464);
         Require(vehicle.Overheating && vehicle.Health == 0 && vehicle.Rider == player, $"Premature ejection at {vehicle.Origin}.");

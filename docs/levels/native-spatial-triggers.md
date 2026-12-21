@@ -421,9 +421,38 @@ from the exported native events and the US ROM respectively.
 on vehicle failure. 03:D8B1 tests Up and Down against the available
 masks at 06:C46D (01,02,04,08) without wrapping. 03:DA02 clears the
 previous slot. 03:DA30 initializes the selected model at station X,
-Y minus 39 after the countdown. This is a source audit for the next
-implementation. The exporter still needs to separate the anchor from
-the station's physical location and integrate its selection sequence.
+Y minus 39 after the countdown. The word written at 03:DA5A is 2A00.
+That selects action 2A at 03:9516, calling 03:95A6 and 03:A149 to put
+the pilot directly in the cockpit. Waiting for a separate boarding
+contact would leave X standing underneath the vehicle.
+
+The exporter now emits func_ride_armor_station at the original event
+column, with StationCenter and signed SelectorOffsetX from 06:B0F4.
+The sprite moves after the engine restores its placement. The deck
+uses the 98 by 24 box at relative (-49,-8). XSharp uses the actor's
+hitbox for solid sprite contacts, including the offset between X's
+terrain and sprite boxes. The station stays available after its
+activation column scrolls away. On foot, a live vehicle blocks entry.
+A pilot can drive onto the deck to change the current model. The
+selector begins with Chimera and handles shot before jump, then up
+before down. Jump cancels. After either exit, 03:D955 waits for both
+a cleared platform and horizontal separation before rearming.
+
+03:D821 and 03:D91E use 52-count transitions. Confirmation starts
+the beam (cue 4D). 03:D9B5 steps two lines at a time, then 03:D9EB
+tests 29 through zero. The loader waits 120 ticks, then the deployment
+counts 60 and a signed 30 through zero. The engine holds the pilot
+during this sequence and preserves vehicle identity on a model change.
+03:A338 sets Frog walk speed to 0040 versus 0130 for the other three.
+Vehicle failure disables the station and X3 movie import reads 1FE1
+bit 2 independently of the permanent 1FD7 module mask.
+
+Remaining comparisons include entry centering and camera transitions,
+the exact dispatch boundary of the beam and vehicle slot, intermediate
+savestate restoration, original art and HDMA. The selector and chassis
+use temporary graphics. Kangaroo, Hawk and Frog still need dedicated
+combat and movement controllers. Current checks cover placement and
+interaction separately from complete movie parity.
 
 ### X3 Ride Armor modules and session ownership
 

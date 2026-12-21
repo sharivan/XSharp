@@ -244,6 +244,8 @@ namespace XSharp.Engine
                 Entities.OfType<X3CameraBoundsController>().SingleOrDefault()?.RestoreMovie(ram);
                 foreach (var lift in Entities.OfType<VerticalLift>())
                     lift.ImportProgress(ram);
+                foreach (var station in Entities.OfType<RideArmorStation>())
+                    station.Disabled = (ram[0x1FE1] & 4) != 0;
             }
             var restored = new System.Collections.Generic.HashSet<Type>();
             if (enemies != null && start.PlayerInitialized)

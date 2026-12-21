@@ -17,7 +17,8 @@ public enum ChimeraState
 public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
 {
     private const string Sheet = nameof(ChimeraRideArmor);
-    private const int WalkSpeed = 0x130, JumpSpeed = 0x553, DashSpeed = 0x400;
+    private const int JumpSpeed = 0x553, DashSpeed = 0x400;
+    private int WalkSpeed => Model == RideArmorModels.Frog ? 0x40 : 0x130;
     private EntityReference<Player> rider;
     private EntityReference<VerticalLift> lift;
     private Keys held, pressed;
@@ -29,6 +30,32 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
     private int AirSpeed => dashMomentum ? DashSpeed : WalkSpeed;
     public ChimeraState Phase { get; private set; }
     public Player Rider => rider;
+    public RideArmorModels Model { get; private set; } = RideArmorModels.Chimera;
+    internal bool StationHeld { get; set; }
+
+    internal void HoldForStation()
+    {
+        StationHeld = true;
+        Velocity = Vector.NULL_VECTOR;
+        held = pressed = Keys.NONE;
+        move = false;
+        Enter(ChimeraState.Idle);
+        ShowPose(3);
+    }
+
+    internal bool DeployAtStation(Player pilot, RideArmorModels model, Vector spawn)
+    {
+        if (Rider != pilot && !pilot.MountVehicle(this)) return false;
+        rider = Engine.Entities.GetReferenceTo(pilot);
+        Model = model;
+        Origin = spawn;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = true;
+        Health = 32;
+        DamageCooldown = recoil = warningInterval = warningTicks = dashRemaining = tapTimer = 0;
+        HoldForStation();
+        SynchronizeRider();
+        return true;
+    }
 
     [Precache]
     internal static void Precache()
@@ -76,6 +103,8 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
         base.OnSpawn();
         Direction = Direction.LEFT;
         Health = 32;
+        StationHeld = false;
+        Model = RideArmorModels.Chimera;
         tapTimer = 0;
         tapDirection = Keys.NONE;
         buttonDash = dashMomentum = false;
@@ -169,7 +198,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
         if (!Alive || MarkedToRemove || Engine.Paused) return;
         SynchronizeRider();
         InvisibleOnNextFrame = (DamageCooldown & 1) != 0 || Overheating && warningTicks == warningInterval;
-        ResolveCombat();
+        if (!StationHeld) ResolveCombat();
     }
 
     protected override void OnDeath()
@@ -189,7 +218,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
     {
         base.OnThink();
         move = false;
-        if (Engine.Paused) return;
+        if (StationHeld || Engine.Paused) return;
         if (Engine.Camera is { } camera && Phase != ChimeraState.Suspended)
         {
             var delta = Origin.RoundToFloor() - camera.LeftTop.RoundToFloor();
