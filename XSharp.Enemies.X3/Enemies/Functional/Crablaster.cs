@@ -60,6 +60,11 @@ public sealed class Crablaster : OriginalAnimatedEnemy
 
     protected override void ThinkOriginalControl()
     {
+        // A newly streamed placement occupies a slot before routine 00 runs.
+        // $07:B6A1 initializes the volley timer and returns at $07:B6DE.
+        // Only routine 02 ($07:B714) advances the timer and accepts shots.
+        if (SpawnOnCameraColumn && ControllerAge == 1)
+            return;
         if (pendingDeath)
         {
             pendingDeath = false;

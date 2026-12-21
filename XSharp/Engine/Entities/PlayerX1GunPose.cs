@@ -49,10 +49,10 @@ public partial class Player
 
     private void AdvanceX1GunClock()
     {
+        if (UsesOriginalAscentExit && Falling && !initializeFallAfterTransition)
+            x1FallGunAge = (byte)(x1FallGunAge == 11 ? 8 : x1FallGunAge + 1);
         if (Physics is not StrictMegaManXPhysicsProfile)
             return;
-        if (Falling && !initializeFallAfterTransition)
-            x1FallGunAge = (byte)(x1FallGunAge == 11 ? 8 : x1FallGunAge + 1);
         if (!WalkingOnly || initializeWalkingAfterTransition)
             return;
 

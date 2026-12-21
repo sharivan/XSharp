@@ -1829,7 +1829,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // $5E:04. Only the outgoing ground controller can accept this request.
         bool lostSupport = Physics.UseOriginalGroundSupportLossTiming && !spawning && !teleporting && !NoClip &&
             !CrossingBossDoor && !ScriptedWalking && ForcedState == PlayerState.NONE && (Walking || Standing || Dashing) && !Landed;
-        bool jumpBeforeSupportLoss = lostSupport && Physics is StrictMegaManXPhysicsProfile && PressedJump && !BlockedUp;
+        // X3 checks Jump before support while walking or dashing, but
+        // its idle controller checks the floor first ($04:82F8).
+        bool jumpBeforeSupportLoss = lostSupport && PressedJump && !BlockedUp &&
+            (Physics is StrictMegaManXPhysicsProfile || Physics is MegaManX3PhysicsProfile && !Standing);
         if (lostSupport && !jumpBeforeSupportLoss)
         {
             // $81:8295 has already advanced charge when the ground controller
@@ -2707,17 +2710,14 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                 SetState(PlayerState.GOING_UP, 0);
                             }
                             else if (jumpAction == GroundJumpAction.Release ||
-                                Physics is StrictMegaManXPhysicsProfile && (NormalJumping || GoingUp) && Velocity.Y > 0)
+                                UsesOriginalAscentExit && (NormalJumping || GoingUp) && Velocity.Y > 0)
                             {
                                 jumping = false;
                                 WallJumping = false;
 
                                 if (Velocity.Y < 0)
                                     Velocity = Velocity.XVector;
-                                // X1 $81:84E7 dispatches fall on the first update
-                                // starting with downward speed, or on Jump release
-                                // ($81:84F1), before the animation speed threshold.
-                                if (Physics is StrictMegaManXPhysicsProfile && (NormalJumping || GoingUp) && !Landed)
+                                if (UsesOriginalAscentExit && (NormalJumping || GoingUp) && !Landed)
                                 {
                                     releasedAscentThisStep = true;
                                     SetState(PlayerState.FALL, 0);
@@ -3128,9 +3128,13 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         return cwjr ? Direction.RIGHT : cwjl ? Direction.LEFT : Direction.NONE;
     }
 
+    // X1 $81:84E7 and X3 $04:84A0 enter fall control on the first
+    // update starting with downward speed, or immediately on jump release.
+    private bool UsesOriginalAscentExit => Physics is StrictMegaManXPhysicsProfile or MegaManX3PhysicsProfile;
+
     private void SetAirStateAnimation(bool forceGoingUp = false)
     {
-        if (Physics is StrictMegaManXPhysicsProfile && Falling && !forceGoingUp && Velocity.Y >= 0)
+        if (UsesOriginalAscentExit && Falling && !forceGoingUp && Velocity.Y >= 0)
             return;
         if (Velocity.Y >= Physics.FallAnimationMinimumSpeed)
         {

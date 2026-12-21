@@ -11,6 +11,12 @@ public partial class Player
     {
         gun=default;
         if(!Engine.PlayerProfile.UsesLegacyVisualProjection||ArmorAirDashUsesDashPose)return false;
+        // $01:8BA0 uses the firing image at the end of the player update.
+        if (Physics is MegaManX3PhysicsProfile && AirPresentation is { } air)
+        {
+            byte image = air.Image < 0x20 ? (byte)(air.Image + 9) : air.Image;
+            return Players.X3BusterControl.TryGunOrigin(Origin, image, direction == Direction.RIGHT, out gun);
+        }
         int frame=System.Math.Max(0,CurrentAnimation?.CurrentFrame??0);
         int pair=state switch
         {

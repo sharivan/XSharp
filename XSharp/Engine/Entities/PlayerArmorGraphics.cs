@@ -62,12 +62,10 @@ public partial class Player
                 return;
             if (X1StandPresentation is { } stand && RenderX1Cell(animation, target, stand.Sequence, stand.Index))
                 return;
-            if (X1AirPresentation is { } air && RenderX1Cell(animation, target, air.Sequence, air.Index))
+            if (AirPresentation is { } air && RenderX1Cell(animation, target, air.Sequence, air.Index))
                 return;
         }
         int? poseFrame = animation == CurrentAnimation ? X1WalkingPresentationIndex : null;
-        if (animation == CurrentAnimation && X3JumpScript)
-            poseFrame = JumpScriptAge < 4 ? 0 : 3;
         if (Engine.RenderPlayerArmor(animation, target, poseFrame ?? animation.CurrentFrame))
             return;
         if (poseFrame.HasValue)

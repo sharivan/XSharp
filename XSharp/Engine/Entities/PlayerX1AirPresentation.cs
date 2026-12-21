@@ -7,11 +7,14 @@ public partial class Player
     // USA Rev 1 $AF:A3BE/$A46F (jump) and $AF:A3D1/$A47A (fall).
     // Both controllers count their initialization tick. A falling script
     // starts with the final rising image, then uses the two Falling cells.
-    public X1AirPose? X1AirPresentation
+    public X1AirPose? X1AirPresentation => Physics is StrictMegaManXPhysicsProfile ? AirPresentation : null;
+
+    // X3 $3F:CF03/$CFD3 and $3F:CF24/$CFEC use the same three cells.
+    internal X1AirPose? AirPresentation
     {
         get
         {
-            if (Physics is not StrictMegaManXPhysicsProfile || WallJumping)
+            if (!UsesOriginalAscentExit || WallJumping)
                 return null;
             int age;
             if (Falling && !initializeFallAfterTransition)

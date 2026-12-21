@@ -150,15 +150,15 @@ public class DemoMovieTests
     {
         foreach (var game in new[] { OriginalGame.X1, OriginalGame.X2, OriginalGame.X3 })
         {
-            Assert.Equal(ArmorParts.None, BizHawkStart.DecodeArmor(game, 0xF0).Parts);
+            Assert.Equal(ArmorParts.None, BizHawkStart.DecodeArmor(game, 0xF0, 0xFF).Parts);
             foreach (var (mask, slot) in new[] { (1, ArmorParts.Helmet), (2, ArmorParts.Arms),
                 (4, ArmorParts.Body), (8, ArmorParts.Legs) })
             {
-                var armor = BizHawkStart.DecodeArmor(game, (byte)(mask * 17));
+                var armor = BizHawkStart.DecodeArmor(game, (byte)mask, (byte)(mask << 4));
                 Assert.Equal(slot, armor.Parts);
                 Assert.Equal(game, armor.Get(slot)!.Game);
                 Assert.Equal(game == OriginalGame.X3, armor.Get(slot)!.Enhanced);
-                Assert.False(BizHawkStart.DecodeArmor(game, (byte)mask).Get(slot)!.Enhanced);
+                Assert.False(BizHawkStart.DecodeArmor(game, (byte)(0xF0 | mask), 0x0F).Get(slot)!.Enhanced);
             }
         }
     }
@@ -187,7 +187,10 @@ public class DemoMovieTests
                 if (Path.GetFileName(path) == "Catfish Stage (heart tank).bk2")
                 {
                     Assert.Equal(20, movie.BizHawk.HealthCapacity);
-                    Assert.True(movie.BizHawk.Armor.Legs!.Enhanced);
+                    Assert.Equal(0xDA, movie.BizHawk.LowRam.Span[0x1FD1]);
+                    Assert.Equal(0x2D, movie.BizHawk.LowRam.Span[0x1FD6]);
+                    Assert.Equal(0, movie.BizHawk.LowRam.Span[0x1FD7]);
+                    Assert.False(movie.BizHawk.Armor.Legs!.Enhanced);
                     Assert.False(movie.BizHawk.Armor.Arms!.Enhanced);
                 }
                 if (Path.GetFileName(path) == "Penguin Stage (entering the cave).bk2")

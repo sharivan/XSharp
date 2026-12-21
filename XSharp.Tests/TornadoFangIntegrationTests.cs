@@ -544,6 +544,23 @@ public sealed partial class LadderGapPhysicsTests
         return (SpawnCrablaster(shot.Origin), shot);
     }
 
+    [Theory]
+    [InlineData(true, 48)]
+    [InlineData(false, 47)]
+    public void CrablasterInitializesStreamedPlacementBeforeAdvancingVolley(bool streamed, int firstTimer)
+    {
+        PrepareCrablasterHost();
+        var actor = SpawnCrablaster((160, 96));
+        actor.SpawnOnCameraColumn = streamed;
+        for (int i = 0; i < 2; i++)
+        {
+            actor.PreThink();
+            actor.DoFrame();
+            actor.PostThink();
+            Assert.Equal(firstTimer - i, actor.AttackTicks);
+        }
+    }
+
     private Crablaster SpawnCrablaster(Vector origin, bool ceiling = false)
     {
         var actor = engine.Entities.Create<Crablaster>(new { Origin = origin, CeilingMounted = ceiling }).Target;

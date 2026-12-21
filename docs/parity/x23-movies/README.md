@@ -180,7 +180,7 @@ use 1/256 pixels, with positive vertical speed pointing up. Camera and
 body positions are integer pixels. The seed column records the previous
 frame's RNG and final records the breakup frame's RNG.
 
-## Giant Dam opening and first jump
+## Giant Dam opening, first combat and dash off the ledge
 
 The US X3 capture for `Catfish Stage (begin).bk2` starts during decompression.
 The saved player is uninitialized and its HP byte still belongs to the
@@ -199,12 +199,23 @@ video refresh rate. Frame zero is the initial WRAM snapshot.
 | 240–270 | $04:80FB dispatches state $22/00. $04:91F0 sets descent speed at 241. Movement starts at 242. X reaches Y 2719 at 261. $04:9216 reads the previous floor flags, entering $22/04 at 262 and idle at 270. |
 | 271–278 | $04:AB4A skips charge while state $22 is active. Held fire first produces phase 2 at 271. The dash at 276 keeps $14/01 while the $3F:D03E image flags distinguish startup from active motion. |
 | 279–301 | $04:8A7E jumps to $04:A6FE. $04:A74A retains speed $0375 at +$5C and loads the jump vector from $06:B284 via $04:AF67. State $06/00 sets VX zero and VY $0553 without moving. $06/02 starts motion and $3F:CF03 on the next update. Full walk calls $04:A6FE at $04:841C and enters $04:845C immediately instead. The jump switches to image $19 at 287. |
+| 302, 362 | $04:84A0 and $04:84AA request fall on the first update that starts with downward velocity or a released jump button. $04:84E3 uses $06:B28A for gravity. The normal and firing fall scripts at $3F:CF24 and $3F:CFEC begin with the last ascent image. |
+| 313–319 | $00:D98B runs player motion before the weapon pass at $00:DB9F. $01:8BD5 indexes the muzzle table with the low seven bits of $09EF. Firing image $24 adds (+23, -7) to the updated position. The first shot starts at (534, 2677). |
+| 323, 376, 473 | $04:8517 consumes the latched floor bit in +$5E. $04:85C1 loads four landing ticks. A direction at $04:8602 can enter full walk immediately. Preserve subpixel Y on the preceding fall step. |
+| 346–360 | The column reserves the Crablaster slot at 346. Routine 00 at $07:B6A1 initializes action 04 and timer 48 at 347 and returns at $07:B6DE. Routine 02 at $07:B714 scans weapons at $07:B72D. The hits reduce HP from 12 to 7 at 348 and to 2 at 349. The shell breaks at 350. The impact retires at 359 and $04:AB6A permits the charge counter to resume at 360. |
+| 401, 502 | $04:8A99 tests continuation and $04:A7A8 requests post-dash without moving. $04:8B30..8B74 retains horizontal speed on the walk request. Walking starts on the next tick. |
+| 444 | $04:A95B checks boots at $1FD1 bit $08. At speed $0375, $04:A97E requires the leg chip at $1FD7 bit $80 and an extra dash credit in +$C2. The high nibble of $1FD1 holds sub-tanks. All four Catfish starts and both weapon starts have $1FD1 = DA, $1FD6 = 2D, $1FD7 = 00. Arms and boots are installed without chips. |
+| 530–532 | $04:8A6F checks jump before testing ground support. $04:8A81 drops the dash effect and requests fall without motion on loss of support. The first fall step at 531 retains horizontal speed $0375. |
 
 Set `XSHARP_TEST_X3_OPENING` to the capture directory containing
 `source.bk2` and `scene-memory.bin`. The unit test pins the WRAM hash and
 checks the opening scheduler. The level regression compares input index,
 camera, RNG, both running palette clocks and, after dispatch, player position,
-velocity, movement state and charge through update 301. It runs with and
+velocity, movement state and charge through update 532. Updates 313–360
+also compare the two projectiles and Crablaster's active controller.
+The first remaining difference is camera Y at 533 (2568 versus 2560).
+Update 538 also repeats the recorded gameplay state while XSharp advances.
+The test runs with and
 without original object slots. These are partial checks. The remaining
 inputs, complete actor lifetimes, rendered pixels and audio still need
 independent verification before this movie can enter the full parity suite.

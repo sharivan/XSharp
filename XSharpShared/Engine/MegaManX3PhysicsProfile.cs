@@ -12,5 +12,15 @@ public sealed record MegaManX3PhysicsProfile : PlayerPhysicsProfile
         // ($04:841C) returns from it and enters $04:845C in the same update.
         PrepareGroundJumpImpulse = true;
         LaunchWalkingJumpImmediately = true;
+        // $04:8517 tests the latched +5E floor bit before dispatching
+        // $04:85B8, which can enter full walk in this same update.
+        DeferFlatFloorContact = true;
+        UseOriginalLandingTiming = true;
+        // $04:8A99 requests post-dash before moving on release.
+        UseOriginalDashStopTiming = true;
+        // $04:83C1/$842F/$8A81 request fall before moving beyond a ledge.
+        UseOriginalGroundSupportLossTiming = true;
+        // $00:D98B dispatches the player before $00:DB9F reads the gun position.
+        CompletePlayerPhysicsBeforeActors = true;
     }
 }

@@ -608,14 +608,18 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         }
     }
 
-    [Fact]
-    public void FirstLandingMatchesOriginalDelayedContactAndPreservedFraction()
+    [Theory]
+    [InlineData("x2")]
+    [InlineData("x3")]
+    public void FirstLandingMatchesOriginalDelayedContactAndPreservedFraction(string profile)
     {
         using var geometry = LoadGeometry();
         using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "gap-first-landing.json")));
         engine.Camera.SetOrigin((256, 512), false);
         var trace = fixture.RootElement.GetProperty("trace");
-        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.MegaManX2);
+        // Reuse the same flat-floor geometry for the X3 policy independently
+        // verified at Catfish landings 323, 376 and 473.
+        var player = FallingPlayer(trace[0], PlayerPhysicsProfile.FromName(profile));
         player.SetAirSpeed(player.Physics.DashSpeed);
         for (int index = 1; index < trace.GetArrayLength(); index++)
         {
@@ -1843,7 +1847,6 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     [Theory]
     [InlineData("legacy")]
     [InlineData("x1")]
-    [InlineData("x3")]
     public void OtherProfilesRetainAdjacentFloorLandingTiming(string name)
     {
         using var geometry = LoadGeometry();

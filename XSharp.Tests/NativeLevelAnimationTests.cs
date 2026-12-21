@@ -569,6 +569,16 @@ public sealed class NativeLevelAnimationTests
         Check(0x06B284, "000053054000");
         Check(0x3FCF03, "040017040118048219FDFF");
         Check(0x04AB4A, "A502C922D00160");
+        Check(0x0484A0, "A51D1006205BA74CDA84A5378980D006205BA74CDA84"); // apex and release
+        Check(0x048517, "A55E8904F0062067A74CB885"); // previous contact
+        Check(0x048602, "A5378903F00620F5A64CE383"); // landing into walk
+        Check(0x048A81, "A55E8904D0062045B64C5BA7"); // dash off a ledge
+        Check(0x048A99, "2063B5D0034CA8A7");
+        Check(0x04A97E, "ADD71F8980F0EB"); // leg chip
+        Check(0x018BD5, "ADEF09297F00A8B71029"); // firing image
+        Check(0x07B72D, "2274CB04"); // Crablaster weapon scan
+        Check(0x3FCF24, "04001904011A04821BFDFF");
+        Check(0x3FCFEC, "040022040123048224FDFF");
     }
 
     private static readonly string[] RomNames = ["ShittyDash.mmx", "BestGame.mmx", "ZeroIsJegue.mmx"];

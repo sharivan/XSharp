@@ -39,12 +39,12 @@ public sealed class BizHawkStart
     public int HealthCapacity { get; }
     public ArmorLoadout Armor { get; }
 
-    // Native reward order differs from ArmorParts. Only X3 stores chips in
-    // the upper nibble. Ignore chip bits without the corresponding base part.
-    internal static ArmorLoadout DecodeArmor(OriginalGame game, byte mask)
+    // The upper half of $1FD1 contains sub-tanks. X3 tests the matching
+    // chip in the upper half of $1FD7 (e.g. $04:A97E for another air dash).
+    internal static ArmorLoadout DecodeArmor(OriginalGame game, byte mask, byte modelsAndChips)
     {
         ArmorPartEquipment Part(int bit) => (mask & bit) == 0 ? null :
-            new(game, game == OriginalGame.X3 && (mask & (bit << 4)) != 0);
+            new(game, game == OriginalGame.X3 && (modelsAndChips & (bit << 4)) != 0);
         return new() { Helmet = Part(1), Arms = Part(2), Body = Part(4), Legs = Part(8) };
     }
 
@@ -60,7 +60,7 @@ public sealed class BizHawkStart
         PlayerY256 = BinaryPrimitives.ReadInt32LittleEndian(ram[(player + 7)..]) & 0xFFFFFF;
         HP = ram[player + 0x27] & 127;
         int equipment = first ? 0x1F99 : game == OriginalGame.X2 ? 0x1FD0 : 0x1FD1;
-        Armor = DecodeArmor(game, ram[equipment]);
+        Armor = DecodeArmor(game, ram[equipment], game == OriginalGame.X3 ? ram[0x1FD7] : (byte)0);
         HealthCapacity = ram[equipment + 1];
         int camera = first ? 0x1E4D : 0x1E5D;
         CameraX = BinaryPrimitives.ReadUInt16LittleEndian(ram[camera..]);

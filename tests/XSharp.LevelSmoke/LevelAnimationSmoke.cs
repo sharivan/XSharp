@@ -106,12 +106,34 @@ internal static class LevelAnimationSmoke
         var programs = engine.Entities.OfType<PaletteAnimation>().Where(p => p.Alive).ToDictionary(p => p.Program);
         var chargeProperty = typeof(Player).GetProperty("NativeBusterChargeState",
             System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
-        for (int i = 0; i <= 301; i++)
+        for (int i = 0; i <= 532; i++)
         {
             if (i != 0) BaseEngine.RunSingleFrame();
             Require(engine.Demo.Position == i, $"Input count mismatch at {i}.");
             var ram = scene.AsSpan(i * 8192, 8192);
             var camera = new Vector(word(i, 0x1E5D), word(i, 0x1E60));
+            if (i >= 313 && i <= 360)
+            {
+                foreach (int address in new[] { 0x10D8, 0x1118 })
+                {
+                    int id = address == 0x10D8 ? 1 : 6;
+                    var shot = engine.Entities.OfType<XSharp.Engine.Entities.Weapons.NativeX3Buster>()
+                        .SingleOrDefault(s => s.WeaponId == id && s.Alive && !s.MarkedToRemove);
+                    Require((shot != null) == (ram[address] != 0), $"Shot {id} lifetime at {i}.");
+                    if (shot == null) continue;
+                    var s = shot.OriginalState;
+                    Require(shot.Origin == new Vector(word(i, address + 5), word(i, address + 8)) &&
+                        s.Routine == ram[address + 1] && s.State == ram[address + 2] && s.Substate == ram[address + 3],
+                        $"Shot {id} at {i} is {shot.Origin} {s.Routine}/{s.State}/{s.Substate}.");
+                }
+                var crab = engine.Entities.OfType<XSharp.Enemies.X3.Crablaster>().SingleOrDefault(c => c.Alive);
+                // Routine 00 reserves the slot. The actor starts running on the next update.
+                Require((crab != null) == (ram[0xD58] != 0 && ram[0xD59] == 2), $"Crablaster dispatch at {i}.");
+                if (crab != null)
+                    Require(crab.Origin == new Vector(word(i, 0xD5D), word(i, 0xD60))
+                        && crab.Health == (ram[0xD7F] & 127) && crab.ActionCode == ram[0xD5A] && crab.AttackTicks == ram[0xD8F],
+                        $"Crablaster at {i} is {crab.Origin} {crab.Health} {crab.ActionCode}/{crab.AttackTicks} age {crab.ControllerAge} column {crab.SpawnOnCameraColumn}.");
+            }
             Require(engine.Camera.LeftTop == camera, $"Camera at {i} is {engine.Camera.LeftTop}, expected {camera}.");
             bool dispatched = ram[0x9D9] == 2;
             Require(engine.Demo.PlayerDispatched == dispatched, $"Player dispatch differs at {i}.");
@@ -128,8 +150,11 @@ internal static class LevelAnimationSmoke
                     (0, _) => PlayerState.STAND,
                     // X3 keeps 14/01 throughout the dash. The $3F:D03E sequence marks active frames.
                     (0x14, 1) => (ram[0x9E7] & 0xC0) == 0 ? PlayerState.PRE_DASH : PlayerState.DASH,
+                    (4, 0 or 2) => PlayerState.WALK,
+                    (0x20, 0) => PlayerState.POST_DASH,
+                    (8, 0 or 2) => PlayerState.FALL,
                     (6, 0) => PlayerState.JUMP,
-                    (6, 2) => (ram[0x9EF] & 127) == 0x19 ? PlayerState.GOING_UP : PlayerState.JUMP,
+                    (6, 2) => (ram[0x9EF] & 127) is 0x19 or 0x22 ? PlayerState.GOING_UP : PlayerState.JUMP,
                     _ => throw new InvalidDataException($"Unexpected player state in reference at {i}.")
                 };
                 var velocity = new Vector(XSharp.Math.Fixed.FixedSingle.FromSubpixels((short)word(i, 0x9F2)),
@@ -151,7 +176,7 @@ internal static class LevelAnimationSmoke
                     $"Palette {selector:X2} at {i} is {actor.AnimationFrame}/{actor.Remaining}, expected {frame}/{ram[slot + 19]}.");
             }
         }
-        Console.WriteLine("PASS Catfish opening, camera, two palette clocks, RNG, charge and player motion through the first jump apex");
+        Console.WriteLine("PASS Catfish opening, camera, two palette clocks, RNG, charge and player motion and Crablaster impacts through update 532");
         return 0;
     }
 

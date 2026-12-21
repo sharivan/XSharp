@@ -64,8 +64,13 @@ public sealed partial class LadderGapPhysicsTests
         player.Tick(Keys.JUMP | Keys.RIGHT);
         Assert.Equal(position, player.Origin); Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
         Assert.False(source.ControlsPlayer(player));
+        // $04:82F8 enters $04:A75B without motion when idle has no floor.
         player.Tick(Keys.NONE);
-        Assert.True(player.Origin.Y > position.Y);
+        Assert.Equal(PlayerState.FALL, player.State);
+        Assert.Equal(position, player.Origin);
+        Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
+        player.Tick(Keys.NONE);
+        Assert.Equal(position + new Vector(0, 0.25), player.Origin);
     }
 
     [Fact]
