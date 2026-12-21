@@ -174,6 +174,13 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
                 entity.CameraEventSlotAddress = slot.Address;
                 entity.Origin = slot.ApplyFractions(position);
             }
+            else if (entity is Items.Item { X3PlacedHealth: true } item &&
+                SnesObjectPoolController.X3StageObjects(Engine) is { } objects)
+            {
+                if (!objects.TryReserveUntilDeath(item, out var slot)) continue;
+                item.CameraEventSlotAddress = slot.Address;
+                item.Origin = slot.ApplyFractions(position);
+            }
             else if (entity is VerticalLift lift && !TryReserveX3Enemy(lift))
                 continue;
             else if (entity is Enemies.Enemy enemy && (Engine.UseOriginalObjectSlots && !Engine.Content.AdmitCameraEnemy(Engine, enemy)

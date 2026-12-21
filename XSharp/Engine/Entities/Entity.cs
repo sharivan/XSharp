@@ -333,7 +333,8 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
         Engine.CurrentGame == Content.OriginalGame.X2 && this is Enemies.Enemy &&
         Engine.Content.HasCameraEnemyAdmission(Content.OriginalGame.X2);
     internal bool UseX3CameraEventSlot => SpawnOnCameraColumn && Engine.UseOriginalObjectSlots &&
-        Engine.CurrentGame == Content.OriginalGame.X3 && this is Enemies.Enemy or Objects.VerticalLift;
+        Engine.CurrentGame == Content.OriginalGame.X3 &&
+        this is Enemies.Enemy or Objects.VerticalLift or Items.Item { X3PlacedHealth: true, CameraEventSlotAddress: not 0 };
 
     public virtual bool CanSpawnFromProximity()
     {

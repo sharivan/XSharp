@@ -615,6 +615,51 @@ internal static class LevelAnimationSmoke
     }
 
     // Check the gun table against the captured player, independently of replay timing.
+    private static void CheckCatfishRecovery(BaseEngine engine, ReadOnlySpan<byte> ram, int sample)
+    {
+        var pool = SnesObjectPoolController.X3StageObjects(engine).Pool;
+        var items = engine.Entities.OfType<XSharp.Engine.Entities.Items.Item>()
+            .Where(e => (e.Alive || e.Spawning) && !e.MarkedToRemove).ToList();
+        for (int slot = 0x1518; slot < 0x1818; slot += 48)
+        {
+            var data = ram.Slice(slot, 48);
+            if (data[0] == 0)
+            {
+                int index = (slot - 0x1518) / 48;
+                Require(pool.IsVacant(index), $"Recovery slot {slot:X} still occupied at {sample}.");
+                var record = pool.VacantRecord(index);
+                Require(record[4] == data[4] && record[7] == data[7] &&
+                    record.Slice(26, 4).SequenceEqual(data.Slice(26, 4)),
+                    $"Recovery slot {slot:X} lost residual movement at {sample}.");
+                continue;
+            }
+            Require(data[10] == 2 && data[11] == 0x80, $"Unexpected item in {slot:X} at {sample}.");
+            var origin = new Vector(Coordinate(data[4..]), Coordinate(data[7..]));
+            var item = items.SingleOrDefault(e => e.Origin == origin && e is XSharp.Engine.Entities.Items.BigHealthRecover)
+                ?? throw new InvalidDataException($"Missing large recovery at {origin} on sample {sample}.");
+            items.Remove(item);
+            Require(pool.TryGetOwnedSlot(item.Index, out var owner) &&
+                owner.Address == slot, $"Wrong recovery slot at {sample}, expected {slot:X}.");
+            Require(item.Spawning == (data[1] == 0), $"Unexpected recovery spawn phase at {sample}.");
+            if (item.Spawning) continue;
+
+            var velocity = new Vector(FixedSingle.FromSubpixels(BinaryPrimitives.ReadInt16LittleEndian(data[26..])),
+                FixedSingle.FromSubpixels(-BinaryPrimitives.ReadInt16LittleEndian(data[28..])));
+            bool idle = data[2] == 4 && data[3] != 0;
+            int script = BinaryPrimitives.ReadUInt16LittleEndian(data[20..]);
+            int frame = idle ? (9 + 2 * ((script - 0x9AB1) / 3) - data[19]) % 8 : 0;
+            ReadOnlySpan<byte> images = [3, 4, 4, 5, 5, 4, 4, 3];
+            Require(item.Velocity == velocity && item.Visible == ((data[14] & 0x80) != 0) &&
+                item.CurrentAnimationIndex == (idle ? 1 : 0) && item.CurrentAnimation?.CurrentFrame == frame &&
+                (data[23] & 127) == (idle ? images[frame] : 2),
+                $"Recovery {slot:X} at {sample} has velocity {item.Velocity}, visible {item.Visible}, pose {item.CurrentAnimationIndex}/{item.CurrentAnimation?.CurrentFrame}, expected {velocity}, {(data[14] & 0x80) != 0}, {idle}/{frame}.");
+        }
+        Require(items.Count == 0, $"Unexpected active recovery at {sample}.");
+
+        static FixedSingle Coordinate(ReadOnlySpan<byte> field) =>
+            FixedSingle.FromPixelsAndSubPixels(BinaryPrimitives.ReadUInt16LittleEndian(field[1..]), field[0]);
+    }
+
     private static void CheckCatfishSensors(BaseEngine engine, ReadOnlySpan<byte> ram, int sample)
     {
         var sensors = engine.Entities.OfType<XSharp.Enemies.X3.Trapper>()
@@ -835,6 +880,7 @@ internal static class LevelAnimationSmoke
             if (compareControllers)
             {
                 CheckCatfishSensors(engine, ram, i);
+                CheckCatfishRecovery(engine, ram, i);
                 CheckCatfishProjectiles(engine, ram, i);
             }            if (i >= 553)
             {

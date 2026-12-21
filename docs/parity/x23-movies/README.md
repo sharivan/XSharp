@@ -693,8 +693,38 @@ The comparison also follows all three [Trapper sensors](../../enemies/native/rev
 and their 22 linked or independent effects. It checks the alarm and
 retirement transitions, visibility, integer light positions, animation
 addresses, ticks, images and remaining lifetimes. The light pool is
-not fully reconstructed. Placed pickups and complete scene state
-remain outside this diagnostic.
+not fully reconstructed. This remains a partial comparison.
+
+#### Catfish placed health pickups
+
+The two large pickups at (1608, 2488) and (1608, 2344) reserve $1518
+and $1548 at samples 733 and 807. The X3 US allocator at $02:D83F scans
+16 records of 48 bytes. The first pickup previously started falling at
+734 and reached a bottom-anchored Y of 2495. The source measures from
+the center. Its descriptors at $06:D4D5 and $06:D4CB give radii of
+6 and 4 for large and small health, respectively.
+
+- $01:D6CC draws the initial flight pose. $01:D72A clears the launch
+  speed for a placed pickup and skips drawing for one update.
+- $01:D748 integrates gravity ($37 subpixels) and clears speed on the
+  transition to falling. Terrain probes start on the following tick.
+  $01:D777 consumes the previous floor contact before integrating once
+  more. The first pickup touches at 740, settles at 741 and starts
+  the eight-tick pulse at 742. It holds Y = 2489 + 112/256 and stored
+  downward speed 275/256. $01:D7C7 rechecks support without integrating.
+- $02:D636 draws within a 32-pixel margin. $02:D58A retires at a
+  64-pixel margin, excluding the right and bottom endpoints. The
+  controller samples scroll before the camera advances. $02:D917
+  clears the records at 908 and 994, leaving coordinate fractions and
+  speed for reuse.
+
+The Catfish controller check compares slot identity, presence, position,
+velocity, visibility, pulse phase and vacant movement bytes against the
+recording. X3PlacedHealthTests exercises both sizes, loss of support,
+inherited speed and both viewport edges. Only the large variant occurs
+in this recording. The change targets placed health. Enemy drops, ammo,
+other occupants of the stage bank and live pickup import from arbitrary
+savestates need separate verification.
 
 The third drill inherits fraction $F0 in $10D8 at 1014. It hits the
 ceiling Crablaster at 1014, 1044 and 1074, then requests 0A at 1094.

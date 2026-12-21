@@ -100,7 +100,8 @@ public sealed class SnesObjectPoolController : Entity
         bool stageMotion = StartAddress == 0x1628 && SlotSize == 48 && Engine.CurrentGame == OriginalGame.X1 &&
             actor is IX1StageObject or Items.Item { UseX1RecoveryMotion: true };
         if (Pool.UsesNativeSlots && actor is Sprite sprite &&
-            (stageMotion || StartAddress == 0x1928 && actor is IX1MovingPoolEffect))
+            (stageMotion || StartAddress == 0x1928 && actor is IX1MovingPoolEffect ||
+                addressSpace == OriginalGame.X3 && StartAddress == 0x1518 && actor is Items.Item { X3PlacedHealth: true }))
         {
             if (actor is IX1GravityPoolEffect effect)
                 Pool.WriteRetainedByte(actor.Index, 0x1E, effect.StoredGravity);
@@ -120,6 +121,10 @@ public sealed class SnesObjectPoolController : Entity
     // player weapons at $10D8 and the identically addressed X2 pool.
     public static SnesObjectPoolController X3EnemyProjectiles(BaseEngine engine) =>
         engine.UseOriginalObjectSlots ? GetOrCreate(engine, 0x1318, 64, 8, OriginalGame.X3) : null;
+
+    // $02:D83F scans sixteen 48-byte stage objects before the effect pool.
+    public static SnesObjectPoolController X3StageObjects(BaseEngine engine) =>
+        engine.UseOriginalObjectSlots ? GetOrCreate(engine, 0x1518, 48, 16, OriginalGame.X3) : null;
 
     public static SnesObjectPoolController GetOrCreate(BaseEngine engine, int startAddress, int slotSize, int capacity)
         => GetOrCreate(engine, startAddress, slotSize, capacity, null);

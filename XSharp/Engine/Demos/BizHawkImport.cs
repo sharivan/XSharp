@@ -251,6 +251,7 @@ namespace XSharp.Engine
                 // world still held. $00:D970 counts both of them in $09CC.
                 player.AlignX3LogicClock(unchecked((byte)(ram[0x9CC] + (start.ReadyFrames > 0 ? 2 : 0))));
                 SnesObjectPoolController.X3EnemyProjectiles(this)?.Pool.RestoreVacantRecords(ram);
+                SnesObjectPoolController.X3StageObjects(this)?.Pool.RestoreVacantRecords(ram);
             }
             player.Health = start.LoadingCheckpoint ? start.HealthCapacity : start.HP;
             RNG.UpdateSeed(BinaryPrimitives.ReadUInt16LittleEndian(ram[(start.PlayerSlot - 2)..]));

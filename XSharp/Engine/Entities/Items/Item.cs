@@ -26,12 +26,12 @@ public abstract class Item : Sprite
     protected override Box GetHitbox() => collectionCarrier?.Target is { Alive: true, MarkedToRemove: false } ?
         // X2 $01:D3ED switches attached drops to06:E282: half-width16,
         // half-height6. Keep the larger collection area while returning.
-        new(Vector.NULL_VECTOR, (-16, -6), (16, 6)) : UseX1RecoveryMotion ? RecoveryBounds : base.GetHitbox();
+        new(Vector.NULL_VECTOR, (-16, -6), (16, 6)) : CenteredRecovery ? RecoveryBounds : base.GetHitbox();
     protected override void DoPhysics()
     {
         if (collectionCarrier?.Target is { Alive: true, MarkedToRemove: false }) return;
         collectionCarrier = null;
-        if (!UseX1RecoveryMotion)
+        if (!CenteredRecovery)
             base.DoPhysics();
     }
 
@@ -41,7 +41,11 @@ public abstract class Item : Sprite
         set => SetConfigurationValue(nameof(UseX1RecoveryMotion), value);
     }
 
-    protected override bool AutomaticallyRetireOffscreen => !UseX1RecoveryMotion;
+    internal bool X3PlacedHealth => SpawnOnNear && DurationFrames == 0 && this is (SmallHealthRecover or BigHealthRecover) &&
+        Engine.CurrentGame == Content.OriginalGame.X3;
+    private bool CenteredRecovery => UseX1RecoveryMotion || X3PlacedHealth;
+
+    protected override bool AutomaticallyRetireOffscreen => !CenteredRecovery;
 
     protected override bool TracksMountedPlayer => PersistentKind == null;
 
@@ -53,7 +57,7 @@ public abstract class Item : Sprite
     {
         if (entity is Player player)
         {
-            if (UseX1RecoveryMotion && collectionCarrier is null) return false;
+            if (CenteredRecovery && collectionCarrier is null) return false;
             if (TracksMountedPlayer && player.MountedVehicle != null)
                 return XSharp.Gameplay.X2.X2BusterControl.Intersects(Hitbox, PickupBounds(player));
         }
@@ -104,7 +108,6 @@ public abstract class Item : Sprite
             return;
         }
 
-        byte radius = RecoveryRadius;
         Vector previous = Origin;
         // $81:DF70 consumes the previous contact flag. The first supported
         // update still integrates once with the wider grounded floor probe.
@@ -125,11 +128,7 @@ public abstract class Item : Sprite
             if (Velocity.Y > 5)
                 Velocity = (0, 5);
         }
-        var terrain = X1EnemyTerrain.Resolve(Origin, (ushort)previous.X.Floor(), (ushort)previous.Y.Floor(),
-            (short)-(Velocity.Y.RawValue >> 8), 0x37, (byte)(grounded || settling ? 0 : 0x24), false,
-            new(0, 0, radius, radius, 1),
-            p => (byte)(Engine.World.ForegroundLayout.GetMapFrom(new Vector(p.X, p.Y) + WORLD_OFFSET)?.CollisionData ?? 0));
-        Origin = terrain.Origin;
+        var terrain = ProbeRecoveryTerrain(previous, grounded || settling);
         if ((terrain.Contact & 8) != 0)
             Velocity = Vector.NULL_VECTOR;
         if ((terrain.Contact & 4) != 0)
@@ -168,9 +167,96 @@ public abstract class Item : Sprite
             DurationFrameCounter = 0;
         }
 
+        CheckRecoveryContact();
+    }
+
+    private void CheckRecoveryContact()
+    {
         if (Engine.Player is { Alive: true, MarkedToRemove: false } player &&
             XSharp.Gameplay.X2.X2BusterControl.Intersects(Hitbox, PickupBounds(player)))
             OnStartTouch(player);
+    }
+
+    private X1TerrainResult ProbeRecoveryTerrain(Vector previous, bool supported)
+    {
+        byte radius = RecoveryRadius;
+        var terrain = X1EnemyTerrain.Resolve(Origin, (ushort)previous.X.Floor(), (ushort)previous.Y.Floor(),
+            (short)-(Velocity.Y.RawValue >> 8), 0x37, (byte)(supported ? 0 : 0x24), false,
+            new(0, 0, radius, radius, 1),
+            p => (byte)(Engine.World.ForegroundLayout.GetMapFrom(new Vector(p.X, p.Y) + WORLD_OFFSET)?.CollisionData ?? 0));
+        Origin = terrain.Origin;
+        return terrain;
+    }
+
+    // X3 $02:D58A / $02:D636 use separate release and draw margins.
+    private bool InRecoveryWindow(int margin)
+    {
+        var camera = Engine.Camera;
+        if (camera == null) return true;
+        int dx = Origin.X.Floor() - camera.Left.Floor();
+        int dy = Origin.Y.Floor() - camera.Top.Floor();
+        return dx >= -margin && dx < camera.Width.Floor() + margin &&
+            dy >= -margin && dy < camera.Height.Floor() + margin;
+    }
+
+    // X3 $01:D6CC..D81F. A placed health pickup skips the upward launch
+    // but still runs initialization, speed setup and the apex transition.
+    private void AdvanceX3PlacedHealth()
+    {
+        if (Collected || collectionCarrier is not null) return;
+        Animating = false;
+        if (FrameCounter == 0)
+        {
+            Visible = InRecoveryWindow(32);
+            return;
+        }
+        if (KillOnOffscreen && !InRecoveryWindow(64))
+        {
+            RetireForProximity();
+            return;
+        }
+        if (FrameCounter == 1)
+        {
+            Velocity = Vector.NULL_VECTOR;
+            Visible = false;
+            return;
+        }
+
+        Vector previous = Origin;
+        bool grounded = DurationFrameCounter >= 2;
+        if (!grounded)
+        {
+            Velocity += new Vector(0, 0x37 / 256.0);
+            Origin += Velocity;
+            if (Velocity.Y > 5) Velocity = (0, 5);
+        }
+        Visible = InRecoveryWindow(32);
+        if (FrameCounter == 2)
+        {
+            Velocity = Vector.NULL_VECTOR;
+            return;
+        }
+
+        // The previous contact selects the wider probe and allows one
+        // last integration. Support then holds both the fraction and speed.
+        var terrain = ProbeRecoveryTerrain(previous, DurationFrameCounter != 0);
+        if ((terrain.Contact & 4) == 0)
+        {
+            DurationFrameCounter = 0;
+            if (grounded)
+            {
+                Velocity = Vector.NULL_VECTOR;
+                return;
+            }
+        }
+        else
+        {
+            if (DurationFrameCounter == 2) OnLanded();
+            // The shared idle sequence already omits the first spent tick.
+            Animating = DurationFrameCounter >= 3;
+            if (DurationFrameCounter < 3) DurationFrameCounter++;
+        }
+        CheckRecoveryContact();
     }
 
     protected override void OnPostRender()
@@ -222,9 +308,14 @@ public abstract class Item : Sprite
     protected override void OnSpawn()
     {
         base.OnSpawn();
-        if (UseX1RecoveryMotion)
+        if (CenteredRecovery)
             foreach (var animation in Animations)
                 animation.Offset = (0, RecoveryRadius);
+        // Initialization leaves the previous owner's speeds in the slot
+        // until $01:D72A explicitly clears them on the following update.
+        if (X3PlacedHealth && CameraEventSlotAddress != 0 &&
+            SnesObjectPoolController.X3StageObjects(Engine) is { } objects)
+            Velocity = objects.RetainedVelocity(this);
         Collected = false;
         collectionCarrier = null;
         resumedX1Recovery = resumedX1BlinkOdd = false;
@@ -285,6 +376,12 @@ public abstract class Item : Sprite
         if (UseX1RecoveryMotion)
         {
             AdvanceX1Recovery();
+            return;
+        }
+
+        if (X3PlacedHealth)
+        {
+            AdvanceX3PlacedHealth();
             return;
         }
 
