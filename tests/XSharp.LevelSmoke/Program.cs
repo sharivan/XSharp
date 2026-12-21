@@ -255,7 +255,8 @@ internal static class Program
             if (args.Contains("--chimera"))
                 return LevelAnimationSmoke.RunChimera(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--ride-armor-module"))
-                return LevelAnimationSmoke.RunRideArmorModule(engine);
+                return LevelAnimationSmoke.RunRideArmorModule(engine,
+                    callback => ((ScriptedLevelEngine)engine).BeforePresent = callback);
             if (args.Contains("--terrain-blocks"))
                 return LevelAnimationSmoke.RunTerrainBlocks(engine);
             const string catfishOpening = "--catfish-opening=";

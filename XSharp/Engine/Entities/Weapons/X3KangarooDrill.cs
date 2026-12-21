@@ -27,20 +27,7 @@ public sealed class X3KangarooDrill : Weapon, INativeWeaponAttack
     internal new static void Precache()
     {
         if (Engine.GetSpriteSheetByName(Sheet) == null)
-            Engine.CreateGeneratedSpriteSheet(Sheet, 16, 160, Pixel);
-    }
-
-    // Temporary rotating bit and telescoping shaft, drawn facing left.
-    private static int Pixel(int pose, int x, int y)
-    {
-        const int steel = unchecked((int)0xFF637597), bright = unchecked((int)0xFFE0EAFF),
-            trim = unchecked((int)0xFFF3AF33);
-        int dy = System.Math.Abs(y);
-        if (x is >= -19 and <= 5 && dy * 2 <= x + 19)
-            return ((x + y + (pose & 1) * 3) & 7) < 3 ? bright : steel;
-        if (x is > 5 and <= 10 && dy <= 10) return trim;
-        if (x > 10 && x <= 14 + (pose >> 1) * 8 && dy <= 4) return (x & 7) < 2 ? bright : steel;
-        return 0;
+            Engine.PrecacheRideArmorArt();
     }
 
     // Seven extension steps, one setup update, 28 dwell updates, seven
@@ -66,7 +53,7 @@ public sealed class X3KangarooDrill : Weapon, INativeWeaponAttack
         base.OnCreate();
         DefaultDirection = Direction.LEFT;
         SpriteSheetName = Sheet;
-        SetAnimationNames("Original");
+        SetAnimationNames("Head");
     }
 
     protected override FixedSingle GetBaseDamage() => X3BusterDamageData.Common(NativeWeaponIndex);
@@ -101,8 +88,30 @@ public sealed class X3KangarooDrill : Weapon, INativeWeaponAttack
         }
         Direction = armor.Direction;
         PlaceWithoutCollision(armor.Origin.RoundToFloor() + (Direction.GetHorizontalSignal() * (44 + length * 8), 5));
-        SetCurrentAnimationByName("Original", length * 2 + (tick & 1));
+        // $01:C7E5 advances the one-tick head script before drawing.
+        SetCurrentAnimationByName("Head", tick & 3);
         Animating = false;
+    }
+
+    // $01:C818 starts at image 9 and increments before the first draw.
+    // Six increments, setup, 30 ticks at full length, then five decrements.
+    internal static int ShaftFrame(int age) => age switch
+    {
+        >= 1 and <= 6 => age - 1,
+        >= 7 and <= 37 => 5,
+        >= 38 and <= 42 => 42 - age,
+        _ => -1
+    };
+
+    protected override void RenderAnimation(IRenderTarget target, Animation animation)
+    {
+        int index = ShaftFrame(tick);
+        if (index >= 0 && Shooter is ChimeraRideArmor armor)
+        {
+            var origin = armor.PixelOrigin + (108 * Direction.GetHorizontalSignal(), 6);
+            animation.Render(target, animation.SpriteSheet.GetFrameSequence("Shaft")[index], origin);
+        }
+        base.RenderAnimation(target, animation);
     }
 
     protected override void OnPostThink()

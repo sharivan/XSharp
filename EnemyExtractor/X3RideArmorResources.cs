@@ -11,7 +11,7 @@ public static class X3RideArmorResources
         using var stream = new MemoryStream();
         using var writer = new BinaryWriter(stream);
         writer.Write("X3RA"u8);
-        writer.Write((byte)2);
+        writer.Write((byte)3);
 
         // $02:E15C indexes the five-byte object descriptors with (event ID - 1).
         int station = rom.Profile.Sprites + 5 * (0x2F - 1);
@@ -24,6 +24,12 @@ public static class X3RideArmorResources
         // $03:9428 reads the slot of resource $25 from $7F:8225.
         // $03:DA0F appends the model at word $7400, 64 tiles after the chassis.
         WriteTiles(rom.Number(0x039429));
+        // Group $3D shares the selected model's OBJ tiles and palette. Identical
+        // tile numbers can therefore mean different parts on different models.
+        int attacks = rom.Number(0x01C777);
+        if (attacks != 0x3D || rom.Number(0x01C8C3) != attacks || rom.Number(0x01C98E) != attacks)
+            throw new InvalidDataException("Unexpected Ride Armor weapon group.");
+        var (_, weapons) = SpriteExtractor.Frames(rom, attacks);
         for (int model = 0; model < 4; model++)
         {
             int upload = 0x060000 | rom.Number(0x06F3C3 + (rom.Number(0x03DA13) + model) * 2, 2);
@@ -33,6 +39,21 @@ public static class X3RideArmorResources
                 throw new InvalidDataException("Unexpected station model transfer.");
             WriteTiles(gfx, upload);
             WriteGroup(rom.Number(0x06B517 + model), 2 * rom.Number(0x06B549 + model), 54);
+            // $01:C7D3 advances selector 1 before its first draw. $01:C818
+            // increments the shaft from 9 before use. Hawk uses selector 3
+            // and Frog selects its absolute heading directly ($01:CA43).
+            int[] indices = model switch
+            {
+                1 => [5, 6, 7, 8, 10, 11, 12, 13, 14, 15],
+                2 => [0x1A, 0x1C, 0x1D],
+                3 => [.. Enumerable.Range(0x1E, 16)],
+                _ => []
+            };
+            foreach (int index in indices)
+            {
+                var frame = weapons[index];
+                writer.Write(rom.Read(frame.Address, 1 + frame.Parts.Count * 4));
+            }
         }
         // All four groups select the same animation scripts.
         int scripts = rom.Number(0x3F8000 + 3 * 0x1E, 3);

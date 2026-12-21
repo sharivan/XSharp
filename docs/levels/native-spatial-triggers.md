@@ -658,8 +658,9 @@ before completion is discarded.
   09 and 01:C894 places it at distance 108, Y+6.
 
 The X3/01 station test exercises the charge, turning, dash, release,
-damage and recovery with a deployed Kangaroo. The generated art combines
-the shaft and head. Separate companion imagery, the exact sound mix,
+damage and recovery with a deployed Kangaroo. The head and shaft use separate group 3D
+assemblies at different pivots. The shaft shares the drill entity's
+lifetime in XSharp. Native companion-slot exhaustion, the exact sound mix,
 knockback during the drill and slot reuse need live comparison. In
 particular, 01:C772 does not assign a fresh hitbox pointer and 02:D933
 does not clear offset 20. The engine assumes normal reuse of the slot
@@ -708,7 +709,7 @@ dispatch to the same retirement handler for each of these two types.
 The headless station scenarios exercise the ground pair in X3/01 and a
 swimming pair in X3/04. The managed tests cover both facings, wet and
 dry timing, failed locks and admission. Remaining differences include
-generated art, missing launch debris and impact effects, approximated
+missing launch debris and impact effects, approximated
 enemy eligibility and fallback ordering by entity index for unmapped
 actors. New rockets start with sector zero as their aim. 02:D933 does
 not clear offset 3A, so stale aim on native slot reuse remains unverified.
@@ -742,8 +743,10 @@ the chips already interpreted by the player equipment importer.
   01:F1C4 integrates before clamping the stored fall speed at 5 pixels.
 * 3F:9784 indexes the animation scripts in assembly 3E. The three scripts
   start at 3F:97C2, 97D6 and 97EA. Each uses relative images 1,0,2,3,2,0
-  for two updates each. XSharp uses procedural lettered cartridges for
-  these poses. The original artwork and palette changes remain open.
+  for two updates each. Initialization and the first downward step
+  leave the script at its first image. 01:F1FE and 01:F22C then call
+  04:B94A. The field items reuse the station's original group 3E,
+  graphics 3B and palette 1C. The module indices start at 4, 8 and 12.
 * 01:F23D sets the ownership bit and the processing gates, requests cue
   19 and writes 10 hex to the timer. 01:F273 decrements for 16 updates.
   01:F27C releases the gates on the next dispatch. The engine uses its

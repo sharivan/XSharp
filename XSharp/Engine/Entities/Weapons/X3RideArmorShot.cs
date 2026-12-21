@@ -14,7 +14,7 @@ public sealed class X3RideArmorShot : Weapon, INativeWeaponAttack
     private const string Sheet = nameof(X3RideArmorShot);
     private X3RideArmorShotControl flight = new();
     private long launched;
-    private int launchIndex, facing;
+    private int launchIndex, facing, age;
     private bool outside;
 
     public RideArmorModels Model { get; private set; }
@@ -28,25 +28,7 @@ public sealed class X3RideArmorShot : Weapon, INativeWeaponAttack
     internal new static void Precache()
     {
         if (Engine.GetSpriteSheetByName(Sheet) == null)
-            Engine.CreateGeneratedSpriteSheet(Sheet, 17, 32, Pixel);
-    }
-
-    // Temporary poses until the native projectile assemblies are available.
-    private static int Pixel(int pose, int x, int y)
-    {
-        const int white = unchecked((int)0xFFFFFFFF), cyan = unchecked((int)0xFF38CBEA),
-            orange = unchecked((int)0xFFFF8734), steel = unchecked((int)0xFF516489);
-        if (pose == 16)
-        {
-            int radius = x * x + 6 * y * y;
-            return radius < 25 ? white : radius < 81 ? cyan : 0;
-        }
-        var (vx, vy) = X3RideArmorShotControl.Components(pose);
-        int along = x * vx + y * vy;
-        int across = System.Math.Abs(y * vx - x * vy);
-        if (along < -3072) return along >= -5120 && across <= 640 ? orange : 0;
-        if (along > 4096 || across > 1536 || along + across > 4096) return 0;
-        return along > 2048 ? orange : across < 768 ? white : steel;
+            Engine.PrecacheRideArmorArt();
     }
 
     internal void Launch(ChimeraRideArmor armor, int index)
@@ -64,7 +46,8 @@ public sealed class X3RideArmorShot : Weapon, INativeWeaponAttack
     {
         base.OnCreate();
         SpriteSheetName = Sheet;
-        SetAnimationNames("Original");
+        DefaultDirection = Direction.LEFT;
+        SetAnimationNames("Hawk", "Frog");
     }
 
     protected override FixedSingle GetBaseDamage() => X3BusterDamageData.Common(NativeWeaponIndex);
@@ -78,6 +61,9 @@ public sealed class X3RideArmorShot : Weapon, INativeWeaponAttack
         ReflectionSoundGame = OriginalGame.X3;
         launched = Engine.FrameCounter;
         Origin += flight.Launch(Model, launchIndex, facing);
+        age = 0;
+        MirrorAnimationFromDirection = flight.Hawk;
+        Direction = facing > 0 ? Direction.RIGHT : Direction.LEFT;
         Velocity = flight.Velocity;
         Engine.PlayNativeSound(OriginalGame.X3, flight.Hawk ? (byte)0x51 : (byte)0x50, Model.ToString(), Sheet);
         Publish();
@@ -85,7 +71,10 @@ public sealed class X3RideArmorShot : Weapon, INativeWeaponAttack
 
     private void Publish()
     {
-        SetCurrentAnimationByName("Original", flight.Hawk ? 16 : flight.Sector);
+        // $01:C8BE initializes selector 3 without advancing. Frog clears
+        // horizontal flip at $01:C9EB because its 16 images encode the heading.
+        if (flight.Hawk) SetCurrentAnimationByName("Hawk", age / 2 % 3);
+        else SetCurrentAnimationByName("Frog", flight.Sector);
         Animating = false;
         var camera = Engine.Camera;
         outside = camera != null && (Origin.X < camera.Left - 32 || Origin.X >= camera.Right + 32 ||
@@ -126,6 +115,7 @@ public sealed class X3RideArmorShot : Weapon, INativeWeaponAttack
             flight.Step(wet, Origin, wet && flight.NeedsTarget ? FindTarget() : null);
             Velocity = flight.Velocity;
         }
+        age++;
         Origin += Velocity;
         Publish();
     }

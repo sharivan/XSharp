@@ -16,6 +16,21 @@ public sealed class X3RideArmorArtTests
     }
 
     [Fact]
+    public void PacketIncludesTheModelSpecificWeaponAssemblies()
+    {
+        var packet = Packet();
+        Assert.Equal(3, packet[4]);
+        var art = new RideArmorArt(new MemoryStream(packet));
+        Assert.Equal([4, 6], art.Drill.Select(group => group.Frames.Length));
+        Assert.Equal([3, 16], art.Shots.Select(group => group.Frames.Length));
+        for (int age = 0; age <= 44; age++)
+        {
+            int frame = XSharp.Engine.Entities.Weapons.X3KangarooDrill.ShaftFrame(age);
+            Assert.Equal(age is >= 1 and <= 42 ? System.Math.Min(5, System.Math.Min(age - 1, 42 - age)) : -1, frame);
+        }
+    }
+
+    [Fact]
     public void SelectorsRespectNativeDurationsAndBackwardLoops()
     {
         var art = new RideArmorArt(new MemoryStream(Packet()));
@@ -82,6 +97,31 @@ public sealed class X3RideArmorArtTests
         Compare(art.Vehicles[2], 0x3B, 0x196, [.. common, .. Tiles(0x34)]);
         Compare(art.Vehicles[3], 0x3C, 0x198, [.. common, .. Tiles(0x3A)]);
 
+        // $01:C763, $01:C8AF and $01:C97A use $3D with the current model's tiles.
+        byte[][] kangaroo = [.. common, .. Tiles(0x33)];
+        Compare(art.Drill[0], 0x3D, 0x194, kangaroo, [5, 6, 7, 8]);
+        Compare(art.Drill[1], 0x3D, 0x194, kangaroo, [10, 11, 12, 13, 14, 15]);
+        Compare(art.Shots[0], 0x3D, 0x196, [.. common, .. Tiles(0x34)], [26, 28, 29]);
+        Compare(art.Shots[1], 0x3D, 0x198, [.. common, .. Tiles(0x3A)], [.. Enumerable.Range(30, 16)]);
+
+        int modules = rom.Number(0x3F8000 + 3 * 0x3E, 3);
+        for (int row = 1; row <= 3; row++)
+        {
+            int animation = modules + rom.Number(modules + 2 * (4 + row), 2);
+            int[] offsets = [1, 0, 2, 3, 2, 0];
+            for (int i = 0; i < offsets.Length; i++)
+            {
+                Assert.Equal(2, rom.Number(animation + i * 3));
+                Assert.Equal(row * 4 + offsets[i], rom.Number(animation + i * 3 + 2));
+            }
+        }
+        int scripts = rom.Number(0x3F8000 + 3 * 0x3D, 3);
+        Assert.Equal(0x3FD722, scripts);
+        Assert.Equal(new byte[] { 1, 0, 5, 1, 0, 6, 1, 0, 7, 1, 128, 8, 0xF4 },
+            rom.Read(scripts + rom.Number(scripts + 2, 2), 13).ToArray());
+        Assert.Equal(new byte[] { 2, 0, 26, 2, 0, 28, 2, 128, 29, 0xF7 },
+            rom.Read(scripts + rom.Number(scripts + 6, 2), 10).ToArray());
+
         byte[][] Tiles(int id)
         {
             int descriptor = rom.Profile.Graphics + id * 5;
@@ -89,16 +129,17 @@ public sealed class X3RideArmorArtTests
                 rom.Offset(rom.Number(descriptor + 2, 3)), rom.Number(descriptor + 5, 2), "x3").Bytes);
         }
 
-        void Compare(RideArmorArt.Group actual, int group, int palette, byte[][] tiles)
+        void Compare(RideArmorArt.Group actual, int group, int palette, byte[][] tiles, int[]? indices = null)
         {
             var colors = GraphicsDecoder.Palette(SpriteExtractor.ReadPalette(rom, palette).Raw);
             var (_, frames) = SpriteExtractor.Frames(rom, group);
-            Assert.Equal(frames.Count, actual.Frames.Length);
-            foreach (var frame in frames)
+            Assert.Equal(indices?.Length ?? frames.Count, actual.Frames.Length);
+            for (int index = 0; index < actual.Frames.Length; index++)
             {
+                var frame = frames[indices?[index] ?? index];
                 var expected = SpriteExtractor.Compose(frame, tiles, colors);
                 Assert.Empty(expected.MissingTiles);
-                var rendered = actual.Frames[frame.Index];
+                var rendered = actual.Frames[index];
                 Assert.Equal((expected.Width, expected.Height, expected.Origin[0], expected.Origin[1]),
                     (rendered.Width, rendered.Height, rendered.X, rendered.Y));
                 var rgba = expected.Pixels;

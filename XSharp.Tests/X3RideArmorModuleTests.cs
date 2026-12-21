@@ -18,7 +18,7 @@ public partial class CommonEnemyIntegrationTests
         var manager = new DemoGameManager("modules", new LevelDefinition("test", () => new MemoryStream()));
         manager.Context.RideArmors = owned;
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(engine, manager);
-        PrepareFacingSprite<RideArmorModule>(nameof(RideArmorModule), "Original", 12);
+        PrepareFacingSprite<RideArmorModule>(nameof(XSharp.Engine.Entities.Objects.RideArmorStation), "StationSelector", 20);
         var fixture = LevelPackageTests.Fixture();
         fixture["entities/entities.json"] = JsonNode.Parse($$$"""
             [{"ClassName":"item_ride_armor_module","Properties":{"Model":"{{{model}}}",
@@ -46,7 +46,7 @@ public partial class CommonEnemyIntegrationTests
         int[] relative = [1, 0, 2, 3, 2, 0];
         for (int i = 0; i < 24; i++)
         {
-            Assert.Equal(first - 4 + relative[i / 2 % 6], module.CurrentAnimation.CurrentFrame);
+            Assert.Equal(first + relative[System.Math.Max(0, i - 2) / 2 % 6], module.CurrentAnimation.CurrentFrame);
             module.PreThink();
             module.DoFrame();
         }

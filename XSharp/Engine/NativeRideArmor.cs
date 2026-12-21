@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using XSharp.Engine.Entities.Objects;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 
 namespace XSharp.Engine;
@@ -24,17 +25,35 @@ internal sealed class RideArmorArt
     internal SelectorRow[] Rows { get; }
     internal Group Deck { get; }
     internal Group[] Vehicles { get; }
+    internal Group[] Drill { get; }
+    internal Group[] Shots { get; }
     internal byte[] Scripts { get; }
 
     internal RideArmorArt(Stream source)
     {
         using var reader = new BinaryReader(source, System.Text.Encoding.UTF8, true);
-        if (reader.ReadUInt32() != 0x41523358 || reader.ReadByte() != 2)
+        if (reader.ReadUInt32() != 0x41523358 || reader.ReadByte() != 3)
             throw new InvalidDataException("Unknown Ride Armor format.");
 
         Deck = ReadGroup("Original", 1, ReadTiles());
         byte[] chassis = ReadTiles();
-        Vehicles = [ReadVehicle("Chimera"), ReadVehicle("Kangaroo"), ReadVehicle("Hawk"), ReadVehicle("Frog")];
+        Vehicles = new Group[4];
+        Drill = new Group[2];
+        Shots = new Group[2];
+        string[] names = ["Chimera", "Kangaroo", "Hawk", "Frog"];
+        for (int model = 0; model < names.Length; model++)
+        {
+            byte[] tiles = [.. chassis, .. ReadTiles()];
+            var palette = ReadColors();
+            Vehicles[model] = ReadGroup(names[model], 54, tiles, palette);
+            if (model == 1)
+            {
+                Drill[0] = ReadGroup("Head", 4, tiles, palette);
+                Drill[1] = ReadGroup("Shaft", 6, tiles, palette);
+            }
+            else if (model >= 2)
+                Shots[model - 2] = ReadGroup(names[model], model == 2 ? 3 : 16, tiles, palette);
+        }
         Scripts = new byte[0x3FD722 - 0x3FD589];
         source.ReadExactly(Scripts);
 
@@ -55,8 +74,6 @@ internal sealed class RideArmorArt
                 Image(scripts, table[10 + row], 0), cursor);
         }
 
-        Group ReadVehicle(string name) => ReadGroup(name, 54, [.. chassis, .. ReadTiles()]);
-
         byte[] ReadTiles()
         {
             byte[] tiles = new byte[reader.ReadUInt16()];
@@ -64,7 +81,7 @@ internal sealed class RideArmorArt
             return tiles;
         }
 
-        Group ReadGroup(string name, int count, byte[] tiles)
+        int[] ReadColors()
         {
             var colors = new int[16];
             for (int i = 0; i < colors.Length; i++)
@@ -72,6 +89,12 @@ internal sealed class RideArmorArt
                 int c = reader.ReadUInt16();
                 colors[i] = unchecked((int)0xFF000000) | (c & 31) << 19 | (c >> 5 & 31) << 11 | (c >> 10 & 31) << 3;
             }
+            return colors;
+        }
+
+        Group ReadGroup(string name, int count, byte[] tiles, int[] colors = null)
+        {
+            colors ??= ReadColors();
             var frames = new Frame[count];
             for (int i = 0; i < count; i++)
                 frames[i] = ReadFrame(reader, tiles, colors);
@@ -161,6 +184,8 @@ public abstract partial class BaseEngine
         RideArmorRows = art.Rows;
         Register(nameof(RideArmorStation), [art.Deck, art.Selector]);
         Register(nameof(ChimeraRideArmor), art.Vehicles);
+        Register(nameof(X3KangarooDrill), art.Drill);
+        Register(nameof(X3RideArmorShot), art.Shots);
 
         void Register(string name, RideArmorArt.Group[] groups)
         {

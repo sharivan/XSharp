@@ -1,4 +1,5 @@
 using System;
+using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
@@ -15,7 +16,7 @@ public enum RideArmorModuleType
 [Entity("item_ride_armor_module")]
 public sealed class RideArmorModule : Item
 {
-    private const string Sheet = nameof(RideArmorModule);
+    private const string Sheet = nameof(RideArmorStation);
     private int age;
     [Property] public RideArmorModuleType Model { get; set; } = RideArmorModuleType.Kangaroo;
     private RideArmorModels Unlock => (RideArmorModels)Model;
@@ -25,29 +26,7 @@ public sealed class RideArmorModule : Item
     internal static void Precache()
     {
         if (Engine.GetSpriteSheetByName(Sheet) == null)
-            Engine.CreateGeneratedSpriteSheet(Sheet, 12, 16, ModulePixel);
-    }
-
-    // Small metal cartridges with a pulsing K, H or F indicator.
-    private static int ModulePixel(int pose, int x, int y)
-    {
-        if (pose >= 12) return 0;
-        int dx = System.Math.Abs(x * 2 + 1), dy = System.Math.Abs(y * 2 + 1);
-        if (dx + dy > 26) return 0;
-        if (dx == 15 || dy == 15 || dx + dy == 26) return unchecked((int)0xFF101930);
-        if (dx > 9 || dy > 9) return unchecked((int)(y < -5 || x < -5 ? 0xFFDBF6FF : 0xFF52769F));
-        int column = x + 2, row = y + 3;
-        bool lit = column is >= 0 and < 5 && row is >= 0 and < 7 && (column == 0 || (pose / 4) switch
-        {
-            0 => column == System.Math.Abs(row - 3) + 1,
-            1 => column == 4 || row == 3,
-            _ => row == 0 || row == 3 && column < 4
-        });
-        if (!lit) return unchecked((int)0xFF172743);
-        return unchecked((int)((pose & 3) switch
-        {
-            0 => 0xFFFFFFFF, 1 => 0xFF95FFFF, 2 => 0xFF4CDBFF, _ => 0xFF42A5FF
-        }));
+            Engine.PrecacheRideArmorArt();
     }
 
     protected override void OnCreate()
@@ -55,7 +34,7 @@ public sealed class RideArmorModule : Item
         base.OnCreate();
         DurationFrames = 0;
         SpriteSheetName = Sheet;
-        SetAnimationNames("Original");
+        SetAnimationNames("StationSelector");
     }
 
     public override bool CanSpawnFromProximity() => !Owned && base.CanSpawnFromProximity();
@@ -89,10 +68,11 @@ public sealed class RideArmorModule : Item
 
     private void ShowPose()
     {
-        // Assembly 3E scripts 5..7 at $3F:97C2. Six two-tick steps.
-        int first = Model switch { RideArmorModuleType.Kangaroo => 0, RideArmorModuleType.Hawk => 4, _ => 8 };
+        // $01:F17D initializes and hands off to falling without advancing
+        // the script. $01:F1FE and $01:F22C then advance once per step.
+        int first = Model switch { RideArmorModuleType.Kangaroo => 4, RideArmorModuleType.Hawk => 8, _ => 12 };
         ReadOnlySpan<byte> poses = [1, 0, 2, 3, 2, 0];
-        SetCurrentAnimationByName("Original", first + poses[age / 2 % poses.Length]);
+        SetCurrentAnimationByName("StationSelector", first + poses[System.Math.Max(0, age - 2) / 2 % poses.Length]);
         Animating = false;
     }
 

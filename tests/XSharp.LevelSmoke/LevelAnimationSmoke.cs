@@ -84,6 +84,23 @@ internal static class LevelAnimationSmoke
         }
     }
 
+    // Present catches device exceptions. Propagate readback failures to the test runner.
+    private static void CheckPresentedFrame(Action<Action?> beforePresent, Action advance, Action check)
+    {
+        bool called = false;
+        Exception? error = null;
+        beforePresent(() =>
+        {
+            called = true;
+            try { check(); }
+            catch (Exception e) { error = e; }
+        });
+        try { advance(); }
+        finally { beforePresent(null); }
+        if (error != null) throw new InvalidOperationException("Ride Armor readback failed.", error);
+        Require(called, "No Ride Armor frame was presented.");
+    }
+
     internal static int RunStation(BaseEngine engine, Action<XSharp.Engine.Keys> input,
         Action<Action?> beforePresent, string? capture)
     {
@@ -96,22 +113,8 @@ internal static class LevelAnimationSmoke
         static string Describe(IEnumerable<X3RideArmorShot> shots) => string.Join(", ", shots.Select(s =>
             $"{s.Model} id={s.NativeWeaponIndex} pos={s.Origin} vel={s.Velocity} hp={s.Damage} box={s.Hitbox}"));
 
-        // Present catches device exceptions. Propagate readback failures to the test runner.
-        void CheckPresentation(Action check)
-        {
-            bool called = false;
-            Exception? error = null;
-            beforePresent(() =>
-            {
-                called = true;
-                try { check(); }
-                catch (Exception e) { error = e; }
-            });
-            try { Drive(XSharp.Engine.Keys.NONE); }
-            finally { beforePresent(null); }
-            if (error != null) throw new InvalidOperationException("Station readback failed.", error);
-            Require(called, "No station frame was presented.");
-        }
+        void CheckPresentation(Action check) =>
+            CheckPresentedFrame(beforePresent, () => Drive(XSharp.Engine.Keys.NONE), check);
 
         var station = engine.Entities.OfType<RideArmorStation>().Single();
         var player = engine.Player;
@@ -188,6 +191,9 @@ internal static class LevelAnimationSmoke
                 rockets.All(s => s.NativeWeaponIndex == 0x24 && s.Damage == 7 && s.Velocity.X.Abs == 4 && s.Velocity.Y == 0) &&
                 (rockets[0].Origin.X - rockets[1].Origin.X).Abs == 26,
                 $"Frog volley during {frog.Phase}: {Describe(rockets)}.");
+            Require(rockets.All(s => s.CurrentAnimationName == "Frog" &&
+                s.CurrentAnimation.CurrentFrame == (s.Velocity.X > 0 ? 4 : 12) && !s.MirrorAnimationFromDirection),
+                "Frog did not select the absolute launch heading.");
             Drive(XSharp.Engine.Keys.NONE, 24);
             Drive(XSharp.Engine.Keys.DASH);
             Require(frog.Phase == ChimeraState.Swimming && frog.Velocity.Y < -3, $"Second stroke failed at {frog.Origin}, speed {frog.Velocity}.");
@@ -303,6 +309,8 @@ internal static class LevelAnimationSmoke
             s.Velocity.X.Abs == 6 && s.Velocity.Y == 0 && s.Origin.Y == vehicle.Origin.Y.Floor() + 2 &&
             s.Hitbox.Width == 18 && s.Hitbox.Height == 10) && (bolts[0].Origin.X - bolts[1].Origin.X).Abs == 42,
             $"Hawk volley at {vehicle.Origin}: {Describe(bolts)}.");
+        Require(bolts.All(s => s.CurrentAnimationName == "Hawk" && s.CurrentAnimation.CurrentFrame == 0 &&
+            s.MirrorAnimationFromDirection && s.Direction == (s.Velocity.X > 0 ? Direction.RIGHT : Direction.LEFT)), "Wrong Hawk launch frame or facing.");
         SpinWheelSmoke.Target receiver = engine.Entities.Create<SpinWheelSmoke.Target>(new
         {
             Origin = bolts[0].Origin + bolts[0].Velocity
@@ -399,6 +407,8 @@ internal static class LevelAnimationSmoke
         Require(bit.Origin == release.RoundToFloor() + (-52, 5) && bit.Damage == 30 &&
             bit.NativeWeaponIndex == 0x22 && bit.AttackIdentity == new WeaponAttackIdentity("ride_armor", "drill"), $"Wrong bit at {bit.Origin} on release from {release}.");
         Drive(XSharp.Engine.Keys.NONE);
+        Require(bit.CurrentAnimationName == "Head" && bit.CurrentAnimation.CurrentFrame == 2 &&
+            bit.Direction == Direction.LEFT, "Wrong rotating drill head after two updates.");
         Require(drillTarget.Health == 2 && bit.Alive, $"Drill left {drillTarget.Health} HP at {bit.Origin}.");
         drillTarget.Kill();
         Drive(XSharp.Engine.Keys.NONE, 5);
@@ -601,7 +611,7 @@ internal static class LevelAnimationSmoke
         return 0;
     }
 
-    internal static int RunRideArmorModule(BaseEngine engine)
+    internal static int RunRideArmorModule(BaseEngine engine, Action<Action?> beforePresent)
     {
         for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
         var module = engine.Entities.OfType<XSharp.Engine.Entities.Items.RideArmorModule>().Single();
@@ -623,6 +633,48 @@ internal static class LevelAnimationSmoke
         Approach(-416, -64);
         for (int i = 0; i < 60; i++) BaseEngine.RunSingleFrame();
         Require(module.Alive && module.Landed && !module.Collected, $"Module missing at {start}, now {module.Origin}, active={module.Alive}.");
+        Require(module.CurrentAnimationName == "StationSelector" &&
+            module.CurrentAnimation.CurrentFrame / 4 == (module.Model switch
+            {
+                XSharp.Engine.Entities.Items.RideArmorModuleType.Kangaroo => 1,
+                XSharp.Engine.Entities.Items.RideArmorModuleType.Hawk => 2,
+                _ => 3
+            }), $"Unexpected cartridge graphics for {module.Model}.");
+        // Hash the opaque 14 x 13 center of all four source images in
+        // assembly order. The surrounding pixels depend on the level.
+        const int bytesPerFrame = 14 * 13 * 3;
+        byte[] rgb = new byte[4 * bytesPerFrame];
+        int seen = 0;
+        for (int tick = 0; tick < 12; tick++)
+        {
+            CheckPresentedFrame(beforePresent, () => BaseEngine.RunSingleFrame(), () =>
+            {
+                int index = module.CurrentAnimation.CurrentFrame & 3;
+                if ((seen & (1 << index)) != 0) return;
+                using var surface = ((DX9Engine)engine).Device.GetRenderTarget(0);
+                using var stream = SharpDX.Direct3D9.Surface.ToStream(surface, SharpDX.Direct3D9.ImageFileFormat.Png);
+                using var image = new System.Drawing.Bitmap(stream);
+                var position = module.PixelOrigin - engine.Camera.LeftTop.RoundToFloor();
+                int offset = index * bytesPerFrame;
+                for (int y = position.Y.Floor() - 6; y <= position.Y.Floor() + 6; y++)
+                for (int x = position.X.Floor() - 7; x <= position.X.Floor() + 6; x++)
+                {
+                    var color = image.GetPixel((2 * x + 1) * image.Width / 512, (2 * y + 1) * image.Height / 448);
+                    rgb[offset++] = color.R;
+                    rgb[offset++] = color.G;
+                    rgb[offset++] = color.B;
+                }
+                seen |= 1 << index;
+            });
+        }
+        string expected = module.Model switch
+        {
+            XSharp.Engine.Entities.Items.RideArmorModuleType.Kangaroo => "ddd3eaaef1a552bc0fc22b128d4b359a915cca59e119c4bc590f2eba34f91a34",
+            XSharp.Engine.Entities.Items.RideArmorModuleType.Hawk => "cd413159e84f91c08088eca0ce6506c8e659d76341db8a0a2c5e6a63a3f00a0b",
+            _ => "7a9f3aecc459046578cd1f5db51b2b4acd91f39adbd8837c7e31e752385b2e02"
+        };
+        string actual = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(rgb));
+        Require(seen == 15 && actual == expected, $"{module.Model} module poses {seen:X}, RGB hash {actual}.");
         var landed = module.Origin;
         var inventory = engine.GameManager.Context;
         var previous = inventory.RideArmors;

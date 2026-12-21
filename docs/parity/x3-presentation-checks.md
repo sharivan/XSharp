@@ -137,6 +137,31 @@ The two station probes and the hanger probe exercise vehicle selection
 and gameplay. Full PPU compositing, pilot overlays, projectiles and exact
 action timing against a recorded playthrough remain unverified.
 
+### Ride Armor weapons and pickups
+
+$01:C772, $01:C8BE and $01:C989 all set assembly group $3D and read
+the chassis tile base at $0CE0. The assembly table at $0D:9788 is shared.
+Each model supplies its own tiles above index $3F and its own palette.
+The packet keeps the raw OBJ entries alongside the corresponding model.
+
+- Kangaroo uses selector 1 at $3F:D74C. $01:C7E5 advances it before
+  drawing, cycling images 6, 7, 8, 5. $01:C818 builds the shaft separately
+  by incrementing image 9 before the first draw. Images $0A through $0F
+  stay anchored at distance 108, Y+6, while the head travels at Y+5.
+- Hawk selector 3 at $3F:D78F cycles $1A, $1C, $1D for two ticks each.
+  The shot inherits facing from the chassis. Frog clears the mirror bit
+  at $01:C9EB and selects $1E through $2D directly by absolute heading.
+- $01:F13C selects group $3E for modules. The same 20 images used by the
+  station include all three field animations. Selectors 5 through 7
+  animate different rows from the Chimera icon.
+
+The source test compares 29 additional weapon assemblies with the model
+tiles and checks the corresponding script bytes. The module probe reads
+the opaque 14 by 13 center from DX9 for all four poses over twelve updates,
+in assembly order, then checks the RGB digest for the stage's model.
+Launch debris, impact effects and independent companion-slot scheduling
+remain open.
+
 ## Blast Hornet roof support
 
 X3 US $04:C17B checks the center before the left and right endpoints.
