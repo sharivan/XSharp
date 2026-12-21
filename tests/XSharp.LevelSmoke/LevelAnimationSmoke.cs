@@ -47,6 +47,8 @@ internal static class LevelAnimationSmoke
         player.Origin = center + (-12, -54);
         player.NoClip = false;
         Drive(XSharp.Engine.Keys.NONE, 40);
+        Require(station.CurrentAnimation.CurrentFrameBoundingBox.Width == 96 &&
+            station.CurrentAnimation.CurrentFrameBoundingBox.Height == 24, "Expected the 18-part station deck.");
         Require(station.Alive && station.Origin == center && station.Phase == StationPhase.Ready &&
             !player.InputLocked && (player.Hitbox.Bottom - center.Y + 8).Abs <= 1,
             $"Deck at {station.Origin}, expected {center}, alive={station.Alive}, phase={station.Phase}, player {player.Origin} bottom={player.CollisionBox.Bottom} hit={player.Hitbox.Bottom}.");
@@ -67,7 +69,7 @@ internal static class LevelAnimationSmoke
             Wait(StationPhase.WaitingForExit, 440);
             var frog = player.MountedVehicle as ChimeraRideArmor ??
                 throw new InvalidOperationException("Failed to board Frog.");
-            Require(frog.Model == RideArmorModels.Frog, "Unexpected station model.");
+            Require(frog.Model == RideArmorModels.Frog && frog.CurrentAnimationName == "Frog", "Unexpected station model.");
             Drive(XSharp.Engine.Keys.NONE, 6);
             var start = frog.Origin;
             Drive(XSharp.Engine.Keys.LEFT, 6);
@@ -216,7 +218,7 @@ internal static class LevelAnimationSmoke
         Require(vehicle.Phase == ChimeraState.Shooting && !vehicle.PunchActive &&
             engine.Entities.OfType<X3RideArmorShot>().Count(s => s.Alive) <= 2, "Hawk repeated or ended the ground volley too early.");
         Drive(XSharp.Engine.Keys.NONE);
-        Require(vehicle.Phase == ChimeraState.Idle, "Hawk did not release the ground selector.");
+        Require(vehicle.Phase == ChimeraState.Idle && vehicle.CurrentAnimationName == "Hawk", "Hawk did not release the ground selector.");
         Drive(XSharp.Engine.Keys.NONE, 4);
         Drive(XSharp.Engine.Keys.JUMP, 10);
         Require(vehicle.Phase == ChimeraState.Jumping && vehicle.Velocity.Y < 0,
@@ -260,7 +262,7 @@ internal static class LevelAnimationSmoke
         Drive(XSharp.Engine.Keys.DOWN);
         Drive(XSharp.Engine.Keys.SHOT);
         Wait(StationPhase.WaitingForExit, 440);
-        Require(vehicle.Model == RideArmorModels.Kangaroo, "Kangaroo deployment failed.");
+        Require(vehicle.Model == RideArmorModels.Kangaroo && vehicle.CurrentAnimationName == "Kangaroo", "Kangaroo deployment failed.");
         Drive(XSharp.Engine.Keys.NONE, 6);
         Drive(XSharp.Engine.Keys.SHOT, 60);
         Require(!vehicle.PunchActive && vehicle.Phase == ChimeraState.Idle, "Kangaroo charged early.");
@@ -358,6 +360,9 @@ internal static class LevelAnimationSmoke
         var previous = inventory.RideArmors;
         Require(vehicle.Phase == ChimeraState.Suspended && vehicle.Origin == new Vector(3744, 1908)
             && vehicle.Origin == actor.Origin + (0, 32), $"Unexpected cargo at {vehicle.Origin}.");
+        Require(vehicle.CurrentAnimationName == "Chimera" && vehicle.CurrentAnimation.CurrentFrame == 0x12 &&
+            vehicle.CurrentAnimation.CurrentFrameBoundingBox.Width == 57 && vehicle.CurrentAnimation.CurrentFrameBoundingBox.Height == 60,
+            $"Suspended pose was {vehicle.CurrentAnimationName}/{vehicle.CurrentAnimation.CurrentFrame}.");
         actor.Hurt(actor, 5);
         Require(inventory.RideArmors == previous, "Damage granted Chimera before release.");
         for (int i = 0; i < 4 && vehicle.Phase == ChimeraState.Suspended; i++) BaseEngine.RunSingleFrame();

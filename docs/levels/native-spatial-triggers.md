@@ -460,8 +460,9 @@ dash attacks, dash edge spacing, contact recoil, immunity, ejection,
 and removal with an injected contact source and controlled final HP.
 These tests do not measure total original-scene parity.
 
-ChimeraRideArmor uses a generated chassis and common vehicle/lift APIs.
-Original graphics, pilot poses, the dedicated weapon pool and native
+ChimeraRideArmor uses the X3 OBJ data and common vehicle/lift APIs.
+See [assembly and animation checks](../parity/x3-presentation-checks.md).
+Pilot poses, the dedicated weapon pool and native
 slot ordering, simultaneous hits, recoil during other actions, debris,
 ejection momentum and water transitions during deployment still need
 review. The suspended vehicle follows hanger lifetime. The camera
@@ -535,8 +536,8 @@ bit 2 independently of the permanent 1FD7 module mask.
 
 Remaining comparisons include camera transitions,
 the exact dispatch boundary of the beam and vehicle slot, intermediate
-savestate restoration, original art and HDMA. The selector and chassis
-use temporary graphics. The following sections cover movement and attacks
+savestate restoration, selector graphics, beam and HDMA. The deck and
+vehicle now use X3 assemblies. The following sections cover movement and attacks
 for each model. Current checks cover placement and interaction separately
 from complete movie parity.
 

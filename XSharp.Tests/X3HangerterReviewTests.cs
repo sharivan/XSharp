@@ -144,11 +144,33 @@ public partial class CommonEnemyIntegrationTests
         vehicle.DoFrame();
         vehicle.PostThink();
         Assert.Equal(ChimeraState.Falling, vehicle.Phase);
+        Assert.Equal("Chimera", vehicle.CurrentAnimationName);
+        Assert.Equal(0x12, vehicle.CurrentAnimation.CurrentFrame);
         Assert.Equal((FixedSingle)66, vehicle.CollisionBox.Height);
         Assert.Equal(actor.ChimeraOrigin, vehicle.Origin);
         Assert.Equal(Vector.NULL_VECTOR, vehicle.Velocity);
         Assert.Equal(RideArmorModels.Hawk | RideArmorModels.Chimera, manager.Context.RideArmors);
         Assert.False(actor.CanSpawnFromProximity());
+    }
+
+    private void PrepareRideArmor()
+    {
+        using var stream = GetType().Assembly.GetManifestResourceStream("Objects/X3/RideArmor.bin");
+        Assert.NotNull(stream);
+        var art = new RideArmorArt(stream);
+        Set("<RideArmorScripts>k__BackingField", art.Scripts);
+        var sheet = new MemorySheet();
+        foreach (var group in art.Vehicles)
+        {
+            var sequence = sheet.AddFrameSquence(group.Name);
+            foreach (var f in group.Frames)
+                sequence.AddFrame(f.X, f.Y, 0, 0, f.Width, f.Height);
+        }
+        var sheets = Get<List<SpriteSheet>>("spriteSheets");
+        Get<Dictionary<string, int>>("spriteSheetsByName")[nameof(ChimeraRideArmor)] = sheets.Count;
+        sheets.Add(sheet);
+        var type = typeof(ChimeraRideArmor);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
     }
 
     private Hangerter CreateHangerter(int placement)

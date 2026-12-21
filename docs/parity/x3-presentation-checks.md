@@ -61,10 +61,40 @@ Identical rectangles may be reused. Transparent padding may overlap. The
 test cannot prove pose identity, timing or layer order, or detect a wrong
 selection that remains completely inside a rectangle.
 
-## Open cases in Blast Hornet
+## Blast Hornet station and suspended vehicle
 
-- The station deck and suspended Chimera are still procedural stand-ins
-  (DeckPixel and VehiclePixel). No verified existing replacement was found.
+The two geometric placeholders in the Hornet screenshots were the
+station deck and the suspended vehicle. The X3 package now carries the
+original 4bpp tile data, RGB555 rows, OBJ lists and animation scripts.
+Repack from the US image with the following command.
+
+```
+dotnet run --project EnemyExtractor -c Release -- --rom <X3-USA.sfc> --x3-ride-armor --output XSharp.Assets.X3/Objects
+```
+
+- $02:E15C uses the descriptor at $06:E374 for event $2F. The stage 01
+  load at $08:8922 selects graphics $3C with palette $96 ($0C:E848).
+  The layout at $08:DAC9 uploads 12 tiles and then six starting on the
+  next row. Treating the 18 tiles as contiguous loses the lower corners.
+  Group $3F, assembly $0F:B4E7 contains 18 parts in a 96 by 24 rectangle
+  with pivot (48, 8). The deck collision remains independent of this cut.
+- $03:9428 reads the shared $25 resource slot. $03:DA0F selects transfer
+  $68 plus the model at $06:F3C3. Records at $06:F6FC append the model at
+  VRAM word $7400. The direct transfer size matters for Hawk and Frog.
+  The station does not use their stage scatter lengths.
+- $06:B517 selects groups $1E, $22, $3B and $3C. $06:B549 selects the
+  corresponding palette offsets $E6, $194, $196 and $198 after doubling.
+  All four point at $3F:D589. The final entry's signed displacement
+  selects a loop within the action. Selector $1A shares the last entry
+  of $03. The suspended Chimera uses image $12, 57 by 60, pivot (28, 21).
+
+X3RideArmorArtTests checks script boundaries and loops. With the supplied
+image it also checks the packed data and compares all 217 decoded frames
+against SpriteExtractor.Compose, including transparent pixels and pivots.
+The two station probes and the hanger probe exercise vehicle selection
+and gameplay. These checks do not verify final PPU compositing, pilot
+overlays, the station selector, beam, projectiles or exact action timing
+against a recorded playthrough.
 
 ## Blast Hornet roof support
 

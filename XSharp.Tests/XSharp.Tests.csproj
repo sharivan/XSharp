@@ -37,6 +37,7 @@
     <None Include="../docs/parity/x1-left-slope-wall/fixture.json" Link="Fixtures/X1/left-slope-wall.json" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="../XSharp.Assets.X1/HUD/*" LogicalName="HUD/X1/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../XSharp.Assets.X2/HUD/*" LogicalName="HUD/X2/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../XSharp.Assets.X3/Objects/RideArmor.bin" LogicalName="Objects/X3/RideArmor.bin" />
     <EmbeddedResource Include="../XSharp.Assets.X3/HUD/*" LogicalName="HUD/X3/%(Filename)%(Extension)" />
     <EmbeddedResource Include="Fixtures/Profiles/custom-weapon-hud.png" LogicalName="HUD/Tests/custom.png" />
     <None Include="../docs/parity/x2-crystal-hunter/native-warp.json" Link="Fixtures/CrystalHunter/native-warp.json" CopyToOutputDirectory="PreserveNewest" />

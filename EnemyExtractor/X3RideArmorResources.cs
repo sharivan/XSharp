@@ -1,0 +1,79 @@
+namespace XSharp.Tools.Enemies;
+
+/// <summary>Packages the existing X3 OBJ data without rasterizing or recoloring any frame.</summary>
+public static class X3RideArmorResources
+{
+    public static byte[] Read(RomImage rom)
+    {
+        if (rom.Sha1 != "B226F7EC59283B05C1E276E2F433893F45027CAC")
+            throw new InvalidDataException("Unsupported Ride Armor source.");
+
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write("X3RA"u8);
+        writer.Write((byte)1);
+
+        // $02:E15C indexes the five-byte object descriptors with (event ID - 1).
+        int station = rom.Profile.Sprites + 5 * (0x2F - 1);
+        var resources = SpriteExtractor.ResourceContexts(rom);
+        int deck = rom.Number(station + 1);
+        var load = resources[deck].Single(r => r.Level == 1 && r.LoadSet == 1);
+        WriteTiles(deck);
+        WriteGroup(rom.Number(station), load.PaletteIndex, 1);
+
+        // $03:9428 reads the slot of resource $25 from $7F:8225.
+        // $03:DA0F appends the model at word $7400, 64 tiles after the chassis.
+        WriteTiles(rom.Number(0x039429));
+        for (int model = 0; model < 4; model++)
+        {
+            int upload = 0x060000 | rom.Number(0x06F3C3 + (rom.Number(0x03DA13) + model) * 2, 2);
+            int gfx = rom.Number(upload);
+            if (rom.Number(upload + 3, 2) != 0xF400 || rom.Number(upload + 5) != 255 ||
+                rom.Number(upload + 1, 2) != rom.Number(rom.Profile.Graphics + 5 * gfx + 5, 2))
+                throw new InvalidDataException("Unexpected station model transfer.");
+            WriteTiles(gfx, upload);
+            WriteGroup(rom.Number(0x06B517 + model), 2 * rom.Number(0x06B549 + model), 54);
+        }
+        // All four groups select the same animation scripts.
+        int scripts = rom.Number(0x3F8000 + 3 * 0x1E, 3);
+        if (scripts != 0x3FD589)
+            throw new InvalidDataException("Unexpected station animation table.");
+        writer.Write(rom.Read(scripts, 0x3FD722 - scripts));
+        return stream.ToArray();
+
+        void WriteTiles(int id, int modelUpload = 0)
+        {
+            int descriptor = rom.Profile.Graphics + 5 * id;
+            int address = rom.Number(descriptor + 2, 3);
+            int size = rom.Number(descriptor + 5, 2);
+            var raw = GraphicsDecoder.Decompress(rom.RawBytes, rom.Offset(address), size, "x3");
+            // The station uses a direct transfer, not the stage load set.
+            if (modelUpload != 0)
+            {
+                writer.Write(checked((ushort)size));
+                writer.Write(raw.Bytes);
+                return;
+            }
+            var uploads = X3StageSpriteUploads.Read(rom, id);
+            int start = uploads.Min(u => u.DestinationWord);
+            int end = uploads.Max(u => u.DestinationWord + u.ByteCount / 2);
+            if (uploads.Sum(u => u.ByteCount) != size)
+                throw new InvalidDataException("Incomplete Ride Armor upload.");
+            byte[] tiles = new byte[2 * (end - start)];
+            foreach (var u in uploads)
+                Array.Copy(raw.Bytes, u.SourceOffset, tiles, 2 * (u.DestinationWord - start), u.ByteCount);
+            writer.Write(checked((ushort)tiles.Length));
+            writer.Write(tiles);
+        }
+
+        void WriteGroup(int group, int palette, int count)
+        {
+            writer.Write(SpriteExtractor.ReadPalette(rom, palette).Raw);
+            var (_, frames) = SpriteExtractor.Frames(rom, group);
+            if (frames.Count != count)
+                throw new InvalidDataException($"Unexpected assembly count in group {group:X2}.");
+            foreach (var frame in frames)
+                writer.Write(rom.Read(frame.Address, 1 + frame.Parts.Count * 4));
+        }
+    }
+}

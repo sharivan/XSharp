@@ -88,8 +88,7 @@ public sealed partial class ChimeraRideArmor : INativeWeaponAttack, IWeaponAttac
             return;
         }
 
-        int stage = PunchStage(Phase, ticks);
-        ShowPose(stage >= 0 ? 8 + stage : ticks < retract + 3 ? 9 : ticks < retract + 6 ? 8 : air ? 7 : 3);
+        ShowPose(air ? RidePose.AirPunch : dash ? RidePose.DashPunch : RidePose.Punch, ticks);
         if (air)
         {
             // $03:9B05 keeps the original facing while steering. Releasing

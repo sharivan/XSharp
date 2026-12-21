@@ -31,7 +31,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
     public Vector CameraShakeOffset => new(0, landingShake.Offset);
     public bool Flooded => motion.Flooded;
     private bool release, move, horizontalOnly;
-    private int ticks, airShotTicks;
+    private int ticks, airShotTicks, dashShotTicks;
     private bool Ranged => Model is RideArmorModels.Hawk or RideArmorModels.Frog;
     private int dashRemaining, tapTimer;
     private bool buttonDash, dashMomentum;
@@ -51,14 +51,14 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
         held = pressed = Keys.NONE;
         move = false;
         Enter(ChimeraState.Idle);
-        ShowPose(3);
+        ShowPose(RidePose.Idle);
     }
 
     internal void WalkToStation(int dx, int age)
     {
         Direction = dx > 0 ? Direction.RIGHT : Direction.LEFT;
         if (Phase != ChimeraState.Walking) Enter(ChimeraState.Walking);
-        ShowPose(5 + (age / 8 & 1));
+        ShowPose(Model == RideArmorModels.Frog ? RidePose.Jump : RidePose.Walk, age);
         // $03:9F87 selects the direction before $03:A080 integrates the step.
         if (age > 0)
             Origin += (FixedSingle.FromSubpixels(Direction.GetHorizontalSignal() * WalkSpeed), 0);
@@ -86,39 +86,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
         Engine.PrecacheEntityAssets<X3RideArmorShot>();
         Engine.PrecacheEntityAssets<X3KangarooDrill>();
         if (Engine.GetSpriteSheetByName(Sheet) == null)
-            Engine.CreateGeneratedSpriteSheet(Sheet, 13, 96, VehiclePixel);
-    }
-
-    // Temporary industrial chassis. Poses distinguish open, occupied and moving vehicles.
-    private static int VehiclePixel(int pose, int x, int y)
-    {
-        int dx = System.Math.Abs(x);
-        const int steel = unchecked((int)0xFF637597), dark = unchecked((int)0xFF182139),
-            trim = unchecked((int)0xFFF3AF33), glass = unchecked((int)0xFF62EDFF);
-        if (pose is 11 or 12)
-        {
-            int dy = System.Math.Abs(y - 8);
-            if (x is >= -38 and < -16 && dy * 2 <= x + 38)
-                return ((x + y + (pose - 11) * 3) & 7) < 3 ? glass : steel;
-        }
-        if (pose is >= 8 and <= 10)
-        {
-            int reach = pose == 8 ? 12 : pose == 9 ? 32 : 40;
-            if (System.Math.Abs(x + reach) <= 6 && y is >= -4 and <= 9)
-                return y is -4 or 9 ? dark : trim;
-            if (x >= -reach && x < -12 && y is >= 0 and <= 5) return steel;
-        }
-        if (pose == 0 && y is >= -32 and < -20 && dx < 4) return steel;
-        if (pose >= 3 && y is >= -28 and < -14 && dx < 10)
-            return dx < 8 && y is >= -25 and < -18 ? glass : dark;
-        int top = pose == 1 ? -5 : pose == 2 ? -10 : -17;
-        if (y >= top && y < 9 && dx <= 15)
-            return dx >= 14 || y == top || y == 8 ? dark : y < top + 4 || dx >= 10 ? trim : steel;
-        if (dx is >= 16 and <= 21 && y >= top + 2 && y < 10) return y < 2 ? steel : dark;
-        int foot = pose == 7 || pose == 5 && x < 0 || pose == 6 && x > 0 ? 24 : 32;
-        if (y >= 9 && y < foot && dx is >= 3 and <= 13)
-            return y >= foot - 3 ? dark : y >= foot - 9 ? trim : steel;
-        return 0;
+            Engine.PrecacheRideArmorArt();
     }
 
     protected override void OnCreate()
@@ -126,7 +94,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
         base.OnCreate();
         DefaultDirection = Direction.LEFT;
         SpriteSheetName = Sheet;
-        SetAnimationNames("Original");
+        SetAnimationNames("Chimera", "Kangaroo", "Hawk", "Frog");
     }
 
     protected override void OnSpawn()
@@ -146,7 +114,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         Velocity = Vector.NULL_VECTOR;
         Enter(ChimeraState.Suspended);
-        ShowPose(0);
+        ShowPose(RidePose.Fall);
     }
 
     public void RequestRelease()
@@ -162,15 +130,24 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
             drillCharge = 0;
         if (phase is not (ChimeraState.Jumping or ChimeraState.Falling or ChimeraState.FrogHop))
             airShotTicks = 0;
+        if (phase != ChimeraState.Dashing) dashShotTicks = 0;
         if (phase == ChimeraState.Falling) motion.BeginFall();
         if (phase is ChimeraState.Landing or ChimeraState.Idle or ChimeraState.DashEnd or ChimeraState.Opening)
             dashMomentum = false;
         ticks = 0;
     }
 
-    private void ShowPose(int pose)
+    private void ShowPose(RidePose selector, int age = 0)
     {
-        SetCurrentAnimationByName("Original", pose);
+        string name = Model switch
+        {
+            RideArmorModels.Kangaroo => "Kangaroo",
+            RideArmorModels.Hawk => "Hawk",
+            RideArmorModels.Frog => "Frog",
+            _ => "Chimera"
+        };
+        int image = RideArmorArt.Image(Engine.RideArmorScripts, selector, age);
+        SetCurrentAnimationByName(name, image);
         Animating = false;
     }
 
@@ -398,7 +375,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
                 Enter(ChimeraState.Falling);
                 return;
             case ChimeraState.Opening:
-                ShowPose(age < 8 ? 3 : age < 16 ? 4 : age < 24 ? 2 : 1);
+                ShowPose(RidePose.Open, age);
                 if (age >= 24) Enter(ChimeraState.Empty);
                 return;
             case ChimeraState.Empty:
@@ -407,7 +384,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
                 else TryBoard();
                 return;
             case ChimeraState.Boarding:
-                ShowPose(age < 8 ? 1 : age < 14 ? 2 : age < 18 ? 4 : 3);
+                ShowPose(RidePose.Board, age);
                 if (age >= 19) Enter(ChimeraState.Idle);
                 return;
             case ChimeraState.Exploding:
@@ -421,7 +398,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
                 return;
             case ChimeraState.Shooting:
                 // Selector $10 reaches its terminal flag after 2+2+1+10+2 ticks.
-                ShowPose(age < 4 || age >= 15 ? 3 : 4);
+                ShowPose(RidePose.Shoot, age);
                 if (age >= 17) Enter(ChimeraState.Idle);
                 return;
             case ChimeraState.Punch:
@@ -438,7 +415,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
         // The Y impulse is stored until the first nonzero pose flag.
         if (Phase == ChimeraState.Jumping && Model != RideArmorModels.Frog && age < 8)
         {
-            ShowPose(age < 4 ? 3 : 7);
+            ShowPose(RidePose.Jump, age);
             horizontalOnly = move = age > 0 && Velocity.X != 0;
             return;
         }
@@ -459,7 +436,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
                 }
                 else if (age >= 8)
                 {
-                    if (FirePair()) airShotTicks = 18;
+                    if (FirePair()) BeginAirShot();
                     return;
                 }
             }
@@ -481,7 +458,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
                     Enter(ChimeraState.DashPunch);
                     return;
                 }
-                FirePair();
+                if (FirePair()) dashShotTicks = 19;
             }
             if (!Landed)
             {
@@ -492,7 +469,8 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
             if (dashRemaining-- >= 0 && ContinueDash(facing) && !BlockedLeft && !BlockedRight)
             {
                 Velocity = (FixedSingle.FromSubpixels(facing * DashSpeed), 0);
-                ShowPose(5);
+                if (dashShotTicks > 0) ShowPose(RidePose.DashShot, 19 - dashShotTicks--);
+                else ShowPose(RidePose.Dash, age);
                 move = true;
                 return;
             }
@@ -505,7 +483,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
             (Phase == ChimeraState.Jumping && age >= 8 || Phase == ChimeraState.Falling && !Landed))
         {
             if (!Ranged) Enter(ChimeraState.AirPunch);
-            else if (FirePair()) airShotTicks = 18;
+            else if (FirePair()) BeginAirShot();
             return;
         }
         if (horizontal != 0)
@@ -513,7 +491,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
         var vx = FixedSingle.FromSubpixels(horizontal * AirSpeed);
         if (Phase == ChimeraState.Jumping)
         {
-            ShowPose(7);
+            ShowAirPose();
             if (BlockedUp || Velocity.Y >= 0 || X3RideArmorMotion.CutAscent(Model, held.HasJump()))
             {
                 Velocity = Vector.NULL_VECTOR;
@@ -533,7 +511,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
                 return;
             }
             Velocity = (vx, FallStep(motion.FallImpulse(Model, Rider != null && held.HasJump(), Velocity.Y)));
-            ShowPose(Rider == null ? 0 : 7);
+            ShowAirPose();
             move = true;
             return;
         }
@@ -562,7 +540,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
         {
             if (Phase == ChimeraState.Landing && Model == RideArmorModels.Frog && age < 14)
             {
-                ShowPose(age >= 3 ? 4 : 3);
+                ShowPose(RidePose.Land, age);
                 Velocity = (vx, 0);
                 move = true;
                 return;
@@ -577,18 +555,30 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
                 // The fifth short ground step changes action. Launch is on the next dispatch.
                 Enter(ChimeraState.FrogHop);
             }
-            ShowPose(5 + (age / 8 & 1));
+            ShowPose(RidePose.Walk, age);
             Velocity = (vx, 0);
             move = true;
         }
         else if (Phase == ChimeraState.DashEnd && age < 20)
-            ShowPose(age < 16 ? 5 : 4);
+            ShowPose(RidePose.DashEnd, age);
         else if (Phase != ChimeraState.Landing || age >= 14)
         {
-            ShowPose(3);
+            ShowPose(RidePose.Idle);
             if (Phase != ChimeraState.Idle) Enter(ChimeraState.Idle);
         }
-        else ShowPose(age >= 3 ? 4 : 3);
+        else ShowPose(RidePose.Land, age);
+    }
+
+    private void BeginAirShot()
+    {
+        airShotTicks = 18;
+        ShowAirPose();
+    }
+
+    private void ShowAirPose()
+    {
+        if (airShotTicks > 0) ShowPose(RidePose.AirShot, 18 - airShotTicks);
+        else ShowPose(RidePose.Fall);
     }
 
     private void UpdateFrogLeap(int age, int horizontal)
@@ -601,10 +591,12 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
                 Velocity = motion.Leap(Direction.GetHorizontalSignal(), true);
                 PlayCue(0x31);
             }
-            ShowPose(swim ? 7 : 3);
+            ShowPose(swim ? RidePose.Swim : RidePose.Jump);
             return;
         }
-        ShowPose(swim || age >= 4 ? 7 : 3);
+        if (swim) ShowPose(RidePose.Swim, age);
+        else if (age < 8) ShowPose(RidePose.Jump, age);
+        else ShowAirPose();
         // Selector 03 has two four-tick poses before flag 01. The swim
         // action bypasses this delay and integrates on its second dispatch.
         if (!swim && age < 8) return;

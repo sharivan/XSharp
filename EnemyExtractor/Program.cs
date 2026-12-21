@@ -32,6 +32,7 @@ bool x1GulpferArt = false;
 bool x3CapsuleArt = false;
 bool x2RoomDoorArt = false;
 bool x3RoomDoorArt = false;
+bool x3RideArmor = false;
 bool x1CapsuleArt = false;
 bool x2CapsuleArt = false;
 bool capsuleCelebrationArt = false;
@@ -140,6 +141,9 @@ try
             case "--x2-room-door-art":
                 x2RoomDoorArt = true;
                 break;
+            case "--x3-ride-armor":
+                x3RideArmor = true;
+                break;
             case "--x3-room-door-art":
                 x3RoomDoorArt = true;
                 break;
@@ -212,6 +216,15 @@ try
         if (roms.Count != 1 || output == null || args.Length != 5)
             throw new ArgumentException("X2 room door art requires --x2-room-door-art, one --rom and --output directory.");
         X2RoomDoorArtExporter.Export(RomImage.Load(roms[0]), output);
+        return 0;
+    }
+    if (x3RideArmor)
+    {
+        if (roms.Count != 1 || output == null || args.Length != 5)
+            throw new ArgumentException("Use --x3-ride-armor with one --rom and --output directory.");
+        var packet = X3RideArmorResources.Read(RomImage.Load(roms[0]));
+        Directory.CreateDirectory(output);
+        File.WriteAllBytes(Path.Combine(output, "RideArmor.bin"), packet);
         return 0;
     }
     if (x3RoomDoorArt)
@@ -573,6 +586,7 @@ static void Help() => Console.WriteLine("""
       Extracts actor2B terrain fragments with original per-stage palettes and source provenance.
     EnemyExtractor --rom <X3-USA.sfc> --x3-capsule-art --output <directory>
     EnemyExtractor --rom <X2-USA.sfc> --x2-room-door-art --output <directory>
+    EnemyExtractor --rom <X3-USA.sfc> --x3-ride-armor --output <directory>
     EnemyExtractor --rom <X3-USA.sfc> --x3-room-door-art --output <directory>
       Extracts blue/pink capsule, hologram and all four complete part overlays, including scatter-loaded shared effects.
     EnemyExtractor --rom <X1-USA.sfc> --x1-capsule-art --output <directory>

@@ -23,12 +23,12 @@ public sealed partial class ChimeraRideArmor
                 // $03:A78E stores speed 0600, but only substate 08 integrates X.
                 if (ticks == 8 && Engine.Entities.TryCreate<X3KangarooDrill>(out var drill))
                     drill.Target.Launch(this);
-                ShowPose(ticks < 4 ? 11 : 10);
+                ShowPose(RidePose.DrillRelease, ticks);
                 if (ticks == 48) Enter(ChimeraState.DrillRecovery);
                 return;
 
             case ChimeraState.DrillRecovery:
-                ShowPose(ticks < 4 ? 10 : ticks < 6 ? 9 : ticks < 9 ? 8 : 3);
+                ShowPose(RidePose.DrillRecovery, ticks);
                 if (ticks >= 17)
                 {
                     Velocity = Vector.NULL_VECTOR;
@@ -56,7 +56,7 @@ public sealed partial class ChimeraRideArmor
             return;
         }
 
-        ShowPose(11 + (ticks & 1));
+        ShowPose(dashing ? RidePose.DrillDash : RidePose.Drill, ticks);
         int sign = Direction.GetHorizontalSignal();
         var speed = FixedSingle.FromSubpixels(sign * DashSpeed);
         if (drillDashRequested)

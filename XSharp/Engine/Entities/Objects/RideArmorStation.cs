@@ -39,18 +39,6 @@ public sealed class RideArmorStation : Sprite
     internal static void Precache()
     {
         Engine.PrecacheEntityAssets<ChimeraRideArmor>();
-        if (Engine.GetSpriteSheetByName(Sheet) == null)
-            Engine.CreateGeneratedSpriteSheet(Sheet, 1, 112, DeckPixel);
-    }
-
-    private static int DeckPixel(int pose, int x, int y)
-    {
-        int dx = System.Math.Abs(x);
-        if (dx > 48 || y < -8 || y >= 16) return 0;
-        if (y == -8 || y == 14) return unchecked((int)0xFFAAF0FF);
-        if (y < -4 && ((x + y) & 8) != 0) return unchecked((int)0xFFFFC642);
-        if (dx is < 6 or > 36 && y is >= 1 and <= 8) return unchecked((int)0xFF44DDEB);
-        return unchecked((int)0xFF213856);
     }
 
     protected override void OnCreate()
