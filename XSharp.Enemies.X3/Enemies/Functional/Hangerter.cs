@@ -1,6 +1,7 @@
 using XSharp.Enemies.Common;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
@@ -19,6 +20,7 @@ public sealed class Hangerter : ContentEnemy
     };
     public override EnemyDefinition Definition => Data;
     public override bool UsesGenericController => false;
+    private EntityReference<ChimeraRideArmor> cargo;
     private int age;
     public override int ControllerAge => age;
 
@@ -33,6 +35,7 @@ public sealed class Hangerter : ContentEnemy
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+        Engine.PrecacheEntityAssets<ChimeraRideArmor>();
     }
 
     protected override void OnCreate()
@@ -49,13 +52,30 @@ public sealed class Hangerter : ContentEnemy
         PendingDestruction = ReleaseRequested = false;
         Velocity = Vector.NULL_VECTOR;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
-        var models = Engine.GameManager?.Context.RideArmors ?? RideArmorModels.None;
-        if (!IsLinked && (models & RideArmorModels.Chimera) != 0)
+        cargo = null;
+        if (!IsLinked)
         {
-            Kill();
-            return;
+            // $05:C5FB owns one fixed vehicle slot. Include queued spawns.
+            if (Acquired || Engine.Entities.OfType<ChimeraRideArmor>().Any(v => (v.Alive || v.Spawning) && !v.MarkedToRemove)
+                || !Engine.Entities.TryCreate(out cargo, new { Origin = ChimeraOrigin }))
+            {
+                Kill();
+                return;
+            }
+            cargo.Target.Spawn();
         }
         ShowHangerFrame();
+    }
+
+    private bool Acquired => (Engine.GameManager?.Context.RideArmors & RideArmorModels.Chimera) == RideArmorModels.Chimera;
+    public override bool CanSpawnFromProximity() => (IsLinked || !Acquired) && base.CanSpawnFromProximity();
+
+    protected override void OnDeath()
+    {
+        if (!ReleaseRequested)
+            cargo?.Target?.Kill();
+        cargo = null;
+        base.OnDeath();
     }
 
     protected override bool AutomaticallyRetireOffscreen => !IsLinked && !PendingDestruction;
@@ -103,6 +123,7 @@ public sealed class Hangerter : ContentEnemy
         // $05:C69A requests the release before the explosion. The Ride Armor
         // owner can observe this in BrokeEvent. Acquisition is a separate step.
         ReleaseRequested = true;
+        cargo?.Target?.RequestRelease();
         base.OnBroke();
     }
 

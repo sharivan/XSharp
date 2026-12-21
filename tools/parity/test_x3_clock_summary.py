@@ -170,6 +170,17 @@ class X3ClockTests(unittest.TestCase):
                                  (0x038DEC, "22a0267e"), (0x038F1D, "be000820708f"),
                                  (0x038F70, "a900ebad2066ee2066"),
                                  (0x06B404, "00ff060e"), (0x06C1C8, "00002008"),
+                                 # Hanger slot, release, ownership, motion and cabin transitions.
+                                 (0x05C5FB, "eec80c9cd20c9cfc0c9cc90ca92c8dca0c9ccb0c"),
+                                 (0x05C60F, "c221a5086920008dd00ca5058dcd0c"),
+                                 (0x05C69A, "a9048dcb0c"),
+                                 (0x0395FB, "c220a903b58520e220a9010cd71fa9184c72a2"),
+                                 (0x0399CC, "a95305851c"), (0x03A344, "a93001"),
+                                 (0x039E37, "20a980fac51c3002851c22f8d602"),
+                                 (0x03A5EC, "c22038a505ed5d1e18698000c90002b00d38a508ed601e18696000c9a001"),
+                                 (0x06B503, "00ff0f210000ff0f210a0a0010060000090f170a"),
+                                 (0x3FD658, "080001060002040003010100018000"),
+                                 (0x3FD669, "080000080003080002308001"),
                                  # Empty and occupied vehicle shape selectors, second boxes and contact flags.
                                  (0x039616, "a90db58520"), (0x039670, "a903b58520"),
                                  (0x06B512, "00090f17"), (0x06B508, "00ff0f21"),

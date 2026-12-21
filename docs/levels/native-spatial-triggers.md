@@ -295,6 +295,47 @@ from 04:DC23. The last comparison is against 2C. Regression tests cover
 the boarding request and dispatch bytes, horizontal current and vertical
 pull before and after ejection. The host tests use a vehicle probe.
 
+### X3/01 suspended Chimera
+
+The ordinary Hangerter (enemy 4C in the US ROM) on Blast Hornet's map
+is at (3744,1876). The existing placement supplies the anchor on every
+export. No second event or per-map patch is needed. The linked variant
+does not allocate a vehicle.
+
+* 05:C5FB allocates type zero at 0CC8, sets action 2C, clears the
+  substate and copies X and Y+32. 03:941B initializes 32 HP.
+  03:95E5 holds the vehicle suspended. 05:C69A writes 04 to 0CCB on
+  destruction. Leaving the area with the hanger intact grants nothing.
+* 03:95FB selects the full box, ORs 01 into 1FD7 and requests action
+  18. This is the unlock point. The inventory can already contain other
+  models. Motion begins on a later dispatch. 03:9D79 and 03:9E37
+  initialize the fall and cap downward speed at 0580 before acceleration
+  (0040 dry or 0020 submerged, in 1/256 pixel units).
+* Full body and terrain use center (0,-1), radii (15,33) at 06:B503.
+  06:B50D separates the open cockpit sensor (10,0), radii (16,6),
+  mirrored with facing, from the lower terrain box (0,9), radii (15,23).
+  Both terrain boxes end 32 pixels below the origin.
+* 03:9D03 uses selector 0A on unpiloted landing. The opening sequence
+  at 3F:D669 holds three poses for eight updates each. 03:960E selects
+  the empty shape. 03:9624 checks support before accepting contact.
+  03:9CD8 uses selector 09 at 3F:D658 for boarding (8,6,4,1 before
+  the terminal pose). 03:A338 selects 0130 horizontal speed for Chimera.
+  03:99BB and 03:A1E3 both write 0553 for the vertical launch impulse.
+  03:A5EC uses the half-open camera window [-128,384) by [-96,320).
+
+The muted LevelSmoke --chimera probe approaches the original placement,
+applies lethal damage, checks ownership before displacement, waits for
+landing and boards by contact. It drives left, jumps, ejects with Up +
+Jump, then leaves and returns. Both object scheduling modes are covered.
+The probe controls player and camera placement and uses synthetic damage.
+It establishes a functional sequence, without full movie parity.
+
+ChimeraRideArmor uses a generated chassis and common vehicle/lift APIs.
+Original graphics, pilot poses, damage and punches, exact dash commands,
+ejection momentum, landing shake, water transitions, station deployment,
+and original slot ordering still need review. The suspended vehicle follows
+hanger lifetime. The camera window is applied independently after release.
+
 ### X3 Ride Armor modules and session ownership
 
 US X3 item type 00, event 17 selects 00:F51D via 00:F49B + 2*17

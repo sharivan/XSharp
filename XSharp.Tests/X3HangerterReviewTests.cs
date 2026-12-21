@@ -3,6 +3,7 @@ using XSharp.Enemies.X3;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Levels;
@@ -59,6 +60,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.False(actor.ReleaseRequested);
         Assert.Empty(engine.Entities.OfType<ExplosionEffect>());
         Assert.Equal(owned, manager.Context.RideArmors);
+        Assert.Equal(placement == 0 && !suppressed ? 1 : 0, engine.Entities.OfType<ChimeraRideArmor>().Count());
     }
 
     [Theory]
@@ -89,15 +91,64 @@ public partial class CommonEnemyIntegrationTests
         Assert.False(actor.ReleaseRequested);
         Assert.Empty(engine.Entities.OfType<ExplosionEffect>());
 
+        PrepareHangerExplosion();
+        StepHangerter(actor);
+        Assert.True(actor.MarkedToRemove);
+        Assert.True(actor.ReleaseRequested);
+        Assert.Single(engine.Entities.OfType<ExplosionEffect>());
+    }
+
+    private void PrepareHangerExplosion()
+    {
         var sheet = new MemorySheet();
         sheet.AddFrameSquence("Explosion").AddFrame(new Box(0, 0, 8, 8), new Box(-4, -4, 8, 8));
         var sheets = Get<List<SpriteSheet>>("spriteSheets");
         Get<Dictionary<string, int>>("spriteSheetsByName")["Explosion"] = sheets.Count;
         sheets.Add(sheet);
+    }
+
+    [Fact]
+    public void HangerterOwnsOneSuspendedVehicleUntilReleased()
+    {
+        PrepareEventSpawning();
+        var actor = CreateHangerter(0);
+        var cargo = Assert.Single(engine.Entities.OfType<Sprite>().Where(sprite => sprite is ILiftVehicle));
+        Assert.Equal(actor.ChimeraOrigin, cargo.Origin);
+        FinishSpawn(cargo);
         StepHangerter(actor);
-        Assert.True(actor.MarkedToRemove);
-        Assert.True(actor.ReleaseRequested);
-        Assert.Single(engine.Entities.OfType<ExplosionEffect>());
+        actor.Kill();
+        Assert.True(cargo.MarkedToRemove);
+    }
+
+    [Fact]
+    public void HangerterAwardsChimeraOnVehicleDispatchAndPreservesOtherModules()
+    {
+        PrepareEventSpawning();
+        var manager = new DemoGameManager("hangerter", new LevelDefinition("stage", () => new MemoryStream()));
+        manager.Context.RideArmors = RideArmorModels.Hawk;
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(engine, manager);
+        var actor = CreateHangerter(0);
+        var vehicle = Assert.Single(engine.Entities.OfType<ChimeraRideArmor>());
+        FinishSpawn(vehicle);
+        Assert.Equal(ChimeraState.Suspended, vehicle.Phase);
+        Assert.Equal(actor.ChimeraOrigin + (10, 0), vehicle.Hitbox.Center);
+        Assert.Equal((FixedSingle)32, vehicle.Health);
+        Assert.Equal((FixedSingle)46, vehicle.CollisionBox.Height);
+        PrepareHangerExplosion();
+        actor.Hurt(actor, 5);
+        StepHangerter(actor);
+        Assert.True(actor.ReleaseRequested && actor.MarkedToRemove);
+        Assert.False(vehicle.MarkedToRemove);
+        Assert.Equal(RideArmorModels.Hawk, manager.Context.RideArmors);
+        vehicle.PreThink();
+        vehicle.DoFrame();
+        vehicle.PostThink();
+        Assert.Equal(ChimeraState.Falling, vehicle.Phase);
+        Assert.Equal((FixedSingle)66, vehicle.CollisionBox.Height);
+        Assert.Equal(actor.ChimeraOrigin, vehicle.Origin);
+        Assert.Equal(Vector.NULL_VECTOR, vehicle.Velocity);
+        Assert.Equal(RideArmorModels.Hawk | RideArmorModels.Chimera, manager.Context.RideArmors);
+        Assert.False(actor.CanSpawnFromProximity());
     }
 
     private Hangerter CreateHangerter(int placement)

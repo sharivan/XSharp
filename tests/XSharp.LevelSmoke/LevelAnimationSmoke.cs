@@ -11,6 +11,69 @@ using XSharp.Math.Fixed.Geometry;
 
 internal static class LevelAnimationSmoke
 {
+    internal static int RunChimera(BaseEngine engine, Action<XSharp.Engine.Keys> input)
+    {
+        for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
+        var player = engine.Player;
+        engine.Camera.FocusOn = null!;
+        engine.NoCameraConstraints = true;
+        player.GodMode = player.NoClip = true;
+        void Approach()
+        {
+            for (int x = 3328; x <= 3680; x += 16)
+            {
+                player.Origin = (x - 16, 1908);
+                engine.Camera.SetOrigin((x, 1908), false);
+                BaseEngine.RunSingleFrame();
+            }
+            for (int i = 0; i < 30; i++) BaseEngine.RunSingleFrame();
+        }
+        Approach();
+        var actor = engine.Entities.OfType<Sprite>().Single(s => s.GetType().Name == "Hangerter" && s.Alive);
+        var vehicle = engine.Entities.OfType<ChimeraRideArmor>().Single(v => v.Alive);
+        var inventory = engine.GameManager.Context;
+        inventory.RideArmors = XSharp.Engine.Games.RideArmorModels.Hawk | XSharp.Engine.Games.RideArmorModels.Frog;
+        var previous = inventory.RideArmors;
+        Require(vehicle.Phase == ChimeraState.Suspended && vehicle.Origin == new Vector(3744, 1908)
+            && vehicle.Origin == actor.Origin + (0, 32), $"Unexpected cargo at {vehicle.Origin}.");
+        actor.Hurt(actor, 5);
+        Require(inventory.RideArmors == previous, "Damage granted Chimera before release.");
+        for (int i = 0; i < 4 && vehicle.Phase == ChimeraState.Suspended; i++) BaseEngine.RunSingleFrame();
+        Require(vehicle.Phase == ChimeraState.Falling && vehicle.Origin == new Vector(3744, 1908) &&
+            inventory.RideArmors == (previous | XSharp.Engine.Games.RideArmorModels.Chimera), "Missing release.");
+        for (int i = 0; i < 100 && vehicle.Phase != ChimeraState.Empty; i++) BaseEngine.RunSingleFrame();
+        Require(vehicle.Alive && vehicle.Landed && vehicle.Phase == ChimeraState.Empty,
+            $"Vehicle {vehicle.Phase} at {vehicle.Origin}, alive={vehicle.Alive}.");
+        var landed = vehicle.Origin;
+        player.NoClip = false;
+        player.Origin = landed + (10, 0);
+        for (int i = 0; i < 30; i++) BaseEngine.RunSingleFrame();
+        Require(vehicle.Rider == player && vehicle.Phase == ChimeraState.Idle &&
+            player.Origin.RoundToFloor() == landed.RoundToFloor(), $"Boarding failed at {player.Origin}, {vehicle.Phase}.");
+        void Drive(XSharp.Engine.Keys keys, int frames)
+        {
+            input(keys);
+            for (int i = 0; i < frames; i++) BaseEngine.RunSingleFrame();
+        }
+        Drive(XSharp.Engine.Keys.LEFT, 6);
+        Require(vehicle.Phase == ChimeraState.Walking && vehicle.Origin.X < landed.X &&
+            player.Origin.RoundToFloor() == vehicle.Origin.RoundToFloor(), $"Walk failed at {vehicle.Origin}, {vehicle.Phase}.");
+        Drive(XSharp.Engine.Keys.JUMP, 4);
+        Require(vehicle.Phase == ChimeraState.Jumping && vehicle.Origin.Y < landed.Y && vehicle.Rider == player,
+            $"Jump failed at {vehicle.Origin}, {vehicle.Phase}.");
+        Drive(XSharp.Engine.Keys.NONE, 3);
+        Drive(XSharp.Engine.Keys.UP | XSharp.Engine.Keys.JUMP, 3);
+        Require(vehicle.Rider == null && player.MountedVehicle == null && player.Visible && !player.InputLocked &&
+            player.Velocity.Y < 0, $"Exit failed at {player.Origin}, {vehicle.Phase}.");
+        input(XSharp.Engine.Keys.NONE);
+        player.NoClip = true;
+        Approach();
+        Require(!vehicle.Alive && !actor.Alive && !engine.Entities.OfType<ChimeraRideArmor>().Any(v => v.Alive || v.Spawning),
+            "Acquired vehicle or hanger returned.");
+        Console.WriteLine($"PASS Chimera released at (3744,1908), landed at {landed}, boarded, walked, jumped, exited and reentered");
+        return 0;
+    }
+
     internal static int RunRideArmorModule(BaseEngine engine)
     {
         for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();

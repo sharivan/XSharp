@@ -246,6 +246,8 @@ internal static class Program
                 Console.WriteLine($"PASS fortress Sine Faller from {faller.EmitterOrigin} at {faller.Origin}");
                 return 0;
             }
+            if (args.Contains("--chimera"))
+                return LevelAnimationSmoke.RunChimera(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--ride-armor-module"))
                 return LevelAnimationSmoke.RunRideArmorModule(engine);
             if (args.Contains("--terrain-blocks"))

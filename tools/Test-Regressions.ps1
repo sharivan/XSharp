@@ -263,6 +263,7 @@ try {
                 'X3/08 2 neon-tiger'
                 'X2/00 0 room-doors'
                 'X3/01 0 room-doors'
+                'X3/01 0 chimera'
                 'X3/02 0 room-doors'
                 'X3/02 0 terrain-blocks'
                 'X3/03 0 room-doors'
@@ -283,11 +284,11 @@ try {
                 $stage, $checkpoint, $option = $case.Split(' ')
                 $env:XSHARP_BUSTER = $stage.Split('/')[0].ToLowerInvariant()
                 $level = Join-Path $repo "XSharp.LevelSandbox/Assets/Levels/$stage.xlevel"
-                if ($option -in 'room-doors','current-field','terrain-blocks','ride-armor-module') {
+                if ($option -in 'room-doors','current-field','terrain-blocks','ride-armor-module','chimera') {
                     $options = @($level, $checkpoint, "--$option") + $enemyAssets
                     $name = "enemy-$($stage.Replace('/','-'))-$option"
                     Invoke-PlayerStartupTest $name $options @{ XSHARP_PLAYER = $env:XSHARP_BUSTER }
-                    if ($option -in 'terrain-blocks','current-field','ride-armor-module') {
+                    if ($option -in 'terrain-blocks','current-field','ride-armor-module','chimera') {
                         Invoke-PlayerStartupTest "$name-slots" ($options + '--original-object-slots') @{ XSHARP_PLAYER = 'x3' }
                     }
                     if ($stage -eq 'X2/00') {

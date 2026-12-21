@@ -9,6 +9,6 @@ Static review of the supplied USA revision B226F7EC59283B05C1E276E2F433893F45027
 
 ## Boundaries
 
-The X3 Ride Armor slot, linked scene spawner and its commands, weapon-specific damage, debris, native slot order, exact retirement bounds and contextual graphics loads remain outside this body. The ordinary placement exposes `ChimeraOrigin` and both variants signal `ReleaseRequested` through the break path. No Ride Armor actor is created and no inventory reward is granted here. A linked scene must supply `LinkedActor` when present. The engine still handles ordinary offscreen removal.
+The ordinary placement owns a suspended Chimera at `ChimeraOrigin`. Offscreen removal cancels the suspension. Breaking the hanger requests release before the explosion. The vehicle sets ownership on its next dispatch, preserving previously collected modules. The linked scene must supply `LinkedActor` and handle `ReleaseRequested` externally. See [Chimera dispatch and remaining vehicle work](../../../levels/native-spatial-triggers.md#x301-suspended-chimera). The linked spawner, weapon-specific damage, debris, native slot order, exact retirement bounds and contextual graphics loads remain open.
 
 `X3HangerterReviewTests.cs` covers the former idle pose, two complete loops, stationary velocity, contact geometry, ownership and placement boundaries, nonlethal damage, a live then lost link, and the deferred release and explosion. These are targeted controller regressions. No scene parity is established.
