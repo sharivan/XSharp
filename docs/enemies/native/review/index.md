@@ -131,7 +131,7 @@ See [placement and Tubamail routing](X2-SemanticPlacement.md) for the import rul
 | [SnowRider](X3-SnowRider.md) | Mounted patrol, stop, acceleration and rear pellet launch. | Pellets retire on contact without freezing X. Terrain and debris remain approximate. |
 | [SnowRiderPilot](X3-SnowRiderPilot.md) | Ejection, landing, tracking, shot release and lifetime. | The pilot uses a separate actor. Slot reuse and terrain edges are unverified. |
 | [Tombort](X3-Tombort.md) | Hover, travel, shot-triggered opening and three simultaneous releases. | Visual helpers and falling death. Unknown routes use the longest flight. |
-| [Trapper](X3-Trapper.md) | Sensor sweep, alarm, turn waits and scan recovery. | Linked actors, beam contact and stage effects. |
+| [Trapper](X3-Trapper.md) | Body, scanner, beam contacts and flash timing in Catfish. | Shared effect slot order, final pixels and additional player damage cases. |
 | [Victoroid](X3-Victoroid.md) | Facing, alternating arms, volleys and recovery. | Terrain, damage and death use engine services. |
 | [VictoroidCustomer](X3-VictoroidCustomer.md) | Extra grenade sequence and conditional upward shots. | Airborne detection is approximate. Melee and weapon damage remain open. |
 | [WalkBlaster](X3-WalkBlaster.md) | Footsteps, reversal, defensive crouch and high or low fire. | Player shot count is inferred. Posture hitboxes and blinking are unverified. |

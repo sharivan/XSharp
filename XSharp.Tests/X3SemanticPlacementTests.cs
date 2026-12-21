@@ -22,6 +22,7 @@ public partial class CommonEnemyIntegrationTests
         ushort source, int range, int duration, bool reversed)
     {
         Prepare(typeof(Trapper));
+        Floor();
         engine.Content.RegisterModule(new X3EnemiesModule());
         var player = Target();
         Assert.True(engine.Content.TryCreate(OriginalGame.X3, 0x3D, engine, source, (128, 128), out var placed));
@@ -35,6 +36,8 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(reversed, body.UpsideDown);
         Assert.Equal(body.DefaultDirection, body.Direction);
         player.Origin = body.Origin + (0, reversed ? -48 : 48);
+        AdvanceX3Trapper(body, 1);
+        Assert.False(body.AlarmTriggered);
         AdvanceX3Trapper(body, 1);
         Assert.Equal(range != 0, body.AlarmTriggered);
     }

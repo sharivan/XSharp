@@ -1,0 +1,155 @@
+using XSharp.Enemies.Common.Native;
+using XSharp.Engine;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.Parity;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Enemies.X3;
+
+/// <summary>X3 $01:FB67. Only the scanner follows its parent state. The alarm
+/// leaves independent light segments and an endpoint flash at fixed positions.</summary>
+public sealed class TrapperLight : Sprite
+{
+    public enum Kind { Scanner, Segment, Flash }
+    public Kind Part { get; private set; }
+    public int Lifetime { get; private set; }
+    public bool Retiring { get; private set; }
+    public int AnimationTicks => script.Remaining;
+    public ushort AnimationAddress => script.ScriptAddress;
+    public override bool InitializeInCurrentUpdate => true;
+    public override bool UpdateAfterCamera => true;
+
+    private EntityReference<Trapper> owner;
+    private int rangeIndex, previousAction;
+    private long initializedFrame;
+    private NativeSpriteAnimation script = new();
+
+    [Precache]
+    internal static void Precache() { }
+
+    internal static bool Emit(Trapper source, Kind kind)
+    {
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES) return false;
+        var pool = Engine.UseOriginalObjectSlots
+            ? SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40) : null;
+        if (pool is { Pool.HasFree: false } || Engine.Entities.Count >= Consts.MAX_ENTITIES) return false;
+        TrapperLight light = Engine.Entities.Create<TrapperLight>();
+        SnesObjectSlot slot = default;
+        if (pool != null && !pool.TryReserveUntilDeath(light, out slot))
+            throw new InvalidOperationException("Trapper effect slot changed during allocation.");
+        light.Part = kind;
+        light.rangeIndex = (8 - source.AlarmDuration) / 2;
+        light.Layer = source.Layer;
+        light.UpsideDown = source.UpsideDown;
+        if (kind == Kind.Scanner)
+            light.owner = Engine.Entities.GetReferenceTo(source);
+
+        // $06:DB10..DBA6. Each row adds 16 vertical pixels and between
+        // -8 and +8 horizontal pixels. The flash uses the final row's X.
+        int row = kind == Kind.Segment ? source.AlarmSteps : source.AlarmDuration - 1;
+        int dx = kind == Kind.Scanner ? 0 : row * (16 - source.ScanAngle) * 4;
+        int dy = kind switch { Kind.Scanner => 55, Kind.Segment => 8 + row * 16, _ => source.DetectionRange };
+        light.Origin = slot.ApplyFractions(source.Origin + (dx, source.UpsideDown ? -dy : dy));
+        light.Spawn();
+        return true;
+    }
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        DefaultDirection = Direction.LEFT;
+        SpriteSheetName = PaletteName = Trapper.Data.Key;
+        SetAnimationNames("Original");
+        InitialAnimationName = "Original";
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
+        KillOnOffscreen = Animating = Visible = Retiring = false;
+        initializedFrame = Engine.FrameCounter;
+        Direction = DefaultDirection;
+        previousAction = 0;
+        Lifetime = Part switch { Kind.Segment => 32, Kind.Flash => 48, _ => 0 };
+        SetScript(Part switch { Kind.Scanner => 13 + rangeIndex, Kind.Segment => 2, _ => 3 });
+        SetCurrentAnimationByName("Original", script.Frame);
+    }
+
+    private void SetScript(int selector)
+    {
+        var data = Trapper.Data.Art.OriginalAnimation;
+        script.Set(data.Table, selector, data.Read);
+    }
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (initializedFrame == Engine.FrameCounter) return;
+        if (Retiring) { Kill(); return; }
+        bool advance = Part == Kind.Segment;
+        Visible = true;
+        if (Part == Kind.Scanner)
+        {
+            if (owner.Target is not { Alive: true, MarkedToRemove: false, Retiring: false } sensor)
+            {
+                Visible = false;
+                Retiring = true;
+                return;
+            }
+            UpdateScanner(sensor);
+            advance = sensor.ActionCode != 0x0E;
+            byte clock = Engine.Player?.X3LogicCounter ?? unchecked((byte)Engine.FrameCounter);
+            Visible = sensor.ActionCode != 0x12 && (clock & 1) != 0;
+        }
+        else if (--Lifetime == 0)
+            Retiring = true;
+
+        // The effect pass sees the camera after scrolling ($02:D636).
+        if (Visible && Engine.Camera is { } camera)
+        {
+            int x = Origin.X.Floor() - camera.Left.Floor(), y = Origin.Y.Floor() - camera.Top.Floor();
+            Visible = x >= -32 && x < camera.Width + 32 && y >= -32 && y < camera.Height + 32;
+        }
+        if (advance)
+        {
+            var data = Trapper.Data.Art.OriginalAnimation;
+            script.Advance(data.Table & 0xFF0000, data.Read);
+            SetCurrentAnimationByName("Original", script.Frame);
+        }
+    }
+
+    // $01:FCB5 switches scripts only on a parent state change. The
+    // inward/outward turns share the same frames mirrored horizontally.
+    private void UpdateScanner(Trapper sensor)
+    {
+        int action = sensor.ActionCode;
+        if (action == previousAction) return;
+        previousAction = action;
+        if (action == 0x12)
+        {
+            Direction = DefaultDirection;
+            return;
+        }
+        if (action == 8 || action == 0x0E)
+            Direction = Direction == Direction.LEFT ? Direction.RIGHT : Direction.LEFT;
+        if (action == 0x10)
+        {
+            // $06:DBA7 holds the angle at the moment of detection.
+            SetScript(System.Math.Abs(sensor.ScanAngle - 16) switch
+            {
+                0 => 13 + rangeIndex,
+                1 => 16 + rangeIndex,
+                _ => 5 + rangeIndex * 3
+            });
+        }
+        else if (action is 0 or 0x0E)
+            SetScript(13 + rangeIndex);
+        else
+            SetScript(4 + 3 * rangeIndex + (action / 2 - 1) % 3);
+    }
+
+    protected override void DoPhysics() { }
+    protected override Box GetHitbox() => Box.EMPTY_BOX;
+}

@@ -687,8 +687,14 @@ occurs at 717 and $06/02 resumes at 724. The camera, player and weapon
 checks continue through the last input at 1354. Both simultaneous
 gunners at X 1664 are matched by full position, action, remaining rounds,
 weapon timer, HP, damage, stun and image. A new Crablaster reservation
-in $0D58 starts running only after routine 00. Other actors and complete
-scene state remain outside this diagnostic.
+in $0D58 starts running only after routine 00.
+
+The comparison also follows all three [Trapper sensors](../../enemies/native/review/X3-Trapper.md#body-and-alarm-lights-in-catfish)
+and their 22 linked or independent effects. It checks the alarm and
+retirement transitions, visibility, integer light positions, animation
+addresses, ticks, images and remaining lifetimes. The light pool is
+not fully reconstructed. Placed pickups and complete scene state
+remain outside this diagnostic.
 
 The third drill inherits fraction $F0 in $10D8 at 1014. It hits the
 ceiling Crablaster at 1014, 1044 and 1074, then requests 0A at 1094.

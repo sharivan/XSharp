@@ -615,6 +615,61 @@ internal static class LevelAnimationSmoke
     }
 
     // Check the gun table against the captured player, independently of replay timing.
+    private static void CheckCatfishSensors(BaseEngine engine, ReadOnlySpan<byte> ram, int sample)
+    {
+        var sensors = engine.Entities.OfType<XSharp.Enemies.X3.Trapper>()
+            .Where(e => (e.Alive || e.Spawning) && !e.MarkedToRemove).ToList();
+        for (int slot = 0xD18; slot < 0x10D8; slot += 64)
+        {
+            var data = ram[slot..];
+            if (data[0] == 0 || data[10] != 0x3D) continue;
+            var origin = new Vector(BinaryPrimitives.ReadUInt16LittleEndian(data[5..]),
+                BinaryPrimitives.ReadUInt16LittleEndian(data[8..]));
+            var sensor = sensors.SingleOrDefault(e => e.Origin == origin)
+                ?? throw new InvalidDataException($"Missing Trapper at {origin} on sample {sample}.");
+            sensors.Remove(sensor);
+            if (data[1] == 0)
+            {
+                Require(sensor.Spawning, $"Trapper initialized early at {sample}.");
+                continue;
+            }
+            Require(sensor.Visible == ((data[14] & 0x80) != 0) && sensor.Health == (data[39] & 127) &&
+                sensor.Velocity == Vector.NULL_VECTOR && sensor.AnimationTicks == data[19] && sensor.AnimationAddress == BinaryPrimitives.ReadUInt16LittleEndian(data[20..]) &&
+                sensor.ScanAngle == data[53] && sensor.CurrentAnimation?.CurrentFrame == (data[23] & 127),
+                $"Trapper at {sample} has angle {sensor.ScanAngle}, image {sensor.CurrentAnimation?.CurrentFrame}, expected {data[53]}/{data[23] & 127}.");
+            if (data[1] == 4)
+                Require(sensor.Retiring && !sensor.Visible && !sensor.CheckTouchingEntities, $"Trapper still active at {sample}.");
+            else
+                Require(!sensor.Retiring && sensor.ActionCode == data[2] && sensor.ScanTicks == data[52] &&
+                    (!sensor.AlarmTriggered || sensor.AlarmSteps == data[54]),
+                    $"Trapper at {sample} has action {sensor.ActionCode}, timer {sensor.ScanTicks} and {sensor.AlarmSteps} segments.");
+        }
+        Require(sensors.Count == 0, $"Unexpected Trapper at {sample}.");
+
+        // $1818 is shared with effects not simulated here. Compare these
+        // companions by kind and integer position, including invisible ones.
+        var lights = engine.Entities.OfType<XSharp.Enemies.X3.TrapperLight>()
+            .Where(e => e.Alive && !e.MarkedToRemove).ToList();
+        for (int slot = 0x1818; slot < 0x1D18; slot += 32)
+        {
+            var data = ram[slot..];
+            if (data[0] == 0 || data[10] != 0x2D) continue;
+            int x = BinaryPrimitives.ReadUInt16LittleEndian(data[5..]);
+            int y = BinaryPrimitives.ReadUInt16LittleEndian(data[8..]);
+            int kind = data[3];
+            var light = lights.SingleOrDefault(e => 2 * (int)e.Part == kind &&
+                e.Origin.X.Floor() == x && e.Origin.Y.Floor() == y)
+                ?? throw new InvalidDataException($"Missing Trapper light {kind} at {x},{y} on sample {sample}.");
+            lights.Remove(light);
+            Require(light.Visible == ((data[14] & 0x80) != 0 && data[18] != 12) &&
+                light.Retiring == (data[1] == 4) && light.Lifetime == data[26] &&
+                light.AnimationTicks == data[19] && light.AnimationAddress == BinaryPrimitives.ReadUInt16LittleEndian(data[20..]) &&
+                light.CurrentAnimation?.CurrentFrame == (data[23] & 127),
+                $"Trapper light {kind} differs at {sample}: {light.Lifetime}/{light.AnimationTicks}/{light.AnimationAddress:X4}/{light.CurrentAnimation?.CurrentFrame}.");
+        }
+        Require(lights.Count == 0, $"Unexpected Trapper light at {sample}.");
+    }
+
     private static void CheckCatfishProjectiles(BaseEngine engine, ReadOnlySpan<byte> ram, int sample)
     {
         var rounds = engine.Entities.OfType<Sprite>()
@@ -777,7 +832,11 @@ internal static class LevelAnimationSmoke
                         crab.AttackTicks == ram[0xD8F] && crab.ActionCode == ram[0xD5A],
                         $"Crablaster at {i} has {crab.Origin} {crab.Health}/{crab.DrillTicks}/{crab.AttackTicks}/{crab.ActionCode}.");
             }
-            if (compareControllers) CheckCatfishProjectiles(engine, ram, i);            if (i >= 553)
+            if (compareControllers)
+            {
+                CheckCatfishSensors(engine, ram, i);
+                CheckCatfishProjectiles(engine, ram, i);
+            }            if (i >= 553)
             {
                 var shot = engine.Entities.OfType<XSharp.Engine.Entities.Weapons.X3TornadoFangWeapon>()
                     .SingleOrDefault(e => e.Alive && !e.MarkedToRemove);

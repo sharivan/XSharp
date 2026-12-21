@@ -1,5 +1,7 @@
 using XSharp.Enemies.Common;
 using XSharp.Enemies.X3;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Graphics;
 using XSharp.Engine.Sound;
 using Xunit;
 
@@ -34,15 +36,15 @@ public partial class CommonEnemyIntegrationTests
         }
 
         AdvanceX3Trapper(trapper, 365 - trapper.ControllerAge);
-        Assert.Equal("Move", trapper.CurrentAnimationName);
+        Assert.Equal(0x0E, trapper.ActionCode);
         AdvanceX3Trapper(trapper, 1);
-        Assert.Equal("Idle", trapper.CurrentAnimationName);
+        Assert.Equal(0x12, trapper.ActionCode);
         player.Origin = origin + (0, 48);
         AdvanceX3Trapper(trapper, 95);
-        Assert.Equal("Idle", trapper.CurrentAnimationName);
+        Assert.Equal(0x12, trapper.ActionCode);
         Assert.False(trapper.AlarmTriggered);
         AdvanceX3Trapper(trapper, 1);
-        Assert.Equal("Move", trapper.CurrentAnimationName);
+        Assert.Equal(0x00, trapper.ActionCode);
         Assert.False(trapper.AlarmTriggered);
         AdvanceX3Trapper(trapper, 1);
         Assert.True(trapper.AlarmTriggered);
@@ -72,26 +74,140 @@ public partial class CommonEnemyIntegrationTests
         engine.NativeSoundRequested += cues.Add;
 
         AdvanceX3Trapper(trapper, 1);
+        Assert.False(trapper.AlarmTriggered);
+        Assert.Empty(cues);
+        AdvanceX3Trapper(trapper, 1);
         Assert.True(trapper.AlarmTriggered);
         Assert.Equal(0x2E, Assert.Single(cues).Command);
         AdvanceX3Trapper(trapper, duration - 1);
-        Assert.Equal("Attack", trapper.CurrentAnimationName);
+        Assert.Equal(0x10, trapper.ActionCode);
         AdvanceX3Trapper(trapper, 1);
-        Assert.Equal("Idle", trapper.CurrentAnimationName);
+        Assert.Equal(0x12, trapper.ActionCode);
         AdvanceX3Trapper(trapper, 149);
-        Assert.Equal("Idle", trapper.CurrentAnimationName);
+        Assert.Equal(0x12, trapper.ActionCode);
         Assert.True(trapper.AlarmTriggered);
         AdvanceX3Trapper(trapper, 1);
-        Assert.Equal("Move", trapper.CurrentAnimationName);
+        Assert.Equal(0x00, trapper.ActionCode);
         Assert.False(trapper.AlarmTriggered);
         Assert.Single(cues);
 
         AdvanceX3Trapper(trapper, 1);
         Assert.True(trapper.AlarmTriggered);
-        Assert.Equal("Attack", trapper.CurrentAnimationName);
+        Assert.Equal(0x10, trapper.ActionCode);
         Assert.Equal(2, cues.Count);
         Assert.Equal(0x2E, cues[1].Command);
         Assert.Empty(engine.Entities.OfType<EnemyShot>());
+    }
+
+    [Fact]
+    public void TrapperRequiresItsScannerButCanAlarmWithNoFreeEffectSlot()
+    {
+        Prepare(typeof(Trapper));
+        Floor();
+        var player = Target();
+        var type = typeof(SnesObjectPoolController);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        engine.UseOriginalObjectSlots = true;
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        byte[] ram = new byte[8192];
+        for (int i = 0; i < 39; i++) ram[0x1818 + 32 * i] = 1;
+        pool.ImportInitialState(ram);
+        var sensor = (Trapper) Spawn(typeof(Trapper));
+        Assert.False(pool.HasFree);
+        Assert.False(sensor.Retiring);
+        var other = (Trapper) Spawn(typeof(Trapper));
+        Assert.True(other.Retiring);
+        Assert.False(other.Visible);
+        Assert.False(other.CheckTouchingEntities);
+        player.Origin = sensor.Origin + (0, 48);
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
+        AdvanceX3Trapper(sensor, 9);
+        Assert.True(sensor.AlarmTriggered);
+        Assert.Equal(0x12, sensor.ActionCode);
+        Assert.Equal(0x2E, Assert.Single(cues).Command);
+        Assert.Equal(TrapperLight.Kind.Scanner, Assert.Single(engine.Entities.OfType<TrapperLight>()).Part);
+    }
+
+    [Theory]
+    [InlineData(0, 128, 8)]
+    [InlineData(1, 96, 6)]
+    [InlineData(2, 64, 4)]
+    [InlineData(0x80, -128, 8)]
+    [InlineData(0x81, -96, 6)]
+    [InlineData(0x82, -64, 4)]
+    public void TrapperBuildsOneBeamSegmentPerAlarmTick(ushort placement, int height, int count)
+    {
+        var definition = Prepare(typeof(Trapper));
+        Floor();
+        var player = Target();
+        var sensor = Assert.IsType<Trapper>(ContentEnemyRegistration.Create(engine, definition, placement, (128, 128)));
+        sensor.Spawn();
+        sensor.CreateResources();
+        sensor.NotifySpawn();
+        sensor.PostSpawn();
+        int sign = System.Math.Sign(height);
+        player.Origin = sensor.Origin + (0, sign * 48);
+        AdvanceX3Trapper(sensor, 1);
+        Assert.Equal(30, sensor.ScanTicks);
+        Assert.Equal(3, sensor.CurrentAnimation.CurrentFrame);
+        Assert.Equal(2, sensor.AnimationTicks);
+        Assert.Equal(sensor.Origin + (0, sign * 55), Assert.Single(engine.Entities.OfType<TrapperLight>()).Origin);
+        AdvanceX3Trapper(sensor, 1);
+        Assert.True(sensor.AlarmTriggered);
+        Assert.Equal(2, sensor.AnimationTicks);
+        var light = Assert.Single(engine.Entities.OfType<TrapperLight>(), e => e.Part == TrapperLight.Kind.Flash);
+        Assert.Equal(sensor.Origin + (0, height), light.Origin);
+        for (int i = 0; i < count; i++)
+        {
+            AdvanceX3Trapper(sensor, 1);
+            var segments = engine.Entities.OfType<TrapperLight>().Where(e => e.Part == TrapperLight.Kind.Segment).ToArray();
+            Assert.Equal(i + 1, segments.Length);
+            Assert.Contains(segments, e => e.Origin == sensor.Origin + (0, sign * (8 + i * 16)));
+        }
+        Assert.Equal(0x12, sensor.ActionCode);
+        Assert.Equal(0, sensor.CurrentAnimation.CurrentFrame);
+        Assert.Equal(25, sensor.AnimationTicks);
+    }
+
+    private sealed class TrapperTarget : Player
+    {
+        public List<int> Contacts { get; } = [];
+
+        protected override bool OnTakeDamage(Sprite attacker, ref XSharp.Math.Fixed.FixedSingle damage)
+        {
+            Contacts.Add((int)damage);
+            return false;
+        }
+    }
+
+    [Fact]
+    public void TrapperChecksBeamReachAndTargetAngleOnlyDuringTheDischarge()
+    {
+        Prepare(typeof(Trapper));
+        Floor();
+        var type = typeof(TrapperTarget);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        var player = engine.Entities.Create<TrapperTarget>().Target;
+        player.Health = 32;
+        player.Alive = player.CheckTouchingEntities = true;
+        Set("player", engine.Entities.GetReferenceTo<Player>(player));
+        var sensor = (Trapper)Spawn(typeof(Trapper));
+        player.Origin = sensor.Origin + (0, 48);
+        AdvanceX3Trapper(sensor, 3);
+        Assert.True(sensor.AlarmTriggered);
+        Assert.Empty(player.Contacts);
+        AdvanceX3Trapper(sensor, 1);
+        Assert.Equal(1, Assert.Single(player.Contacts));
+        player.Origin += (20, 0);
+        AdvanceX3Trapper(sensor, 4);
+        Assert.Single(player.Contacts);
+        player.Origin -= (20, 0);
+        AdvanceX3Trapper(sensor, 1);
+        Assert.Equal(0x12, sensor.ActionCode);
+        Assert.Equal(2, player.Contacts.Count);
+        AdvanceX3Trapper(sensor, 10);
+        Assert.Equal(2, player.Contacts.Count);
     }
 
     private static void AdvanceX3Trapper(Trapper trapper, int count)
