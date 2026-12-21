@@ -73,6 +73,12 @@ internal static class LevelAnimationSmoke
             Require(frog.Velocity.X == XSharp.Math.Fixed.FixedSingle.FromSubpixels(-0x178) &&
                 frog.Velocity.Y == -3, $"Wrong dry hop {frog.Velocity} at {frog.Origin}.");
             Drive(XSharp.Engine.Keys.NONE, 36);
+            // Enter the camera band that deploys both motors before moving underwater.
+            engine.Camera.SetOrigin((2592, 640), false);
+            frog.Origin = (2592, 640);
+            Drive(XSharp.Engine.Keys.NONE);
+            engine.Camera.SetOrigin((2560, 640), false);
+            Drive(XSharp.Engine.Keys.NONE, 6);
             engine.Camera.SetOrigin((3750, 1152), false);
             frog.Origin = (3750, 1152);
             frog.Velocity = Vector.NULL_VECTOR;
@@ -93,6 +99,21 @@ internal static class LevelAnimationSmoke
             Drive(XSharp.Engine.Keys.DASH);
             Require(frog.Phase == ChimeraState.Swimming && frog.Velocity.Y < -3, $"Second stroke failed at {frog.Origin}, speed {frog.Velocity}.");
             Drive(XSharp.Engine.Keys.NONE, 70);
+
+            var lower = engine.Entities.OfType<Breakable>().Single(b => b.TargetName == "lower_current_motor");
+            var upper = engine.Entities.OfType<Breakable>().Single(b => b.TargetName == "upper_current_motor");
+            engine.Camera.SetOrigin((3960, 1152), false);
+            frog.Origin = (3960, 1184);
+            frog.Direction = Direction.RIGHT;
+            frog.Velocity = Vector.NULL_VECTOR;
+            Drive(XSharp.Engine.Keys.NONE, 3);
+            Require(lower.Alive && upper.Alive && lower.Health == 15 && upper.Health == 15, "Missing intact motors.");
+            Drive(XSharp.Engine.Keys.SHOT);
+            Drive(XSharp.Engine.Keys.NONE, 18);
+            Require(lower.GroupBroken && !upper.GroupBroken &&
+                engine.Entities.OfType<TriggerPush>().Where(t => t.TargetName == "lower_current").All(t => !t.Enabled),
+                $"Frog volley at {frog.Origin} in {frog.Phase} left motors at {lower.Health}/{upper.Health} HP.");
+
             engine.Camera.SetOrigin(center + (0, -64), false);
             frog.Origin = center + (0, -40);
             frog.Velocity = Vector.NULL_VECTOR;
@@ -218,6 +239,8 @@ internal static class LevelAnimationSmoke
         Require(vehicle.Phase == ChimeraState.Drilling && !vehicle.PunchActive, "Wrong drill entry tick.");
         Drive(XSharp.Engine.Keys.SHOT | XSharp.Engine.Keys.RIGHT);
         Require(vehicle.PunchActive && vehicle.Direction == Direction.RIGHT, $"Kangaroo lost the held drill in {vehicle.Phase}.");
+        Require(vehicle.NativeWeaponIndex == 0x19 && vehicle.AttackIdentity == new WeaponAttackIdentity("ride_armor", "punch"),
+            "The attached drill must use the punch damage column.");
         var drillStart = vehicle.Origin;
         Drive(XSharp.Engine.Keys.SHOT | XSharp.Engine.Keys.DASH);
         Require(vehicle.Phase == ChimeraState.DrillDash && vehicle.Origin == drillStart, "Unexpected dash setup.");
@@ -242,7 +265,7 @@ internal static class LevelAnimationSmoke
         Drive(XSharp.Engine.Keys.NONE);
         var bit = engine.Entities.OfType<X3KangarooDrill>().Single(d => d.Alive);
         Require(bit.Origin == release.RoundToFloor() + (-52, 5) && bit.Damage == 30 &&
-            bit.NativeWeaponIndex == 0x22, $"Wrong bit at {bit.Origin} on release from {release}.");
+            bit.NativeWeaponIndex == 0x22 && bit.AttackIdentity == new WeaponAttackIdentity("ride_armor", "drill"), $"Wrong bit at {bit.Origin} on release from {release}.");
         Drive(XSharp.Engine.Keys.NONE);
         Require(drillTarget.Health == 2 && bit.Alive, $"Drill left {drillTarget.Health} HP at {bit.Origin}.");
         drillTarget.Kill();
@@ -490,6 +513,11 @@ internal static class LevelAnimationSmoke
         var blocks = engine.Entities.OfType<Breakable>().ToArray();
         Require(blocks.Length == 8, "Duplicate or missing terrain group.");
         var block = blocks.Single(b => b.TargetName == "terrain_8");
+        Require(block.TryResolveWeaponDamage(new("ride_armor", "punch"), 1, out var fist) && fist == 16 &&
+            block.TryResolveWeaponDamage(new("ride_armor", "drill"), 1, out var drill) && drill == 48 &&
+            !block.TryResolveWeaponDamage(new("ride_armor", "hawk"), 1, out _) &&
+            !block.TryResolveWeaponDamage(new("ride_armor", "frog"), 1, out _) &&
+            block.RejectedWeapons == RejectedWeaponBehavior.Reflect, "Wrong Ride Armor policy for drill rocks.");
         engine.Player.GodMode = true;
         engine.Camera.FocusOn = null!;
         engine.NoCameraConstraints = true;

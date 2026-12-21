@@ -86,8 +86,8 @@ The 23 receivers, including both current motors, read positions and local bounds
 07:BA27 tests the first box with the actor resistance and then checks
 the second with resistance 0F. Rows 4 and 5 have both boxes and share
 one health pool. Rows 0 through 3 only have the second box. The importer
-reads 22 attack columns per row from the ROM for the buster, Z-Saber,
-Triad Thunder, Gravity Well, Frost Shield, Tornado Fang and armor punches.
+reads 25 attack columns per row from the ROM for the buster, Z-Saber,
+Triad Thunder, Gravity Well, Frost Shield, Tornado Fang and Ride Armors.
 Zero damage remains an explicit rule. A value of 80 hex omits the attack
 from the allowlist so the receiver can reflect it. A third component in
 a weapon:variant:part rule distinguishes the attached saber beam, second
@@ -97,6 +97,23 @@ Rows 0C, 0E and 0F of the 06:E4A5 directory distinguish armor-only
 receivers from drill targets and fragile surfaces. 02:C411 resolves
 foreground runs through 05:E739. Every receiver sends OnBreak to its
 own env_map_patch with a four-update delay, independent of its lifetime.
+
+The Ride Armor columns in the X3 resistance tables have the following
+values. Column IDs and addresses are hexadecimal. Damage is decimal.
+
+| Receiver | Fist 19 | Strike 1A | Extension 22 | Hawk 23 | Frog 24 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 0C at 06:E9D1, including both current motors | 16 | 16 | 16 | 16 | 16 |
+| 0E at 06:E4EB, drill rocks | 16 | 32 | 48 | reflect | reflect |
+| 0F at 06:E511, fragile areas | 16 | 32 | 30 | 1 | 7 |
+
+01:C0B6 checks bit 08 for column 1A. The attached Kangaroo drill
+uses column 19 even during the drill dash. Only the separate drill
+actor uses column 22. The fist tests the individual target boxes
+with inclusive edges. The first matching box selects the resistance,
+including when the chassis and the fist overlap different regions.
+The export regression checks the primary rules on all 23 placements
+and both secondary regions across X3/01, 02, 03, 04, 06 and 08.
 
 Run LevelSmoke with X3/02 and --terrain-blocks to check a loaded group,
 its damage policy and the timed map edit after a forced break.
@@ -757,8 +774,12 @@ breaks, a probe crossing from Y=1151 into the disabled half receives no
 push. Both player schedules check activation counts, stored X velocity
 and absence of residual external velocity.
 A separate test drives the available X1 Ride Armor's normal and dash fist
-against a configured receiver. Native X3 vehicle controls, other vehicle
-attacks, and motor debris still need verification.
+against a configured receiver. LevelSmoke --ride-armor-station on X3/04
+activates the camera group, boards Frog and fires a pair of rockets
+at the intact lower motor. It checks that the lower current switches
+off while the upper motor remains intact. X3/02 --terrain-blocks checks
+the damage and reflection policies on a drill rock. The visual debris
+and frame-by-frame parity of all vehicle attacks remain unverified.
 
 ## Recurring airborne Sine Faller (X1 type 2, event 05)
 

@@ -192,8 +192,9 @@ public class Breakable : Enemy
     private bool ResolveContact(Sprite attacker, FixedSingle incoming, out FixedSingle damage)
     {
         var identity = attacker is IWeaponAttackIdentity named ? named.AttackIdentity : new(attacker?.GetType().Name ?? "");
-        bool secondaryOnly = HasSecondary && attacker != null && !attacker.IntersectsHitbox(WorldBounds(Bounds))
-            && attacker.IntersectsHitbox(WorldBounds(SecondaryBounds));
+        bool secondaryOnly = HasSecondary && attacker != null && (attacker is ChimeraRideArmor armor
+            ? armor.PunchContactPart(this) == 1
+            : !attacker.IntersectsHitbox(WorldBounds(Bounds)) && attacker.IntersectsHitbox(WorldBounds(SecondaryBounds)));
         return TryResolveImpact(identity, incoming, secondaryOnly, out damage, (attacker as Weapon)?.ImpactPart);
     }
 

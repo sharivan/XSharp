@@ -18,8 +18,8 @@ public sealed partial class ChimeraRideArmor : INativeWeaponAttack, IWeaponAttac
     // $01:C0B6 selects $1A only for flag $08. Selectors 02, 05 and 08
     // all publish $40/$50/$60 without that bit, including the dash strike.
     public byte NativeWeaponIndex => 0x19;
-    public WeaponAttackIdentity AttackIdentity => new("ride_armor",
-        Phase is ChimeraState.Drilling or ChimeraState.DrillDash or ChimeraState.DrillRelease ? "drill" : "punch");
+    // The spinning fist still occupies slot $19. Only the extension uses $22.
+    public WeaponAttackIdentity AttackIdentity => new("ride_armor", "punch");
 
     // $04:B94A advances the animation before the weapon slot samples it.
     // Tick zero selects the action. Its first dispatch consumes one tick.
@@ -126,9 +126,7 @@ public sealed partial class ChimeraRideArmor : INativeWeaponAttack, IWeaponAttac
         foreach (var entity in Engine.Entities)
         {
             if (entity is not Enemy { Alive: true, MarkedToRemove: false } enemy || enemy.Health <= 0) continue;
-            var target = enemy.Hitbox.RoundOriginToFloor();
-            if (target.Width <= 0 || target.Height <= 0) continue;
-            if (attacking && Touches(punch, target))
+            if (attacking && ContactPart(punch, enemy) >= 0)
             {
                 var hp = enemy.Health;
                 Hurt(enemy, X3BusterDamageData.Common(NativeWeaponIndex));
@@ -140,10 +138,27 @@ public sealed partial class ChimeraRideArmor : INativeWeaponAttack, IWeaponAttac
                     continue;
                 }
             }
-            if (DamageCooldown == 0 && !Overheating && enemy.ContactDamage > 0 && Touches(body, target))
+            if (DamageCooldown == 0 && !Overheating && enemy.ContactDamage > 0 && ContactPart(body, enemy) >= 0)
                 enemy.Hurt(this, enemy.ContactDamage);
             if (!attacking && (DamageCooldown > 0 || Overheating)) break;
         }
+    }
+
+    internal int PunchContactPart(Entity target)
+    {
+        int stage = PunchStage(Phase, ticks);
+        return stage < 0 ? -1 : ContactPart(PunchBox(stage, Origin, Direction), target);
+    }
+
+    // The union is only a broad bound. Prefer the first component on a shared edge.
+    internal static int ContactPart(Box source, Entity target)
+    {
+        for (int i = 0; i < target.HitboxPartCount; i++)
+        {
+            var part = target.GetHitboxPart(i).RoundOriginToFloor();
+            if (part.Width > 0 && part.Height > 0 && Touches(source, part)) return i;
+        }
+        return -1;
     }
 
     private static bool Touches(Box a, Box b) =>

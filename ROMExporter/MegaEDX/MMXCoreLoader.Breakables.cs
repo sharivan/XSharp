@@ -114,6 +114,9 @@ public partial class MMXCoreLoader
         Attack(29, "buster:super_charged");
         Attack(31, "buster:cross");
         Attack(32, "buster:cross:second");
+        Attack(34, "ride_armor:drill");
+        Attack(35, "ride_armor:hawk");
+        Attack(36, "ride_armor:frog");
         return rules;
     }
 

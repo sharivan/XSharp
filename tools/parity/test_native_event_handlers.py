@@ -186,7 +186,8 @@ class NativeEventHandlersTests(unittest.TestCase):
                                18: "triad_thunder:charged", 21: "gravity_well:charged", 22: "frost_shield:charged",
                                23: "tornado_fang:charged", 25: "ride_armor:punch", 26: "ride_armor:dash_punch",
                                27: "triad_thunder:normal:arc", 29: "buster:super_charged",
-                               31: "buster:cross", 32: "buster:cross:second"}
+                               31: "buster:cross", 32: "buster:cross:second", 34: "ride_armor:drill",
+                               35: "ride_armor:hawk", 36: "ride_armor:frog"}
                     primary_row = 0xE511 if index < 4 else 0xE9D1 if index in (17, 18, 20, 22, 23) else 0xE4EB
                     for field, row in [("WeaponDamage", primary_row), ("SecondaryDamage", 0xE511)]:
                         if field == "SecondaryDamage" and index not in (4, 5):

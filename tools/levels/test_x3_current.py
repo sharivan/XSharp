@@ -20,7 +20,8 @@ class CurrentTests(unittest.TestCase):
         for motor in motors:
             props = motor["Properties"]
             self.assertEqual({"gravity_well:normal": "0", "gravity_well:charged": "0",
-                              "ride_armor:punch": "16", "ride_armor:dash_punch": "16"},
+                              "ride_armor:punch": "16", "ride_armor:dash_punch": "16",
+                              "ride_armor:drill": "16", "ride_armor:hawk": "16", "ride_armor:frog": "16"},
                              dict(rule.split("=") for rule in props["WeaponDamage"].split(";")))
             connection, patch, shutdown, restore = motor["Outputs"]
             self.assertEqual(4, len({o["id"] for o in motor["Outputs"]}))

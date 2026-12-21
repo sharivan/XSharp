@@ -55,6 +55,25 @@ public class ChimeraCombatTests
         }
     }
 
+    [Fact]
+    public void FistChecksTheIndividualTerrainBoxesInOrder()
+    {
+        var target = new Breakable
+        {
+            Origin = (100, 100),
+            Bounds = new Box(Vector.NULL_VECTOR, (0, -20), (16, 20)),
+            SecondaryBounds = new Box(Vector.NULL_VECTOR, (64, -20), (80, 20)),
+            SecondaryDamage = "ride_armor:punch=16"
+        };
+        int Hit(int x) => ChimeraRideArmor.ContactPart(ChimeraRideArmor.PunchBox(2, (x, 100), Direction.RIGHT), target);
+        Assert.Equal(0, Hit(55));
+        Assert.Equal(-1, Hit(100)); // The fist spans 119..161 in the gap.
+        Assert.Equal(1, Hit(104));
+        target.SecondaryBounds = new Box(Vector.NULL_VECTOR, (16, -20), (32, 20));
+        Assert.Equal(0, Hit(97)); // The left edge still touches the primary at 116.
+        Assert.Equal(1, Hit(98));
+    }
+
     [Theory]
     [InlineData(0, 7, 7, 15)]
     [InlineData(1, 32, 2, 15)]
