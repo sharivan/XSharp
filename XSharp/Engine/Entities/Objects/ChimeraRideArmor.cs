@@ -2,6 +2,7 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Levels;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -10,12 +11,13 @@ namespace XSharp.Engine.Entities.Objects;
 public enum ChimeraState
 {
     Suspended, Falling, Opening, Empty, Boarding, Idle, Walking, Jumping, Landing, Dashing, Dismounting,
-    Punch, AirPunch, DashPunch, Exploding, DashEnd, FrogHop, Swimming, Shooting
+    Punch, AirPunch, DashPunch, Exploding, DashEnd, FrogHop, Swimming, Shooting,
+    Drilling, DrillDash, DrillRelease, DrillRecovery
 }
 
 /// <summary>X3's hanger vehicle. The hanger requests release, but only the
 /// vehicle dispatch commits ownership ($03:95FB).</summary>
-public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
+public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShakeSource
 {
     private const string Sheet = nameof(ChimeraRideArmor);
     private const int JumpSpeed = 0x553, DashSpeed = 0x400;
@@ -24,6 +26,8 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
     private EntityReference<VerticalLift> lift;
     private Keys held, pressed;
     private X3RideArmorMotion motion = new();
+    private SteppedShakeControl landingShake = new();
+    public Vector CameraShakeOffset => new(0, landingShake.Offset);
     public bool Flooded => motion.Flooded;
     private bool release, move, horizontalOnly;
     private int ticks, airShotTicks;
@@ -40,6 +44,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
     internal void HoldForStation()
     {
         StationHeld = true;
+        drillCharge = 0;
         airShotTicks = 0;
         Velocity = Vector.NULL_VECTOR;
         held = pressed = Keys.NONE;
@@ -67,8 +72,9 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
     internal static void Precache()
     {
         Engine.PrecacheEntityAssets<X3RideArmorShot>();
+        Engine.PrecacheEntityAssets<X3KangarooDrill>();
         if (Engine.GetSpriteSheetByName(Sheet) == null)
-            Engine.CreateGeneratedSpriteSheet(Sheet, 11, 96, VehiclePixel);
+            Engine.CreateGeneratedSpriteSheet(Sheet, 13, 96, VehiclePixel);
     }
 
     // Temporary industrial chassis. Poses distinguish open, occupied and moving vehicles.
@@ -77,6 +83,12 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
         int dx = System.Math.Abs(x);
         const int steel = unchecked((int)0xFF637597), dark = unchecked((int)0xFF182139),
             trim = unchecked((int)0xFFF3AF33), glass = unchecked((int)0xFF62EDFF);
+        if (pose is 11 or 12)
+        {
+            int dy = System.Math.Abs(y - 8);
+            if (x is >= -38 and < -16 && dy * 2 <= x + 38)
+                return ((x + y + (pose - 11) * 3) & 7) < 3 ? glass : steel;
+        }
         if (pose is >= 8 and <= 10)
         {
             int reach = pose == 8 ? 12 : pose == 9 ? 32 : 40;
@@ -111,6 +123,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
         Direction = Direction.LEFT;
         Health = 32;
         StationHeld = false;
+        landingShake = new();
         Model = RideArmorModels.Chimera;
         motion.Reset();
         tapTimer = 0;
@@ -133,6 +146,8 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
     private void Enter(ChimeraState phase)
     {
         Phase = phase;
+        if (phase is ChimeraState.Suspended or ChimeraState.Opening or ChimeraState.Dismounting or ChimeraState.Exploding)
+            drillCharge = 0;
         if (phase is not (ChimeraState.Jumping or ChimeraState.Falling or ChimeraState.FrogHop))
             airShotTicks = 0;
         if (phase == ChimeraState.Falling) motion.BeginFall();
@@ -224,13 +239,19 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
     }
 
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp) =>
+        horizontalOnly && Phase == ChimeraState.DrillRelease ? (FixedSingle.FromSubpixels(Direction.GetHorizontalSignal() * DashSpeed), 0) :
         horizontalOnly ? (Velocity.X, 0) : Velocity;
 
     protected override void OnThink()
     {
         base.OnThink();
         move = horizontalOnly = false;
-        if (StationHeld || Engine.Paused) return;
+        if (Engine.Paused) return;
+        if (StationHeld)
+        {
+            landingShake.Advance();
+            return;
+        }
         if (Engine.Camera is { } camera && Phase != ChimeraState.Suspended)
         {
             var delta = Origin.RoundToFloor() - camera.LeftTop.RoundToFloor();
@@ -252,6 +273,9 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
                 if (!held.HasUp()) pressed = Keys.NONE;
             }
         }
+        drillDashRequested = false;
+        if (Model == RideArmorModels.Kangaroo && Rider != null && !Flooded && recoil == 0)
+            drillCharge = ChargeStep(drillCharge, held.HasShot());
         if (recoil != 0)
             UpdateRecoil();
         else
@@ -260,6 +284,8 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
                 CheckDashCommand();
             UpdateVehicle();
         }
+        // $00:E348 consumes the first countdown tick before presentation.
+        landingShake.Advance();
         if (Overheating) UpdateWarning();
         pressed = Keys.NONE;
     }
@@ -278,8 +304,15 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
             tapDirection = edge;
         }
         if ((!doubleTap && !pressed.HasDash()) ||
-            Phase is not (ChimeraState.Idle or ChimeraState.Walking or ChimeraState.Landing))
+            Phase is not (ChimeraState.Idle or ChimeraState.Walking or ChimeraState.Landing or ChimeraState.Drilling))
             return;
+        if (Phase == ChimeraState.Drilling)
+        {
+            if (ticks == 0) return;
+            buttonDash = !doubleTap;
+            drillDashRequested = true;
+            return;
+        }
         if (Model == RideArmorModels.Frog)
         {
             if (Phase == ChimeraState.Walking) return; // action 1E is outside $03:A401
@@ -333,8 +366,16 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
     private void UpdateVehicle()
     {
         int age = ticks++;
+        // $03:9A6E runs on first dispatch of the occupied landing action.
+        if (Phase == ChimeraState.Landing && age == 0) landingShake.Begin(10, 2, 1);
         bool busy = airShotTicks > 0;
         if (busy) airShotTicks--;
+        if (drillCharge == 61 && !Flooded && Phase is ChimeraState.Idle or ChimeraState.Walking)
+        {
+            Velocity = Vector.NULL_VECTOR;
+            Enter(ChimeraState.Drilling);
+            return;
+        }
         switch (Phase)
         {
             case ChimeraState.Suspended:
@@ -359,6 +400,12 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
                 return;
             case ChimeraState.Exploding:
                 UpdateExplosion();
+                return;
+            case ChimeraState.Drilling:
+            case ChimeraState.DrillDash:
+            case ChimeraState.DrillRelease:
+            case ChimeraState.DrillRecovery:
+                UpdateDrill();
                 return;
             case ChimeraState.Shooting:
                 // Selector $10 reaches its terminal flag after 2+2+1+10+2 ticks.
@@ -484,6 +531,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
         {
             Enter(Rider == null ? ChimeraState.Opening : ChimeraState.Landing);
             if (Rider != null) PlayCue(0x32);
+            else landingShake.Begin(10, 2, 1); // $03:9DD1, unmanned touchdown
             return;
         }
         if (pressed.HasJump())

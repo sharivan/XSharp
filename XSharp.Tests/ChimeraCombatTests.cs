@@ -1,5 +1,6 @@
 using XSharp.Engine;
 using XSharp.Engine.Entities.Objects;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
@@ -22,10 +23,43 @@ public class ChimeraCombatTests
         }
     }
 
+    [Fact]
+    public void KangarooChargesAfterSixtyDecrementsAndClearsOnRelease()
+    {
+        int charge = 0;
+        for (int i = 1; i <= 60; i++)
+        {
+            charge = ChimeraRideArmor.ChargeStep(charge, true);
+            Assert.Equal(i, charge);
+            Assert.Equal(0, ChimeraRideArmor.ChargeStep(charge, false));
+        }
+        charge = ChimeraRideArmor.ChargeStep(charge, true);
+        Assert.Equal(61, charge);
+        Assert.Equal(61, ChimeraRideArmor.ChargeStep(charge, true));
+        Assert.Equal(0, ChimeraRideArmor.ChargeStep(charge, false));
+    }
+
+    [Fact]
+    public void KangarooHandsOffTheLastPunchBoxToTheExtendingDrill()
+    {
+        Assert.Equal(-1, ChimeraRideArmor.PunchStage(ChimeraState.Drilling, 0));
+        for (int tick = 0; tick <= 66; tick++)
+        {
+            Assert.Equal(3, ChimeraRideArmor.PunchStage(ChimeraState.Drilling, tick + 1));
+            Assert.Equal(3, ChimeraRideArmor.PunchStage(ChimeraState.DrillDash, tick));
+            Assert.Equal(tick < 3 ? 3 : tick < 7 ? 0 : -1,
+                ChimeraRideArmor.PunchStage(ChimeraState.DrillRelease, tick));
+            int length = X3KangarooDrill.Extension(tick - 7);
+            int expected = tick < 8 || tick >= 51 ? -1 : tick <= 14 ? tick - 7 : tick <= 43 ? 7 : 50 - tick;
+            Assert.Equal(expected, length);
+        }
+    }
+
     [Theory]
     [InlineData(0, 7, 7, 15)]
     [InlineData(1, 32, 2, 15)]
     [InlineData(2, 40, 4, 19)]
+    [InlineData(3, 11, 8, 16)]
     public void FistCentersUseIntegerOriginAndMirrorOnlyHorizontally(int stage, int reach, int y, int height)
     {
         Vector origin = (100 + FixedSingle.FromSubpixels(255), 96 + FixedSingle.FromSubpixels(129));
@@ -34,8 +68,9 @@ public class ChimeraCombatTests
             var box = ChimeraRideArmor.PunchBox(stage, origin, facing);
             int x = facing == Direction.LEFT ? 100 - reach : 100 + reach;
             Assert.Equal(new Vector(x, 96 + y), box.Center);
-            Assert.Equal((FixedSingle)(x - 21), box.Left);
-            Assert.Equal((FixedSingle)(x + 21), box.Right);
+            int halfWidth = stage == 3 ? 27 : 21;
+            Assert.Equal((FixedSingle)(x - halfWidth), box.Left);
+            Assert.Equal((FixedSingle)(x + halfWidth), box.Right);
             Assert.Equal((FixedSingle)(96 + y - height), box.Top);
             Assert.Equal((FixedSingle)(96 + y + height), box.Bottom);
         }

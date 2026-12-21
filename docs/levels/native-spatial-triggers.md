@@ -392,9 +392,24 @@ These tests do not measure total original-scene parity.
 ChimeraRideArmor uses a generated chassis and common vehicle/lift APIs.
 Original graphics, pilot poses, the dedicated weapon pool and native
 slot ordering, simultaneous hits, recoil during other actions, debris,
-ejection momentum, landing shake, water transitions and station
-deployment still need review. The suspended vehicle follows hanger
-lifetime. The camera window is applied independently after release.
+ejection momentum and water transitions during deployment still need
+review. The suspended vehicle follows hanger lifetime. The camera
+window is applied independently after release.
+
+#### X3 landing shake
+
+03:9A6E requests a vertical shake on the first occupied landing dispatch.
+03:9DD1 makes the same request on the unoccupied transition to opening.
+Both load X=2, Y=1 and A=10 (decimal) before calling 04:D5A2. The call
+sets bit 1 of 1E88, duration 1E8A, amplitude 1E93, period 1E8F and
+countdown 1E91. It clears phase 1E95. With direct page 1E58, 00:E348
+decrements the duration first, toggles bit 7 of the phase on expiration
+of the period and adds the amplitude to Y only on the clear phase.
+This yields a two-pixel offset on updates 2, 4, 6 and 8. Update 10
+clears the request. XSharp uses the existing presentation clock without
+moving the collision camera. The X3/01 test samples the offset on both
+the released Chimera and a piloted Hawk. Concurrent shake sources and
+the rendered background during landing have not been compared.
 
 ### X3 Ride Armor station placement audit
 
@@ -450,9 +465,9 @@ bit 2 independently of the permanent 1FD7 module mask.
 Remaining comparisons include entry centering and camera transitions,
 the exact dispatch boundary of the beam and vehicle slot, intermediate
 savestate restoration, original art and HDMA. The selector and chassis
-use temporary graphics. Kangaroo, Hawk and Frog still need dedicated
-attacks. See the movement review below for the current model differences. Current checks cover placement and
-interaction separately from complete movie parity.
+use temporary graphics. The following sections cover movement and attacks
+for each model. Current checks cover placement and interaction separately
+from complete movie parity.
 
 ### X3 Ride Armor movement and flooding
 
@@ -502,9 +517,52 @@ stage transitions, per-action interruptions on flooding, exact dash
 jump horizontal substeps, flight effects, projectiles, charged attacks,
 original artwork and full scene replay.
 
+### X3 Kangaroo charge and drill
+
+03:94D9 dispatches 03:A74D after the dash command checks. Held shot on
+model 01 loads 60 into offset 48 and sets state 49 to 02. The next 60
+held updates decrement that counter. State 04 persists until release.
+03:96A2 and 03:9706 check it in idle and walk. Action 1A is selected
+on held tick 61 in idle. The first active dispatch follows on tick 62.
+An ordinary press still performs a normal punch. A charge released
+before completion is discarded.
+
+* 03:9E48 dispatches six substates. 03:9E59 allocates attack 19 and
+  starts selector 0B. 03:9E6F plays cue 35 on every sixteenth global
+  update. 03:A389 permits turning in place. 03:A401 allows a dash
+  command while holding the drill. 03:9F10 uses selector 0C, speed
+  0400 and a 64-tick counter. It integrates before testing continuation,
+  including the final step when the player lets go of dash.
+* Both spinning selectors use flags 70/F0. 01:C0AF takes the fourth
+  box at 06:BB16 (center -11,+8, radii 27,16). The attack remains 19
+  for 16 common damage. 03:9EBF and 03:9F50 start selector 0D when
+  charge clears. 03:A78E loads speed 0600, cue 30 and a 48-update
+  timer. The release substate 03:9EDD does not integrate that speed.
+* 0D advances once on entry. The fourth fist box remains active on
+  release ticks 0..2 and box zero on 3..6. Tick 7 drops flag 40.
+  On tick 8 the vehicle sees flag 20 and allocates attack 22 once.
+  Its common damage is 30. Recovery uses selector 0E after 48 ticks.
+  The terminal flag is checked 17 updates later.
+* 01:C763 dispatches the head and companion. 01:C7D3 adds one unit
+  per update up to seven. One setup update and 28 dwell updates follow.
+  01:C803 decrements to zero before retirement on the next update.
+  01:C85A places the head at 44 + 8 times the extension in the facing
+  direction, Y+5, relative to the integer chassis position. A hit returns
+  through 01:C7B3 to the saved substate. The companion starts at image
+  09 and 01:C894 places it at distance 108, Y+6.
+
+The X3/01 station test exercises the charge, turning, dash, release,
+damage and recovery with a deployed Kangaroo. The generated art combines
+the shaft and head. Separate companion imagery, the exact sound mix,
+knockback during the drill and slot reuse need live comparison. In
+particular, 01:C772 does not assign a fresh hitbox pointer and 02:D933
+does not clear offset 20. The engine assumes normal reuse of the slot
+vacated by attack 19 with its last box at 06:BB0A. The box on a different
+slot has not been verified. These are controller tests, not whole-scene
+parity.
+
 ### X3 Ride Armor weapon dispatch and steering
 
-Kangaroo's 60-update charge on held shot at 03:A74D is still pending.
 Hawk and Frog use 03:A2F7 to test the live projectile count against six
 once per volley. 03:A301 indexes 06:B545 by model minus two and attempts
 slots 1 then 0. Five live shots can therefore become seven. XSharp counts

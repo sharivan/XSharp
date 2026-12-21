@@ -181,7 +181,15 @@ internal static class LevelAnimationSmoke
         Drive(XSharp.Engine.Keys.JUMP);
         Require(vehicle.Velocity.Y == XSharp.Math.Fixed.FixedSingle.FromSubpixels(-0xC0),
             $"Unexpected Hawk thrust: {vehicle.Velocity}.");
-        Drive(XSharp.Engine.Keys.NONE, 48);
+        int landingTick = 0;
+        for (int i = 0; i < 48; i++)
+        {
+            if (vehicle.Phase == ChimeraState.Landing || landingTick > 0) landingTick++;
+            Drive(XSharp.Engine.Keys.NONE);
+            var expected = landingTick is > 0 and < 10 && landingTick % 2 == 0 ? new Vector(0, 2) : Vector.NULL_VECTOR;
+            Require(vehicle.CameraShakeOffset == expected, $"Hawk landing tick {landingTick}, shake {vehicle.CameraShakeOffset}.");
+        }
+        Require(landingTick >= 10, "Hawk did not finish its landing shake.");
         vehicle.Origin = center + (-90, -56);
         Drive(XSharp.Engine.Keys.NONE, 3);
         Require(station.Phase == StationPhase.Ready, "Pilot failed to clear the station.");
@@ -193,7 +201,83 @@ internal static class LevelAnimationSmoke
         Require(vehicle.Model == RideArmorModels.Chimera && vehicle.Rider == player &&
             engine.Entities.OfType<ChimeraRideArmor>().Count(v => v.Alive) == 1,
             "Changing modules failed to preserve a single occupied chassis.");
-        Console.WriteLine($"Ride Armor station at {center} passed cancellation, rearming, selection, boarding and replacement.");
+        inventory.RideArmors |= RideArmorModels.Kangaroo;
+        vehicle.Origin = center + (-90, -56);
+        Drive(XSharp.Engine.Keys.NONE, 3);
+        vehicle.Origin = center + (0, -40);
+        vehicle.Velocity = Vector.NULL_VECTOR;
+        Wait(StationPhase.Selecting, 96);
+        Drive(XSharp.Engine.Keys.DOWN);
+        Drive(XSharp.Engine.Keys.SHOT);
+        Wait(StationPhase.WaitingForExit, 440);
+        Require(vehicle.Model == RideArmorModels.Kangaroo, "Kangaroo deployment failed.");
+        Drive(XSharp.Engine.Keys.NONE, 6);
+        Drive(XSharp.Engine.Keys.SHOT, 60);
+        Require(!vehicle.PunchActive && vehicle.Phase == ChimeraState.Idle, "Kangaroo charged early.");
+        Drive(XSharp.Engine.Keys.SHOT);
+        Require(vehicle.Phase == ChimeraState.Drilling && !vehicle.PunchActive, "Wrong drill entry tick.");
+        Drive(XSharp.Engine.Keys.SHOT | XSharp.Engine.Keys.RIGHT);
+        Require(vehicle.PunchActive && vehicle.Direction == Direction.RIGHT, $"Kangaroo lost the held drill in {vehicle.Phase}.");
+        var drillStart = vehicle.Origin;
+        Drive(XSharp.Engine.Keys.SHOT | XSharp.Engine.Keys.DASH);
+        Require(vehicle.Phase == ChimeraState.DrillDash && vehicle.Origin == drillStart, "Unexpected dash setup.");
+        Drive(XSharp.Engine.Keys.SHOT | XSharp.Engine.Keys.DASH, 2);
+        Require(vehicle.Origin.X == drillStart.X + 8 && vehicle.PunchActive, $"Wrong drill dash from {drillStart} to {vehicle.Origin}, phase {vehicle.Phase}.");
+        Drive(XSharp.Engine.Keys.SHOT);
+        Require(vehicle.Phase == ChimeraState.Drilling && vehicle.Origin.X == drillStart.X + 12,
+            $"Wrong final drill dash step at {vehicle.Origin}.");
+        Drive(XSharp.Engine.Keys.SHOT | XSharp.Engine.Keys.LEFT);
+        var release = vehicle.Origin;
+        Drive(XSharp.Engine.Keys.NONE);
+        Require(vehicle.Phase == ChimeraState.DrillRelease && vehicle.PunchActive &&
+            vehicle.Direction == Direction.LEFT && vehicle.Velocity.X == -6, $"Wrong release at {vehicle.Origin}.");
+        Drive(XSharp.Engine.Keys.NONE, 7);
+        Require(!vehicle.PunchActive && !engine.Entities.OfType<X3KangarooDrill>().Any(d => d.Alive),
+            "Drill did not leave a gap between the fist and the extension.");
+        SpinWheelSmoke.Target drillTarget = engine.Entities.Create<SpinWheelSmoke.Target>(new
+        {
+            Origin = release.RoundToFloor() + (-92, 12)
+        });
+        drillTarget.Spawn();
+        Drive(XSharp.Engine.Keys.NONE);
+        var bit = engine.Entities.OfType<X3KangarooDrill>().Single(d => d.Alive);
+        Require(bit.Origin == release.RoundToFloor() + (-52, 5) && bit.Damage == 30 &&
+            bit.NativeWeaponIndex == 0x22, $"Wrong bit at {bit.Origin} on release from {release}.");
+        Drive(XSharp.Engine.Keys.NONE);
+        Require(drillTarget.Health == 2 && bit.Alive, $"Drill left {drillTarget.Health} HP at {bit.Origin}.");
+        drillTarget.Kill();
+        Drive(XSharp.Engine.Keys.NONE, 5);
+        Require(bit.Origin == release.RoundToFloor() + (-100, 5) && vehicle.Origin == release,
+            $"Wrong full extension at {bit.Origin} from {vehicle.Origin}.");
+        Drive(XSharp.Engine.Keys.NONE, 29);
+        Require(bit.Origin == release.RoundToFloor() + (-100, 5), "Drill retracted prematurely.");
+        Drive(XSharp.Engine.Keys.NONE, 7);
+        Require(bit.Alive && bit.Origin == release.RoundToFloor() + (-44, 5) &&
+            vehicle.Phase == ChimeraState.DrillRecovery, "Wrong drill recovery overlap.");
+        Drive(XSharp.Engine.Keys.NONE);
+        Require(!bit.Alive, "Drill persisted after retraction.");
+        Drive(XSharp.Engine.Keys.NONE, 14);
+        Require(vehicle.Phase == ChimeraState.Idle && vehicle.Origin == release && vehicle.Velocity == Vector.NULL_VECTOR,
+            $"Kangaroo ended in {vehicle.Phase} at {vehicle.Origin}.");
+        // Cancel just before arming, then use a directional double tap. Release
+        // both controls together and verify that only the last dash step moves.
+        Drive(XSharp.Engine.Keys.SHOT, 60);
+        Drive(XSharp.Engine.Keys.NONE, 2);
+        Require(vehicle.Phase == ChimeraState.Idle, "An incomplete charge survived release.");
+        Drive(XSharp.Engine.Keys.SHOT, 62);
+        Require(vehicle.Phase == ChimeraState.Drilling, "Failed to charge again after cancellation.");
+        var tapStart = vehicle.Origin;
+        Drive(XSharp.Engine.Keys.SHOT | XSharp.Engine.Keys.LEFT);
+        Drive(XSharp.Engine.Keys.SHOT);
+        Drive(XSharp.Engine.Keys.SHOT | XSharp.Engine.Keys.LEFT);
+        Require(vehicle.Phase == ChimeraState.DrillDash && vehicle.Origin == tapStart, "Double tap did not enter the drill dash.");
+        Drive(XSharp.Engine.Keys.NONE);
+        Require(vehicle.Phase == ChimeraState.DrillRelease && vehicle.Origin.X == tapStart.X - 4,
+            $"Dash release moved from {tapStart} to {vehicle.Origin} in {vehicle.Phase}.");
+        Drive(XSharp.Engine.Keys.NONE, 65);
+        Require(vehicle.Phase == ChimeraState.Idle && vehicle.Origin.X == tapStart.X - 4 &&
+            !engine.Entities.OfType<X3KangarooDrill>().Any(d => d.Alive), "Drill dash drifted or left an active weapon.");
+        Console.WriteLine($"Ride Armor station at {center} passed Hawk fire, replacement, Kangaroo charge, dash and drill.");
         return 0;
     }
 
@@ -227,6 +311,16 @@ internal static class LevelAnimationSmoke
         for (int i = 0; i < 4 && vehicle.Phase == ChimeraState.Suspended; i++) BaseEngine.RunSingleFrame();
         Require(vehicle.Phase == ChimeraState.Falling && vehicle.Origin == new Vector(3744, 1908) &&
             inventory.RideArmors == (previous | XSharp.Engine.Games.RideArmorModels.Chimera), "Missing release.");
+        for (int i = 0; i < 60 && vehicle.Phase == ChimeraState.Falling; i++) BaseEngine.RunSingleFrame();
+        Require(vehicle.Phase == ChimeraState.Opening, "Suspended vehicle did not reach the ground.");
+        var floorPosition = vehicle.Origin;
+        for (int tick = 1; tick <= 11; tick++)
+        {
+            var expected = tick < 10 && (tick & 1) == 0 ? new Vector(0, 2) : Vector.NULL_VECTOR;
+            var shake = vehicle.CameraShakeOffset;
+            Require(shake == expected && vehicle.Origin == floorPosition, $"Landing shake {shake} on tick {tick} at {vehicle.Origin}.");
+            BaseEngine.RunSingleFrame();
+        }
         for (int i = 0; i < 100 && vehicle.Phase != ChimeraState.Empty; i++) BaseEngine.RunSingleFrame();
         Require(vehicle.Alive && vehicle.Landed && vehicle.Phase == ChimeraState.Empty,
             $"Vehicle {vehicle.Phase} at {vehicle.Origin}, alive={vehicle.Alive}.");

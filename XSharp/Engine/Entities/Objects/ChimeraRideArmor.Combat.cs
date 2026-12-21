@@ -18,12 +18,17 @@ public sealed partial class ChimeraRideArmor : INativeWeaponAttack, IWeaponAttac
     // $01:C0B6 selects $1A only for flag $08. Selectors 02, 05 and 08
     // all publish $40/$50/$60 without that bit, including the dash strike.
     public byte NativeWeaponIndex => 0x19;
-    public WeaponAttackIdentity AttackIdentity => new("ride_armor", "punch");
+    public WeaponAttackIdentity AttackIdentity => new("ride_armor",
+        Phase is ChimeraState.Drilling or ChimeraState.DrillDash or ChimeraState.DrillRelease ? "drill" : "punch");
 
     // $04:B94A advances the animation before the weapon slot samples it.
     // Tick zero selects the action. Its first dispatch consumes one tick.
     internal static int PunchStage(ChimeraState phase, int tick)
     {
+        if (phase == ChimeraState.DrillRelease)
+            return tick < 3 ? 3 : tick < 7 ? 0 : -1;
+        if (phase == ChimeraState.DrillDash || phase == ChimeraState.Drilling && tick > 0)
+            return 3;
         if (tick <= 0 || phase is not (ChimeraState.Punch or ChimeraState.AirPunch or ChimeraState.DashPunch))
             return -1;
         if (tick < 3) return 0;
@@ -40,10 +45,12 @@ public sealed partial class ChimeraRideArmor : INativeWeaponAttack, IWeaponAttac
             0 => (7, 7, 15),
             1 => (32, 2, 15),
             2 => (40, 4, 19),
+            3 => (11, 8, 16),
             _ => throw new System.ArgumentOutOfRangeException(nameof(stage))
         };
         var center = position.RoundToFloor() + (facing.GetHorizontalSignal() * reach, y);
-        return new Box(center, (-21, -height), (21, height));
+        int width = stage == 3 ? 27 : 21;
+        return new Box(center, (-width, -height), (width, height));
     }
 
     private void UpdatePunch()

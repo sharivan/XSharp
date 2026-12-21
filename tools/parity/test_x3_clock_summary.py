@@ -281,6 +281,43 @@ class X3ClockTests(unittest.TestCase):
             self.assertEqual((components[sector], components[(sector + 4) & 15]),
                              tuple(int.from_bytes(pair[i:i + 2], "little", signed=True) for i in (0, 2)))
 
+    def test_kangaroo_charge_and_drill_when_available(self):
+        if not os.environ.get("XSHARP_TEST_ROM_X3"):
+            self.skipTest("X3 US ROM not configured")
+        rom = Path(os.environ["XSHARP_TEST_ROM_X3"]).read_bytes()[-0x200000:]
+
+        def read(address, size):
+            offset = (address >> 16) * 32768 + (address & 32767)
+            return rom[offset:offset + size]
+
+        def word(address):
+            return int.from_bytes(read(address, 2), "little")
+
+        self.assertEqual(0x9E48, word(0x039516 + 0x1A))
+        for action in (0x0396A2, 0x039706):
+            self.assertEqual(bytes.fromhex("a549c904d005a91a4c72a2"), read(action, 11))
+        for address, pattern in (
+                (0x03A75E, "a54bc901d00ea5378940f008a9028549a93c854860"),
+                (0x03A773, "a5378940d003644960c648d004a904854960a5378940d002644960"),
+                (0x039E6F, "adcc09290fd006a935222b8001"),
+                (0x039EBF, "a549d015a9048503207ca6a002208ea7a90d2067a22267b904224ab904"),
+                (0x039EDD, "a50b8902d01a240f7005a92220d4a5c64fd00da9068503a90e2067"),
+                (0x039F36, "22f3d702200da6f004c64fd00da9028503a90b2067a22267b904"),
+                (0x06BB16, "f5081b10"), (0x01C7D3, "a539c9071004e6398008e602e602a91c8537"),
+                (0x01C803, "a539d0045c33d902c639"), (0x01C85A, "c220a53929ff000a0a0a"),
+                (0x01C86F, "a9d4ff2410500449ffff1a186dcd0c186d00008505a90500186dd00c8508")):
+            self.assertEqual(bytes.fromhex(pattern), read(address, len(pattern) // 2), hex(address))
+        self.assertEqual(bytes.fromhex("2263c70160"), read(word(0x00F7A8 + 2 * 0x22), 5))
+        self.assertEqual(30, read(0x06E4A5 + word(0x06E4A5) + 0x22, 1)[0])
+        for selector, durations, flags in (
+                (11, [1, 1, 1, 1], [112, 112, 112, 240]),
+                (12, [1, 1, 1, 1], [112, 112, 112, 240]),
+                (13, [4, 4, 1, 48], [112, 64, 32, 224]),
+                (14, [4, 2, 3, 4, 4, 48], [0, 0, 0, 0, 0, 128])):
+            frames = read(0x3FD589 + word(0x3FD589 + 2 * selector), len(flags) * 3)
+            self.assertEqual(durations, list(frames[::3]))
+            self.assertEqual(flags, list(frames[1::3]))
+
     def test_chimera_attack_slots_and_damage_when_available(self):
         if not os.environ.get("XSHARP_TEST_ROM_X3"):
             self.skipTest("X3 US ROM not configured")
@@ -316,6 +353,10 @@ class X3ClockTests(unittest.TestCase):
                 (0x03A60D, "a50b8908d00ba90124337002a902243760"),
                 (0x039B8A, "d043a53b8980f007"), (0x039BCA, "02c64f30f3"),
                 (0x06B53F, "000400064030"), (0x039B16, "a51d300aa5378980d004641c641d"),
+                (0x039A6E, "a202a001a90a22a2d504"), (0x039DD1, "a202a001a90a22a2d504"),
+                (0x04D5A2, "08e2308d8a1e8e931e8c8f1e8c911e9c951ea9020c881e286b"),
+                (0x00E348, "e220c632f024c639d00aa53d4980853da5378539a53d3016"),
+                (0x00E360, "a53b8d00009c0100c221a5086d0000850860a9021430"),
                 (0x03A56C, "a9048540"), (0x03A58C, "a940851f"),
                 (0x04B94A, "088be230c613"), (0x01C0AF, "86302cd70c502eadd70c8908f004a91a850a6430"),
                 (0x01C0CA, "add70c2930004a4a690abb8520"), (0x06BB0A, "f907150fe002150fd8041513"),
