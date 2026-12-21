@@ -1,5 +1,4 @@
 using System.Linq;
-using System.Runtime.InteropServices;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Weapons;
@@ -75,34 +74,7 @@ public abstract partial class BaseEngine
             return;
         }
         // Procedural vortex for packages without a composed atlas.
-        CreateGeneratedWeaponSheet(GravityWellSheet, 31, 64, GravityWellPixel);
-    }
-
-    private void CreateGeneratedWeaponSheet(string name, int count, int size, System.Func<int, int, int, int> pixel)
-    {
-        int rows = (count + 7) / 8;
-        var sheet = CreateSpriteSheet(name, true, true);
-        var texture = CreateAtlasSource(size * 8, size * rows);
-        sheet.CurrentTexture = texture;
-        try
-        {
-            var rect = texture.LockRectangle();
-            try
-            {
-                int[] pixels = new int[size * 8];
-                for (int y = 0; y < size * rows; y++)
-                {
-                    for (int x = 0; x < pixels.Length; x++)
-                        pixels[x] = pixel(y / size * 8 + x / size, x % size - size / 2, y % size - size / 2);
-                    Marshal.Copy(pixels, 0, rect.DataPointer + y * rect.Pitch, pixels.Length);
-                }
-            }
-            finally { texture.UnlockRectangle(); }
-            var sequence = sheet.AddFrameSquence("Original");
-            for (int i = 0; i < count; i++)
-                sequence.AddFrame(i % 8 * size, i / 8 * size, size, size, 1, i == 0);
-        }
-        finally { sheet.ReleaseCurrentTexture(); }
+        CreateGeneratedSpriteSheet(GravityWellSheet, 31, 64, GravityWellPixel);
     }
 
     private static int GravityWellPixel(int frame, int x, int y)

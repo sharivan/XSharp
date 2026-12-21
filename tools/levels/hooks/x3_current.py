@@ -36,4 +36,11 @@ def apply(entries, repo):
                 # 39:BB9F observes the flag before 07:BA99 commits the map.
                 "id": key_id, "output": "OnRestoreDestruction" if suffix else event,
                 "target": target, "input": "Disable", "parameter": ""})
+    # $39:BBF2 is one camera-driven emitter, independent of player contact.
+    entities = [e for e in entities if e["ClassName"] != "env_current_particles"
+                or e["Properties"].get("targetname") != "dam_current_particles"]
+    entities.append({"ClassName": "env_current_particles", "Properties": {
+        "origin": {"x": 3328, "y": 1152}, "targetname": "dam_current_particles",
+        "MinimumPlayerX": 3008, "MaximumPlayerX": 4352,
+        "UpperCurrent": "upper_current", "LowerCurrent": "lower_current"}})
     entries[key] = json.dumps(entities).encode()

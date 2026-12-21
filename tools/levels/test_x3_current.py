@@ -13,6 +13,9 @@ class CurrentTests(unittest.TestCase):
                       if e["ClassName"] == "trigger_push"]
             motors = [e for e in entities
                       if e["ClassName"] == "func_breakable" and e["Properties"].get("targetname", "").endswith("_current_motor")]
+        source, = [e["Properties"] for e in entities if e["ClassName"] == "env_current_particles"]
+        self.assertEqual((3008, 4352), (source["MinimumPlayerX"], source["MaximumPlayerX"]))
+        self.assertEqual(("upper_current", "lower_current"), (source["UpperCurrent"], source["LowerCurrent"]))
         self.assertEqual(2, len(motors))
         for motor in motors:
             props = motor["Properties"]

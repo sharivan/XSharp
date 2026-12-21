@@ -149,6 +149,22 @@ trigger. The entity remains available as the caller of delayed outputs.
 Enable cannot grant another impulse in the same spawn. Continuous currents
 remain the default.
 
+### Current particles
+
+Place one `env_current_particles` for a leftward current. Set
+`UpperCurrent` and `LowerCurrent` to the target names of the two rows
+of `trigger_push` volumes. One row can be omitted. For two rows, use
+adjacent vertical intervals and matching X thresholds and speeds. Leave
+the emitter enabled and toggle the corresponding push volumes when a
+motor stops. The emitter continues to sample the remaining row.
+Its optional `MinimumPlayerX` is inclusive and `MaximumPlayerX` is
+exclusive. Enable, Disable and Toggle affect future births only.
+
+The camera center selects the horizontal speed. A single surface can
+use several different speeds along its length. The emitter uses the
+rightmost enabled edge as its spawn limit. Existing particles keep their
+initial velocity. The emitter has no effect on the player's motion.
+
 ## Occupancy and TouchTest
 
 Every BaseTrigger exposes these signals through the editor and entity I/O.

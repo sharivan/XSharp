@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Entities.Objects;
@@ -93,6 +94,8 @@ internal static class LevelAnimationSmoke
     internal static int RunCurrentField(BaseEngine engine)
     {
         for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
+        var emitter = engine.Entities.OfType<CurrentParticles>().Single();
+        Require(emitter.Alive && emitter.Enabled && emitter.UpdateAfterCamera, "Inactive current particle source.");
         var fields = engine.Entities.OfType<TriggerPush>().ToArray();
         const PushExclusions excluded = PushExclusions.WallJump | PushExclusions.WallSlide | PushExclusions.GroundArmFiring;
         Require(fields.All(field => field.OnlyMoving && field.UpdateAfterCamera && field.ExcludedStates == excluded), "Unexpected current filters.");
@@ -118,11 +121,25 @@ internal static class LevelAnimationSmoke
             Require(player.Origin.X == 3750 + shift && player.Velocity.X == 0 && player.ExternalVelocity == Vector.NULL_VECTOR,
                 $"Current at {y} expected {shift}, got {player.Origin}, velocity {player.Velocity}.");
         }
-        // The native current reads the completed player coordinates, once.
+        // Force only the emitter's admission roll. The next draw selects row 78 (14 in a single half).
+        void Emit(Entity _) => engine.RNG.UpdateSeed(0x08E6);
+        void Suppress(Entity _) => engine.RNG.UpdateSeed(1);
+        emitter.ThinkEvent += Emit;
         Step(1087, -2);
+        emitter.ThinkEvent -= Emit;
+        emitter.ThinkEvent += Suppress;
+        var bubble = engine.Entities.OfType<CurrentParticle>().Single(p => p.Spawning);
+        var start = bubble.Origin;
+        Require(start.X.Floor() == System.Math.Min(4026, engine.Camera.Right.Floor() + 16) &&
+            start.Y.Floor() == 1166 && bubble.Drift == -2, $"Unexpected particle at {start}, speed {bubble.Drift}.");
         Require(player.Origin.Y >= 1088, "The entry probe did not reach the current.");
         Step(1136, -2);
+        Require(bubble.Alive && bubble.Origin == start && !bubble.Visible && bubble.FrameCounter == 1,
+            $"Unexpected particle initialization at {bubble.Origin}, age {bubble.FrameCounter}.");
         Step(1152, -2);
+        Require(bubble.Visible && bubble.Origin == start + (-2, 0) && bubble.CurrentAnimation.CurrentFrame == 3,
+            $"Unexpected first visible particle at {bubble.Origin}, age {bubble.FrameCounter}.");
+        emitter.ThinkEvent -= Suppress;
         var motor = engine.Entities.OfType<Breakable>().Single(e => e.TargetName == "lower_current_motor");
         Require(motor.Alive && motor.TryResolveWeaponDamage(new("ride_armor", "punch"), 1, out var damage)
             && damage == 16 && !motor.TryResolveWeaponDamage(new("buster"), 1, out _), "Wrong current motor damage policy.");
@@ -141,7 +158,11 @@ internal static class LevelAnimationSmoke
         {
             if (frame == 1)
             {
+                emitter.ThinkEvent += Emit;
                 Step(1151, 0);
+                emitter.ThinkEvent -= Emit;
+                Require(engine.Entities.OfType<CurrentParticle>().Single(p => p.Spawning).Origin.Y.Floor() == 1102,
+                    "A stopped lower motor still supplied particles.");
                 Require(player.Origin.Y >= 1152, "The exit probe did not cross into the disabled half.");
             }
             else if ((frame & 1) != 0) Step(1152, 0);
@@ -179,14 +200,23 @@ internal static class LevelAnimationSmoke
         restore(ram);
         Require(fields.All(f => !f.Enabled) && layout.GetMapFrom(upperPoint) == intactTile,
             "The flag must stop the upper current before its foreground changes.");
+        emitter.ThinkEvent += Emit;
         Step(1136, 0);
+        emitter.ThinkEvent -= Emit;
+        Require(!engine.Entities.OfType<CurrentParticle>().Any(p => p.Spawning),
+            "A particle spawned with both motors stopped.");
         Require(!upper.Alive && upper.RestorationUpdates == 2, "Motor countdown did not advance.");
         using var pendingScene = SaveScene();
+        var bubbleIndex = bubble.Index;
+        var bubbleStart = bubble.Origin;
         void FinishMotor()
         {
             for (int frame = 1; frame <= 2; frame++)
             {
                 BaseEngine.RunSingleFrame();
+                Require(engine.Entities[bubbleIndex] is CurrentParticle { Alive: true } particle &&
+                    particle.Origin == bubbleStart + (-2 * frame, 0) && particle.CurrentAnimation.CurrentFrame == 4,
+                    "A particle diverged during shutdown or save continuation.");
                 var tile = engine.World.ForegroundLayout.GetMapFrom(upperPoint);
                 var expected = frame == 2 ? replacement : intactTile;
                 Require(tile?.ID == expected?.ID && upper.RestorationUpdates == 2 - frame,

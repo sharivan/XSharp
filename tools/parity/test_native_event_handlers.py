@@ -254,6 +254,24 @@ class NativeEventHandlersTests(unittest.TestCase):
         self.assertEqual(read(0x04DC23, 29), bytes.fromhex(
             "AD FF 09 29 7F F0 15 AD DA 09 C9 10 F0 0E C9 12 F0 0A C9 4A F0 06 C9 4C F0 02 C9 2C 60"))
         self.assertEqual(read(0x04DB7E, 8), bytes.fromhex("AD F2 09 0D F4 09 F0 1D"))
+        # Camera, not player X, selects the rate and speed. Draw height only after allocation.
+        self.assertEqual([read(0x06E06F + 5*i, 1)[0] for i in range(9)],
+                         [255, 127, 63, 63, 31, 31, 15, 7, 255])
+        self.assertEqual(read(0x39BBF2, 12), bytes.fromhex("C2 20 AD 5D 1E 18 69 80 00 20 E0 BB"))
+        self.assertEqual(read(0x39BC0B, 15), bytes.fromhex("22 35 BE 04 2D 04 00 D0 64 22 59 D8 02 D0 5E"))
+        self.assertEqual(read(0x39BC41, 15), bytes.fromhex("AD 5D 1E 18 69 10 01 C9 BA 0F 90 03 A9 BA 0F"))
+        self.assertEqual(read(0x39BC6A, 12), bytes.fromhex("22 35 BE 04 2D 02 00 18 6D 00 00 9D"))
+        self.assertEqual(read(0x00F527 + 2*0x10, 2), bytes.fromhex("FF F5"))
+        self.assertEqual(read(0x00F5FF, 5), bytes.fromhex("22 63 F2 02 60"))
+        self.assertEqual(read(0x06D8DE + 4*0x10, 4), bytes.fromhex("18 1A 02 00"))
+        self.assertEqual(read(0x02F2AC + 8, 2), bytes.fromhex("FE F2"))
+        self.assertEqual(read(0x02F2FE, 28), bytes.fromhex(
+            "22 8A D5 02 B0 04 A5 03 D0 04 5C 28 D9 02 C6 03 22 4A B9 04 22 C2 D7 02 5C 36 D6 02"))
+        group = int.from_bytes(read(0x3F8000 + 3*0x1A, 3), "little")
+        script = group + int.from_bytes(read(group + 2*2, 2), "little")
+        self.assertEqual(script, 0x3FAB50)
+        self.assertEqual(read(script, 26), bytes.fromhex(
+            "05 00 0A 05 00 0B 05 00 0C 05 00 0B 05 00 07 05 00 08 05 00 09 05 80 08 F4 FF"))
         for offset, expected in [(0x06E02B, 0x1A), (0x06E033, 2), (0x06E03B, 0x11)]:
             self.assertEqual(read(offset + 3, 1), bytes([expected]))
         for index, y in enumerate((1120, 1184)):

@@ -313,7 +313,57 @@ Ordinary authored currents retain external velocity by default.
 test_native_event_handlers.py pins the call order, table and position
 write. PushTriggerTests covers reversed strip order, fractional shifts,
 velocity preservation, contact filters, outputs and save-state restoration.
-Particle timing and frame comparisons at solid walls remain open.
+Frame comparisons at solid walls remain open.
+
+### Giant Dam spray and the small effect pool
+
+The regular type-2 current handler at 39:BB7E tests player X in
+[3008,4352) and bits 0/1 of 1FE0. A blocked player push does not
+prevent 39:BBF2 from running. The emitter samples foreground camera
+left + 128, regardless of player Y, and looks up the last applicable
+06:E06B row. The table below uses decimal coordinates and speeds.
+
+| Camera center X | Drift per update | Mask on first random draw |
+| --- | ---: | ---: |
+| [3200,3328) | -0.25 | 127 |
+| [3328,3584) | -0.5 | 63 |
+| [3584,3712) | -1 | 31 |
+| [3712,3840) | -2 | 31 |
+| [3840,3968) | -4 | 15 |
+| [3968,4026) | -8 | 7 |
+
+A zero velocity skips the draw. At 39:BC0B, 04:BE35 must return zero
+after masking. Only then does 02:D859 search the 40 small-effect slots
+at 1818, stride 32. Allocation failure consumes the first draw only.
+39:BC41 clamps X to min(camera left + 272, 4026). 39:BC6A uses the
+next draw masked by active height minus one. Both motors give Y in
+[1088,1216), the upper motor alone [1088,1152), and the lower alone
+[1152,1216). Integer writes preserve both slot fractions.
+
+The effect pass at 00:DB07 precedes the type-2 pass. The first effect
+dispatch is therefore on the following regular update. Effect 10 goes
+through 00:F5FF to 02:F263. Selector 10 at 06:D91E selects animation
+group 1A, script 2. The initialization pass sets the pose without
+movement. Script 3F:AB50 has five ticks per image. Images 10,11,12,11
+(decimal) lead into a repeating 7,8,9,8 cycle. The negative loop offset
+is relative to the end of the last triplet.
+
+Movement state 08 at 02:F2FE checks the old position against the
+64-pixel margin via 02:D58A and retires on an expired FF countdown.
+It then decrements the timer, advances animation, integrates the
+original horizontal speed with zero acceleration and checks visibility
+after movement using the 32-pixel margin at 02:D636. This permits at
+most 255 moves. No additional velocity lookup occurs on strip changes.
+
+The regeneration hook links a single env_current_particles to both
+sets of trigger_push volumes. XSharp uses the actual viewport center and
+right edge + 16 on non-native viewports. Its six generated water highlights
+are an approximation. No pixel, palette or uninterrupted movie equivalence
+is claimed. The emitter uses the player interval and enabled rows, without
+emulating contention for the original type-2 activation marker slot.
+CurrentParticleTests covers pool pressure, RNG consumption, fractional
+reuse, the full pose cycle and expiry. LevelSmoke exercises the two motor
+states, both motors off, and save continuation of an existing particle.
 
 03:C7B3 group 3 allocates two 1A receivers using rows 12 and 11 at
 06:BE51 + 16 * index. They share 07:B9C5 and set separate flags at

@@ -103,7 +103,7 @@ public abstract partial class BaseEngine
         if (AssetExistsForPrecache("Weapons/X3/TriadThunderX3.json"))
             CapsuleAtlasPresentation.Precache(this, "TriadThunderX3", TriadThunderSheet, 11, 48, category: "Weapons");
         else
-            CreateGeneratedWeaponSheet(TriadThunderSheet, 48, 192, TriadPixel);
+            CreateGeneratedSpriteSheet(TriadThunderSheet, 48, 192, TriadPixel);
     }
 
     private static int TriadPixel(int frame, int x, int y)
