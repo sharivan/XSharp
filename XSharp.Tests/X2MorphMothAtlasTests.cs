@@ -1,5 +1,3 @@
-using System.Buffers.Binary;
-using System.IO.Compression;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
@@ -17,7 +15,7 @@ public sealed class X2MorphMothAtlasTests
     {
         using var stream = typeof(MorphMothAtlas).Assembly.GetManifestResourceStream("XSharp.Bosses.X2.Assets.MorphMoth.png");
         Assert.NotNull(stream);
-        var pixels = ReadSheet(stream);
+        var pixels = RgbSheetReader.Read(stream, 315, 701);
         var texture = new Mock<ITexture>();
         texture.SetupGet(t => t.Width).Returns(315);
         texture.SetupGet(t => t.Height).Returns(701);
@@ -74,64 +72,5 @@ public sealed class X2MorphMothAtlasTests
         // Independently decoded X2 $4A, $4B and $73 resources. See review/morph-moth/Art.md.
         Assert.Equal("F335E6CC82F27FB615C1D8E0FB70FBBD010B102E2AB67E01F2CE8F33110BA4D2",
             Convert.ToHexString(SHA256.HashData(verified.ToArray())));
-    }
-
-    // Project sheet is 8-bit RGB, using Sub, Up and Paeth filters.
-    private static int[] ReadSheet(Stream source)
-    {
-        using var data = new MemoryStream();
-        Span<byte> header = stackalloc byte[8];
-        source.ReadExactly(header);
-        while (true)
-        {
-            source.ReadExactly(header);
-            int length = BinaryPrimitives.ReadInt32BigEndian(header);
-            byte[] chunk = new byte[length];
-            source.ReadExactly(chunk);
-            source.ReadExactly(header[..4]);
-            if (header[4..].SequenceEqual("IHDR"u8))
-            {
-                Assert.Equal(315, BinaryPrimitives.ReadInt32BigEndian(chunk));
-                Assert.Equal(701, BinaryPrimitives.ReadInt32BigEndian(chunk.AsSpan(4)));
-                Assert.Equal(2, chunk[9]);
-            }
-            if (header[4..].SequenceEqual("IDAT"u8)) data.Write(chunk);
-            if (header[4..].SequenceEqual("IEND"u8)) break;
-        }
-
-        const int stride = 315 * 3;
-        byte[] rgb = new byte[701 * stride];
-        data.Position = 0;
-        using var decoded = new ZLibStream(data, CompressionMode.Decompress);
-        for (int row = 0; row < rgb.Length; row += stride)
-        {
-            int filter = decoded.ReadByte();
-            decoded.ReadExactly(rgb.AsSpan(row, stride));
-            for (int i = row; i < row + stride; i++)
-            {
-                int left = i >= row + 3 ? rgb[i - 3] : 0;
-                int above = row > 0 ? rgb[i - stride] : 0;
-                int corner = row > 0 && i >= row + 3 ? rgb[i - stride - 3] : 0;
-                int predictor = filter switch
-                {
-                    1 => left,
-                    2 => above,
-                    4 => Paeth(left, above, corner),
-                    _ => throw new InvalidDataException()
-                };
-                rgb[i] = unchecked((byte)(rgb[i] + predictor));
-            }
-        }
-        var pixels = new int[315 * 701];
-        for (int i = 0; i < pixels.Length; ++i)
-            pixels[i] = rgb[3 * i] << 16 | rgb[3 * i + 1] << 8 | rgb[3 * i + 2];
-        return pixels;
-    }
-
-    private static int Paeth(int a, int b, int c)
-    {
-        int p = a + b - c;
-        int da = System.Math.Abs(p - a), db = System.Math.Abs(p - b), dc = System.Math.Abs(p - c);
-        return da <= db && da <= dc ? a : db <= dc ? b : c;
     }
 }

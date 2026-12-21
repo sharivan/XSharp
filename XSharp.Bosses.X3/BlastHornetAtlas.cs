@@ -9,10 +9,10 @@ public static class BlastHornetAtlas
 {
     internal const string Sheet = "X3.BlastHornet";
 
-    // This sheet combines several OBJ banks. Match RGB555 to $0C:E9A0/E9C0,
-    // using the nearest opaque entry for shades unique to the sheet.
+    // Stage palette $EC starts at $0C:E9A8. Keep the body row's original
+    // OBJ slots for both RGB variants. Zero leaves effect-only colors alone.
     public static ReadOnlySpan<byte> FlashIndices =>
-        [12, 3, 3, 3, 1, 1, 11, 2, 2, 10, 10, 13, 1, 8, 11, 8, 4, 9, 8, 7, 14, 7, 5, 10, 7, 15, 14, 13, 6, 5, 13, 6, 9, 12, 5, 15, 6, 12, 5];
+        [0, 15, 15, 0, 13, 13, 7, 14, 14, 6, 6, 0, 0, 0, 0, 4, 0, 5, 4, 0, 10, 3, 0, 0, 3, 0, 0, 9, 0, 0, 9, 2, 0, 8, 1, 11, 2, 8, 1];
 
     public readonly record struct Cut(int X, int Y, int Width, int Height,
         int HotspotX, int HotspotY, bool Right = false);
@@ -94,18 +94,20 @@ public static class BlastHornetAtlas
         _ => Empty
     };
 
+    public static ReadOnlySpan<int> SheetRgb =>
+    [
+        0x0040E0, 0x101810, 0x181818, 0x202020, 0x203850, 0x203858, 0x205890, 0x206850,
+        0x286850, 0x3080C0, 0x3080C8, 0x3898E0, 0x404040, 0x503000, 0x800000, 0x805000,
+        0x808080, 0x80C0E0, 0x885000, 0x988040, 0xB07000, 0xC03040, 0xC0C0C0, 0xC82868,
+        0xC83040, 0xE03000, 0xE07818, 0xE0A820, 0xE0D880, 0xE0E0E0, 0xE8A820, 0xF06080,
+        0xF078B8, 0xF0C850, 0xF0E0A0, 0xF0F0F0, 0xF86088, 0xF8C850, 0xF8E0A8
+    ];
+
     internal static void Precache(BaseEngine engine)
     {
         // The source is opaque RGB. Omit the teal key ($008080) so it maps to
         // transparent index zero. Retain the two sets of slightly different shades.
-        int[] rgb =
-        [
-            0x0040E0, 0x101810, 0x181818, 0x202020, 0x203850, 0x203858, 0x205890, 0x206850,
-            0x286850, 0x3080C0, 0x3080C8, 0x3898E0, 0x404040, 0x503000, 0x800000, 0x805000,
-            0x808080, 0x80C0E0, 0x885000, 0x988040, 0xB07000, 0xC03040, 0xC0C0C0, 0xC82868,
-            0xC83040, 0xE03000, 0xE07818, 0xE0A820, 0xE0D880, 0xE0E0E0, 0xE8A820, 0xF06080,
-            0xF078B8, 0xF0C850, 0xF0E0A0, 0xF0F0F0, 0xF86088, 0xF8C850, 0xF8E0A8
-        ];
+        var rgb = SheetRgb;
         var palette = new Color[rgb.Length + 1];
         palette[0] = Color.Transparent;
         for (int i = 0; i < rgb.Length; i++)
@@ -114,7 +116,7 @@ public static class BlastHornetAtlas
         var sheet = engine.CreateSpriteSheet(Sheet, true, true);
         var frames = new Dictionary<Cut, SpriteSheet.Frame>();
         sheet.CurrentPalette = engine.PrecachePalette(Sheet, palette);
-        X3DynamicBossAtlas.PrecacheFlash(engine, Sheet, FlashIndices, palette.Length);
+        X3DynamicBossAtlas.PrecacheFlash(engine, Sheet, FlashIndices, palette);
         sheet.CurrentTexture = engine.CreateImageTextureFromEmbeddedResource(
             typeof(BlastHornetAtlas).Assembly, "BlastHornet.png");
         try

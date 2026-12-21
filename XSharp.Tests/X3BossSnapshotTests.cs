@@ -15,6 +15,64 @@ public sealed class X3BossSnapshotTests
         }
     }
 
+    [Fact]
+    public void EmbeddedBossFramesOnlyFlashBodyAndWingColors()
+    {
+        Check("BlastHornet", 538, 308, BlastHornetAtlas.SheetRgb, BlastHornetAtlas.FlashIndices,
+            Enumerable.Range(4, 24).Select(BlastHornetAtlas.Body).Concat(Enumerable.Range(0, 3).Select(BlastHornetAtlas.Wings))
+                .Select(c => (c.X, c.Y, c.Width, c.Height)));
+        Check("BlizzardBuffalo", 662, 287, BlizzardBuffaloAtlas.SheetRgb, BlizzardBuffaloAtlas.FlashIndices,
+            Enumerable.Range(0, 19).Select(BlizzardBuffaloAtlas.Body).Select(c => (c.X, c.Y, c.Width, c.Height)));
+
+        static void Check(string name, int width, int height, ReadOnlySpan<int> rgb, ReadOnlySpan<byte> indices,
+            IEnumerable<(int X, int Y, int Width, int Height)> cuts)
+        {
+            using var stream = typeof(BlastHornetAtlas).Assembly.GetManifestResourceStream($"XSharp.Bosses.X3.Assets.{name}.png");
+            Assert.NotNull(stream);
+            var pixels = RgbSheetReader.Read(stream, width, height);
+            var body = new HashSet<int>();
+            foreach (var cut in cuts)
+                for (int y = cut.Y; y < cut.Y + cut.Height; y++)
+                    for (int x = cut.X; x < cut.X + cut.Width; x++)
+                        body.Add(pixels[y * width + x]);
+            body.Remove(0x008080);
+            Assert.Equal(24, body.Count);
+            Assert.Equal(rgb.Length, indices.Length);
+            for (int i = 0; i < rgb.Length; i++)
+                Assert.Equal(body.Remove(rgb[i]), indices[i] != 0);
+            Assert.Empty(body);
+        }
+    }
+
+    [SourceFact]
+    public void X3BossFlashUsesIndicesFromTheStagePaletteDescriptors()
+    {
+        var rom = XSharp.Tools.Enemies.RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        var resources = XSharp.Tools.Enemies.SpriteExtractor.ResourceContexts(rom).Values.SelectMany(r => r).ToArray();
+        Check(1, 0xEC, BlastHornetAtlas.SheetRgb, BlastHornetAtlas.FlashIndices);
+        Check(2, 0xFC, BlizzardBuffaloAtlas.SheetRgb, BlizzardBuffaloAtlas.FlashIndices);
+
+        void Check(int stage, int palette, ReadOnlySpan<int> rgb, ReadOnlySpan<byte> indices)
+        {
+            Assert.Contains(resources, r => r.Level == stage && r.PaletteBindingValid && r.PaletteIndex == palette);
+            var (address, _) = XSharp.Tools.Enemies.SpriteExtractor.ReadPalette(rom, palette);
+            var lookup = new Dictionary<int, int>();
+            for (int slot = 1; slot < 16; slot++)
+            {
+                int word = rom.Number(address + 2 * slot, 2);
+                int color = ((word & 31) << 19) | (((word >> 5) & 31) << 11) | (((word >> 10) & 31) << 3);
+                // The sheets also contain variants with four red and blue bits.
+                foreach (int key in new[] { color, color & 0xF0F8F0 })
+                {
+                    if (lookup.TryGetValue(key, out int other)) Assert.Equal(slot, other);
+                    lookup[key] = slot;
+                }
+            }
+            for (int i = 0; i < rgb.Length; i++)
+                Assert.Equal(lookup.GetValueOrDefault(rgb[i]), (int)indices[i]);
+        }
+    }
+
     [SourceFact]
     public void DamagePaletteAndGlobalClockBranchMatchX3()
     {
@@ -53,7 +111,7 @@ public sealed class X3BossSnapshotTests
         foreach (var indices in new[] { BlastHornetAtlas.FlashIndices.ToArray(), BlizzardBuffaloAtlas.FlashIndices.ToArray() })
         {
             Assert.Equal(39, indices.Length);
-            Assert.All(indices, index => Assert.InRange((int)index, 1, 15));
+            Assert.All(indices, index => Assert.InRange((int)index, 0, 15));
         }
     }
 

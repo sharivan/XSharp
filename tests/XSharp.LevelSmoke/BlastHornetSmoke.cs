@@ -94,6 +94,9 @@ internal static class BlastHornetSmoke
         lemon.Spawn();
         Until(() => boss.Health < 32, 12, "The X3 buster missed Hornet during windup.");
         Require(boss.Health == 31 && boss.Control.Health == 31, "One lemon must remove one HP.");
+        Require(boss.Palette.Name == "X3.BlastHornet.Hit" &&
+            boss.Palette.GetColor(2).R == 136 && boss.Palette.GetColor(1).B == 224,
+            "Hornet body slot 15 or separate effect color changed.");
         WaitFor(Phase.Dive, 100);
         var launch = boss.Control.Origin;
         Tick();

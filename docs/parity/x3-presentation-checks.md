@@ -11,18 +11,34 @@ is transparent. XSharp keeps the ordinary animation palette current while
 the flash is displayed.
 
 The eight Maverick controllers supply their own recovery timers, including
-changes during weakness reactions. Hornet and Buffalo combine multiple OBJ
-banks into 39 visible sheet indices. Each index maps to an opaque bank-zero
-entry using the closest RGB555 shade of the two candidate source rows
-($0C:E9A0/E9C0 and $0C:EAC0/EAE0 respectively). This is approximate when
-the authored sheet has changed or merged a shade. The other six packaged
-boss atlases use 16 entries each.
+changes during weakness reactions. Hornet and Buffalo each have 39 visible
+colors in a combined sheet. To find their body slots, follow the graphics
+load record into the palette table at $86:8180. The table entry is a bank
+$86 pointer to a length byte followed by the low word of the bank $0C
+color data. Do not round that pointer down to a 32-byte boundary. Doing so
+shifted every body index by four entries.
 
-X3BossSnapshotTests checks the X3 ROM branch and colors when XSHARP_TEST_ROM_X3
-is present, and exercises all 256 starting phases. BlastHornetSmoke checks
-the palette selected by the running actor at nonlethal buster contacts and
-over the following four updates. Full pixel comparisons of all eight fights
-remain open.
+| Stage | Load record | Graphics | Palette offset | Descriptor | Body row | Other row |
+| --- | --- | --- | --- | --- | --- | --- |
+| Blast Hornet | $88:89CF | $23 | $EC | $86:8579 | $0C:E9A8 | $0C:E9C8 |
+| Blizzard Buffalo | $88:8A4A | $5A | $FC | $86:85A5 | $0C:EAC8 | $0C:EAE8 |
+
+Each descriptor loads 32 colors. For each body slot 1 through 15, match
+both RGB555 expanded by a left shift and the sheet variant with the low
+red and blue bits cleared (RGB mask F0F8F0). This identifies all 24 body
+shades of each sheet unambiguously, including Hornet's separate wings.
+FlashIndices uses zero to retain the original sheet color for the other
+15 entries. Transparent index zero remains transparent. The other six
+packaged boss atlases use 16 entries each.
+
+X3BossSnapshotTests checks the X3 ROM branch, stage records and colors
+when XSHARP_TEST_ROM_X3 is present. Without an external ROM it still checks
+all 256 starting phases and the color coverage of the embedded body and
+wing rectangles. BlastHornetSmoke and BlizzardBuffaloSmoke check the
+runtime palette at nonlethal buster contacts, sample a body color and
+an independent effect color on the first hit, and observe four consecutive
+updates after selected hits. This verifies color-to-slot mapping on the supplied
+sheets. Full pixel comparisons of all eight fights remain open.
 
 ## Horizontal air dash and damage poses
 

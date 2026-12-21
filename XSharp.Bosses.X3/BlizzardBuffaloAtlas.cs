@@ -9,9 +9,10 @@ public static class BlizzardBuffaloAtlas
 {
     internal const string Sheet = "X3.BlizzardBuffalo";
 
-    // Match the colors of the combined atlas to $0C:EAC0/EAE0 (see Hornet).
+    // Stage palette $FC starts at $0C:EAC8. Keep the body row's original
+    // OBJ slots for both RGB variants. Zero leaves effect-only colors alone.
     public static ReadOnlySpan<byte> FlashIndices =>
-        [14, 13, 3, 2, 2, 1, 10, 7, 7, 9, 10, 10, 6, 6, 8, 1, 1, 7, 5, 11, 9, 5, 5, 6, 11, 8, 5, 8, 12, 12, 2, 10, 10, 9, 15, 14, 4, 1, 2];
+        [10, 9, 15, 14, 14, 13, 0, 3, 3, 0, 6, 6, 2, 2, 0, 12, 12, 0, 0, 7, 5, 1, 1, 0, 7, 4, 0, 4, 8, 8, 11, 0, 0, 0, 0, 0, 0, 0, 0];
 
     public readonly record struct Cut(int X, int Y, int Width, int Height,
         int HotspotX, int HotspotY, bool Right = false);
@@ -108,18 +109,20 @@ public static class BlizzardBuffaloAtlas
         _ => Empty
     };
 
+    public static ReadOnlySpan<int> SheetRgb =>
+    [
+        0x0070B0, 0x00D0F0, 0x102030, 0x303850, 0x303858, 0x506080, 0x5068E0, 0x601070,
+        0x601078, 0x7080E0, 0x801820, 0x801828, 0x8048A0, 0x8048A8, 0x8898E0, 0xA0A8C0,
+        0xA0A8C8, 0xA8B0E0, 0xB8F8F8, 0xC01040, 0xC08800, 0xC088E0, 0xC088E8, 0xC0C8E0,
+        0xC81040, 0xE0E040, 0xE0E0E0, 0xE8E040, 0xF050A0, 0xF050A8, 0xF0F0F0,
+        0x704030, 0x883808, 0xC07010, 0xE0C038, 0xF0E8C8, 0x888888, 0xC0C0C0, 0xF8F8F8
+    ];
+
     internal static void Precache(BaseEngine engine)
     {
         // Retain both color sets in the supplied sheet. The opaque teal key
         // ($008080) is absent and maps to transparent index zero.
-        int[] rgb =
-        [
-            0x0070B0, 0x00D0F0, 0x102030, 0x303850, 0x303858, 0x506080, 0x5068E0, 0x601070,
-            0x601078, 0x7080E0, 0x801820, 0x801828, 0x8048A0, 0x8048A8, 0x8898E0, 0xA0A8C0,
-            0xA0A8C8, 0xA8B0E0, 0xB8F8F8, 0xC01040, 0xC08800, 0xC088E0, 0xC088E8, 0xC0C8E0,
-            0xC81040, 0xE0E040, 0xE0E0E0, 0xE8E040, 0xF050A0, 0xF050A8, 0xF0F0F0,
-            0x704030, 0x883808, 0xC07010, 0xE0C038, 0xF0E8C8, 0x888888, 0xC0C0C0, 0xF8F8F8
-        ];
+        var rgb = SheetRgb;
         var palette = new Color[rgb.Length + 1];
         palette[0] = Color.Transparent;
         for (int i = 0; i < rgb.Length; i++)
@@ -128,7 +131,7 @@ public static class BlizzardBuffaloAtlas
         var sheet = engine.CreateSpriteSheet(Sheet, true, true);
         var frames = new Dictionary<Cut, SpriteSheet.Frame>();
         sheet.CurrentPalette = engine.PrecachePalette(Sheet, palette);
-        X3DynamicBossAtlas.PrecacheFlash(engine, Sheet, FlashIndices, palette.Length);
+        X3DynamicBossAtlas.PrecacheFlash(engine, Sheet, FlashIndices, palette);
         sheet.CurrentTexture = engine.CreateImageTextureFromEmbeddedResource(
             typeof(BlizzardBuffaloAtlas).Assembly, "BlizzardBuffalo.png");
         try

@@ -391,8 +391,22 @@ internal static class BlizzardBuffaloSmoke
             Require(boss.Health == hp - 1 && boss.Control.Health == hp - 1,
                 "The X3 buster did not debit exactly one HP.");
             if (hp > 1)
+            {
                 Require(boss.Control.Receiver == 1 && boss.Control.FlashTicks > 0,
                     "A nonlethal hit failed to activate Buffalo's flash receiver.");
+                Require(boss.Palette.Name == "X3.BlizzardBuffalo.Hit", "No immediate damage flash.");
+                if (hp == 32)
+                {
+                    Require(boss.Palette.GetColor(1).R == 176 && boss.Palette.GetColor(19).R == 184,
+                        "Buffalo body slot 10 or separate effect color changed.");
+                    for (int i = 0; i < 4; i++)
+                    {
+                        Tick();
+                        string expectedBank = (player.X3LogicCounter & 2) == 0 ? "X3.BlizzardBuffalo.Hit" : "X3.BlizzardBuffalo";
+                        Require(boss.Palette.Name == expectedBank, $"Wrong damage bank at {player.X3LogicCounter}.");
+                    }
+                }
+            }
         }
         int defeated = frame;
         Require(firstIce > recovered && boss.Control.State == Phase.Defeated && boss.Exploding &&
