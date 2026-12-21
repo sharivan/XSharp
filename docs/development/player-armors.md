@@ -1659,7 +1659,11 @@ The unit tests move X without stepping the effect and check fractional position
 and timer stability for both body variants. LevelSmoke --room-doors checks the
 last X3 crossing in each stage with the barrier active and samples position,
 parent, visibility and animation across a mid-crossing save and restore.
-Earlier doors still exercise the unshielded path.
+Earlier doors still exercise the unshielded path. The X3/01 checkpoint 2
+`--blast-hornet` run also activates the normal barrier before entering the
+boss room. Both scenarios check ownership and exact fixed-point and rendered
+positions on each update while X crosses the door, including opening and
+closing. The boss replay continues through the handoff to the introduction.
 
 Thirteen 64x64 images are packaged in the common
 resource-only assembly so that mixed equipment needs no X3 executable module.

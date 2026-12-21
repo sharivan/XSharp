@@ -34,6 +34,7 @@ internal static class BlastHornetSmoke
         Require(door.Origin == new Vector(7928, 2199) && door.State == BossDoorState.READY &&
             boss.Origin == new Vector(8096, 2208) && !boss.Alive && !boss.Spawning, "Missing dormant $53 or second door.");
 
+        DoorReplay.ActivateBarrier(engine, enhanced: false);
         DoorReplay? capture = null;
         input(Keys.RIGHT);
         try { Until(() => door.State == BossDoorState.OPENING, 180, "X did not reach the second door."); }
@@ -268,6 +269,7 @@ internal static class BlastHornetSmoke
             BaseEngine.RunSingleFrame();
             X3BossFlashCheck.Verify(boss, previous, boss.Control.FlashTicks, player.X3LogicCounter);
             frame++;
+            if (player.CrossingBossDoor) DoorReplay.CheckBarrier(engine);
             capture?.Record(engine);
             if (arrived)
                 Require(camera.LeftTop == new Vector(7936, 2048), "Camera left the destination room after crossing.");
