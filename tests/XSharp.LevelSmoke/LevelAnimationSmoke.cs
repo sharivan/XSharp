@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Text;
 using System.Text.Json;
 using XSharp.Enemies.X2;
@@ -10,6 +11,7 @@ using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Entities.Triggers;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Games;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Gameplay.X2;
 
@@ -613,6 +615,39 @@ internal static class LevelAnimationSmoke
     }
 
     // Check the gun table against the captured player, independently of replay timing.
+    private static void CheckCatfishProjectiles(BaseEngine engine, ReadOnlySpan<byte> ram, int sample)
+    {
+        var rounds = engine.Entities.OfType<Sprite>()
+            .Where(e => e is XSharp.Enemies.X3.CrablasterShot or XSharp.Enemies.X3.HeadGunnerShot)
+            .Where(e => (e.Alive || e.Spawning) && !e.MarkedToRemove).ToList();
+        for (int slot = 0x1318; slot < 0x1518; slot += 64)
+        {
+            if (ram[slot] == 0) continue;
+
+            var pool = SnesObjectPoolController.X3EnemyProjectiles(engine).Pool;
+            var shot = rounds.SingleOrDefault(e => pool.TryGetOwnedSlot(e.Index, out var record) && record.Address == slot)
+                ?? throw new InvalidDataException($"Missing enemy projectile at {sample} in slot {slot:X4}.");
+            rounds.Remove(shot);
+            var data = ram[slot..];
+            bool pending = data[1] == 0;
+            Require(data[10] == (shot is XSharp.Enemies.X3.CrablasterShot ? 9 : 11) &&
+                pending == shot.Spawning && shot.Origin == new Vector(Position(data[4..]), Position(data[7..])),
+                $"Projectile at {sample} in slot {slot:X4} has wrong type, spawn phase or origin ({shot.Origin}).");
+            if (pending) continue;
+
+            var velocity = new Vector(FixedSingle.FromSubpixels(BinaryPrimitives.ReadInt16LittleEndian(data[26..])),
+                FixedSingle.FromSubpixels(-BinaryPrimitives.ReadInt16LittleEndian(data[28..])));
+            Require(shot.Velocity == velocity && shot.CurrentAnimation?.CurrentFrame == (data[23] & 127),
+                $"Projectile at {sample} in slot {slot:X4} has velocity {shot.Velocity} and image {shot.CurrentAnimation?.CurrentFrame}.");
+            if (data[1] == 4)
+                Require(!shot.Visible && !shot.CheckTouchingEntities, $"Projectile still active at {sample} in slot {slot:X4}.");
+        }
+        Require(rounds.Count == 0, $"Unexpected enemy projectiles at {sample}.");
+
+        static FixedSingle Position(ReadOnlySpan<byte> field) =>
+            FixedSingle.FromPixelsAndSubPixels(BinaryPrimitives.ReadUInt16LittleEndian(field[1..]), field[0]);
+    }
+
     private static void CheckCatfishDrillLaunches(byte[] scene)
     {
         const int stride = 8192;
@@ -667,7 +702,7 @@ internal static class LevelAnimationSmoke
         var bounds = engine.Entities.OfType<X3CameraBoundsController>().Single();
         Require(!compareControllers || engine.UseOriginalObjectSlots,
             "Catfish controller comparison requires --original-object-slots for retained positions.");
-        int last = compareControllers ? 1013 : 537;
+        int last = compareControllers ? movie.FrameCount : 537;
         Require(scene.Length >= (last + 1) * 8192 && movie.FrameCount >= last, "Incomplete Catfish reference.");
         for (int i = 0; i <= last; i++)
         {
@@ -677,7 +712,8 @@ internal static class LevelAnimationSmoke
             if (compareControllers && i >= 242)
             {
                 bool held = scene[i * 8192 + 0x9CB] == scene[(i - 1) * 8192 + 0x9CB];
-                Require(engine.Demo.TaskHeld == held && engine.FrameCounter == before + (held ? 0 : 1),
+                Require(engine.Demo.TaskHeld == held && engine.FrameCounter == before + (held ? 0 : 1) &&
+                    engine.Player.X3LogicCounter == scene[i * 8192 + 0x9CC],
                     $"Catfish task clock differs at {i}.");
             }
             Require(engine.Demo.Position == i, $"Input count mismatch at {i}.");
@@ -741,24 +777,33 @@ internal static class LevelAnimationSmoke
                         crab.AttackTicks == ram[0xD8F] && crab.ActionCode == ram[0xD5A],
                         $"Crablaster at {i} has {crab.Origin} {crab.Health}/{crab.DrillTicks}/{crab.AttackTicks}/{crab.ActionCode}.");
             }
-            if (i >= 553)
+            if (compareControllers) CheckCatfishProjectiles(engine, ram, i);            if (i >= 553)
             {
                 var shot = engine.Entities.OfType<XSharp.Engine.Entities.Weapons.X3TornadoFangWeapon>()
                     .SingleOrDefault(e => e.Alive && !e.MarkedToRemove);
-                Require((shot != null) == (ram[0x10D8] != 0), $"Catfish drill lifetime differs at {i}.");
+                // The firing pass reserves the next slot before the old drill
+                // can retire in the weapon pass. Follow the occupied record.
+                int slot = ram[0x10D8] != 0 ? 0x10D8 : 0x1118;
+                Require((shot != null) == (ram[slot] != 0), $"Catfish drill lifetime differs at {i}.");
                 if (shot != null)
                 {
+                    var pool = engine.Entities.OfType<SnesObjectPoolController>().Single(p => p.StartAddress == 0x10D8);
+                    Require(ram[slot + 10] == 14 && pool.Pool.TryGetOwnedSlot(shot.Index, out var owned) &&
+                        owned.Address == slot, $"Wrong Tornado Fang slot at {i}, expected {slot:X4}.");
                     var drill = shot.OrdinaryState;
+                    Require(drill.Animation == word(i, slot + 20) && drill.Remaining == ram[slot + 19] &&
+                        drill.Image == (ram[slot + 23] & 127),
+                        $"Drill animation at {i} is {drill.Animation:X4}/{drill.Remaining}/{drill.Image}, expected {word(i, slot + 20):X4}/{ram[slot + 19]}/{ram[slot + 23] & 127}.");
                     var expected = new Vector(
-                        XSharp.Math.Fixed.FixedSingle.FromPixelsAndSubPixels(word(i, 0x10DD), ram[0x10DC]),
-                        XSharp.Math.Fixed.FixedSingle.FromPixelsAndSubPixels(word(i, 0x10E0), ram[0x10DF]));
-                    Require(drill.Alive == (ram[0x10D9] != 10) && drill.Contacts == ram[0x10FF] &&
-                        drill.MotionRow == ram[0x10DB] && drill.MotionTimer == ram[0x1113] &&
-                        drill.Vx == (short)word(i, 0x10F2) && drill.NativeVy == (short)word(i, 0x10F4),
+                        XSharp.Math.Fixed.FixedSingle.FromPixelsAndSubPixels(word(i, slot + 5), ram[slot + 4]),
+                        XSharp.Math.Fixed.FixedSingle.FromPixelsAndSubPixels(word(i, slot + 8), ram[slot + 7]));
+                    Require(drill.Alive == (ram[slot + 1] != 10) && drill.Contacts == ram[slot + 39] &&
+                        drill.MotionRow == ram[slot + 3] && drill.MotionTimer == ram[slot + 59] &&
+                        drill.Vx == (short)word(i, slot + 26) && drill.NativeVy == (short)word(i, slot + 28),
                         $"Drill at {i} has live={drill.Alive}, contacts={drill.Contacts}, row/timer={drill.MotionRow}/{drill.MotionTimer}, velocity={drill.Vx}/{drill.NativeVy}.");
-                    Require(shot.Origin == expected && drill.Phase == ram[0x10DA] && drill.Disabled == ram[0x1108] &&
-                        drill.Timer == ram[0x110F] && drill.Admission == ram[0x1112],
-                        $"Drill at {i} has {shot.Origin} {drill.Phase}/{drill.Disabled}/{drill.Timer}/{drill.Admission}, expected {expected} {ram[0x10DA]}/{ram[0x1108]}/{ram[0x110F]}/{ram[0x1112]}.");
+                    Require(shot.Origin == expected && drill.Phase == ram[slot + 2] && drill.Disabled == ram[slot + 48] &&
+                        drill.Timer == ram[slot + 55] && drill.Admission == ram[slot + 58],
+                        $"Drill at {i} has {shot.Origin} {drill.Phase}/{drill.Disabled}/{drill.Timer}/{drill.Admission}, expected {expected} {ram[slot + 2]}/{ram[slot + 48]}/{ram[slot + 55]}/{ram[slot + 58]}.");
                 }
                 Require(engine.Player.Health == ram[0x9FF], $"Catfish HP differs at {i}.");
             }
@@ -803,7 +848,7 @@ internal static class LevelAnimationSmoke
                     // X3 keeps 14/01 throughout the dash. The $3F:D03E sequence marks active frames.
                     (0x14, 1) => (ram[0x9E7] & 0xC0) == 0 ? PlayerState.PRE_DASH : PlayerState.DASH,
                     (4, 0 or 2) => PlayerState.WALK,
-                    (0x20, 0) => PlayerState.POST_DASH,
+                    (0x20, 0 or 1) => PlayerState.POST_DASH,
                     (8, 0 or 2) => PlayerState.FALL,
                     (6, 0) => PlayerState.JUMP,
                     (6, 2) => (ram[0x9EF] & 127) is 0x19 or 0x22 ? PlayerState.GOING_UP : PlayerState.JUMP,

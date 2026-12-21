@@ -311,7 +311,7 @@ public class SpriteCollider
         LeftCollider = ((box.Left, box.Origin.Y), (0, box.Mins.Y + headHeight - 1), (1, box.Maxs.Y - legsHeight - 1));
         UpCollider = ((box.Origin.X, box.Top - 1), (box.Mins.X, 0), (box.Maxs.X, 1));
         RightCollider = ((box.Right + 1, box.Origin.Y), (-1, box.Mins.Y + headHeight - 1), (0, box.Maxs.Y - legsHeight - 1));
-        // Native X2 checks center, left and right integer pixels, including +halfWidth.
+        // Native floor checks sample both endpoints, including +halfWidth.
         // A half-open box otherwise misses that final pixel at a platform's left edge.
         FixedSingle floorRightExtension = checkCollisionWithWorld && Owner?.UseInclusiveWorldFloorProbes == true ? STEP_SIZE : 0;
         DownCollider = ((box.Origin.X, box.Bottom), (box.Mins.X, -1), (box.Maxs.X + floorRightExtension, 0));

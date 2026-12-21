@@ -434,6 +434,13 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     private int wallSlideFrameCounter;
     // Keep the serialized field name used by earlier X1 saves.
     private byte x1WallDustPhase = 0;
+    private byte x3LogicPhase;
+
+    /// <summary>X3's $09CC gameplay counter relative to the imported scene.</summary>
+    public byte X3LogicCounter => unchecked((byte)(Engine.FrameCounter + x3LogicPhase));
+
+    internal void AlignX3LogicClock(byte counter) =>
+        x3LogicPhase = unchecked((byte)(counter - Engine.FrameCounter));
 
     /// <summary>X1's $0B9C logic clock, including the imported replay phase.</summary>
     public byte X1LogicCounter => unchecked((byte)(Engine.FrameCounter + x1WallDustPhase));

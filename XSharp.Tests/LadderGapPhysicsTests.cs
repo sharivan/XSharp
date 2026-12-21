@@ -1173,7 +1173,7 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     [InlineData("common", 0)]
     [InlineData("x1", 0)]
     [InlineData("x2", 1)]
-    [InlineData("x3", 0)]
+    [InlineData("x3", 1)]
     public void NativeFloorPixelOnlyExtendsTheSelectedWorldDownProbe(string profile, int extension)
     {
         var player = StandingPlayer(PlayerPhysicsProfile.FromName(profile));
@@ -1550,6 +1550,35 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
             Assert.True(FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()) == player.Velocity.X, frame + " VX");
             Assert.True(-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()) == player.Velocity.Y, frame + " VY");
         }
+    }
+
+    [Fact]
+    public void CatfishWalkUsesTheLastRightFootPixelBeforeRequestingFall()
+    {
+        // X3 Catfish opening 1064..1067, translated by (-1408, -1856).
+        engine.World.ForegroundLayout.AddMap((144, 320), CollisionData.SOLID);
+        Probe player = engine.Entities.Create<Probe>();
+        player.Prepare(PlayerPhysicsProfile.MegaManX3);
+        player.Origin = new Vector(FixedSingle.FromPixelsAndSubPixels(138, 115),
+            FixedSingle.FromPixelsAndSubPixels(303, 77));
+        player.Walk(Direction.LEFT);
+        player.ConfirmFloorContact();
+        var input = Keys.LEFT | Keys.DASH;
+        player.PushKeys(input);
+        player.PushKeys(input);
+        Assert.True(player.Landed);
+        player.Tick(input);
+        var edge = new Vector(FixedSingle.FromPixelsAndSubPixels(136, 251),
+            FixedSingle.FromPixelsAndSubPixels(303, 77));
+        Assert.Equal(edge, player.Origin);
+        Assert.True(player.Walking);
+        Assert.False(player.Landed);
+        player.Tick(input);
+        Assert.Equal(PlayerState.FALL, player.State);
+        Assert.Equal(edge, player.Origin);
+        Assert.Equal(new Vector(FixedSingle.FromSubpixels(-376), 0), player.Velocity);
+        player.Tick(input);
+        Assert.Equal(edge + new Vector(FixedSingle.FromSubpixels(-376), FixedSingle.FromSubpixels(64)), player.Origin);
     }
 
     [Fact]

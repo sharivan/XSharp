@@ -656,7 +656,7 @@ At 553 the replay previously launched at (+18, -6) relative to the
 player. It now checks (+22, -9) using the actual replayed shot and
 player. The consecutive playback check ends at 537.
 
-### Catfish controller comparison through sample 1013
+### Catfish controller comparison through sample 1354
 
 Run the same opening with `--original-object-slots --catfish-controllers`.
 It invokes `playdemo "source.bk2" partial --clock "scene-memory.bin"`
@@ -665,7 +665,7 @@ and advances one video frame per input. The task holds occur at 538,
 throughout and the simulation counter after teleport setup. The clock
 comes from the capture, so the comparison remains partial.
 
-The test follows both ordinary drills, including position fractions,
+The test follows all four ordinary drills, including position fractions,
 velocity, motion row, contact budget, response delay and slot release.
 The first hits Head Gunner at 553 and 583. At 611, $01:AB43 has requested
 routine 0A on the previous draw flag. Motion and damage end there, but
@@ -684,11 +684,54 @@ WallJumping and WallJumpAge because the previous sprite pose can remain
 during startup. The countdown at +4E identifies the preparation and
 movement ticks. The impulse is prepared at 716, the first displacement
 occurs at 717 and $06/02 resumes at 724. The camera, player and weapon
-checks continue through 1013, before the next drill. Both simultaneous
+checks continue through the last input at 1354. Both simultaneous
 gunners at X 1664 are matched by full position, action, remaining rounds,
 weapon timer, HP, damage, stun and image. A new Crablaster reservation
 in $0D58 starts running only after routine 00. Other actors and complete
 scene state remain outside this diagnostic.
+
+The third drill inherits fraction $F0 in $10D8 at 1014. It hits the
+ceiling Crablaster at 1014, 1044 and 1074, then requests 0A at 1094.
+The next weapon allocation sees $10D8 still occupied and chooses $1118.
+That drill hits Head Gunner at 1095, 1125 and 1155, retires at 1158
+and is absent at 1159. The test checks the two records independently.
+
+### X3 floor contact at a ledge
+
+At 1064 the support under X is confined to the rightmost foot pixel.
+$04:C17B tests the center and the two endpoints. The call to $04:C4F7
+at $04:C1DF includes the positive half width. X is at 1546 + 115/256,
+so the last sample reaches tile X 1552. The player bytes +29..+2B
+are 06 10 04. At 1065 X moves left to 1544 + 251/256 and those bytes
+become 06 10 00. Walking at $04:842F tests bit 04 of the latched +5E
+and requests a fall via $04:A75B at 1066 without advancing X. At
+1067 VX is -376 and VY is +64 in screen subpixels. The X3 profile
+enables inclusive world floor probes. Sprite and wall probes are unchanged.
+
+### Shared X3 enemy projectile records
+
+$02:D8DE searches eight 64-byte records from $1318 up to $1518
+(exclusive). Crablaster at $07:B932/$07:B98B and Head Gunner at
+$07:C64D/$07:C6A7 write the integer positions. $02:D933 leaves the
+position fractions for the next owner. With original slots enabled,
+the engine preserves these fractions and dispatches the shots in
+record order before their owners, matching $00:DC59 and $00:DCC0.
+
+* $04:F040 and $04:F63D initialize the shots. Motion begins on the
+  following dispatch. Routine 04 stops drawing and contact but retains
+  the record until $04:F1E3 or $04:F75B runs on the next update.
+* $04:F12D checks the ring's parent. The parent enters 04 after the
+  ring update at 440. The ring retires at 441 and releases at 442.
+  $04:F17A suppresses the draw on phase 3 of $09CC and $04:F184
+  restarts the animation. $00:D970 advances that counter. Import
+  accounts for two initial teleport dispatches when READY is pending.
+* Head Gunner's shots probe the leading edge via $04:C1E5. $04:C316
+  corrects only the integer coordinate. At 834 the wall begins at
+  1776 and the shot stops at 1767 + 68/256 with half width 8.
+* The opening contains nine Crablaster records and four Head Gunner
+  records over 660 occupied slot samples. The automated test compares
+  type, address, spawn phase and position, then velocity and image
+  after initialization. It checks that retiring shots are inert.
 
 ### X3 air steering after a kick
 

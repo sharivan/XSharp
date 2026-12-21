@@ -32,6 +32,7 @@ public sealed class Crablaster : OriginalAnimatedEnemy
     public int ActionCode => (int)phase * 2;
     internal bool ExtendedDischarge => stage == 3;
     private bool shifted, pendingDeath, retiring;
+    internal bool Retiring => retiring;
     protected override bool AutomaticallyRetireOffscreen => false;
     private byte dropRow;
     public bool ShellBroken { get; private set; }
@@ -218,10 +219,19 @@ public sealed class Crablaster : OriginalAnimatedEnemy
     private bool SpawnShot(int side)
     {
         if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8) return false;
+        var pool = SnesObjectPoolController.X3EnemyProjectiles(Engine);
+        if (pool is { Pool.HasFree: false }) return false;
         CrablasterShot shot = Engine.Entities.Create<CrablasterShot>();
         shot.Owner = Engine.Entities.GetReferenceTo(this);
         shot.Side = side;
         shot.Origin = side == 0 ? Origin : Origin + (side * 16, UpsideDown ? 10 : -10);
+        if (pool != null)
+        {
+            if (!pool.TryReserveUntilDeath(shot, out var slot))
+                throw new System.InvalidOperationException("Crablaster projectile slot changed during allocation.");
+            shot.Origin = slot.ApplyFractions(shot.Origin);
+            shot.SlotAddress = slot.Address;
+        }
         shot.Spawn();
         if (side != 0) PlayNativeSound(0x38, "Crablaster spark shot");
         return true;
@@ -310,7 +320,13 @@ public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileCon
     public override EnemyDefinition Definition => Crablaster.Data;
     public EntityReference<Crablaster> Owner { get; set; }
     public int Side { get; set; }
+    // $00:DC59 visits $1318 before $00:DCC0 visits the owner.
+    internal ushort SlotAddress { get; set; }
+    public override int ControllerPriority => SlotAddress == 0 ? 0 : -100 + (SlotAddress - 0x1318) / 64;
     private int lifetime, drillTicks;
+    private long initializedFrame;
+    private bool retiring;
+    protected override bool AutomaticallyRetireOffscreen => SlotAddress == 0;
     public int AnimationTicks => OriginalAnimation.Remaining;
 
     [Precache]
@@ -328,6 +344,8 @@ public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileCon
         HitResponse = Side == 0 ? HitResponse.ACCEPT : HitResponse.IGNORE;
         Health = Side == 0 ? 8 : 3;
         drillTicks = 0;
+        initializedFrame = Engine.FrameCounter;
+        retiring = false;
         lifetime = 144;
         UpsideDown = Owner.Target?.UpsideDown == true;
         Velocity = Side == 0 ? Vector.NULL_VECTOR :
@@ -337,9 +355,14 @@ public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileCon
 
     protected override void ThinkOriginalControl()
     {
-        if (Side == 0 && Owner.Target is not { Alive: true, MarkedToRemove: false })
+        // $04:F040 initializes the reserved record. Movement starts on
+        // the following dispatch and $04:F1E3 releases a retiring record.
+        if (retiring) { Kill(); return; }
+        if (SlotAddress != 0 && ControllerAge == 1 && Engine.FrameCounter == initializedFrame) return;
+        if (Side == 0 && (Owner.Target is not { Alive: true, MarkedToRemove: false } body ||
+            (SlotAddress != 0 && body.Retiring)))
         {
-            Kill();
+            Retire();
             return;
         }
         if (drillTicks > 0)
@@ -358,14 +381,14 @@ public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileCon
         {
             if (--lifetime == 0)
             {
-                Kill();
+                Retire();
                 return;
             }
             Origin += Velocity;
             // $04:F100 and $04:F1A9 probe the spark center after moving.
             if ((CollisionAt(Origin) & 0x0F) != 0)
             {
-                Kill();
+                Retire();
                 return;
             }
             if (lifetime < 48)
@@ -375,10 +398,20 @@ public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileCon
         // $04:F17A suppresses this draw and restarts the loop on clock 3.
         if (Side == 0)
         {
-            Visible = (Engine.FrameCounter & 3) != 3;
+            byte clock = Engine.Player?.X3LogicCounter ?? unchecked((byte)Engine.FrameCounter);
+            Visible = (clock & 3) != 3;
             // $04:F184 selects script 0F only while the parent's +38 is 03.
             if (!Visible) SetOriginalAnimation(Owner.Target.ExtendedDischarge ? 15 : 14);
         }
+    }
+
+    private void Retire()
+    {
+        if (SlotAddress == 0) { Kill(); return; }
+        retiring = true;
+        Visible = CheckTouchingEntities = false;
+        HitResponse = HitResponse.IGNORE;
+        ContactDamage = 0;
     }
 
     protected override Box GetHitbox() => Side == 0 ? new(-33, -17, 66, 34) : new(-8, -8, 16, 16);

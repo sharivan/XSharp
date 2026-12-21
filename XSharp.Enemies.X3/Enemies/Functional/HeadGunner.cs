@@ -343,8 +343,17 @@ public abstract class HeadGunnerBase : ContentEnemy
     {
         if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
             return false;
+        var pool = SnesObjectPoolController.X3EnemyProjectiles(Engine);
+        if (pool is { Pool.HasFree: false }) return false;
         HeadGunnerShot shot = Engine.Entities.Create<HeadGunnerShot>();
         shot.Configure(IsCustom, Reinforced, ballistic, Direction);
+        if (pool != null)
+        {
+            if (!pool.TryReserveUntilDeath(shot, out var slot))
+                throw new System.InvalidOperationException("Head Gunner projectile slot changed during allocation.");
+            muzzle = slot.ApplyFractions(muzzle);
+            shot.SlotAddress = slot.Address;
+        }
         shot.Origin = muzzle;
         shot.LaunchVelocity = velocity;
         shot.Spawn();

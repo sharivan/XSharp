@@ -15,6 +15,9 @@ public sealed record MegaManX3PhysicsProfile : PlayerPhysicsProfile
         // $04:8517 tests the latched +5E floor bit before dispatching
         // $04:85B8, which can enter full walk in this same update.
         DeferFlatFloorContact = true;
+        // $04:C17B probes the center and both endpoints of the feet.
+        // The final probe at $04:C1DF includes X + halfWidth.
+        UseInclusiveWorldFloorProbes = true;
         UseOriginalLandingTiming = true;
         // $04:8573 consumes last update's wall contact. $04:8961 and
         // $04:8844 prepare the slide and kick on separate updates.

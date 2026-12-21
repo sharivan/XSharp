@@ -245,6 +245,13 @@ namespace XSharp.Engine
                 RestoreMovieWeapons(ram, start.LoadingCheckpoint, OriginalGame.X2, X2MenuWeaponIds, 0x1FB8);
             PlayerMaxHealthOverride = start.HealthCapacity;
             player.ApplyBizHawkPlayer(start, position);
+            if (start.Game == OriginalGame.X3)
+            {
+                // X3 dispatches the first two teleport tasks with the host
+                // world still held. $00:D970 counts both of them in $09CC.
+                player.AlignX3LogicClock(unchecked((byte)(ram[0x9CC] + (start.ReadyFrames > 0 ? 2 : 0))));
+                SnesObjectPoolController.X3EnemyProjectiles(this)?.Pool.RestoreVacantRecords(ram);
+            }
             player.Health = start.LoadingCheckpoint ? start.HealthCapacity : start.HP;
             RNG.UpdateSeed(BinaryPrimitives.ReadUInt16LittleEndian(ram[(start.PlayerSlot - 2)..]));
             var shake = start.Game == OriginalGame.X3 && !start.LoadingCheckpoint

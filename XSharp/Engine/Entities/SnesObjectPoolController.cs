@@ -116,6 +116,11 @@ public sealed class SnesObjectPoolController : Entity
         KillOnOffscreen = false;
     }
 
+    // $02:D8DE scans eight X3 enemy projectiles, separately from the
+    // player weapons at $10D8 and the identically addressed X2 pool.
+    public static SnesObjectPoolController X3EnemyProjectiles(BaseEngine engine) =>
+        engine.UseOriginalObjectSlots ? GetOrCreate(engine, 0x1318, 64, 8, OriginalGame.X3) : null;
+
     public static SnesObjectPoolController GetOrCreate(BaseEngine engine, int startAddress, int slotSize, int capacity)
         => GetOrCreate(engine, startAddress, slotSize, capacity, null);
 

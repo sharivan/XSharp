@@ -229,6 +229,49 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
+    public void GunnerReservesTheLastX3SlotAndReturnsItAfterTheWallImpact()
+    {
+        Floor();
+        var gunner = SpawnHeadGunner(true);
+        var type = typeof(SnesObjectPoolController);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        engine.UseOriginalObjectSlots = true;
+        var pool = SnesObjectPoolController.X3EnemyProjectiles(engine).Pool;
+        byte[] ram = new byte[8192];
+        for (int i = 0; i < 7; i++) ram[0x1318 + 64 * i] = 1;
+        ram[0x14D8 + 4] = 117;
+        ram[0x14D8 + 7] = 41;
+        pool.ImportInitialState(ram);
+        engine.World.ForegroundLayout.AddMap((128, 80), CollisionData.SOLID);
+        StepHeadGunner(gunner, 60);
+        var shot = Assert.Single(engine.Entities.OfType<HeadGunnerShot>());
+        Assert.True(pool.TryGetOwnedSlot(shot.Index, out var slot));
+        Assert.Equal(0x14D8, slot.Address);
+        Assert.False(pool.HasFree);
+        shot.CreateResources();
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        StepHeadGunner(shot, 1);
+        Assert.Equal(slot.ApplyFractions((112, 84)), shot.Origin);
+        Assert.Equal(0, shot.FlightTicks);
+        StepHeadGunner(shot, 3);
+        Assert.Equal(119, shot.Origin.X.Floor());
+        Assert.True(shot.Visible);
+        StepHeadGunner(shot, 1);
+        Assert.False(shot.Visible);
+        Assert.False(shot.CheckTouchingEntities);
+        Assert.False(pool.HasFree);
+        Assert.Equal(new Vector(FixedSingle.FromPixelsAndSubPixels(119, 53),
+            FixedSingle.FromPixelsAndSubPixels(84, 41)), shot.Origin);
+        StepHeadGunner(shot, 1);
+        Assert.True(shot.MarkedToRemove);
+        Assert.True(pool.TryAllocate(500, out var next));
+        Assert.Equal(0x14D8, next.Address);
+        Assert.Equal(53, next.FractionX);
+        Assert.Equal(41, next.FractionY);
+    }
+
+    [Fact]
     public void HeadGunnerShotExpiresAtLeadingEdgeOnSolidTerrain()
     {
         Floor();

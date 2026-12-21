@@ -23,8 +23,12 @@ public sealed class HeadGunnerShot : ContentEnemy, INativeProjectileContact
     public bool Reinforced { get; private set; }
     public bool IsBallistic { get; private set; }
     public int AnimationFrame { get; private set; }
+    internal ushort SlotAddress { get; set; }
+    public override int ControllerPriority => SlotAddress == 0 ? 0 : -100 + (SlotAddress - 0x1318) / 64;
     private Direction launchDirection;
-    private bool steered;
+    private bool steered, retiring;
+    private long initializedFrame;
+    protected override bool AutomaticallyRetireOffscreen => SlotAddress == 0;
 
     [Precache]
     internal static void Precache()
@@ -54,6 +58,8 @@ public sealed class HeadGunnerShot : ContentEnemy, INativeProjectileContact
         Direction = launchDirection;
         Health = ContactDamage = 1;
         FlightTicks = 0;
+        initializedFrame = SlotAddress != 0 ? Engine.FrameCounter : -1;
+        retiring = false;
         steered = false;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         ShowPose();
@@ -66,6 +72,9 @@ public sealed class HeadGunnerShot : ContentEnemy, INativeProjectileContact
 
     protected override void UpdateController()
     {
+        // $04:F63D and $04:F75B are separate slot dispatches.
+        if (retiring) { Kill(); return; }
+        if (Engine.FrameCounter == initializedFrame) { initializedFrame = -1; return; }
         FlightTicks++;
         // $02:D6F8 applies gravity before integrating the inverted upward velocity.
         if (IsBallistic)
@@ -73,7 +82,10 @@ public sealed class HeadGunnerShot : ContentEnemy, INativeProjectileContact
         Origin += Velocity;
         if (FlightTicks >= 48 || HitsTerrain())
         {
-            Kill();
+            if (SlotAddress == 0) { Kill(); return; }
+            retiring = true;
+            Visible = CheckTouchingEntities = false;
+            ContactDamage = 0;
             return;
         }
         if (Reinforced && !IsBallistic && FlightTicks >= 10 && Engine.Player is { } player)
@@ -91,7 +103,14 @@ public sealed class HeadGunnerShot : ContentEnemy, INativeProjectileContact
         {
             int edge = x + (Velocity.X < 0 ? -halfWidth : halfWidth);
             if (SolidAt(edge, y) || SolidAt(edge, y - 4) || SolidAt(edge, y + 4))
+            {
+                // $04:C316 rewrites the integer coordinate only. The next
+                // occupant inherits the fraction reached before correction.
+                int tile = edge & ~15;
+                int corrected = Velocity.X < 0 ? tile + 16 + halfWidth : tile - 1 - halfWidth;
+                Origin += (corrected - x, 0);
                 return true;
+            }
         }
         if (y == before.Y.Floor())
             return false;
