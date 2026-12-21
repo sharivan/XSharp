@@ -258,6 +258,29 @@ class X3ClockTests(unittest.TestCase):
                           read(entry, 120))
             self.assertIn(bytes((0xA9, cue, 0, 0x22, 0x2B, 0x80, 1)), read(entry, 120))
 
+        # The pair check occurs outside the allocation loop. The swimming
+        # path calls the allocator directly, bypassing selector 11.
+        for address, code in (
+                (0x03A315, "22c4d802d019e64dfe0000ad00009d0a00989d0b00a51109299d11008810e1"),
+                (0x03986D, "a53b8940f00820f7a2b0032001a3"),
+                (0x01C9FF, "a538f002c638c220a508"),
+                (0x01CA23, "a538f016a53df004c63d8044a537290fd00820e0ca903920b8caa5372903d030"),
+                (0x01CA76, "a53df004c63d8028a5372907d022"),
+                (0x01CB43, "a00000a200009c1000a9ff7f8d00008d0200"),
+                (0x01CB78, "ad0400cd00003012ad0600cd0200300a8d0200ad04008d00009b"),
+                (0x06E55A, "0107")):
+            self.assertEqual(bytes.fromhex(code), read(address, len(code) // 2), hex(address))
+        for offset in (0, 20, 40):
+            script = read(0x3FD6C3 + offset, 18)
+            self.assertEqual([2, 2, 1, 10, 2, 2], list(script[::3]))
+            self.assertEqual([0, 0, 64, 0, 0, 128], list(script[1::3]))
+        components = [0, 228, 361, 457, 512, 457, 361, 228]
+        components += [-v for v in components]
+        for sector in range(16):
+            pair = read(0x06E18E + sector * 8, 4)
+            self.assertEqual((components[sector], components[(sector + 4) & 15]),
+                             tuple(int.from_bytes(pair[i:i + 2], "little", signed=True) for i in (0, 2)))
+
     def test_chimera_attack_slots_and_damage_when_available(self):
         if not os.environ.get("XSHARP_TEST_ROM_X3"):
             self.skipTest("X3 US ROM not configured")

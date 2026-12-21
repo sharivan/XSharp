@@ -1,4 +1,5 @@
 using XSharp.Engine.Content;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
@@ -9,7 +10,7 @@ namespace XSharp.Engine.Entities.Objects;
 public enum ChimeraState
 {
     Suspended, Falling, Opening, Empty, Boarding, Idle, Walking, Jumping, Landing, Dashing, Dismounting,
-    Punch, AirPunch, DashPunch, Exploding, DashEnd, FrogHop, Swimming
+    Punch, AirPunch, DashPunch, Exploding, DashEnd, FrogHop, Swimming, Shooting
 }
 
 /// <summary>X3's hanger vehicle. The hanger requests release, but only the
@@ -25,7 +26,8 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
     private X3RideArmorMotion motion = new();
     public bool Flooded => motion.Flooded;
     private bool release, move, horizontalOnly;
-    private int ticks;
+    private int ticks, airShotTicks;
+    private bool Ranged => Model is RideArmorModels.Hawk or RideArmorModels.Frog;
     private int dashRemaining, tapTimer;
     private bool buttonDash, dashMomentum;
     private Keys tapDirection;
@@ -38,6 +40,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
     internal void HoldForStation()
     {
         StationHeld = true;
+        airShotTicks = 0;
         Velocity = Vector.NULL_VECTOR;
         held = pressed = Keys.NONE;
         move = false;
@@ -63,6 +66,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
     [Precache]
     internal static void Precache()
     {
+        Engine.PrecacheEntityAssets<X3RideArmorShot>();
         if (Engine.GetSpriteSheetByName(Sheet) == null)
             Engine.CreateGeneratedSpriteSheet(Sheet, 11, 96, VehiclePixel);
     }
@@ -129,6 +133,8 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
     private void Enter(ChimeraState phase)
     {
         Phase = phase;
+        if (phase is not (ChimeraState.Jumping or ChimeraState.Falling or ChimeraState.FrogHop))
+            airShotTicks = 0;
         if (phase == ChimeraState.Falling) motion.BeginFall();
         if (phase is ChimeraState.Landing or ChimeraState.Idle or ChimeraState.DashEnd or ChimeraState.Opening)
             dashMomentum = false;
@@ -305,9 +311,30 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
         PlayCue(0x31);
     }
 
+    // $03:A2F7 checks the live count once, before either allocation.
+    private bool FirePair()
+    {
+        int active = 0;
+        foreach (var entity in Engine.Entities)
+            if (entity is X3RideArmorShot shot && shot.Shooter == this &&
+                (shot.Alive || shot.Spawning) && !shot.MarkedToRemove)
+                active++;
+        if (!X3RideArmorShotControl.CanFire(active)) return false;
+        for (int index = 1; index >= 0; index--)
+        {
+            // Launch sets the muzzle position. A configured Origin would be
+            // restored over the offset by Entity.OnPostSpawn.
+            if (!Engine.Entities.TryCreate<X3RideArmorShot>(out var created)) break;
+            created.Target.Launch(this, index);
+        }
+        return true;
+    }
+
     private void UpdateVehicle()
     {
         int age = ticks++;
+        bool busy = airShotTicks > 0;
+        if (busy) airShotTicks--;
         switch (Phase)
         {
             case ChimeraState.Suspended:
@@ -332,6 +359,11 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
                 return;
             case ChimeraState.Exploding:
                 UpdateExplosion();
+                return;
+            case ChimeraState.Shooting:
+                // Selector $10 reaches its terminal flag after 2+2+1+10+2 ticks.
+                ShowPose(age < 4 || age >= 15 ? 3 : 4);
+                if (age >= 17) Enter(ChimeraState.Idle);
                 return;
             case ChimeraState.Punch:
             case ChimeraState.DashPunch:
@@ -360,6 +392,18 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
         int horizontal = held.HasLeft() ? -1 : held.HasRight() ? 1 : 0;
         if (Model == RideArmorModels.Frog && Phase is ChimeraState.Swimming or ChimeraState.FrogHop or ChimeraState.Jumping)
         {
+            if (pressed.HasShot() && !busy)
+            {
+                if (Phase == ChimeraState.Swimming)
+                {
+                    if (age > 0) FirePair(); // $03:986D bypasses the air selector.
+                }
+                else if (age >= 8)
+                {
+                    if (FirePair()) airShotTicks = 18;
+                    return;
+                }
+            }
             UpdateFrogLeap(age, horizontal);
             return;
         }
@@ -373,8 +417,12 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
             }
             if (pressed.HasShot())
             {
-                Enter(ChimeraState.DashPunch);
-                return;
+                if (!Ranged)
+                {
+                    Enter(ChimeraState.DashPunch);
+                    return;
+                }
+                FirePair();
             }
             if (!Landed)
             {
@@ -394,10 +442,11 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
             return;
         }
 
-        if (Rider != null && pressed.HasShot() &&
+        if (!busy && Rider != null && pressed.HasShot() &&
             (Phase == ChimeraState.Jumping && age >= 8 || Phase == ChimeraState.Falling && !Landed))
         {
-            Enter(ChimeraState.AirPunch);
+            if (!Ranged) Enter(ChimeraState.AirPunch);
+            else if (FirePair()) airShotTicks = 18;
             return;
         }
         if (horizontal != 0)
@@ -445,7 +494,8 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
         if (pressed.HasShot() && (Phase is ChimeraState.Landing or ChimeraState.DashEnd ||
             Phase == ChimeraState.Idle && horizontal == 0 || Phase == ChimeraState.Walking && horizontal != 0))
         {
-            Enter(ChimeraState.Punch);
+            if (!Ranged) Enter(ChimeraState.Punch);
+            else if (FirePair()) Enter(ChimeraState.Shooting);
             return;
         }
         if (horizontal != 0)

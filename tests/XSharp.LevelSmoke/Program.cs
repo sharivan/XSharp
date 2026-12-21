@@ -54,7 +54,7 @@ internal static class Program
                 PrepareSnowball = args.Contains("--snowball"),
                 PrepareSnowShooter = args.Contains("--snow-shooter"),
                 PrepareScripts = args.Contains("--scripting"),
-                PrepareDropTarget = args.Contains("--asset-precache") || args.Contains("--chimera"),
+                PrepareDropTarget = args.Contains("--asset-precache") || args.Contains("--chimera") || args.Contains("--ride-armor-station"),
                 PrepareMenuLayout = args.Contains("--hud-layout"),
                 PrepareGroundSineFaller = args.Contains("--ground-sine-faller"),
                 PrepareCapsuleOverlay = args.Contains("--capsule-overlay"),

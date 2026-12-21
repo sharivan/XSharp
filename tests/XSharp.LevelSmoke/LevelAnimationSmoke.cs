@@ -7,6 +7,7 @@ using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Entities.Triggers;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Games;
 using XSharp.Math.Fixed.Geometry;
 
@@ -20,6 +21,9 @@ internal static class LevelAnimationSmoke
             for (int i = 0; i < frames; i++) BaseEngine.RunSingleFrame();
         }
         Drive(XSharp.Engine.Keys.NONE, 300);
+        static string Describe(IEnumerable<X3RideArmorShot> shots) => string.Join(", ", shots.Select(s =>
+            $"{s.Model} id={s.NativeWeaponIndex} pos={s.Origin} vel={s.Velocity} hp={s.Damage} box={s.Hitbox}"));
+
         var station = engine.Entities.OfType<RideArmorStation>().Single();
         var player = engine.Player;
         engine.Camera.FocusOn = null!;
@@ -78,7 +82,14 @@ internal static class LevelAnimationSmoke
             Require(frog.Phase == ChimeraState.Swimming &&
                 frog.Velocity.Y == XSharp.Math.Fixed.FixedSingle.FromSubpixels(-0x320),
                 $"Wrong swim impulse {frog.Velocity} in {frog.Phase} at {frog.Origin}.");
-            Drive(XSharp.Engine.Keys.NONE, 26);
+            Drive(XSharp.Engine.Keys.SHOT);
+            Drive(XSharp.Engine.Keys.NONE);
+            var rockets = engine.Entities.OfType<X3RideArmorShot>().Where(s => s.Alive && s.Shooter == frog).ToArray();
+            Require(frog.Phase == ChimeraState.Swimming && rockets.Length == 2 &&
+                rockets.All(s => s.NativeWeaponIndex == 0x24 && s.Damage == 7 && s.Velocity.X.Abs == 4 && s.Velocity.Y == 0) &&
+                (rockets[0].Origin.X - rockets[1].Origin.X).Abs == 26,
+                $"Frog volley during {frog.Phase}: {Describe(rockets)}.");
+            Drive(XSharp.Engine.Keys.NONE, 24);
             Drive(XSharp.Engine.Keys.DASH);
             Require(frog.Phase == ChimeraState.Swimming && frog.Velocity.Y < -3, $"Second stroke failed at {frog.Origin}, speed {frog.Velocity}.");
             Drive(XSharp.Engine.Keys.NONE, 70);
@@ -137,6 +148,30 @@ internal static class LevelAnimationSmoke
             "Vehicle was not released on the deck.");
         var vehicle = player.MountedVehicle as ChimeraRideArmor ??
             throw new InvalidOperationException("Pilot lost control of the deployed vehicle.");
+        Drive(XSharp.Engine.Keys.SHOT);
+        Require(vehicle.Phase == ChimeraState.Shooting, $"Hawk dispatched {vehicle.Phase} instead of a volley.");
+        Drive(XSharp.Engine.Keys.NONE);
+        var bolts = engine.Entities.OfType<X3RideArmorShot>().Where(s => s.Alive && s.Shooter == vehicle).ToArray();
+        Require(bolts.Length == 2 && bolts.All(s => s.NativeWeaponIndex == 0x23 && s.Damage == 1 &&
+            s.Velocity.X.Abs == 6 && s.Velocity.Y == 0 && s.Origin.Y == vehicle.Origin.Y.Floor() + 2 &&
+            s.Hitbox.Width == 18 && s.Hitbox.Height == 10) && (bolts[0].Origin.X - bolts[1].Origin.X).Abs == 42,
+            $"Hawk volley at {vehicle.Origin}: {Describe(bolts)}.");
+        SpinWheelSmoke.Target receiver = engine.Entities.Create<SpinWheelSmoke.Target>(new
+        {
+            Origin = bolts[0].Origin + bolts[0].Velocity
+        });
+        receiver.Spawn();
+        Drive(XSharp.Engine.Keys.SHOT);
+        Drive(XSharp.Engine.Keys.NONE, 3);
+        Require(receiver.Health == 31 && bolts.Count(s => s.Alive && !s.MarkedToRemove) == 1,
+            $"Hawk hit left {receiver.Health} HP, shots {Describe(bolts)}.");
+        receiver.Kill();
+        Drive(XSharp.Engine.Keys.NONE, 12);
+        Require(vehicle.Phase == ChimeraState.Shooting && !vehicle.PunchActive &&
+            engine.Entities.OfType<X3RideArmorShot>().Count(s => s.Alive) <= 2, "Hawk repeated or ended the ground volley too early.");
+        Drive(XSharp.Engine.Keys.NONE);
+        Require(vehicle.Phase == ChimeraState.Idle, "Hawk did not release the ground selector.");
+        Drive(XSharp.Engine.Keys.NONE, 4);
         Drive(XSharp.Engine.Keys.JUMP, 10);
         Require(vehicle.Phase == ChimeraState.Jumping && vehicle.Velocity.Y < 0,
             $"Hawk failed to launch at {vehicle.Origin} in {vehicle.Phase}.");

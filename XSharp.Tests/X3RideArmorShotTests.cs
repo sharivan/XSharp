@@ -1,0 +1,91 @@
+using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Games;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public class X3RideArmorShotTests
+{
+    [Theory]
+    [InlineData(RideArmorModels.Hawk, 1, 6, 2, 6)]
+    [InlineData(RideArmorModels.Hawk, 0, 48, 2, 6)]
+    [InlineData(RideArmorModels.Frog, 1, 2, -2, 4)]
+    [InlineData(RideArmorModels.Frog, 0, 28, -2, 4)]
+    public void BothLaunchersMirrorThePair(RideArmorModels model, int index, int x, int y, int speed)
+    {
+        foreach (int sign in new[] { -1, 1 })
+        {
+            var shot = new X3RideArmorShotControl();
+            Assert.Equal(new Vector(sign * x, y), shot.Launch(model, index, sign));
+            for (int i = 0; i < (shot.Hawk ? 300 : 19); i++)
+            {
+                Assert.False(shot.NeedsTarget);
+                shot.Step(true, default, null);
+                Assert.Equal(new Vector(sign * speed, 0), shot.Velocity);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(1)]
+    public void DryRocketsTurnEveryEightTicksAfterTheInitialDelay(int sign)
+    {
+        var shot = new X3RideArmorShotControl();
+        shot.Launch(RideArmorModels.Frog, 0, sign);
+        for (int tick = 1; tick <= 80; tick++)
+        {
+            shot.Step(false, default, null);
+            var (x, y) = tick switch
+            {
+                < 24 => (1024, 0),
+                < 32 => (457, 228),
+                < 40 => (361, 361),
+                < 48 => (228, 457),
+                _ => (0, 512)
+            };
+            Assert.Equal(new Vector(FixedSingle.FromSubpixels(sign * x), FixedSingle.FromSubpixels(y)), shot.Velocity);
+        }
+    }
+
+    [Fact]
+    public void WetAcquisitionUsesTheLowByteWindowAndTurnsPastTheTimeout()
+    {
+        var shot = new X3RideArmorShotControl();
+        shot.Launch(RideArmorModels.Frog, 1, 1);
+        for (int tick = 1; tick <= 310; tick++)
+        {
+            Assert.Equal(tick == 32, shot.NeedsTarget);
+            shot.Step(true, (100, 100), tick == 32 ? new Vector(0, 100) : new Vector(100, 0));
+            int sector = tick < 20 ? 4 : tick < 32 ? 4 - (tick - 16) / 4 : System.Math.Min(12, 2 + (tick - 32) / 4);
+            Assert.Equal(sector, shot.Sector);
+        }
+        Assert.Equal(new Vector(-2, 0), shot.Velocity);
+    }
+
+    [Fact]
+    public void FailedAcquisitionSkipsTheTurnAndTheWaterTransitionKeepsTheDelay()
+    {
+        var shot = new X3RideArmorShotControl();
+        shot.Launch(RideArmorModels.Frog, 1, 1);
+        for (int tick = 1; tick <= 32; tick++)
+            shot.Step(tick > 15, default, null);
+        Assert.Equal(1, shot.Sector);
+        for (int tick = 33; tick <= 36; tick++)
+            shot.Step(true, default, null);
+        Assert.Equal(0, shot.Sector);
+        Assert.Equal(new Vector(0, -2), shot.Velocity);
+    }
+
+    [Fact]
+    public void AdmissionPrecedesThePairAndNativeSlotsPrecedeUnmappedActors()
+    {
+        Assert.True(X3RideArmorShotControl.CanFire(5));
+        Assert.False(X3RideArmorShotControl.CanFire(6));
+        Assert.False(X3RideArmorShotControl.CanFire(7));
+        Assert.True(X3RideArmorShotControl.SlotOrder(0xD18, 28) < X3RideArmorShotControl.SlotOrder(0xD58, 1));
+        Assert.True(X3RideArmorShotControl.SlotOrder(0x1098, 22) < X3RideArmorShotControl.SlotOrder(0, 1));
+    }
+}

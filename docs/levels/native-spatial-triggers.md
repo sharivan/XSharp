@@ -502,24 +502,53 @@ stage transitions, per-action interruptions on flooding, exact dash
 jump horizontal substeps, flight effects, projectiles, charged attacks,
 original artwork and full scene replay.
 
-### X3 Ride Armor weapon dispatch audit
+### X3 Ride Armor weapon dispatch and steering
 
-These paths are still pending runtime implementation. 03:A74D starts
-a 60-update charge on held shot for Kangaroo. 03:A2F7 checks the live
-projectile counter against six. 03:A301 indexes 06:B545 by model minus
-two and attempts child slots 1 then 0. The counter increments after
-each successful allocation. 00:F7A8 entries 23 and 24 lead through
-00:F899 and 00:F89E to 01:C8AF and 01:C97A.
+Kangaroo's 60-update charge on held shot at 03:A74D is still pending.
+Hawk and Frog use 03:A2F7 to test the live projectile count against six
+once per volley. 03:A301 indexes 06:B545 by model minus two and attempts
+slots 1 then 0. Five live shots can therefore become seven. XSharp counts
+live and pending children belonging to the launcher, excluding retired
+ones. Each child keeps the launch model even if the station changes it.
+00:F7A8 entries 23 and 24 lead through 00:F899 and 00:F89E to 01:C8AF and
+01:C97A. The common receiver at 06:E537 takes 1 and 7 damage respectively.
+04:CF40 sends the shot to action 08 on survival or 06 on defeat. Both
+dispatch to the same retirement handler for each of these two types.
 
+* Ground action 1C at 03:97F4 uses selector 10. Its terminal flag follows
+  2+2+1+10+2 ticks. 03:A2B6 starts the airborne selector 11 with bit 40
+  in the vehicle flags. The dash path at 03:A2D7 uses selector 12 without
+  setting that bit. The swim path at 03:986D checks admission and calls
+  03:A301 directly, preserving the stroke.
 * Hawk uses offsets -6 and -48, Y+2, speed -0600 and cue 51. The
   projectile moves horizontally at 01:C952.
-* Frog uses offsets -2 and -28, Y-2, speed -0400 and cue 50. After
-  the 16-tick delay, wet movement looks up targets at 01:CAE0 every
-  16 ticks and turns every fourth tick. The dry path at 01:CA76 turns
-  every eighth tick. Direction vectors start at 06:E18E.
-* 01:8CA4 negates the horizontal quantities for right-facing parents.
-  Both receivers use radii 9,5. Retirement decrements 0D15. Recheck
-  target selection and cleanup during vehicle replacement before enabling.
+* Frog uses offsets -2 and -28, Y-2, speed -0400 and cue 50. 01:8CA4
+  mirrors both weapons on right-facing parents. Both use radii 9,5.
+  02:D636 sets the visibility byte using a 32-pixel camera margin.
+  An unset byte ends the next motion dispatch and decrements 0D15.
+* 01:C989 writes 012C to the seek timer. 01:C9FF reads and decrements
+  only its low byte, so the window closes at tick 44. The 16-tick delay
+  is shared across water transitions. The first wet turn occurs on tick
+  20 and the first dry turn on tick 24. With continuous submersion only
+  tick 32 requests a target. Failure skips the turn on that tick. After
+  timeout, wet turns continue every four ticks toward the stored sector.
+  The dry path at 01:CA76 turns every eight ticks toward sector 8.
+* 01:CAE0 enumerates visible active enemy slots from 0D18 through 1098
+  in steps of 40, filtering zero entries in column 24. 01:CB43 selects
+  candidate zero and seeds both distances with 7FFF. At 01:CB78 either
+  smaller axis skips replacement, so the first eligible slot wins for
+  ordinary stage distances. 04:D323 supplies the 32-way aim using the
+  shared octants, then 01:CAB8 halves it. The turn compares sector numbers
+  directly and uses every second pair from 06:E18E, with inverted Y.
+
+The headless station scenarios exercise the ground pair in X3/01 and a
+swimming pair in X3/04. The managed tests cover both facings, wet and
+dry timing, failed locks and admission. Remaining differences include
+generated art, missing launch debris and impact effects, approximated
+enemy eligibility and fallback ordering by entity index for unmapped
+actors. New rockets start with sector zero as their aim. 02:D933 does
+not clear offset 3A, so stale aim on native slot reuse remains unverified.
+No whole-movie parity claim follows from the code or map checks.
 
 ### X3 Ride Armor modules and session ownership
 
