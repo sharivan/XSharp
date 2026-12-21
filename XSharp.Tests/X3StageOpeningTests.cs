@@ -13,6 +13,7 @@ public sealed class X3StageOpeningTests
     public void X3PreparesTheGroundImpulseUnlessAlreadyWalking()
     {
         var physics = Engine.PlayerPhysicsProfile.MegaManX3;
+        Assert.False(physics.PauseOnAirTurn);
         Assert.True(physics.PrepareGroundJumpImpulse);
         Assert.True(physics.LaunchWalkingJumpImmediately);
         Assert.Equal(Math.Fixed.FixedSingle.FromSubpixels(0x553), physics.JumpSpeed);

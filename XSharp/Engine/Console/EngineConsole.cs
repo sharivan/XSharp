@@ -293,7 +293,7 @@ public abstract partial class BaseEngine
         Cmd("script_call", "script_call <function>", a => { a.Require(2, 2, "script_call <function>"); var s = ConsoleScriptScope(); c.Print(s.CallFunction(a[1]).ToString()); if (s.LastError != null) throw new ConsoleCommandException(s.LastError); }, true);
         Cmd("record", "record [movie.bk2]", a => { a.Require(1, 2, "record [path]"); Demo.StartRecording(a.Count == 2 ? a[1] : DemoPath); }, mutation: false);
         Cmd("stop", "Stop recording or playing a demo.", _ => { if (Demo.Mode == Demos.DemoMode.Recording) Demo.StopRecording(); else Demo.StopPlayback(); }, mutation: false);
-        Cmd("playdemo", "playdemo [movie.bk2] [partial [next.bk2 ...]]", a =>
+        Cmd("playdemo", "playdemo [movie.bk2] [partial [next.bk2 ... | --clock scene-memory.bin]]", a =>
         {
             if (a.Count < 3)
                 Demo.StartPlayback(a.Count == 2 ? a[1] : DemoPath);
@@ -301,6 +301,15 @@ public abstract partial class BaseEngine
             {
                 if (!a[2].Equals("partial", StringComparison.OrdinalIgnoreCase))
                     throw new ConsoleCommandException("Expected playdemo <path> partial [next.bk2 ...].");
+                if (a.Count > 3 && a[3].Equals("--clock", StringComparison.OrdinalIgnoreCase))
+                {
+                    a.Require(5, 5, "playdemo <movie.bk2> partial --clock <scene-memory.bin>");
+                    var recording = Demos.Bk2MovieFile.Read(a[1]);
+                    using var capture = File.OpenRead(a[4]);
+                    Demo.StartPartialPlayback(recording, capture);
+                    c.Print($"Partial BizHawk X3 import. {recording.FrameCount} inputs, {Demo.CapturedHolds} captured task holds.");
+                    return;
+                }
                 var movie = a.Count == 3 ? Demos.Bk2MovieFile.Read(a[1]) :
                     Demos.DemoMovie.JoinBizHawkInputs(a.Values.Skip(3).Prepend(a[1]).Select(Demos.Bk2MovieFile.Read));
                 Demo.StartPartialPlayback(movie);

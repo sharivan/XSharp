@@ -9,6 +9,9 @@ public sealed class DemoController
     private readonly IDemoStateHost host;
     private readonly DemoSession session = new();
     private string recordingPath;
+    private X3MovieClock captureClock;
+    public bool TaskHeld => captureClock?.IsHeld(Position) == true;
+    public int CapturedHolds => captureClock?.HoldCount ?? 0;
     private int readyFrames;
     private int openingScroll;
     internal BizHawkStart ImportedStart { get; private set; }
@@ -76,12 +79,17 @@ public sealed class DemoController
         return movie;
     }
 
-    public void StartPartialPlayback(DemoMovie movie)
+    public void StartPartialPlayback(DemoMovie movie) => StartPartialPlayback(movie, null);
+
+    /// <summary>Optionally use paired X3 video timing. Capture validation finishes
+    /// before changing the host. The caller retains ownership of the stream.</summary>
+    public void StartPartialPlayback(DemoMovie movie, Stream capture)
     {
         EnsureIdle();
         ArgumentNullException.ThrowIfNull(movie);
         if (movie.Source != DemoSource.BizHawk || movie.BizHawk == null || host is not BaseEngine engine)
             throw new InvalidDataException("No supported BizHawk player state in this movie.");
+        var clock = capture == null ? null : X3MovieClock.Read(movie, capture);
         var position = engine.ValidateBizHawkStart(movie.BizHawk);
         byte[] rollback = host.CaptureDemoState();
         RestoringState = true;
@@ -99,6 +107,7 @@ public sealed class DemoController
         readyFrames = movie.BizHawk.ReadyFrames;
         session.BeginPlayback(movie, inputsOnly: true);
         ImportedStart = movie.BizHawk;
+        captureClock = clock;
     }
 
     public void StartPlayback(string path)
@@ -169,6 +178,7 @@ public sealed class DemoController
             player.BeginImportedTeleport();
         EndReady();
         ImportedStart = null;
+        captureClock = null;
         session.Stop();
     }
 

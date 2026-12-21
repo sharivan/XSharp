@@ -358,7 +358,7 @@ controller only requests fall after losing support.
 
 ## Interrupt and gameplay clocks in X3
 
-The first remaining Catfish opening discrepancy is a scheduler boundary.
+Without an external clock the Catfish opening diverges at a scheduler boundary.
 At update 538 the video interrupt counter ($09CF) advances from FA to FB.
 The task pass counter ($09CB) stays at 8D and the gameplay counter ($09CC)
 stays at 48. Low WRAM changes in 37 bytes including stack and task records.
@@ -385,6 +385,23 @@ Predicting task completion from work performed, including transfer and
 interrupt timing, remains open. Startup already models elapsed READY time.
 Applying an extra hold to every repeated counter would count some loading
 time twice. The runtime never reads this report or skips recorded inputs.
+
+At startup $00:801A..8036 copies the interrupt code from $08:8000 to
+$7E:2000. The call at $7E:203A reaches $7E:25DC ($08:85DC in ROM).
+It waits on $4212 bit 0 and reads JOY1 at $4218. For the standard
+controller with $1F63 clear, $A8 receives the new buttons, $AA the
+previous buttons and $AC the rising edges. The $A8 values agree with
+all 11,449 movie inputs. At Frost Shield 796 and 4012 the dash button
+is released even though the gameplay task does not advance.
+
+The optional X3 partial playback clock validates the initial low WRAM
+against the BSNES state, all controller rows and the video and task
+counters modulo 256. A repeated task after player dispatch requires
+the pending interrupt and unchanged $09CB..09CD and $09D0..1E61.
+Only hold decisions survive validation. No later position, RNG, timer
+or other world state is applied to the host. Run X3MovieClockTests with
+`XSHARP_TEST_X3_CAPTURES` pointing at the parent directory of the six
+movie folders, each containing source.bk2 and scene-memory.bin.
 
 ### Live sprite work and the next physical contact
 
@@ -468,8 +485,8 @@ the count and lock independently of installed weapon implementations.
 Outside playback the engine uses unlocked X3 stage weapons and the
 authored lock. Reproducing the campaign events that set $1FD8 remains open.
 
-The muted `--catfish-opening` check consumes every input, including 538.
-The native hold does not yet occur in XSharp. Its lift activates at 540,
+The unpaced `--catfish-opening` check consumes every input, including 538.
+Without the capture clock the lift activates at 540,
 one video sample early, so the independent descent check uses elapsed
 steps since contact. X lands at Y 2715 + 221/256. The controller publishes
 support for walking and for the dash jump at input 545. X leaves the
@@ -480,7 +497,7 @@ Keep the consecutive reference comparison at 537. No timer, movie or
 position correction is used in gameplay.
 
 The deck still uses temporary art. The motor uses procedural exhaust.
-Original graphics and the video hold remain open.
+Original graphics and prediction of the video hold remain open.
 
 ### X3 lift contact with a vehicle
 
@@ -639,14 +656,14 @@ At 553 the replay previously launched at (+18, -6) relative to the
 player. It now checks (+22, -9) using the actual replayed shot and
 player. The consecutive playback check ends at 537.
 
-### Catfish controller comparison through sample 877
+### Catfish controller comparison through sample 1013
 
 Run the same opening with `--original-object-slots --catfish-controllers`.
-At sample 538 the harness verifies unchanged input and low WRAM ranges
-$09CB..09CD and $09D0..1E61, consumes the repeated input and omits one
-gameplay update. Interrupt bytes $09CE..09CF change during this hold.
-The engine does not infer that hold yet. The extended comparison is a
-diagnostic with an external clock and cannot establish video parity.
+It invokes `playdemo "source.bk2" partial --clock "scene-memory.bin"`
+and advances one video frame per input. The task holds occur at 538,
+878, 881, 884, 887, 891 and 895. The test checks the input cursor
+throughout and the simulation counter after teleport setup. The clock
+comes from the capture, so the comparison remains partial.
 
 The test follows both ordinary drills, including position fractions,
 velocity, motion row, contact budget, response delay and slot release.
@@ -667,7 +684,20 @@ WallJumping and WallJumpAge because the previous sprite pose can remain
 during startup. The countdown at +4E identifies the preparation and
 movement ticks. The impulse is prepared at 716, the first displacement
 occurs at 717 and $06/02 resumes at 724. The camera, player and weapon
-checks continue through 877. Both simultaneous gunners at X 1664 are
-matched by full position, action, remaining rounds, weapon timer, HP,
-damage, stun and image. The next video hold at 878 and other entities
-remain outside this diagnostic.
+checks continue through 1013, before the next drill. Both simultaneous
+gunners at X 1664 are matched by full position, action, remaining rounds,
+weapon timer, HP, damage, stun and image. A new Crablaster reservation
+in $0D58 starts running only after routine 00. Other actors and complete
+scene state remain outside this diagnostic.
+
+### X3 air steering after a kick
+
+At 998 the kick returns to $06/02 with +5C = $0375. On the next
+update $04:849D calls $04:AFA6, which uses $04:A62A to resolve Left
+or Right from +37 into +69. The routine immediately signs +5C into
++1A. The call to $04:B86C integrates the velocity via $02:D6F8.
+The facing bit in +11 clears at 999 as X moves left. At 1000 the
+previous XSharp profile inserted a stationary turn on releasing wall
+jump control. The original moves from X 1741 + 218/256 to 1738 + 101/256
+with VX -885 subpixels. The X3 profile now maintains horizontal motion
+when changing facing in the air. Ground turns retain their own setting.

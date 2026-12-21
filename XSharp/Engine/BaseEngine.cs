@@ -2261,6 +2261,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         demoFramePending = Demo.Active;
         recording = Demo.Mode == DemoMode.Recording;
         playbacking = Demo.Mode is DemoMode.Playback or DemoMode.Completed;
+        // Consume the video input and report it, but leave mapped player
+        // input, simulation time and all controllers on the prior task.
+        if (Demo.TaskHeld)
+            return false;
         if (IntroPasswordScreen != null)
         {
             AdvanceIntroPassword(keys);

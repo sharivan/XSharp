@@ -110,6 +110,16 @@ of the fight need separate adapters.
 
 ### Consecutive BizHawk recordings
 
+For a single X3 movie with a companion low-WRAM capture, use
+`playdemo "source.bk2" partial --clock "scene-memory.bin"`. Supply paths
+to both files. The clock file is a separate analysis artifact containing
+8 KiB at the initial state and after each video input. It is optional and
+must match the movie's X3 start, controller samples and interrupt sequence.
+The importer checks the stream before applying the starting state. A busy
+task consumes an input without stepping the world. READY keeps its own
+timing. The `stop` command clears the clock. This mode uses observed timing
+and remains a partial replay. Ordinary BK2 playback requires no clock file.
+
 Use `playdemo "first.bk2" partial "next.bk2" "last.bk2"` for recordings made
 one after another in the same stage. Supply the paths in recording order.
 The console reads every input log before importing the first start. Each

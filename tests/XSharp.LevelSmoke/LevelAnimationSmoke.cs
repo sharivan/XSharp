@@ -650,7 +650,16 @@ internal static class LevelAnimationSmoke
         var scene = File.ReadAllBytes(Path.Combine(folder, "scene-memory.bin"));
         Require(scene.AsSpan(0, 8192).SequenceEqual(movie.BizHawk!.LowRam.Span), "The captured start differs from the movie.");
         CheckCatfishDrillLaunches(scene);
-        engine.Demo.StartPartialPlayback(movie);
+        if (compareControllers)
+        {
+            string source = Path.Combine(folder, "source.bk2");
+            string clock = Path.Combine(folder, "scene-memory.bin");
+            engine.Console.Enqueue($"playdemo \"{source}\" partial --clock \"{clock}\"");
+            engine.Console.AdvanceFrame();
+        }
+        else
+            engine.Demo.StartPartialPlayback(movie);
+        Require(engine.Demo.CapturedHolds == (compareControllers ? 7 : 0), "Incorrect number of post-READY holds.");
         int word(int i, int address) => System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(scene.AsSpan(8192 * i + address));
         var programs = engine.Entities.OfType<PaletteAnimation>().Where(p => p.Alive).ToDictionary(p => p.Program);
         var chargeProperty = typeof(Player).GetProperty("NativeBusterChargeState",
@@ -658,22 +667,19 @@ internal static class LevelAnimationSmoke
         var bounds = engine.Entities.OfType<X3CameraBoundsController>().Single();
         Require(!compareControllers || engine.UseOriginalObjectSlots,
             "Catfish controller comparison requires --original-object-slots for retained positions.");
-        int last = compareControllers ? 877 : 537;
+        int last = compareControllers ? 1013 : 537;
         Require(scene.Length >= (last + 1) * 8192 && movie.FrameCount >= last, "Incomplete Catfish reference.");
         for (int i = 0; i <= last; i++)
         {
-            if (i == 538)
+            long before = engine.FrameCounter;
+            if (i != 0) BaseEngine.RunSingleFrame();
+            // Initial teleport setup consumes two dispatches before the first world frame.
+            if (compareControllers && i >= 242)
             {
-                // External clock diagnostic only. Interrupt bytes CE/CF change
-                // during the hold. No player input or gameplay state is patched.
-                var previous = scene.AsSpan((i - 1) * 8192, 8192);
-                var current = scene.AsSpan(i * 8192, 8192);
-                Require(previous[0x9CB..0x9CE].SequenceEqual(current[0x9CB..0x9CE]) &&
-                    previous[0x9D0..0x1E62].SequenceEqual(current[0x9D0..0x1E62]) &&
-                    movie[i - 1] == movie[i - 2] && engine.Demo.TryResolveInput(XSharp.Engine.Keys.NONE, out var held) &&
-                    held == movie[i - 1], "Unexpected gameplay work on the Catfish video hold.");
+                bool held = scene[i * 8192 + 0x9CB] == scene[(i - 1) * 8192 + 0x9CB];
+                Require(engine.Demo.TaskHeld == held && engine.FrameCounter == before + (held ? 0 : 1),
+                    $"Catfish task clock differs at {i}.");
             }
-            else if (i != 0) BaseEngine.RunSingleFrame();
             Require(engine.Demo.Position == i, $"Input count mismatch at {i}.");
             var ram = scene.AsSpan(i * 8192, 8192);
             string? expectedWeapon = ram[0xA0B] switch
@@ -726,7 +732,7 @@ internal static class LevelAnimationSmoke
             {
                 var crab = engine.Entities.OfType<XSharp.Enemies.X3.Crablaster>()
                     .SingleOrDefault(e => e.Alive && !e.MarkedToRemove && e.Origin.X == word(i, 0xD5D));
-                Require((crab != null) == (ram[0xD58] != 0), $"Crablaster lifetime differs at {i}.");
+                Require((crab != null) == (ram[0xD58] != 0 && ram[0xD59] != 0), $"Crablaster lifetime differs at {i}.");
                 if (crab != null && ram[0xD59] == 4)
                     Require(!crab.Visible && !crab.CheckTouchingEntities, $"Crablaster still active while retiring at {i}.");
                 else if (crab != null)
@@ -837,7 +843,9 @@ internal static class LevelAnimationSmoke
         }
         if (compareControllers)
         {
-            Console.WriteLine($"PASS Catfish through {last} with a captured task boundary (not video parity).");
+            engine.Demo.StopPlayback();
+            Require(!engine.Demo.TaskHeld && engine.Demo.CapturedHolds == 0, "Stopping retained the captured clock.");
+            Console.WriteLine($"PASS Catfish through {last} with seven captured task holds (partial comparison).");
             return 0;
         }
         // Independent gameplay regression. The native video hold at 538 is not

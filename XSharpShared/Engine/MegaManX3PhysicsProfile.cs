@@ -23,6 +23,9 @@ public sealed record MegaManX3PhysicsProfile : PlayerPhysicsProfile
         // $04:8896 loads eight into +4E at impulse preparation.
         // $04:8922 returns to ascent without moving on the eighth tick.
         WallJumpDuration = 13;
+        // $04:AFA6 resolves facing via $04:A62A and applies signed +5C
+        // before integration, including the first steer after a wall kick.
+        PauseOnAirTurn = false;
         // $04:8A99 requests post-dash before moving on release.
         UseOriginalDashStopTiming = true;
         // $04:83C1/$842F/$8A81 request fall before moving beyond a ledge.

@@ -93,7 +93,7 @@ administrator restriction is imposed on the current local development hosts.
 | Level/session | `map <file.xlevel> [checkpoint]`, `restart`, `checkpoint [id]`, `save [slot]`, `load [slot]` |
 | Entities | `ent_list [filter]`, `ent_info <target>`, `ent_fire <target> <input> [value] [delay-seconds]`, `ent_remove <target>` |
 | Scripts | `script_scope`, `script`, `script_execute`, `script_call` |
-| Demos | `record [file.bk2]`, `stop`, `playdemo [file.bk2] [partial]`, `playinputs <file.bk2> [startFrame]`, `demoinfo <file.bk2>` |
+| Demos | `record [file.bk2]`, `stop`, `playdemo [file.bk2] [partial [--clock scene-memory.bin]]`, `playinputs <file.bk2> [startFrame]`, `demoinfo <file.bk2>` |
 | Audio | `volume` (0..1), `snd_mute` |
 | Config/input | `exec`, `writecfg`, `bind`, `unbind`, `unbindall`, `bindtoggle`, `key_listboundkeys` |
 | Buffer | `alias`, `unalias`, `wait` |
