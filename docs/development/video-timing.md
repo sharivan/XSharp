@@ -16,7 +16,10 @@ policy recorded in video-timing-validation.json. Logical attempts still honor pa
 frame advance and intentional original-game update admission. They do not imply
 that gameplay advances while paused.
 
-With VSync off, a separate rational deadline clock limits presentation to 60 Hz.
+With VSync off, a single rational deadline clock paces the host at 60 Hz.
+Each presentation attempts one simulation tick at normal speed. Reapplying
+a second elapsed-time gate after a late wakeup could repeat the next frame
+even when the host was already presenting exactly 60 frames per second.
 Windows uses a high-resolution waitable timer when available, with a short final
 monotonic-clock wait and a fallback for unsupported hosts. With VSync on, the
 graphics device paces presentation, with a maximum of one logical update per presentation and 60 updates per second.
@@ -116,3 +119,64 @@ forced fades the patched hidden, muted DX11 probe on the GTX 770M reported
 60.01 / 59.82 / 60.00 FPS (off/on/off), 401 GPU lookup draws and zero scene
 readbacks. No Visual Studio debugger was attached. The sub-30 FPS report
 was not reproduced and these rates are not a before/after speedup estimate.
+
+## Sandbox frame cost and software pacing
+
+The X3 Hornet launch profile exercises the full sandbox content set. From the
+repository root, build Debug for the sandbox and LevelSmoke and run this in a
+fresh PowerShell process. The test creates a hidden window and muted channels.
+It ignores the saved console configuration. The graphics adapter is selected
+automatically for the requested driver.
+
+```powershell
+$profileData = (Get-Content -Raw XSharp.LevelSandbox/Properties/launchSettings.json | ConvertFrom-Json).profiles.'X3 Hornet'
+foreach ($setting in $profileData.environmentVariables.PSObject.Properties) {
+    Set-Item -Path "Env:$($setting.Name)" -Value $setting.Value
+}
+$env:XSHARP_MUTE_AUDIO = '1'
+dotnet tests/XSharp.LevelSmoke/bin/Debug/net9.0-windows7.0/XSharp.LevelSmoke.dll `
+    --video-timing=direct3d11 --graphics-device=auto --timing-frames=240 `
+    "--content-root=$PWD/XSharp.LevelSandbox/bin/Debug/net9.0-windows7.0" `
+    "--timing-level=$PWD/XSharp.LevelSandbox/Assets/Levels/X3/01.xlevel" `
+    --timing-traverse
+```
+
+Omit `--timing-traverse` for stationary measurements. The input sequence holds
+Right and periodically adds dash, jump and fire after warmup. It runs continuously
+across the three VSync samples, so they cover different sections of the stage.
+The probe checks the number of completed updates during software pacing at
+normal timescale. The synthetic display checks inject timestamps into the
+device-paced path. `renderMs` includes OnFrame, PostThink and presentation,
+and excludes the software wait. Do not add `logicalMs` or `presentMs` to it.
+
+A sampled Debug trace on the initial screen identified repeated collider setup
+and Source I/O binding as major CPU costs. The engine now queries the sides,
+ceiling and interior on demand and shares exact-name source resolution within
+one binding pass. A new pass sees renamed or removed entities. The SDL texture
+cache ignores the target color of a zero-intensity fade. Palette expansion
+reads the pixel buffer and pitch once per conversion.
+
+On an i7-3820QM and GTX 770M with DX11, the two stationary VSync-off samples
+averaged 11.17 and 14.76 ms in Debug before the CPU and pacing changes
+(120 frames per sample), then 6.43 and 7.91 ms (240 frames per sample).
+The first baseline sample presented 59.98 FPS with only 51.06 logical updates/s.
+Both patched software-paced samples completed 240 updates in 240 presentations.
+These local measurements have no attached Visual Studio debugger. They are
+diagnostic observations, not acceptance thresholds or a reproduction of
+sustained sub-30 FPS.
+
+A muted Debug run with movement, the saved host window settings and 240
+presentations per segment gave 59.36 / 59.33 / 58.54 FPS (off/on/off).
+Both off segments advanced 240 times. Three frames exceeded 40 ms.
+The slowest took 65.05 ms, with 52.28 ms inside the audio channel's
+`StopPlayer` and `Play` calls and 0.82 ms in Present. This frame neither
+converted texture pixels nor recorded a GC pause. Another run of the same
+input pattern fell to 55.92 FPS in the last segment. Each segment covers
+only part of the stage and its start state can depend on the VSync sample.
+
+`audioMs` measures synchronous stop and playback calls including device
+reinitialization from Play. Muting preserves this work. The worker join
+protects the old stream against reuse during playback replacement
+(`OutputRestartTests`). A remaining performance task is to isolate device
+turnaround from the game thread while keeping worker ownership, playback
+completion, format changes and pause/restore semantics intact.

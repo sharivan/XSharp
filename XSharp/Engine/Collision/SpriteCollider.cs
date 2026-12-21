@@ -223,9 +223,9 @@ public class SpriteCollider
         private set;
     }
 
-    public bool Underwater => innerMaskFlags.HasFlag(CollisionFlags.WATER);
+    public bool Underwater => (InnerMaskFlags & CollisionFlags.WATER) != 0;
 
-    public bool TouchingWaterSurface => innerMaskFlags.HasFlag(CollisionFlags.WATER_SURFACE);
+    public bool TouchingWaterSurface => (InnerMaskFlags & CollisionFlags.WATER_SURFACE) != 0;
 
     public SpriteCollider(Sprite owner, Box box, bool useCollisionPlacements = false)
         : this(owner, box, 0, 0, useCollisionPlacements)
@@ -324,15 +324,9 @@ public class SpriteCollider
         // Keep the geometry in sync with the same test used by movement.
         LandedSlope = LandedOnSlope ? downCollisionChecker.SlopeTriangle : RightTriangle.EMPTY;
 
-        UpMaskFlags = upCollisionChecker.GetTouchingFlags(Direction.UP);
-        LeftMaskFlags = leftCollisionChecker.GetTouchingFlags(Direction.LEFT);
-        RightMaskFlags = rightCollisionChecker.GetTouchingFlags(Direction.RIGHT);
-        innerMaskFlags = innerCollisionChecker.GetCollisionFlags();
-
-        leftMaskComputed = true;
-        upMaskComputed = true;
-        rightMaskComputed = true;
-        innerMaskComputed = true;
+        // Keep the floor and its slope together. The other four probes are independent
+        // and their getters compute each at most once for this collider setup.
+        leftMaskComputed = upMaskComputed = rightMaskComputed = innerMaskComputed = false;
     }
 
     public void Translate(Vector delta)
@@ -354,6 +348,7 @@ public class SpriteCollider
 
         if (dir.X > 0)
         {
+            _ = RightMaskFlags; // Preserve the contact before the sweep changes the probe.
             lastBox = rightCollisionChecker.TestBox;
             rightCollisionChecker.IgnoreFlags = ignore | CollisionFlags.LADDER | CollisionFlags.TOP_LADDER | CollisionFlags.WATER | CollisionFlags.WATER_SURFACE |
                 (Owner?.GetHorizontalCollisionIgnoreFlags(this) ?? CollisionFlags.NONE);
@@ -366,6 +361,7 @@ public class SpriteCollider
         }
         else if (dir.X < 0)
         {
+            _ = LeftMaskFlags; // Preserve the contact before the sweep changes the probe.
             lastBox = leftCollisionChecker.TestBox;
             leftCollisionChecker.IgnoreFlags = ignore | CollisionFlags.LADDER | CollisionFlags.TOP_LADDER | CollisionFlags.WATER | CollisionFlags.WATER_SURFACE |
                 (Owner?.GetHorizontalCollisionIgnoreFlags(this) ?? CollisionFlags.NONE);
@@ -394,6 +390,7 @@ public class SpriteCollider
         }
         else if (dir.Y < 0)
         {
+            _ = UpMaskFlags; // Preserve the contact before the sweep changes the probe.
             lastBox = upCollisionChecker.TestBox;
             upCollisionChecker.IgnoreFlags = ignore | CollisionFlags.LADDER | CollisionFlags.TOP_LADDER | CollisionFlags.WATER | CollisionFlags.WATER_SURFACE;
             if (masks.HasFlag(Direction.UP))
@@ -534,6 +531,7 @@ public class SpriteCollider
         }
         else
         {
+            _ = UpMaskFlags; // Populates the ladder placements on demand.
             foreach (var placement in upCollisionChecker.Placements)
             {
                 if (placement.CollisionData == CollisionData.LADDER)

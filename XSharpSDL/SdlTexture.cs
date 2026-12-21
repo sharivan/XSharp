@@ -244,7 +244,9 @@ public sealed unsafe class SdlTexture : ITexture, IRenderTarget
             Revision++;
         }
         long paletteRevision = sdlPalette?.Revision ?? 0;
-        Color fadeColor = fading?.FadingColor ?? Color.Transparent;
+        // The target color has no effect at zero intensity. Sharing the cache key
+        // avoids expanding a whole atlas when two sprites differ only in that color.
+        Color fadeColor = levels == Vector4.Zero ? Color.Transparent : fading.FadingColor;
         if (uploadedRevision == Revision && uploadedPalette == sdlPalette && uploadedPaletteRevision == paletteRevision
             && uploadedFade == levels && uploadedFadeColor == fadeColor)
             return uploadHandle;
@@ -259,6 +261,8 @@ public sealed unsafe class SdlTexture : ITexture, IRenderTarget
         {
             var colors = uploadPixels;
             Device.PixelConversionCount += (long)contentWidth * contentHeight;
+            int stride = Width;
+            var pixels = (byte*)Pixels;
             if (Format == Format.L8)
             {
                 // Palette/fade work scales with the palette, not with every
@@ -269,23 +273,30 @@ public sealed unsafe class SdlTexture : ITexture, IRenderTarget
                 for (int i = 0; i < capacity; i++)
                     lookup[i] = SdlRenderDevice.Fade(sdlPalette?.GetColor(i) ?? new Color((byte)i), fading).ToBgra();
                 for (int row = 0; row < contentHeight; row++)
-                for (int column = 0; column < contentWidth; column++)
                 {
-                    int i = row * Width + column;
-                    byte index = ((byte*)Pixels)[i];
-                    if (index >= capacity) throw new ArgumentOutOfRangeException(nameof(palette));
-                    colors[i] = lookup[index];
+                    int start = row * stride;
+                    int end = start + contentWidth;
+                    for (int i = start; i < end; i++)
+                    {
+                        byte index = pixels[i];
+                        if (index >= capacity) throw new ArgumentOutOfRangeException(nameof(palette));
+                        colors[i] = lookup[index];
+                    }
                 }
             }
             else
             {
+                bool opaque = Format == Format.X8R8G8B8;
                 for (int row = 0; row < contentHeight; row++)
-                for (int column = 0; column < contentWidth; column++)
                 {
-                    int i = row * Width + column;
-                    var color = Color.FromBgra(((int*) Pixels)[i]);
-                    if (Format == Format.X8R8G8B8) color.A = 255;
-                    colors[i] = SdlRenderDevice.Fade(color, fading).ToBgra();
+                    int start = row * stride;
+                    int end = start + contentWidth;
+                    for (int i = start; i < end; i++)
+                    {
+                        var color = Color.FromBgra(((int*)pixels)[i]);
+                        if (opaque) color.A = 255;
+                        colors[i] = SdlRenderDevice.Fade(color, fading).ToBgra();
+                    }
                 }
             }
             fixed (int* pointer = colors)

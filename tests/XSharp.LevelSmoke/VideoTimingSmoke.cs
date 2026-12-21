@@ -20,8 +20,40 @@ internal static class VideoTimingSmoke
     private sealed class Metrics
     {
         internal long RenderTicks, PresentTicks, LogicTicks, DiscoveryTicks, DiscoveryCalls, DiscoveryMax;
+        internal long AudioTicks;
+        internal bool Traverse;
+        private int inputIndex;
+
+        internal XSharp.Engine.Keys Input(XSharp.Engine.Keys polled)
+        {
+            if (!Traverse) return polled;
+            int step = inputIndex++ % 96;
+            var keys = XSharp.Engine.Keys.RIGHT;
+            if (step < 30) keys |= XSharp.Engine.Keys.DASH;
+            if (step is >= 8 and < 38) keys |= XSharp.Engine.Keys.JUMP;
+            if (step % 16 == 0) keys |= XSharp.Engine.Keys.SHOT;
+            return keys;
+        }
+
         internal Metrics Copy() => (Metrics)MemberwiseClone();
     }
+    private sealed class TimedChannel(float volume, Metrics timing) : NAudioSoundChannel(volume)
+    {
+        public override void StopPlayer()
+        {
+            long start = Stopwatch.GetTimestamp();
+            try { base.StopPlayer(); }
+            finally { timing.AudioTicks += Stopwatch.GetTimestamp() - start; }
+        }
+
+        protected override void Play()
+        {
+            long start = Stopwatch.GetTimestamp();
+            try { base.Play(); }
+            finally { timing.AudioTicks += Stopwatch.GetTimestamp() - start; }
+        }
+    }
+
     private sealed class TimedControllers(IJoystickProvider source, Metrics timing) : IJoystickProvider
     {
         public IReadOnlyList<JoystickDevice> GetDevices()
@@ -41,8 +73,10 @@ internal static class VideoTimingSmoke
     private sealed class D3D9 : DX9Engine, ITimed
     {
         public Metrics Timing { get; } = new();
+        protected override XSharp.Engine.Keys ReadFrameInput(out bool nextFrame)
+            => Timing.Input(base.ReadFrameInput(out nextFrame));
         protected override IJoystickProvider CreateJoystickProvider() => new TimedControllers(base.CreateJoystickProvider(), Timing);
-        protected override SoundChannel CreateSoundChannel(float volume) => new NAudioSoundChannel(volume) { Muted=true };
+        protected override SoundChannel CreateSoundChannel(float volume) => new TimedChannel(volume, Timing) { Muted=true };
         protected override bool OnFrame()
         { long start=Stopwatch.GetTimestamp();try{return base.OnFrame();}finally{Timing.LogicTicks+=Stopwatch.GetTimestamp()-start;} }
         protected override void Present()
@@ -53,8 +87,10 @@ internal static class VideoTimingSmoke
     private abstract class TimedSdl : SdlEngine, ITimed
     {
         public Metrics Timing { get; } = new();
+        protected override XSharp.Engine.Keys ReadFrameInput(out bool nextFrame)
+            => Timing.Input(base.ReadFrameInput(out nextFrame));
         protected override IJoystickProvider CreateJoystickProvider() => new TimedControllers(base.CreateJoystickProvider(), Timing);
-        protected override SoundChannel CreateSoundChannel(float volume) => new NAudioSoundChannel(volume) { Muted=true };
+        protected override SoundChannel CreateSoundChannel(float volume) => new TimedChannel(volume, Timing) { Muted=true };
         protected override bool OnFrame()
         { long start=Stopwatch.GetTimestamp();try{return base.OnFrame();}finally{Timing.LogicTicks+=Stopwatch.GetTimestamp()-start;} }
         protected override void Present()
@@ -98,7 +134,8 @@ internal static class VideoTimingSmoke
         {
         Type type=name switch{"direct3d9"=>typeof(D3D9),"direct3d11"=>typeof(D3D11),"opengl"=>typeof(GL),_=>throw new ArgumentException("Unknown video driver.")};
         var modules=new List<XSharp.Engine.Content.IGameContentModule>{new XSharp.Enemies.X1.X1EnemiesModule(),new XSharp.Objects.X1.X1ObjectsModule(),new XSharp.Bosses.X1.X1BossesModule()};
-        if(timingLevel!=null)modules.AddRange([new XSharp.Enemies.X2.X2EnemiesModule{EnableAclanda=true},new XSharp.Objects.X2.X2ObjectsModule(),new XSharp.Gameplay.X2.X2GameplayModule()]);
+        if (timingLevel != null)
+            modules = XSharp.LevelSandbox.SandboxContent.CreateModules().ToList();
         BaseEngine.Initialize(type,(object)init,modules,
             timingLevel==null?(GameManager)new DemoGameManager("video-test",level):new LevelTestGameManager(level){InitialCheckpoint=checkpoint},host=>
             {
@@ -106,7 +143,15 @@ internal static class VideoTimingSmoke
                 if(devicePreference!=null)host.ConfigureGraphicsPreferences(driverPreference ?? GraphicsDriverNames.Normalize(name),selectedDevice ?? devicePreference,devices);
                 host.RegisterAssetAssembly(Assembly.Load("XSharp.Assets.X1"));
                 if(timingLevel==null)XSharp.Demo.PenguinDemoConfiguration.ConfigurePlayer(host);
-                else host.RegisterAssetAssembly(Assembly.LoadFrom(Path.Combine(Environment.CurrentDirectory,"XSharp.Assets.X2.dll")));
+                else
+                {
+                    foreach (string game in new[] { "X2", "X3" })
+                    {
+                        string path = Path.Combine(Environment.CurrentDirectory, $"XSharp.Assets.{game}.dll");
+                        if (File.Exists(path))
+                            host.RegisterAssetAssembly(Assembly.LoadFrom(path));
+                    }
+                }
             });
         }
         Initialize(driver);
@@ -130,6 +175,8 @@ internal static class VideoTimingSmoke
         Probe probe=engine.Entities.Create<Probe>();probe.Spawn();BaseEngine.RunSingleFrame();
         var render=typeof(BaseEngine).GetMethod("Render",BindingFlags.Instance|BindingFlags.NonPublic,null,Type.EmptyTypes,null)!;
         var results=new List<object>();
+        var timing = ((ITimed)engine).Timing;
+        timing.Traverse = args.Contains("--timing-traverse");
         bool fadeStress=args.Contains("--timing-fades");
         int fadeTick=0;
         var exceptions=new System.Collections.Concurrent.ConcurrentDictionary<string,int>();
@@ -150,7 +197,7 @@ internal static class VideoTimingSmoke
                 if(engine.ActiveVerticalSync!=enabled)throw new InvalidOperationException("Presentation mode was not applied.");
                 if(engine.GetSoundChannelByIndex(3).PlaybackRevision!=musicRevision)
                     throw new InvalidOperationException("Changing VSync restarted stage music.");
-                var timing=((ITimed)engine).Timing;
+                var startX = engine.Player.Origin.X.RawValue;
                 var timingStart=timing.Copy();
                 var watch=Stopwatch.StartNew();
                 long startFrame=engine.FrameCounter;
@@ -172,6 +219,7 @@ internal static class VideoTimingSmoke
                             renderMs=(timing.RenderTicks-previousTiming.RenderTicks)*1000.0/Stopwatch.Frequency,
                             logicMs=(timing.LogicTicks-previousTiming.LogicTicks)*1000.0/Stopwatch.Frequency,
                             presentMs=(timing.PresentTicks-previousTiming.PresentTicks)*1000.0/Stopwatch.Frequency,
+                            audioMs=(timing.AudioTicks-previousTiming.AudioTicks)*1000.0/Stopwatch.Frequency,
                             convertedPixels=((engine as SdlEngine)?.Device.PixelConversionCount??0)-pixels,
                             createdTextures=((engine as SdlEngine)?.Device.TextureCreationCount??0)-textures,
                             gcPauseMs=(GC.GetTotalPauseDuration()-pause).TotalMilliseconds,
@@ -183,17 +231,20 @@ internal static class VideoTimingSmoke
                 long updates=engine.FrameCounter-startFrame;
                 double simulationHz=updates/watch.Elapsed.TotalSeconds;
                 double Ms(long ticks)=>ticks*1000.0/Stopwatch.Frequency/presentations;
-                var costs=new{renderMs=Ms(timing.RenderTicks-timingStart.RenderTicks),presentMs=Ms(timing.PresentTicks-timingStart.PresentTicks),logicalMs=Ms(timing.LogicTicks-timingStart.LogicTicks),controllerDiscoveryMs=Ms(timing.DiscoveryTicks-timingStart.DiscoveryTicks),discoveryCalls=timing.DiscoveryCalls-timingStart.DiscoveryCalls,discoveryMaxMs=timing.DiscoveryMax*1000.0/Stopwatch.Frequency};
+                var costs=new{audioMs=Ms(timing.AudioTicks-timingStart.AudioTicks),renderMs=Ms(timing.RenderTicks-timingStart.RenderTicks),presentMs=Ms(timing.PresentTicks-timingStart.PresentTicks),logicalMs=Ms(timing.LogicTicks-timingStart.LogicTicks),controllerDiscoveryMs=Ms(timing.DiscoveryTicks-timingStart.DiscoveryTicks),discoveryCalls=timing.DiscoveryCalls-timingStart.DiscoveryCalls,discoveryMaxMs=timing.DiscoveryMax*1000.0/Stopwatch.Frequency};
                 samples.Sort();
                 var latency=new{maxMs=samples[^1],p95Ms=samples[(int)((samples.Count-1)*0.95)],allocatedBytesPerFrame=(GC.GetTotalAllocatedBytes()-allocated)/presentations,slowFrames};
-                results.Add(new{vsync=enabled,frames=presentations,seconds=watch.Elapsed.TotalSeconds,fps,completedUpdates=updates,simulationHz,costs,latency});
+                results.Add(new{vsync=enabled,startX,endX=engine.Player.Origin.X.RawValue,frames=presentations,seconds=watch.Elapsed.TotalSeconds,fps,completedUpdates=updates,simulationHz,costs,latency});
                 Console.WriteLine(JsonSerializer.Serialize(new{driver,vsync=enabled,fps,simulationHz,costs,latency}));
+                if (!enabled && updates != presentations)
+                    throw new InvalidOperationException($"Software pacing lost updates: {updates} updates for {presentations} frames.");
                 if(args.Contains("--require-timed-rate")&&!enabled&&(fps<57||fps>61))
                     throw new InvalidOperationException($"Unpaced or slow non-VSync rate: {fps:F3} FPS.");
                 if(args.Contains("--require-timed-rate")&&(simulationHz<57||simulationHz>62))
                     throw new InvalidOperationException($"Simulation followed the display instead of 60 Hz: {simulationHz:F3}.");
             }
             var synthetic=new List<object>();
+            timing.Traverse = false;
             engine.VerticalSync=false;Step();
             var scheduler=typeof(BaseEngine).GetField("simulationClock",BindingFlags.Instance|BindingFlags.NonPublic)!.GetValue(engine)!;
             var scheduledRender=typeof(BaseEngine).GetMethod("RenderVideoFrame",BindingFlags.Instance|BindingFlags.NonPublic)!;

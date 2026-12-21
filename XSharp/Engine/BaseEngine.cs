@@ -3267,16 +3267,18 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     {
         if (ApplyGraphicsRestart()) return;
         PrepareFrame();
-        RenderVideoFrame(clock.ElapsedTicks);
-
         if (ActiveVerticalSync == true)
         {
-            // The device paces presentation. Its refresh rate does not select
-            // the number of logical updates; RenderVideoFrame does that above.
+            // Only device-paced presentation needs conversion from display Hz.
+            RenderVideoFrame(clock.ElapsedTicks);
             videoFrameClock.Reset(clock.ElapsedTicks);
             return;
         }
 
+        // The deadline already paces this path at the simulation rate. Sampling a
+        // second clock here would miss updates on short frames after a late wakeup.
+        simulationClock.Reset();
+        RenderConsoleTimedFrame();
         (frameWaiter ??= new()).Wait(clock, videoFrameClock);
         videoFrameClock.Complete(clock.ElapsedTicks);
     }

@@ -74,7 +74,12 @@ public partial class RenderTests
             using var palette = new SdlPalette(colors, 0, "dirty", 256);
             palette.SetColor(colors, 1, Color.Red); long revision = palette.Revision;
             device.Clear(Color.Black); device.Draw(source, Quad(Color.White), palette);
+            long converted = device.PixelConversionCount;
             for (int i = 0; i < 20; i++) palette.SetColor(colors, 1, Color.Red);
+            // An inactive per-sprite fade is identical to drawing without a fade.
+            var inactive = new FadingControl { FadingLevel = Vector4.Zero, FadingColor = Color.White };
+            device.Draw(source, Quad(Color.White), palette, inactive);
+            Assert.Equal(converted, device.PixelConversionCount);
             Assert.Equal(revision, palette.Revision);
             Assert.Equal(Color.Red.ToBgra(), device.ReadPixels(32, 32)[0]);
             palette.SetColor(colors, 1, Color.Blue); Assert.True(palette.Revision > revision);

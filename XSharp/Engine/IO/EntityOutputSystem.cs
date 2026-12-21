@@ -297,8 +297,24 @@ public sealed partial class EntityOutputSystem
     public void Bind()
     {
         RetireRuntimeOutputs();
+
+        // Bind runs both before and after controllers. Share a single name lookup within
+        // this pass only, preserving factory order, duplicate names and layout scope.
+        ILookup<string, Entity> names = null;
+        IEnumerable<Entity> BindingSources(LevelOutputConnection connection)
+        {
+            string name = connection.Source;
+            if (runtimeOwners.ContainsKey(connection.Id) || EntitySelector.IsDynamic(name) ||
+                name.StartsWith('#') || name.StartsWith('@') || Guid.TryParse(name, out _))
+                return Sources(connection);
+
+            names ??= engine.Entities.Where(e => !string.IsNullOrEmpty(e.TargetName) && Selector.CanTarget(e))
+                .ToLookup(e => e.TargetName, StringComparer.OrdinalIgnoreCase);
+            return names[name];
+        }
+
         foreach (var key in subscriptions.Keys.Where(k => !Exists(k.Item2) || !connectionsById.TryGetValue(k.Item1, out var connection) ||
-            !Sources(connection).Any(e => ReferenceEquals(e, k.Item2))).ToArray())
+            !BindingSources(connection).Any(e => ReferenceEquals(e, k.Item2))).ToArray())
         {
             var item = subscriptions[key];
             item.Event.RemoveEventHandler(item.Source, item.Handler);
@@ -314,6 +330,8 @@ public sealed partial class EntityOutputSystem
         }
         foreach (var id in authored.Keys.Where(id => !Exists(authored[id])).ToArray())
             authored.Remove(id);
+        if (propertyLinks.Count != 0)
+            names = null; // Applying startup properties can change the set of sources.
         foreach (var link in propertyLinks.ToArray())
         {
             var owner = Resolve(link.Owner);
@@ -359,7 +377,7 @@ public sealed partial class EntityOutputSystem
                 Isolate(connection.Id, "Invalid procedural source or target name.");
                 continue;
             }
-            foreach (var source in Sources(connection))
+            foreach (var source in BindingSources(connection))
             {
                 if (isolated.Contains(connection.Id))
                     break;
