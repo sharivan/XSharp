@@ -33,7 +33,7 @@ public abstract partial class BaseEngine
 
     private DeveloperConsole CreateDeveloperConsole()
     {
-        var c = new DeveloperConsole(ConsoleCheatsByDefault);
+        var c = new DeveloperConsole(ConsoleCheatsByDefault, "XSHARP_CVAR_");
         void Var(string name, string initial, string help, ConVarType type = ConVarType.Boolean, ConFlags flags = ConFlags.None,
             Func<string> get = null, Action<string> set = null, double? min = null, double? max = null, string environment = null)
             => c.Register(new ConVar(name, initial, help, type, flags, min, max)
@@ -403,8 +403,10 @@ public abstract partial class BaseEngine
             foreach (string file in new[] { "config.cfg", "autoexec.cfg" })
                 try
                 {
-                    if (File.Exists(ConsoleConfigPath(file)))
-                        Console.Enqueue(Console.ReadConfig(file));
+                    if (!File.Exists(ConsoleConfigPath(file))) continue;
+                    string text = Console.ReadConfig(file);
+                    if (file == "config.cfg") Console.EnqueueStartupConfig(text);
+                    else Console.Enqueue(text);
                 }
                 catch (Exception e) { Console.Print(e.Message, ConsoleLineKind.Error); }
     }

@@ -79,14 +79,18 @@ public sealed partial class DeveloperConsole
 
     public DeveloperConsole() : this(false) { }
 
-    public DeveloperConsole(bool cheatsByDefault)
+    public DeveloperConsole(bool cheatsByDefault) : this(cheatsByDefault, null) { }
+
+    public DeveloperConsole(bool cheatsByDefault, string? builtInEnvironmentPrefix)
     {
+        string? Binding(string name) => builtInEnvironmentPrefix == null ? null : builtInEnvironmentPrefix + name;
         Register(new ConVar("con_history_persist", "1", "Preserve submitted command history between sessions.",
-            ConVarType.Boolean, ConFlags.Archive) { AffectsSimulation = false });
+            ConVarType.Boolean, ConFlags.Archive) { AffectsSimulation = false, EnvironmentVariable = Binding("CON_HISTORY_PERSIST") });
         var historySize = Register(new ConVar("con_history_size", "100", "Maximum submitted commands retained in history; 0 disables history.",
-            ConVarType.Integer, ConFlags.Archive, 0, 10000) { AffectsSimulation = false });
+            ConVarType.Integer, ConFlags.Archive, 0, 10000) { AffectsSimulation = false, EnvironmentVariable = Binding("CON_HISTORY_SIZE") });
         historySize.Changed += (_, _) => { TrimHistory(); HistoryChanged?.Invoke(); };
-        var cheats = Register(new ConVar("sv_cheats", cheatsByDefault ? "1" : "0", "Allow cheat-protected commands and variables.", ConVarType.Boolean));
+        var cheats = Register(new ConVar("sv_cheats", cheatsByDefault ? "1" : "0", "Allow cheat-protected commands and variables.", ConVarType.Boolean)
+        { EnvironmentVariable = Binding("SV_CHEATS") });
         cheats.Changed += (_, _) =>
         {
             if (Cheats) return;
@@ -193,7 +197,13 @@ public sealed partial class DeveloperConsole
             if (history.LastOrDefault() != command) history.Add(command);
         TrimHistory(); HistoryChanged?.Invoke();
     }
-    public void Enqueue(string text, bool insert = false)
+    public void Enqueue(string text, bool insert = false) => Enqueue(text, insert, false);
+
+    /// <summary>Load the host's saved preferences without undoing temporary
+    /// process overrides. Explicit exec and autoexec still use normal commands.</summary>
+    public void EnqueueStartupConfig(string text) => Enqueue(text, false, true);
+
+    private void Enqueue(string text, bool insert, bool startupConfig)
     {
         try
         {
@@ -205,10 +215,27 @@ public sealed partial class DeveloperConsole
                     pending.AddFirst(new BufferedCommand(command, CurrentAdministrator));
             else
                 foreach (var command in parsed)
+                {
+                    if (startupConfig && ReadOverriddenPreference(command)) continue;
                     pending.AddLast(new BufferedCommand(command, CurrentAdministrator));
+                }
         }
         catch (Exception ex) { Print(ex.Message, ConsoleLineKind.Error); }
     }
+    private bool ReadOverriddenPreference(CommandArguments command)
+    {
+        // ExportConfig writes direct assignments. Also accept the explicit
+        // "set" form, keeping aliases, binds and deferred commands in the queue.
+        int key = command[0].Equals("set", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
+        if (command.Count != key + 2 || !variables.TryGetValue(command[key], out var variable) ||
+            !variable.HasTemporaryPreference || !CanWrite(variable) || variable.Flags.HasFlag(ConFlags.ReadOnly) ||
+            (variable.Flags.HasFlag(ConFlags.Cheat) && !Cheats))
+            return false;
+        try { variable.PreserveArchivedValue(command[key + 1]); }
+        catch (ConsoleCommandException error) { Print(error.Message, ConsoleLineKind.Error); }
+        return true;
+    }
+
     public void AdvanceFrame()
     {
         if (waitFrames > 0)
@@ -428,7 +455,7 @@ public sealed partial class DeveloperConsole
             if (item.Key is "con_history_persist" or "con_history_size") continue;
             else
             if (variables.TryGetValue(item.Key, out var variable))
-                variable.Set(item.Value, force: true);
+                variable.RestoreSnapshotValue(item.Value);
             else
             {
                 Register(new ConVar(item.Key, item.Value));

@@ -91,6 +91,15 @@ public sealed class ConVar
         get; private set;
     }
     internal string ArchiveString => environmentArchiveValue ?? String;
+    internal bool HasTemporaryPreference => environmentArchiveValue != null && Persistence == ConVarPersistence.AcrossSessions;
+
+    internal void RestoreSnapshotValue(string value)
+    {
+        // Loading a save is not a user confirmation of the process override.
+        string? archived = environmentArchiveValue;
+        try { Set(value, force: true); }
+        finally { environmentArchiveValue = archived; }
+    }
     /// <summary>Keep a host's saved preference while using a temporary startup
     /// override. The next explicit Set clears this override, as environment import does.</summary>
     public void PreserveArchivedValue(string value) => environmentArchiveValue = Normalize(value);

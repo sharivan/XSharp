@@ -21,7 +21,7 @@ class StudioResearch(unittest.TestCase):
                      "development/configurable-capsules-and-dialogues.md", "entities/math-counter.md",
                      "entities/logic-case.md", "entities/logic-comparisons.md",
                      "levels/native-boss-doors.md", "entity-io-runtime.md", "source-entity-io-runtime-reference.json",
-                     "entity-io-fault-isolation.md", "entity-io-procedural-names.md",
+                     "entity-io-fault-isolation.md", "entity-io-procedural-names.md", "developer-console.md",
                      "entity-picker.md", "entity-io-runtime-validation.json"):
             self.assertEqual(mirror.MIRROR / name, entries.get(Path("docs") / name), name)
         self.assertNotIn(Path("docs/development/commit-attribution.md"), entries)

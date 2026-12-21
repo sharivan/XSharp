@@ -221,6 +221,36 @@ error. Custom `set` globals survive engine saves; define them in `autoexec.cfg`
 for startup persistence. Hosts can set `ConsoleConfigDirectory` and disable
 automatic reads/writes with `ConsoleAutoConfig = false` (used by tests).
 
+### Temporary startup preferences
+
+The engine applies explicit bindings before the first level is loaded.
+For an archived variable with a successful startup override, the initial
+`config.cfg` read keeps the saved value for future exports. It accepts both
+`name value` and `set name value` without calling the live setter a second
+time. If the override fails validation, the saved preference still applies.
+A later explicit assignment, including one in `autoexec.cfg` or a manual
+`exec config.cfg`, takes precedence. Loading a state preserves the existing
+archive override while restoring the recorded live value.
+
+For example, with `r_vsync "1"` on disk, starting the Sandbox with
+`XSHARP_CVAR_R_VSYNC=0` disables VSync for this run. A subsequent launch
+without that override still uses 1 unless you explicitly set a new preference.
+
+| Environment variable | Console variable | Purpose |
+| --- | --- | --- |
+| `XSHARP_CVAR_SV_CHEATS` | `sv_cheats` | Override the host default (off in Demo, on in LevelSandbox). |
+| `XSHARP_CVAR_CON_HISTORY_PERSIST` | `con_history_persist` | Enable or disable history storage for the run. |
+| `XSHARP_CVAR_CON_HISTORY_SIZE` | `con_history_size` | Limit the number of commands retained. |
+| `XSHARP_CVAR_R_DRAWTRIGGERS` | `r_drawtriggers` | Show trigger diagnostics. |
+| `XSHARP_CVAR_R_SHOWINFO` | `r_showinfo` | Show diagnostic text. |
+
+The other debug rendering switches follow the same uppercase
+`XSHARP_CVAR_` convention. Read-only diagnostics have no environment binding.
+The standalone library enables its three built-in bindings only when the host
+passes a prefix to the console constructor. Custom variables still need an
+explicit binding. This setting controls which startup values are read. It
+does not grant a console user extra write permissions.
+
 ## Module API
 
 `XSharp.Console` is a standalone .NET library without engine, graphics, audio or

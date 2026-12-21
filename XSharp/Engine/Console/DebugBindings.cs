@@ -10,7 +10,10 @@ public abstract partial class BaseEngine
     {
         void Flag(string name, Func<bool> read, Action<bool> write) =>
             console.Register(new ConVar(name, read() ? "1" : "0", "Debug rendering switch.", ConVarType.Boolean)
-            { Getter = () => read() ? "1" : "0", Setter = text => write(text == "1"), AffectsSimulation = false });
+            {
+                Getter = () => read() ? "1" : "0", Setter = text => write(text == "1"),
+                EnvironmentVariable = "XSHARP_CVAR_" + name.ToUpperInvariant(), AffectsSimulation = false
+            });
         Flag("r_drawlevelbounds", () => drawLevelBounds, value => drawLevelBounds = value);
         Flag("r_drawtouchingmaps", () => drawTouchingMapBounds, value => drawTouchingMapBounds = value);
         Flag("r_highlighttiles", () => drawHighlightedPointingTiles, value => drawHighlightedPointingTiles = value);

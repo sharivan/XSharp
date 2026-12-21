@@ -6,6 +6,53 @@ namespace XSharp.ConsoleTests;
 public sealed class EnvironmentBindingTests
 {
     [Fact]
+    public void RestoringSavedPreferencesDoesNotRunTheLiveSetterOrDiscardTheArchiveAcrossSnapshots()
+    {
+        var console = new DeveloperConsole();
+        int calls = 0;
+        var option = console.Register(new ConVar("gain", "1", type: ConVarType.Float, flags: ConFlags.Archive)
+        {
+            EnvironmentVariable = "TEST_GAIN", Setter = _ => calls++
+        });
+        console.ApplyEnvironment(_ => "0.25");
+        console.EnqueueStartupConfig("gain 0.7; set gain 0.6; gain invalid; bind q +attack");
+        console.Flush();
+        Assert.Equal(1, calls);
+        Assert.Equal("0.25", option.String);
+        Assert.Equal("+attack", console.Bindings["q"]);
+        Assert.Single(console.Lines, line => line.Kind == ConsoleLineKind.Error);
+        console.RestoreState(console.CaptureState());
+        Assert.Equal("0.25", option.String);
+        Assert.Contains("gain \"0.6\"", console.ExportConfig());
+        console.Enqueue("gain 0.25");
+        console.Flush();
+        Assert.Contains("gain \"0.25\"", console.ExportConfig());
+    }
+
+    [Fact]
+    public void StartupPreferencesRespectWriteAccessAndAnInvalidEnvironmentDoesNotMaskTheArchive()
+    {
+        var console = new DeveloperConsole();
+        var locked = console.Register(new ConVar("locked", "1", type: ConVarType.Integer, flags: ConFlags.Archive)
+        {
+            WriteAccess = ConVarAccess.Administrator, EnvironmentVariable = "TEST_LOCKED"
+        });
+        var other = console.Register(new ConVar("other", "1", type: ConVarType.Integer, flags: ConFlags.Archive)
+        {
+            EnvironmentVariable = "TEST_OTHER"
+        });
+        console.ApplyEnvironment(name => name == "TEST_LOCKED" ? "3" : "bad");
+        console.Administrator = false;
+        console.EnqueueStartupConfig("set locked 9; other 7");
+        console.Administrator = true;
+        console.Flush();
+        Assert.Equal(3, locked.Int);
+        Assert.Equal(7, other.Int);
+        Assert.Contains("locked \"1\"", console.ExportConfig());
+        Assert.Contains(console.Lines, line => line.Text.Contains("Administrator write access"));
+    }
+
+    [Fact]
     public void TemporaryMuteDoesNotBecomeAnArchivedUserPreference()
     {
         var console = new DeveloperConsole();

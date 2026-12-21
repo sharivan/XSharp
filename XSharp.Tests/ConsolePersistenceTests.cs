@@ -14,6 +14,78 @@ public partial class LadderGapPhysicsTests
     private void InitializeConsoleForHistory() => typeof(BaseEngine).GetMethod("AdvanceConsole", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(engine, null);
 
     [Fact]
+    public void StartupEnvironmentSurvivesArchivedConfigAndOnlyExplicitCommandsReplaceIt()
+    {
+        string root = Path.Combine(Path.GetTempPath(), "xsharp-startup-preferences-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        engine.ConsoleConfigDirectory = root;
+        engine.ConsoleAutoConfig = true;
+        try
+        {
+            File.WriteAllText(Path.Combine(root, "config.cfg"),
+                "r_vsync 1; set volume 0.3; con_docked 0; joy_layout xbox; con_enable 0; wait 1; con_pause 1");
+            File.WriteAllText(Path.Combine(root, "autoexec.cfg"), "con_pause 0; set boot_count 7");
+            var console = engine.Console;
+            console.ApplyEnvironment(name => name switch
+            {
+                "XSHARP_CVAR_R_VSYNC" => "0",
+                "XSHARP_CVAR_VOLUME" => "0.75",
+                "XSHARP_CVAR_CON_DOCKED" => "1",
+                "XSHARP_CVAR_JOY_LAYOUT" => "playstation",
+                "XSHARP_CVAR_CON_PAUSE" => "1",
+                _ => null
+            });
+            InitializeConsoleForHistory();
+            Assert.False(engine.VerticalSync);
+            Assert.Equal(0.75, console.Variables["volume"].Float);
+            Assert.True(console.Variables["con_docked"].Bool);
+            Assert.Equal("playstation", console.Variables["joy_layout"].String);
+            Assert.False(console.Variables["con_enable"].Bool);
+            Assert.True(console.HasPendingCommands);
+            InitializeConsoleForHistory();
+            Assert.Equal(7, console.Variables["boot_count"].Int);
+            Assert.False(console.Variables["con_pause"].Bool);
+            string exported = console.ExportConfig();
+            Assert.Contains("r_vsync \"1\"", exported);
+            Assert.Contains("volume \"0.3\"", exported);
+            Assert.Contains("con_docked \"0\"", exported);
+            Assert.Contains("joy_layout \"xbox\"", exported);
+            Execute(console, "r_vsync 0; set volume 0.75");
+            Assert.Contains("r_vsync \"0\"", console.ExportConfig());
+            Assert.Contains("volume \"0.75\"", console.ExportConfig());
+            Execute(console, "exec config.cfg");
+            Assert.True(engine.VerticalSync);
+        }
+        finally
+        {
+            engine.ConsoleAutoConfig = false;
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    public void EngineStartupBindsHistoryCheatsAndDiagnosticsWithoutMakingReadOnlyVariablesWritable()
+    {
+        var console = engine.Console;
+        console.ApplyEnvironment(key => key switch
+        {
+            "XSHARP_CVAR_CON_HISTORY_PERSIST" => "0",
+            "XSHARP_CVAR_CON_HISTORY_SIZE" => "25",
+            "XSHARP_CVAR_SV_CHEATS" => "1",
+            "XSHARP_CVAR_R_DRAWTRIGGERS" => "1",
+            _ => null
+        });
+        Assert.False(console.Variables["con_history_persist"].Bool);
+        Assert.Equal(25, console.Variables["con_history_size"].Int);
+        Assert.True(console.Cheats);
+        Assert.True(console.Variables["r_drawtriggers"].Bool);
+        Assert.Contains("con_history_size \"100\"", console.ExportConfig());
+        Assert.All(console.Variables.Values.Where(v => v.Flags.HasFlag(ConFlags.ReadOnly)), v => Assert.Null(v.EnvironmentVariable));
+        Assert.All(console.Variables.Values.Where(v => v.Help == "Debug rendering switch."),
+            v => Assert.Equal("XSHARP_CVAR_" + v.Name.ToUpperInvariant(), v.EnvironmentVariable));
+    }
+
+    [Fact]
     public void HistoryAndDockingPreferencesSaveImmediatelyAndReloadWithoutRunningHistory()
     {
         string root = Path.Combine(Path.GetTempPath(), "xsharp-history-" + Guid.NewGuid().ToString("N"));

@@ -13,7 +13,7 @@ TOPICS = ("aclanda-", "audio-", "buster-", "enemy-", "entity-spawn-", "level-aud
           "local-terrain-", "megaman-", "native-", "penguin-", "physics-", "ride-",
           "player-", "snes-", "weapon-", "x1-", "x2-", "x3-")
 CROSS_CUTTING = {
-    "entity-io-fault-isolation.md", "entity-io-procedural-names.md",
+    "entity-io-fault-isolation.md", "entity-io-procedural-names.md", "developer-console.md",
     "entity-io-runtime.md", "entity-picker.md", "source-entity-io-runtime-reference.json",
     "source-picker-reference.json", "entity-io-runtime-validation.json", "entity-picker-validation.json",
     "branch-listener-validation.json", "dialogue-input-validation.json", "line-output-validation.json",
