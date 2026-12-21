@@ -285,7 +285,13 @@ namespace XSharp.Engine
                 restored.Add(typeof(VerticalLift));
             }
             if (start.Game == OriginalGame.X2 && (start.PlayerInitialized || start.ReadyFrames > 0))
+            {
+                // The two teleport dispatches following READY run with the world clock suspended.
+                byte counter = unchecked((byte)(ram[0x9CC] + (start.ReadyFrames > 0 ? 2 : 0)));
+                foreach (var receiver in Entities.OfType<IX2LogicClockReceiver>())
+                    receiver.AlignLogicClock(counter);
                 RestoreX2Palettes(ram, opening: start.ReadyFrames > 0);
+            }
             if (start.Game == OriginalGame.X3 && !start.LoadingCheckpoint && (start.PlayerInitialized || start.ReadyFrames > 0))
                 RestoreX3SmallEffects(ram);
             RestartImportedCameraEvents(restored);

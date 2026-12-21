@@ -192,7 +192,7 @@ internal static class Program
             IGameContentModule[] modules = args.Contains("--demo-assets-only")
                 ? [new XSharp.Enemies.X1.X1EnemiesModule(), new XSharp.Objects.X1.X1ObjectsModule(), new XSharp.Bosses.X1.X1BossesModule()]
                 : XSharp.LevelSandbox.SandboxContent.CreateModules(args.Contains("--native-player-animation"),
-                    args.Contains("--native-camera-bounds"));
+                    args.Contains("--native-camera-bounds"), args.Contains("--original-object-slots"));
             BaseEngine.Initialize(typeof(ScriptedLevelEngine), init, modules, manager, configure);
             var engine = BaseEngine.Engine;
             if (args.Contains("--room-doors"))

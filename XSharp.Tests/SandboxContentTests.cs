@@ -6,6 +6,17 @@ namespace XSharp.Tests;
 
 public class SandboxContentTests
 {
+    [Fact]
+    public void OriginalDustCanBeEnabledIndependentlyOfPlayerAnimation()
+    {
+        var defaults = SandboxContent.CreateModules();
+        var slots = SandboxContent.CreateModules(nativeDust: true);
+        Assert.False(Assert.Single(defaults.OfType<Gameplay.X2.X2GameplayModule>()).EnableNativeDust);
+        var gameplay = Assert.Single(slots.OfType<Gameplay.X2.X2GameplayModule>());
+        Assert.True(gameplay.EnableNativeDust);
+        Assert.False(gameplay.EnableNativePlayerAnimation);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

@@ -284,7 +284,19 @@ position, leaving the crystal at (720.25, 896.0625).
   At 445 the dash controller tests Jump ($08:9CBE) before lost support
   ($08:9CCF). The jump begins without displacement at VX 0, VY -1363.
 
-The muted continuous tests run through 455 with and without original
+At sample 420 the owner enters state 06. $05:8EBA calls $05:8FD8,
+which rejects a missing owner, a different actor ID or owner states
+04 and 06. The detached shield switches to routine 04 and disappears
+at 421. Letting the shield keep flying caused a spurious write of $80
+to the frozen owner's +36 at 493. The original retains 0.
+
+At 505 the previous camera Y is 647. The crystal at integer Y 890
+fails the draw test at $00:D859 (relative Y 243, upper limit 240
+exclusive). $01:8DD4 checks the previous draw flag at +0E and clears
+the captive and the weapon on 506. The regression checks removal of
+both actors through the end of the window.
+
+The muted continuous tests run through 525 with and without original
 object slots. Only the slot-enabled check requires exact crystal
-subpixels. See the [next field event](../../levels/native-level-animation.md#moth-magnetic-field-at-the-next-burner-sample-pending)
-for the remaining RNG divergence at 456. This is partial coverage.
+subpixels. The [magnetic field](../../levels/native-level-animation.md#moth-magnetic-field)
+also runs during this window. This is partial scene coverage.

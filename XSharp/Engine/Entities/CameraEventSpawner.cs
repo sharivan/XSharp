@@ -146,6 +146,14 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
                 if (!IntroEventSlots(Engine).TryReserveUntilDeath(entity, out var slot)) continue;
                 entity.CameraEventSlotAddress = slot.Address;
             }
+            else if (Engine.UseOriginalObjectSlots && Engine.CurrentGame == Content.OriginalGame.X2 &&
+                entity is Logical.PaletteAnimation or Logical.ItemTracerTarget or Logical.MagneticField)
+            {
+                var effects = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40);
+                if (!effects.TryReserveUntilDeath(entity, out var slot)) continue;
+                entity.CameraEventSlotAddress = slot.Address;
+                entity.Origin = slot.ApplyFractions(position);
+            }
             else if (entity is Logical.PaletteAnimation && entity.UseX1CameraEventSlot)
             {
                 // X1 $80:DD5F -> $82:82D3. Event type 1 shares the effect

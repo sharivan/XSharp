@@ -7,7 +7,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Gameplay.X2;
 
 /// <summary>Owns the X2 player weapon pool and firing pose clock; independent of enemy assemblies.</summary>
-public sealed class PlayerWeaponController : Entity, IPlayerUpdateObserver
+public sealed class PlayerWeaponController : Entity, IPlayerUpdateObserver, IX2LogicClockReceiver
 {
     private ContentObjectSlotPool pool = null!;
     private X2GunPoseClock poseClock = new();
@@ -40,9 +40,12 @@ public sealed class PlayerWeaponController : Entity, IPlayerUpdateObserver
     public void BeforePlayerUpdate(Player player)
     {
         beforePlayerOrigin = player.Origin;
-        beforePlayerDashing = player.Dashing;
+        beforePlayerDashing = player.Dashing && !AirborneDash(player);
         poseClock.BeforeUpdate(player.State, player.Velocity.Y);
     }
+    private static bool AirborneDash(Player player) => player.AirDashing ||
+        Engine.Entities.OfType<X2SpeedBurnerWeapon>().Any(weapon => weapon.ControlsPlayer(player));
+
     public void AfterPlayerMotion(Player player)
     {
         poseClock.AfterMotion(player.State, player.Velocity.Y, player.RequestedPhysicsOrigin != beforePlayerOrigin);
@@ -53,7 +56,7 @@ public sealed class PlayerWeaponController : Entity, IPlayerUpdateObserver
         byte Tile(int x, int y) => (byte) (Engine.World.ForegroundLayout.GetMapFrom(new Vector(x, y) + Consts.WORLD_OFFSET)?.CollisionData ?? 0);
         bool waterSurface = Tile(beforePlayerOrigin.X.Floor(), beforePlayerOrigin.Y.Floor() + 34) == 17 ||
             Tile(beforePlayerOrigin.X.Floor(), beforePlayerOrigin.Y.Floor() + 16) == 17;
-        var dash = dashEffects.Step(beforePlayerDashing, player.Dashing, player.Underwater, counter,
+        var dash = dashEffects.Step(beforePlayerDashing, player.Dashing && !AirborneDash(player), player.Underwater, counter,
             beforePlayerOrigin, player.Origin, small.HasFree, waterSurface);
         void SpawnDust(NativeWallSlideDust particle)
         {
@@ -106,7 +109,11 @@ public sealed class PlayerWeaponController : Entity, IPlayerUpdateObserver
     public void ImportInitialState(ReadOnlySpan<byte> lowWram)
     {
         pool.ImportInitialState(lowWram);
-        initialCounter = lowWram[0x9CC];
+        AlignLogicClock(lowWram[0x9CC]);
+    }
+    public void AlignLogicClock(byte counter)
+    {
+        initialCounter = counter;
         initialFrame = Engine.FrameCounter;
     }
     internal Weapon Create(Player player, PlayerWeaponKind kind, bool dash)

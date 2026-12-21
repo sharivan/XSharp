@@ -8,7 +8,7 @@ using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
 namespace XSharp.Enemies.X2;
 
 /// <summary>Optional X2 content owns its event streaming, independently of player physics and devices.</summary>
-public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver, ILogicClockSource
+public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver, ILogicClockSource, IX2ProjectileSlotSource
 {
     private static readonly short[] PararoidDebrisHorizontal = [-292, -170, -170, -134, 134, 170, 170, 292];
     private static readonly short[] PararoidDebrisUpward = [918, 1176, 1176, 1386, 1386, 918, 918, 918];
@@ -177,6 +177,29 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver, ILogicClo
         effect.Reserve(slot);
         return effect;
     }
+    bool IX2ProjectileSlotSource.HasFreeProjectileSlot
+    {
+        get
+        {
+            PrepareEarlyPools();
+            return projectileSlots.HasFree;
+        }
+    }
+
+    bool IX2ProjectileSlotSource.ReserveProjectile(Sprite actor, out SnesObjectSlot slot)
+    {
+        PrepareEarlyPools();
+        if (!projectileSlots.TryAllocate(actor.Index, out slot)) return false;
+        actor.DeathEvent += ReleaseExternalProjectile;
+        return true;
+    }
+
+    private void ReleaseExternalProjectile(Entity actor)
+    {
+        actor.DeathEvent -= ReleaseExternalProjectile;
+        projectileSlots.Release(actor.Index, actor.Origin);
+    }
+
     internal void ReleaseProjectileSlot(Sprite actor)
     {
         projectileSlots.Release(actor.Index, actor.Origin);

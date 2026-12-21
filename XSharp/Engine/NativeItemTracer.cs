@@ -53,6 +53,8 @@ public abstract partial class BaseEngine
         {
             Origin = origin
         });
+        if (UseOriginalObjectSlots && CurrentGame == OriginalGame.X2)
+            target.SpawnOnCameraColumn = true;
         target.Place();
         return target;
     }

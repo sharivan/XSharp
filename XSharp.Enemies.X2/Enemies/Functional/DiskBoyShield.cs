@@ -63,7 +63,8 @@ internal sealed class DiskBoyShield : Enemy
     protected override void OnThink()
     {
         base.OnThink();
-        if (Owner?.Target is not { } control || control.Body.Target is not { Alive: true, MarkedToRemove: false } body)
+        // $05:8FD8 retires the returning shield when its owner enters state 06.
+        if (Owner?.Target is not { } control || control.Body.Target is not { Alive: true, MarkedToRemove: false, IsCrystallized: false } body)
         {
             Kill();
             return;

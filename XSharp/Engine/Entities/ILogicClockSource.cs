@@ -5,3 +5,9 @@ public interface ILogicClockSource
 {
     byte LogicCounter { get; }
 }
+
+/// <summary>Optional X2 modules can restore the phase of $09CC before their first gameplay update.</summary>
+public interface IX2LogicClockReceiver
+{
+    void AlignLogicClock(byte counter);
+}

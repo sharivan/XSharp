@@ -244,7 +244,7 @@ try {
                     XSHARP_PHYSICS = 'x2'
                 }
                 Invoke-PlayerStartupTest "x2-opening-$label" $playback $openingProfile
-                if ($movie -eq 'Moth Stage (begin with burner)' -and $env:XSHARP_TEST_X2_OPENINGS) {
+                if ($id -eq '01' -and $env:XSHARP_TEST_X2_OPENINGS) {
                     Invoke-PlayerStartupTest "x2-opening-$label-slots" ($playback + '--original-object-slots') $openingProfile
                 }
             }

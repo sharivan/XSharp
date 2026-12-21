@@ -5,7 +5,7 @@ namespace XSharp.LevelSandbox;
 /// <summary>Full module set shared by the sandbox and its packaged level tests.</summary>
 internal static class SandboxContent
 {
-    internal static IGameContentModule[] CreateModules(bool nativePlayerAnimation = false, bool nativeCameraBounds = false) =>
+    internal static IGameContentModule[] CreateModules(bool nativePlayerAnimation = false, bool nativeCameraBounds = false, bool nativeDust = false) =>
     [
         new Enemies.X1.X1EnemiesModule(),
         new Objects.X1.X1ObjectsModule(),
@@ -14,6 +14,7 @@ internal static class SandboxContent
         new Enemies.X3.X3EnemiesModule(),
         new Gameplay.X2.X2GameplayModule
         {
+            EnableNativeDust = nativeDust,
             EnableNativePlayerAnimation = nativePlayerAnimation,
             EnableNativeCameraBounds = nativeCameraBounds
         },

@@ -60,11 +60,38 @@ def validate_palette_programs(entries, game, stage, image):
             displacement, = struct.unpack_from("<h", image, end + 1)
             compare(path, "loop destination", start + 3 * data["LoopFrame"], end + 1 + displacement)
 
+    fields = {}
+    if game == "X2" and stage == 1 and "events/native.json" in entries:
+        fields = {(event["x"], event["y"]): event["subtype"]
+                  for event in json.loads(entries["events/native.json"])
+                  if event["type"] == 1 and event["id"] == 0x1B}
+
     for row in json.loads(entries["entities/entities.json"]):
-        if row["ClassName"] != "env_palette_animation":
+        if row["ClassName"] == "env_magnetic_field":
+            props = row["Properties"]
+            at = tuple(float(props["origin"][axis]) for axis in "xy")
+            if at not in fields:
+                raise ValueError(f"{game}/{stage:02} unexpected magnetic field at {at}")
+            address = 0x369D9 + 9 * fields.pop(at)
+            mode, *region = struct.unpack_from("<B4H", image, address)
+            box = props["FieldBounds"]
+            bounds = [float(box["origin"][axis]) + float(box[edge][axis])
+                      for axis in "xy" for edge in ("mins", "maxs")]
+            compare(str(at), "FieldBounds", bounds, region)
+            compare(str(at), "Alternating", props["Alternating"], mode == 4)
+            compare(str(at), "StartDownward", props["StartDownward"], mode == 2)
+            for i, name in enumerate(("DelayBeforeUp", "UpwardDuration", "DelayBeforeDown", "DownwardDuration")):
+                compare(str(at), name, props[name], word(0x369FD + 2 * i))
+            compare(str(at), "InitialDelay", props["InitialDelay"], 10)
+            programs = ("UpwardPalette", "DownwardPalette")
+            for key, n in zip(programs, (0x1C, 0x1D)):
+                compare(str(at), key, props[key], f"animations/palette-{n:02X}.json")
+        elif row["ClassName"] == "env_palette_animation":
+            props = row["Properties"]
+            programs = ("Program", "AlternateProgram")
+        else:
             continue
-        props = row["Properties"]
-        for field in ("Program", "AlternateProgram"):
+        for field in programs:
             path = props.get(field)
             if not path:
                 continue
@@ -89,6 +116,8 @@ def validate_palette_programs(entries, game, stage, image):
                            for axis in "xy" for edge in ("mins", "maxs"))
             compare(path, "ActivationBounds", bounds, (left, min(right, 32767), top, min(bottom, 32767)))
 
+    if fields:
+        raise ValueError(f"{game}/{stage:02} missing magnetic fields at {list(fields)}")
     for path in entries:
         if (path.startswith("animations/palette-") or path == "animations/gator-sunset.json") and path not in checked:
             raise ValueError(f"{game}/{stage:02} unreferenced palette program {path}")

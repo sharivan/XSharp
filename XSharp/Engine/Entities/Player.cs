@@ -3581,13 +3581,24 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
     }
 
+    [NotStartupable]
+    public int FieldGravity
+    {
+        get => GetConfigurationValue(nameof(FieldGravity), 0);
+        internal set => SetConfigurationValue(nameof(FieldGravity), value);
+    }
+
     public override FixedSingle GetGravity()
     {
         if (armorHeadMotionStopped)
             return 0;
         if (armorAirDashControl?.Active == true)
             return 0;
-        return spawning || teleporting || WallJumping && wallJumpFrameCounter < 7 || WallSliding || OnLadder || Dying || CrossingBossDoor ? 0 : Underwater ? Physics.WaterGravity : Physics.Gravity;
+        if (spawning || teleporting || WallJumping && wallJumpFrameCounter < 7 || WallSliding || OnLadder || Dying || CrossingBossDoor)
+            return 0;
+        if (Underwater) return Physics.WaterGravity;
+        int gravity = FieldGravity;
+        return gravity > 0 ? FixedSingle.FromSubpixels(gravity) : Physics.Gravity;
     }
 
     private void PrepareOriginalWallSlideSpeeds()

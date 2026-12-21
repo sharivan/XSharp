@@ -196,6 +196,14 @@ public sealed class PaletteAnimation : LogicalEntity
         ApplyFrame(true);
     }
 
+    internal void RestoreFirstFrame()
+    {
+        if (data == null) return;
+        ImportedColors = null;
+        clock.Reset(0, 0);
+        ApplyFrame(true);
+    }
+
     private void ApplyFrame(bool changed)
     {
         var foreground = Engine.ForegroundPalette;

@@ -908,10 +908,12 @@ internal static class LevelAnimationSmoke
             System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
         var armProperty = typeof(Player).GetProperty("NativeArmFiringState",
             System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
-        // The reference windows end before the first unpaired enemy interaction.
+        bool burner = Path.GetFileNameWithoutExtension(path) == "Moth Stage (begin with burner)";
+        var initialScrapY = new Dictionary<int, byte>();
+        // Compare reviewed windows only. This is a partial scene check.
         int last = scene == null ? start.ReadyFrames + 69 : Path.GetFileNameWithoutExtension(path) switch
         {
-            "Moth Stage (begin with burner)" => 455,
+            "Moth Stage (begin with burner)" => 525,
             "Moth Stage (begin with neons)" => 483,
             _ => throw new InvalidDataException("Unknown X2 opening capture.")
         };
@@ -932,6 +934,61 @@ internal static class LevelAnimationSmoke
             var ram = scene.AsSpan(i * 8192, 8192);
             int Word(int address) => System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(scene.AsSpan(8192 * i + address));
             Require(engine.Demo.PlayerDispatched == (ram[0x9D9] == 2), $"Player dispatch differs at {i}.");
+            if (ram[0x1F53] == 1 && ram[0x1882] == 0x1B)
+            {
+                var field = engine.Entities.OfType<MagneticField>().Single(e => e.Alive && !e.MarkedToRemove);
+                Require(field.Polarity == XSharp.Engine.Levels.MagneticPolarity.Up &&
+                    field.EmissionDelay == ram[0x1889] && field.ColorTime == ram[0x18AB] &&
+                    0x80F0 + 3 * field.ColorFrame == Word(0x18AC),
+                    $"Field at {i} has polarity {field.Polarity}, delay {field.EmissionDelay}, palette {field.ColorFrame}/{field.ColorTime}.");
+            }
+            if (burner && engine.UseOriginalObjectSlots && i is >= 261 and <= 282)
+            {
+                var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+                var dust = engine.Entities.OfType<NativeDashDust>().Where(e => e.Alive && !e.MarkedToRemove).ToArray();
+                int count = 0;
+                for (int slot = 0x1818; slot < 0x1D18; slot += 32)
+                {
+                    if (ram[slot] == 0 || ram[slot + 10] != 0x31) continue;
+                    count++;
+                    var puff = dust.Single(e => pool.TryGetOwnedSlot(e.Index, out var record) && record.Address == slot);
+                    Require(puff.Origin == new Vector(Word(slot + 5),
+                        XSharp.Math.Fixed.FixedSingle.FromPixelsAndSubPixels(Word(slot + 8), ram[slot + 7])) &&
+                        puff.Velocity.Y == XSharp.Math.Fixed.FixedSingle.FromSubpixels(-(short)Word(slot + 28)),
+                        $"Dash smoke at {slot:X} differs at {i}, got {puff.Origin}/{puff.Velocity}.");
+                }
+                Require(count == dust.Length, $"Unexpected smoke count at {i}.");
+            }
+            if (burner && i >= 456)
+            {
+                var pieces = engine.Entities.OfType<MagneticScrap>().Where(e => (e.Alive || e.Spawning) && !e.MarkedToRemove)
+                    .OrderByDescending(e => e.Origin.X.RawValue).ToArray();
+                int count = 0;
+                for (int slot = 0x1818; slot < 0x1D18; slot += 32)
+                {
+                    if (ram[slot] == 0 || ram[slot + 10] != 0x1A) continue;
+                    Require(count < pieces.Length, $"Missing magnetic scrap at {i}.");
+                    var piece = pieces[count++];
+                    // Without original slots only displacement from the initial Y is comparable.
+                    initialScrapY.TryAdd(slot, ram[slot + 7]);
+                    Require((!engine.UseOriginalObjectSlots || engine.Entities.OfType<SnesObjectPoolController>()
+                            .Any(p => p.StartAddress == 0x1818 && p.Pool.TryGetOwnedSlot(piece.Index, out var record) && record.Address == slot)) &&
+                        (int)piece.Kind == (ram[slot + 11] & 1) + 1 && piece.Origin.X.Floor() == Word(slot + 5) &&
+                        piece.TargetSpeed == (short)Word(slot + 30) &&
+                        piece.Velocity.Y == XSharp.Math.Fixed.FixedSingle.FromSubpixels(-(short)Word(slot + 28)) &&
+                        piece.Origin.Y == XSharp.Math.Fixed.FixedSingle.FromPixelsAndSubPixels(Word(slot + 8), ram[slot + 7]) -
+                            XSharp.Math.Fixed.FixedSingle.FromSubpixels(engine.UseOriginalObjectSlots ? 0 : initialScrapY[slot]),
+                        $"Magnetic scrap {count} at {i} is {piece.Origin}/{piece.Velocity}/{piece.TargetSpeed}.");
+                }
+                Require(pieces.Length == count, $"Unexpected magnetic scrap count at {i}.");
+                if (ram[0x1878] == 0)
+                    Require(x.FieldGravity == 0 && !engine.Entities.OfType<MagneticField>().Any(e => e.Alive && !e.MarkedToRemove),
+                        $"Magnetic field was not released at {i}.");
+                if (ram[0x10D8] == 0)
+                    Require(!engine.Entities.OfType<X2CrystalHunterWeapon>().Any(e => e.Alive && !e.MarkedToRemove) &&
+                        !engine.Entities.OfType<DiskBoy08>().Any(e => e.Alive && !e.MarkedToRemove && e.Origin.X == 720),
+                        $"Off-screen crystal or captive remained active at {i}.");
+            }
             Require(engine.RNG.Value == Word(0x9D6), $"RNG at {i} is {engine.RNG.Value:X4}, expected {Word(0x9D6):X4}.");
             var camera = new Vector(Word(0x1E5D), Word(0x1E60));
             Require(engine.Camera.LeftTop == camera, $"Camera at {i} is {engine.Camera.LeftTop}, expected {camera}.");
@@ -1014,7 +1071,7 @@ internal static class LevelAnimationSmoke
                     XSharp.Math.Fixed.FixedSingle.FromPixelsAndSubPixels(Word(0xD20), ram[0xD1F])),
                     $"Disk Boy position differs at {i}, got {disk.Origin}.");
                 Require(disk.Health == (ram[0xD3F] & 0x7F) && disk.IsCrystallized == ((ram[0xD3F] & 0x80) != 0) &&
-                    disk.OriginalState.ShieldCondition == ram[0xD4E], $"Disk Boy shield or capture differs at {i}.");
+                    disk.OriginalState.ShieldCondition == ram[0xD4E], $"Disk Boy shield or capture differs at {i}, hp={disk.Health}, captured={disk.IsCrystallized}, shield={disk.OriginalState.ShieldCondition}, removing={disk.MarkedToRemove}.");
             }
             var position = new Vector(
                 XSharp.Math.Fixed.FixedSingle.FromPixelsAndSubPixels(Word(0x9DD), ram[0x9DC]),
@@ -1032,6 +1089,8 @@ internal static class LevelAnimationSmoke
                 (6, 0) => x.State == PlayerState.JUMP,
                 (6, 2) => x.State is PlayerState.JUMP or PlayerState.GOING_UP,
                 (8, 0 or 2) => x.Falling && !x.AirDashing && !x.RecoveringAirDash && !arm.Active,
+                (0x12, 0 or 2) => x.WallSliding,
+                (0x10, 0 or 2 or 4) => x.WallJumping,
                 (0x14, 1) => x.Dashing,
                 (0x4E, 0 or 2) => arm is { Active: true, Air: true, Second: false },
                 (0x50, 0 or 2) => arm is { Active: true, Air: true, Second: true },

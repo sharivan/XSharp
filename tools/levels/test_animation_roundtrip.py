@@ -20,7 +20,7 @@ class AnimationRoundtripTests(unittest.TestCase):
         path = tool.ROOT / f"XSharp.LevelSandbox/Assets/Levels/{identity}.xlevel"
         with zipfile.ZipFile(path) as archive:
             return {n: archive.read(n) for n in archive.namelist()
-                    if n.startswith("animations/") or n == "entities/entities.json"}
+                    if n.startswith("animations/") or n in ("events/native.json", "entities/entities.json")}
 
     def validate(self):
         buffer = io.BytesIO()
@@ -101,7 +101,7 @@ class AnimationRoundtripTests(unittest.TestCase):
                     tool.validate_palette_programs(entries, game, stage, image)
                     total += sum(len(json.loads(v)["Frames"]) for k, v in entries.items()
                                  if k.startswith(("animations/palette-", "animations/gator-sunset.")))
-        self.assertEqual(total, 1019)
+        self.assertEqual(total, 1027)
 
     def test_palette_coordinates_must_equal_the_native_placement_without_rounding(self):
         with zipfile.ZipFile(tool.ROOT / "XSharp.LevelSandbox/Assets/Levels/X2/08.xlevel") as archive:

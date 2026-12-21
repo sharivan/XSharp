@@ -6,6 +6,13 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities;
 
+/// <summary>Optional X2 content owns the eight enemy projectile slots at $1318.</summary>
+public interface IX2ProjectileSlotSource
+{
+    bool HasFreeProjectileSlot { get; }
+    bool ReserveProjectile(Sprite actor, out SnesObjectSlot slot);
+}
+
 /// <summary>Shares an optionally bounded original object pool between optional content modules without dependencies between them.</summary>
 public sealed class SnesObjectPoolController : Entity
 {

@@ -479,6 +479,12 @@ internal static class LevelEntityLoader
             else if (genericClasses.TryGetValue(name, out var schema))
             {
                 var values = EntitySchema.ReadProperties(schema, properties);
+                if (schema.Type == typeof(Entities.Logical.MagneticField))
+                {
+                    foreach (string key in new[] { "UpwardPalette", "DownwardPalette" })
+                        if (values.TryGetValue(key, out var entry) && entry is string path && !string.IsNullOrWhiteSpace(path))
+                            ReadProgram(path);
+                }
                 bool backgroundPlane = schema.Type == typeof(Entities.Logical.ParallaxPlane);
                 if (backgroundPlane || schema.Type == typeof(Entities.Logical.ScrollingOverlay))
                 {

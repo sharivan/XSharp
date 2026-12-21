@@ -173,7 +173,7 @@ internal static class Program
                 driverPreference = selectedDriverPreference;
                 devicePreference = selectedDevicePreference;
 #if LEVEL_SANDBOX
-                var modules = LevelSandbox.SandboxContent.CreateModules();
+                var modules = LevelSandbox.SandboxContent.CreateModules(nativeDust: originalSlots);
 #else
                 XSharp.Engine.Content.IGameContentModule[] modules =
                 [

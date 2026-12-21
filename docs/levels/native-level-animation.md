@@ -154,7 +154,7 @@ two other opening tests still end 69 updates after READY.
 ### X2 Moth movement after READY
 
 The two continuous Moth checks include sample zero and stop at 483
-(neons) and 455 (burner), respectively. The existing movie starts and
+(neons) and 525 (burner), respectively. The existing movie starts and
 low WRAM captures are the inputs. No player or camera samples are
 injected during playback.
 
@@ -212,7 +212,7 @@ object slots checks the recycled weapon fractions. On the neons route
 sample 484 repeats the preceding state, including RNG $5BF3. No artificial
 pause or sample offset is applied to match this recording.
 
-#### Moth magnetic field at the next burner sample (pending)
+#### Moth magnetic field
 
 In the X2 US capture the field controller ($1B/00 at $1878) appears at
 (896, 928) on sample 453, initializes at 454 and creates actor $02/07
@@ -232,9 +232,32 @@ random draws after $6515.
   acceleration, movement, reversal and bounds. At 461 the next fragment
   is $1A/81 at (991, 960) with a timer of 29.
 
-The field, its reverse direction ($29:D152), alternate projectile and
-regenerable placement still need implementation. Sample 456 is the
-first RNG mismatch. Advancing the RNG alone would omit the actors.
+The exporter decodes the four nine-byte rows at $06:E9D9 into eight
+`env_magnetic_field` entrances. Three start a steady upward field and
+five request alternation. The neutral delays and active lengths come
+from $06:E9FD. Only one entrance owns the field within a layout. The
+192-pixel horizontal margin at $29:D25A keeps the emitter alive outside
+the narrower gravity interval. The downward branch at $29:D152 requests
+$80 inside. Releasing the field removes the gravity override and restores
+the first three colors at index 93. The two palette programs use the
+existing palette actor with frame lengths 9, 9, 9 and 13.
+
+In original-slot mode the X2 dust clock resumes from the READY handoff.
+The first dash smoke at 261 uses $1838. The puffs at 273 and 277 leave
+fraction $40 in $18B8 and $18D8. The palette, Item Tracer marker and
+field compete for the same small-object pool. At 456 and 461 the two
+scraps inherit Y 960.25. Checks follow their slot, type, target, velocity
+and position through 525, including movement after the field releases.
+Without slot retention the test compares vertical displacement instead.
+
+Heavy scrap uses the eight enemy projectile slots. In the separate
+reaching-the-capsule capture $1358 is allocated at 190. $02:D92B samples
+$B0E0 at 191 and sets target 416. The first motion at 192 moves upward
+by 8/256 pixel. A motion test covers this sequence independently of
+continuous playback. Alternation and reversal have isolated tests.
+The scrap art is procedural. The secondary $02/07 effect, exact visual
+composition, heavy impact behavior and full alternating-room playback
+remain unverified.
 
 These are partial logical regressions. The checks do not establish
 rendered pixels, all entity states or whole-scene parity.
@@ -624,12 +647,13 @@ entity properties. No runtime `subid` property was introduced.
 | Game | Maps with palette actors | Placements | Files across maps | Distinct programs per game | Frame records across maps |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | X1 | 9 | 28 | 27 | 27 | 121 |
-| X2 | 12 | 129 | 62 | 62 | 280 |
+| X2 | 12 | 129 | 64 | 64 | 288 |
 | X3 | 15 | 189 | 95 | 91 | 618 |
-| Total | 36 | 346 | 184 | 180 | 1,019 |
+| Total | 36 | 346 | 186 | 182 | 1,027 |
 
-The inventory covers all 41 packages. Counts include alternate programs and
-the sunset. A frame record can last multiple updates. The two X3 scenery
+The inventory covers all 41 packages. Placements count direct palette
+actors. Files and frames also include the two shared magnetic programs,
+alternate programs and the sunset. A frame record can last multiple updates. The two X3 scenery
 files are checked separately as animation assets.
 
 `tools/levels/palette_programs.py` reads the revision-checked image independently

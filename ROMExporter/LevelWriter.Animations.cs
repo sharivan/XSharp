@@ -5,6 +5,32 @@ namespace XSharp.Exporter;
 
 public partial class LevelWriter
 {
+    // X2 $29:D004 indexes four nine-byte regions at $06:E9D9.
+    private void AddMagneticField(byte[] rom, int region, Vector origin)
+    {
+        if ((uint)region >= 4) throw new InvalidDataException("Unknown magnetic field region.");
+        int offset = (rom.Length % 32768 == 512 ? 512 : 0) + 6 * 32768;
+        int Word(int address) => System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(
+            rom.AsSpan(offset + (address & 32767), 2));
+        int row = 0xE9D9 + region * 9;
+        int left = Word(row + 1), right = Word(row + 3), top = Word(row + 5), bottom = Word(row + 7);
+        int mode = rom[offset + (row & 32767)];
+        if (mode is not (0 or 2 or 4) || left >= right || top >= bottom)
+            throw new InvalidDataException("Invalid magnetic field configuration.");
+
+        const string up = "animations/palette-1C.json", down = "animations/palette-1D.json";
+        if (!palettePrograms.ContainsKey(up)) palettePrograms.Add(up, NativePalettePrograms.Read(rom, 1, 0x1C));
+        if (!palettePrograms.ContainsKey(down)) palettePrograms.Add(down, NativePalettePrograms.Read(rom, 1, 0x1D));
+        AddEntity("env_magnetic_field", new {
+            origin, FieldBounds = new Box(left, top, right - left, bottom - top),
+            Alternating = mode == 4, StartDownward = mode == 2,
+            InitialDelay = 10, UpwardDuration = Word(0xE9FF), DownwardDuration = Word(0xEA03),
+            DelayBeforeUp = Word(0xE9FD), DelayBeforeDown = Word(0xEA01),
+            UpwardPalette = up, DownwardPalette = down,
+            SpawnOnNear = true, SpawnOnCameraColumn = true, Respawnable = true, KillOnOffscreen = false
+        });
+    }
+
     private void LoadPaletteAnimations(byte[] rom)
     {
         // Native records stay available for research; authored actors expose
@@ -12,6 +38,8 @@ public partial class LevelWriter
         foreach (var list in loader.NativeEvents)
         foreach (var record in list)
         {
+            if (loader.Type == 1 && loader.Level == 1 && record.type == 1 && record.eventId == 0x1B)
+                AddMagneticField(rom, record.eventSubId, new Vector(record.xpos, record.ypos));
             if (loader.Type == 1 && loader.Level == 8 && record.type == 2 && record.eventId == 0x12)
             {
                 const string sunset = "animations/gator-sunset.json";
