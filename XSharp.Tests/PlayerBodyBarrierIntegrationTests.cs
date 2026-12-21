@@ -71,6 +71,11 @@ public sealed partial class LadderGapPhysicsTests
         PlayerBodyCall(player, "ApplyArmorDamage", (FixedSingle)8);
         PlayerBodyCall(player, "RecoverBodyBarrier");
         var effect = Assert.Single(engine.Entities.OfType<X3BodyBarrierEffect>());
+        // The door may take control before the pending spawn is dispatched.
+        Assert.Same(player, effect.Parent);
+        Assert.Equal(player.Origin, effect.Origin);
+        player.Origin += (1.5, -0.5);
+        Assert.Equal(player.Origin, effect.Origin);
         effect.NotifySpawn();
         effect.PostSpawn();
         var state = player.BodyBarrierState;

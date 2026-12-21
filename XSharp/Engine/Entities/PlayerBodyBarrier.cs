@@ -46,6 +46,9 @@ public partial class Player
         {
             PlayerOwner = this
         });
+        // A door can move the player before the queued spawn gets its first update.
+        effect.Parent = this;
+        effect.Origin = Origin;
         effect.Spawn();
     }
 
