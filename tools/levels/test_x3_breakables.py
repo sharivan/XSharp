@@ -19,7 +19,10 @@ class GroupBreakables(unittest.TestCase):
                     self.assertEqual(15 if index in (20, 22, 23) else 10, props["StartingHealth"])
                     self.assertEqual(index in (4, 5), "SecondaryBounds" in props)
                     self.assertFalse(props["ReplaceMapOnBreak"])
-                    action, restore = block["Outputs"]
+                    action, restore, shake = block["Outputs"]
+                    self.assertEqual(("OnBreakEffects", "terrain_shake", "StartShake"),
+                                     (shake["output"], shake["target"], shake["input"]))
+                    self.assertEqual(3, len({o["id"] for o in block["Outputs"]}))
                     self.assertNotEqual(action["id"], restore["id"])
                     self.assertEqual(("OnRestoreBroken", name + "_patch", "Apply", 0),
                                      (restore["output"], restore["target"], restore["input"], restore["delay"]))

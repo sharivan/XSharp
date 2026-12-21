@@ -146,6 +146,18 @@ class NativeEventHandlersTests(unittest.TestCase):
             (0x02E184, "BD 91 E2 85 27"),
             (0x07BA49, "A9 04 85 01 64 02 6B"),
             (0x07BA7B, "A6 34 BD 0C 00 0C E0 1F E2 30 E6 02 A9 04 85 36"),
+            (0x07BA8B, "A9 1E A2 01 A0 01 22 A2 D5 04 20 AA BA"),
+            (0x07BAAA, "08 E2 30 A5 38 29 7F AA C2 20 BD 09 BE F0 0A DA 22 D5 DE 02"),
+            (0x02DF02, "A9 08 05 8D 04 00 22 AE D6 04 E2 20 A9 23 22 00 80 01"),
+            (0x07BAF7, "E2 20 A5 38 24 80 F0 2A"),
+            # Small effect 02 runs after the enemy pass. The dispatcher clears
+            # visibility bit 7 before the actor tests its prior draw admission.
+            (0x00DB07, "C2 20 A9 18 18 5B E2 30 A5 00 F0 0B A9 80 14 0E A5 0A 0A AA FC 27 F5"),
+            (0x00F52B, "B9 F5"),
+            (0x00F5B9, "22 1C F3 01 60"),
+            (0x01F338, "A5 0B 22 67 B9 04 5C 36 D6 02 A5 0E F0 0C 22 4A B9 04 A5 0F 30 04 5C 36 D6 02 5C 28 D9 02"),
+            # The native admission rectangle is [-32,288) x [-32,256).
+            (0x02D636, "C2 20 38 A5 05 ED 5D 1E 18 69 20 00 C9 40 01 B0 0F 38 A5 08 ED 60 1E 18 69 20 00 C9 20 01 90 05"),
             (0x07BA99, "E2 20 C6 36 D0 0A 20 C5 BA 20 F7 BA 5C 28 D9 02"),
             (0x07BAC5, "C2 30 A6 34 AD E0 1F 3D 0C 00 F0 23"),
             (0x07BAE5, "A9 04 85 01 A9 01 85 02 BD 0A 00 22 11 C4 02"),
@@ -153,6 +165,13 @@ class NativeEventHandlersTests(unittest.TestCase):
         ):
             expected = bytes.fromhex(sequence)
             self.assertEqual(read(address, len(expected)), expected, f"{address:06X}")
+        sheet = int.from_bytes(read(0x3F8000 + 8 * 3, 3), "little")
+        script = sheet + int.from_bytes(read(sheet + 5 * 2, 2), "little")
+        entries = list(struct.iter_unpack("BBB", read(script, 30)))
+        self.assertEqual(0x3F8598, script)
+        self.assertEqual([1, 2, 3, 3, 3, 3, 3, 2, 2], [t for t, _, _ in entries[:-1]])
+        self.assertEqual([5, 6, 5, 7, 8, 9, 10, 11, 13], [image for _, _, image in entries[:-1]])
+        self.assertEqual(0x80, entries[-1][1])
         bank5 = memoryview(rom)[4 * 32768:6 * 32768]
         bank6 = memoryview(rom)[5 * 32768:7 * 32768]
         self.assertEqual(bank6[0xE02B:0xE043], bytes.fromhex("1312121a131a131a08080102010101020008101113141516"))
@@ -197,7 +216,19 @@ class NativeEventHandlersTests(unittest.TestCase):
                         self.assertEqual(expected, dict(rule.split("=") for rule in props[name][field].split(";")))
                         if field == "WeaponDamage":
                             self.assertCountEqual(expected.keys(), props[name]["AcceptedWeapons"].split(","))
-                    x, y, box, dx, dy, patch, _, mask, box2 = struct.unpack_from("<HHHhhBBHH", bank6, 0xBE51 + 16 * index)
+                    x, y, box, dx, dy, patch, effect, mask, box2 = struct.unpack_from("<HHHhhBBHH", bank6, 0xBE51 + 16 * index)
+                    if index in (17, 18):
+                        self.assertEqual(0, effect)  # Both motor rows skip the four fragment requests.
+                    offsets = []
+                    for pos in range(0xBE09 + (effect & 0x7f), 0xBE51, 2):
+                        point = struct.unpack_from("bb", bank6, pos)
+                        if point == (0, 0):
+                            break
+                        offsets.append(point)
+                    self.assertEqual(offsets, [tuple(map(int, p.split(","))) for p in
+                                               props[name]["ExplosionOffsets"].split(";")])
+                    self.assertEqual((30, 1, {"x": "0", "y": "1"}),
+                                     tuple(props["terrain_shake"][k] for k in ("Duration", "Period", "Amplitude")))
                     self.assertEqual(mask, props[name]["DestructionMask"])
                     self.assertEqual(props[name]["origin"], {"x": str(x), "y": str(y)})
                     for key, pointer in zip(("Bounds", "SecondaryBounds"), filter(None, (box, box2))):

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using XSharp.Engine.Collision;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Math.Fixed;
@@ -42,7 +43,17 @@ public class Breakable : Enemy
     /// Map IDs refer to ReplacementTilemap, or to the layout when that name is empty.</summary>
     [Property] public string MapReplacements { get; set; } = "";
     [Property] public string ReplacementTilemap { get; set; } = "ForegroundTilemap";
+    /// <summary>Semicolon-separated X,Y pixel offsets for the burst at destruction.</summary>
+    [Property]
+    public string ExplosionOffsets
+    {
+        get => GetConfigurationValue(nameof(ExplosionOffsets), "");
+        set => SetConfigurationValue(nameof(ExplosionOffsets), value);
+    }
+
     [Output("OnBreak")] public event EntityEvent Broken;
+    /// <summary>Also fires when playback resumes just before the destruction flag is set.</summary>
+    [Output("OnBreakEffects"), XSharp.Serialization.NotSerializable] public event EntityEvent BreakEffects;
 
     [XSharp.Serialization.NotSerializable] private string parsedAcceptance, parsedDamage, parsedSecondary;
     [XSharp.Serialization.NotSerializable] private Dictionary<string, FixedSingle> secondary;
@@ -118,7 +129,11 @@ public class Breakable : Enemy
     {
         if (RestorationUpdates > 0)
         {
-            if (--RestorationUpdates == 4) RestoredDestruction?.Invoke(this);
+            if (--RestorationUpdates == 4)
+            {
+                RestoredDestruction?.Invoke(this);
+                PlayBreakEffects();
+            }
             else if (RestorationUpdates == 0) RestoredBroken?.Invoke(this);
         }
         if (SlotUpdates > 0 && --SlotUpdates == 0)
@@ -154,6 +169,7 @@ public class Breakable : Enemy
     {
         ValidatePolicy();
         _ = Logical.MapPatch.Parse(MapReplacements);
+        _ = ParseExplosionOffsets(ExplosionOffsets);
         if (StartingHealth <= 0) throw new InvalidOperationException("Breakable StartingHealth must be positive.");
         base.OnSpawn(); Health = StartingHealth; Visible = !string.IsNullOrEmpty(SpriteSheetName);
         CollisionData = CollisionData.NONE; CheckCollisionWithWorld = false; CheckCollisionWithSolidSprites = false;
@@ -247,6 +263,53 @@ public class Breakable : Enemy
     // does not disable Sprite gravity; it would make this invisible target fall.
     protected override void DoPhysics() { }
     protected override void DropItems() { }
+    internal static Vector[] ParseExplosionOffsets(string offsets)
+    {
+        if (string.IsNullOrWhiteSpace(offsets)) return [];
+        return offsets.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(row =>
+            {
+                var pair = row.Split(',');
+                if (pair.Length != 2 || !short.TryParse(pair[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out short x)
+                    || !short.TryParse(pair[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out short y))
+                    throw new InvalidOperationException("Invalid ExplosionOffsets row: " + row);
+                return new Vector(x, y);
+            }).ToArray();
+    }
+
+    private void PlayBreakEffects()
+    {
+        BreakEffects?.Invoke(this);
+        foreach (var offset in ParseExplosionOffsets(ExplosionOffsets))
+        {
+            // X3 02:DED5 queues cue 23 even if the small-effect pool is full.
+            var point = Origin.RoundToFloor() + offset;
+            if (SoundGame != Content.OriginalGame.X3)
+            {
+                if (Engine.Entities.Count < Consts.MAX_ENTITIES)
+                    Engine.SpawnExplosion(point, ExplosionEffectSound.ENEMY_DIE_1, SoundGame);
+                continue;
+            }
+            var slots = Engine.UseOriginalObjectSlots && Engine.Entities.Count < Consts.MAX_ENTITIES
+                ? SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40) : null;
+            if (slots is not { Pool.HasFree: false } && Engine.Entities.Count < Consts.MAX_ENTITIES)
+            {
+                var effect = Engine.Entities.Create<ExplosionEffect>().Target;
+                if (slots != null)
+                {
+                    if (!slots.TryReserveUntilDeath(effect, out var slot))
+                        throw new InvalidOperationException("Explosion slot changed during allocation.");
+                    point = slot.ApplyFractions(point);
+                }
+                effect.Origin = point;
+                effect.EffectSound = ExplosionEffectSound.NONE;
+                effect.Spawn();
+            }
+            if (!Engine.PlayCommonSound(Players.CommonAudioAction.EnemyExplosion, SoundGame, "Enemy explosion", GetType().FullName))
+                Engine.PlaySound(2, "Enemy Die (1)");
+        }
+    }
+
     protected override void OnExplode()
     {
         // Keep the placement and its output bindings, never a live damage receiver.
@@ -261,6 +324,7 @@ public class Breakable : Enemy
             if (writes.Length == 0 && map != null)
                 layout.SetMapLocal(position, ReplacementMapOffset is { } offset ? layout.GetMapByID(map.ID + offset) : map.BrokenReplacement);
         }
+        PlayBreakEffects();
         Broken?.Invoke(this);
     }
     [Input("Break")] public void BreakInput() => Break();

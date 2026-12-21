@@ -230,7 +230,8 @@ public partial class CommonEnemyIntegrationTests
             Origin = new Vector(4048, 1120), SpawnWithGroup = true, DestructionMask = 1
         }).Target;
         block.Place(false);
-        int hits = 0, flags = 0, patches = 0;
+        int hits = 0, flags = 0, patches = 0, effects = 0;
+        block.BreakEffects += _ => effects++;
         block.RestoredDestruction += _ => flags++;
         block.Broken += _ => hits++;
         block.RestoredBroken += _ => patches++;
@@ -256,6 +257,7 @@ public partial class CommonEnemyIntegrationTests
         for (int i = 0; i <= remaining; i++)
         {
             Assert.Equal(phase == 0 && i == 0 ? 0 : 1, flags);
+            Assert.Equal(phase == 0 && i > 0 ? 1 : 0, effects);
             Assert.Equal(i == remaining ? 1 : 0, patches);
             Assert.False(block.Spawning || block.Alive);
             TickTerrain(scanner);

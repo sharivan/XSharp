@@ -23,6 +23,13 @@ public partial class MMXCoreLoader
                 members.Add(ExportTerrainBlock(first + n, actor));
             groups.Add(group, string.Join(",", members));
         }
+        // 07:BA8B restarts one shared vertical shake timer, even for simultaneous hits.
+        if (groups.Count > 0)
+        {
+            int shake = (int)Snes2pc(0x07BA8B);
+            writer.AddEntity("env_shake", new { targetname = "terrain_shake", Duration = (int)rom[shake + 1],
+                Amplitude = new Vector(0, rom[shake + 3]), Period = (int)rom[shake + 5] });
+        }
         return groups;
     }
 
@@ -59,6 +66,7 @@ public partial class MMXCoreLoader
             throw new InvalidDataException($"Invalid terrain destruction mask for {name}.");
         block.DestructionMask = mask;
         block.ReplaceMapOnBreak = false;
+        block.ExplosionOffsets = TerrainExplosions(rom[record + 11]);
         // 07:BA27 checks the primary area first and switches to row 0F for the second.
         var policy = TerrainDamage(primary == 0 ? 15 : rom[stats + 4]);
         block.AcceptedWeapons = string.Join(",", policy.Keys);
@@ -71,13 +79,28 @@ public partial class MMXCoreLoader
         string target = name + "_patch";
         var id = new Guid(SHA256.HashData(Encoding.UTF8.GetBytes($"X3/{Level}/{target}")).AsSpan(0, 16));
         var restoreId = new Guid(SHA256.HashData(Encoding.UTF8.GetBytes($"X3/{Level}/{target}/restore")).AsSpan(0, 16));
+        var shakeId = new Guid(SHA256.HashData(Encoding.UTF8.GetBytes($"X3/{Level}/{target}/shake")).AsSpan(0, 16));
         writer.AddEntity("func_breakable", props).Outputs =
         [
             new { id, output = "OnBreak", target, input = "Apply", delay = 4.0 / 60 },
-            new { id = restoreId, output = "OnRestoreBroken", target, input = "Apply", delay = 0.0 }
+            new { id = restoreId, output = "OnRestoreBroken", target, input = "Apply", delay = 0.0 },
+            new { id = shakeId, output = "OnBreakEffects", target = "terrain_shake", input = "StartShake", delay = 0.0 }
         ];
         writer.AddEntity("env_map_patch", new { origin, targetname = target, MapReplacements = TerrainWrites(record) });
         return name;
+    }
+
+    // 07:BAAA indexes signed pixel pairs. The zero word terminates the list.
+    private string TerrainExplosions(byte selector)
+    {
+        int end = (int)Snes2pc(0x06BE51);
+        var points = new List<string>();
+        for (int pos = (int)Snes2pc(0x06BE09) + (selector & 0x7F); pos + 1 < end; pos += 2)
+        {
+            if (ReadWord(pos) == 0) return string.Join(";", points);
+            points.Add($"{(sbyte)rom[pos]},{(sbyte)rom[pos + 1]}");
+        }
+        throw new InvalidDataException("Unterminated terrain explosion list.");
     }
 
     // 06:E4A5 contains row offsets. A zero absorbs a hit without damaging

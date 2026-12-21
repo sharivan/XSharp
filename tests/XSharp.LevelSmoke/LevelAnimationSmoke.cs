@@ -556,7 +556,9 @@ internal static class LevelAnimationSmoke
         var before = layout.GetMapFrom(point);
         var after = engine.ResolveLevelMap("ForegroundTilemap", 27);
         Require(before != after, "Missing intact terrain.");
-        int breaks = 0, restorations = 0;
+        var shake = engine.Entities.OfType<ScreenShake>().Single(e => e.TargetName == "terrain_shake");
+        int breaks = 0, restorations = 0, effects = 0;
+        block.BreakEffects += _ => effects++;
         block.Broken += _ => breaks++;
         block.RestoredBroken += _ => restorations++;
         block.BreakInput();
@@ -565,8 +567,16 @@ internal static class LevelAnimationSmoke
         {
             BaseEngine.RunSingleFrame();
             Require(layout.GetMapFrom(point) == (frame < 4 ? before : after), $"Terrain patch mismatch at frame {frame}.");
+            Require(shake.CameraShakeOffset == new Vector(0, frame % 2 == 0 ? 1 : 0),
+                $"Wrong terrain shake on update {frame}: {shake.CameraShakeOffset}.");
             if (engine.UseOriginalObjectSlots)
                 Require(block.SlotUpdates == 4 - frame, $"Terrain slot released at the wrong time at frame {frame}.");
+        }
+        for (int frame = 5; frame <= 32; frame++)
+        {
+            BaseEngine.RunSingleFrame();
+            Require(shake.CameraShakeOffset == new Vector(0, frame < 30 && frame % 2 == 0 ? 1 : 0),
+                $"Wrong terrain shake on update {frame}: {shake.CameraShakeOffset}.");
         }
         Move(1983, 640, 4);
         Require(blocks.Count(b => b.Alive) == 7, "Terrain retired before the exclusive right limit.");
@@ -579,7 +589,7 @@ internal static class LevelAnimationSmoke
         Move(1152, 896, 14);
         Require(blocks.Count(b => b.Alive) == 7 && !block.Alive && layout.GetMapFrom(point) == after,
             "Re-entry restored broken terrain or lost intact receivers.");
-        Require(breaks == 1 && restorations == 1, "Re-entry fired a fresh break or missed restoration.");
+        Require(breaks == 1 && restorations == 1 && effects == 1, "Re-entry replayed break effects or missed restoration.");
         if (engine.UseOriginalObjectSlots)
             Require(block.SlotUpdates > 0, "Re-entry did not retain the noncolliding terrain slot.");
         Move(1151, 896, 4);
@@ -983,8 +993,13 @@ internal static class LevelAnimationSmoke
                      select (point, before: layout.GetMapFrom(point),
                          after: engine.ResolveLevelMap("ForegroundTilemap", x == 0 ? 15 + y / 16 : 0))).ToArray();
         Require(cells.Any(c => c.before != c.after), "No motor graphics to replace.");
+        Vector motorOrigin = motor.Origin.RoundToFloor();
         motor.BreakInput();
         engine.EntityOutputs.Drain();
+        var bursts = engine.Entities.OfType<SpriteEffect>().Where(e => e.Spawning && e.SpriteSheetName == "Explosion")
+            .Select(e => e.Origin.RoundToFloor() - motorOrigin).ToArray();
+        Require(bursts.SequenceEqual(new Vector[] { (-16, -16), (16, -4), (-20, 8), (24, 16) }),
+            $"Wrong motor explosion offsets: {string.Join(", ", bursts)}.");
         Require(fields.Where(f => f.TargetName == "lower_current").All(f => !f.Enabled), "Motor did not disable its current.");
         for (int frame = 1; frame <= 4; frame++)
         {

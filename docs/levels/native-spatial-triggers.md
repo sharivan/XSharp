@@ -131,6 +131,33 @@ next update retires the group at 03:C7E7. XSharp retires only the
 named placements and retains their outputs. Destroyed members stay
 absent as damage receivers.
 
+### Terrain bursts and vertical shake
+
+After setting the destruction flag, 07:BA8B requests 30 updates from
+04:D5A2 with strength 1 and interval 1. The exporter reads the three
+immediates and shares one env_shake named terrain_shake between the
+receivers in each level. Its OnBreakEffects connections restart one
+clock. The presentation offset is (0,1) on even updates 2 through 28
+and zero on the remaining updates. X3/02 --terrain-blocks samples all
+32 updates through expiry and checks that re-entry does not repeat it.
+
+07:BAAA masks the byte at placement offset 0B with 7F. The result is
+a byte offset into the signed X,Y pairs at 06:BE09. A zero word ends
+the list. Each call to 02:DED5 adds both signed bytes to the integer
+actor origin, requests small effect 02 with sheet 08 and selector 05
+at 04:D6AE, then requests cue 23 even on failed allocation. The script
+at 3F:8598 has nine visible entries with durations 1,2,3,3,3,3,3,2,2
+followed by an 80 marker. XSharp reuses ExplosionEffect, queues the
+common explosion sound independently of the visual slot and uses the
+retained slot fractions when the X3 pool is enabled. The exporter
+stores the signed pairs in func_breakable.ExplosionOffsets. The ROM
+regression verifies the ordered offsets for all 23 placements.
+
+OnBreakEffects also runs on the first update of an imported state
+04/00, just before the four-update countdown. State 04/01 and a
+previously broken placement skip that request. An already active burst
+or shake at movie start still needs a dedicated state decoder.
+
 ### Destruction flags and re-entry
 
 07:B9D8 reads a 16-byte row at 06:BE51 + 16 * index. The word at +0C
@@ -778,8 +805,14 @@ against a configured receiver. LevelSmoke --ride-armor-station on X3/04
 activates the camera group, boards Frog and fires a pair of rockets
 at the intact lower motor. It checks that the lower current switches
 off while the upper motor remains intact. X3/02 --terrain-blocks checks
-the damage and reflection policies on a drill rock. The visual debris
-and frame-by-frame parity of all vehicle attacks remain unverified.
+the damage and reflection policies on a drill rock.
+
+Both motor rows have byte 00 at offset 0B. They request explosions
+at (-16,-16), (16,-4), (-20,8) and (24,16) in that order. At 07:BAF7
+the accumulator is zero, so BIT followed by BEQ skips all four calls
+to 02:D96D. These motors do not launch separate fragments. The behavior
+of that conditional branch on other terrain rows, rendered explosion
+pixels and frame-by-frame parity of all vehicle attacks remain unverified.
 
 ## Recurring airborne Sine Faller (X1 type 2, event 05)
 

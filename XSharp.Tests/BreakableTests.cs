@@ -16,6 +16,16 @@ namespace XSharp.Tests;
 
 public sealed class BreakablePolicyTests
 {
+    [Fact]
+    public void ExplosionOffsetsPreserveSignedPairsAndRejectMalformedBursts()
+    {
+        Assert.Empty(Breakable.ParseExplosionOffsets(""));
+        Assert.Equal(new Vector[] { (-16, -16), (16, -4), (-20, 8), (24, 16) },
+            Breakable.ParseExplosionOffsets("-16,-16; 16,-4; -20,8; 24,16"));
+        foreach (string invalid in new[] { "12", "0,1;2,bad", "1,2,3", "0,32768" })
+            Assert.Throws<System.InvalidOperationException>(() => Breakable.ParseExplosionOffsets(invalid));
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

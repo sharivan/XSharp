@@ -23,8 +23,11 @@ class CurrentTests(unittest.TestCase):
                               "ride_armor:punch": "16", "ride_armor:dash_punch": "16",
                               "ride_armor:drill": "16", "ride_armor:hawk": "16", "ride_armor:frog": "16"},
                              dict(rule.split("=") for rule in props["WeaponDamage"].split(";")))
-            connection, patch, shutdown, restore = motor["Outputs"]
-            self.assertEqual(4, len({o["id"] for o in motor["Outputs"]}))
+            connection, patch, shutdown, restore, shake = motor["Outputs"]
+            self.assertEqual(5, len({o["id"] for o in motor["Outputs"]}))
+            self.assertEqual(("OnBreakEffects", "terrain_shake", "StartShake"),
+                             (shake["output"], shake["target"], shake["input"]))
+            self.assertEqual("-16,-16;16,-4;-20,8;24,16", props["ExplosionOffsets"])
             for event, original, restored in (("OnRestoreDestruction", connection, shutdown),
                                               ("OnRestoreBroken", patch, restore)):
                 self.assertEqual((event, original["input"], original["target"], 0),
