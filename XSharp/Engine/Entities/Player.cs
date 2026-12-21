@@ -746,7 +746,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     public bool PressingNoLeftRight => !InputLocked && !PressingLeft && !PressingRight;
 
     private int HorizontalInputLatency => Landed &&
-        (Physics.UseOriginalWalkingStopTiming && Walking || Physics.UseOriginalLandingTiming && Landing) ? 0 :
+        (Physics.UseOriginalWalkingStartTiming && Standing ||
+         Physics.UseOriginalWalkingStopTiming && Walking || Physics.UseOriginalLandingTiming && Landing) ? 0 :
         Physics.AirMovementInputLatency.HasValue && !Landed && !OnLadder
         ? Physics.AirMovementInputLatency.Value : Physics.MovementInputLatency;
 
@@ -3131,9 +3132,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         return cwjr ? Direction.RIGHT : cwjl ? Direction.LEFT : Direction.NONE;
     }
 
-    // X1 $81:84E7 and X3 $04:84A0 enter fall control on the first
+    // X1 $81:84E7, X2 $08:9868 and X3 $04:84A0 enter fall control on the first
     // update starting with downward speed, or immediately on jump release.
-    private bool UsesOriginalAscentExit => Physics is StrictMegaManXPhysicsProfile or MegaManX3PhysicsProfile;
+    private bool UsesOriginalAscentExit => Physics is StrictMegaManXPhysicsProfile or MegaManX2PhysicsProfile or MegaManX3PhysicsProfile;
 
     private void SetAirStateAnimation(bool forceGoingUp = false)
     {

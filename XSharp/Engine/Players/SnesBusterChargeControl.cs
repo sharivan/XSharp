@@ -132,9 +132,14 @@ public abstract class SnesBusterChargeControl
             switch (phase)
             {
                 case 0:
+                    // X2 $08:BC19 clears +57 only on entry to phase 2.
                     if (held && second == 0)
+                    {
                         phase = 2;
-                    counter = 0;
+                        counter = 0;
+                    }
+                    else if (Game != OriginalGame.X2)
+                        counter = 0;
                     break;
                 case 2:
                     if (!held)

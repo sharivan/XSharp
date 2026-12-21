@@ -345,6 +345,14 @@ public class Camera : Entity
                 screenPosition.Y > screenBounds.Bottom ? screenPosition.Y - screenBounds.Bottom : 0;
             dest = Origin + new Vector(dx, dy);
         }
+        else if (FocusOn is Player { Physics: MegaManX2PhysicsProfile, NoClip: false } &&
+            Engine.CurrentGame == Content.OriginalGame.X2)
+        {
+            // $00:DEBD follows between screen Y 96 and 128 at 224p, even
+            // without the optional interpolated camera limit controller.
+            var offset = dest.Y - Center.Y;
+            dest = (dest.X, Origin.Y + offset - offset.Clamp(-16, 16));
+        }
         else if (FocusOn is Player { Physics: StrictMegaManXPhysicsProfile, NoClip: false })
         {
             // X1 cave: the player can rise to screen Y 96 before scrolling

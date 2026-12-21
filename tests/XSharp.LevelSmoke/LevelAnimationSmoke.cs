@@ -904,7 +904,16 @@ internal static class LevelAnimationSmoke
         Require(start.ReadyFrames > 0 && !engine.Demo.PlayerDispatched, "Expected a pre-teleport movie.");
         var chargeProperty = typeof(Player).GetProperty("NativeBusterChargeState",
             System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
-        for (int i = 0; i <= start.ReadyFrames + 69; i++)
+        var armProperty = typeof(Player).GetProperty("NativeArmFiringState",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+        // The reference windows end before the first unpaired enemy interaction.
+        int last = scene == null ? start.ReadyFrames + 69 : Path.GetFileNameWithoutExtension(path) switch
+        {
+            "Moth Stage (begin with burner)" => 418,
+            "Moth Stage (begin with neons)" => 442,
+            _ => throw new InvalidDataException("Unknown X2 opening capture.")
+        };
+        for (int i = 0; i <= last; i++)
         {
             if (i != 0) BaseEngine.RunSingleFrame();
             Require(engine.Demo.Position == i, $"Input position differs at {i}.");
@@ -927,6 +936,8 @@ internal static class LevelAnimationSmoke
             string? selected = ram[0xA0B] switch
             {
                 0 => null,
+                2 => BaseEngine.CrystalHunterWeaponId,
+                12 => BaseEngine.StrikeChainWeaponId,
                 20 => BaseEngine.ItemTracerWeaponId,
                 16 => BaseEngine.SpeedBurnerWeaponId,
                 _ => throw new InvalidDataException($"Unexpected selected weapon at {i}.")
@@ -948,15 +959,27 @@ internal static class LevelAnimationSmoke
                 XSharp.Math.Fixed.FixedSingle.FromPixelsAndSubPixels(Word(0x9E0), ram[0x9DF]));
             var velocity = new Vector(XSharp.Math.Fixed.FixedSingle.FromSubpixels((short)Word(0x9F2)),
                 XSharp.Math.Fixed.FixedSingle.FromSubpixels(-(short)Word(0x9F4)));
-            var state = (ram[0x9DA], ram[0x9DB]) switch
+            var arm = (XSharp.Engine.Players.SnesArmFiringControl.State)armProperty.GetValue(x)!;
+            bool pose = (ram[0x9DA], ram[0x9DB]) switch
             {
-                (0x22, 0 or 2) => PlayerState.SPAWN,
-                (0x22, 4) => PlayerState.SPAWN_END,
-                (0, _) => PlayerState.STAND,
+                (0x22, 0 or 2) => x.State == PlayerState.SPAWN,
+                (0x22, 4) => x.State == PlayerState.SPAWN_END,
+                (0, 0) => x.Standing,
+                (2, 0 or 2) => x.PreWalking && x.CurrentAnimation.CurrentFrame == ram[0x9DB] / 2,
+                (4, 2) => x.WalkingOnly,
+                (6, 0) => x.State == PlayerState.JUMP,
+                (6, 2) => x.State is PlayerState.JUMP or PlayerState.GOING_UP,
+                (8, 0 or 2) => x.Falling && !x.AirDashing && !x.RecoveringAirDash && !arm.Active,
+                (0x14, 1) => x.Dashing,
+                (0x4E, 0 or 2) => arm is { Active: true, Air: true, Second: false },
+                (0x54, 1) => x.AirDashing,
+                (0x56, 0) => x.RecoveringAirDash,
+                (0x5E, 1) => x.State == PlayerState.DASH && engine.Entities.OfType<X2SpeedBurnerWeapon>()
+                    .Any(w => w.Alive && w.ControlsPlayer(x)),
                 _ => throw new InvalidDataException($"Unexpected reference pose at {i}.")
             };
-            Require(x.Origin == position && x.Velocity == velocity && x.State == state,
-                $"X at {i} is {x.Origin}/{x.Velocity}/{x.State}, expected {position}/{velocity}/{state}.");
+            Require(x.Origin == position && x.Velocity == velocity && pose,
+                $"X at {i} is {x.Origin}/{x.Velocity}/{x.State}, expected {position}/{velocity}/{ram[0x9DA]:X2}.{ram[0x9DB]:X2}.");
         }
         Console.WriteLine($"PASS {Path.GetFileName(path)} through {engine.Demo.Position}, READY {start.ReadyFrames}.");
         return 0;

@@ -77,6 +77,16 @@ public sealed partial class LadderGapPhysicsTests
         var speed=FixedSingle.FromSubpixels(X2SpeedBurnerDashControl.Speed);
         player.FinishSpeedBurnerAction(reason,(right?speed:-speed,1));
         Assert.Equal(speed,player.AirSpeed);Assert.Equal(right?speed:-speed,player.Velocity.X);
+        if (reason == SpeedBurnerExit.AirRecovery)
+        {
+            Assert.True(player.RecoveringAirDash);
+            var position = player.Origin;
+            player.Tick(right ? Keys.RIGHT : Keys.LEFT);
+            Assert.Equal(position, player.Origin);
+            Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
+            Assert.Equal(speed, player.AirSpeed);
+            Assert.False(player.RecoveringAirDash);
+        }
         for(int i=0;i<8;i++)
         {
             player.Tick(right?Keys.RIGHT:Keys.LEFT);

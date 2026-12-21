@@ -836,6 +836,9 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         {
             AllowHeldDashGroundJumps = false
         });
+        // Stag 2410 executes $08:D618 and probes -7 at $08:D620.
+        // The generic falling helper faces right, toward the adjacent wall.
+        player.Direction = Direction.LEFT;
         for (int index = 1; index < trace.GetArrayLength(); index++)
         {
             var row = trace[index];
@@ -1969,6 +1972,36 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         for (int frame = 0; frame < 8; frame++)
             player.Tick(Keys.JUMP);
         Assert.True(player.Origin.Y < 300);
+    }
+
+    [Theory]
+    [InlineData(Keys.LEFT, -1)]
+    [InlineData(Keys.RIGHT, 1)]
+    public void X2IdleRequestsWalkingImmediatelyAndMovesOnTheFollowingUpdate(Keys direction, int sign)
+    {
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2);
+        player.PushKeys(Keys.NONE);
+        player.PushKeys(Keys.NONE);
+        var origin = player.Origin;
+        player.Tick(direction, animate: true);
+        Assert.True(player.PreWalking);
+        Assert.Equal(origin, player.Origin);
+        Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
+        player.Tick(direction, animate: true);
+        Assert.Equal(origin + new Vector(sign, 0), player.Origin);
+        Assert.Equal(new Vector(sign, 0), player.Velocity);
+    }
+
+    [Fact]
+    public void X2TeleportExitCanDashInsteadOfTakingTheFirstWalkingStep()
+    {
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2);
+        var origin = player.Origin;
+        player.Tick(Keys.RIGHT, animate: true);
+        Assert.Equal(origin, player.Origin);
+        player.Tick(Keys.RIGHT | Keys.DASH, animate: true);
+        Assert.True(player.Dashing);
+        Assert.Equal(origin + new Vector(FixedSingle.FromSubpixels(885), 0), player.Origin);
     }
 
     private Probe StandingPlayer(PlayerPhysicsProfile profile)

@@ -96,7 +96,7 @@ public record PlayerPhysicsProfile
         get; init;
     }
     /// <summary>Request walking from current idle input without displacement;
-    /// initialize its selected speed and animation on the following update (X1).</summary>
+    /// initialize its selected speed and animation on the following update (strict X1 and X2).</summary>
     public virtual bool UseOriginalWalkingStartTiming => false;
 
     /// <summary>Use the native center-foot probe and integer surface height when following world slopes.</summary>

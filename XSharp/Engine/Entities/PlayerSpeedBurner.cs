@@ -1,3 +1,4 @@
+using XSharp.Engine.Players;
 using XSharp.Gameplay.X2;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -29,6 +30,11 @@ public partial class Player
         bool preserveAirSpeed=reason is SpeedBurnerExit.SupportLost or SpeedBurnerExit.AirRecovery;
         if(preserveAirSpeed)baseHSpeed=FixedSingle.FromSubpixels(X2SpeedBurnerDashControl.Speed);
         Velocity=grounded?Vector.NULL_VECTOR:preserveAirSpeed?incoming:incoming.YVector;
+        // $08:BA79 requests the same $56 recovery as a horizontal air dash.
+        // Preserve +5C while the next update clears VX/VY and checks direction.
+        if (reason == SpeedBurnerExit.AirRecovery)
+            RestoreArmorAirDash(new(ArmorAirDashPhase.Recovery, incoming.X > 0, false,
+                0, 0, incoming, Vector.NULL_VECTOR));
         SetState(grounded?PlayerState.POST_DASH:PlayerState.FALL,0);
         return new(Velocity,Vector.NULL_VECTOR,grounded?PlayerState.POST_DASH:PlayerState.FALL);
     }

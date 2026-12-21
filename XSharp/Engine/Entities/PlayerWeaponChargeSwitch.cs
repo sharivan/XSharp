@@ -21,8 +21,15 @@ public partial class Player
         if (!preserve || !targetCanCharge || !active || Engine.NativeHyperChargeSelected ||
             Dying || NoClip || teleporting || MountedVehicle != null)
         {
+            // X2 $08:BF09..BF80 leaves the idle +57 byte alone. Only
+            // carry that byte across compatible slots, never an arm stock.
+            bool retainCounter = preserve && targetCanCharge && native && NativeChargeGame == OriginalGame.X2 &&
+                previous is { Phase: 0, Counter: > 0, FirstStored: 0, SecondStored: 0, SaberStored: 0 } &&
+                !Engine.NativeHyperChargeSelected && !Dying && !NoClip && !teleporting && MountedVehicle == null;
             CancelBusterCharge();
             select();
+            if (retainCounter && UsesNativeCharge && NativeChargeGame == OriginalGame.X2)
+                RestoreNativeBusterCharge(new(previous.Counter, 0, 0, 0, 0));
             return;
         }
 

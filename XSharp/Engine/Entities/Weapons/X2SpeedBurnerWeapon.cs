@@ -95,7 +95,8 @@ public sealed class X2SpeedBurnerWeapon : Weapon,INativeWeaponAttack,IX2SpeedBur
         dash.Step(new(player.HasFloorContact,right?player.BlockedRight:player.BlockedLeft,
             !player.InputLocked&&player.Keys.HasFlag(right?Keys.LEFT:Keys.RIGHT),player.PressedJump,!player.BlockedUp));
         if(dash.SoundRequested)PlayCue(0x3A);
-        if(!dash.Active)return player.FinishSpeedBurnerAction(dash.Exit,dash.Velocity);
+        if(!dash.Active)
+            return player.FinishSpeedBurnerAction(dash.Exit,dash.Velocity) with { Motion = dash.Motion };
         bool first=!motionStarted;motionStarted=true;
         if(first)player.BeginSpeedBurnerAction();
         return new(dash.Velocity,dash.Motion,PlayerState.DASH,first,first?0:-1);

@@ -29,6 +29,23 @@ public sealed class SpecialWeaponChargeTests
         Assert.False(control.Charging);
     }
 
+    [Theory]
+    [InlineData(OriginalGame.X2, 200)]
+    [InlineData(OriginalGame.X3, 0)]
+    public void IdleCounterDoesNotPrechargeTheNextShot(OriginalGame game, byte idleCounter)
+    {
+        SnesBusterChargeControl control = game == OriginalGame.X2 ? new X2BusterChargeControl() : new X3BusterChargeControl();
+        control.Restore(new(200, 0, 0, 0, 0));
+        control.StepSpecial(false, false, false, true, true);
+        Assert.Equal(idleCounter, control.Snapshot.Counter);
+        Assert.False(control.Charging);
+        Assert.Equal(PlayerWeaponKind.Lemon, control.StepSpecial(true, true, false, true, true).Shot);
+        Assert.Equal((byte)0, control.Snapshot.Counter);
+        Assert.Equal((byte)2, control.Snapshot.Phase);
+        control.Cancel();
+        Assert.Equal(default, control.Snapshot);
+    }
+
     [Fact]
     public void RejectedChargedReleaseCannotLeaveAStockThatBlocksTheNextCharge()
     {

@@ -88,7 +88,7 @@ public sealed class X2SpeedBurnerTests
     }
     [Theory]
     [InlineData(true,48)] [InlineData(false,24)]
-    public void ChargedDashMovesExactlyTheNativeDurationAndNeverIntegratesStoredVerticalSpeed(bool ground,int duration)
+    public void ChargedDashMovesThroughTimerUnderflowAndNeverIntegratesStoredVerticalSpeed(bool ground,int duration)
     {
         var dash=new X2SpeedBurnerDashControl();dash.Begin(ground,true,0x1234);
         for(int i=0;i<duration;i++)
@@ -97,7 +97,13 @@ public sealed class X2SpeedBurnerTests
             Assert.Equal(i==0,dash.SoundRequested);Assert.Equal(0x475,dash.Motion.X.RawValue>>8);Assert.Equal(0,dash.Motion.Y.RawValue);
             Assert.Equal(0xCC,dash.Velocity.Y.RawValue>>8);
         }
-        dash.Step(new(ground,false,false,false));Assert.False(dash.Active);Assert.Equal(default,dash.Motion);
+        Assert.Equal(0,dash.Timer);
+        dash.Step(new(ground,false,false,false));
+        Assert.False(dash.Active);
+        Assert.Equal(255,dash.Timer);
+        Assert.Equal(dash.Velocity.XVector,dash.Motion);
+        dash.Step(new(ground,false,false,false));
+        Assert.Equal(default,dash.Motion);
         Assert.Equal(ground?SpeedBurnerExit.GroundRecovery:SpeedBurnerExit.AirRecovery,dash.Exit);
     }
     [Theory]

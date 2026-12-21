@@ -65,6 +65,17 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Fact]
+    public void SwitchingAnIdleX2CounterKeepsOnlyTheElapsedTime()
+    {
+        var player = ChargeSwitchPlayer(OriginalGame.X2, _ => { });
+        var state = new SnesBusterChargeControl.State(150, 0, 0, 0, 0);
+        player.RestoreNativeBusterCharge(state);
+        Assert.True(engine.TrySelectWeapon("charge-a"));
+        Assert.Equal(state, player.NativeBusterChargeState);
+        Assert.False(player.BusterChargeSoundActive);
+    }
+
+    [Fact]
     public void SwitchingAnAlreadyStoredSecondBusterShotStillCancelsItsStock()
     {
         var player = ChargeSwitchPlayer(OriginalGame.X2, _ => { });

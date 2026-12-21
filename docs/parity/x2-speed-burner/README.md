@@ -19,9 +19,18 @@ bytes, animation scripts, OAM, upload inheritance, palettes and their addresses.
   timer3C, initial speed0100 and rolling speed0200. Hits select the fireball's
   native impact script; a hit ground child retires directly.
 - Player actions5C/5E (`08:AC7E..ADAB`) own charged movement. Ground/air runs
-  have48/24 movement updates at0475 subpixels. The stored vertical speed retains
-  its low byte with high byteFF, but the movement helper `00:D9E3` integrates X
-  only. Integrating that stored Y speed caused a different trajectory.
+  start with counters 48/24 and allow 49/25 horizontal steps at $0475
+  subpixels when uninterrupted. Both `08:ACEA` and `08:AD4C` call C610
+  before decrementing +52, so the underflow update moves too. The stored
+  vertical speed retains its low byte with high byte FF, but the movement
+  helper `00:D9E3` integrates X only.
+- In the Moth burner capture the airborne run moves through update 366
+  (X 511.4921875, Y 825.234375, timer $FF). `08:BA79` requests $56
+  recovery. With forward held, update 367 clears both velocities without
+  displacement, retaining speed $0475 in +5C. Update 368 resumes falling
+  with XSharp VX 1141 and VY 64 subpixels. The continuous packaged
+  [Moth checks](../../levels/native-level-animation.md#x2-moth-movement-after-ready)
+  cover this transition and the subsequent weapon switches.
 - Ground jump admission precedes support loss. Facing-wall and opposite-input
   gates end the run. Fresh jump in the airborne action emits an effect in the
   original; it does not grant a second jump.

@@ -148,9 +148,45 @@ two Moth capture folders documented in [X2/X3 movie checks](../parity/x23-movies
 The latter enables digest checks and per-update comparisons of the two
 WRAM traces. The packaged smoke compares input count, camera, player
 dispatch, RNG, weapon, charge and the active palette clock, plus
-position, velocity and pose after dispatch through 257. These are
-logical checks. Rendered pixels, all other actors, the remainder of
-both routes and complete replay parity are still open.
+position, stored velocity and pose after dispatch. Without captures the
+two other opening tests still end 69 updates after READY.
+
+### X2 Moth movement after READY
+
+The two continuous Moth checks include sample zero and stop at 442
+(neons) and 418 (burner), respectively. The existing movie starts and
+low WRAM captures are the inputs. No player or camera samples are
+injected during playback.
+
+- At 258 in both recordings X requests a walk at (128, 943) with VX 0.
+  X2 US $08:96FB–9717 reads the current direction and requests the
+  walking action. The first step runs via $08:9753 on the next update.
+  The neons route moves to 129 at 259, while the burner route dashes.
+  For the separate Stag landing fixture, the $08:D618–D620 left probe
+  at 2410 uses displacement $F9 (-7). Initialize facing left there,
+  without changing the expected positions or velocities.
+- $00:DEBD–DEDB keeps X between screen Y 96 and 128 at 224p.
+  The upper edge matters at 294 (burner) and 295 (neons), where the
+  scroll is (120, 760). The X2 fallback follows the same band with
+  the native bounds controller disabled. Explicit focus regions win.
+- $08:9868–987B tests the high byte of vertical speed and held jump.
+  With jump released, fall control already runs at 307 on the neons
+  route. The stored XSharp velocities are 885 and 64 subpixels.
+- See [Speed Burner](../parity/x2-speed-burner/README.md) for the
+  final horizontal step and the recovery update. Weapon switches
+  through Strike Chain, buster and Crystal Hunter preserve the idle
+  charge count in X2. $08:BF09–BF80 leaves +57 alone and $08:BC19
+  clears it on starting phase 2. This does not grant a stored shot.
+- The neons route reaches the air dash at 420 and the first airborne
+  arm action ($4E) at 428. The inactive counter remains 200 at 429.
+
+The first outstanding differences observed were contact damage in
+XSharp at 419 on the burner route and RNG $D340 versus reference
+$79B9 at 443 on the neons route. In that trace object $11 in slot
+$0D58 enters death at 442, effect $02 appears at 443 and fragments
+$2B appear at 444. The ordering of those effects still needs review.
+These are partial logical regressions. The checks do not establish
+rendered pixels, all entity states or whole-scene parity.
 
 ### Restoring X3 palette programs at a movie start
 

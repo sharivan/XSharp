@@ -30,9 +30,11 @@ public sealed class X2SpeedBurnerDashControl
         if(ground&&input.JumpPressed&&input.CanJump){End(SpeedBurnerExit.Jump);return;}
         if(ground&&!input.Grounded){End(SpeedBurnerExit.SupportLost);return;}
         if(input.BlockedAhead||input.OppositeHeld){End(input.Grounded?SpeedBurnerExit.GroundRecovery:SpeedBurnerExit.AirRecovery);return;}
-        timer=unchecked((byte)(timer-1));
-        if((sbyte)timer<0){End(input.Grounded?SpeedBurnerExit.GroundRecovery:SpeedBurnerExit.AirRecovery);return;}
+        // $08:ACEA and $08:AD4C call C610 before decrementing +52.
+        // The update that underflows the timer still moves horizontally.
         Motion=Velocity.XVector;
+        timer=unchecked((byte)(timer-1));
+        if((sbyte)timer<0)End(input.Grounded?SpeedBurnerExit.GroundRecovery:SpeedBurnerExit.AirRecovery);
     }
     private void End(SpeedBurnerExit reason){Active=false;Exit=reason;}
 }

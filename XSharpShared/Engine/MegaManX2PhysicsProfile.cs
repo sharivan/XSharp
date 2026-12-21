@@ -5,6 +5,9 @@ namespace XSharp.Engine;
 /// <summary>X2-specific movement and timing verified against original-runtime traces.</summary>
 public sealed record MegaManX2PhysicsProfile : PlayerPhysicsProfile
 {
+    // $08:96FB requests pre-walk or walk. $08:9753 starts moving next tick.
+    public override bool UseOriginalWalkingStartTiming => true;
+
     public MegaManX2PhysicsProfile()
     {
         Name = "x2";

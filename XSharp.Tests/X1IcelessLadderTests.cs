@@ -235,7 +235,7 @@ public sealed partial class LadderGapPhysicsTests
         Assert.False(x1.UseOriginalWalkingResumeTiming);Assert.False(x1.PreserveWalkingTransitionVelocity);
         Assert.False(x1.PauseAfterWalkingAnimation);Assert.True(x1.PauseOnGroundTurn);
         Assert.Equal(1,x1.MovementInputLatency);
-        Assert.False(PlayerPhysicsProfile.MegaManX2.UseOriginalWalkingStartTiming);
+        Assert.True(PlayerPhysicsProfile.MegaManX2.UseOriginalWalkingStartTiming);
         Assert.False(PlayerPhysicsProfile.MegaManX3.UseOriginalWalkingStartTiming);
         Assert.False(PlayerPhysicsProfile.Legacy.UseOriginalWalkingStartTiming);
     }
