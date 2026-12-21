@@ -53,6 +53,43 @@ public sealed partial class LadderGapPhysicsTests
         Assert.False(player.BusterChargeSoundActive);
     }
 
+    [Theory]
+    [InlineData(true, ArmorParts.Helmet)]
+    [InlineData(false, ArmorParts.Helmet)]
+    [InlineData(true, ArmorParts.Body)]
+    [InlineData(false, ArmorParts.Body)]
+    public void ArmorToolCarriesTheHeldX2ChargeOnlyWhenPreservationIsEnabled(bool preserve, ArmorParts part)
+    {
+        var shots = new List<bool>();
+        var player = ChargeSwitchPlayer(OriginalGame.X2, shots.Add);
+        string tool = part == ArmorParts.Helmet ? BaseEngine.ItemTracerWeaponId : BaseEngine.GigaCrushWeaponId;
+        engine.EquipArmor(part, new(OriginalGame.X2));
+        int activations = 0;
+        engine.RegisterSpecialWeapon(new(tool, tool, 1, 0)
+        {
+            SourceGame = OriginalGame.X2, ArmorAbility = new(OriginalGame.X2, part)
+        }, _ => { activations++; return true; });
+        engine.PreserveChargeOnWeaponSwitch = preserve;
+        player.RestoreNativeBusterCharge(new(120, 6, 2, 2, 0));
+        Assert.True(engine.TrySelectWeapon(tool));
+        for (int i = 0; i < 20; i++) TickOnlyWeaponInput(player, Keys.SHOT);
+        Assert.Equal(preserve ? 140 : 19, player.NativeBusterChargeState.Counter);
+        Assert.Equal(preserve ? 8 : 2, player.NativeBusterChargeState.Phase);
+        Assert.True(engine.TrySelectWeapon("charge-a"));
+        TickOnlyWeaponInput(player, Keys.NONE);
+        if (preserve) Assert.Equal(new[] { true }, shots);
+        else Assert.Empty(shots);
+        Assert.Equal(0, activations);
+
+        Assert.True(engine.TrySelectWeapon(tool));
+        TickOnlyWeaponInput(player, Keys.SHOT);
+        for (int i = 0; i < 150; i++) TickOnlyWeaponInput(player, Keys.SHOT);
+        TickOnlyWeaponInput(player, Keys.NONE);
+        Assert.Equal(1, activations);
+        Assert.False(player.NativeArmFiringState.Active);
+        Assert.False(player.BusterChargeSoundActive);
+    }
+
     [Fact]
     public void InvalidAndUnchangedSelectionsNeverEraseCharge()
     {

@@ -154,7 +154,7 @@ two other opening tests still end 69 updates after READY.
 ### X2 Moth movement after READY
 
 The two continuous Moth checks include sample zero and stop at 483
-(neons) and 525 (burner), respectively. The existing movie starts and
+(neons) and 715 (burner), respectively. The existing movie starts and
 low WRAM captures are the inputs. No player or camera samples are
 injected during playback.
 
@@ -247,7 +247,7 @@ The first dash smoke at 261 uses $1838. The puffs at 273 and 277 leave
 fraction $40 in $18B8 and $18D8. The palette, Item Tracer marker and
 field compete for the same small-object pool. At 456 and 461 the two
 scraps inherit Y 960.25. Checks follow their slot, type, target, velocity
-and position through 525, including movement after the field releases.
+and position through 715, including suspension during the heart pickup.
 Without slot retention the test compares vertical displacement instead.
 
 Heavy scrap uses the eight enemy projectile slots. In the separate
@@ -261,6 +261,42 @@ remain unverified.
 
 These are partial logical regressions. The checks do not establish
 rendered pixels, all entity states or whole-scene parity.
+
+#### Moth ascent, heart pickup and horizontal camera edge
+
+The burner movie continues through the following X2 US observations.
+
+- At 540 the held charge passes from the Buster to Item Tracer. The
+  counter advances from 120 to 121. It reaches phase 8 at 559, then
+  carries into Speed Burner at 580. See [Item Tracer](../parity/x2-item-tracer/README.md).
+- At 557 the foot sample on slope $02 corrects Y to 676 + 45/256.
+  VX and VY in screen coordinates are still 885 and 576 subpixels.
+  The side probes do not stop the ascent. $08:D26A..D351 resolve the
+  slope before $08:98DC reads the saved support bit on the following
+  update. At 558 X walks with VX 376 and VY 0. The isolated slope
+  fixture translates the cells by whole tiles and checks 557..559.
+- $01:E47F..E501 handles the heart. Contact at 610 sets $1F25..2B,
+  saves the action and starts an 80-count followed by four-count HP
+  intervals. Capacity and HP go from 26 to 27 at 694 and 28 at 698.
+  The palette at $1818 keeps advancing. The magnetic scrap stops.
+  At 699 $01:E502 clears the flags in time for small effects, after
+  the player and weapon passes. The dash timer holds at 21 through
+  699 and becomes 20 at 700. The X2 release consumes no extra RNG.
+- At 704 the camera is pinned at X 768. The room ends at X 1024
+  with no solid wall at the player's height. $00:E08F..E0CE bounds
+  integer X at screen 8 and 248 after movement. X moves from
+  1015 + 28/256 to 1019 + 145/256 before the camera writes 1016
+  to $09DD. The next sample is 1016 + 6/256. This behavior requires
+  a 256-wide X2 follow view without a custom focus region. Doors
+  retain their own movement control.
+
+The next reference action at 716 is $20.00 after the airborne burn
+meets ground and the player reverses direction. That recovery and
+the following jump remain outside the checked interval. The neons
+capture has repeated actor updates at 484 and 491. The reference
+gameplay clock holds while other memory changes and the input log
+alone does not identify the hold. Neither recording qualifies for
+the full-scene parity registry.
 
 ### Restoring X3 palette programs at a movie start
 

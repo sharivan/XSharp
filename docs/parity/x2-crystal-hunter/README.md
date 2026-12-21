@@ -296,7 +296,7 @@ exclusive). $01:8DD4 checks the previous draw flag at +0E and clears
 the captive and the weapon on 506. The regression checks removal of
 both actors through the end of the window.
 
-The muted continuous tests run through 525 with and without original
+The muted continuous tests run through 715 with and without original
 object slots. Only the slot-enabled check requires exact crystal
 subpixels. The [magnetic field](../../levels/native-level-animation.md#moth-magnetic-field)
 also runs during this window. This is partial scene coverage.

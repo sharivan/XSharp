@@ -886,7 +886,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private bool UsesDeferredWorldFloorContact => UsesOriginalFloorTiming && CheckCollisionWithWorld && !OnLadder &&
         (Physics.DeferFlatFloorContact && (WorldCollider.LandedOnBlock && !worldCollider.LandedOnTopLadder ||
-            Physics is StrictMegaManXPhysicsProfile && worldCollider.LandedOnSlope) ||
+            DeferSlopeContact && worldCollider.LandedOnSlope) ||
             Physics.DeferTopLadderContact && WorldCollider.LandedOnTopLadder) &&
         !HasSolidContact(Direction.DOWN) && !(CheckCollisionWithSolidSprites && SpriteCollider.Landed);
 
@@ -907,7 +907,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         base.OnVerticalCollision(collider, requestedOrigin, direction);
         // Do not access WorldCollider here: its getter resets the in-flight collider to the entity's old origin.
         if (direction == Direction.DOWN && UsesOriginalFloorTiming && collider == worldCollider &&
-            Physics is StrictMegaManXPhysicsProfile && Physics.UseOriginalSlopeContact && !OnLadder &&
+            DeferSlopeContact && !OnLadder &&
             TrySampleSlope(collider, 0, out _, out var slopeCorrection))
         {
             // X1 $84:9242 disables extra reach while falling. The slope
@@ -1687,9 +1687,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (!CanGoOutOfCameraBounds && !CrossingBossDoor && !Engine.NoCameraConstraints && !Engine.Camera.NoConstraints)
         {
             var bounds = Engine.CameraConstraintsBox;
-            // X1's camera pass clips integer X after the actors have moved.
+            // X1 and X2 clip integer X after the actors have moved.
             // Restricting the hitbox here would discard the player's fraction.
-            limit &= Engine.Camera.UsesX1HorizontalFollow(this)
+            limit &= Engine.Camera.UsesX1HorizontalFollow(this) || Engine.Camera.UsesX2HorizontalClip(this)
                 ? new Box(limit.Left, bounds.Top, limit.Width, bounds.Height)
                 : bounds;
         }
@@ -4477,7 +4477,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     {
         ReadWeaponSwitchInput();
 
-        if(Engine.SelectedSpecialWeapon?.ChargeGame != null)
+        if (Engine.UsesSpecialChargeClock)
         {
             UpdateChargedSpecialWeaponInput();
             return;
@@ -4493,12 +4493,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             UpdateX1BusterInput();
             return;
         }
-        // $08:BBDB tests the arm upgrade before checking the selected slot.
-        // A held charge can build behind an armor tool during teleport,
-        // even though firing is still disabled.
-        if (UsesNativeCharge && (Engine.SelectedSpecialWeapon == null ||
-            spawning && HasX2ArmUpgrade && Engine.SelectedSpecialWeapon is
-                { SourceGame: Content.OriginalGame.X2, ArmorAbility: not null }))
+        if (UsesNativeCharge && Engine.SelectedSpecialWeapon == null)
         {
             UpdateNativeBusterInput();
             return;
@@ -4621,7 +4616,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             CancelBusterCharge();
             return;
         }
-        if(Engine.SelectedSpecialWeapon?.ChargeGame != null)
+        if (Engine.UsesSpecialChargeClock)
         {
             if (X1SpecialSelected)
                 UpdateX1ChargeEffects();

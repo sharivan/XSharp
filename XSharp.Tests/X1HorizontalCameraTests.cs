@@ -9,14 +9,16 @@ namespace XSharp.Tests;
 
 public sealed partial class LadderGapPhysicsTests
 {
-    private Probe PinnedX1Player(FixedSingle x)
+    private Probe PinnedX1Player(FixedSingle x) => PinnedPlayer(x, PlayerPhysicsProfile.MegaManXStrict);
+
+    private Probe PinnedPlayer(FixedSingle x, PlayerPhysicsProfile profile)
     {
         for (int column = 6; column < 26; column++)
             engine.World.ForegroundLayout.AddMap((column * 16, 320), CollisionData.SOLID);
         // Prepare enters idle and latches support at the current feet. The
         // walking tests start with floor contact from the preceding update.
         var player = engine.Entities.Create<Probe>(new { Origin = new Vector(x, 303) }).Target;
-        player.Prepare(PlayerPhysicsProfile.MegaManXStrict);
+        player.Prepare(profile);
         Assert.True(player.Landed);
         engine.NoCameraConstraints = false;
         engine.CameraConstraintsBox = new(128, 0, 256, 768);

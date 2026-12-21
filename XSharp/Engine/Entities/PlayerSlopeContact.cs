@@ -8,6 +8,13 @@ namespace XSharp.Engine.Entities;
 
 public partial class Player
 {
+    // X1 $84:9242 and X2 $08:D26A resolve the integer foot sample
+    // before the fall controller reads the saved floor bit next update.
+    // X2 only defers a falling contact. Walking across a slope beside
+    // water must still have immediate support on the first step.
+    private bool DeferSlopeContact => Physics.UseOriginalSlopeContact &&
+        (Physics is StrictMegaManXPhysicsProfile || Physics is MegaManX2PhysicsProfile && Falling);
+
     // A side probe can report a block even when the center is already on the slope.
     // With no requested motion, floor snapping would pull the player up to the neighboring tile.
     private bool HasSlopeSupportForFloorAdjustment =>
@@ -26,7 +33,7 @@ public partial class Player
         motion = (dx, 0);
         // A side probe can touch the incline before the falling center does.
         // Let the vertical sweep integrate the fall once, without walking downhill.
-        if (Physics is StrictMegaManXPhysicsProfile && Physics.UseOriginalSlopeContact &&
+        if (DeferSlopeContact &&
             collider == worldCollider && collider.LandedOnSlope && Falling && Velocity.Y > 0 && !WasLanded)
             return true;
         if (!Physics.UseOriginalSlopeContact || collider != worldCollider || Velocity.Y != 0 ||

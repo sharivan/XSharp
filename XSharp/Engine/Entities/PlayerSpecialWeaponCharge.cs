@@ -75,7 +75,10 @@ public partial class Player
         charging = NativeCharge.Charging; chargingFrameCounter = NativeCharge.Snapshot.Counter;
         if (result.StartSound) Engine.StartNativeChargeSound(NativeChargeGame);
         if (result.StopSound) Engine.StopNativeChargeSound(NativeChargeGame);
-        if (result.Shot is { } kind && !(drill && kind == PlayerWeaponKind.Charged))
+        // Item Tracer and Giga Crush only act on the initial press. A
+        // transferred charge must never fire a second tool on release.
+        if (result.Shot is { } kind && !(drill && kind == PlayerWeaponKind.Charged) &&
+            (PressedShot || !Engine.CarriesX2ArmCharge(Engine.SelectedSpecialWeapon)))
             FireSpecialWithPose(kind == PlayerWeaponKind.Charged);
         AdvanceWeaponFiringPoseClock();
     }

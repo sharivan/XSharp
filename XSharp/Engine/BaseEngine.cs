@@ -2394,7 +2394,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             AdmitRoomTimeEffect();
 
             if (Freezing)
+            {
+                if (AcquiringX2HeartTank) AdvanceOpeningPalettes();
                 return false;
+            }
 
             if (!paused && (Player == null || !Player.Freezed))
                 headImpactShake.Advance();
@@ -6585,6 +6588,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (PlayerProfile.UseOriginalX1HeartTankTiming)
         {
             StartNativeX1HeartTankAcquiring();
+            return;
+        }
+        if (PlayerProfile.SourceGame == XSharp.Engine.Content.OriginalGame.X2)
+        {
+            StartNativeX2HeartTankAcquiring();
             return;
         }
         PlayCollectionSound(Players.CollectionAudioAction.HeartTank);

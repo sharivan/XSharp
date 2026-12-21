@@ -80,7 +80,7 @@ public partial class Player
         }
         else if (UsesNativeCharge)
         {
-            bool special = Engine.SelectedSpecialWeapon?.ChargeGame != null;
+            bool special = Engine.UsesSpecialChargeClock;
             if (native && oldGame == NativeChargeGame)
             {
                 byte stock = !special && HasNativeArmUpgrade && previous.Phase >= 8

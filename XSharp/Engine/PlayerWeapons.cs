@@ -63,6 +63,21 @@ public abstract partial class BaseEngine
             TryUnlockWeapon(definition.Id);
     }
 
+    // X2 $08:BBDB tests the arms before the weapon slot. The equipment
+    // actions have no charged cast but can carry the held charge clock.
+    internal bool CarriesX2ArmCharge(SpecialWeaponDefinition weapon) =>
+        weapon?.Id is ItemTracerWeaponId or GigaCrushWeaponId &&
+        weapon.ArmorAbility?.Game == OriginalGame.X2 && PlayerArmorEquipment.Arms?.Game == OriginalGame.X2;
+
+    internal bool UsesSpecialChargeClock
+    {
+        get
+        {
+            var selected = SelectedSpecialWeapon;
+            return selected?.ChargeGame != null || CarriesX2ArmCharge(selected);
+        }
+    }
+
     public SpecialWeaponDefinition SelectedSpecialWeapon
     {
         get
@@ -101,7 +116,8 @@ public abstract partial class BaseEngine
             Player?.CancelSaberAction();
             if (Player is { } owner)
                 owner.ChangeWeaponSelection(() => session.SelectedWeaponId = id, PreserveChargeOnWeaponSwitch,
-                    id == null || specialWeapons[id].Definition is { ChargeGame: not null, ArmorAbility: null } &&
+                    id == null || CarriesX2ArmCharge(specialWeapons[id].Definition) ||
+                    specialWeapons[id].Definition is { ChargeGame: not null, ArmorAbility: null } &&
                     PlayerArmorEquipment.Arms != null);
             else
                 session.SelectedWeaponId = id;

@@ -460,6 +460,11 @@ public class Camera : Entity
         return false;
     }
 
+    internal bool UsesX2HorizontalClip(Player player) =>
+        Engine.CurrentGame == Content.OriginalGame.X2 && Width == 256 && FocusOn == player &&
+        player is { Physics: MegaManX2PhysicsProfile, NoClip: false, CrossingBossDoor: false, CanGoOutOfCameraBounds: false } &&
+        !NoConstraints && !Engine.NoCameraConstraints && FocusBounds == null;
+
     internal bool UsesX1HorizontalFollow(Player player) =>
         Engine.CurrentGame == Content.OriginalGame.X1 && Width == 256 && FocusOn == player &&
         player is { Physics: StrictMegaManXPhysicsProfile, NoClip: false, CrossingBossDoor: false, CanGoOutOfCameraBounds: false } &&
@@ -485,21 +490,8 @@ public class Camera : Entity
 
         DoMoving();
 
-        // X1 $80:E0DE checks the player after scrolling. Only $0BAD changes,
-        // leaving the new subpixel fraction and the velocity registers intact.
         int left = Left.Floor();
-        int x = player.Origin.X.Floor();
-        int bounded = x;
-        if (left == (followLeft ?? min))
-            bounded = System.Math.Max(bounded, left + 8);
-        if (left == (followLeft.HasValue ? followRight : max))
-            bounded = System.Math.Min(bounded, left + 248);
-        if (bounded != x)
-        {
-            var previous = player.LastOrigin;
-            player.Origin += (bounded - x, 0);
-            player.LastOrigin = previous;
-        }
+        int bounded = ClipPlayerIntegerX(player, followLeft ?? min, followLeft.HasValue ? followRight : max);
 
         // $80:E1B5/$80:E1F5 publish the next effective limits after the
         // clamp. SBC leaves carry set at and to the right of screen X=128.
@@ -517,6 +509,26 @@ public class Camera : Entity
         previousFocusX = bounded;
     }
 
+    // X1 $80:E0DE and X2 $00:E08F..E0CE clip only integer X after scrolling.
+    // Preserve the fraction, the movement registers and the pre-move origin.
+    private int ClipPlayerIntegerX(Player player, int minLeft, int maxLeft)
+    {
+        int left = Left.Floor();
+        int x = player.Origin.X.Floor();
+        int bounded = x;
+        if (left == minLeft)
+            bounded = System.Math.Max(bounded, left + 8);
+        if (left == maxLeft)
+            bounded = System.Math.Min(bounded, left + 248);
+        if (bounded != x)
+        {
+            var previous = player.LastOrigin;
+            player.Origin += (bounded - x, 0);
+            player.LastOrigin = previous;
+        }
+        return bounded;
+    }
+
     protected override void OnPostThink()
     {
         base.OnPostThink();
@@ -527,6 +539,8 @@ public class Camera : Entity
             followLeft = null;
             requestedTop = followTop = requestedBottom = followBottom = null;
             DoMoving();
+            if (FocusOn is Player target && UsesX2HorizontalClip(target))
+                ClipPlayerIntegerX(target, Engine.MinCameraPos.X.Floor(), Engine.MaxCameraPos.X.Floor() - 256);
             return;
         }
 

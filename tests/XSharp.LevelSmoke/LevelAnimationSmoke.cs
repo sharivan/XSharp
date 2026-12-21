@@ -913,7 +913,7 @@ internal static class LevelAnimationSmoke
         // Compare reviewed windows only. This is a partial scene check.
         int last = scene == null ? start.ReadyFrames + 69 : Path.GetFileNameWithoutExtension(path) switch
         {
-            "Moth Stage (begin with burner)" => 525,
+            "Moth Stage (begin with burner)" => 715,
             "Moth Stage (begin with neons)" => 483,
             _ => throw new InvalidDataException("Unknown X2 opening capture.")
         };
@@ -922,7 +922,8 @@ internal static class LevelAnimationSmoke
             if (i != 0) BaseEngine.RunSingleFrame();
             Require(engine.Demo.Position == i, $"Input position differs at {i}.");
             var x = engine.Player;
-            Require(x.Health == start.HealthCapacity, $"Health at {i} is {x.Health}.");
+            if (scene == null || !engine.Demo.PlayerDispatched)
+                Require(x.Health == start.HealthCapacity, $"Health at {i} is {x.Health}.");
             Require(engine.Demo.PlayerDispatched == (i > start.ReadyFrames), $"Unexpected dispatch at {i}.");
             if (!engine.Demo.PlayerDispatched)
                 Require(engine.Camera.LeftTop == new Vector(start.CameraX, start.CameraY),
@@ -1013,7 +1014,9 @@ internal static class LevelAnimationSmoke
                     $"Moth palette at {i} is {palette.AnimationFrame}/{palette.Remaining}, expected {(Word(0x182C) - 0x8128) / 3}/{ram[0x182B]}.");
             }
             if (!engine.Demo.PlayerDispatched) continue;
-            Require(x.Health == ram[0x9FF], $"Player HP differs at {i}.");
+            Require(x.Health == ram[0x9FF] && engine.HealthCapacity == ram[0x1FD1],
+                $"Player HP at {i} is {x.Health}/{engine.HealthCapacity}, expected {ram[0x9FF]}/{ram[0x1FD1]}.");
+            Require(engine.Freezing == (ram[0x1F25] != 0), $"Actor suspension differs at {i}.");
             if (ram[0x10D8] != 0 && ram[0x10E2] == 3)
             {
                 var shot = engine.Entities.OfType<X2StoredBuster>().Single(w => w.Alive && !w.MarkedToRemove);
@@ -1079,6 +1082,14 @@ internal static class LevelAnimationSmoke
             var velocity = new Vector(XSharp.Math.Fixed.FixedSingle.FromSubpixels((short)Word(0x9F2)),
                 XSharp.Math.Fixed.FixedSingle.FromSubpixels(-(short)Word(0x9F4)));
             var arm = (XSharp.Engine.Players.SnesArmFiringControl.State)armProperty.GetValue(x)!;
+            // The heart temporarily replaces the action dispatch, preserving
+            // the underlying dash and its countdown through the release tick.
+            bool burning = false;
+            if (ram[0x9DA] is 0x18 or 0x5E)
+            {
+                var dash = engine.Entities.OfType<X2SpeedBurnerWeapon>().SingleOrDefault(w => w.Alive && w.ControlsPlayer(x));
+                burning = x.State == PlayerState.DASH && dash != null && dash.BurningTimer == ram[0xA2A];
+            }
             bool pose = (ram[0x9DA], ram[0x9DB]) switch
             {
                 (0x22, 0 or 2) => x.State == PlayerState.SPAWN,
@@ -1096,8 +1107,8 @@ internal static class LevelAnimationSmoke
                 (0x50, 0 or 2) => arm is { Active: true, Air: true, Second: true },
                 (0x54, 1) => x.AirDashing,
                 (0x56, 0) => x.RecoveringAirDash,
-                (0x5E, 1) => x.State == PlayerState.DASH && engine.Entities.OfType<X2SpeedBurnerWeapon>()
-                    .Any(w => w.Alive && w.ControlsPlayer(x)),
+                (0x18, 0) when ram[0x1522] == 0x0B && ram[0x1523] == 1 => burning,
+                (0x5E, 1) => burning,
                 _ => throw new InvalidDataException($"Unexpected reference pose at {i}.")
             };
             Require(x.Origin == position && x.Velocity == velocity && pose,

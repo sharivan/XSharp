@@ -7,6 +7,23 @@ the helmet gates new casts; an already emitted cursor completes its lifetime.
 The native resource is represented by one availability unit in the general
 weapon inventory, with zero shot cost and no energy-drop recovery.
 
+### Charge while changing equipment
+
+On X2 US, $08:BF09..BF55 handles the slot change. $08:BBDB tests the
+arm upgrade at $1FD0 before the weapon slot, so an equipped X2 arm
+can advance the held charge even while Item Tracer is selected.
+$08:BCAA advances the counter and switches to phase 8 at $8C. No
+Buster stock is emitted by an equipment action. The tool still fires
+on a fresh press. Releasing the held charge does not start a second
+scan. Switching with charge preservation disabled clears the old
+counter.
+
+In the Moth burner movie the selection moves to $14 at sample 540
+(counter 121), reaches phase 8 at 559 and changes to $10 at 580
+(counter 161). The held charge reaches 187 and is released at 607.
+The Speed Burner motion starts at 608. The same charge path serves
+Giga Crush, which is not selected in this movie.
+
 The original manual describes selecting I.TRACER, pressing Y and showing nearby
 hidden locations without consuming energy: [Nintendo's X2 manual](https://www.nintendo.co.jp/data/software/manual/26007.pdf).
 The implementation's clocks, geometry and selection below come from the pinned
