@@ -56,6 +56,8 @@ try {
         $prior = @{}
         try {
             $keys = @('XSHARP_PLAYER','XSHARP_PHYSICS','XSHARP_BUSTER','XSHARP_COMMON_AUDIO','XSHARP_PAUSE_MENU',
+                'XSHARP_CVAR_PLAYER_PROFILE','XSHARP_CVAR_PLAYER_PHYSICS','XSHARP_CVAR_PLAYER_BUSTER',
+                'XSHARP_CVAR_COMMON_AUDIO','XSHARP_CVAR_PAUSE_MENU',
                 'XSHARP_WEAPONS','XSHARP_WEAPON','XSHARP_ARMOR_ABILITY','XSHARP_MUTE_AUDIO','XSHARP_CVAR_SV_CHEATS',
                 'XSHARP_Z_SABER','XSHARP_HADOUKEN','XSHARP_SHORYUKEN','XSHARP_PLAYER_MAX_HEALTH')
             foreach ($part in 'HELMET','BODY','ARMS','LEGS') { $keys += "XSHARP_ARMOR_$part" }
@@ -112,6 +114,13 @@ try {
             $env:XSHARP_MUTE_AUDIO = '1'
             $demoAssets = @("--content-root=$demoRoot", "--asset-package=$(Join-Path $demoRoot 'XSharp.Assets.X1.dll')")
             Invoke-PlayerStartupTest 'demo-unarmored' (@('--penguin','0','--demo-assets-only','--demo-strict-x1') + $demoAssets) @{}
+            Invoke-PlayerStartupTest 'demo-strict-profile-precedence' (@('--penguin','0','--demo-assets-only','--demo-strict-x1') + $demoAssets) @{
+                XSHARP_CVAR_PLAYER_PROFILE = 'x3'
+                XSHARP_CVAR_PLAYER_BUSTER = 'x2'
+                XSHARP_CVAR_PLAYER_PHYSICS = 'x3'
+                XSHARP_CVAR_PAUSE_MENU = 'x2'
+                XSHARP_CVAR_COMMON_AUDIO = 'x2'
+            }
             Invoke-PlayerStartupTest 'demo-penguin-capsule-release' (@(
                 '--penguin','0','--demo-assets-only','--penguin-capsule-walkout'
             ) + $demoAssets) @{}
@@ -169,7 +178,9 @@ try {
             "--asset-package=$(Join-Path $graphicsHost 'XSharp.Assets.X2.dll')",
             "--asset-package=$(Join-Path $graphicsHost 'XSharp.Assets.X3.dll')"
         ) @{
-            XSHARP_PLAYER = 'x3'
+            XSHARP_CVAR_PLAYER_PROFILE = 'x3'
+            XSHARP_PHYSICS = 'x3'
+            XSHARP_CVAR_PLAYER_PHYSICS = 'x1'
             XSHARP_Z_SABER = '1'
             XSHARP_ARMOR_LEGS = 'x3:enhanced'
             XSHARP_CVAR_PLAYER_ARMOR_ARMS = 'x3'

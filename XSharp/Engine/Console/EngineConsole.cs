@@ -21,7 +21,7 @@ public abstract partial class BaseEngine
     private Keys consolePressedButtons;
     // Retained only to read delayed inputs from old console snapshots.
     private sealed record DelayedConsoleInput(long Frame, string Target, string Input, string Value);
-    private sealed record ConsoleSnapshot(string Registry, DelayedConsoleInput[] DelayedInputs);
+    private sealed record ConsoleSnapshot(string Registry, DelayedConsoleInput[] DelayedInputs, ProfileSelection Profiles = null);
     private readonly List<DelayedConsoleInput> delayedConsoleInputs = new();
     public DeveloperConsole Console => developerConsole ??= CreateDeveloperConsole();
     public string ConsoleConfigDirectory { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "XSharp", "cfg");
@@ -117,6 +117,8 @@ public abstract partial class BaseEngine
             flags: ConFlags.ReadOnly, get: () => UseOriginalObjectSlots ? "1" : "0");
         Var("host_frame", "0", "Current simulation frame.", ConVarType.Integer, ConFlags.ReadOnly, () => FrameCounter.ToString(CultureInfo.InvariantCulture));
         Var("mapname", "", "Current level asset ID.", ConVarType.String, ConFlags.ReadOnly, () => CurrentLevelDefinition?.Id ?? "");
+        foreach (var profile in ProfileVariables)
+            c.Register(profile);
         Var("player_max_health", "0", "Maximum HP override (1..255); 0 restores heart-tank progression. Raising a full player's capacity also fills HP.",
             ConVarType.Integer, ConFlags.Cheat, get: () => PlayerMaxHealthOverride.ToString(CultureInfo.InvariantCulture),
             set: text => PlayerMaxHealthOverride = int.Parse(text, CultureInfo.InvariantCulture), min: 0, max: 255,
@@ -567,7 +569,8 @@ public abstract partial class BaseEngine
     private bool replayingConsole;
     private string CaptureConsoleSnapshot()
     {
-        return System.Text.Json.JsonSerializer.Serialize(new ConsoleSnapshot(Console.CaptureState(), delayedConsoleInputs.ToArray()));
+        return System.Text.Json.JsonSerializer.Serialize(new ConsoleSnapshot(Console.CaptureState(),
+            delayedConsoleInputs.ToArray(), ProfileSelection.Capture(pendingProfiles)));
     }
 
     private void RestoreConsoleSnapshot(string json)
@@ -577,6 +580,7 @@ public abstract partial class BaseEngine
         try
         {
             Console.RestoreState(state.Registry);
+            pendingProfiles = AllowPlayerProfileSwitching ? state.Profiles?.Resolve() : null;
             if (GameManager?.Context is { SelectedWeaponId: { } id } session && !specialWeapons.ContainsKey(id))
             {
                 session.SelectedWeaponId = null;

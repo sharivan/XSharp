@@ -21,23 +21,16 @@ public abstract partial class BaseEngine
     {
         if (profileEnvironmentConfigured)
             return;
+        // Read these before host configuration without constructing the console.
+        // Hosts can still choose their own defaults for sv_cheats and the demo.
+        foreach (var variable in CreateProfileVariables(launch: true))
+        {
+            string value = Environment.GetEnvironmentVariable(variable.EnvironmentVariable)
+                ?? Environment.GetEnvironmentVariable(variable.FallbackEnvironmentVariable);
+            if (!string.IsNullOrWhiteSpace(value))
+                variable.Setter(value);
+        }
         profileEnvironmentConfigured = true;
-        string bundle = Environment.GetEnvironmentVariable("XSHARP_PLAYER");
-        if (!string.IsNullOrWhiteSpace(bundle))
-            PlayerProfile = XSharp.Engine.Players.PlayerProfile.FromName(bundle);
-        string buster = Environment.GetEnvironmentVariable("XSHARP_BUSTER");
-        if (!string.IsNullOrWhiteSpace(buster))
-            PlayerBuster = BusterProfile.FromName(buster);
-        string audio = Environment.GetEnvironmentVariable("XSHARP_COMMON_AUDIO");
-        if (!string.IsNullOrWhiteSpace(audio))
-            CommonAudio = CommonAudioProfile.FromName(audio);
-        string physics = Environment.GetEnvironmentVariable("XSHARP_PHYSICS");
-        if (!string.IsNullOrWhiteSpace(physics))
-            PlayerPhysics = PlayerPhysicsProfile.FromName(physics);
-        if (Environment.GetEnvironmentVariable("XSHARP_PAUSE_MENU") == "1")
-            PauseMenu = LoadPauseMenuAsset("Profiles/Custom/pause-menu.json");
-        else if (Environment.GetEnvironmentVariable("XSHARP_PAUSE_MENU") is { Length: > 0 } menu)
-            PauseMenu = PauseMenuProfile.FromName(menu);
     }
 
     /// <summary>Applies the bundle before loading a level. The host may subsequently override

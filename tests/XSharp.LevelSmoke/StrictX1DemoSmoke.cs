@@ -45,7 +45,10 @@ internal static class StrictX1DemoSmoke
     {
         void Require(bool value, string message) { if (!value) throw new InvalidOperationException(message); }
         void Tick(Keys keys) { input(keys); BaseEngine.RunSingleFrame(); }
-        Require(engine.PlayerProfile.Name == "x1-strict" && engine.PlayerBuster.SourceGame == OriginalGame.X1 &&
+        Require(engine.PlayerProfile.Name == "x1-strict" && engine.PlayerBuster == BusterProfile.X1Strict &&
+            engine.CommonAudio == CommonAudioProfile.X1 && engine.PauseMenu?.SourceGame == OriginalGame.X1 &&
+            engine.Console.Variables["player_profile"].String == "x1-strict" &&
+            engine.Console.Variables["player_buster"].String == "x1-strict" &&
             engine.Player.Physics == PlayerProfile.X1Strict.Physics && engine.PlayerArmorParts == ArmorParts.None,
             "Demo startup did not select strict X1 movement, buster and empty equipment.");
         Tick(Keys.DASH);

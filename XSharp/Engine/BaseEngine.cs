@@ -2828,6 +2828,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 UnloadLevel();
 
                 CurrentStage = level;
+                ApplyPendingProfiles();
                 BeginMapIO(CurrentLevelDefinition?.Id ?? $"rom:{ROMPath}:{level}");
                 LevelLoading?.Invoke(this);
 
@@ -3764,6 +3765,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         using var assetScope = BeginAssetPrecache();
         using var serializer = new EngineBinarySerializer(reader);
         serializer.ReadSnapshotHeader();
+        pendingProfiles = null;
         serializer.CompatibilityWarning = message => LogWarning(message, "SaveState");
         using var soundRestoreScope = BeginSoundStateRestore();
         bool originalCombatStats = false;
@@ -7169,7 +7171,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         // Convar environment bindings are startup state, not first-frame gameplay commands.
         // Import after profile/host configuration and before any entity or asset is loaded.
         // Weapon IDs are registered during precache. Resolve the inventory and startup selection together there.
-        instance.Console.ApplyEnvironment(name => name is WeaponInventoryEnvironment or WeaponSelectionEnvironment ? null : Environment.GetEnvironmentVariable(name));
+        instance.Console.ApplyEnvironment(name => name is WeaponInventoryEnvironment or WeaponSelectionEnvironment ||
+            instance.ProfileVariables.Any(v => name == v.EnvironmentVariable || name == v.FallbackEnvironmentVariable)
+            ? null : Environment.GetEnvironmentVariable(name));
         Engine = instance;
         instance.Initialize(initializers);
     }

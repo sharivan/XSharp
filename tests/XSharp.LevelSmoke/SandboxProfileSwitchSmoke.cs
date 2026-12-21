@@ -19,7 +19,7 @@ internal static class SandboxProfileSwitchSmoke
         Require(engine.CurrentGame == OriginalGame.X3 && engine.PlayerHasZSaber && engine.CanPlayerDash,
             "Expected an X3 startup with Z-Saber and boots.");
         if (environment)
-            Require(playerProfile.Name == "x3" && buster.SourceGame == OriginalGame.X3 &&
+            Require(playerProfile.Name == "x3" && physics.Name == "x3" && buster.SourceGame == OriginalGame.X3 &&
                 engine.PlayerArmorEquipment.Arms?.Game == OriginalGame.X3 &&
                 engine.PlayerArmorEquipment.Legs is { Game: OriginalGame.X3, Enhanced: true } &&
                 engine.Console.Variables["player_armor_legs"].String == "x3:enhanced" &&
@@ -40,9 +40,53 @@ internal static class SandboxProfileSwitchSmoke
                 "Changing maps replaced an independently selected profile.");
             Require(engine.Player.Physics == engine.PlayerPhysics, "Respawn used another physics profile.");
         }
+        void WaitForPlayer()
+        {
+            // Player.Physics is captured in OnSpawn, after the stage introduction.
+            for (int tick = 0; tick < 600 && !engine.Player.Alive; tick++) BaseEngine.RunSingleFrame();
+            Require(engine.Player.Alive, "Timed out waiting for the new player.");
+            BaseEngine.RunSingleFrame();
+            Require(engine.Player.Physics == engine.PlayerPhysics, "Spawn did not capture the requested physics.");
+        }
+        var console = engine.Console;
+        Require(console.Variables["player_profile"].String == playerProfile.Name &&
+            console.Variables["player_physics"].String == physics.Name &&
+            console.Variables["player_buster"].String == buster.Name &&
+            console.Variables["pause_menu"].String == menu.Name &&
+            console.Variables["common_audio"].String == audioProfile.Name,
+            "Profile convars do not describe the active host profiles.");
+        console.Enqueue("sv_cheats 1; player_profile x1-strict; player_buster x2; common_audio x3; pause_menu x2");
+        console.Flush();
+        Require(engine.PlayerProfile == playerProfile && engine.Player.Physics == physics && engine.PlayerBuster == buster &&
+            console.Variables["player_profile"].String == "x1-strict" && console.Variables["player_buster"].String == "x2",
+            "The change was lost or affected an already spawned player.");
+        using var saved = new MemoryStream();
+        using (var writer = new BinaryWriter(saved, System.Text.Encoding.UTF8, leaveOpen: true))
+            engine.Serialize(writer);
+        console.Enqueue("player_profile x2");
+        console.Flush();
+        saved.Position = 0;
+        using (var reader = new BinaryReader(saved, System.Text.Encoding.UTF8, leaveOpen: true))
+            engine.Deserialize(reader);
+        Require(engine.PlayerProfile == playerProfile && engine.Player.Physics == physics && engine.PlayerBuster == buster &&
+            console.Variables["player_profile"].String == "x1-strict" && console.Variables["player_buster"].String == "x2",
+            "Restoring a save confused pending and active player settings.");
+        engine.LoadLevelPackage(nextLevel);
+        WaitForPlayer();
+        Require(engine.PlayerProfile.Name == "x1-strict" && engine.Player.Physics.Name == "x1-strict" &&
+            engine.PlayerBuster.Name == "x2" && engine.CommonAudio.Name == "x3" && engine.PauseMenu.Name == "x2" &&
+            !engine.CanPlayerDash && engine.PlayerHasZSaber && engine.PlayerArmorEquipment.Legs?.Game == OriginalGame.X3,
+            $"Mixed profile mismatch: {engine.PlayerProfile.Name}, {engine.Player.Physics.Name}, {engine.PlayerBuster.Name}, " +
+            $"{engine.CommonAudio.Name}, {engine.PauseMenu.Name}, dash={engine.CanPlayerDash}, saber={engine.PlayerHasZSaber}, legs={engine.PlayerArmorEquipment.Legs}.");
+        console.Enqueue("player_profile x3; restart");
+        console.Flush();
+        WaitForPlayer();
+        Require(engine.PlayerProfile.Name == "x3" && engine.Player.Physics.Name == "x3" && engine.PlayerBuster.Name == "x3" &&
+            engine.CommonAudio.Name == "x3" && engine.PauseMenu.Name == "x3" && engine.CanPlayerDash && engine.PlayerHasZSaber,
+            "A console restart failed to apply the requested X3 bundle in X1.");
         Console.WriteLine(JsonSerializer.Serialize(new { sandboxProfileSwitch = true, route = "X3 -> X1 -> X3",
             playerPhysicsBusterAudioArmorMenuPreserved = true, equipmentAndZSaberPreserved = true,
-            dashPreserved = true, muted = true, noRom = engine.ROMPath == null }));
+            dashPreserved = true, explicitMixedOverride = true, pendingSave = true, restart = true, muted = true, noRom = engine.ROMPath == null }));
         return 0;
     }
 }

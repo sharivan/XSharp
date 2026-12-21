@@ -138,7 +138,54 @@ Explicit per-system settings in the callback may then override that bundle.
 Environment-specific physics/buster/audio settings override the environment
 bundle; the initialization callback runs after environment configuration.
 
-The X1/X2/X3 player bundles also choose the matching Common 08 jump clip.
+### Console selection and map changes
+
+The console exposes the five built-in choices below. At launch the short
+environment name takes precedence over its `XSHARP_CVAR_` alias. The bundle
+loads first, followed by the individual overrides and then host configuration.
+The Penguin demo deliberately selects strict X1 after environment import. It
+does not permit runtime profile changes that would require other asset packs.
+
+| Convar | Environment | Fallback | Values |
+| --- | --- | --- | --- |
+| `player_profile` | `XSHARP_PLAYER` | `XSHARP_CVAR_PLAYER_PROFILE` | custom, x1, x1-strict, x2, x3 |
+| `player_physics` | `XSHARP_PHYSICS` | `XSHARP_CVAR_PLAYER_PHYSICS` | legacy, common, x1, x1-strict, x2, x3 |
+| `player_buster` | `XSHARP_BUSTER` | `XSHARP_CVAR_PLAYER_BUSTER` | custom, x1, x1-strict, x2, x3 |
+| `common_audio` | `XSHARP_COMMON_AUDIO` | `XSHARP_CVAR_COMMON_AUDIO` | custom, x1, x2, x3 |
+| `pause_menu` | `XSHARP_PAUSE_MENU` | `XSHARP_CVAR_PAUSE_MENU` | none, custom, x1, x2, x3. Launch value 1 loads the custom menu asset. |
+
+In LevelSandbox, query a name to see its selection. With `sv_cheats 1`,
+select a bundle first, then any independent overrides. For example, to use
+strict X1 movement with the X2 buster and menu, and X3 common sounds, run
+
+```text
+player_profile x1-strict
+player_buster x2
+pause_menu x2
+common_audio x3
+restart
+```
+
+The console shows pending names immediately. The spawned player and the
+current asset set stay active until the next level load, including a checkpoint
+restart. The engine applies the selection after unloading the previous map,
+before `LevelLoading`, entity creation and precache. A full save keeps the
+current profiles and pending choices separately. The host must opt in with
+`AllowPlayerProfileSwitching` and mount the necessary resources.
+
+F8 alone preserves profiles and equipment. A changed bundle updates the
+armor rules while keeping owned pieces, inventory and techniques. For
+instance, X3 legs remain equipped when switching to strict X1, whose dash
+requires X1 boots. These settings last across maps within the session and
+are excluded from archived console preferences.
+
+`--sandbox-profile-switch` checks the X3 to X1 to X3 route, then a pending
+mixed selection across a save and restore, a map load and a console restart.
+`demo-strict-profile-precedence` runs the X1-only demo with conflicting
+environment overrides to catch a second import after host configuration.
+
+The X1/X2/X3 player bundles also choose their matching jump clip (X1 command
+06, X2/X3 command 08).
 Ground jumps and wall kicks use the prepared player movement channel, even
 if the level, buster and common audio policies select different games. The
 custom bundle and missing optional sound banks retain the legacy clip.

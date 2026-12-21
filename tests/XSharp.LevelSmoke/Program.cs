@@ -116,6 +116,8 @@ internal static class Program
                 }
                 if (args.FirstOrDefault(a => a.StartsWith("--settings-profile=")) is { } settingsProfile)
                     host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.FromName(settingsProfile[19..]);
+                if (args.Contains("--sandbox-profile-switch"))
+                    host.AllowPlayerProfileSwitching = true;
                 if (args.Contains("--sandbox-profile-switch") && !args.Contains("--startup-from-environment"))
                 {
                     host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X3;
