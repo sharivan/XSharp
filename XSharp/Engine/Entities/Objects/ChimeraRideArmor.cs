@@ -27,6 +27,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
     private Keys held, pressed;
     private X3RideArmorMotion motion = new();
     private SteppedShakeControl landingShake = new();
+    public bool CameraShakeActive => landingShake.Active;
     public Vector CameraShakeOffset => new(0, landingShake.Offset);
     public bool Flooded => motion.Flooded;
     private bool release, move, horizontalOnly;
@@ -51,6 +52,17 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
         move = false;
         Enter(ChimeraState.Idle);
         ShowPose(3);
+    }
+
+    internal void WalkToStation(int dx, int age)
+    {
+        Direction = dx > 0 ? Direction.RIGHT : Direction.LEFT;
+        if (Phase != ChimeraState.Walking) Enter(ChimeraState.Walking);
+        ShowPose(5 + (age / 8 & 1));
+        // $03:9F87 selects the direction before $03:A080 integrates the step.
+        if (age > 0)
+            Origin += (FixedSingle.FromSubpixels(Direction.GetHorizontalSignal() * WalkSpeed), 0);
+        SynchronizeRider();
     }
 
     internal bool DeployAtStation(Player pilot, RideArmorModels model, Vector spawn)

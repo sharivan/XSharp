@@ -34,6 +34,7 @@ public sealed class X3TriadThunderWeapon : Weapon, INativeWeaponAttack, ICameraS
     public bool FlippedShot { get; set; }
     public bool Charged => Actor is 0x12 or 0x0F;
     public bool Casting => Actor == 0x12 && this.field?.Routine == 2 && castTicks < 210 && !MarkedToRemove;
+    public bool CameraShakeActive => shake?.Active == true;
     public Vector CameraShakeOffset => shake?.Offset is > 0 ? new(0, 3) : Vector.NULL_VECTOR;
     internal SnesObjectSlot NativeSlot { get; set; }
     public OriginalGame WeaponGame => OriginalGame.X3;

@@ -143,7 +143,20 @@ internal static class LevelAnimationSmoke
             Console.WriteLine("PASS Frog hop, swim, second stroke, module change, water boundary and Chimera failure.");
             return 0;
         }
+        var pulse = engine.Entities.Create<ScreenShake>(new { Duration = (byte)32, StartOnSpawn = true }).Target;
+        pulse.Spawn();
+        Wait(StationPhase.Centering, 4);
+        var startX = player.Origin.X;
+        Drive(XSharp.Engine.Keys.NONE, 3);
+        Require(player.Walking && player.Direction == Direction.RIGHT &&
+            player.Origin.X == startX + FixedSingle.FromSubpixels(0x178),
+            $"Unexpected station walk from {startX} to {player.Origin.X}, state {player.State}.");
+        Drive(XSharp.Engine.Keys.NONE, 16);
+        Require(station.Phase == StationPhase.Centering && player.Standing && player.Direction == Direction.RIGHT &&
+            player.Origin.X == startX + FixedSingle.FromSubpixels(8 * 0x178),
+            $"Station advanced during shake or missed the stop window at {player.Origin}, {station.Phase}.");
         Wait(StationPhase.Opening, 40);
+        pulse.Kill();
         Drive(XSharp.Engine.Keys.DOWN, 52);
         Require(station.Phase == StationPhase.Selecting && player.InputLocked &&
             station.Selection == RideArmorModels.Chimera, "Wrong initial station selection.");
@@ -161,6 +174,14 @@ internal static class LevelAnimationSmoke
         Require(station.Phase == StationPhase.Ready, "Station did not rearm.");
         player.Origin = center + (10, -48);
         player.NoClip = false;
+        Wait(StationPhase.Centering, 40);
+        Drive(XSharp.Engine.Keys.NONE, 8);
+        Require(station.Phase == StationPhase.Centering && player.WalkingLeft &&
+            player.Origin.X == center.X + 10 - FixedSingle.FromSubpixels(6 * 0x178),
+            $"Wrong last left step or early station opening, {player.Origin}.");
+        Drive(XSharp.Engine.Keys.NONE);
+        Require(station.Phase == StationPhase.Opening && player.Standing && player.Direction == Direction.RIGHT,
+            "Station did not open facing right after a stationary sample.");
         Wait(StationPhase.Selecting, 120);
         Drive(XSharp.Engine.Keys.DOWN);
         Drive(XSharp.Engine.Keys.SHOT);
@@ -218,8 +239,12 @@ internal static class LevelAnimationSmoke
         vehicle.Origin = center + (-90, -56);
         Drive(XSharp.Engine.Keys.NONE, 3);
         Require(station.Phase == StationPhase.Ready, "Pilot failed to clear the station.");
-        vehicle.Origin = center + (0, -40);
+        vehicle.Origin = center + (9, -40);
         vehicle.Velocity = Vector.NULL_VECTOR;
+        Wait(StationPhase.Centering, 4);
+        Drive(XSharp.Engine.Keys.NONE, 2);
+        Require(vehicle.Origin.X == center.X + 9 - FixedSingle.FromSubpixels(0x130) &&
+            vehicle.Direction == Direction.LEFT, $"Station vehicle did not walk left, {vehicle.Origin}.");
         Wait(StationPhase.Selecting, 96);
         Drive(XSharp.Engine.Keys.SHOT | XSharp.Engine.Keys.JUMP);
         Wait(StationPhase.WaitingForExit, 430);

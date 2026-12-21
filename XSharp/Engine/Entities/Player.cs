@@ -733,6 +733,16 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             SetStandState(stop: !preserveSpeed);
     }
 
+    internal void WalkDuringEncounterHold(Entity owner, Direction facing, FixedSingle step)
+    {
+        if (encounterHoldOwner?.Target != owner) return;
+        Direction = facing;
+        SetState(PlayerState.WALK, facing, WalkingOnly ? -1 : 0);
+        // EncounterHeld suppresses normal integration. Only the owning
+        // controller advances X and releasing the hold cannot carry momentum.
+        Origin += (step, 0);
+    }
+
     public void EndEncounterHold(Entity owner)
     {
         if (encounterHoldOwner?.Target == owner)

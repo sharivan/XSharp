@@ -533,12 +533,42 @@ during this sequence and preserves vehicle identity on a model change.
 Vehicle failure disables the station and X3 movie import reads 1FE1
 bit 2 independently of the permanent 1FD7 module mask.
 
-Remaining comparisons include entry centering and camera transitions,
+Remaining comparisons include camera transitions,
 the exact dispatch boundary of the beam and vehicle slot, intermediate
 savestate restoration, original art and HDMA. The selector and chassis
 use temporary graphics. The following sections cover movement and attacks
 for each model. Current checks cover placement and interaction separately
 from complete movie parity.
+
+### Station entry motion and shake gate
+
+On the supplied X3 US revision, 03:D78A dispatches 04:D24B with the
+station X coordinate. The on-foot path uses 0A88 and 04:A1BA. With
+ground contact, 04:A1C9 initializes the action, 04:A1E9 selects walking
+and loads signed 0178, and 04:A211 integrates through 04:B862 and
+02:D7F3. When the absolute difference of the integer X coordinates is
+below two, the walk ends facing right. Fractional X survives the stop.
+
+For a mounted approach, 04:D289 selects action 26 and writes the target
+to 0D04. The grounded non-Frog route sets facing at 03:9F87, then
+03:A080 checks the distance before integrating the 0130 step from
+03:A338. The mounted entry waits 20 updates after centering. The
+station uses the ordinary Frog ground speed for that model. The
+distinct Frog jump sequence through 03:A0AD is still unverified.
+
+03:D7CE compares the integer distance, then current X at 09DD with
+09FA (saved by 00:D957). Never open on the movement update. The
+station also waits for the active shake mask 1E88 to clear. The two
+pulse initializers at 04:D577 and 04:D599 set bits 0 and 1 separately.
+Zero visible offset between pulses is not the end of a shake.
+
+The packaged X3/01 station regression starts 12 pixels left of the
+center, injects a 32-tick shake, checks the walking pose, first step,
+stop and delay, and re-enters from 10 pixels right. It also walks a
+mounted Hawk in from the right. X3/04 exercises a Frog deployment.
+The camera is positioned by the test harness. Native camera bound
+save and restore at 03:D809 and 03:DAA8, art, selector transitions
+and whole-movie equivalence remain separate checks.
 
 ### X3 Ride Armor movement and flooding
 

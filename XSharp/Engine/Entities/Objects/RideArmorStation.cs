@@ -26,6 +26,7 @@ public sealed class RideArmorStation : Sprite
     public RideArmorModels Selection { get; private set; }
     public bool Disabled { get; internal set; }
     private int timer;
+    private int approachAge;
     private Keys previousKeys;
     private EntityReference cameraFocus;
     private bool confirmed;
@@ -120,6 +121,7 @@ public sealed class RideArmorStation : Sprite
         user = Engine.Entities.GetReferenceTo(player);
         Selection = RideArmorModels.Chimera;
         confirmed = false;
+        approachAge = 0;
         Enter(StationPhase.Centering, armor == null ? 0 : 20);
     }
 
@@ -188,12 +190,38 @@ public sealed class RideArmorStation : Sprite
         {
             case StationPhase.Centering:
                 int dx = Origin.X.Floor() - body.Origin.X.Floor();
-                if (dx != 0)
+                // $03:D7CE requires a stationary integer X within one pixel.
+                // Never snap or open during the last movement update.
+                if (dx is <= -2 or >= 2)
                 {
-                    body.Origin += (System.Math.Clamp(dx, -1, 1), 0);
+                    if (armor != null)
+                        armor.WalkToStation(dx, approachAge);
+                    else if (approachAge > 0)
+                    {
+                        // $04:A1C9 initializes, $04:A1E9 selects walking,
+                        // then $04:A211 integrates $0178 per update.
+                        int speed = approachAge == 1 ? 0 : dx > 0 ? 0x178 : -0x178;
+                        player.WalkDuringEncounterHold(this, dx > 0 ? Direction.RIGHT : Direction.LEFT,
+                            FixedSingle.FromSubpixels(speed));
+                    }
+                    approachAge++;
                     return;
                 }
+                if (armor == null)
+                {
+                    if (!player.Standing || player.Direction != Direction.RIGHT)
+                    {
+                        player.Direction = Direction.RIGHT;
+                        player.SetStandState(Direction.RIGHT);
+                    }
+                }
+                else if (armor.Phase == ChimeraState.Walking)
+                    armor.HoldForStation();
                 if (timer > 0) { timer--; return; }
+                // $1E88 is the shake enable mask, not the instantaneous displacement.
+                if (Engine.Entities.Any(entity => entity is ICameraShakeSource { CameraShakeActive: true } &&
+                    entity.Alive && !entity.MarkedToRemove && Engine.EntityLayout(entity) == Engine.EntityLayout(this)))
+                    return;
                 if (Engine.Camera.FocusOn == player)
                 {
                     cameraFocus = Engine.Entities.GetReferenceTo(player);

@@ -26,6 +26,7 @@ public sealed class VoltCatfish : Boss, ICameraShakeSource
     public VoltCatfishControl Control { get; private set; } = new();
     public override bool ControlsDoorIntroduction => true;
     public override bool OwnsWeaponCollisionPass => true;
+    public bool CameraShakeActive => shake.Active;
     public Vector CameraShakeOffset => new(0, shake.Offset);
 
     protected override int? DamageFlashTicks => Control.FlashTime;

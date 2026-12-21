@@ -7,5 +7,7 @@ namespace XSharp.Engine.Entities;
 public interface ICameraShakeSource
 {
     Vector CameraShakeOffset { get; }
+    // A stepped shake can have zero offset on alternate updates.
+    bool CameraShakeActive => CameraShakeOffset != Vector.NULL_VECTOR;
     bool ShakeBackground => true;
 }

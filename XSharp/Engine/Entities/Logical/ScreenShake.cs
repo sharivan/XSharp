@@ -22,6 +22,7 @@ public sealed class ScreenShake : LogicalEntity, ICameraShakeSource
     [Property] public bool AffectBackground { get; set; } = true;
     [Property] public bool StartOnSpawn { get; set; }
     [Property] public bool UseSourceLogicClock { get; set; }
+    public bool CameraShakeActive => Enabled && clock.Active;
     public Vector CameraShakeOffset => Enabled && visiblePulse ? Amplitude : Vector.NULL_VECTOR;
     public bool ShakeBackground => AffectBackground;
     protected override bool AutomaticallyRetireOffscreen => false;

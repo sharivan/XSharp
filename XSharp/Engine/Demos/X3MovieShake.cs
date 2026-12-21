@@ -13,6 +13,7 @@ internal sealed class X3MovieShake : LogicalEntity, ICameraShakeSource
 {
     private SteppedShakeControl horizontal = new();
     private SteppedShakeControl vertical = new();
+    public bool CameraShakeActive => horizontal.Active || vertical.Active;
     public Vector CameraShakeOffset => new(horizontal.Offset, vertical.Offset);
 
     internal void Restore(int axis, ReadOnlySpan<byte> ram)

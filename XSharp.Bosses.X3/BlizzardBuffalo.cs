@@ -40,6 +40,7 @@ public sealed class BlizzardBuffalo : Boss, ICameraShakeSource
     public Body Control { get; private set; } = new(default);
     public override bool ControlsDoorIntroduction => true;
     public override bool OwnsWeaponCollisionPass => true;
+    public bool CameraShakeActive => shake.Active;
     public Vector CameraShakeOffset => new(shake.Offset, 0);
     public bool ShatteringIce => shake.Active;
     internal bool FreezeRequested { get; set; }

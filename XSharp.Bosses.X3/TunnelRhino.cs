@@ -24,6 +24,7 @@ public sealed class TunnelRhino : Boss, ICameraShakeSource
     private SteppedShakeControl shake = new();
     private TunnelRhinoPalette palette = new();
     private byte column;
+    public bool CameraShakeActive => shake.Active;
     public Vector CameraShakeOffset => new(0, shake.Offset);
 
     public TunnelRhinoControl Control { get; private set; } = new();

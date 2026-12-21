@@ -38,6 +38,7 @@ public sealed class GravityBeetle : Boss, ICameraShakeSource
     public override bool OwnsWeaponCollisionPass => true;
     private GravityBeetlePalette dashPalette = new();
     private SteppedShakeControl shake = new();
+    public bool CameraShakeActive => shake.Active;
     public Vector CameraShakeOffset => new(0, shake.Offset);
 
     protected override void OnCreate()
