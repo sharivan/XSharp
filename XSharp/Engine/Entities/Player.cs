@@ -961,6 +961,16 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private void ConsumeFloorContact()
     {
+        // X2 $08:9868 enters the fall dispatcher on jump release. $08:98DC
+        // then reads the previous object's floor bit, even with upward speed.
+        if (!Engine.Paused && Physics is MegaManX2PhysicsProfile && HasSolidContact(Direction.DOWN) &&
+            (Falling || (NormalJumping || GoingUp) && (!PressingJump || Velocity.Y > 0)))
+        {
+            Velocity = Velocity.XVector;
+            WasLanded = true;
+            OnLanded();
+            return;
+        }
         // A late X1 or X3 support can acquire the feet after player physics.
         // Dispatch landing before horizontal input, once (TAScar 605..606).
         if (!Engine.Paused && Physics is StrictMegaManXPhysicsProfile or MegaManX3PhysicsProfile && Falling &&
@@ -1830,10 +1840,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // $5E:04. Only the outgoing ground controller can accept this request.
         bool lostSupport = Physics.UseOriginalGroundSupportLossTiming && !spawning && !teleporting && !NoClip &&
             !CrossingBossDoor && !ScriptedWalking && ForcedState == PlayerState.NONE && (Walking || Standing || Dashing) && !Landed;
+        // X2 $08:9CBE tests Jump before the dash support check at $08:9CCF.
         // X3 checks Jump before support while walking or dashing, but
         // its idle controller checks the floor first ($04:82F8).
         bool jumpBeforeSupportLoss = lostSupport && PressedJump && !BlockedUp &&
-            (Physics is StrictMegaManXPhysicsProfile || Physics is MegaManX3PhysicsProfile && !Standing);
+            (Physics is StrictMegaManXPhysicsProfile || Physics is MegaManX2PhysicsProfile && Dashing ||
+                Physics is MegaManX3PhysicsProfile && !Standing);
         if (lostSupport && !jumpBeforeSupportLoss)
         {
             // $81:8295 has already advanced charge when the ground controller

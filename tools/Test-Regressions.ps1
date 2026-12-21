@@ -238,10 +238,14 @@ try {
                     $playback += "--opening-capture=$(Join-Path $env:XSHARP_TEST_X2_OPENINGS $movie)"
                 }
                 $label = $movie -replace '[^a-zA-Z]+','-'
-                Invoke-PlayerStartupTest "x2-opening-$label" $playback @{
+                $openingProfile = @{
                     XSHARP_PLAYER = 'x2'
                     XSHARP_BUSTER = 'x2'
                     XSHARP_PHYSICS = 'x2'
+                }
+                Invoke-PlayerStartupTest "x2-opening-$label" $playback $openingProfile
+                if ($movie -eq 'Moth Stage (begin with burner)' -and $env:XSHARP_TEST_X2_OPENINGS) {
+                    Invoke-PlayerStartupTest "x2-opening-$label-slots" ($playback + '--original-object-slots') $openingProfile
                 }
             }
             foreach ($fixture in @(

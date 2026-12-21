@@ -11,6 +11,7 @@ using XSharp.Engine.Entities.Triggers;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Games;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.Gameplay.X2;
 
 internal static class LevelAnimationSmoke
 {
@@ -910,7 +911,7 @@ internal static class LevelAnimationSmoke
         // The reference windows end before the first unpaired enemy interaction.
         int last = scene == null ? start.ReadyFrames + 69 : Path.GetFileNameWithoutExtension(path) switch
         {
-            "Moth Stage (begin with burner)" => 438,
+            "Moth Stage (begin with burner)" => 455,
             "Moth Stage (begin with neons)" => 483,
             _ => throw new InvalidDataException("Unknown X2 opening capture.")
         };
@@ -993,7 +994,25 @@ internal static class LevelAnimationSmoke
                     Require(crystal.PixelOrigin == new Vector(Word(0x10DD), Word(0x10E0)),
                         $"Crystal shot at {i} is {crystal.Origin}, expected {Word(0x10DD)}/{Word(0x10E0)}.");
                 }
+                if (ram[0x10D8] != 0 && ram[0x10D9] == 8 && ram[0x10DA] != 0)
+                {
+                    var crystal = engine.Entities.OfType<X2CrystalHunterWeapon>().Single(w => w.Alive && !w.MarkedToRemove);
+                    var frozen = crystal.OriginalState;
+                    if (engine.UseOriginalObjectSlots)
+                        Require(crystal.Origin == new Vector(
+                            XSharp.Math.Fixed.FixedSingle.FromPixelsAndSubPixels(Word(0x10DD), ram[0x10DC]),
+                            XSharp.Math.Fixed.FixedSingle.FromPixelsAndSubPixels(Word(0x10E0), ram[0x10DF])),
+                            $"Crystal slot at {i} lost its subpixels, got {crystal.Origin}.");
+                    Require(crystal.PixelOrigin == new Vector(Word(0x10DD), Word(0x10E0)) &&
+                        frozen.Contact == ram[0x1103] && frozen.Image == (ram[0x10EF] & 127) &&
+                        frozen.Phase == (ram[0x10DA] == 8 ? CrystalHunterPhase.Settled : CrystalHunterPhase.Capture),
+                        $"Crystal at {i} is {crystal.Origin}/{frozen.Phase}/{frozen.Contact}/{frozen.Image}, expected {Word(0x10DD)}/{Word(0x10E0)}/{ram[0x10DA]}/{ram[0x1103]}/{ram[0x10EF]}.");
+                }
                 var disk = engine.Entities.OfType<DiskBoy08>().Single(e => e.Alive && e.Origin.X == Word(0xD1D));
+                Require(disk.Origin == new Vector(
+                    XSharp.Math.Fixed.FixedSingle.FromPixelsAndSubPixels(Word(0xD1D), ram[0xD1C]),
+                    XSharp.Math.Fixed.FixedSingle.FromPixelsAndSubPixels(Word(0xD20), ram[0xD1F])),
+                    $"Disk Boy position differs at {i}, got {disk.Origin}.");
                 Require(disk.Health == (ram[0xD3F] & 0x7F) && disk.IsCrystallized == ((ram[0xD3F] & 0x80) != 0) &&
                     disk.OriginalState.ShieldCondition == ram[0xD4E], $"Disk Boy shield or capture differs at {i}.");
             }

@@ -154,7 +154,7 @@ two other opening tests still end 69 updates after READY.
 ### X2 Moth movement after READY
 
 The two continuous Moth checks include sample zero and stop at 483
-(neons) and 438 (burner), respectively. The existing movie starts and
+(neons) and 455 (burner), respectively. The existing movie starts and
 low WRAM captures are the inputs. No player or camera samples are
 injected during playback.
 
@@ -205,13 +205,36 @@ with stock at +8F. $08:BC19 tests held fire. The +7D gate at
 $08:BBD7 freezes the counter at 9 after the projectile appears at 483.
 
 The continuous checks cover X, camera, RNG, weapon selection, charge,
-a palette clock and selected contacts. Crystal launch checks compare
-whole pixels only. The recycled slot fractions and floor correction
-during crystal formation still need review. At 421 the reference
-center moves from Y 896 to 890 over floor 912. The first subsequent
-player discrepancy is at 439. On the neons route sample 484 repeats
-the preceding state, including RNG $5BF3. No artificial pause or
-sample offset is applied to match this recording.
+a palette clock and selected contacts. The burner check also follows
+[Crystal Hunter](../parity/x2-crystal-hunter/README.md) through formation,
+landing and the jump off the right edge. A second pass with original
+object slots checks the recycled weapon fractions. On the neons route
+sample 484 repeats the preceding state, including RNG $5BF3. No artificial
+pause or sample offset is applied to match this recording.
+
+#### Moth magnetic field at the next burner sample (pending)
+
+In the X2 US capture the field controller ($1B/00 at $1878) appears at
+(896, 928) on sample 453, initializes at 454 and creates actor $02/07
+and palette effect $33/$1C at 455. At 456, $29:D0AB sets $1F53 to 1.
+$29:D298 checks player X against the interval [928, 1728) from $06:E9DA.
+The gravity request is $20 inside and $40 outside. The timer at +11
+counts down from 1. For this update the reference uses eight additional
+random draws after $6515.
+
+- $29:D2C9 checks capacity. $2F44 sets the timer to 5 and $8DD1 selects
+  small effect $1A/80.
+- $29:D11C tries player X + 2 * (random & 255) - 256 until the result
+  falls inside the interval. From X 781 the first four candidates
+  (769, 761, 739, 675) fail. $A0EB yields 995 at spawn Y 960.
+- $04:D859 uses $E2CD and the base at $06:E9D5 to obtain vertical speed
+  magnitude $010D. See $04:D8CA, $00:DA02, $04:D8E1 and $04:D901 for
+  acceleration, movement, reversal and bounds. At 461 the next fragment
+  is $1A/81 at (991, 960) with a timer of 29.
+
+The field, its reverse direction ($29:D152), alternate projectile and
+regenerable placement still need implementation. Sample 456 is the
+first RNG mismatch. Advancing the RNG alone would omit the actors.
 
 These are partial logical regressions. The checks do not establish
 rendered pixels, all entity states or whole-scene parity.

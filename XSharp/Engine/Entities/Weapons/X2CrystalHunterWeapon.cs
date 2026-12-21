@@ -8,12 +8,13 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Engine.Entities.Weapons;
 
 [NativeSoundGame(OriginalGame.X2)]
-public sealed class X2CrystalHunterWeapon : Weapon,INativeWeaponAttack,IX2CrystalHunterTerrain,IPlayerUpdateObserver
+public sealed class X2CrystalHunterWeapon : Weapon,INativeWeaponAttack,IX2CrystalHunterTerrain,IPlayerUpdateObserver,IPlayerSolidContactSource
 {
     [Graphics.Precache] internal new static void Precache()=>Engine.PrecacheCrystalHunterArt();
     private X2CrystalHunterControl control=new();
     private EntityReference<Enemy> captured;
     private long initializedFrame;
+    private Direction contact;
     private FixedSingle playerStartX,requestedPlayerSpeed;
     public Player PlayerOwner {get=>(Player)Shooter;set=>Shooter=value;}
     [field: XSharp.Serialization.NotSerializable]
@@ -46,6 +47,9 @@ public sealed class X2CrystalHunterWeapon : Weapon,INativeWeaponAttack,IX2Crysta
     protected override void OnThink()
     {
         base.OnThink();
+        contact = Direction.NONE;
+        bool wasSolid = control.Solid;
+        var previousPhase = control.Phase;
         if(PlayerOwner==null||!PlayerOwner.Alive||PlayerOwner.Dying){Kill();return;}
         if(Engine.FrameCounter!=initializedFrame)
         {
@@ -67,12 +71,39 @@ public sealed class X2CrystalHunterWeapon : Weapon,INativeWeaponAttack,IX2Crysta
             if(!control.Alive){Kill();return;}
         }
         Sync();
+        // $01:8FA0 copies integer coordinates during free vertical motion.
+        // Floor correction while forming does not reposition the captive.
+        if (previousPhase is CrystalHunterPhase.Falling or CrystalHunterPhase.Bounce &&
+            control.Phase == previousPhase && captured?.Target is { } body)
+            body.Origin = Origin.RoundToFloor() + (body.Origin - body.Origin.RoundToFloor());
+        if (wasSolid && control.Solid && UsesCrystalContact(PlayerOwner))
+        {
+            var player = PlayerOwner;
+            var hit = X2CrystalHunterCollision.PlayerContact(player.Origin.X.Floor() - Origin.X.Floor(),
+                player.Origin.Y.Floor() - Origin.Y.Floor(), player.Dashing);
+            contact = hit.Side;
+            if (hit.X != 0 || hit.Y != 0)
+                player.Origin += new Vector(hit.X, hit.Y);
+        }
     }
+
+    private bool UsesCrystalContact(Player player) => player == PlayerOwner &&
+        player is { Alive: true, MarkedToRemove: false, CheckCollisionWithSolidSprites: true, NoClip: false,
+            Dying: false, IsCaptured: false, PlayerSpawning: false, MountedVehicle: null, Physics: MegaManX2PhysicsProfile };
+
+    public PlayerSolidContact GetPlayerSolidContact(Player player) =>
+        control.Solid && UsesCrystalContact(player) ? new(contact) : default;
+
+    public void AddResolvedSolids(Player player, EntitySet<Sprite> solids)
+    {
+        if (control.Solid && UsesCrystalContact(player))
+            solids.Add(this);
+    }
+
     private void Sync()
     {
         Origin=control.Origin;Velocity=control.Velocity;Damage=control.CanDamage?BaseDamage:0;Visible=control.Visible;
         CollisionData=control.Solid?CollisionData.SOLID:CollisionData.NONE;
-        if(captured?.Target is {} body)body.Origin=Origin;
         PaletteName=BaseEngine.CrystalHunterSheet;SetCurrentAnimationByName("Original",control.Image);Animating=false;
     }
     public override bool CanHit(Enemy enemy)=>!enemy.IsCrystallized&&control.CanDamage&&X2BusterControl.Intersects(Hitbox,enemy.Hitbox);
@@ -96,9 +127,16 @@ public sealed class X2CrystalHunterWeapon : Weapon,INativeWeaponAttack,IX2Crysta
     protected override void DoPhysics() { }
     X2CrystalContact IX2CrystalHunterTerrain.Probe(Vector requested)
     {
-        var collider=WorldCollider;
-        Origin+=Move(collider,requested-Origin,true,false);
-        return new(Origin,(byte)((collider.Landed?4:0)|(collider.BlockedLeft?2:0)|(collider.BlockedRight?1:0)));
+        return X2CrystalHunterCollision.Terrain(requested, control.Velocity.Y < 0, MaterialAt);
+    }
+
+    private CollisionData MaterialAt(int x, int y)
+    {
+        var layout = Engine.World.ForegroundLayout;
+        var point = new Vector(x, y) + Consts.WORLD_OFFSET;
+        if (point.X < 0 || point.Y < 0 || point.X >= layout.Width || point.Y >= layout.Height)
+            return CollisionData.NONE;
+        return layout.GetMapFrom(point)?.CollisionData ?? CollisionData.NONE;
     }
     protected override void OnDeath(){captured?.Target?.Kill();captured=null;control.Retire();base.OnDeath();}
 }

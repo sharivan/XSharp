@@ -63,6 +63,7 @@ public abstract partial class BaseEngine
     {
         CapsuleAtlasPresentation.Precache(this,"CrystalHunterX2",CrystalHunterSheet,0x10,16,game:"X2",category:"Weapons");
         PrecacheNativeWeaponPlayerPalette("Weapons/X2/CrystalHunterX2.json","X2 Crystal Hunter Player");
+        PrecacheEntityAssets<SnesObjectPoolController>();
         PrecacheEntityAssets<X2CrystalHunterTimeEffect>();
         PrecacheEntityAssets<X2CrystalHunterFragment>();
         PrecacheEntityAssets<Entities.Items.SmallHealthRecover>();
@@ -80,9 +81,20 @@ public abstract partial class BaseEngine
         // all Crystal Hunter actors to three. Formation releases only the former.
         var crystals=Entities.OfType<X2CrystalHunterWeapon>().Where(e=>!e.MarkedToRemove&&(e.Alive||e.Spawning)).ToArray();
         if(crystals.Length>=3||crystals.Any(e=>e.CountsAsOutgoing))return false;
+        // X2 $00:DB02 scans nine 64-byte weapon records. Integer launch
+        // and capture writes retain the previous occupant's subpixels.
+        var pool = UseOriginalObjectSlots
+            ? SnesObjectPoolController.GetOrCreate(this, 0x10D8, 64, 9, OriginalGame.X2) : null;
+        if (pool is { Pool.HasFree: false } || Entities.Count >= Consts.MAX_ENTITIES) return false;
         X2CrystalHunterWeapon shot=Entities.Create<X2CrystalHunterWeapon>(new{PlayerOwner=player,
             Origin=player.SpecialWeaponGunOrigin,Upward=player.Keys.HasFlag(Keys.UP),
             InitialDirection=player.WallSliding?player.Direction.Oposite():player.Direction});
+        if (pool != null)
+        {
+            if (!pool.TryReserveUntilDeath(shot, out var slot))
+                throw new System.InvalidOperationException("Crystal Hunter slot changed during allocation.");
+            shot.Origin = slot.ApplyFractions(shot.Origin);
+        }
         shot.StartingDash = player.State == PlayerState.PRE_DASH;
         shot.Spawn();return true;
     }

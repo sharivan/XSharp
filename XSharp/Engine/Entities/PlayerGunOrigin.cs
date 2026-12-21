@@ -56,7 +56,9 @@ public partial class Player
         // image's pair at $06:B5F6, including the distinct dash startup.
         int pose = ArmorAirDashUsesDashPose ? 44 : startingDash || state == PlayerState.PRE_DASH ? 40 :
             state == PlayerState.DASH ? 44 : -1;
-        return pose < 0 ? reserved : X2BusterControl.GunOrigin(ArmAttachmentOrigin, (byte)pose, direction == Direction.RIGHT);
+        if (pose < 0) return reserved;
+        var origin = X2BusterControl.GunOrigin(ArmAttachmentOrigin, (byte)pose, direction == Direction.RIGHT);
+        return Engine.UseOriginalObjectSlots ? origin + (reserved - reserved.RoundToFloor()) : origin;
     }
 
     internal Vector FiringGunOrigin

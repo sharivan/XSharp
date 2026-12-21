@@ -1,3 +1,5 @@
+using XSharp.Engine;
+using XSharp.Engine.Collision;
 using XSharp.Gameplay.X2;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -31,6 +33,46 @@ public sealed class X2CrystalHunterTests
     {
         protected override Box GetHitbox()=>Box.EMPTY_BOX;
     }
+    [Theory]
+    [InlineData(704)]
+    [InlineData(720)]
+    [InlineData(736)]
+    public void StationaryCrystalClearsTheFloorWithoutLosingSlotFractions(int column)
+    {
+        CollisionData Read(int x, int y) => x == column && y >= 912 ? CollisionData.SOLID : CollisionData.NONE;
+        var contact = X2CrystalHunterCollision.Terrain((720.25, 896.0625), false, Read);
+        Assert.Equal(new Vector(720.25, 890.0625), contact.Origin);
+        Assert.Equal(4, contact.Flags);
+        Assert.Equal(contact, X2CrystalHunterCollision.Terrain(contact.Origin, false, Read));
+        Assert.Equal(0, X2CrystalHunterCollision.Terrain((720.25, 886.0625), false, Read).Flags);
+    }
+
+    [Fact]
+    public void CrystalBounceProbesTheCeilingAndOnlyTheCenterFollowsSlopes()
+    {
+        var ceiling = X2CrystalHunterCollision.Terrain((101.5, 99.75), true,
+            (_, y) => y < 80 ? CollisionData.SOLID : CollisionData.NONE);
+        Assert.Equal(new Vector(101.5, 101.75), ceiling.Origin);
+        Assert.Equal(8, ceiling.Flags);
+        var slope = X2CrystalHunterCollision.Terrain((101, 84), false, (_, _) => (CollisionData)4);
+        Assert.Equal(new Vector(101, 77), slope.Origin);
+        Assert.Equal(4, slope.Flags);
+        Assert.Equal(0, X2CrystalHunterCollision.Terrain((101, 84), false,
+            (x, _) => x == 101 ? CollisionData.NONE : (CollisionData)4).Flags);
+    }
+
+    [Theory]
+    [InlineData(12, -33, false, Direction.DOWN, 0, -1)]
+    [InlineData(22, -34, true, Direction.DOWN, 0, 0)]
+    [InlineData(23, -34, true, Direction.NONE, 0, 0)]
+    [InlineData(-20, 0, false, Direction.RIGHT, -2, 0)]
+    [InlineData(17, 0, true, Direction.LEFT, 5, 0)]
+    [InlineData(0, 36, false, Direction.UP, 0, 1)]
+    public void CrystalUsesInclusivePlayerEdgesAndCappedPushes(int dx, int dy, bool dash, Direction side, int x, int y)
+    {
+        Assert.Equal((side, x, y), X2CrystalHunterCollision.PlayerContact(dx, dy, dash));
+    }
+
     [Fact]
     public void AnUnattachedShotNeverBecomesAHexagonalPlatformEvenInFrontOfSolidTerrain()
     {

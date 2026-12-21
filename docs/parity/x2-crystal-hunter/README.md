@@ -258,3 +258,33 @@ its palette/frame/visibility and unchanged AI age, checks the accepted-hit cue,
 then exercises solid collision, dash shatter, full-state and BK2 continuation.
 The retained `host-frozen.png` shows that presentation correction; it is a host
 regression fixture, not an original-game PPU comparison.
+
+## Moth opening, X2 US, burner route
+
+Samples count from the movie start at zero. The first shot launches
+at (691, 912) on 401. Its motion at 402 leaves fractions (0.25, 0.0625)
+when it breaks the shield. The next shot launches at pixel (725, 908)
+on 419. With original slots enabled the nine-record scan at $00:DB02
+reuses $10D8. At 420, $01:8E3B writes the captured enemy's integer
+position, leaving the crystal at (720.25, 896.0625).
+
+- Formation still probes the floor. $01:8E98 calls $08:CD5E using the
+  16 by 21 half-extents at $06:B69C. $08:CDE2 looks four pixels below
+  the foot, center before edges. At 421, $08:D242 places the crystal
+  at Y 890.0625 over floor 912. The captive stays at Y 896. The integer
+  follow write at $01:8FA0 belongs to free vertical motion.
+- Solid contact starts after formation at 438. At 439, $01:8F77 uses
+  inclusive overlap ($08:D865) and the shallow push at $08:CC7F.
+  X at pixel (732, 857) moves up one pixel to Y 856.57421875, retaining
+  VY -147 in engine units and contact $C4. The standing rectangle has
+  center offset -1 and radii (6, 14). Dash uses +5 and (6, 8).
+- At 440 jump release branches from $08:9868 to fall. $08:98DC reads
+  the saved floor bit and $08:BA31 lands X despite the upward velocity.
+  Walking resumes at VX 376. At 444 X is one pixel past the right edge.
+  At 445 the dash controller tests Jump ($08:9CBE) before lost support
+  ($08:9CCF). The jump begins without displacement at VX 0, VY -1363.
+
+The muted continuous tests run through 455 with and without original
+object slots. Only the slot-enabled check requires exact crystal
+subpixels. See the [next field event](../../levels/native-level-animation.md#moth-magnetic-field-at-the-next-burner-sample-pending)
+for the remaining RNG divergence at 456. This is partial coverage.

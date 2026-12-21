@@ -55,6 +55,45 @@ public sealed partial class LadderGapPhysicsTests
         return player;
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X2LateObjectContactWaitsForJumpReleaseDuringAscent(bool held)
+    {
+        SolidSource(new(Direction.DOWN));
+        var player = SolidPlayer("x2");
+        player.AscendingJump(18);
+        player.SetAirSpeed(player.Physics.DashSpeed);
+        player.Velocity = (player.Physics.DashSpeed, XSharp.Math.Fixed.FixedSingle.FromSubpixels(-147));
+        player.PushKeys(Keys.JUMP | Keys.RIGHT);
+        player.Tick(held ? Keys.JUMP | Keys.RIGHT : Keys.RIGHT);
+        Assert.Equal(!held, player.WalkingOnly);
+        Assert.Equal(held ? player.Physics.DashSpeed : player.Physics.WalkingSpeed, player.Velocity.X);
+        Assert.Equal(held ? XSharp.Math.Fixed.FixedSingle.FromSubpixels(-83) : 0, player.Velocity.Y);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X2DashEdgeTestsJumpBeforeLosingCrystalSupport(bool jump)
+    {
+        // Moth burner 444..445. The last dash update left the crystal's right edge.
+        var player = SolidPlayer("x2");
+        player.Dash(Direction.RIGHT, 9);
+        player.Velocity = (player.Physics.DashSpeed, 0);
+        var origin = player.Origin;
+        Assert.False(player.Landed);
+        var held = Keys.RIGHT | Keys.DASH;
+        player.PushKeys(held);
+        player.PushKeys(held);
+        player.Tick(jump ? held | Keys.JUMP : held);
+        Assert.Equal(origin, player.Origin);
+        Assert.Equal(jump, player.Jumping);
+        Assert.Equal(!jump, player.Falling);
+        if (jump)
+            Assert.Equal(new Vector(0, XSharp.Math.Fixed.FixedSingle.FromSubpixels(-1363)), player.Velocity);
+    }
+
     [Fact]
     public void OnlyControllerOwnedGeometryIsExcludedFromThePlayerSweep()
     {
