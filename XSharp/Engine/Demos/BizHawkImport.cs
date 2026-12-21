@@ -174,6 +174,9 @@ namespace XSharp.Engine
         {
             if (GameManager?.Context is not { } session) return;
 
+            // $1FD7 combines vehicle ownership with the four enhancement chips.
+            // Replace the low nibble even at a checkpoint or when importing an empty inventory.
+            session.RideArmors = (Games.RideArmorModels)(ram[0x1FD7] & 15);
             TrySelectWeapon(null);
             foreach (string id in OwnedWeaponIds().ToArray())
                 session.WeaponEnergy.Remove(id);

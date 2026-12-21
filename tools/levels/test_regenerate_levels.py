@@ -19,6 +19,50 @@ MUSIC_TABLES = {
 
 
 class RegenerationTests(unittest.TestCase):
+    def test_x3_ride_armor_modules_are_authored_at_the_native_item_events(self):
+        root = tool.ROOT / "XSharp.LevelSandbox/Assets/Levels/X3"
+        placements = []
+        for path in sorted(root.glob("*.xlevel")):
+            with zipfile.ZipFile(path) as archive:
+                events = json.loads(archive.read("events/native.json"))
+                entities = json.loads(archive.read("entities/entities.json"))
+            native = [(e["subtype"], e["x"], e["y"]) for e in events if e["type"] == 0 and e["id"] == 0x17]
+            modules = [e["Properties"] for e in entities if e["ClassName"] == "item_ride_armor_module"]
+            self.assertEqual(len(native), len(modules), path)
+            for (bit, x, y), module in zip(native, modules):
+                self.assertNotIn("subid", module)
+                self.assertEqual((x, y), (int(module["origin"]["x"]), int(module["origin"]["y"])))
+                self.assertTrue(module["SpawnOnNear"] and module["Respawnable"])
+                placements.append((path.stem, bit, module["Model"], x, y))
+        self.assertEqual([("03", 8, "Frog", 2624, 2516), ("04", 2, "Kangaroo", 2864, 852),
+                          ("06", 4, "Hawk", 976, 1188)], placements)
+
+    def test_x3_module_dispatch_hitbox_pickup_and_pose_scripts(self):
+        path = os.environ.get("XSHARP_TEST_ROM_X3")
+        if not path:
+            self.skipTest("X3 ROM not configured")
+        rom = Path(path).read_bytes()[-0x200000:]
+        self.assertEqual("B226F7EC59283B05C1E276E2F433893F45027CAC", hashlib.sha1(rom).hexdigest().upper())
+
+        def read(address, length):
+            pc = (address >> 16) * 32768 + (address & 32767)
+            return rom[pc:pc + length]
+
+        for address, pattern in ((0x00F49B + 2 * 0x17, "1df5"), (0x00F51D, "22f5f001"),
+                                 (0x01F101, "a50b2cd71f"), (0x06D8A2, "00000808"),
+                                 (0x01F18B, "a937851e"), (0x01F23D, "a50b0cd71f"),
+                                 (0x01F268, "a919222b8001a9108526"),
+                                 (0x01F273, "c626d004a9048503")):
+            self.assertEqual(bytes.fromhex(pattern), read(address, len(pattern) // 2), hex(address))
+        scripts = int.from_bytes(read(0x3F8000 + 3 * 0x3E, 3), "little")
+        for selector in range(5, 8):
+            offset = int.from_bytes(read(scripts + selector * 2, 2), "little")
+            code = read(scripts + offset, 20)
+            self.assertEqual([2] * 6, list(code[:18:3]))
+            self.assertEqual([4 * (selector - 4) + i for i in (1, 0, 2, 3, 2, 0)], list(code[2:18:3]))
+            self.assertEqual(0x80, code[16])
+            self.assertEqual(-18, int.from_bytes(code[18:], "little", signed=True))
+
     def test_original_stage_music_tables(self):
         profiles = json.loads(tool.CONFIG.read_text(encoding="utf-8"))["games"]
         for game, (offset, commands) in MUSIC_TABLES.items():

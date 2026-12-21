@@ -11,6 +11,47 @@ using XSharp.Math.Fixed.Geometry;
 
 internal static class LevelAnimationSmoke
 {
+    internal static int RunRideArmorModule(BaseEngine engine)
+    {
+        for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
+        var module = engine.Entities.OfType<XSharp.Engine.Entities.Items.RideArmorModule>().Single();
+        var start = module.Origin;
+        var player = engine.Player;
+        player.GodMode = true;
+        engine.Camera.FocusOn = null!;
+        engine.NoCameraConstraints = true;
+        player.NoClip = true;
+        void Approach(int from, int to)
+        {
+            for (int offset = from; offset <= to; offset += 16)
+            {
+                player.Origin = start + (offset - 16, 0);
+                engine.Camera.SetOrigin(start + (offset, 0), false);
+                BaseEngine.RunSingleFrame();
+            }
+        }
+        Approach(-416, -64);
+        for (int i = 0; i < 60; i++) BaseEngine.RunSingleFrame();
+        Require(module.Alive && module.Landed && !module.Collected, $"Module missing at {start}, now {module.Origin}, active={module.Alive}.");
+        var landed = module.Origin;
+        var inventory = engine.GameManager.Context;
+        var previous = inventory.RideArmors;
+        player.NoClip = false;
+        player.Origin = landed;
+        for (int i = 0; i < 4 && !module.Collected; i++) BaseEngine.RunSingleFrame();
+        Require(module.Collected && engine.Freezing && inventory.RideArmors ==
+            (previous | (XSharp.Engine.Games.RideArmorModels)module.Model), "Pickup failed.");
+        for (int i = 0; i < 16; i++) BaseEngine.RunSingleFrame();
+        Require(engine.Freezing, "Pickup released early.");
+        BaseEngine.RunSingleFrame();
+        Require(!engine.Freezing, "Pickup failed to release.");
+        player.NoClip = true;
+        Approach(-416, -64);
+        Require(!module.Alive && !module.Spawning && !module.CanSpawnFromProximity(), "Collected module returned.");
+        Console.WriteLine($"PASS {module.Model} at {start}, settled at {landed}, pickup, hold and reentry");
+        return 0;
+    }
+
     internal static int RunTerrainBlocks(BaseEngine engine)
     {
         for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();

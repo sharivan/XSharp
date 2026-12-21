@@ -246,6 +246,8 @@ internal static class Program
                 Console.WriteLine($"PASS fortress Sine Faller from {faller.EmitterOrigin} at {faller.Origin}");
                 return 0;
             }
+            if (args.Contains("--ride-armor-module"))
+                return LevelAnimationSmoke.RunRideArmorModule(engine);
             if (args.Contains("--terrain-blocks"))
                 return LevelAnimationSmoke.RunTerrainBlocks(engine);
             const string catfishOpening = "--catfish-opening=";

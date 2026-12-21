@@ -433,6 +433,21 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
                             case 0x0B:
                                 writer.AddEntity("heart_tank", props);
                                 break;
+
+                            case 0x17 when Type == 2:
+                                // X3 $00:F4C9 -> $01:F0F5. The placement is one model bit,
+                                // independent of the high-nibble chip flags in $1FD7.
+                                props.Model = info.eventSubId switch
+                                {
+                                    2 => "Kangaroo",
+                                    4 => "Hawk",
+                                    8 => "Frog",
+                                    _ => throw new InvalidDataException("Unknown X3 Ride Armor module.")
+                                };
+                                props.SpawnOnNear = true;
+                                props.Respawnable = true;
+                                writer.AddEntity("item_ride_armor_module", props);
+                                break;
                         }
 
                         break;

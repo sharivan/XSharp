@@ -38,6 +38,21 @@ public sealed class WeaponOptionsTests
         Assert.Equal(0x1780, engine.GetWeaponEnergy(BaseEngine.TornadoFangWeaponId));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X3MovieReplacesRideArmorModelsIndependentlyOfEnhancementChips(bool loading)
+    {
+        var engine = Engine();
+        var ram = new byte[8192];
+        for (int flags = 255; flags >= 0; flags--)
+        {
+            ram[0x1FD7] = (byte)flags;
+            engine.RestoreX3WeaponInventory(ram, loading);
+            Assert.Equal((RideArmorModels)(flags & 15), engine.GameManager.Context.RideArmors);
+        }
+    }
+
     private static BaseEngine Engine()
     {
         var engine = new Mock<BaseEngine>().Object;

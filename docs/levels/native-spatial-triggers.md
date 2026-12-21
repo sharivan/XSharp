@@ -295,6 +295,50 @@ from 04:DC23. The last comparison is against 2C. Regression tests cover
 the boarding request and dispatch bytes, horizontal current and vertical
 pull before and after ejection. The host tests use a vehicle probe.
 
+### X3 Ride Armor modules and session ownership
+
+US X3 item type 00, event 17 selects 00:F51D via 00:F49B + 2*17
+(hexadecimal), then calls 01:F0F5. 01:F101 tests the placement mask
+against 1FD7. A matching model suppresses the item, regardless of
+whether the other models have been collected. These are the three
+field placements in the source events.
+
+| Map | Item | Mask | Origin | Animation selector |
+| --- | --- | --- | --- | --- |
+| X3/03 Gravity Beetle | Frog | 08 | 2624, 2516 | 7 |
+| X3/04 Toxic Seahorse | Kangaroo | 02 | 2864, 852 | 5 |
+| X3/06 Crush Crawfish | Hawk | 04 | 976, 1188 | 6 |
+
+The exporter writes item_ride_armor_module with a named Model,
+SpawnOnNear and Respawnable. The original event stays in events/native.json.
+Collecting a module before Chimera is allowed. The separate check at
+03:D75C requires Chimera to use the station. The low four bits of 1FD7
+replace session vehicle ownership on X3 BK2 import. The high four are
+the chips already interpreted by the player equipment importer.
+
+* 01:F12F selects the ordinary box at 06:D8A2 (centered, half extents 8).
+  01:F2A6 switches to 06:D4DF (16 by 6 half extents) during retrieval.
+  01:D69E checks player HP and the player slot. 01:F17D initializes
+  acceleration 37/256. The first downward step resets stored speed.
+  01:F1C4 integrates before clamping the stored fall speed at 5 pixels.
+* 3F:9784 indexes the animation scripts in assembly 3E. The three scripts
+  start at 3F:97C2, 97D6 and 97EA. Each uses relative images 1,0,2,3,2,0
+  for two updates each. XSharp uses procedural lettered cartridges for
+  these poses. The original artwork and palette changes remain open.
+* 01:F23D sets the ownership bit and the processing gates, requests cue
+  19 and writes 10 hex to the timer. 01:F273 decrements for 16 updates.
+  01:F27C releases the gates on the next dispatch. The engine uses its
+  gameplay freeze and the shared collection cue. Per-pool scheduling,
+  retirement timing, attached-item physics and palette effects still
+  need original frame comparisons.
+
+The muted LevelSmoke --ride-armor-module checks on the three maps
+approach the placement by camera bands, wait for landing, collect through
+ordinary contact, verify the hold and re-enter the area. The probe
+controls camera and player position. It is not a complete movie comparison.
+The full set of model and chip combinations is tested for checkpoint
+and in-stage imports.
+
 ### X3/04 sampling and displacement order
 
 On a regular update 00:D98B calls the player at 04:8000. The foreground

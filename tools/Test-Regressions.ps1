@@ -266,10 +266,13 @@ try {
                 'X3/02 0 room-doors'
                 'X3/02 0 terrain-blocks'
                 'X3/03 0 room-doors'
+                'X3/03 0 ride-armor-module'
                 'X3/04 0 room-doors'
+                'X3/04 0 ride-armor-module'
                 'X3/04 0 current-field'
                 'X3/05 0 room-doors'
                 'X3/06 0 room-doors'
+                'X3/06 0 ride-armor-module'
                 'X3/07 0 room-doors'
                 'X3/08 0 room-doors'
                 'X2/00 0 slidame-encounter'
@@ -280,11 +283,11 @@ try {
                 $stage, $checkpoint, $option = $case.Split(' ')
                 $env:XSHARP_BUSTER = $stage.Split('/')[0].ToLowerInvariant()
                 $level = Join-Path $repo "XSharp.LevelSandbox/Assets/Levels/$stage.xlevel"
-                if ($option -in 'room-doors','current-field','terrain-blocks') {
+                if ($option -in 'room-doors','current-field','terrain-blocks','ride-armor-module') {
                     $options = @($level, $checkpoint, "--$option") + $enemyAssets
                     $name = "enemy-$($stage.Replace('/','-'))-$option"
                     Invoke-PlayerStartupTest $name $options @{ XSHARP_PLAYER = $env:XSHARP_BUSTER }
-                    if ($option -in 'terrain-blocks','current-field') {
+                    if ($option -in 'terrain-blocks','current-field','ride-armor-module') {
                         Invoke-PlayerStartupTest "$name-slots" ($options + '--original-object-slots') @{ XSHARP_PLAYER = 'x3' }
                     }
                     if ($stage -eq 'X2/00') {
