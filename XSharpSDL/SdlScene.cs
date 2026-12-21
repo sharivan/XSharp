@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using XSharp.Engine;
 using XSharp.Engine.Graphics;
@@ -67,10 +68,23 @@ internal sealed class SdlScene(int id) : Scene(id)
         if (layer >= layers.Length || layers[layer] == null)
             return;
         var engine = (SdlEngine) Engine;
+        var device = engine.Device;
+        bool measure = device.MeasureScenes;
+        long start = measure ? Stopwatch.GetTimestamp() : 0;
         var scale = engine.GetDrawScale();
         var dest = engine.WorldBoxToScreen(sceneBox, false);
-        var vertices = layers[layer].Update(dest.Left, dest.Top, (float)scale.X, (float)scale.Y);
-        engine.Device.Draw((SdlTexture) tilemap, vertices, palette, fadingControl);
+        var mesh = layers[layer];
+        var vertices = mesh.Update(dest.Left, dest.Top, (float)scale.X, (float)scale.Y,
+            (float)engine.StageSize.X, (float)engine.StageSize.Y);
+        long submit = measure ? Stopwatch.GetTimestamp() : 0;
+        if (mesh.Count > 0)
+            device.Draw((SdlTexture) tilemap, vertices, mesh.Count, palette, fadingControl);
+        if (measure)
+        {
+            device.SceneDrawTicks += Stopwatch.GetTimestamp() - submit;
+            device.SceneMeshTicks += submit - start;
+            device.SceneVertices += mesh.Count;
+        }
     }
 
     public override void Dispose()

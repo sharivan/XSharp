@@ -15,6 +15,10 @@ public sealed class SdlRenderDevice : IDisposable
     private bool videoInitialized;
     private readonly HashSet<SdlTexture> textures = [];
     public long TextureCreationCount { get; private set; }
+    public bool MeasureScenes { get; set; }
+    public long SceneMeshTicks { get; internal set; }
+    public long SceneDrawTicks { get; internal set; }
+    public long SceneVertices { get; internal set; }
     public long PixelConversionCount { get; internal set; }
     public long RenderTargetReadbackCount { get; internal set; }
     public bool SupportsColorLookup { get; private set; }
@@ -155,20 +159,25 @@ public sealed class SdlRenderDevice : IDisposable
     }
 
     public void Draw(SdlTexture texture, SDL_Vertex[] vertices, Palette palette = null, FadingControl fading = null, bool linear = false, bool additive = false)
+        => Draw(texture, vertices, vertices.Length, palette, fading, linear, additive);
+
+    internal void Draw(SdlTexture texture, SDL_Vertex[] vertices, int count, Palette palette, FadingControl fading,
+        bool linear = false, bool additive = false)
     {
+        if ((uint)count > (uint)vertices.Length) throw new ArgumentOutOfRangeException(nameof(count));
         ObjectDisposedException.ThrowIf(Renderer == IntPtr.Zero, this);
         if (texture != null && texture.Device != this)
             throw new ArgumentException("The texture belongs to another device.", nameof(texture));
         if (!additive && texture != null && SupportsColorLookup && fading != null && fading.FadingLevel != Vector4.Zero)
         {
-            DrawColorLookup(texture, vertices, palette, fading, -1, linear);
+            DrawColorLookup(texture, vertices, count, palette, fading, -1, linear);
             return;
         }
         var handle = texture?.GetHandle(palette, fading) ?? IntPtr.Zero;
         if (handle != IntPtr.Zero)
             Check(SDL_SetTextureScaleMode(handle, linear ? SDL_ScaleMode.SDL_ScaleModeLinear : SDL_ScaleMode.SDL_ScaleModeNearest));
         if (additive) Check(SDL_SetTextureBlendMode(handle, SDL_BlendMode.SDL_BLENDMODE_ADD));
-        try { Check(SDL_RenderGeometry(Renderer, handle, vertices, vertices.Length, null, 0)); }
+        try { Check(SDL_RenderGeometry(Renderer, handle, vertices, count, null, 0)); }
         finally
         {
             if (additive) Check(SDL_SetTextureBlendMode(handle, SDL_BlendMode.SDL_BLENDMODE_BLEND));
@@ -182,7 +191,7 @@ public sealed class SdlRenderDevice : IDisposable
         if ((uint) brightness > 15) throw new ArgumentOutOfRangeException(nameof(brightness));
         if (SupportsColorLookup)
         {
-            DrawColorLookup(texture, vertices, null, null, brightness, false);
+            DrawColorLookup(texture, vertices, vertices.Length, null, null, brightness, false);
             return;
         }
         var handle = texture.GetSnesBrightnessHandle(brightness);
@@ -190,7 +199,7 @@ public sealed class SdlRenderDevice : IDisposable
         Check(SDL_RenderGeometry(Renderer, handle, vertices, vertices.Length, null, 0));
     }
 
-    private void DrawColorLookup(SdlTexture texture, SDL_Vertex[] vertices, Palette palette,
+    private void DrawColorLookup(SdlTexture texture, SDL_Vertex[] vertices, int count, Palette palette,
         FadingControl fading, int brightness, bool linear)
     {
         // Submit the scene before changing the pass state. RenderFlush does not
@@ -216,7 +225,7 @@ public sealed class SdlRenderDevice : IDisposable
         try
         {
             SDL_SetHintWithPriority("XSHARP_COLOR_LUT", lookupHandleHint, SDL_HintPriority.SDL_HINT_OVERRIDE);
-            Check(SDL_RenderGeometry(Renderer, handle, vertices, vertices.Length, null, 0));
+            Check(SDL_RenderGeometry(Renderer, handle, vertices, count, null, 0));
             Check(SDL_RenderFlush(Renderer));
             ColorLookupDrawCount++;
         }

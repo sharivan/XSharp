@@ -20,7 +20,28 @@ internal static class VideoTimingSmoke
     private sealed class Metrics
     {
         internal long RenderTicks, PresentTicks, LogicTicks, DiscoveryTicks, DiscoveryCalls, DiscoveryMax;
-        internal long StopTicks, InitTicks, PlayTicks, PlayCalls;
+        internal long StopTicks, InitTicks, PlayTicks, PlayCalls, TargetTicks;
+        internal long SceneVertices, MeshTicks, SceneDrawTicks;
+
+        internal void SampleScenes(BaseEngine engine)
+        {
+            if (engine is not SdlEngine sdl) return;
+            SceneVertices = sdl.Device.SceneVertices;
+            MeshTicks = sdl.Device.SceneMeshTicks;
+            SceneDrawTicks = sdl.Device.SceneDrawTicks;
+        }
+
+        internal object SceneCosts(Metrics start, int frames)
+        {
+            double Ms(long ticks) => ticks * 1000.0 / Stopwatch.Frequency / frames;
+            return new
+            {
+                sceneVertices = (SceneVertices - start.SceneVertices) / frames,
+                meshMs = Ms(MeshTicks - start.MeshTicks),
+                sceneDrawMs = Ms(SceneDrawTicks - start.SceneDrawTicks),
+                targetMs = Ms(TargetTicks - start.TargetTicks)
+            };
+        }
         internal long AudioTicks => StopTicks + InitTicks + PlayTicks;
         internal bool Traverse;
         private int inputIndex;
@@ -88,6 +109,8 @@ internal static class VideoTimingSmoke
         protected override SoundChannel CreateSoundChannel(float volume) => new TimedChannel(volume, Timing) { Muted=true };
         protected override bool OnFrame()
         { long start=Stopwatch.GetTimestamp();try{return base.OnFrame();}finally{Timing.LogicTicks+=Stopwatch.GetTimestamp()-start;} }
+        protected override void SetRenderTarget(int level, IRenderTarget target)
+        { long start=Stopwatch.GetTimestamp();try{base.SetRenderTarget(level,target);}finally{Timing.TargetTicks+=Stopwatch.GetTimestamp()-start;} }
         protected override void Present()
         { long start=Stopwatch.GetTimestamp();try{base.Present();}finally{Timing.PresentTicks+=Stopwatch.GetTimestamp()-start;} }
         public override void Render(IRenderTarget target)
@@ -102,6 +125,8 @@ internal static class VideoTimingSmoke
         protected override SoundChannel CreateSoundChannel(float volume) => new TimedChannel(volume, Timing) { Muted=true };
         protected override bool OnFrame()
         { long start=Stopwatch.GetTimestamp();try{return base.OnFrame();}finally{Timing.LogicTicks+=Stopwatch.GetTimestamp()-start;} }
+        protected override void SetRenderTarget(int level, IRenderTarget target)
+        { long start=Stopwatch.GetTimestamp();try{base.SetRenderTarget(level,target);}finally{Timing.TargetTicks+=Stopwatch.GetTimestamp()-start;} }
         protected override void Present()
         { long start=Stopwatch.GetTimestamp();try{base.Present();}finally{Timing.PresentTicks+=Stopwatch.GetTimestamp()-start;} }
         public override void Render(IRenderTarget target)
@@ -207,6 +232,8 @@ internal static class VideoTimingSmoke
                 if(engine.GetSoundChannelByIndex(3).PlaybackRevision!=musicRevision)
                     throw new InvalidOperationException("Changing VSync restarted stage music.");
                 var startX = engine.Player.Origin.X.RawValue;
+                if (engine is SdlEngine sdl) sdl.Device.MeasureScenes = true;
+                timing.SampleScenes(engine);
                 var timingStart=timing.Copy();
                 var watch=Stopwatch.StartNew();
                 long startFrame=engine.FrameCounter;
@@ -223,6 +250,7 @@ internal static class VideoTimingSmoke
                     var pause=GC.GetTotalPauseDuration();
                     int gen0=GC.CollectionCount(0),gen1=GC.CollectionCount(1),gen2=GC.CollectionCount(2);
                     long stamp=Stopwatch.GetTimestamp();Step();double elapsed=(Stopwatch.GetTimestamp()-stamp)*1000.0/Stopwatch.Frequency;
+                    timing.SampleScenes(engine);
                     samples.Add(elapsed);presentations++;
                     double stopMs=(timing.StopTicks-previousTiming.StopTicks)*1000.0/Stopwatch.Frequency;
                     double initMs=(timing.InitTicks-previousTiming.InitTicks)*1000.0/Stopwatch.Frequency;
@@ -232,7 +260,7 @@ internal static class VideoTimingSmoke
                     maxPlayMs=System.Math.Max(maxPlayMs,playMs);
                     maxAudioMs=System.Math.Max(maxAudioMs,stopMs+initMs+playMs);
                     if(elapsed>40 && slowFrames.Count<32)
-                        slowFrames.Add(new{frame=engine.FrameCounter,ms=elapsed,
+                        slowFrames.Add(new{frame=engine.FrameCounter,ms=elapsed,scenes=timing.SceneCosts(previousTiming, 1),
                             renderMs=(timing.RenderTicks-previousTiming.RenderTicks)*1000.0/Stopwatch.Frequency,
                             logicMs=(timing.LogicTicks-previousTiming.LogicTicks)*1000.0/Stopwatch.Frequency,
                             presentMs=(timing.PresentTicks-previousTiming.PresentTicks)*1000.0/Stopwatch.Frequency,
@@ -251,7 +279,7 @@ internal static class VideoTimingSmoke
                 for (int channel = 0; engine.GetSoundChannelByIndex(channel) is NAudioSoundChannel output; channel++)
                     if (output.LastPlaybackException is { } failure)
                         throw new InvalidOperationException($"Audio channel {channel} failed during video timing.", failure);
-                var costs=new{playCalls=timing.PlayCalls-timingStart.PlayCalls,audioMs=Ms(timing.AudioTicks-timingStart.AudioTicks),renderMs=Ms(timing.RenderTicks-timingStart.RenderTicks),presentMs=Ms(timing.PresentTicks-timingStart.PresentTicks),logicalMs=Ms(timing.LogicTicks-timingStart.LogicTicks),controllerDiscoveryMs=Ms(timing.DiscoveryTicks-timingStart.DiscoveryTicks),discoveryCalls=timing.DiscoveryCalls-timingStart.DiscoveryCalls,discoveryMaxMs=timing.DiscoveryMax*1000.0/Stopwatch.Frequency};
+                var costs=new{scenes=timing.SceneCosts(timingStart, presentations),playCalls=timing.PlayCalls-timingStart.PlayCalls,audioMs=Ms(timing.AudioTicks-timingStart.AudioTicks),renderMs=Ms(timing.RenderTicks-timingStart.RenderTicks),presentMs=Ms(timing.PresentTicks-timingStart.PresentTicks),logicalMs=Ms(timing.LogicTicks-timingStart.LogicTicks),controllerDiscoveryMs=Ms(timing.DiscoveryTicks-timingStart.DiscoveryTicks),discoveryCalls=timing.DiscoveryCalls-timingStart.DiscoveryCalls,discoveryMaxMs=timing.DiscoveryMax*1000.0/Stopwatch.Frequency};
                 samples.Sort();
                 var latency=new{maxAudioMs,maxStopMs,maxInitMs,maxPlayMs,maxMs=samples[^1],p95Ms=samples[(int)((samples.Count-1)*0.95)],allocatedBytesPerFrame=(GC.GetTotalAllocatedBytes()-allocated)/presentations,slowFrames};
                 results.Add(new{vsync=enabled,startX,endX=engine.Player.Origin.X.RawValue,frames=presentations,seconds=watch.Elapsed.TotalSeconds,fps,completedUpdates=updates,simulationHz,costs,latency});

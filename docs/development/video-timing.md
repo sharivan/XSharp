@@ -270,3 +270,44 @@ Frame 504 took 96.33 ms including 3.64 ms of logic, 1.33 ms in Present,
 no measured device calls and no recorded GC pause. The remaining time
 inside Render needs further profiling. A lower peak for audio calls
 does not imply that all frame stalls are fixed.
+
+### SDL scene submission in Debug
+
+The grid visits extra scene cells around the camera for scrolling. SDL
+previously transformed and submitted both layers of each visited scene in
+full. A scene contains 8 by 8 blocks with 96 vertices per block. The SDL
+renderer now tests the final edges of each block against the stage after
+camera translation and scaling. It keeps partly visible blocks, including
+subpixel edges. It preserves the order produced by scene tessellation and
+submits only the populated prefix of the reusable buffer, including during
+color lookup passes. The simulation, grid traversal and DX9 buffers are
+unchanged.
+
+The timing probe reports per-presentation averages in `costs.scenes` and
+individual measurements in `latency.slowFrames[].scenes`. For SDL drivers,
+`sceneVertices` is the submitted vertex count, `meshMs` includes locating
+and transforming blocks and `sceneDrawMs` includes texture preparation
+and submission. These three counters are unavailable on DX9 and read zero.
+`targetMs` measures render target changes across all three drivers. The
+timings are elapsed time on the calling thread, including any driver waits.
+
+Local comparison with the muted Hornet traversal above, automatic adapter,
+saved host window settings, 240 presentations per segment, Debug with no
+debugger attached. Both runs used the new counters. Times are in ms per
+presentation. VSync off, on and off are consecutive samples.
+
+| DX11 sample | Vertices before / after | Mesh before / after | Scene draw before / after | Render before / after |
+| --- | ---: | ---: | ---: | ---: |
+| Off | 122880 / 13772 | 0.82 / 0.28 | 1.37 / 0.39 | 8.30 / 6.54 |
+| On | 122880 / 17817 | 0.52 / 0.22 | 1.40 / 0.62 | 16.67 / 16.68 |
+| Off | 122880 / 18432 | 0.07 / 0.06 | 1.67 / 0.58 | 8.44 / 6.67 |
+
+With clipping, the three DX11 samples averaged 59.70 / 59.82 / 60.00 FPS.
+OpenGL averaged 58.78 / 59.27 / 59.44 FPS and DX9 60.00 / 59.84 / 60.01.
+Each software-paced segment advanced all 240 updates. OpenGL still saw
+two frames over 40 ms. These samples cover a short traversal and cannot
+establish a sustained rate across a whole stage under F5.
+
+`SceneMeshTests` compares a synthetic full grid to its compacted geometry
+pixel by pixel on DX11 and OpenGL, including fractional scales, movement
+across blocks and an active fade.
