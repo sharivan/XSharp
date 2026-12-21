@@ -207,8 +207,40 @@ public abstract class Boss : Enemy
         });
     }
 
+    // X3 $02:DF64 tests bit 1 of $09CC before decrementing $37.
+    // A hit first clears the OBJ palette bits unconditionally. Expiry restores $38.
+    internal static bool X3FlashVisible(int remaining, bool justHit, byte clock) =>
+        justHit || remaining > 0 && (clock & 2) == 0;
+
+    // The controller owns the native recovery timer. Weakness reactions may
+    // extend or shorten it independently of Sprite's ordinary blink duration.
+    protected virtual int? DamageFlashTicks => null;
+    protected override bool UsesSingleHitFlash => DamageFlashTicks == null;
+    protected virtual string DamageFlashPaletteName => "flashingPalette";
+
+    public override Palette Palette
+    {
+        get
+        {
+            if (DamageFlashTicks is not int remaining || Exploding || Health <= 0)
+                return base.Palette;
+            // Some profiles complete PostThink before presentation.
+            bool justHit = Blinking && BlinkAge <= (Engine.UpdatePlayerPhysicsBeforeActors ? 1 : 0);
+            byte clock = Engine.Player?.X3LogicCounter ?? unchecked((byte)Engine.FrameCounter);
+            return X3FlashVisible(remaining, justHit, clock)
+                ? Engine.GetPaletteByName(DamageFlashPaletteName) ?? base.Palette
+                : base.Palette;
+        }
+        set => base.Palette = value;
+    }
+
     protected override void OnBlink(int frameCounter)
     {
+        if (!UsesSingleHitFlash)
+        {
+            if (Exploding) Blinking = false;
+            return;
+        }
         if (!Exploding)
         {
             if (frameCounter % 2 == 0)
@@ -223,7 +255,7 @@ public abstract class Boss : Enemy
 
     protected override void OnEndBlinking()
     {
-        PaletteName = bossPaletteName;
+        if (UsesSingleHitFlash) PaletteName = bossPaletteName;
     }
 
     protected override void OnDamaged(Sprite attacker, FixedSingle damage)

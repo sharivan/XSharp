@@ -214,6 +214,42 @@ public sealed partial class LadderGapPhysicsTests
         Assert.True(player.Origin.Y > before.Y);
     }
 
+    [Theory]
+    [InlineData("x3", 2)]
+    [InlineData("x3", 5)]
+    [InlineData("x3", 10)]
+    [InlineData("x2", 5)]
+    public void HorizontalDashDoesNotRenderThePreviousFallOverTheArmor(string profile, int fallingTicks)
+    {
+        PrepareX2Boots(profile);
+        if (profile == "x3")
+            engine.EquipArmor(ArmorParts.Legs, new(OriginalGame.X3));
+        var player = CapturePlayer();
+        player.ApplyConsolePhysics(engine.PlayerPhysics);
+        player.Origin = (128, 110);
+        player.ClearFloorContact();
+        player.Fall();
+        player.Direction = Direction.RIGHT;
+        for (int i = 0; i < fallingTicks; i++) player.Tick(Keys.NONE);
+        Assert.NotNull(player.AirPresentation);
+        for (int i = 0; i < 17; i++)
+        {
+            player.Tick(Keys.DASH);
+            Assert.True(player.AirDashing || player.RecoveringAirDash);
+            Assert.Null(player.AirPresentation);
+            Assert.Equal(i < 3 ? "PreDashing" : "Dashing", player.HorizontalDashSequence);
+        }
+        for (int i = 0; i < 8; i++)
+        {
+            player.Tick(Keys.DASH);
+            Assert.Null(player.AirPresentation);
+            Assert.Equal("PostDashing", player.HorizontalDashSequence);
+        }
+        player.Tick(Keys.NONE);
+        Assert.Null(player.HorizontalDashSequence);
+        Assert.NotNull(player.AirPresentation);
+    }
+
     [Fact]
     public void AirDashRuntimeSnapshotUsesRawScalarsAndOlderStatesClearTheController()
     {

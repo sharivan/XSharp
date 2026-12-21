@@ -19,6 +19,10 @@ public sealed class BlastHornet : Boss
 {
     internal const string Overlay = "Overlay-58";
 
+    protected override string DamageFlashPaletteName => BlastHornetAtlas.Sheet + ".Hit";
+
+    protected override int? DamageFlashTicks => Control.FlashTicks;
+
     [Precache]
     internal static void Precache()
     {

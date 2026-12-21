@@ -25,6 +25,8 @@ public sealed class NeonTiger : Boss
     public override bool ControlsDoorIntroduction => true;
     public override bool OwnsWeaponCollisionPass => true;
 
+    protected override int? DamageFlashTicks => Control.Invulnerability;
+
     [Precache]
     internal static void Precache()
     {
@@ -125,7 +127,7 @@ public sealed class NeonTiger : Boss
         }
         Visible = Control.Phase >= Phase.Falling;
         if (Visible) SetCurrentAnimationByName("Body", Control.Pose);
-        if (!Blinking) PaletteName = NeonTigerPalette.Body(Control, Engine.FrameCounter);
+        PaletteName = NeonTigerPalette.Body(Control, Engine.FrameCounter);
         Animating = false;
         HitResponse = Control.Phase == Phase.Combat ? HitResponse.ACCEPT : HitResponse.IGNORE;
     }

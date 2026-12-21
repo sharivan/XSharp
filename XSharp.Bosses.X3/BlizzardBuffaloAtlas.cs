@@ -9,6 +9,10 @@ public static class BlizzardBuffaloAtlas
 {
     internal const string Sheet = "X3.BlizzardBuffalo";
 
+    // Match the colors of the combined atlas to $0C:EAC0/EAE0 (see Hornet).
+    public static ReadOnlySpan<byte> FlashIndices =>
+        [14, 13, 3, 2, 2, 1, 10, 7, 7, 9, 10, 10, 6, 6, 8, 1, 1, 7, 5, 11, 9, 5, 5, 6, 11, 8, 5, 8, 12, 12, 2, 10, 10, 9, 15, 14, 4, 1, 2];
+
     public readonly record struct Cut(int X, int Y, int Width, int Height,
         int HotspotX, int HotspotY, bool Right = false);
 
@@ -124,6 +128,7 @@ public static class BlizzardBuffaloAtlas
         var sheet = engine.CreateSpriteSheet(Sheet, true, true);
         var frames = new Dictionary<Cut, SpriteSheet.Frame>();
         sheet.CurrentPalette = engine.PrecachePalette(Sheet, palette);
+        X3DynamicBossAtlas.PrecacheFlash(engine, Sheet, FlashIndices, palette.Length);
         sheet.CurrentTexture = engine.CreateImageTextureFromEmbeddedResource(
             typeof(BlizzardBuffaloAtlas).Assembly, "BlizzardBuffalo.png");
         try

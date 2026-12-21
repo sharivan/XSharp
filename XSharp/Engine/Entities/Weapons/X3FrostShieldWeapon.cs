@@ -258,6 +258,19 @@ public sealed class X3FrostShieldWeapon : Weapon, INativeWeaponAttack, IPlayerFi
         Animating = false;
     }
 
+    protected override void RenderAnimation(IRenderTarget target, Animation animation)
+    {
+        base.RenderAnimation(target, animation);
+        if (Charged || animation.SpriteSheet.GetFrameSequence("RocketIce") is not { } ice)
+            return;
+        int index = animation.CurrentFrame switch
+        {
+            13 => 0, 15 => 1, 11 or 16 => 2, 17 => 3, 18 => 4,
+            20 or 21 or 22 => 5, _ => -1
+        };
+        if (index >= 0) animation.Render(target, ice[index]);
+    }
+
     protected override Box GetHitbox()
     {
         // The controllers already mirror their offsets. Entity.Hitbox applies

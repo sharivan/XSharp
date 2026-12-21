@@ -28,6 +28,8 @@ public sealed class VoltCatfish : Boss, ICameraShakeSource
     public override bool OwnsWeaponCollisionPass => true;
     public Vector CameraShakeOffset => new(0, shake.Offset);
 
+    protected override int? DamageFlashTicks => Control.FlashTime;
+
     [Precache]
     internal static void Precache()
     {
@@ -139,9 +141,8 @@ public sealed class VoltCatfish : Boss, ICameraShakeSource
         Animating = false;
         HitResponse = InCombat ? HitResponse.ACCEPT : HitResponse.IGNORE;
         // $13:F0FE writes rows 6 and 7 during the electric phase.
-        if (!Blinking)
-            PaletteName = previous is >= Phase.ChargeWind and <= Phase.Dash && Control.Phase != Phase.IdleStart
-                ? VoltCatfishAtlas.Charged(Engine.FrameCounter) : VoltCatfishAtlas.Sheet;
+        PaletteName = previous is >= Phase.ChargeWind and <= Phase.Dash && Control.Phase != Phase.IdleStart
+            ? VoltCatfishAtlas.Charged(Engine.FrameCounter) : VoltCatfishAtlas.Sheet;
     }
 
     private bool InCombat => Control.Phase is >= Phase.IdleStart and < Phase.Defeated;

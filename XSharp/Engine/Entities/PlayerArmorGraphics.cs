@@ -26,6 +26,24 @@ public partial class Player
         set => base.Palette = value;
     }
 
+    // The airborne controller keeps FALL for physics. Its own clock selects the
+    // rendered row, including the tick which exits recovery. X3 $3F:D03E/D06C
+    // and $3F:D066/D096. Both startup images share the atlas's pre-dash cell.
+    internal string HorizontalDashSequence
+    {
+        get
+        {
+            if (armorAirDashControl == null || armorAirDashControl.Upward ||
+                !(armorAirDashMotionPrepared || armorAirDashControl.Active))
+                return null;
+            if (!ArmorAirDashUsesDashPose)
+                return Shooting ? "ShootPostDashing" : "PostDashing";
+            if (ArmorAirDashState.Timer is 15 or 14 or 13)
+                return Shooting ? "ShootPreDashing" : "PreDashing";
+            return Shooting ? "ShootDashing" : "Dashing";
+        }
+    }
+
     internal bool TryGetNativeArmorPose(out NativeArmorPose pose)
     {
         if (nativeArmFiring?.Active == true)
@@ -61,6 +79,8 @@ public partial class Player
             if (X1RequestPresentation is { } request && RenderX1Cell(animation, target, request.Sequence, request.Index))
                 return;
             if (X1StandPresentation is { } stand && RenderX1Cell(animation, target, stand.Sequence, stand.Index))
+                return;
+            if (HorizontalDashSequence is { } dash && RenderX1Cell(animation, target, dash, 0))
                 return;
             if (AirPresentation is { } air && RenderX1Cell(animation, target, air.Sequence, air.Index))
                 return;

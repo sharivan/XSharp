@@ -30,6 +30,8 @@ public sealed class TunnelRhino : Boss, ICameraShakeSource
     public override bool ControlsDoorIntroduction => true;
     public override bool OwnsWeaponCollisionPass => true;
 
+    protected override int? DamageFlashTicks => Control.FlashTicks;
+
     [Precache]
     internal static void Precache()
     {

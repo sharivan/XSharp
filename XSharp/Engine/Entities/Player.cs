@@ -125,7 +125,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         sequence.AddFrame(8, 11, 46, 21, 30, 42);
         sequence.AddFrame(8, 8, 84, 24, 30, 39);
         sequence.AddFrame(8, 5, 120, 27, 30, 36);
-        sequence.AddFrame(8, 3, 156, 28, 30, 34);
+        sequence.AddFrame(8, 3, 156, 28, 30, 35);
         sequence.AddFrame(8, 1, 191, 31, 30, 32, 3);
 
         sequence = spriteSheet.AddFrameSquence("Stand");
@@ -339,7 +339,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         sequence = spriteSheet.AddFrameSquence("TakingDamage");
         sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
         sequence.Hitbox = HITBOX;
-        sequence.AddFrame(6, 1, 478, 157, 25, 36, 4);
+        sequence.AddFrame(6, 1, 478, 157, 26, 36, 4);
         sequence.AddFrame(10, -1, 509, 159, 29, 34, 1);
         sequence.AddFrame(10, -1, 543, 159, 29, 34, 1);
         sequence.AddFrame(11, 9, 578, 149, 32, 48, 2);
@@ -347,15 +347,15 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         sequence.AddFrame(11, 11, 654, 149, 32, 48, 2);
         sequence.AddFrame(10, 1, 692, 159, 29, 34, 2);
         sequence.AddFrame(11, 11, 727, 149, 32, 48, 2);
-        sequence.AddFrame(12, -1, 768, 159, 31, 34, 1);
+        sequence.AddFrame(10, -1, 770, 159, 29, 34, 1);
         sequence.AddFrame(10, 1, 804, 158, 29, 35, 1);
         sequence.AddFrame(10, -1, 509, 159, 29, 34, 8);
-        sequence.AddFrame(6, 1, 478, 157, 25, 36, 2);
+        sequence.AddFrame(6, 1, 478, 157, 26, 36, 2);
 
         sequence = spriteSheet.AddFrameSquence("Dying");
         sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
         sequence.Hitbox = HITBOX;
-        sequence.AddFrame(6, 1, 478, 157, 25, 36, 30);
+        sequence.AddFrame(6, 1, 478, 157, 26, 36, 30);
 
         sequence = spriteSheet.AddFrameSquence("Victory");
         sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
@@ -371,7 +371,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
         sequence.Hitbox = HITBOX;
         sequence.AddFrame(8, 1, 191, 31, 30, 32, 3);
-        sequence.AddFrame(8, 4, 156, 28, 30, 34);
+        sequence.AddFrame(8, 4, 156, 28, 30, 35);
         sequence.AddFrame(8, 5, 120, 27, 30, 36);
         sequence.AddFrame(8, 8, 84, 24, 30, 39);
         sequence.AddFrame(8, 11, 46, 21, 30, 42);

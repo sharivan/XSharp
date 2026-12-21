@@ -8,6 +8,27 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    [Theory]
+    [InlineData(OriginalGame.X1, 5, 13, 141)]
+    [InlineData(OriginalGame.X2, 478, 16, 201)]
+    [InlineData(OriginalGame.X3, 956, 16, 362)]
+    public void HurtLayersUseTheirOwnPanelWithoutSamplingAdjacentPoses(OriginalGame game, int left, int top, int height)
+    {
+        var hurt = new Box(490, 174, 478, 157, 26, 36);
+        foreach (var (slot, row) in new[] { (ArmorParts.Helmet, 0), (ArmorParts.Arms, 1), (ArmorParts.Legs, 2), (ArmorParts.Body, 3) })
+        {
+            Assert.True(ArmorSpriteAtlas.TrySource(hurt, slot, game, out var frame));
+            Assert.Equal(new Vector(left, 1845 + row * height + top), frame.LeftTop);
+            Assert.Equal(hurt.Mins, frame.Mins);
+            Assert.Equal(hurt.Maxs, frame.Maxs);
+        }
+        var shock = new Box(594, 174, 578, 149, 32, 48);
+        Assert.True(ArmorSpriteAtlas.TrySource(shock, ArmorParts.Helmet, game, out var flash));
+        Assert.Equal(32, flash.Width.Floor());
+        Assert.Equal(48, flash.Height.Floor());
+        Assert.Equal(shock.Mins, flash.Mins);
+    }
+
     [Fact]
     public void GigaNativePosesKeepAllFiveLayersOnTheSamePivotWithoutRenderTimeFrameCreation()
     {

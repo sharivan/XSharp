@@ -22,6 +22,63 @@ namespace XSharp.Render.Tests;
 public sealed class Dx9SpriteImageTests
 {
     [Fact]
+    public void FrostShieldUsesAnchoredWeaponPixelsFromTheMovie()
+    {
+        WithDevice((engine, device) =>
+        {
+            using var sheet = engine.NewSheet();
+            using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory,
+                "../../../../XSharp/Assets/Sprites/X/Weapons.png"));
+            sheet.CurrentTexture = engine.CreateImageTextureFromStream(stream);
+            BaseEngine.AddFrostShieldFrames(sheet);
+            sheet.ReleaseCurrentTexture();
+            var sequence = sheet.GetFrameSequence("Original");
+            Assert.Equal(63, sequence.Count);
+            // Frost Shield.bk2, BSNESv115+. Hash opaque samples in native local
+            // coordinates and RGB555, undoing the horizontal flip for right shots.
+            void Check(int index, string expected)
+            {
+                var frame = sequence[index];
+                var box = frame.BoundingBox;
+                var texture = (DX9Texture) frame.Texture;
+                using var source = texture.GetSurfaceLevel(0);
+                using var readback = Surface.CreateOffscreenPlain(device, texture.Width, texture.Height, SharpDX.Direct3D9.Format.A8R8G8B8, Pool.SystemMemory);
+                Surface.FromSurface(readback, source, Filter.None, 0);
+                var data = readback.LockRectangle(LockFlags.ReadOnly);
+                try
+                {
+                    using var pixels = new MemoryStream();
+                    for (int y = 0; y < box.Height.Floor(); y++)
+                    for (int x = 0; x < box.Width.Floor(); x++)
+                    {
+                        int pixel = Marshal.ReadInt32(data.DataPointer + y * data.Pitch + x * 4);
+                        if ((pixel >> 24) == 0) continue;
+                        pixels.WriteByte(unchecked((byte)(x + box.Left.Floor())));
+                        pixels.WriteByte(unchecked((byte)(y + box.Top.Floor())));
+                        pixels.WriteByte((byte)((pixel >> 19) & 31));
+                        pixels.WriteByte((byte)((pixel >> 11) & 31));
+                        pixels.WriteByte((byte)((pixel >> 3) & 31));
+                    }
+                    Assert.Equal(expected, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(pixels.ToArray())));
+                }
+                finally { readback.UnlockRectangle(); }
+            }
+            Check(6, "AFC80E5D0FDC012837B9D2B75500D88141FD4392740CF7DBA9A4F15EB8136270");
+            Check(0, "1080B9358AEBC5BA417A7402B8348059DAF4C9FBB3A4C743600B2AEE8F2A4F39");
+            Check(14, "52930367DF365D5B4D95637EE5E0C1B107B8FD6D5598328DAC39F0342ED55849");
+            Check(24, "45D7C907CE4EC49199E439A78EFF2CEAC7566A782222482082CE5A0DB7189B49");
+            Check(41, "B4ECD77E3D76D60A0C8007D19859976086220741E120A314699A9B15E66D9BE5");
+            Check(42, "31FA6FFD725B767B2991E6BEE8E670803034BE5537CBB83AE5FDF8D94B7DC143");
+            Check(43, "FCAD3FBC957DE2FA05C0886979A7DC9DE42A4D94B650790AA00845CFD86D485A");
+            Check(44, "4758F7D06EF74D28ABB9B26DE67DC9761455A0BD0A160DB2F335A7A7B39580FB");
+            Check(50, "DC70BFD45211B635077476A34FFDDE091C6937904F9B0E8EEC5943DCD07F2AC6");
+            Check(51, "F8786E2E4F17BE5CFE1B745A9AEEC2031DD9755312D307B14497E0377B0D5E82");
+            Check(52, "2E7C47A2C0A6958FB1F63FEB879D85E53132814B616553F51C7F5547C4AFF6B6");
+            Check(53, "6C63C69F98F0CFF73E75727DE913E040108941BCBCDF9F7991971184EBC3A91D");
+        });
+    }
+
+    [Fact]
     public void IntroCarrierClampKeepsTenIndexedPosesAtTheCarrierPivot()
     {
         WithDevice((engine, device) =>
@@ -348,6 +405,42 @@ public sealed class Dx9SpriteImageTests
     }
 
     [Fact]
+    public void DamagePosesKeepConnectedPixelsWithinEveryArmorCrop()
+    {
+        WithDevice((engine, _) =>
+        {
+            using var stream = engine.OpenAssetForPrecache("Sprites.X.ArmorAtlas.png");
+            using var bitmap = new System.Drawing.Bitmap(stream);
+            bool Visible(int x, int y)
+            {
+                var pixel = bitmap.GetPixel(x, y);
+                return Array.IndexOf(XSharp.Engine.Entities.Player.PALETTE, new Color(pixel.R, pixel.G, pixel.B, pixel.A)) > 0;
+            }
+            XSharp.Math.Fixed.Geometry.Box[] poses =
+            [
+                new(478, 157, 26, 36), new(509, 159, 29, 34), new(543, 159, 29, 34), new(578, 149, 32, 48),
+                new(616, 159, 31, 34), new(654, 149, 32, 48), new(692, 159, 29, 34), new(727, 149, 32, 48),
+                new(770, 159, 29, 34), new(804, 158, 29, 35)
+            ];
+            foreach (var pose in poses)
+            foreach (var game in new[] { OriginalGame.X1, OriginalGame.X2, OriginalGame.X3 })
+            foreach (var part in new[] { ArmorParts.Helmet, ArmorParts.Arms, ArmorParts.Legs, ArmorParts.Body })
+            {
+                Assert.True(ArmorSpriteAtlas.TrySource(pose, part, game, out var crop, pose));
+                int l = crop.Left.Floor(), r = crop.Right.Floor(), t = crop.Top.Floor(), b = crop.Bottom.Floor();
+                for (int y = t - 1; y <= b; y++)
+                for (int x = l - 1; x <= r; x++)
+                {
+                    if (x >= l && x < r && y >= t && y < b || !Visible(x, y)) continue;
+                    for (int j = System.Math.Max(t, y - 1); j <= System.Math.Min(b - 1, y + 1); j++)
+                    for (int i = System.Math.Max(l, x - 1); i <= System.Math.Min(r - 1, x + 1); i++)
+                        Assert.False(Visible(i, j), $"{game} {part} {pose} clipped at {x},{y}");
+                }
+            }
+        });
+    }
+
+    [Fact]
     public void NativeArmAndUpwardPoseCropsPreserveTheirIndexedPixelsAndOriginalPivot()
     {
         WithDevice((engine, device) =>
@@ -371,7 +464,13 @@ public sealed class Dx9SpriteImageTests
             foreach (var frame in new[] { layers.Base, layers.Arms, layers.Legs, layers.Body })
             {
                 var box = frame.SourceBox;
-                Assert.Equal(NativeArmorPoseAtlas.Poses[pose].Mins, box.Mins);
+                var expectedMins = NativeArmorPoseAtlas.Poses[pose].Mins;
+                if (pose is { Game: OriginalGame.X2, Image: 97 or 98 } && ReferenceEquals(frame, layers.Base))
+                {
+                    expectedMins -= new XSharp.Math.Fixed.Geometry.Vector(0, 1);
+                    Assert.Equal(NativeArmorPoseAtlas.Poses[pose].Height + 1, box.Height);
+                }
+                Assert.Equal(expectedMins, box.Mins);
                 var data = frame.Texture.LockRectangle();
                 int opaque = 0;
                 try
@@ -525,7 +624,7 @@ public sealed class Dx9SpriteImageTests
     [InlineData(137, 261, 26, 48)]
     [InlineData(34, 341, 38, 26)]
     [InlineData(115, 341, 48, 26)]
-    [InlineData(478, 157, 25, 36)]
+    [InlineData(478, 157, 26, 36)]
     public void ArmorLayersRemainVisibleAndMatchTheAtlasThroughRealIndexedGpuCrops(int left, int top, int width, int height)
     {
         WithDevice((engine, device) =>

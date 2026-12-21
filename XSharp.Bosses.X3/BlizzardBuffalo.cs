@@ -20,6 +20,10 @@ public sealed class BlizzardBuffalo : Boss, ICameraShakeSource
 {
     private const string Overlay = "Overlay-5F";
 
+    protected override string DamageFlashPaletteName => BlizzardBuffaloAtlas.Sheet + ".Hit";
+
+    protected override int? DamageFlashTicks => Control.FlashTicks;
+
     [Precache]
     internal static void Precache()
     {

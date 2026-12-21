@@ -20,6 +20,8 @@ public sealed class GravityBeetle : Boss, ICameraShakeSource
 {
     internal const string Overlay = "Overlay-5A";
 
+    protected override int? DamageFlashTicks => Control.RecoveryTicks;
+
     [Precache]
     internal static void Precache()
     {

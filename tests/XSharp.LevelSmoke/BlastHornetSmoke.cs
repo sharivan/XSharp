@@ -230,6 +230,16 @@ internal static class BlastHornetSmoke
                 Require(boss.Health == hp - 1 && boss.Control.Health == hp - 1 &&
                     (hp == 1 || boss.Control.Receiver == 1 && boss.Control.FlashTicks > 0),
                     "Unexpected X3 buster damage or missing flash receiver.");
+                if (hp > 1)
+                {
+                    Require(boss.Palette.Name == "X3.BlastHornet.Hit", "No immediate damage flash.");
+                    for (int i = 0; i < 4; i++)
+                    {
+                        Tick();
+                        string expected = (player.X3LogicCounter & 2) == 0 ? "X3.BlastHornet.Hit" : "X3.BlastHornet";
+                        Require(boss.Palette.Name == expected, $"Wrong damage bank at {player.X3LogicCounter}.");
+                    }
+                }
             }
         }
 

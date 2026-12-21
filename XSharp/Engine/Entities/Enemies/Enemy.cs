@@ -112,6 +112,7 @@ public abstract partial class Enemy : Sprite
         Engine.PrecachePalette("flashingPalette", FLASHING_PALETTE);
     }
 
+    protected virtual bool UsesSingleHitFlash => true;
     private string lastPaletteName;
     private bool flashing;
 
@@ -265,7 +266,7 @@ public abstract partial class Enemy : Sprite
 
         damage = GetWeaponDamage(attacker, damage);
 
-        if (AcceptShots && !flashing && PaletteName != null)
+        if (AcceptShots && !flashing && PaletteName != null && UsesSingleHitFlash)
         {
             lastPaletteName = PaletteName;
             flashing = true;

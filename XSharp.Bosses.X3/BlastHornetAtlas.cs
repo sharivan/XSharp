@@ -9,6 +9,11 @@ public static class BlastHornetAtlas
 {
     internal const string Sheet = "X3.BlastHornet";
 
+    // This sheet combines several OBJ banks. Match RGB555 to $0C:E9A0/E9C0,
+    // using the nearest opaque entry for shades unique to the sheet.
+    public static ReadOnlySpan<byte> FlashIndices =>
+        [12, 3, 3, 3, 1, 1, 11, 2, 2, 10, 10, 13, 1, 8, 11, 8, 4, 9, 8, 7, 14, 7, 5, 10, 7, 15, 14, 13, 6, 5, 13, 6, 9, 12, 5, 15, 6, 12, 5];
+
     public readonly record struct Cut(int X, int Y, int Width, int Height,
         int HotspotX, int HotspotY, bool Right = false);
 
@@ -109,6 +114,7 @@ public static class BlastHornetAtlas
         var sheet = engine.CreateSpriteSheet(Sheet, true, true);
         var frames = new Dictionary<Cut, SpriteSheet.Frame>();
         sheet.CurrentPalette = engine.PrecachePalette(Sheet, palette);
+        X3DynamicBossAtlas.PrecacheFlash(engine, Sheet, FlashIndices, palette.Length);
         sheet.CurrentTexture = engine.CreateImageTextureFromEmbeddedResource(
             typeof(BlastHornetAtlas).Assembly, "BlastHornet.png");
         try

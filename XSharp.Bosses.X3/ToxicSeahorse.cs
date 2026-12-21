@@ -19,6 +19,8 @@ public sealed class ToxicSeahorse : Boss
 {
     private const string Overlay = "Overlay-5E";
 
+    protected override int? DamageFlashTicks => Control.FlashTime;
+
     [Precache]
     internal static void Precache()
     {

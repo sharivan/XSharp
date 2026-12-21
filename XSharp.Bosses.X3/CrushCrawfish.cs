@@ -26,6 +26,8 @@ public sealed class CrushCrawfish : Boss
     public override bool ControlsDoorIntroduction => true;
     public override bool OwnsWeaponCollisionPass => true;
 
+    protected override int? DamageFlashTicks => Control.HitCooldown;
+
     [Precache]
     internal static void Precache()
     {

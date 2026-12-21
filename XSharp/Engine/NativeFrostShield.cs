@@ -177,58 +177,105 @@ public abstract partial class BaseEngine
             return;
         }
 
-        // Standalone ice facets for packages without a composed sprite atlas.
-        const int size = 48;
         var sheet = CreateSpriteSheet(FrostShieldSheet, true, true);
-        var texture = CreateAtlasSource(size * 8, size * 8);
-        sheet.CurrentTexture = texture;
-        try
-        {
-            var rect = texture.LockRectangle();
-            try
-            {
-                int[] pixels = new int[size * 8];
-                for (int y = 0; y < size * 8; y++)
-                {
-                    for (int x = 0; x < pixels.Length; x++)
-                        pixels[x] = FrostPixel(y / size * 8 + x / size, x % size - 24, y % size - 24);
-                    Marshal.Copy(pixels, 0, rect.DataPointer + y * rect.Pitch, pixels.Length);
-                }
-            }
-            finally { texture.UnlockRectangle(); }
-            var sequence = sheet.AddFrameSquence("Original");
-            for (int i = 0; i < 63; i++)
-                sequence.AddFrame(i % 8 * size, i / 8 * size, size, size, 1, i == 0);
-        }
+        sheet.CurrentTexture = CreateImageTextureFromEmbeddedResource("Sprites.X.Weapons.png");
+        try { AddFrostShieldFrames(sheet); }
         finally { sheet.ReleaseCurrentTexture(); }
     }
 
-    private static int FrostPixel(int image, int x, int y)
+    // Sprite $10, indexed by the animation scripts at $3F:8B07. Weapons.png
+    // stores the dry rocket and the forming ice as separate, overlapping cells.
+    internal static void AddFrostShieldFrames(Graphics.SpriteSheet sheet)
     {
-        var (w, h) = image switch
+        var texture = sheet.CurrentTexture;
+        // Only the loose white shards and the skid trail use a teal color key.
+        var data = texture.LockRectangle();
+        try
         {
-            >= 54 and <= 57 => (16, 23),
-            >= 50 and <= 53 => (10, 17),
-            >= 41 and <= 44 => (5 + (image - 41) * 2, 8 + (image - 41) * 3),
-            >= 35 and <= 40 => (15, 9),
-            >= 28 and <= 34 => (22, 14),
-            >= 24 and <= 27 => (8, 6),
-            >= 58 => (11, 7),
-            10 or 20 or 21 or 22 => (14, 8),
-            _ => (6 + image % 3, 7)
-        };
-        int u = System.Math.Abs(x) * 100 / w, v = System.Math.Abs(y) * 100 / h;
-        int edge = System.Math.Max(System.Math.Max(u, v), (u + v) * 2 / 3);
-        uint color = edge switch
-        {
-            > 100 => 0u,
-            > 88 => 0xFF13569F,
-            > 72 => 0xFF87EAFE,
-            _ when System.Math.Abs(x + y + image % 4) <= 1 => 0xFFFFFFFF,
-            _ when y < 0 && u < 65 => 0xFFC6F8FF,
-            _ when x < 0 => 0xFF52CEFA,
-            _ => 0xFF319AE5
-        };
-        return unchecked((int)color);
+            for (int y = 1563; y < 1653; y++)
+            {
+                int first = y < 1580 ? 857 : y >= 1637 ? 758 : 874;
+                for (int x = first; x < 874; x++)
+                {
+                    var pixel = data.DataPointer + y * data.Pitch + x * 4;
+                    if (Marshal.ReadInt32(pixel) == unchecked((int)0xFF206060))
+                        Marshal.WriteInt32(pixel, 0);
+                }
+            }
+        }
+        finally { texture.UnlockRectangle(); }
+
+        var frames = sheet.AddFrameSquence("Original");
+        void Cell(int x, int y, int width, int height, int pivotX, int pivotY)
+            => frames.AddFrame(pivotX, pivotY, x, y, width, height, 1, frames.Count == 0);
+
+        Cell(468, 1488, 20, 11, 4, 6); // 00
+        Cell(493, 1488, 28, 11, 4, 6);
+        Cell(558, 1496, 38, 15, 30, 8);
+        Cell(600, 1497, 38, 13, 30, 7);
+        Cell(642, 1496, 38, 15, 30, 8);
+        Cell(684, 1496, 32, 15, 27, 8);
+        Cell(450, 1488, 12, 11, 4, 6);
+        Cell(720, 1496, 32, 15, 27, 8);
+        Cell(756, 1496, 32, 15, 27, 8);
+        Cell(792, 1496, 32, 15, 27, 8);
+        Cell(828, 1496, 32, 15, 27, 8);
+        frames.Add(frames[1]);
+        Cell(864, 1491, 8, 8, 4, 4); // 12, shard
+        frames.Add(frames[0]);
+        Cell(608, 1478, 30, 15, 22, 8);
+        frames.Add(frames[0]);
+        frames.Add(frames[0]);
+        frames.Add(frames[1]);
+        frames.Add(frames[0]);
+        frames.Add(frames[12]);
+        frames.Add(frames[0]);
+        frames.Add(frames[1]);
+        Cell(526, 1488, 28, 11, 4, 6);
+        Cell(731, 1637, 23, 16, 12, 9);
+        Cell(444, 1535, 11, 12, 5, 6); // 24, falling core
+        Cell(459, 1535, 11, 12, 5, 6);
+        Cell(474, 1535, 15, 12, 7, 6);
+        Cell(493, 1535, 15, 13, 7, 7);
+        Cell(443, 1555, 47, 32, 23, 26);
+        Cell(494, 1556, 45, 31, 22, 25);
+        Cell(543, 1555, 47, 32, 23, 26);
+        Cell(594, 1553, 46, 31, 22, 26);
+        Cell(644, 1553, 47, 31, 23, 26);
+        Cell(695, 1553, 47, 31, 23, 26);
+        Cell(797, 1553, 47, 31, 23, 26);
+        Cell(511, 1524, 31, 24, 15, 18); // 35, dry ground
+        Cell(546, 1525, 29, 23, 14, 17);
+        Cell(579, 1524, 31, 24, 15, 18);
+        Cell(614, 1523, 31, 21, 15, 18);
+        Cell(649, 1523, 31, 21, 15, 18);
+        Cell(684, 1523, 31, 21, 15, 18);
+        Cell(440, 1608, 55, 56, 28, 29); // 41, charge
+        Cell(500, 1616, 39, 40, 20, 21);
+        Cell(546, 1619, 34, 35, 17, 18);
+        Cell(585, 1623, 27, 26, 14, 14);
+        // The sheet lacks the unused selector 11. Keep the corresponding
+        // formation cells in these slots so later image numbers stay stable.
+        for (int i = 41; i <= 44; i++) frames.Add(frames[i]);
+        frames.Add(frames[44]);
+        Cell(616, 1629, 12, 15, 7, 8); // 50, arm shield
+        Cell(640, 1625, 19, 23, 11, 12);
+        Cell(664, 1621, 27, 31, 16, 16);
+        Cell(698, 1621, 27, 31, 16, 16);
+        Cell(758, 1610, 16, 24, 8, 12);
+        Cell(776, 1602, 24, 32, 12, 16);
+        Cell(802, 1588, 32, 44, 16, 20);
+        Cell(836, 1588, 32, 44, 16, 20);
+        Cell(758, 1637, 25, 16, 0, 8); // 58, detached shield trail
+        Cell(784, 1637, 24, 16, 0, 8);
+        Cell(810, 1637, 24, 16, 0, 8);
+        Cell(836, 1637, 32, 16, 0, 8);
+        Cell(857, 1563, 8, 8, 4, 4);
+
+        var ice = sheet.AddFrameSquence("RocketIce");
+        ice.AddFrame(22, 8, 566, 1478, 16, 15, 1);
+        ice.AddFrame(22, 8, 650, 1478, 16, 15, 1);
+        foreach (int x in new[] { 692, 728, 764, 836 })
+            ice.AddFrame(19, 6, x, 1480, 24, 11, 1);
     }
 }

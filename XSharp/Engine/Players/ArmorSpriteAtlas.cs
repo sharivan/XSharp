@@ -126,6 +126,28 @@ public static class ArmorSpriteAtlas
                 return false;
             }
             offset = (column - sourceColumn, 1845 + layer * panelHeight - sourceTop);
+            // The damage row uses X2 coordinates in X[small]. Its equivalents
+            // in X.png have different gutters, even for otherwise identical poses.
+            if (sourceColumn == 473 && sourceTop == 141 && y >= 149 && source.Bottom <= 197)
+            {
+                int localX = x - sourceColumn;
+                int left = family switch
+                {
+                    0 => localX switch
+                    {
+                        5 => 5, 36 => 36, 70 => 71, 105 => 108, 143 => 147,
+                        181 => 184, 219 => 222, 254 => 257, 297 => 294, 331 => 333,
+                        _ => localX
+                    },
+                    1 => localX,
+                    _ => localX + 4
+                };
+                offset += new Vector(left - localX, family == 0 ? -3 : 0);
+                poseCell = source;
+            }
+            // The X2 helmet extends a row above the blue wall-shot poses.
+            if (family == 1 && layer == 0 && y == 241 && x is 867 or 911)
+                poseCell = new Box(x, y - 1, source.Width, source.Height + 1);
         }
         result = new Box(source.Origin + offset, poseCell.LeftTop - source.Origin, poseCell.RightBottom - source.Origin);
         return true;

@@ -80,6 +80,7 @@ public abstract partial class Sprite : Entity, IRenderable
     private bool blinking;
     private int blinkFrames;
     private int blinkFrameCounter = 0;
+    protected int BlinkAge => blinkFrameCounter;
 
     private EntitySet<Sprite> touchingSpritesLeft;
     private EntitySet<Sprite> touchingSpritesUp;

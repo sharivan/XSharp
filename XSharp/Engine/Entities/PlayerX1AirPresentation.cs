@@ -14,7 +14,7 @@ public partial class Player
     {
         get
         {
-            if (!UsesOriginalAscentExit || WallJumping)
+            if (!UsesOriginalAscentExit || WallJumping || armorAirDashMotionPrepared || armorAirDashControl?.Active == true)
                 return null;
             int age;
             if (Falling && !initializeFallAfterTransition)

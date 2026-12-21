@@ -8,6 +8,16 @@ namespace XSharp.Bosses.X3;
 /// <summary>Load the authored pose origins and indexed colors during level precache only.</summary>
 internal static class X3DynamicBossAtlas
 {
+    internal static void PrecacheFlash(BaseEngine engine, string name, ReadOnlySpan<byte> indices, int size)
+    {
+        if (indices.Length != size - 1) throw new InvalidDataException($"Invalid flash mapping for {name}.");
+        var colors = new Color[size];
+        colors[0] = Color.Transparent;
+        for (int i = 1; i < size; i++)
+            colors[i] = XSharp.Engine.Entities.Enemies.Enemy.FLASHING_PALETTE[indices[i - 1]];
+        engine.PrecachePalette(name + ".Hit", colors);
+    }
+
     private sealed record Art(string Game, int EventId, string RomSha1, int AssemblyId, int GraphicsId,
         int PaletteIndex, int[][] Palette, Frame[] Frames);
     private sealed record Frame(int Left, int Top, int Width, int Height, int OriginX, int OriginY);

@@ -6,6 +6,57 @@ namespace XSharp.Tests;
 
 public sealed class X3BossSnapshotTests
 {
+    private sealed class SourceFactAttribute : FactAttribute
+    {
+        public SourceFactAttribute()
+        {
+            if (!File.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")))
+                Skip = "Set XSHARP_TEST_ROM_X3 to the supplied X3 image.";
+        }
+    }
+
+    [SourceFact]
+    public void DamagePaletteAndGlobalClockBranchMatchX3()
+    {
+        var rom = XSharp.Tools.Enemies.RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        // Read $09CC, shift twice, skip restoring $38 if carry is clear.
+        byte[] branch = [0xAD, 0xCC, 0x09, 0x4A, 0x4A, 0x90, 0x04, 0xA5, 0x38, 0x04, 0x11, 0xC6, 0x37];
+        for (int i = 0; i < branch.Length; i++)
+            Assert.Equal((int)branch[i], rom.Number(0x02DF71 + i, 1));
+
+        var palette = XSharp.Engine.Entities.Enemies.Enemy.FLASHING_PALETTE;
+        Assert.Equal(16, palette.Length);
+        for (int i = 1; i < palette.Length; i++)
+        {
+            var color = palette[i];
+            int rgb555 = (color.R >> 3) | ((color.G >> 3) << 5) | ((color.B >> 3) << 10);
+            Assert.Equal(rom.Number(0x0CB100 + 2 * i, 2), rgb555);
+        }
+    }
+
+    [Fact]
+    public void X3BossFlashFollowsTheGlobalClockAndKeepsEveryOpaqueIndexVisible()
+    {
+        var boss = typeof(XSharp.Engine.Entities.Enemies.Bosses.Boss);
+        var actors = typeof(BlastHornet).Assembly.GetTypes().Where(type => !type.IsAbstract && boss.IsAssignableFrom(type)).ToArray();
+        Assert.Equal(8, actors.Length);
+        foreach (var type in actors)
+            Assert.Equal(XSharp.Engine.Content.OriginalGame.X3, XSharp.Engine.Entities.Enemies.Enemy.GetDefaultSoundGame(type));
+
+        for (int first = 0; first < 256; first++)
+        for (int tick = 0; tick <= 60; tick++)
+        {
+            var clock = unchecked((byte)(first + tick));
+            bool white = tick == 0 || tick < 60 && clock % 4 < 2;
+            Assert.Equal(white, XSharp.Engine.Entities.Enemies.Bosses.Boss.X3FlashVisible(60 - tick, tick == 0, clock));
+        }
+        foreach (var indices in new[] { BlastHornetAtlas.FlashIndices.ToArray(), BlizzardBuffaloAtlas.FlashIndices.ToArray() })
+        {
+            Assert.Equal(39, indices.Length);
+            Assert.All(indices, index => Assert.InRange((int)index, 1, 15));
+        }
+    }
+
     private static void Repeat(int ticks, Action update)
     {
         for (int i = 0; i < ticks; i++)

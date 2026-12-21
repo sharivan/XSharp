@@ -119,8 +119,16 @@ The inventory stores 256 units per point. Base costs are 256 and 768.
 checks travel, charge release, a mid-shield save and restore, facing,
 child expiry and debits with muted audio.
 
-The fallback sheet uses procedural ice facets when the package lacks
-`Weapons/X3/FrostShieldX3.json`. Projectile interception uses IEnemyProjectile
+When the package lacks `Weapons/X3/FrostShieldX3.json`, XSharp now uses
+the existing `Sprites.X.Weapons.png` sheet, including the separate ice
+overlay on forming rockets. No image files were created or changed.
+FrostShieldUsesAnchoredWeaponPixelsFromTheMovie checks GPU readback against
+opaque pixel coordinates and RGB555 samples from the supplied Frost Shield
+movie (BSNESv115+, normal speed) for images 0, 6, 14, 24, 41..44 and 50..53.
+This does not establish complete silhouette, trail or underwater parity.
+The unused selector 11 lacks dedicated cells on this sheet.
+
+Projectile interception uses IEnemyProjectile
 on shared shots and native contacts. See the slot tests below. The muted X3 stage 04 smoke covers submerged travel, bubbles,
 charged rise, bobbing and slot retirement after all fragments disappear.
 Exact response groups, cosmetic effects, original underwater timing, audio
