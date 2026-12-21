@@ -25,9 +25,9 @@ namespace XSharp.Engine
                 throw new InvalidDataException($"Load {start.Game} stage {start.Stage} before importing this movie.");
             if (Player is not { Alive: true, Dying: false } player || player.State != PlayerState.STAND)
                 throw new InvalidDataException("Wait until the player is standing before importing a movie.");
-            // During the interrupted stage load $BCF still belongs to the
-            // previous scene. $80:E68E installs the checkpoint before X exists.
-            if (start.LoadingIntro)
+            // The interrupted load still has the previous scene's HP.
+            // X1 $80:E68E and X3 $00:E5CC install the checkpoint before spawning X.
+            if (start.LoadingCheckpoint)
             {
                 if (CurrentCheckpoint?.Point != 0 || start.HealthCapacity is < 16 or > 32 ||
                     CurrentCheckpoint.CameraPos != new Vector(start.CameraX, start.CameraY))
@@ -201,7 +201,7 @@ namespace XSharp.Engine
             EquipArmor(start.Armor);
             PlayerMaxHealthOverride = start.HealthCapacity;
             player.ApplyBizHawkPlayer(start, position);
-            player.Health = start.LoadingIntro ? start.HealthCapacity : start.HP;
+            player.Health = start.LoadingCheckpoint ? start.HealthCapacity : start.HP;
             RNG.UpdateSeed(BinaryPrimitives.ReadUInt16LittleEndian(ram[(start.PlayerSlot - 2)..]));
             Camera.SetOrigin(new Vector(start.CameraX, cameraY) + new Vector(Camera.Width, Camera.Width) * FixedSingle.HALF, false);
             Camera.StopMoving();
@@ -229,7 +229,11 @@ namespace XSharp.Engine
                 RestoreX3Terrain(ram);
                 RestoreX3SmallEffects(ram);
             }
+            if (start.Game == OriginalGame.X3 && start.ReadyFrames > 0 && !start.LoadingCheckpoint)
+                RestoreX3SmallEffects(ram);
             RestartImportedCameraEvents(restored);
+            if (start.LoadingCheckpoint && start.Game == OriginalGame.X3)
+                PrepareX3OpeningPalettes();
             if (enemies != null && start.PlayerInitialized)
                 RestoreX1DynamicLines(ram);
             RefreshImportedHudOrigins();

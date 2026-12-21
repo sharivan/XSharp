@@ -403,6 +403,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     private bool jumping;
     private int jumpingFrames;
     private bool immediateWalkingJump;
+
+    // $3F:CF03 advances on launch, excluding the prepared jump update.
+    private int JumpScriptAge => jumpingFrames - (immediateWalkingJump ? 0 : 1);
+    private bool X3JumpScript => Physics is MegaManX3PhysicsProfile && jumping && NormalJumping;
     private bool dashReleased;
     private bool teleporting;
 
@@ -419,7 +423,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     private byte spawnCollisionUpdatesRemaining;
 
     private bool LatchTeleportContact => Physics is StrictMegaManXPhysicsProfile ||
-        Physics is MegaManX2PhysicsProfile && SpawnCollisionDelay != 0;
+        Physics is MegaManX2PhysicsProfile or MegaManX3PhysicsProfile && SpawnCollisionDelay != 0;
 
     /// <summary>Checkpoint telDwn countdown for the next descent. A custom spawn can leave it at zero.</summary>
     public byte SpawnCollisionDelay
@@ -1943,6 +1947,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
                 if (LatchTeleportContact)
                 {
+                    // X3 $04:9216 decrements +64 then tests bit 2 of +5E.
                     // X2 $08:A60A/$08:C31D follows the same order as X1.
                     // $81:8A25 samples the previous contact ($5E) before
                     // movement. $81:9D67 checks the decremented $64 later
@@ -2697,6 +2702,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                 if (!Engine.TryPlayPlayerJumpSound(wallJump: false))
                                     PlaySound("X Jump");
                             }
+                            else if (X3JumpScript && JumpScriptAge >= 8 && jumpAction == GroundJumpAction.Wait)
+                            {
+                                SetState(PlayerState.GOING_UP, 0);
+                            }
                             else if (jumpAction == GroundJumpAction.Release ||
                                 Physics is StrictMegaManXPhysicsProfile && (NormalJumping || GoingUp) && Velocity.Y > 0)
                             {
@@ -3243,7 +3252,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         else if (ContainsAnimation(PlayerState.JUMP, animation, true))
         {
-            SetState(PlayerState.GOING_UP, 0);
+            if (!X3JumpScript)
+                SetState(PlayerState.GOING_UP, 0);
         }
         else if (ContainsAnimation(PlayerState.LAND, animation, true))
         {

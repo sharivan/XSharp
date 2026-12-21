@@ -17,7 +17,7 @@ public partial class Player
             if (Falling && !initializeFallAfterTransition)
                 age = x1FallGunAge;
             else if (jumping && (NormalJumping || GoingUp))
-                age = jumpingFrames - (immediateWalkingJump ? 0 : 1);
+                age = JumpScriptAge;
             else
                 return null;
             if (age <= 0)

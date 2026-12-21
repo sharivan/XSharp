@@ -10,14 +10,16 @@ public sealed class DemoController
     private readonly DemoSession session = new();
     private string recordingPath;
     private int readyFrames;
+    private bool x3Opening;
     private int openingScroll;
 
     internal void EndReady()
     {
-        if (ImportingReady && host is BaseEngine engine)
+        if (ImportingReady && !x3Opening && host is BaseEngine engine)
             engine.EndHighwayOpening();
         SetOpeningScroll(0);
         readyFrames = 0;
+        x3Opening = false;
     }
 
     // $80:99C0 fills the map above the checkpoint during forced blank.
@@ -34,7 +36,10 @@ public sealed class DemoController
     internal bool ImportingReady => readyFrames > 0;
     internal int ReadyRemaining => readyFrames == 0 ? -1 : readyFrames - Position;
     public bool PlayerDispatched => ReadyRemaining < 0;
-    public X1StageOpening? Opening => ReadyRemaining >= 0 ? new X1StageOpening(ReadyRemaining) : null;
+    internal bool ImportingX3Ready => x3Opening;
+    public X3StageOpening? X3Opening => x3Opening && ReadyRemaining >= 0 ? new X3StageOpening(ReadyRemaining) : null;
+    internal X3StageOpening? PresentedX3Opening => X3Opening.HasValue ? new X3StageOpening(ReadyRemaining + 1) : null;
+    public X1StageOpening? Opening => !x3Opening && ReadyRemaining >= 0 ? new X1StageOpening(ReadyRemaining) : null;
     // OAM and brightness are presented one video update after the controller.
     internal X1StageOpening? PresentedOpening => Opening.HasValue ? new X1StageOpening(ReadyRemaining + 1) : null;
     public DemoMode Mode => session.Mode;
@@ -89,6 +94,7 @@ public sealed class DemoController
         }
         finally { RestoringState = false; }
         readyFrames = movie.BizHawk.ReadyFrames;
+        x3Opening = readyFrames > 0 && movie.BizHawk.Game == Content.OriginalGame.X3;
         session.BeginPlayback(movie, inputsOnly: true);
     }
 
@@ -169,6 +175,8 @@ public sealed class DemoController
             return false;
         if (Opening is { } opening)
             SetOpeningScroll(opening.ScrollOffset);
+        else if (X3Opening is { } third)
+            SetOpeningScroll(third.ScrollOffset);
         return true;
     }
 

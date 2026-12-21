@@ -25,9 +25,10 @@ public sealed class PlayerVerticalIntegrationTests
     [Theory]
     [InlineData("legacy", false)]
     [InlineData("x1", false)]
+    [InlineData("x1-strict", true)]
     [InlineData("x2", true)]
-    [InlineData("x3", false)]
-    public void OnlySelectedX2TimingPreservesPreparedImpulseWithoutVerticalMotion(string name, bool prepared)
+    [InlineData("x3", true)]
+    public void GroundJumpPreparationDependsOnTheSelectedProfile(string name, bool prepared)
     {
         var player = new Probe();
         player.CapturePhysics(PlayerPhysicsProfile.FromName(name));
@@ -40,15 +41,20 @@ public sealed class PlayerVerticalIntegrationTests
         Assert.Equal(prepared ? -player.Physics.JumpSpeed : displacement.Y, player.Velocity.Y);
     }
 
-    [Fact]
-    public void FollowingPreparedUpdateAppliesGravityBeforeDisplacement()
+    [Theory]
+    [InlineData("x2", false)]
+    [InlineData("x3", false)]
+    [InlineData("x3", true)]
+    public void LaunchAppliesGravityAfterPreparationOrImmediatelyFromFullWalk(string name, bool walking)
     {
         var player = new Probe();
-        player.CapturePhysics(PlayerPhysicsProfile.MegaManX2);
+        player.CapturePhysics(PlayerPhysicsProfile.FromName(name));
         Set(player, "jumping", true);
-        Set(player, "jumpingFrames", 2);
-        player.Velocity = (0, -player.Physics.JumpSpeed);
-        Assert.Equal(FixedSingle.FromSubpixels(-1299), player.Integrate().Y);
+        Set(player, "immediateWalkingJump", walking);
+        Set(player, "jumpingFrames", walking ? 1 : 2);
+        var speed = walking ? player.Physics.WalkingSpeed : player.Physics.DashSpeed;
+        player.Velocity = (speed, -player.Physics.JumpSpeed);
+        Assert.Equal(new Vector(speed, FixedSingle.FromSubpixels(-1299)), player.Integrate(floor: walking));
     }
 
     [Fact]

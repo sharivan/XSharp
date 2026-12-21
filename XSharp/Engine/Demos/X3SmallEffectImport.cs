@@ -10,6 +10,25 @@ namespace XSharp.Engine;
 
 public abstract partial class BaseEngine
 {
+    // $00:9C09 dispatches the small effects during READY, before the
+    // first player update. Leave gameplay controllers and input suspended.
+    private void PrepareX3OpeningPalettes()
+    {
+        foreach (var actor in Entities.OfType<PaletteAnimation>().Where(p =>
+            (p.Alive || p.Spawning) && !p.MarkedToRemove && !IsInterfaceEntity(p)).ToArray())
+        {
+            EnsureImportedSpawn(actor);
+            actor.RestoreClock(0, 0, pending: true);
+        }
+    }
+
+    private void AdvanceX3OpeningPalettes()
+    {
+        foreach (var actor in Entities.OfType<PaletteAnimation>())
+            if (actor.Alive && !actor.MarkedToRemove && !IsInterfaceEntity(actor))
+                actor.AdvanceSequence();
+    }
+
     internal void RestoreX3SmallEffects(ReadOnlySpan<byte> ram)
     {
         bool hasCurrent = Entities.OfType<CurrentParticles>().Any(e => !IsInterfaceEntity(e));

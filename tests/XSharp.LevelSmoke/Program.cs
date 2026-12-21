@@ -248,6 +248,9 @@ internal static class Program
             }
             if (args.Contains("--terrain-blocks"))
                 return LevelAnimationSmoke.RunTerrainBlocks(engine);
+            const string catfishOpening = "--catfish-opening=";
+            if (args.FirstOrDefault(a => a.StartsWith(catfishOpening)) is { } openingPath)
+                return LevelAnimationSmoke.RunCatfishOpening(engine, openingPath[catfishOpening.Length..]);
             const string paletteMovie = "--catfish-palette-movie=";
             if (args.FirstOrDefault(a => a.StartsWith(paletteMovie)) is { } catfish)
                 return LevelAnimationSmoke.RunCatfishPaletteMovie(engine, args[0], catfish[paletteMovie.Length..]);

@@ -91,6 +91,70 @@ internal static class LevelAnimationSmoke
         return 0;
     }
 
+    internal static int RunCatfishOpening(BaseEngine engine, string folder)
+    {
+        for (int i = 0; i < 1200; i++)
+        {
+            BaseEngine.RunSingleFrame();
+            if (engine.Player is { Alive: true, Dying: false, State: PlayerState.STAND }) break;
+        }
+        var movie = XSharp.Engine.Demos.Bk2MovieFile.Read(Path.Combine(folder, "source.bk2"));
+        var scene = File.ReadAllBytes(Path.Combine(folder, "scene-memory.bin"));
+        Require(scene.AsSpan(0, 8192).SequenceEqual(movie.BizHawk!.LowRam.Span), "The captured start differs from the movie.");
+        engine.Demo.StartPartialPlayback(movie);
+        int word(int i, int address) => System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(scene.AsSpan(8192 * i + address));
+        var programs = engine.Entities.OfType<PaletteAnimation>().Where(p => p.Alive).ToDictionary(p => p.Program);
+        var chargeProperty = typeof(Player).GetProperty("NativeBusterChargeState",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+        for (int i = 0; i <= 301; i++)
+        {
+            if (i != 0) BaseEngine.RunSingleFrame();
+            Require(engine.Demo.Position == i, $"Input count mismatch at {i}.");
+            var ram = scene.AsSpan(i * 8192, 8192);
+            var camera = new Vector(word(i, 0x1E5D), word(i, 0x1E60));
+            Require(engine.Camera.LeftTop == camera, $"Camera at {i} is {engine.Camera.LeftTop}, expected {camera}.");
+            bool dispatched = ram[0x9D9] == 2;
+            Require(engine.Demo.PlayerDispatched == dispatched, $"Player dispatch differs at {i}.");
+            Require(engine.RNG.Value == word(i, 0x9D6), $"RNG at {i} is {engine.RNG.Value:X4}, expected {word(i, 0x9D6):X4}.");
+            if (dispatched)
+            {
+                var pos = new Vector(
+                    XSharp.Math.Fixed.FixedSingle.FromPixelsAndSubPixels(word(i, 0x9DD), ram[0x9DC]),
+                    XSharp.Math.Fixed.FixedSingle.FromPixelsAndSubPixels(word(i, 0x9E0), ram[0x9DF]));
+                var state = (ram[0x9DA], ram[0x9DB]) switch
+                {
+                    (0x22, 0 or 2) => PlayerState.SPAWN,
+                    (0x22, 4) => PlayerState.SPAWN_END,
+                    (0, _) => PlayerState.STAND,
+                    // X3 keeps 14/01 throughout the dash. The $3F:D03E sequence marks active frames.
+                    (0x14, 1) => (ram[0x9E7] & 0xC0) == 0 ? PlayerState.PRE_DASH : PlayerState.DASH,
+                    (6, 0) => PlayerState.JUMP,
+                    (6, 2) => (ram[0x9EF] & 127) == 0x19 ? PlayerState.GOING_UP : PlayerState.JUMP,
+                    _ => throw new InvalidDataException($"Unexpected player state in reference at {i}.")
+                };
+                var velocity = new Vector(XSharp.Math.Fixed.FixedSingle.FromSubpixels((short)word(i, 0x9F2)),
+                    XSharp.Math.Fixed.FixedSingle.FromSubpixels(-(short)word(i, 0x9F4)));
+                var x = engine.Player;
+                var charge = (XSharp.Engine.Players.SnesBusterChargeControl.State)chargeProperty.GetValue(x)!;
+                Require(charge.Counter == ram[0xA2F] && charge.Phase == ram[0xA30],
+                    $"Charge at {i} is {charge.Counter}/{charge.Phase}, expected {ram[0xA2F]}/{ram[0xA30]}.");
+                Require(x.Origin == pos && x.Velocity == velocity && x.State == state,
+                    $"X at {i} is {x.Origin} {x.Velocity} {x.State}, expected {pos} {velocity} {state}.");
+            }
+            foreach (int slot in new[] { 0x1818, 0x1838 })
+            {
+                if (ram[slot] == 0 || ram[slot + 1] != 4) continue;
+                int selector = ram[slot + 11];
+                var actor = programs[$"animations/palette-{selector:X2}.json"];
+                int frame = (word(i, slot + 20) - (selector == 0x35 ? 0x8466 : 0x8497)) / 3;
+                Require(actor.Alive && actor.AnimationFrame == frame && actor.Remaining == ram[slot + 19],
+                    $"Palette {selector:X2} at {i} is {actor.AnimationFrame}/{actor.Remaining}, expected {frame}/{ram[slot + 19]}.");
+            }
+        }
+        Console.WriteLine("PASS Catfish opening, camera, two palette clocks, RNG, charge and player motion through the first jump apex");
+        return 0;
+    }
+
     internal static int RunCatfishPaletteMovie(BaseEngine engine, string level, string path)
     {
         for (int i = 0; i < 1200; i++)

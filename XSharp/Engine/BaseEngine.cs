@@ -2274,12 +2274,20 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             highwayLight?.AdvanceOpening(opening);
             return false;
         }
+        if (Demo.X3Opening is { } third)
+        {
+            if (third.DispatchEffects) AdvanceX3OpeningPalettes();
+            return false;
+        }
         if (Demo.ImportingReady && Demo.ReadyRemaining is -1 or -2)
-            Player.AdvanceImportedTeleportClock();
+        {
+            if (Demo.ImportingX3Ready) AdvanceX3OpeningPalettes();
+            else Player.AdvanceImportedTeleportClock();
+        }
         if (Demo.ReadyRemaining == -1 && Demo.ImportingReady)
         {
             RNG.NextValue();
-            RNG.NextValue();
+            if (!Demo.ImportingX3Ready) RNG.NextValue();
             Player.BeginImportedTeleport();
             highwayLight?.Control.Advance(Camera.Left.Floor());
             Player.Velocity = Vector.NULL_VECTOR;
@@ -2289,7 +2297,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             RNG.NextValue();
             Player.Velocity = Player.Physics.TeleportSpeed * Vector.DOWN_VECTOR;
-            Player.AdvanceImportedX1SpawnCharge(keys);
+            if (!Demo.ImportingX3Ready) Player.AdvanceImportedX1SpawnCharge(keys);
             return false;
         }
 
@@ -3427,12 +3435,17 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         }
 
         var opening = Demo.PresentedOpening;
-        if (opening is { Enabled: true } banner && GameplayLayerVisible("hud"))
-            ReadyHUD.RenderOpening(this, banner.Image);
+        var third = Demo.PresentedX3Opening;
+        if (GameplayLayerVisible("hud"))
+        {
+            if (opening is { Enabled: true } banner) ReadyHUD.RenderOpening(this, banner.Image);
+            else if (third is { Enabled: true } ready) ReadyHUD.RenderOpening(this, ready.Image);
+        }
         Stage.RenderAdditionalGameplayLayers(this);
         SetRenderTarget(0, backBuffer);
-        int brightness = NativePauseStageBrightness ?? (opening.HasValue
-            ? System.Math.Min(SceneBrightness, opening.Value.Brightness) : GameplayBrightness);
+        int? openingBrightness = opening?.Brightness ?? third?.Brightness;
+        int brightness = NativePauseStageBrightness ?? (openingBrightness.HasValue
+            ? System.Math.Min(SceneBrightness, openingBrightness.Value) : GameplayBrightness);
         nativePauseStageBrightnessApplied = brightness < 15 &&
             TryDrawTextureWithSnesBrightness(stageTexture, brightness);
         if (!nativePauseStageBrightnessApplied)

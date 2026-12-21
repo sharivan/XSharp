@@ -66,6 +66,8 @@ public partial class Player
                 return;
         }
         int? poseFrame = animation == CurrentAnimation ? X1WalkingPresentationIndex : null;
+        if (animation == CurrentAnimation && X3JumpScript)
+            poseFrame = JumpScriptAge < 4 ? 0 : 3;
         if (Engine.RenderPlayerArmor(animation, target, poseFrame ?? animation.CurrentFrame))
             return;
         if (poseFrame.HasValue)

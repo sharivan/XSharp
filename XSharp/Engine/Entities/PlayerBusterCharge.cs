@@ -36,6 +36,10 @@ public partial class Player
 
     private void UpdateNativeBusterInput()
     {
+        // X3 US $04:AB4A returns for the entire $22 teleport, including
+        // its landing animation. Holding fire starts charging after control resumes.
+        if (spawning && NativeChargeGame == OriginalGame.X3)
+            return;
         if (Engine.NativeHyperChargeSelected)
         {
             UpdateHyperChargeInput();

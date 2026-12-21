@@ -295,12 +295,23 @@ try {
                         ) + $enemyAssets) @{ XSHARP_PLAYER = 'x2'; XSHARP_BUSTER = 'x2'; XSHARP_PHYSICS = 'x2' }
                     }
                     if ($stage -eq 'X3/01') {
+                        Invoke-PlayerStartupTest 'x3-hornet-spawn' (@($level, '0', '--hornet-spawn') + $enemyAssets) @{
+                            XSHARP_PLAYER = 'x3'
+                            XSHARP_BUSTER = 'x3'
+                            XSHARP_PHYSICS = 'x3'
+                        }
                         $firstLevel = Join-Path $repo 'XSharp.LevelSandbox/Assets/Levels/X1/08.xlevel'
                         $intro = Join-Path $repo 'XSharp.LevelSandbox/Assets/Levels/X2/00.xlevel'
                         Invoke-PlayerStartupTest 'room-doors-round-trip' (@(
                             $firstLevel, '0', '--room-doors', "--switch-level=$intro", "--switch-level=$level",
                             "--switch-level=$firstLevel", "--switch-level=$intro", "--switch-level=$level"
                         ) + $enemyAssets) @{ XSHARP_PLAYER = 'x3'; XSHARP_BUSTER = 'x3'; XSHARP_PHYSICS = 'x3' }
+                    }
+                    if ($stage -eq 'X3/05' -and $env:XSHARP_TEST_X3_OPENING) {
+                        $playback = @($level, '0', "--catfish-opening=$env:XSHARP_TEST_X3_OPENING") + $enemyAssets
+                        $profiles = @{ XSHARP_PLAYER = 'x3'; XSHARP_BUSTER = 'x3'; XSHARP_PHYSICS = 'x3' }
+                        Invoke-PlayerStartupTest 'catfish-opening' $playback $profiles
+                        Invoke-PlayerStartupTest 'catfish-opening-slots' ($playback + '--original-object-slots') $profiles
                     }
                     if ($stage -eq 'X3/05' -and $env:XSHARP_TEST_X3_MOVIES) {
                         foreach ($movie in 'Catfish Stage (heart tank)','Catfish Stage (climbing to body armor)',

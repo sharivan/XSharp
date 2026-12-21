@@ -541,6 +541,36 @@ public sealed class NativeLevelAnimationTests
             Assert.Equal(2 + System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(rom.AsSpan(start + id * 2)), pointers[id]);
     }
 
+    [SupportedRomFact(2)]
+    public void X3CatfishReadyAndPlayerTransitionsMatchTheUsRom()
+    {
+        var rom = File.ReadAllBytes(RomPath(2));
+        ReadOnlySpan<byte> Read(int address, int count) =>
+            rom.AsSpan(rom.Length % 32768 + (address >> 16) * 32768 + (address & 32767), count);
+        void Check(int address, string expected) =>
+            Assert.Equal(expected, Convert.ToHexString(Read(address, expected.Length / 2)));
+
+        Check(0x068910, "2B");
+        Check(0x068152, "2B4D4F515CFF");
+        for (int i = 0; i <= 25; i++)
+        {
+            var entry = Read(0x3FAAC4 + 3 * i, 3);
+            Assert.Equal(i < 12 ? 2 : i == 12 ? 10 : 8, entry[0]);
+            Assert.Equal(i == 25 ? 128 : 0, entry[1]);
+            Assert.Equal(i <= 12 ? i : i == 25 ? 12 : 12 + (i & 1), entry[2]);
+        }
+
+        Check(0x049216, "A564F002C664A55E8904F00BA9048503");
+        Check(0x3FD03E, "020036010137014237028338FDFF");
+        Check(0x04831F, "4CFEA6"); // idle
+        Check(0x0483B3, "4CFEA6"); // pre-walk
+        Check(0x048A7E, "4CFEA6"); // dash
+        Check(0x04841C, "20FEA64C5C84"); // full walk enters jump control immediately
+        Check(0x06B284, "000053054000");
+        Check(0x3FCF03, "040017040118048219FDFF");
+        Check(0x04AB4A, "A502C922D00160");
+    }
+
     private static readonly string[] RomNames = ["ShittyDash.mmx", "BestGame.mmx", "ZeroIsJegue.mmx"];
     private static string RomPath(int game) => Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X" + (game + 1)) ??
         Path.Combine(Root, "XSharp/Assets/ROMs", RomNames[game]);

@@ -117,6 +117,11 @@ public sealed class PaletteAnimation : LogicalEntity
     protected override void OnThink()
     {
         base.OnThink();
+        AdvanceSequence();
+    }
+
+    internal void AdvanceSequence()
+    {
         if (!Enabled || data == null) return;
         if (clock.Remaining == -1 && InitialDelay == 0)
         {

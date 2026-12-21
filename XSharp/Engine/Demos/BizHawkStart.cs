@@ -20,7 +20,15 @@ public sealed class BizHawkStart
     public int CameraY { get; }
     internal int PlayerSlot => Game == OriginalGame.X1 ? 0xBA8 : 0x9D8;
     public bool PlayerInitialized => LowRam.Span[PlayerSlot + 1] == 2;
-    public int ReadyFrames => Game == OriginalGame.X1 && !PlayerInitialized ? RemainingReadyFrames(LowRam.Span) : 0;
+    public int ReadyFrames => PlayerInitialized ? 0 : Game switch
+    {
+        OriginalGame.X1 => RemainingReadyFrames(LowRam.Span),
+        OriginalGame.X3 => X3StageOpening.ReadRemaining(LowRam.Span),
+        _ => 0
+    };
+
+    internal bool LoadingCheckpoint => LoadingIntro ||
+        Game == OriginalGame.X3 && ReadyFrames > 0 && LowRam.Span[0xD2] == 0;
 
     internal static int RemainingReadyFrames(ReadOnlySpan<byte> ram) => X1StageOpening.ReadRemaining(ram);
 

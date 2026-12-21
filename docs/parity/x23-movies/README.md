@@ -179,3 +179,32 @@ vertical flip bits. Positions and velocities
 use 1/256 pixels, with positive vertical speed pointing up. Camera and
 body positions are integer pixels. The seed column records the previous
 frame's RNG and final records the breakup frame's RNG.
+
+## Giant Dam opening and first jump
+
+The US X3 capture for `Catfish Stage (begin).bk2` starts during decompression.
+The saved player is uninitialized and its HP byte still belongs to the
+previous scene. The importer requires stage 05, checkpoint 00 and either a
+known decoder suspension or a valid READY cursor. Unknown transfer states
+remain unsupported. Playback uses accepted input updates, independent of
+video refresh rate. Frame zero is the initial WRAM snapshot.
+
+| Updates | Evidence |
+| --- | --- |
+| 0–2 | Task $30 has returns $B49D, $A2BE and $9B3E on the $0136 stack. The call chain starts at $00:9B3C and enters $00:A2BC and $00:B47A. The $00:B730 decoder for resource $0A has $0337, $0104 and zero output bytes left at $FB. |
+| 3–28 | $00:B1FC group 0 loads object pages $3F, $28, $11 and $C6. Their measured decode and upload budgets are 2+1, 4+3, 4+3 and 2+2 updates within the setup and completion sequence. |
+| 29–37 | $00:9B44 subtracts 256 from camera Y. $00:9B5D fills 32 pixels per update from Y 2304 back to 2560. $00:E5CC installs the checkpoint position (384, 2560) and a collision delay of $18. |
+| 38–74 | $00:84CA uses cue $2B at $06:8910. $06:8152 lists banks $4D, $4F, $51 and $5C. Transfers including the sequence use 6, 6, 18, 2 and 5 updates with acknowledgements. The importer models elapsed time only. |
+| 75–239 | Effect $0A occupies $1CF8. Brightness starts at 1 and rises every other update to 15. $00:9C09 dispatches effects from 76 and the palette clocks run from 77. READY uses $3F:AAC4, sharing the X1 timing program. The visible flag first rises at 109. Phase 4 starts at 239. |
+| 240–270 | $04:80FB dispatches state $22/00. $04:91F0 sets descent speed at 241. Movement starts at 242. X reaches Y 2719 at 261. $04:9216 reads the previous floor flags, entering $22/04 at 262 and idle at 270. |
+| 271–278 | $04:AB4A skips charge while state $22 is active. Held fire first produces phase 2 at 271. The dash at 276 keeps $14/01 while the $3F:D03E image flags distinguish startup from active motion. |
+| 279–301 | $04:8A7E jumps to $04:A6FE. $04:A74A retains speed $0375 at +$5C and loads the jump vector from $06:B284 via $04:AF67. State $06/00 sets VX zero and VY $0553 without moving. $06/02 starts motion and $3F:CF03 on the next update. Full walk calls $04:A6FE at $04:841C and enters $04:845C immediately instead. The jump switches to image $19 at 287. |
+
+Set `XSHARP_TEST_X3_OPENING` to the capture directory containing
+`source.bk2` and `scene-memory.bin`. The unit test pins the WRAM hash and
+checks the opening scheduler. The level regression compares input index,
+camera, RNG, both running palette clocks and, after dispatch, player position,
+velocity, movement state and charge through update 301. It runs with and
+without original object slots. These are partial checks. The remaining
+inputs, complete actor lifetimes, rendered pixels and audio still need
+independent verification before this movie can enter the full parity suite.

@@ -1,5 +1,5 @@
 using System;
-using System.Buffers.Binary;
+using static XSharp.Engine.Demos.StageReadySequence;
 
 using XSharp.Engine.Timing;
 
@@ -10,14 +10,9 @@ namespace XSharp.Engine.Demos;
 public readonly record struct X1StageOpening
 {
     private const int FirstScript = 0xAF76;
-    private const int LastEntry = 24;
-    private const int Delay = 32;
     private const int RowHeight = 32;
     private const int FillHeight = 256;
     private const int FillTicks = FillHeight / RowHeight + 1;
-    private const int Terminal = 1;
-    private const int FirstVisible = 12 * 2 + 10 + 12 * 8;
-    private const int Allocated = FirstVisible + Delay + 2;
     private static readonly int Music = X1TransferBudget.ForIntroMusic(0x11).HeldTicks;
     private static readonly int Fill = Allocated + Music;
     private static readonly int Graphics = Fill + FillTicks;
@@ -42,28 +37,10 @@ public readonly record struct X1StageOpening
     public int ScrollOffset => Remaining > Fill && Remaining <= Graphics
         ? -RowHeight * (Remaining - Fill - 1) : 0;
 
-    // $AF:AF76..AFC1. The terminal opcode repeats image 12 once before
-    // $81:F091 releases the HUD. The first update consumes its own tick.
-    private static int Duration(int entry) => entry < 12 ? 2 : entry == 12 ? 10 : 8;
-
     internal X1StageOpening(int remaining)
     {
         Remaining = remaining;
-        if (!Initialized)
-            return;
-
-        int entry = LastEntry + 1;
-        int ticks = 8;
-        if (remaining > Terminal)
-        {
-            ticks = System.Math.Min(remaining, FirstVisible + 1) - Terminal;
-            entry = LastEntry;
-            while (ticks > Duration(entry))
-                ticks -= Duration(entry--);
-        }
-        Ticks = ticks;
-        Script = FirstScript + 3 * entry;
-        Image = entry <= 12 ? entry : entry == LastEntry + 1 ? 12 : 12 + (entry & 1);
+        (Script, Ticks, Image) = StageReadySequence.At(remaining, FirstScript);
     }
 
     // $80:9976 -> $80:9D9E -> $80:B577. The saved task stack identifies
@@ -84,26 +61,6 @@ public readonly record struct X1StageOpening
             return 0;
         if (ram[0xD4] == 1 && ram[0x1CE8] != 0 && ram[0x1CE9] == 0 && ram[0x1CF2] == 0x0A)
             return Allocated;
-        if (ram[0x1CFE] != 0x19)
-            return 0;
-        int cursor = BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1CFC..]) - FirstScript;
-        int ticks = ram[0x1CFB];
-        if (cursor == (LastEntry + 1) * 3 && ticks == 8)
-            return Terminal;
-        if (cursor < 0 || cursor > LastEntry * 3 || cursor % 3 != 0)
-            return 0;
-        int entry = cursor / 3;
-        if (ticks == 0 || ticks > Duration(entry))
-            return 0;
-        if (entry == 0)
-        {
-            int wait = ram[0x1CF4];
-            if (wait > Delay || wait != 0 && ticks != 2)
-                return 0;
-            ticks += wait;
-        }
-        for (int i = entry + 1; i <= LastEntry; i++)
-            ticks += Duration(i);
-        return ticks + Terminal;
+        return StageReadySequence.ReadRemaining(ram[0x1CE8..], FirstScript);
     }
 }
