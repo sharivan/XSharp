@@ -258,6 +258,33 @@ player and scroll coordinates. Only the separate level test generates the
 player motion, requests and camera positions together from movie inputs.
 No measured coordinates or capture timing enter the running level.
 
+## Interrupt and gameplay clocks in X2
+
+[The X2 clock report](x2-clock-summary.csv) covers all 4,717 inputs
+from the five Moth captures. $08:8014 advances video ($09CF) and
+$08:8032 sets the pending flag ($09CE). $00:8100 waits for that
+flag before advancing the task counter ($09CB). The dispatcher
+clears it at $00:8125 or $00:812B. Gameplay increments $09CC at
+$00:CE8C. The counters can be sampled inside an ongoing task.
+
+In the neons opening, 483 to 484 and 490 to 491 advance only the
+video counter among those three counters. The former starts with
+task 3 and return $963D on the stack at $013C, inside the action
+dispatched at $00:963B. The latter already has task 2, delay 1 and
+return $9640 at the yield via $00:815F. Both have zero input lag.
+The burner opening has no such hold after player dispatch.
+
+Across the five captures, 105 updates retain both task and gameplay
+counters. All have zero input lag. Five start at the yield. At
+114 to 115 on the way to the capsule even the preceding pending
+flag is clear. During ten holds bytes within $09D8..$0A97 change.
+Five holds also change the scroll range $1E5D..$1E61. Skipping an
+entire engine update on each hold would lose these changes.
+These measurements are offline diagnostics only. No captured timing
+enters XSharp. Set `XSHARP_TEST_X2_CAPTURES` to the capture root
+and `XSHARP_TEST_ROM_X2` to the US ROM for the optional checks in
+`test_x2_clock_summary.py`.
+
 ## Interrupt and gameplay clocks in X3
 
 The first remaining Catfish opening discrepancy is a scheduler boundary.

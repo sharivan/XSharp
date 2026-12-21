@@ -1,0 +1,6 @@
+movie,inputs,dispatcherHolds,holdsAfterDispatch,inputLagDuringHolds,pendingBeforeHold,yieldedBeforeHold,playerBlockChanged,scrollBlockChanged
+Moth Stage (begin with neons),917,25,2,0,25,1,0,0
+Moth Stage (begin with burner),797,23,0,0,23,0,0,0
+Moth Stage (reaching the capsule),967,40,40,0,39,3,6,5
+Moth Stage (capsule),1468,17,17,0,17,1,4,0
+Moth Stage (slope jumps),568,0,0,0,0,0,0,0

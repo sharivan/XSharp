@@ -33,6 +33,9 @@ public abstract partial class BaseEngine
     }
     internal void PrecacheX2WaterVaporArt()=>CapsuleAtlasPresentation.Precache(this,
         "WaterVaporX2",WaterVaporSheet,0x17,32,game:"X2",category:"Weapons");
+    internal bool HasChargedSpeedBurner(Player player) =>
+        ActivePlayerWeapons(player).Any(w => w is X2SpeedBurnerWeapon { Charged: true });
+
     private bool FireSpeedBurner(Player player,bool charged)
     {
         if(player==null||player.Dying||player.NoClip||player.IsCaptured||player.MountedVehicle!=null||!CanAllocateSpinPart(player) ||

@@ -19,17 +19,35 @@ public partial class Player
         jumping=WallJumping=false;dashFrameCounter=0;baseHSpeed=Physics.WalkingSpeed;
         if(reason==SpeedBurnerExit.Jump)
         {
-            jumping=true;baseHSpeed=FixedSingle.FromSubpixels(X2SpeedBurnerDashControl.Speed);
-            Velocity=(incoming.X,-GetInitialJumpSpeed());SetState(PlayerState.JUMP,0);
-            Engine.TryPlayPlayerJumpSound(false);
+            jumping = true;
+            if (Physics is MegaManX2PhysicsProfile)
+            {
+                // $08:ACAB branches to $08:B9C8 just like a jump from $20.
+                // $08:BA14 prepares $06/00 with VX zero. The next update
+                // applies direction, gravity and the jump sound at $08:9832.
+                jumpingFrames = 1;
+                immediateWalkingJump = false;
+                baseHSpeed = Physics.DashSpeed;
+                Velocity = (0, -Physics.JumpSpeed);
+            }
+            else
+            {
+                baseHSpeed = FixedSingle.FromSubpixels(X2SpeedBurnerDashControl.Speed);
+                Velocity = (incoming.X, -GetInitialJumpSpeed());
+                Engine.TryPlayPlayerJumpSound(false);
+            }
+            SetState(PlayerState.JUMP, 0);
             return new(Velocity,Vector.NULL_VECTOR,PlayerState.JUMP);
         }
         bool grounded=reason==SpeedBurnerExit.GroundRecovery;
         // X2 AD8F installs +5C=0475. BA25/BA79 preserve that air-control
         // magnitude. Native56's transient recovery stop is a separate clock.
-        bool preserveAirSpeed=reason is SpeedBurnerExit.SupportLost or SpeedBurnerExit.AirRecovery;
-        if(preserveAirSpeed)baseHSpeed=FixedSingle.FromSubpixels(X2SpeedBurnerDashControl.Speed);
-        Velocity=grounded?Vector.NULL_VECTOR:preserveAirSpeed?incoming:incoming.YVector;
+        // $08:BA72 requests $20/00 without clearing the motion registers.
+        // The following post-dash dispatcher initializes the walking speed.
+        bool retainMotion = reason is SpeedBurnerExit.SupportLost or SpeedBurnerExit.AirRecovery ||
+            grounded && Physics is MegaManX2PhysicsProfile;
+        if (retainMotion) baseHSpeed = FixedSingle.FromSubpixels(X2SpeedBurnerDashControl.Speed);
+        Velocity = retainMotion ? incoming : grounded ? Vector.NULL_VECTOR : incoming.YVector;
         // $08:BA79 requests the same $56 recovery as a horizontal air dash.
         // Preserve +5C while the next update clears VX/VY and checks direction.
         if (reason == SpeedBurnerExit.AirRecovery)

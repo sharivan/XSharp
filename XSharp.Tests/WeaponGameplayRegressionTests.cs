@@ -94,6 +94,62 @@ public sealed partial class LadderGapPhysicsTests
         }
     }
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void SpeedBurnerGroundRecoveryRetainsRegistersThenLaunchesANormalDashJump(bool right)
+    {
+        // Moth 715..718, translated onto a flat floor. The release frame
+        // retains the dash registers but the next jump uses +5C = $0375.
+        for (int column = 5; column < 12; column++)
+            engine.World.ForegroundLayout.AddMap((column * 16, 160), XSharp.Engine.Collision.CollisionData.SOLID);
+        var player = PrepareNativeChargeHost();
+        player.CapturePhysics(PlayerPhysicsProfile.MegaManX2);
+        player.Origin = (128, 143);
+        player.ConfirmFloorContact();
+        var position = player.Origin;
+        var input = right ? Keys.LEFT : Keys.RIGHT;
+        player.PushKeys(input);
+        var incoming = new Vector(FixedSingle.FromSubpixels(right ? 1141 : -1141), FixedSingle.FromSubpixels(237));
+        var recovery = player.FinishSpeedBurnerAction(SpeedBurnerExit.GroundRecovery, incoming);
+        Assert.True(player.PostDashing);
+        Assert.Equal(Vector.NULL_VECTOR, recovery.Motion);
+        Assert.Equal(incoming, recovery.Velocity);
+        Assert.Equal(FixedSingle.FromSubpixels(1141), player.AirSpeed);
+
+        player.Tick(input | Keys.JUMP);
+        Assert.Equal(PlayerState.JUMP, player.State);
+        Assert.Equal(position, player.Origin);
+        Assert.Equal(new Vector(0, FixedSingle.FromSubpixels(-1363)), player.Velocity);
+        Assert.Equal(FixedSingle.FromSubpixels(885), player.AirSpeed);
+        player.Tick(input | Keys.JUMP);
+        var step = new Vector(FixedSingle.FromSubpixels(right ? -885 : 885), FixedSingle.FromSubpixels(-1299));
+        Assert.Equal(step, player.Velocity);
+        Assert.Equal(position + step, player.Origin);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void X2GroundBurnerJumpPreparesTheSameImpulseBeforeTheFirstAirStep(bool right)
+    {
+        var player = PrepareNativeChargeHost();
+        player.CapturePhysics(PlayerPhysicsProfile.MegaManX2);
+        player.Origin = (128, 143);
+        var input = Keys.JUMP | (right ? Keys.RIGHT : Keys.LEFT);
+        player.PushKeys(input);
+        var speed = FixedSingle.FromSubpixels(X2SpeedBurnerDashControl.Speed);
+        var jump = player.FinishSpeedBurnerAction(SpeedBurnerExit.Jump, (right ? speed : -speed, 237));
+        Assert.Equal(Vector.NULL_VECTOR, jump.Motion);
+        Assert.Equal(new Vector(0, FixedSingle.FromSubpixels(-1363)), jump.Velocity);
+        Assert.Equal(player.Physics.DashSpeed, player.AirSpeed);
+        var position = player.Origin;
+        player.Tick(input);
+        var step = new Vector(FixedSingle.FromSubpixels(right ? 885 : -885), FixedSingle.FromSubpixels(-1299));
+        Assert.Equal(step, player.Velocity);
+        Assert.Equal(position + step, player.Origin);
+    }
+
+    [Theory]
     [InlineData(SpeedBurnerExit.GroundRecovery)] [InlineData(SpeedBurnerExit.Interrupted)]
     public void SpeedBurnerGroundAndInterruptedExitDoNotGrantPermanentBurningSpeed(SpeedBurnerExit reason)
     {

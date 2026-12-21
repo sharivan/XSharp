@@ -180,5 +180,34 @@ counts remain unchanged across all dry/wet checks.
   open. The optional source-slot smoke verifies admission, not total scheduling
   or allocation equivalence with the original.
 
+## Moth recovery
+
+The US X2 recording `Moth Stage (begin with burner).bk2` runs from
+sample 0 to 797. XSharp checks movement, floor contact, controller
+state, charge and aura retirement in both object allocation modes.
+All velocities below are signed screen units of 1/256 pixel per update.
+
+- At 715 X is at (1016 + 152/256, 591 + 203/256). At 716 the
+  opposite direction ends $5E on ground. $08:AD26..AD4B dispatches
+  through $08:BA79 and $08:BA72 to $08:C664. This requests $20.00
+  without displacement. VX +1141, VY +237 and +5C = 1141 survive.
+- $08:9D85 resets +5C to 376 via $08:C669. $08:9DBB checks a new
+  jump before applying the direction. $08:B9C8 and $08:BA14 take
+  the +55 = $10 dash branch. At 717 VX is zero, VY is -1363 and
+  +5C is 885. At 718 $08:9832 and $08:BEB3 apply left and gravity.
+  VX is -885 and VY is -1299. The direct grounded burn jump via
+  $08:ACAB and $08:C3BF shares the impulse. Separate tests exercise
+  this second route in both directions.
+- At 771 X reaches (895 + 153/256, 655 + 169/256) at VY +1472.
+  Landing runs at 772..774, idle is requested at 775 and velocity
+  is zero from 776 through 797.
+- The charged aura ($17 at $10D8) enters routine $0A at 366 and
+  716 via $02:B0B9. It is hidden and harmless. $08:BBD7 still
+  observes ownership on the next player pass. $02:B102 releases
+  $0A0D and $0A55 during the weapon pass at 367 and 717. The
+  charge counter/phase reads 187/0 at 717 and 0/2 at 718.
+
+The capture does not establish complete visual or scene parity.
+
 Testing commands and startup environment options are in
 [player-weapon-testing.md](../../player-weapon-testing.md).

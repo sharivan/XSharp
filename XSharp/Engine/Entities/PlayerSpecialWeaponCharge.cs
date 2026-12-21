@@ -70,8 +70,11 @@ public partial class Player
             AdvanceWeaponFiringPoseClock();
             return;
         }
+        // $08:BBD7 reads +7D before the outgoing aura's disposal pass.
+        bool burnerHeld = Engine.SelectedSpecialWeapon?.Id == BaseEngine.SpeedBurnerWeaponId &&
+            Engine.HasChargedSpeedBurner(this);
         var result = NativeCharge.StepSpecial(PressingShot || PressedShot, PressedShot,
-            !available || TakingDamage || InputLocked, canFire, Engine.PlayerArmorEquipment.Arms != null, unchecked((byte)Engine.FrameCounter));
+            !available || TakingDamage || InputLocked || burnerHeld, canFire && !burnerHeld, Engine.PlayerArmorEquipment.Arms != null, unchecked((byte)Engine.FrameCounter));
         charging = NativeCharge.Charging; chargingFrameCounter = NativeCharge.Snapshot.Counter;
         if (result.StartSound) Engine.StartNativeChargeSound(NativeChargeGame);
         if (result.StopSound) Engine.StopNativeChargeSound(NativeChargeGame);

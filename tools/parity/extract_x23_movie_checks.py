@@ -72,6 +72,32 @@ def camera_transitions(scene, movie):
         previous = current
 
 
+def x2_clock_summary(scene, rows, movie):
+    """Count dispatcher holds, including in-progress updates across interrupts."""
+    count = len(rows) - 1
+    holds = active = lag = pending = yielded = player = camera = 0
+    memory = memoryview(scene)
+    for frame in range(1, count + 1):
+        index = frame * 8192
+        before, after = memory[index-8192:index], memory[index:index+8192]
+        if before[0x9CB] != after[0x9CB]:
+            continue
+        if (after[0x9CF] - before[0x9CF]) % 256 != 1 or before[0x9CC] != after[0x9CC]:
+            raise ValueError(f"{movie} at {frame}: unexpected X2 interrupt or gameplay clock")
+        holds += 1
+        active += int(after[0x9D9] == 2)
+        lag += int(rows[frame]["lag"])
+        pending += int(before[0x9CE] == 255)
+        # $00:963B dispatches an action, $00:963E calls the one-tick yield.
+        if before[0x30:0x32] == bytes((2, 1)) and before[0x13C:0x13E] == bytes.fromhex("4096"):
+            yielded += 1
+        elif before[0x30] != 3 or before[0x13C:0x13E] != bytes.fromhex("3d96"):
+            raise ValueError(f"{movie} at {frame}: unexpected X2 task boundary")
+        player += int(before[0x9D8:0xA98] != after[0x9D8:0xA98])
+        camera += int(before[0x1E5D:0x1E62] != after[0x1E5D:0x1E62])
+    return [movie, count, holds, active, lag, pending, yielded, player, camera]
+
+
 def clock_summary(scene, rows, movie):
     """Count observed X3 logic holds without prescribing a replay schedule."""
     count = len(rows) - 1
@@ -140,6 +166,7 @@ def task_boundaries(scene, movie):
 
 def extract(root, output):
     clocks = []
+    x2_clocks = []
     boundaries = []
     camera = []
     recovery = []
@@ -192,6 +219,8 @@ def extract(root, output):
         if game == "x3":
             clocks.append(clock_summary(scene, rows, name))
             boundaries.extend(task_boundaries(scene, name))
+        else:
+            x2_clocks.append(x2_clock_summary(scene, rows, name))
         if name.startswith("Catfish Stage"):
             camera.extend(camera_transitions(scene, name))
         manifest.append(dict(movie=meta["movie"], game=game, stage=int(rows[0]["stage"]),
@@ -449,6 +478,11 @@ def extract(root, output):
         writer = csv.writer(stream, lineterminator=chr(10))
         writer.writerow("start frame tick playerImage right routine phase image remaining visible shards timer requestedX requestedY actorX actorY".split())
         writer.writerows(shields)
+    with (output / "x2-clock-summary.csv").open("w", newline="") as stream:
+        writer = csv.writer(stream, lineterminator=chr(10))
+        writer.writerow(("movie inputs dispatcherHolds holdsAfterDispatch inputLagDuringHolds "
+                         "pendingBeforeHold yieldedBeforeHold playerBlockChanged scrollBlockChanged").split())
+        writer.writerows(x2_clocks)
     with (output / "clock-summary.csv").open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator=chr(10))
         writer.writerow("movie inputs logicHolds holdsAfterDispatch inputLagDuringHolds pendingButAdvanced".split())

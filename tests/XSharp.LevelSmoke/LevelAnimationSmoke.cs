@@ -913,7 +913,7 @@ internal static class LevelAnimationSmoke
         // Compare reviewed windows only. This is a partial scene check.
         int last = scene == null ? start.ReadyFrames + 69 : Path.GetFileNameWithoutExtension(path) switch
         {
-            "Moth Stage (begin with burner)" => 715,
+            "Moth Stage (begin with burner)" => 797,
             "Moth Stage (begin with neons)" => 483,
             _ => throw new InvalidDataException("Unknown X2 opening capture.")
         };
@@ -1085,8 +1085,20 @@ internal static class LevelAnimationSmoke
             // The heart temporarily replaces the action dispatch, preserving
             // the underlying dash and its countdown through the release tick.
             bool burning = false;
+            if (burner && ram[0x10E2] == 0x17)
+            {
+                var aura = engine.Entities.OfType<X2SpeedBurnerWeapon>()
+                    .SingleOrDefault(w => w.Charged && w.Alive && !w.MarkedToRemove);
+                Require((aura != null) == (ram[0x10D8] != 0) &&
+                    (aura != null) == (ram[0xA55] != 0), $"Speed Burner ownership differs at {i}.");
+                if (ram[0x10D9] == 0x0A)
+                    Require(aura is { Visible: false, Burning: false } && aura.Damage == 0,
+                        $"Speed Burner still active during disposal at {i}.");
+            }
             if (ram[0x9DA] is 0x18 or 0x5E)
             {
+                // +2B is the completed sweep. +5E is the preceding contact read by the controller.
+                Require(x.Landed == ((ram[0xA03] & 4) != 0), $"Burning floor contact differs at {i}.");
                 var dash = engine.Entities.OfType<X2SpeedBurnerWeapon>().SingleOrDefault(w => w.Alive && w.ControlsPlayer(x));
                 burning = x.State == PlayerState.DASH && dash != null && dash.BurningTimer == ram[0xA2A];
             }
@@ -1094,7 +1106,9 @@ internal static class LevelAnimationSmoke
             {
                 (0x22, 0 or 2) => x.State == PlayerState.SPAWN,
                 (0x22, 4) => x.State == PlayerState.SPAWN_END,
-                (0, 0) => x.Standing,
+                (0, 0 or 2) => x.Standing,
+                (0x0A, 2) => x.Landing,
+                (0x20, 0) => x.PostDashing,
                 (2, 0 or 2) => x.PreWalking && x.CurrentAnimation.CurrentFrame == ram[0x9DB] / 2,
                 (4, 2) => x.WalkingOnly,
                 (6, 0) => x.State == PlayerState.JUMP,

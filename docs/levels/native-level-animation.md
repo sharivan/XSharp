@@ -154,7 +154,7 @@ two other opening tests still end 69 updates after READY.
 ### X2 Moth movement after READY
 
 The two continuous Moth checks include sample zero and stop at 483
-(neons) and 715 (burner), respectively. The existing movie starts and
+(neons) and 797 (burner), respectively. The existing movie starts and
 low WRAM captures are the inputs. No player or camera samples are
 injected during playback.
 
@@ -247,7 +247,7 @@ The first dash smoke at 261 uses $1838. The puffs at 273 and 277 leave
 fraction $40 in $18B8 and $18D8. The palette, Item Tracer marker and
 field compete for the same small-object pool. At 456 and 461 the two
 scraps inherit Y 960.25. Checks follow their slot, type, target, velocity
-and position through 715, including suspension during the heart pickup.
+and position through 797, including suspension during the heart pickup.
 Without slot retention the test compares vertical displacement instead.
 
 Heavy scrap uses the eight enemy projectile slots. In the separate
@@ -290,10 +290,14 @@ The burner movie continues through the following X2 US observations.
   a 256-wide X2 follow view without a custom focus region. Doors
   retain their own movement control.
 
-The next reference action at 716 is $20.00 after the airborne burn
-meets ground and the player reverses direction. That recovery and
-the following jump remain outside the checked interval. The neons
-capture has repeated actor updates at 484 and 491. The reference
+At 608 the airborne burn reaches the platform lip. The current
+floor flag (+2B bit 2) becomes set at Y 591 + 203/256. The prior
+support byte +5E first sees it at 609 via $08:9436. Reversing on
+the floor requests $20.00 at 716. The following jump, landing and
+idle are covered through the last sample at 797. See the
+[recovery trace](../parity/x2-speed-burner/README.md#moth-recovery).
+
+The neons capture has repeated actor samples at 484 and 491. The reference
 gameplay clock holds while other memory changes and the input log
 alone does not identify the hold. Neither recording qualifies for
 the full-scene parity registry.

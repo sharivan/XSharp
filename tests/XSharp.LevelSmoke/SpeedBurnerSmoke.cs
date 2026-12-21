@@ -74,6 +74,9 @@ internal static class SpeedBurnerSmoke
         Clear();Tick();Tick();var stop=engine.Player.Origin;
         for(int i=0;i<20;i++)Tick();Require(engine.Player.Velocity.X==0,"Burner left an indefinite horizontal slide.");
         Require(cues.Any(c=>c.Command==0x38)&&cues.Any(c=>c.Command==0x3A),"Native fireball/dash cue missing.");
+        // The dry dash can stop against a wall (X2/01). Start the independent
+        // submerged scenario back on the clear approach, with the same terrain.
+        RestoreTrails();
         SpeedBurnerWaterSmoke.Run(engine,Tick,Capture);
         Require(cues.Any(c=>c.Command==0x39),"Native submerged firing cue missing.");
         Require(sounds==Cached("precachedSounds")&&sheets==Cached("spriteSheets"),"Speed Burner loaded an asset during gameplay.");

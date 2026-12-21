@@ -55,6 +55,10 @@ public partial class Player
             // that latches support. Remember it before returning to locomotion.
             if (sceneControlPose == PlayerState.STAND && HasFloorContact)
                 WasLanded = true;
+            // X2 $5E moves only in X, but the floor probe still writes +5E:04.
+            // The following $20 controller can jump immediately on that support.
+            if (Physics is MegaManX2PhysicsProfile && sceneControlPose is PlayerState.DASH or PlayerState.POST_DASH)
+                WasLanded = HasFloorContact;
         }
     }
 }

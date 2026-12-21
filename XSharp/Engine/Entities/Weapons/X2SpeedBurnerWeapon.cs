@@ -59,9 +59,17 @@ public sealed class X2SpeedBurnerWeapon : Weapon,INativeWeaponAttack,IX2SpeedBur
         if(Charged)
         {
             if(OwnerInvalid||!Engine.AllowSimultaneousWeaponFamilies&&Engine.SelectedSpecialWeapon?.Id!=BaseEngine.SpeedBurnerWeaponId){Kill();return;}
+            // X2 $02:B0B9 moves to disposal ($0A) on exit. $02:B102
+            // releases the charged slot on the next weapon pass.
+            if (!aura.Alive) { Kill(); return; }
             if(Engine.FrameCounter!=initializedFrame)aura.Step(dash.Active,Water(PlayerOwner.Origin),Engine.FrameCounter);
             if(aura.BubbleRequested)Engine.EmitX2WaterVapor(PlayerOwner.Origin,Direction,Layer,scatter:true);
-            if(!aura.Alive){Kill();return;}
+            if (!aura.Alive)
+            {
+                Damage = 0;
+                Visible = false;
+                return;
+            }
         }
         else if(Engine.FrameCounter!=initializedFrame)
         {

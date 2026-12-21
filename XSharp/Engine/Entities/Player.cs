@@ -982,7 +982,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         if (!Engine.Paused && UsesDeferredWorldFloorContact && WasLanded && base.Landed && Velocity.Y > 0 &&
             !(Physics.UseOriginalLandingTiming && (Landing || Standing)) &&
-            !(Physics.UseOriginalWallSlideTiming && WallSliding))
+            !(Physics.UseOriginalWallSlideTiming && WallSliding) &&
+            // An air burner can finish on the floor with a retained positive
+            // VY. $20 is already grounded and must not dispatch $0A first.
+            !(Physics is MegaManX2PhysicsProfile && PostDashing))
             OnLanded();
     }
 
@@ -2374,7 +2377,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                 // accepted dash. Holding a rejected wall-facing
                                 // request must keep the ordinary jump's +5C speed
                                 // when the engine's held-dash extension is disabled.
-                                baseHSpeed = Dashing || dashPreemptsWalkingJump || Physics.AllowHeldDashGroundJumps && PressingDash
+                                baseHSpeed = Dashing || Physics is MegaManX2PhysicsProfile && PostDashing ||
+                                    dashPreemptsWalkingJump || Physics.AllowHeldDashGroundJumps && PressingDash
                                     ? Physics.DashSpeed : Physics.WalkingSpeed;
                             }
                             else if (Physics.AllowHeldDashGroundJumps && PressingDash)
@@ -3667,6 +3671,13 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     private void UpdateOriginalPostDash()
     {
         dashFrameCounter++;
+        if (Physics is MegaManX2PhysicsProfile)
+        {
+            // $08:9D85 resets +5C, then checks jump before direction.
+            // +55 still selects the normal dash impulse via $08:B9C8.
+            if (dashFrameCounter == 1) baseHSpeed = Physics.WalkingSpeed;
+            if (dashFrameCounter < 8 && PressedJump && !BlockedUp) return;
+        }
         Direction movement = InputLocked ? Direction.NONE : Keys.HasFlag(Keys.LEFT) ? Direction.LEFT :
             Keys.HasFlag(Keys.RIGHT) ? Direction.RIGHT : Direction.NONE;
         if (movement != Direction.NONE)
