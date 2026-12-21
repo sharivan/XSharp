@@ -238,6 +238,18 @@ class NativeEventHandlersTests(unittest.TestCase):
                           (3712, -512), (3840, -1024), (3968, -2048), (4026, 0)])
         self.assertEqual(read(0x39BB9F, 17), bytes.fromhex("08 C2 30 AD E0 1F A0 40 04 4A 90 03 A0 80 04 8C 00"))
         self.assertEqual(read(0x39BBB1, 9), bytes.fromhex("A0 C0 04 4A 90 03 A0 80 04"))
+        # Player motion, foreground/background camera, then the type-2 event pool.
+        self.assertEqual(read(0x00D98B, 4), bytes.fromhex("22 00 80 04"))
+        self.assertEqual(read(0x00DA0D, 9), bytes.fromhex("20 C6 DF 20 27 DD 20 C6 E0"))
+        self.assertEqual(read(0x00DA2D, 3), bytes.fromhex("20 5D DB"))
+        self.assertEqual(read(0x00DB65, 11), bytes.fromhex("A5 00 F0 07 A5 0A 0A AA FC CF F6"))
+        dispatch = int.from_bytes(read(0x00F6CF + 2 * 14, 2), "little")
+        self.assertEqual(read(dispatch, 5), bytes.fromhex("22 61 BB 39 60"))
+        self.assertEqual(read(0x39BBC4, 25), bytes.fromhex(
+            "AD E0 09 CD 00 00 90 11 CD 02 00 B0 0C AD DD 09 20 E0 BB F0 04 22 6F DB 04"))
+        # Signed 8.8 addition directly into X, including carry to the high byte.
+        self.assertEqual(read(0x04DB86, 29), bytes.fromhex(
+            "AD DC 09 18 6D 00 00 8D DC 09 E2 20 A9 00 2C 01 00 10 01 3A 6D DE 09 8D DE 09 28 18 6B"))
         self.assertEqual(read(0x04DB77, 5), bytes.fromhex("20 23 DC F0 27"))
         self.assertEqual(read(0x04DC23, 29), bytes.fromhex(
             "AD FF 09 29 7F F0 15 AD DA 09 C9 10 F0 0E C9 12 F0 0A C9 4A F0 06 C9 4C F0 02 C9 2C 60"))

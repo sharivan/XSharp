@@ -1,4 +1,5 @@
-﻿using XSharp.Math.Fixed.Geometry;
+﻿using System.Collections.Generic;
+using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Triggers;
 
@@ -15,7 +16,19 @@ public enum PushExclusions
 [Entity("trigger_push")]
 public class TriggerPush : EntryTrigger
 {
-    internal override bool UpdateBeforePlayerMotion => true;
+    [XSharp.Serialization.NotSerializable]
+    private List<(Player Player, Vector Delta)> pendingDisplacements;
+
+    internal override bool UpdateBeforePlayerMotion => !UpdateAfterCamera;
+    public override bool UpdateAfterCamera => DisplaceAfterCamera && !PushOnce;
+
+    /// <summary>Sample continuous pushes after camera movement and displace directly, bypassing the velocity sweep.</summary>
+    [Property]
+    public bool DisplaceAfterCamera
+    {
+        get => GetConfigurationValue(nameof(DisplaceAfterCamera), false);
+        set => SetConfigurationValue(nameof(DisplaceAfterCamera), value);
+    }
 
     [Property] public Vector Push { get; set; }
     [Property] public bool OnlyMoving { get; set; }
@@ -65,8 +78,29 @@ public class TriggerPush : EntryTrigger
             return false;
 
         if (PushOnce) player.Velocity += Push;
+        else if (DisplaceAfterCamera) (pendingDisplacements ??= []).Add((player, Push));
         else player.AddExternalVelocity(Push);
         return true;
+    }
+
+    protected override void OnFrame()
+    {
+        pendingDisplacements?.Clear();
+        base.OnFrame();
+    }
+
+    protected override void OnPostThink()
+    {
+        // Sample all adjacent volumes before any of them moves the player into another strip.
+        if (pendingDisplacements is { Count: > 0 })
+        {
+            foreach (var (player, delta) in pendingDisplacements)
+                if (player.Alive && !player.MarkedToRemove && player.MountedVehicle == null &&
+                    Engine.EntityLayout(player) == Engine.EntityLayout(this))
+                    player.Origin += delta;
+            pendingDisplacements.Clear();
+        }
+        base.OnPostThink();
     }
 
     protected override void OnTrigger(Entity entity)

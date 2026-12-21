@@ -95,7 +95,7 @@ internal static class LevelAnimationSmoke
         for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
         var fields = engine.Entities.OfType<TriggerPush>().ToArray();
         const PushExclusions excluded = PushExclusions.WallJump | PushExclusions.WallSlide | PushExclusions.GroundArmFiring;
-        Require(fields.All(field => field.OnlyMoving && field.ExcludedStates == excluded), "Unexpected current filters.");
+        Require(fields.All(field => field.OnlyMoving && field.UpdateAfterCamera && field.ExcludedStates == excluded), "Unexpected current filters.");
         Require(fields.Length == 12 && fields.All(field => field.Alive), "Missing current volumes.");
         var player = engine.Player;
         player.GodMode = true;
@@ -118,6 +118,9 @@ internal static class LevelAnimationSmoke
             Require(player.Origin.X == 3750 + shift && player.Velocity.X == 0 && player.ExternalVelocity == Vector.NULL_VECTOR,
                 $"Current at {y} expected {shift}, got {player.Origin}, velocity {player.Velocity}.");
         }
+        // The native current reads the completed player coordinates, once.
+        Step(1087, -2);
+        Require(player.Origin.Y >= 1088, "The entry probe did not reach the current.");
         Step(1136, -2);
         Step(1152, -2);
         var motor = engine.Entities.OfType<Breakable>().Single(e => e.TargetName == "lower_current_motor");
@@ -136,7 +139,12 @@ internal static class LevelAnimationSmoke
         Require(fields.Where(f => f.TargetName == "lower_current").All(f => !f.Enabled), "Motor did not disable its current.");
         for (int frame = 1; frame <= 4; frame++)
         {
-            if ((frame & 1) != 0) Step(1152, 0);
+            if (frame == 1)
+            {
+                Step(1151, 0);
+                Require(player.Origin.Y >= 1152, "The exit probe did not cross into the disabled half.");
+            }
+            else if ((frame & 1) != 0) Step(1152, 0);
             else Step(1136, -2);
             foreach (var cell in cells)
                 Require(layout.GetMapFrom(cell.point) == (frame < 4 ? cell.before : cell.after),

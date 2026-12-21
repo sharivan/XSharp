@@ -45,8 +45,11 @@ public partial class CommonEnemyIntegrationTests
         Step(90, 1, 0, 3);
     }
 
-    [Fact]
-    public void PushTriggerAddsOneExternalStepAtSharedEdgesOnlyWhileMoving()
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void PushTriggerAddsOneExternalStepAtSharedEdgesOnlyWhileMoving(bool direct, bool reverse)
     {
         PrepareEventSpawning();
         var player = Target();
@@ -62,7 +65,7 @@ public partial class CommonEnemyIntegrationTests
                 ClassName = "trigger_push",
                 Properties = new
                 {
-                    origin, OnlyMoving = true, Push = new { x = x == 64 ? -0.25 : -2, y = 0 },
+                    origin, OnlyMoving = true, DisplaceAfterCamera = direct, Push = new { x = x == 64 ? -0.25 : -2, y = 0 },
                     Hitbox = new { origin, mins = new { x = 0, y = 0 }, maxs = new { x = 64, y = 64 } }
                 }
             }));
@@ -71,19 +74,32 @@ public partial class CommonEnemyIntegrationTests
         foreach (var action in LevelEntityLoader.Prepare(LevelPackage.Read(archive))) action(engine);
         var fields = engine.Entities.OfType<TriggerPush>().OrderBy(t => t.Origin.X.Floor()).ToArray();
         Assert.Equal(2, fields.Length);
-        foreach (var field in fields) FinishSpawn(field);
+        foreach (var field in fields)
+        {
+            FinishSpawn(field);
+            Assert.Equal(direct, field.UpdateAfterCamera);
+            Assert.Equal(!direct, field.UpdateBeforePlayerMotion);
+        }
         void Step(int x, int y, int subpixels)
         {
             player.ResetExternalVelocity();
             player.Origin = (x, y);
             player.UpdatePartition(true);
             var velocity = player.Velocity;
-            foreach (var field in fields)
+            var start = player.Origin;
+            var order = reverse ? fields.Reverse() : fields;
+            foreach (var field in order)
             {
                 field.PreThink();
                 field.DoFrame();
             }
-            Assert.Equal(new Vector(FixedSingle.FromSubpixels(subpixels), 0), player.ExternalVelocity);
+            // Even if the stronger strip runs first, a leftward push at 128
+            // must not make this same sample eligible for the strip at 126.
+            Assert.Equal(start, player.Origin);
+            foreach (var field in order) field.PostThink();
+            var delta = new Vector(FixedSingle.FromSubpixels(subpixels), 0);
+            Assert.Equal(direct ? start + delta : start, player.Origin);
+            Assert.Equal(direct ? Vector.NULL_VECTOR : delta, player.ExternalVelocity);
             Assert.Equal(velocity, player.Velocity);
         }
         player.Velocity = default;
@@ -154,10 +170,16 @@ public partial class LadderGapPhysicsTests
         int index = field.Index;
         const PushExclusions expected = PushExclusions.GroundArmFiring | PushExclusions.WallJump;
         field.ExcludedStates = expected;
+        field.DisplaceAfterCamera = true;
         using var state = new MemoryStream();
         using (var writer = new EngineBinarySerializer(state)) engine.Entities.Serialize(writer);
         using var copy = new MemoryStream(state.ToArray());
         using (var reader = new EngineBinarySerializer(copy)) { engine.Entities.Deserialize(reader); reader.Resolve(); }
-        Assert.Equal(expected, Assert.IsType<TriggerPush>(engine.Entities[index]).ExcludedStates);
+        var restored = Assert.IsType<TriggerPush>(engine.Entities[index]);
+        Assert.Equal(expected, restored.ExcludedStates);
+        Assert.True(restored.UpdateAfterCamera);
+        restored.PushOnce = true;
+        Assert.False(restored.UpdateAfterCamera);
+        Assert.True(restored.UpdateBeforePlayerMotion);
     }
 }

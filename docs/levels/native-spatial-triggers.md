@@ -295,12 +295,25 @@ from 04:DC23. The last comparison is against 2C. Regression tests cover
 the boarding request and dispatch bytes, horizontal current and vertical
 pull before and after ejection. The host tests use a vehicle probe.
 
-External velocity leaves stored velocity unchanged and goes through the
-host collision solver. The native direct position write, the particle
-path and the exact phase of contact against walls still need frame
-comparisons. test_native_event_handlers.py checks the call, predicates
-and table against the ROM. PushTriggerTests covers changes of pose during
-continuous contact, output counts and save-state restoration.
+### X3/04 sampling and displacement order
+
+On a regular update 00:D98B calls the player at 04:8000. The foreground
+and background camera routines run at 00:DA0D..DA15. Only then does
+00:DA2D call the type-2 dispatcher at 00:DB5D. The entry at 00:F6EB
+for event 0E reaches 39:BB61 through 00:F752. At 39:BBC4 the current
+tests the resulting integer Y and selects one strength from integer X.
+04:DB86 adds the signed 8.8 delta to 09DC..09DE with sign extension
+and carry. Stored velocity is only read. There is no second sweep here.
+
+The X3/04 export sets DisplaceAfterCamera on all twelve trigger_push
+volumes. Each tests the origin after motion and camera tracking. The
+late PostThink pass commits the position deltas after all strips have
+sampled the player, avoiding a second push when crossing a strip boundary.
+Ordinary authored currents retain external velocity by default.
+test_native_event_handlers.py pins the call order, table and position
+write. PushTriggerTests covers reversed strip order, fractional shifts,
+velocity preservation, contact filters, outputs and save-state restoration.
+Particle timing and frame comparisons at solid walls remain open.
 
 03:C7B3 group 3 allocates two 1A receivers using rows 12 and 11 at
 06:BE51 + 16 * index. They share 07:B9C5 and set separate flags at
@@ -317,11 +330,11 @@ triples and ReplacementTilemap lookup as func_breakable.
 
 LevelSmoke --current-field on X3/04 exercises loaded motion with both
 X2 and X3 players and a forced lower motor break. It checks all ten cells
-before and after the delay. X2 integrates motion early, so the engine
-runs push volumes after player control and before that integration and
-skips them in the remaining actor pass. Otherwise the first push would
-arrive one update late and survive the motor shutdown. The test checks
-the activation count and that no unconsumed impulse remains.
+before and after the delay. A probe starting at Y=1087 moves into the
+current and receives a push on that same update. After the lower motor
+breaks, a probe crossing from Y=1151 into the disabled half receives no
+push. Both player schedules check activation counts, stored X velocity
+and absence of residual external velocity.
 A separate test drives the available X1 Ride Armor's normal and dash fist
 against a configured receiver. Native X3 vehicle controls, other vehicle
 attacks, and motor debris still need verification.

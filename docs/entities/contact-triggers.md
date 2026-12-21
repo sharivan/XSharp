@@ -132,7 +132,16 @@ current use the first three flags.
 OnTrigger and the activation count reflect each accepted nonzero push,
 including the first contact. A stopped player can start moving and receive
 the current without leaving it first. A blocked motion can still count as
-a push because the collision solver runs after the force is added.
+a push because the default mode adds force before the collision solver.
+
+Set `DisplaceAfterCamera` for a continuous current that samples the
+player after motion and camera tracking. Each eligible volume records its
+Push vector during contact. The late PostThink pass applies those vectors
+directly to the player's position, without a second collision sweep or a
+change to either velocity. Adjacent strips therefore sample the same
+position regardless of their order. Use this mode only where the map
+allows direct movement, such as the X3 Giant Dam current. It defaults to
+false. PushOnce always takes precedence and uses the ordinary impulse phase.
 
 Set PushOnce for a [single impulse](https://github.com/ValveSoftware/source-sdk-2013/blob/3e957b70b167929f120360115d359d1ecb4c1699/src/game/server/triggers.cpp#L2109-L2118).
 The first eligible nonzero push adds to stored velocity and disables the
