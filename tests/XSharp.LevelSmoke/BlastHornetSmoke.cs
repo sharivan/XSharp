@@ -264,7 +264,9 @@ internal static class BlastHornetSmoke
 
         void Tick()
         {
+            int previous = boss.Control.FlashTicks;
             BaseEngine.RunSingleFrame();
+            X3BossFlashCheck.Verify(boss, previous, boss.Control.FlashTicks, player.X3LogicCounter);
             frame++;
             capture?.Record(engine);
             if (arrived)

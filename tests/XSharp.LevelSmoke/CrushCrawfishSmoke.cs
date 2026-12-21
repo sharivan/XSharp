@@ -204,7 +204,9 @@ internal static class CrushCrawfishSmoke
 
         void Tick()
         {
+            int previous = boss.Control.HitCooldown;
             BaseEngine.RunSingleFrame();
+            X3BossFlashCheck.Verify(boss, previous, boss.Control.HitCooldown, player.X3LogicCounter);
             frame++;
             Require(ReferenceEquals(engine.Player, player) && player.Alive && !player.Dying, "X died or restarted.");
         }

@@ -265,7 +265,9 @@ internal static class GravityBeetleSmoke
 
         void Tick()
         {
+            int previous = boss.Control.RecoveryTicks;
             BaseEngine.RunSingleFrame();
+            X3BossFlashCheck.Verify(boss, previous, boss.Control.RecoveryTicks, player.X3LogicCounter);
             frame++;
             Require(ReferenceEquals(engine.Player, player) && player.Alive && !player.Dying, "X died or restarted.");
         }

@@ -454,7 +454,9 @@ internal static class BlizzardBuffaloSmoke
 
         void Tick()
         {
+            int previous = boss.Control.FlashTicks;
             BaseEngine.RunSingleFrame();
+            X3BossFlashCheck.Verify(boss, previous, boss.Control.FlashTicks, player.X3LogicCounter);
             frame++;
             if (checkingEntry)
                 Require(camera.LeftTop == new Vector(5888, 768), "Camera left the room during Buffalo's entry.");

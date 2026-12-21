@@ -51,6 +51,34 @@ public sealed class X3BossSnapshotTests
         var resources = XSharp.Tools.Enemies.SpriteExtractor.ResourceContexts(rom).Values.SelectMany(r => r).ToArray();
         Check(1, 0xEC, BlastHornetAtlas.SheetRgb, BlastHornetAtlas.FlashIndices);
         Check(2, 0xFC, BlizzardBuffaloAtlas.SheetRgb, BlizzardBuffaloAtlas.FlashIndices);
+        CheckIndexed(3, "GravityBeetle", 0x59, 0xFA);
+        CheckIndexed(4, "ToxicSeahorse", 0x99, 0x182);
+        CheckIndexed(5, "VoltCatfish", 0xCD, 0x1FE);
+        CheckIndexed(6, "CrushCrawfish", 0x5F, 0xFE);
+        CheckIndexed(7, "TunnelRhino", 0x1D, 0x3E);
+        CheckIndexed(8, "NeonTiger", 0x26, 0x122);
+
+        void CheckIndexed(int stage, string name, int graphics, int palette)
+        {
+            Assert.Contains(resources, r => r.Level == stage && r.GraphicsId == graphics &&
+                r.PaletteBindingValid && r.PaletteIndex == palette);
+            var assembly = typeof(BlastHornet).Assembly;
+            using var stream = assembly.GetManifestResourceStream($"{assembly.GetName().Name}.Assets.Enemies.{name}.json");
+            Assert.NotNull(stream);
+            using var manifest = System.Text.Json.JsonDocument.Parse(stream);
+            var root = manifest.RootElement;
+            Assert.Equal(graphics, root.GetProperty("GraphicsId").GetInt32());
+            Assert.Equal(palette, root.GetProperty("PaletteIndex").GetInt32());
+            var colors = root.GetProperty("Palette");
+            Assert.Equal(16, colors.GetArrayLength());
+            var (address, _) = XSharp.Tools.Enemies.SpriteExtractor.ReadPalette(rom, palette);
+            for (int slot = 1; slot < 16; slot++)
+            {
+                int word = rom.Number(address + 2 * slot, 2);
+                for (int channel = 0; channel < 3; channel++)
+                    Assert.Equal(((word >> (channel * 5)) & 31) * 8, colors[slot][channel].GetInt32());
+            }
+        }
 
         void Check(int stage, int palette, ReadOnlySpan<int> rgb, ReadOnlySpan<byte> indices)
         {

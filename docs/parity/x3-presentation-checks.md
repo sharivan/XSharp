@@ -10,6 +10,13 @@ The visible colors of OBJ bank zero match $0C:B102..B11F. The first color
 is transparent. XSharp keeps the ordinary animation palette current while
 the flash is displayed.
 
+An ordinary hit at $39:9E3F loads 60 and immediately clears the bank.
+The Gravity Well interruption is different. At $39:9BE3 the pulse loads
+120 and calls $02:DF64 at $39:9BF1 in the same update. On release,
+$39:9C42 loads 120 and $39:9C61 jumps to $39:9DF6, which also calls
+$02:DF64. Both routes can show the regular palette at 119. Testing only
+whether the timer increased would incorrectly force a flash on that tick.
+
 The eight Maverick controllers supply their own recovery timers, including
 changes during weakness reactions. Hornet and Buffalo each have 39 visible
 colors in a combined sheet. To find their body slots, follow the graphics
@@ -23,7 +30,19 @@ shifted every body index by four entries.
 | Blast Hornet | $88:89CF | $23 | $EC | $86:8579 | $0C:E9A8 | $0C:E9C8 |
 | Blizzard Buffalo | $88:8A4A | $5A | $FC | $86:85A5 | $0C:EAC8 | $0C:EAE8 |
 
-Each descriptor loads 32 colors. For each body slot 1 through 15, match
+The other six sheets use a single indexed body row. Compare each visible
+slot directly to its stage record before substituting OBJ bank zero.
+
+| Stage | Load record | Graphics | Palette offset | Body row |
+| --- | --- | --- | --- | --- |
+| Gravity Beetle | $88:8B06 | $59 | $FA | $0C:EA88 |
+| Toxic Seahorse | $88:8BA9 | $99 | $182 | $0C:EF08 |
+| Volt Catfish | $88:8C63 | $CD | $1FE | $0C:F1E8 |
+| Crush Crawfish | $88:8CF7 | $5F | $FE | $0C:EB48 |
+| Tunnel Rhino | $88:8DAB | $1D | $3E | $0C:E628 |
+| Neon Tiger | $88:8E45 | $26 | $122 | $0C:EC08 |
+
+Hornet and Buffalo load 32 colors each. For each body slot 1 through 15, match
 both RGB555 expanded by a left shift and the sheet variant with the low
 red and blue bits cleared (RGB mask F0F8F0). This identifies all 24 body
 shades of each sheet unambiguously, including Hornet's separate wings.
@@ -34,11 +53,11 @@ packaged boss atlases use 16 entries each.
 X3BossSnapshotTests checks the X3 ROM branch, stage records and colors
 when XSHARP_TEST_ROM_X3 is present. Without an external ROM it still checks
 all 256 starting phases and the color coverage of the embedded body and
-wing rectangles. BlastHornetSmoke and BlizzardBuffaloSmoke check the
-runtime palette at nonlethal buster contacts, sample a body color and
-an independent effect color on the first hit, and observe four consecutive
-updates after selected hits. This verifies color-to-slot mapping on the supplied
-sheets. Full pixel comparisons of all eight fights remain open.
+wing rectangles. The eight packaged fight probes check the selected
+palette during recovery, including expiration, using each controller's
+timer and the player's logic clock. Hornet and Buffalo additionally
+sample body and independent effect colors. These are controlled combat
+tests. Full pixel comparisons of all eight fights remain open.
 
 ## Horizontal air dash and damage poses
 

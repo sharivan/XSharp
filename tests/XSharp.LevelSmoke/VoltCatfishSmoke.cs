@@ -211,7 +211,9 @@ internal static class VoltCatfishSmoke
 
         void Tick()
         {
+            int previous = boss.Control.FlashTime;
             BaseEngine.RunSingleFrame();
+            X3BossFlashCheck.Verify(boss, previous, boss.Control.FlashTime, player.X3LogicCounter);
             frame++;
             Require(ReferenceEquals(engine.Player, player) && player.Alive && !player.Dying, "X died or restarted.");
         }

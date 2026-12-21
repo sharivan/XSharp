@@ -206,7 +206,9 @@ internal static class NeonTigerSmoke
 
         void Tick()
         {
+            int previous = boss.Control.Invulnerability;
             BaseEngine.RunSingleFrame();
+            X3BossFlashCheck.Verify(boss, previous, boss.Control.Invulnerability, player.X3LogicCounter);
             frame++;
             Require(ReferenceEquals(engine.Player, player) && player.Alive && !player.Dying, "X died or restarted.");
         }
