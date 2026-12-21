@@ -382,8 +382,41 @@ Keep the consecutive reference comparison at 537. No timer, movie or
 position correction is used in gameplay.
 
 The platform uses an existing elevator deck as temporary art. The native
-motor effect, Ride Armor passenger contacts, active mid-trip savestate
-import and the video hold still need work.
+motor effect, Ride Armor passenger contacts and the video hold still need work.
+
+### Resuming a lift from X3 movie memory
+
+For an initialized player in a supported starting pose the partial importer
+reconciles camera lifts before restarting the camera scan. The 15 enemy
+records ($0D18..10D7, stride 64) are shared with breakable terrain. Release
+the old placement owners first so that swapping two slots does not displace
+the newly restored actor. A new column crossing may admit a retired lift.
+
+* $07:E3F0 initializes the saved home word at +37. Before initialization,
+  the placement uses +08 and the previous slot occupant can still have
+  nonzero contact and timer bytes. For a running lift, match X, home Y and
+  signed travel. Both Catfish lifts at X=1224 share a column.
+* +35 selects the next direction (0 up, 1 down) and +36 is the remaining
+  cooldown. Actions 00 and 02 move. Action 04 waits. Preserve the current
+  Y fraction at +07 so the next movement adds exactly 240 subpixels.
+* $07:E47F stores the first contact in +39 before checking the other
+  passenger. $07:E51C and $07:E5A4 reverse the order while moving. Player
+  +2C bit 2 together with the lift contact identifies support. Importing
+  support does not apply a second positional correction.
+* $07:E460 selects routine 04 on leaving the culling margin. The lift no
+  longer supports the player but still owns the slot. $07:E474 releases
+  it on the next dispatch. In Catfish the slot is still occupied at 602
+  and vacant at 603.
+
+With `XSHARP_TEST_X3_OPENING` set, the import regression independently
+restores the lift at every sample from 495 through 603 with and without
+bounded slots. These checks concern the lift and the support signal only.
+
+The level smoke test also constructs a BK2 reader fixture in memory with
+the captured low WRAM at sample 542 and the remaining inputs. This fixture
+is for partial playback only. On the next input the lift moves from
+2736 + 240/256 to 2737 + 224/256. X moves to 2716 + 221/256. The test
+does not certify other machine state or enable unsupported starting poses.
 
 ## X3 inventory and the Head Gunner beyond the lift
 

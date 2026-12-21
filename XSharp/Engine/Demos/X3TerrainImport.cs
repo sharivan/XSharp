@@ -91,11 +91,58 @@ public abstract partial class BaseEngine
         CompleteEntitySpawn(actor);
     }
 
-    // 07:BA7A latches the flag on a fresh break. On an already destroyed
-    // placement 07:BAC5 writes the map without replaying the weapon hit.
     internal void RestoreX3Terrain(ReadOnlySpan<byte> ram)
     {
         if (CurrentGame != OriginalGame.X3) return;
+        var lifts = Entities.OfType<VerticalLift>().Where(l => l.SpawnOnCameraColumn &&
+            l.SpawnOnNear && !IsInterfaceEntity(l)).ToArray();
+        var slots = UseOriginalObjectSlots && lifts.Length > 0 ? CameraEventSpawner.X3EnemySlots : null;
+        var records = new List<(VerticalLift Lift, X3LiftStart State)>();
+        // Breakables and lifts share the same pool. Free checkpoint slots
+        // before either decoder tries to restore a different owner.
+        foreach (var lift in lifts)
+        {
+            var home = lift.ProximitySpawnOrigin;
+            var state = X3LiftStart.Read(ram, home.X.Floor(), home.Y.Floor(), lift.Travel);
+            if (state.Address == 0 || state.Pending || lift.MarkedToRemove)
+                RetireImportedLift(lift);
+            else if (lift.CameraEventSlotAddress != 0)
+                slots?.ReleaseSlot(lift, lift.Origin);
+            if (state.Address != 0) records.Add((lift, state));
+        }
+
+        RestoreX3Blocks(ram);
+        slots?.Pool.RestoreVacantRecords(ram);
+        foreach (var (lift, state) in records)
+        {
+            var row = ram.Slice(state.Address, 64);
+            if (slots != null)
+            {
+                ushort address = X3ImportAddress(slots, state.Address, ram);
+                if (address == 0 || !slots.TryRestoreUntilDeath(lift, address, row))
+                {
+                    RetireImportedLift(lift);
+                    continue;
+                }
+            }
+            if (state.Pending) lift.Spawn();
+            else EnsureImportedSpawn(lift);
+            lift.Origin = (Coordinate(row[4..]), Coordinate(row[7..]));
+            lift.LastOrigin = lift.Origin;
+            lift.RestoreTrip(state.Moving, state.Returning, state.Delay, state.SupportingPlayer, state.Retiring);
+        }
+    }
+
+    private void RetireImportedLift(VerticalLift lift)
+    {
+        if (lift.Alive || lift.Spawning) lift.RetireImportedLift();
+        if (lift.MarkedToRemove && removedEntities.Remove(lift)) RemoveEntity(lift);
+    }
+
+    // 07:BA7A latches the flag on a fresh break. On an already destroyed
+    // placement 07:BAC5 writes the map without replaying the weapon hit.
+    private void RestoreX3Blocks(ReadOnlySpan<byte> ram)
+    {
         int flags = BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1FE0..]);
         var blocks = Entities.OfType<Breakable>().Where(b => b.SpawnWithGroup &&
             b.DestructionMask != 0 && !IsInterfaceEntity(b)).ToArray();

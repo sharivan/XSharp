@@ -15,6 +15,7 @@ public sealed class VerticalLift : Sprite, IPlayerSolidContactSource
     private int home;
     private int? importedWeapons;
     private bool importedLock;
+    private bool retiring;
 
     [Property] public int Travel { get; set; }
     [Property] public bool Narrow { get; set; }
@@ -55,7 +56,7 @@ public sealed class VerticalLift : Sprite, IPlayerSolidContactSource
         InitialAnimationName = Narrow ? "Narrow" : "Wide";
         base.OnSpawn();
         home = ProximitySpawnOrigin.Y.Floor();
-        InTransit = Returning = false;
+        InTransit = Returning = retiring = false;
         Delay = 0;
         contact = Direction.NONE;
         Invincible = true;
@@ -69,6 +70,18 @@ public sealed class VerticalLift : Sprite, IPlayerSolidContactSource
             if ((ram[offset] & 0x40) != 0) acquired++;
         importedWeapons = acquired;
         importedLock = (ram[0x1FD8] & 0x30) != 0;
+    }
+
+    internal void RetireImportedLift() => RetireForProximity();
+
+    internal void RestoreTrip(bool moving, bool returning, int delay, bool supportingPlayer, bool exiting)
+    {
+        retiring = exiting;
+        Visible = !retiring;
+        InTransit = moving;
+        Returning = returning;
+        Delay = delay;
+        contact = supportingPlayer ? Direction.DOWN : Direction.NONE;
     }
 
     private bool MayDepart()
@@ -105,11 +118,20 @@ public sealed class VerticalLift : Sprite, IPlayerSolidContactSource
     protected override void OnThink()
     {
         base.OnThink();
+        if (retiring)
+        {
+            RetireForProximity();
+            return;
+        }
         int y = Origin.Y.Floor();
         if (KillOnOffscreen && X3VerticalLiftControl.Outside(Origin.X.Floor() - Engine.Camera.Left.Floor(),
             y - Engine.Camera.Top.Floor()))
         {
-            RetireForProximity();
+            // $07:E460 switches to routine 04. $07:E474 releases the
+            // shared enemy slot only on the next dispatch.
+            retiring = true;
+            Visible = InTransit = false;
+            contact = Direction.NONE;
             return;
         }
         var player = Engine.Player;

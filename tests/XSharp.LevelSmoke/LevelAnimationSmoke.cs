@@ -312,7 +312,62 @@ internal static class LevelAnimationSmoke
             lift.Origin.RoundToFloor() == new Vector(1224, 2736), $"Lift failed to rearm at placement: {lift.Alive} {lift.Origin}.");
         Console.WriteLine("PASS Catfish lift retirement and camera-column re-entry");
         Console.WriteLine("PASS Catfish opening, camera, two palette clocks, RNG, charge and player motion and Crablaster impacts through update 537");
+        CheckCatfishLiftImport(engine, folder, scene);
         return 0;
+    }
+
+    private static void CheckCatfishLiftImport(BaseEngine engine, string folder, byte[] scene)
+    {
+        // Construct an importer fixture in memory. Only low WRAM and the
+        // remaining inputs are coherent. This is not an emulator savestate.
+        const int sample = 542;
+        using var stream = new MemoryStream();
+        using (var source = File.OpenRead(Path.Combine(folder, "source.bk2"))) source.CopyTo(stream);
+        stream.Position = 0;
+        using (var zip = new System.IO.Compression.ZipArchive(stream, System.IO.Compression.ZipArchiveMode.Update, true))
+        {
+            var core = zip.GetEntry("Core.bin.zst")!;
+            using var decoder = new ZstdSharp.Decompressor();
+            using var encoder = new ZstdSharp.Compressor();
+            var buffer = new byte[2 * 1024 * 1024];
+            using var compressed = new MemoryStream();
+            using (var input = core.Open()) input.CopyTo(compressed);
+            int length = decoder.Unwrap(compressed.ToArray().AsSpan(), buffer.AsSpan());
+            var ram = buffer.AsSpan(0x33048, 8192);
+            Require(ram.SequenceEqual(scene.AsSpan(0, 8192)), "Unexpected Catfish core layout.");
+            scene.AsSpan(sample * 8192, 8192).CopyTo(ram);
+            core.Delete();
+            using (var output = zip.CreateEntry("Core.bin.zst").Open()) output.Write(encoder.Wrap(buffer.AsSpan(0, length)));
+
+            var log = zip.GetEntry("Input Log.txt")!;
+            string text;
+            using (var reader = new StreamReader(log.Open())) text = reader.ReadToEnd();
+            log.Delete();
+            int skipped = 0;
+            using var writer = new StreamWriter(zip.CreateEntry("Input Log.txt").Open());
+            foreach (string line in text.Split('\n'))
+            {
+                if (line.StartsWith('|') && skipped < sample) { skipped++; continue; }
+                writer.WriteLine(line.TrimEnd('\r'));
+            }
+        }
+        stream.Position = 0;
+        var movie = XSharp.Engine.Demos.Bk2MovieFile.Read(stream);
+        engine.LoadLevel(engine.CurrentLevelDefinition, 0);
+        for (int i = 0; i < 1200; i++)
+        {
+            BaseEngine.RunSingleFrame();
+            if (engine.Player is { Alive: true, Dying: false, State: PlayerState.STAND }) break;
+        }
+        engine.Demo.StartPartialPlayback(movie);
+        var lift = engine.Entities.OfType<VerticalLift>().Single(s => s.Alive);
+        Require(lift.InTransit && lift.Origin == new Vector(1224, 2736.9375), $"Lift at import: {lift.Origin}.");
+        Require(lift.GetPlayerSolidContact(engine.Player).BlockingSides == Direction.DOWN, "No support at import.");
+        BaseEngine.RunSingleFrame();
+        Require(lift.Origin == new Vector(1224, 2737.875) && engine.Player.Origin.Y == 2716.86328125,
+            $"First lift step after import: {lift.Origin}, player {engine.Player.Origin}.");
+        engine.Demo.StopPlayback();
+        Console.WriteLine("PASS Catfish mid-trip partial BK2 import and first supported step");
     }
 
     internal static int RunCatfishPaletteMovie(BaseEngine engine, string level, string path)

@@ -264,6 +264,8 @@ namespace XSharp.Engine
             if (start.Game == OriginalGame.X3 && start.PlayerInitialized)
             {
                 RestoreX3Terrain(ram);
+                // The enemy records already include every lift admitted in this view.
+                restored.Add(typeof(VerticalLift));
                 RestoreX3SmallEffects(ram);
             }
             if (start.Game == OriginalGame.X3 && start.ReadyFrames > 0 && !start.LoadingCheckpoint)
