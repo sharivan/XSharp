@@ -69,7 +69,7 @@ public partial class CommonEnemyIntegrationTests : IDisposable
                 prepared.TryAdd(child.AssemblyQualifiedName!, new(child) { Called = true });
         if (actorType == typeof(XSharp.Enemies.X3.Hangerter) &&
             !prepared.ContainsKey(typeof(XSharp.Engine.Entities.Objects.ChimeraRideArmor).AssemblyQualifiedName!))
-            PrepareFacingSprite<XSharp.Engine.Entities.Objects.ChimeraRideArmor>("ChimeraRideArmor", "Original", 8);
+            PrepareFacingSprite<XSharp.Engine.Entities.Objects.ChimeraRideArmor>("ChimeraRideArmor", "Original", 11);
         if (actorType == typeof(XSharp.Enemies.X3.GansekiCarrier))
             Prepare(typeof(XSharp.Enemies.X3.GansekiMine));
         if (actorType == typeof(XSharp.Enemies.X2.SkyFarmer))

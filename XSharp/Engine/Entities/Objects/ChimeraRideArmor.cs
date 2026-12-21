@@ -8,20 +8,25 @@ namespace XSharp.Engine.Entities.Objects;
 
 public enum ChimeraState
 {
-    Suspended, Falling, Opening, Empty, Boarding, Idle, Walking, Jumping, Landing, Dashing, Dismounting
+    Suspended, Falling, Opening, Empty, Boarding, Idle, Walking, Jumping, Landing, Dashing, Dismounting,
+    Punch, AirPunch, DashPunch, Exploding, DashEnd
 }
 
 /// <summary>X3's hanger vehicle. The hanger requests release, but only the
 /// vehicle dispatch commits ownership ($03:95FB).</summary>
-public sealed class ChimeraRideArmor : Sprite, ILiftVehicle
+public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
 {
     private const string Sheet = nameof(ChimeraRideArmor);
-    private const int WalkSpeed = 0x130, JumpSpeed = 0x553;
+    private const int WalkSpeed = 0x130, JumpSpeed = 0x553, DashSpeed = 0x400;
     private EntityReference<Player> rider;
     private EntityReference<VerticalLift> lift;
     private Keys held, pressed;
     private bool release, move;
     private int ticks;
+    private int dashRemaining, tapTimer;
+    private bool buttonDash, dashMomentum;
+    private Keys tapDirection;
+    private int AirSpeed => dashMomentum ? DashSpeed : WalkSpeed;
     public ChimeraState Phase { get; private set; }
     public Player Rider => rider;
 
@@ -29,7 +34,7 @@ public sealed class ChimeraRideArmor : Sprite, ILiftVehicle
     internal static void Precache()
     {
         if (Engine.GetSpriteSheetByName(Sheet) == null)
-            Engine.CreateGeneratedSpriteSheet(Sheet, 8, 64, VehiclePixel);
+            Engine.CreateGeneratedSpriteSheet(Sheet, 11, 96, VehiclePixel);
     }
 
     // Temporary industrial chassis. Poses distinguish open, occupied and moving vehicles.
@@ -38,7 +43,14 @@ public sealed class ChimeraRideArmor : Sprite, ILiftVehicle
         int dx = System.Math.Abs(x);
         const int steel = unchecked((int)0xFF637597), dark = unchecked((int)0xFF182139),
             trim = unchecked((int)0xFFF3AF33), glass = unchecked((int)0xFF62EDFF);
-        if (pose == 0 && y < -20 && dx < 4) return steel;
+        if (pose is >= 8 and <= 10)
+        {
+            int reach = pose == 8 ? 12 : pose == 9 ? 32 : 40;
+            if (System.Math.Abs(x + reach) <= 6 && y is >= -4 and <= 9)
+                return y is -4 or 9 ? dark : trim;
+            if (x >= -reach && x < -12 && y is >= 0 and <= 5) return steel;
+        }
+        if (pose == 0 && y is >= -32 and < -20 && dx < 4) return steel;
         if (pose >= 3 && y is >= -28 and < -14 && dx < 10)
             return dx < 8 && y is >= -25 and < -18 ? glass : dark;
         int top = pose == 1 ? -5 : pose == 2 ? -10 : -17;
@@ -64,6 +76,10 @@ public sealed class ChimeraRideArmor : Sprite, ILiftVehicle
         base.OnSpawn();
         Direction = Direction.LEFT;
         Health = 32;
+        tapTimer = 0;
+        tapDirection = Keys.NONE;
+        buttonDash = dashMomentum = false;
+        DamageCooldown = recoil = warningInterval = warningTicks = dashRemaining = 0;
         KillOnOffscreen = CheckTouchingEntities = false;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         Velocity = Vector.NULL_VECTOR;
@@ -80,6 +96,8 @@ public sealed class ChimeraRideArmor : Sprite, ILiftVehicle
     private void Enter(ChimeraState phase)
     {
         Phase = phase;
+        if (phase is ChimeraState.Landing or ChimeraState.Idle or ChimeraState.DashEnd or ChimeraState.Opening)
+            dashMomentum = false;
         ticks = 0;
     }
 
@@ -96,7 +114,7 @@ public sealed class ChimeraRideArmor : Sprite, ILiftVehicle
     protected override FixedSingle GetCollisionBoxHeadHeight() => 10;
     protected override FixedSingle GetCollisionBoxLegsHeight() => 10;
 
-    bool ILiftVehicle.AcceptsLiftContact => Phase != ChimeraState.Suspended;
+    bool ILiftVehicle.AcceptsLiftContact => Phase is not (ChimeraState.Suspended or ChimeraState.Exploding);
     void ILiftVehicle.OnLiftContact(VerticalLift source)
     {
         lift = Engine.Entities.GetReferenceTo(source);
@@ -126,6 +144,7 @@ public sealed class ChimeraRideArmor : Sprite, ILiftVehicle
 
     private void TryBoard()
     {
+        if (Overheating || DamageCooldown > 0) return;
         if (Engine.Player is not { Alive: true } player || player.Health <= 0) return;
         var sensor = Hitbox.RoundOriginToFloor();
         var body = player.Hitbox.RoundOriginToFloor();
@@ -147,7 +166,10 @@ public sealed class ChimeraRideArmor : Sprite, ILiftVehicle
     protected override void OnPostThink()
     {
         base.OnPostThink();
+        if (!Alive || MarkedToRemove || Engine.Paused) return;
         SynchronizeRider();
+        InvisibleOnNextFrame = (DamageCooldown & 1) != 0 || Overheating && warningTicks == warningInterval;
+        ResolveCombat();
     }
 
     protected override void OnDeath()
@@ -177,8 +199,51 @@ public sealed class ChimeraRideArmor : Sprite, ILiftVehicle
                 return;
             }
         }
-        UpdateVehicle();
+        if (DamageCooldown > 0) DamageCooldown--;
+        if (recoil != 0)
+            UpdateRecoil();
+        else
+        {
+            if (Rider != null && Phase != ChimeraState.Dismounting)
+                CheckDashCommand();
+            UpdateVehicle();
+        }
+        if (Overheating) UpdateWarning();
         pressed = Keys.NONE;
+    }
+
+    // $03:A3B2 then $03:A419 run before the action dispatcher. The
+    // second edge must match the first, even when the other key intervenes.
+    private void CheckDashCommand()
+    {
+        Keys edge = pressed & (Keys.LEFT | Keys.RIGHT);
+        bool doubleTap = tapTimer > 0 && (edge & tapDirection) != 0;
+        if (tapTimer > 0)
+            tapTimer--;
+        else if (edge != Keys.NONE)
+        {
+            tapTimer = 12;
+            tapDirection = edge;
+        }
+        if ((!doubleTap && !pressed.HasDash()) ||
+            Phase is not (ChimeraState.Idle or ChimeraState.Walking or ChimeraState.Landing))
+            return;
+        buttonDash = !doubleTap;
+        dashMomentum = true;
+        dashRemaining = 64;
+        Enter(ChimeraState.Dashing);
+        PlayCue(0x30);
+    }
+
+    private bool ContinueDash(int facing) => buttonDash
+        ? held.HasDash() && !(facing < 0 ? held.HasRight() : held.HasLeft())
+        : facing < 0 ? held.HasLeft() : held.HasRight();
+
+    private void BeginJump()
+    {
+        Velocity = (0, -FixedSingle.FromSubpixels(JumpSpeed));
+        Enter(ChimeraState.Jumping);
+        PlayCue(0x31);
     }
 
     private void UpdateVehicle()
@@ -206,6 +271,14 @@ public sealed class ChimeraRideArmor : Sprite, ILiftVehicle
                 ShowPose(age < 8 ? 1 : age < 14 ? 2 : age < 18 ? 4 : 3);
                 if (age >= 19) Enter(ChimeraState.Idle);
                 return;
+            case ChimeraState.Exploding:
+                UpdateExplosion();
+                return;
+            case ChimeraState.Punch:
+            case ChimeraState.DashPunch:
+            case ChimeraState.AirPunch:
+                UpdatePunch();
+                return;
             case ChimeraState.Dismounting:
                 Rider.DismountVehicle((0, -FixedSingle.FromSubpixels(JumpSpeed)));
                 return;
@@ -220,22 +293,43 @@ public sealed class ChimeraRideArmor : Sprite, ILiftVehicle
         int facing = Direction.GetHorizontalSignal();
         if (Phase == ChimeraState.Dashing)
         {
-            if (age < 64 && held.HasDash() && horizontal != -facing && Landed &&
-                !(facing < 0 ? BlockedLeft : BlockedRight))
+            if (pressed.HasJump())
             {
-                Velocity = (FixedSingle.FromSubpixels(facing * 0x400), 0);
+                BeginJump();
+                return;
+            }
+            if (pressed.HasShot())
+            {
+                Enter(ChimeraState.DashPunch);
+                return;
+            }
+            if (!Landed)
+            {
+                Velocity = Vector.NULL_VECTOR;
+                Enter(ChimeraState.Falling);
+                return;
+            }
+            if (dashRemaining-- >= 0 && ContinueDash(facing) && !BlockedLeft && !BlockedRight)
+            {
+                Velocity = (FixedSingle.FromSubpixels(facing * DashSpeed), 0);
                 ShowPose(5);
                 move = true;
                 return;
             }
             Velocity = Vector.NULL_VECTOR;
-            Enter(ChimeraState.Idle);
+            Enter(ChimeraState.DashEnd);
             return;
         }
 
+        if (Rider != null && pressed.HasShot() &&
+            (Phase == ChimeraState.Jumping && age >= 8 || Phase == ChimeraState.Falling && !Landed))
+        {
+            Enter(ChimeraState.AirPunch);
+            return;
+        }
         if (horizontal != 0)
             Direction = horizontal < 0 ? Direction.LEFT : Direction.RIGHT;
-        var vx = FixedSingle.FromSubpixels(horizontal * WalkSpeed);
+        var vx = FixedSingle.FromSubpixels(horizontal * AirSpeed);
         if (Phase == ChimeraState.Jumping)
         {
             ShowPose(age < 4 ? 3 : 7);
@@ -257,8 +351,7 @@ public sealed class ChimeraRideArmor : Sprite, ILiftVehicle
                 Velocity = Vector.NULL_VECTOR;
                 return;
             }
-            var limit = FixedSingle.FromSubpixels(0x580);
-            Velocity = (vx, (Velocity.Y > limit ? limit : Velocity.Y) + VehicleGravity);
+            Velocity = (vx, FallStep(Velocity.Y));
             ShowPose(Rider == null ? 0 : 7);
             move = true;
             return;
@@ -271,17 +364,15 @@ public sealed class ChimeraRideArmor : Sprite, ILiftVehicle
             if (Rider != null) PlayCue(0x32);
             return;
         }
-        if (pressed.HasDash())
-        {
-            Enter(ChimeraState.Dashing);
-            PlayCue(0x30);
-            return;
-        }
         if (pressed.HasJump())
         {
-            Velocity = (0, -FixedSingle.FromSubpixels(JumpSpeed));
-            Enter(ChimeraState.Jumping);
-            PlayCue(0x31);
+            BeginJump();
+            return;
+        }
+        if (pressed.HasShot() && (Phase is ChimeraState.Landing or ChimeraState.DashEnd ||
+            Phase == ChimeraState.Idle && horizontal == 0 || Phase == ChimeraState.Walking && horizontal != 0))
+        {
+            Enter(ChimeraState.Punch);
             return;
         }
         if (horizontal != 0)
@@ -295,6 +386,8 @@ public sealed class ChimeraRideArmor : Sprite, ILiftVehicle
             Velocity = (vx, 0);
             move = true;
         }
+        else if (Phase == ChimeraState.DashEnd && age < 20)
+            ShowPose(age < 16 ? 5 : 4);
         else if (Phase != ChimeraState.Landing || age >= 14)
         {
             ShowPose(3);

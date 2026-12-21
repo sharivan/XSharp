@@ -158,6 +158,71 @@ class X3ClockTests(unittest.TestCase):
                              (row[19], word(row, 20), row[23]), frame)
             self.assertEqual(542 <= frame <= 590, bool(row[14] & 128), frame)
 
+    def test_station_dispatch_and_centers_when_available(self):
+        if not os.environ.get("XSHARP_TEST_ROM_X3"):
+            self.skipTest("X3 US ROM not configured")
+        rom = Path(os.environ["XSHARP_TEST_ROM_X3"]).read_bytes()[-0x200000:]
+
+        def read(address, size):
+            offset = (address >> 16) * 32768 + (address & 32767)
+            return rom[offset:offset + size]
+
+        self.assertEqual(bytes.fromhex("f2fb"), read(0x00FA2F + 2 * 0x2F, 2))
+        self.assertEqual(bytes.fromhex("22b3d60360"), read(0x00FBF2, 5))
+        self.assertEqual(bytes.fromhex("c220adae1f29ff003a0a0aaabdbcb08505bdbeb08508"), read(0x03D6EE, 22))
+        self.assertEqual(bytes.fromhex("add71f8901f024ade11f8904"), read(0x03D75C, 12))
+        self.assertEqual(bytes.fromhex("01020408"), read(0x06C46D, 4))
+        self.assertEqual(bytes.fromhex("a5081869d9ff8dd00c"), read(0x03DA51, 9))
+        for stage, x, y in ((1, 1712, 432), (2, 1360, 656), (3, 4784, 1168), (4, 2992, 624),
+                            (5, 2896, 896), (6, 352, 896), (8, 3136, 624), (10, 4016, 400),
+                            (11, 1712, 1392), (14, 1712, 1392)):
+            self.assertEqual(x.to_bytes(2, "little") + y.to_bytes(2, "little"),
+                             read(0x06B0BC + (stage - 1) * 4, 4), stage)
+
+    def test_chimera_attack_slots_and_damage_when_available(self):
+        if not os.environ.get("XSHARP_TEST_ROM_X3"):
+            self.skipTest("X3 US ROM not configured")
+        rom = Path(os.environ["XSHARP_TEST_ROM_X3"]).read_bytes()[-0x200000:]
+        self.assertEqual("B226F7EC59283B05C1E276E2F433893F45027CAC", hashlib.sha1(rom).hexdigest().upper())
+
+        def read(address, length):
+            offset = (address >> 16) * 32768 + (address & 32767)
+            return rom[offset:offset + length]
+
+        def word(address):
+            return int.from_bytes(read(address, 2), "little")
+
+        # Follow the dispatch and animation tables, including the first
+        # decrement in the same update as selector initialization.
+        scripts = int.from_bytes(read(0x3F8000 + 3 * 0x1E, 3), "little")
+        for action, selector, duration in ((6, 2, 6), (12, 5, 6), (18, 8, 3)):
+            routine = 0x030000 + word(0x039516 + action)
+            self.assertEqual(bytes.fromhex("a91920d4a5"), read(routine + 6, 5))
+            self.assertEqual(selector, read(routine + 16, 1)[0])
+            start = scripts + word(scripts + selector * 2)
+            frames = read(start, 18)
+            self.assertEqual([3, 3, duration, 3, 3, 6], list(frames[::3]))
+            self.assertEqual([0x40, 0x50, 0x60, 0, 0, 0x80], list(frames[1::3]))
+            self.assertFalse(any(flags & 8 for flags in frames[1::3]))
+        self.assertEqual(0xF871, word(0x00F7A8 + 0x19 * 2))
+        self.assertEqual(bytes.fromhex("2295c00160"), read(0x00F871, 5))
+        self.assertEqual(bytes.fromhex("1020"), read(0x06E4A5 + word(0x06E4A5) + 0x19, 2))
+        for address, pattern in (
+                (0x03A3C3, "a610d00fa53b2903f008850de610a90c850c60"),
+                (0x03A3D6, "a50d243bf01e2001a4"), (0x03A3FA, "c60cd002641060"),
+                (0x03A401, "a502c902f00cc904f008c90af004c91af003"),
+                (0x03A60D, "a50b8908d00ba90124337002a902243760"),
+                (0x039B8A, "d043a53b8980f007"), (0x039BCA, "02c64f30f3"),
+                (0x06B53F, "000400064030"), (0x039B16, "a51d300aa5378980d004641c641d"),
+                (0x03A56C, "a9048540"), (0x03A58C, "a940851f"),
+                (0x04B94A, "088be230c613"), (0x01C0AF, "86302cd70c502eadd70c8908f004a91a850a6430"),
+                (0x01C0CA, "add70c2930004a4a690abb8520"), (0x06BB0A, "f907150fe002150fd8041513"),
+                (0x04CE8F, "a5263046eef80ca9798dee0c"), (0x04CEAC, "a526c9089002a907"),
+                (0x03948F, "0ce11fa91e85478532"), (0x03A4B7, "a50b1014c632d010"),
+                (0x03A4C3, "a5478532c647d004a902853e"), (0x03A513, "c64fd00922e0d604"),
+                (0x04D713, "adcc092c0800d03a"), (0x06B471, "2326")):
+            self.assertEqual(bytes.fromhex(pattern), read(address, len(pattern) // 2), hex(address))
+
     def test_interrupt_and_dispatch_instructions_when_available(self):
         if not os.environ.get("XSHARP_TEST_ROM_X3"):
             self.skipTest("X3 US ROM not configured")

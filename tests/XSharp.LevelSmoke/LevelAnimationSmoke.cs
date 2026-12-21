@@ -55,22 +55,104 @@ internal static class LevelAnimationSmoke
             input(keys);
             for (int i = 0; i < frames; i++) BaseEngine.RunSingleFrame();
         }
+        SpinWheelSmoke.Target target = engine.Entities.Create<SpinWheelSmoke.Target>(new
+        {
+            Origin = vehicle.Origin + (-69, 4)
+        });
+        target.Spawn();
+        Drive(XSharp.Engine.Keys.NONE, 1);
+        Drive(XSharp.Engine.Keys.SHOT, 1);
+        Drive(XSharp.Engine.Keys.NONE, 5);
+        Require(target.Health == 32 && vehicle.PunchActive, $"Early impact at {target.Origin}.");
+        Drive(XSharp.Engine.Keys.NONE, 1);
+        Require(target.Health == 16, $"Extended punch missed inclusive boundary at {target.Origin}, HP {target.Health}.");
+        target.Origin -= (1, 0);
+        Drive(XSharp.Engine.Keys.NONE, 5);
+        Require(target.Health == 16 && vehicle.PunchActive, "Punch exceeded its horizontal limit.");
+        target.Origin += (1, 0);
+        Drive(XSharp.Engine.Keys.NONE, 1);
+        Require(target.Health == 16 && !vehicle.PunchActive, "Retracting fist still caused damage.");
+        target.Kill();
+        Drive(XSharp.Engine.Keys.NONE, 16);
         Drive(XSharp.Engine.Keys.LEFT, 6);
         Require(vehicle.Phase == ChimeraState.Walking && vehicle.Origin.X < landed.X &&
             player.Origin.RoundToFloor() == vehicle.Origin.RoundToFloor(), $"Walk failed at {vehicle.Origin}, {vehicle.Phase}.");
         Drive(XSharp.Engine.Keys.JUMP, 4);
         Require(vehicle.Phase == ChimeraState.Jumping && vehicle.Origin.Y < landed.Y && vehicle.Rider == player,
             $"Jump failed at {vehicle.Origin}, {vehicle.Phase}.");
+        Drive(XSharp.Engine.Keys.JUMP, 7);
+        Drive(XSharp.Engine.Keys.JUMP | XSharp.Engine.Keys.SHOT, 1);
+        Drive(XSharp.Engine.Keys.JUMP, 1);
+        Require(vehicle.Phase == ChimeraState.AirPunch && vehicle.PunchActive, $"Air strike failed in {vehicle.Phase}.");
+        Drive(XSharp.Engine.Keys.NONE, 1);
+        Require(vehicle.Velocity.Y > 0, "Air strike failed to cut ascent on jump release.");
+        Drive(XSharp.Engine.Keys.NONE, 50);
+        Require(vehicle.Phase == ChimeraState.Idle && vehicle.Landed, $"Failed to land after air strike at {vehicle.Origin}.");
+        Drive(XSharp.Engine.Keys.LEFT, 1);
+        Drive(XSharp.Engine.Keys.NONE, 11);
+        Drive(XSharp.Engine.Keys.LEFT, 1);
+        Require(vehicle.Phase == ChimeraState.Dashing, $"Double tap on tick 12 failed in {vehicle.Phase}.");
+        Drive(XSharp.Engine.Keys.NONE, 24);
+        Drive(XSharp.Engine.Keys.LEFT, 1);
+        Drive(XSharp.Engine.Keys.NONE, 12);
+        Drive(XSharp.Engine.Keys.LEFT, 1);
+        Require(vehicle.Phase == ChimeraState.Walking, "Double tap was accepted on tick 13.");
+        Drive(XSharp.Engine.Keys.NONE, 2);
+        Drive(XSharp.Engine.Keys.DASH, 2);
+        Drive(XSharp.Engine.Keys.DASH | XSharp.Engine.Keys.SHOT, 1);
+        var dashOrigin = vehicle.Origin;
+        Drive(XSharp.Engine.Keys.DASH, 2);
+        Require(vehicle.Phase == ChimeraState.DashPunch && vehicle.PunchActive && vehicle.Origin.X == dashOrigin.X - 8,
+            $"Dash strike failed in {vehicle.Phase} at {vehicle.Origin} from {dashOrigin}.");
+        Drive(XSharp.Engine.Keys.NONE, 7);
+        Require(!vehicle.PunchActive, "Dash punch remained active beyond its third pose.");
+        Drive(XSharp.Engine.Keys.NONE, 12);
+        Drive(XSharp.Engine.Keys.JUMP, 4);
         Drive(XSharp.Engine.Keys.NONE, 3);
         Drive(XSharp.Engine.Keys.UP | XSharp.Engine.Keys.JUMP, 3);
         Require(vehicle.Rider == null && player.MountedVehicle == null && player.Visible && !player.InputLocked &&
             player.Velocity.Y < 0, $"Exit failed at {player.Origin}, {vehicle.Phase}.");
         input(XSharp.Engine.Keys.NONE);
         player.NoClip = true;
+        Drive(XSharp.Engine.Keys.NONE, 65);
+        player.Origin = vehicle.Origin + (10, 0);
+        player.Velocity = Vector.NULL_VECTOR;
+        player.NoClip = false;
+        Drive(XSharp.Engine.Keys.NONE, 26);
+        Require(vehicle.Rider == player, $"Failed to reboard at {vehicle.Origin} ({vehicle.Phase}).");
+        SpinWheelSmoke.Target hazard = engine.Entities.Create<SpinWheelSmoke.Target>(new { Origin = vehicle.Origin + (-5, 0) });
+        hazard.Spawn();
+        Drive(XSharp.Engine.Keys.NONE, 1);
+        hazard.ContactDamage = 1;
+        Drive(XSharp.Engine.Keys.NONE, 1);
+        Require(vehicle.Health == 31 && vehicle.DamageCooldown == 121, $"Unexpected vehicle HP {vehicle.Health}.");
+        hazard.ContactDamage = 0;
+        hazard.Hurt(vehicle, 31);
+        var impact = vehicle.Origin;
+        Drive(XSharp.Engine.Keys.NONE, 1);
+        Require(vehicle.Origin == impact, "Immediate displacement on recoil entry.");
+        Drive(XSharp.Engine.Keys.NONE, 1);
+        Require(vehicle.Origin.X == impact.X + XSharp.Math.Fixed.FixedSingle.FromSubpixels(192),
+            $"Wrong recoil from {impact} to {vehicle.Origin}.");
+        Drive(XSharp.Engine.Keys.NONE, 118);
+        Require(vehicle.Health == 31 && vehicle.DamageCooldown == 1, "Contact immunity ended early.");
+        Drive(XSharp.Engine.Keys.NONE, 1);
+        Require(vehicle.DamageCooldown == 0, "Contact immunity persisted.");
+        vehicle.Health = 1;
+        hazard.Hurt(vehicle, 1);
+        hazard.Kill();
+        Drive(XSharp.Engine.Keys.NONE, 464);
+        Require(vehicle.Overheating && vehicle.Health == 0 && vehicle.Rider == player, $"Premature ejection at {vehicle.Origin}.");
+        Drive(XSharp.Engine.Keys.NONE, 1);
+        Require(vehicle.Phase == ChimeraState.Exploding && player.Visible && player.MountedVehicle == null,
+            "The failing vehicle did not release its rider.");
+        player.NoClip = true;
+        Drive(XSharp.Engine.Keys.NONE, 30);
+        Require(!vehicle.Alive || vehicle.MarkedToRemove, "Vehicle survived destruction.");
         Approach();
         Require(!vehicle.Alive && !actor.Alive && !engine.Entities.OfType<ChimeraRideArmor>().Any(v => v.Alive || v.Spawning),
             "Acquired vehicle or hanger returned.");
-        Console.WriteLine($"PASS Chimera released at (3744,1908), landed at {landed}, boarded, walked, jumped, exited and reentered");
+        Console.WriteLine($"PASS Chimera released at (3744,1908), landed at {landed}, boarded, punched on ground/in air/dash, tested dash edges, recoil, ejection, destruction and reentry");
         return 0;
     }
 

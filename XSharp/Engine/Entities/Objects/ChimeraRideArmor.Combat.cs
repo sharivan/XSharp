@@ -1,0 +1,218 @@
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Players;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Engine.Entities.Objects;
+
+public sealed partial class ChimeraRideArmor : INativeWeaponAttack, IWeaponAttackIdentity
+{
+    private int recoil;
+    private int warningInterval, warningTicks;
+    public int DamageCooldown { get; private set; }
+    public bool Overheating => warningInterval > 0;
+    public bool PunchActive => PunchStage(Phase, ticks) >= 0;
+    public OriginalGame WeaponGame => OriginalGame.X3;
+    // $01:C0B6 selects $1A only for flag $08. Selectors 02, 05 and 08
+    // all publish $40/$50/$60 without that bit, including the dash strike.
+    public byte NativeWeaponIndex => 0x19;
+    public WeaponAttackIdentity AttackIdentity => new("ride_armor", "punch");
+
+    // $04:B94A advances the animation before the weapon slot samples it.
+    // Tick zero selects the action. Its first dispatch consumes one tick.
+    internal static int PunchStage(ChimeraState phase, int tick)
+    {
+        if (tick <= 0 || phase is not (ChimeraState.Punch or ChimeraState.AirPunch or ChimeraState.DashPunch))
+            return -1;
+        if (tick < 3) return 0;
+        if (tick < 6) return 1;
+        return tick < (phase == ChimeraState.DashPunch ? 9 : 12) ? 2 : -1;
+    }
+
+    internal static Box PunchBox(int stage, Vector position, Direction facing)
+    {
+        // $06:BB0A, indexed by (flags & $30) >> 2. The integer center
+        // is mirrored, while the half extents remain unchanged.
+        (int reach, int y, int height) = stage switch
+        {
+            0 => (7, 7, 15),
+            1 => (32, 2, 15),
+            2 => (40, 4, 19),
+            _ => throw new System.ArgumentOutOfRangeException(nameof(stage))
+        };
+        var center = position.RoundToFloor() + (facing.GetHorizontalSignal() * reach, y);
+        return new Box(center, (-21, -height), (21, height));
+    }
+
+    private void UpdatePunch()
+    {
+        bool air = Phase == ChimeraState.AirPunch;
+        bool dash = Phase == ChimeraState.DashPunch;
+        if (dash) dashRemaining--;
+        if (air && Landed)
+        {
+            Velocity = Vector.NULL_VECTOR;
+            Enter(ChimeraState.Landing);
+            PlayCue(0x32);
+            return;
+        }
+        if (dash && !Landed)
+        {
+            Velocity = Vector.NULL_VECTOR;
+            Enter(ChimeraState.Falling);
+            return;
+        }
+
+        int retract = dash ? 9 : 12;
+        int facing = Direction.GetHorizontalSignal();
+        if (ticks > retract + 6 || dash && (BlockedLeft || BlockedRight))
+        {
+            if (air)
+                Enter(ChimeraState.Falling);
+            else if (dash && dashRemaining >= 0)
+                Enter(ChimeraState.Dashing);
+            else
+            {
+                Velocity = Vector.NULL_VECTOR;
+                Enter(dash ? ChimeraState.DashEnd : ChimeraState.Idle);
+            }
+            return;
+        }
+
+        int stage = PunchStage(Phase, ticks);
+        ShowPose(stage >= 0 ? 8 + stage : ticks < retract + 3 ? 9 : ticks < retract + 6 ? 8 : air ? 7 : 3);
+        if (air)
+        {
+            // $03:9B05 keeps the original facing while steering. Releasing
+            // jump cancels ascent here, even on the standard model.
+            int h = held.HasRight() ? 1 : held.HasLeft() ? -1 : 0;
+            FixedSingle vy = Velocity.Y;
+            if (vy < 0 && (BlockedUp || !held.HasJump())) vy = 0;
+            Velocity = (FixedSingle.FromSubpixels(h * AirSpeed), FallStep(vy));
+            move = true;
+        }
+        else if (dash && ContinueDash(facing))
+        {
+            Velocity = (FixedSingle.FromSubpixels(facing * DashSpeed), 0);
+            move = true;
+        }
+    }
+
+    private FixedSingle FallStep(FixedSingle vy)
+    {
+        var limit = FixedSingle.FromSubpixels(0x580);
+        return (vy > limit ? limit : vy) + VehicleGravity;
+    }
+
+    private void ResolveCombat()
+    {
+        if (Rider == null || Phase == ChimeraState.Exploding) return;
+        int stage = PunchStage(Phase, ticks);
+        bool attacking = stage >= 0;
+        if (!attacking && (DamageCooldown > 0 || Overheating)) return;
+        var punch = attacking ? PunchBox(stage, Origin, Direction) : default;
+        var body = Hitbox.RoundOriginToFloor();
+        // Removals are deferred by the entity factory. Ignore pending removals
+        // and queued spawns while processing the current collision pass.
+        foreach (var entity in Engine.Entities)
+        {
+            if (entity is not Enemy { Alive: true, MarkedToRemove: false } enemy || enemy.Health <= 0) continue;
+            var target = enemy.Hitbox.RoundOriginToFloor();
+            if (target.Width <= 0 || target.Height <= 0) continue;
+            if (attacking && Touches(punch, target))
+            {
+                var hp = enemy.Health;
+                Hurt(enemy, X3BusterDamageData.Common(NativeWeaponIndex));
+                if (enemy.Health < hp)
+                {
+                    // $04:CF4D disables the weapon slot for the rest of this
+                    // pass on a surviving hit. $01:C0AF rearms it next tick.
+                    if (enemy.Health > 0) attacking = false;
+                    continue;
+                }
+            }
+            if (DamageCooldown == 0 && !Overheating && enemy.ContactDamage > 0 && Touches(body, target))
+                enemy.Hurt(this, enemy.ContactDamage);
+            if (!attacking && (DamageCooldown > 0 || Overheating)) break;
+        }
+    }
+
+    private static bool Touches(Box a, Box b) =>
+        a.Left <= b.Right && b.Left <= a.Right && a.Top <= b.Bottom && b.Top <= a.Bottom;
+
+    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage) =>
+        Rider != null && DamageCooldown == 0 && !Overheating && damage > 0 && damage < 128 &&
+        base.OnTakeDamage(attacker, ref damage);
+
+    protected override void OnTakeDamagePost(Sprite attacker, FixedSingle damage)
+    {
+        // $04:CE8F stores a signed kick in whole pixels and a 121-tick guard.
+        DamageCooldown = 0x79;
+        int strength = System.Math.Min(7, damage.Ceil());
+        recoil = (attacker.Origin.X.Floor() < Origin.X.Floor() ? strength : -strength) * 256;
+        if (Health == 0)
+            warningInterval = warningTicks = 30;
+        PlayCue(0x0D);
+        base.OnTakeDamagePost(attacker, damage);
+    }
+
+    protected override bool OnBreak() => !Overheating && base.OnBreak();
+
+    private void UpdateRecoil()
+    {
+        // $03:A56C initializes knockback before $02:D6F8/$02:D719
+        // integrate the first quarter-pixel of deceleration next tick.
+        if (Phase is ChimeraState.Punch or ChimeraState.AirPunch or ChimeraState.DashPunch)
+        {
+            ticks++;
+            UpdatePunch();
+        }
+        if (DamageCooldown == 0x78)
+        {
+            Velocity = (FixedSingle.FromSubpixels(recoil), 0);
+            move = false;
+            return;
+        }
+        recoil -= System.Math.Sign(recoil) * 0x40;
+        Velocity = (FixedSingle.FromSubpixels(recoil), Landed ? 0 : FallStep(Velocity.Y));
+        move = true;
+    }
+
+    private void UpdateWarning()
+    {
+        // $03:A4B7 shortens each flash interval by one tick, 30 + 29 + ... + 1.
+        if (--warningTicks > 0) return;
+        warningTicks = --warningInterval;
+        if (warningInterval != 0) return;
+
+        Rider?.DismountVehicle((0, -FixedSingle.FromSubpixels(JumpSpeed)));
+        Velocity = Vector.NULL_VECTOR;
+        move = false;
+        Visible = false;
+        Enter(ChimeraState.Exploding);
+        PlayCue(0x29);
+    }
+
+    private void UpdateExplosion()
+    {
+        // $03:A513 emits small bursts around the chassis before final removal.
+        if (ticks >= 30)
+        {
+            if (Engine.Entities.Count < Consts.MAX_ENTITIES)
+                Engine.CreateExplosionEffect(Origin, nativeGame: OriginalGame.X3);
+            else PlayCue(0x23);
+            Kill();
+            return;
+        }
+        // $04:D6FB gates sound and visual allocation separately.
+        if ((Engine.FrameCounter & 15) == 0)
+            PlayCue((byte)((Engine.RNG.NextValue() & 1) == 0 ? 0x23 : 0x26));
+        if ((Engine.FrameCounter & 7) != 0) return;
+        int dx = (int)(Engine.RNG.NextValue() & 31) - 13;
+        int dy = (int)(Engine.RNG.NextValue() & 31);
+        if (Engine.Entities.Count < Consts.MAX_ENTITIES)
+            Engine.CreateExplosionEffect(Origin + (dx, dy), ExplosionEffectSound.NONE, OriginalGame.X3);
+    }
+}

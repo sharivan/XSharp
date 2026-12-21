@@ -330,11 +330,100 @@ Jump, then leaves and returns. Both object scheduling modes are covered.
 The probe controls player and camera placement and uses synthetic damage.
 It establishes a functional sequence, without full movie parity.
 
+### X3/01 Chimera combat
+
+On the same US revision, 03:9516 routes the three actions below.
+Their entry paths allocate weapon 19 through 03:A5D4. For assembly 1E,
+the pointer at 3F:805A leads to 3F:D589. Each record consists of a
+duration, flags and pose. The last record uses flag 80.
+
+| Action | Routine | Selector | Script | Durations | Active updates |
+| --- | --- | --- | --- | --- | --- |
+| 06 grounded | 03:97CE | 02 | 3F:D5EA | 3,3,6,3,3,6 | 1-11 |
+| 0C airborne | 03:9ADA | 05 | 3F:D61A | 3,3,6,3,3,6 | 1-11 |
+| 12 dash | 03:9C28 | 08 | 3F:D644 | 3,3,3,3,3,6 | 1-8 |
+
+The input update selects an action. On its first dispatch 04:B967 loads
+the script and 04:B94A already decrements the first duration. In the
+ordinary unpaused path the weapon pass (00:DB9F) follows the vehicle.
+01:C0AF tests bit 40 of 0CD7 and samples bits 4-5 after that decrement.
+Thus the first box lasts two samples, the second three and the third
+six or three. The two retract poses cannot hit. 04:CC5C uses inclusive
+integer overlap. The left-facing data at 06:BB0A, in pixels, is
+
+| Flags | Offset | Half extents |
+| --- | --- | --- |
+| 40 | -7, +7 | 21, 15 |
+| 50 | -32, +2 | 21, 15 |
+| 60 | -40, +4 | 21, 19 |
+
+01:C0B6 changes weapon 19 to 1A only for bit 08. None of these scripts
+sets it. The default row at 06:E537 gives 16 for 19 and 32 for 1A.
+Receiver 02 gives 5 for 19. XSharp reports the original index to
+receivers and uses the default row as fallback. 04:CF4D blocks further
+hits with that slot after a surviving hit until 01:C0AF rearms it.
+The native hit sound uses command 34. 03:9B05 allows steering the air
+punch without turning and cancels upward speed on jump release.
+
+03:A3B2 starts a 12-update horizontal edge timer. The second edge is
+checked before expiration and 03:A401 restricts ordinary dash entry
+to idle, walking and landing. 03:A419 also accepts the dash button.
+03:A60D checks the held direction for a command dash or the button and
+opposite direction for a button dash. 03:A78E reads speed 0400 and
+timer 40 from 06:B53F and 06:B543. 03:9C40 decrements that timer even
+when releasing the button has stopped forward motion during the strike.
+
+04:CB59 checks for a vehicle and its contact guard. 04:CE8F rejects
+high-bit damage, sets a 79 hex guard (121 updates), subtracts contact
+damage and caps the opposing impulse at seven pixels. 03:A56C stores
+the impulse and sets friction 0040. At zero HP, 03:9487 starts an
+accelerating warning. 03:A4B7 decrements intervals 30 through 1 for
+465 updates before 03:A4DB ejects the pilot. 03:A513 counts down 30
+more updates and ends with the shared explosion at 04:D6E0. During
+that countdown 04:D6FB gates small bursts every eight ticks and sound
+every sixteen using 09CC. The implementation uses the engine clock.
+
+The muted probe also checks a 32 HP target at the extended fist edge,
+one pixel beyond it and during retraction. It exercises the air and
+dash attacks, dash edge spacing, contact recoil, immunity, ejection,
+and removal with an injected contact source and controlled final HP.
+These tests do not measure total original-scene parity.
+
 ChimeraRideArmor uses a generated chassis and common vehicle/lift APIs.
-Original graphics, pilot poses, damage and punches, exact dash commands,
-ejection momentum, landing shake, water transitions, station deployment,
-and original slot ordering still need review. The suspended vehicle follows
-hanger lifetime. The camera window is applied independently after release.
+Original graphics, pilot poses, the dedicated weapon pool and native
+slot ordering, simultaneous hits, recoil during other actions, debris,
+ejection momentum, landing shake, water transitions and station
+deployment still need review. The suspended vehicle follows hanger
+lifetime. The camera window is applied independently after release.
+
+### X3 Ride Armor station placement audit
+
+00:FA8D dispatches actor 2F to 00:FBF2 and then 03:D6B3. The native
+event coordinates are activation anchors. At 03:D6EE, the initializer
+uses four times (stage minus one) to read the station center from
+06:B0BC and selects box 06:C463. The following decimal coordinates come
+from the exported native events and the US ROM respectively.
+
+| Map | Event index | Activation anchor | Station center |
+| --- | --- | --- | --- |
+| 01 | 15 | 1424,592 | 1712,432 |
+| 02 | 0 | 304,928 | 1360,656 |
+| 03 | 84 | 4656,1200 | 4784,1168 |
+| 04 | 62 | 2896,624 | 2992,624 |
+| 05 | 116 | 3032,864 | 2896,896 |
+| 06 | 3 | 464,592 | 352,896 |
+| 08 | 61 | 3120,624 | 3136,624 |
+| 10 | 83 | 4024,400 | 4016,400 |
+| 11 | 19 | 1680,1392 | 1712,1392 |
+| 14 | 21 | 1680,1392 | 1712,1392 |
+
+03:D75C requires 1FD7 bit 0 and rejects 1FE1 bit 2, which is set
+on vehicle failure. 03:D8B1 tests Up and Down against the available
+masks at 06:C46D (01,02,04,08) without wrapping. 03:DA02 clears the
+previous slot. 03:DA30 initializes the selected model at station X,
+Y minus 39 after the countdown. This is a source audit for the next
+implementation. The exporter still needs to separate the anchor from
+the station's physical location and integrate its selection sequence.
 
 ### X3 Ride Armor modules and session ownership
 
