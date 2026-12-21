@@ -229,3 +229,44 @@ calls, 0.81 ms in Present and no reported GC pause. Allocation fell in
 each segment. FPS varied across runs. A separate A run overlapped a test
 build and averaged 27.60 FPS in its first segment. These measurements
 do not isolate the cause of sustained slowdowns under F5.
+
+### Audio device transitions in the Hornet probe
+
+The default NAudio output serializes physical device operations in the
+background. The game still updates the source, playback guard, mix,
+revision and save cursor synchronously. See the
+[audio lifecycle tests](../audio-restart-regression.md) for the distinction
+between detaching a reader and releasing the device.
+
+The timed channel includes calls to StopPlayer, Init and Play. Play also
+covers a rate or format change on the original synchronous path. Each
+segment reports playCalls and the maximum per-frame cost of each operation.
+maxAudioMs is the maximum of the combined cost in any one frame. Independent
+maxima can occur in different frames. These timers measure time spent by
+the game thread. They do not measure how long the speaker takes to emit
+the first sample. The probe checks for reported output errors after each
+segment.
+
+Local Debug comparison against 530c36b4 on the same hidden, muted DX11
+Hornet traversal with automatic adapter selection, saved window settings,
+240 presentations per segment and no attached debugger.
+
+| VSync | Synchronous peak audio (ms) | Queued peak audio (ms) | Synchronous FPS | Queued FPS |
+| --- | ---: | ---: | ---: | ---: |
+| Off | 23.84 | 0.06 | 59.95 | 59.71 |
+| On | 40.33 | 0.04 | 58.34 | 59.07 |
+| Off | 85.32 | 0.04 | 58.62 | 58.92 |
+
+The largest stop cost in the synchronous run was 85.30 ms. Init and Play
+also reached 13.75 and 26.52 ms respectively. The worst queued frame took
+43.51 ms with 33.75 ms in Present and no recorded audio time. The experiment
+isolates a source of intermittent stalls. It does not establish sustained
+60 FPS under Visual Studio or across the entire map.
+
+A repeat with the play counter and error check enabled recorded 22, 32
+and 31 calls to Play, with a peak of 0.04 ms across the three segments.
+All segments completed 240 updates. Average FPS was 53.56, 59.82 and 60.00.
+Frame 504 took 96.33 ms including 3.64 ms of logic, 1.33 ms in Present,
+no measured device calls and no recorded GC pause. The remaining time
+inside Render needs further profiling. A lower peak for audio calls
+does not imply that all frame stalls are fixed.

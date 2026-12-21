@@ -4,6 +4,7 @@ namespace XSharp.Engine.Sound;
 
 public class NAudioSoundChannel : SoundChannel
 {
+    private readonly QueuedAudioOutput queued;
     private IWavePlayer player;
     private readonly Func<IWavePlayer> createOutput;
     private ISoundStream outputStream;
@@ -116,7 +117,7 @@ public class NAudioSoundChannel : SoundChannel
     }
 
     /// <summary>Last asynchronous output failure, if any, for diagnostics.</summary>
-    public Exception LastPlaybackException => Volatile.Read(ref lastPlaybackException);
+    public Exception LastPlaybackException => queued?.LastException ?? Volatile.Read(ref lastPlaybackException);
 
     /// <summary>Completion of the latest device run, after queued buffers drain or an explicit stop.</summary>
     public Task PlaybackCompletion
@@ -124,11 +125,11 @@ public class NAudioSoundChannel : SoundChannel
         get
         {
             lock (playbackControl)
-                return playbackStopped?.Task ?? Task.CompletedTask;
+                return queued?.Completion ?? playbackStopped?.Task ?? Task.CompletedTask;
         }
     }
 
-    public override bool OutputPending => !PlaybackCompletion.IsCompleted;
+    public override bool OutputPending => queued?.Pending ?? !PlaybackCompletion.IsCompleted;
 
     public override float Volume
     {
@@ -177,19 +178,26 @@ public class NAudioSoundChannel : SoundChannel
         return muted || consoleMuted ? 0 : System.Math.Clamp(baseVolume * playbackGain * masterVolume * transitionGain, 0, 1) * cueGain;
     }
 
-    public NAudioSoundChannel(float volume = 1) : this(() => new WaveOutEvent(), volume) { }
+    public NAudioSoundChannel(float volume = 1) : this(() => new WaveOutEvent(), volume, queueDeviceOperations: true) { }
 
     /// <summary>The factory must create a fresh output instance. It runs without a UI synchronization context.</summary>
-    public NAudioSoundChannel(Func<IWavePlayer> createOutput, float volume = 1) : base(volume)
+    public NAudioSoundChannel(Func<IWavePlayer> createOutput, float volume = 1)
+        : this(createOutput, volume, queueDeviceOperations: false) { }
+
+    /// <summary>Queue device work for game playback. Injected drivers can retain synchronous control.</summary>
+    public NAudioSoundChannel(Func<IWavePlayer> createOutput, float volume, bool queueDeviceOperations) : base(volume)
     {
         if (!float.IsFinite(volume) || volume < 0 || volume > 1)
             throw new ArgumentOutOfRangeException(nameof(volume));
         this.volume = volume;
         this.createOutput = createOutput ?? throw new ArgumentNullException(nameof(createOutput));
-        player = CreateOutput(volume);
+        if (queueDeviceOperations)
+            queued = new QueuedAudioOutput(CreateOutput, Stream);
+        else
+            player = CreateOutput();
     }
 
-    private IWavePlayer CreateOutput(float volume)
+    private IWavePlayer CreateOutput()
     {
         // WaveOutEvent posts PlaybackStopped to the context captured in its
         // constructor. StopPlayer must be able to join from the game/UI thread
@@ -203,7 +211,7 @@ public class NAudioSoundChannel : SoundChannel
         }
         finally { SynchronizationContext.SetSynchronizationContext(context); }
         output.Volume = 1; // Some WaveOut drivers share device volume across handles.
-        output.PlaybackStopped += OnOutputStopped;
+        if (queued == null) output.PlaybackStopped += OnOutputStopped;
         return output;
     }
 
@@ -226,9 +234,14 @@ public class NAudioSoundChannel : SoundChannel
         {
             if (disposed)
                 return;
-            StopPlayer();
-            player.PlaybackStopped -= OnOutputStopped;
-            player.Dispose();
+            if (queued != null)
+                queued.Dispose();
+            else
+            {
+                StopPlayer();
+                player.PlaybackStopped -= OnOutputStopped;
+                player.Dispose();
+            }
             base.Dispose();
             disposed = true;
         }
@@ -239,20 +252,24 @@ public class NAudioSoundChannel : SoundChannel
         outputStream = stream;
         outputFormat = ((NAudioSoundStream) stream).WaveFormat;
         volumeProvider = new ChannelVolumeProvider((NAudioSoundStream) stream) { Volume = EffectiveVolume(volume) };
-        player.Init(volumeProvider);
+        if (queued == null) player.Init(volumeProvider);
     }
 
     protected override void Play()
     {
         ObjectDisposedException.ThrowIf(disposed, this);
+        if (queued != null)
+        {
+            queued.Play(volumeProvider);
+            return;
+        }
         var format = ((NAudioSoundStream) outputStream).WaveFormat;
         if (!format.Equals(outputFormat))
         {
             WaitForStoppedWorker();
-            float volume = this.volume;
             player.PlaybackStopped -= OnOutputStopped;
             player.Dispose();
-            player = CreateOutput(volume);
+            player = CreateOutput();
             volumeProvider = new ChannelVolumeProvider((NAudioSoundStream) outputStream) { Volume = EffectiveVolume(volume) };
             player.Init(volumeProvider);
             outputFormat = format;
@@ -287,8 +304,13 @@ public class NAudioSoundChannel : SoundChannel
         {
             if (disposed)
                 return;
-            player.Stop();
-            WaitForStoppedWorker();
+            if (queued != null)
+                queued.Stop();
+            else
+            {
+                player.Stop();
+                WaitForStoppedWorker();
+            }
         }
     }
 }

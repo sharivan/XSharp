@@ -9,11 +9,17 @@ public sealed class DevicePlaybackTests
     [LocalDevice]
     public async Task RapidReplacementPlaysEveryFiniteTargetThroughThePhysicalOutputQueue()
     {
+        await VerifyRapidReplacement(false);
+        await VerifyRapidReplacement(true);
+    }
+
+    private static async Task VerifyRapidReplacement(bool queued)
+    {
         var factory = new NAudioWaveStreamFactory();
         string fixture = Path.Combine(AppContext.BaseDirectory, "Fixtures", "tone.wav");
         using var sound = new PrecachedSound("finite", fixture, factory.FromFile(fixture));
         WaveOutEvent? output = null;
-        using var channel = new NAudioSoundChannel(() => output = new WaveOutEvent(), 0);
+        using var channel = new NAudioSoundChannel(() => output = new WaveOutEvent(), 0, queued) { Muted = true };
         for (int attempt = 0; attempt < 12; attempt++)
         {
             channel.Play(sound);
@@ -32,13 +38,19 @@ public sealed class DevicePlaybackTests
     [LocalDeviceWithGameAssets]
     public async Task VictoryToTeleportClipPlaysToCompletionOnRepeatedDeviceRuns()
     {
+        await VerifyVictoryTransition(false);
+        await VerifyVictoryTransition(true);
+    }
+
+    private static async Task VerifyVictoryTransition(bool queued)
+    {
         string native = Environment.GetEnvironmentVariable("XSHARP_TEST_NATIVE_AUDIO")!;
         string sounds = Path.GetFullPath(Path.Combine(native, "..", "X1"));
         var factory = new NAudioWaveStreamFactory();
         using var victory = new PrecachedSound("victory", "victory", factory.FromFile(Path.Combine(sounds, "16 - MMX - X Upgrade Complete.wav")));
         using var teleport = new PrecachedSound("teleport", "teleport", factory.FromFile(Path.Combine(sounds, "18 - MMX - X Fade Out.wav")));
         WaveOutEvent? output = null;
-        using var channel = new NAudioSoundChannel(() => output = new WaveOutEvent(), 0);
+        using var channel = new NAudioSoundChannel(() => output = new WaveOutEvent(), 0, queued) { Muted = true };
         for (int attempt = 0; attempt < 6; attempt++)
         {
             channel.Play(victory);
@@ -110,7 +122,7 @@ public sealed class DevicePlaybackTests
         string fixtures = Path.Combine(AppContext.BaseDirectory, "Fixtures");
         var factory = new NAudioWaveStreamFactory();
         var manifest = AudioAssetManifest.Load(Path.Combine(fixtures, "manifest.json"));
-        using var channel = new NAudioSoundChannel(0);
+        using var channel = new NAudioSoundChannel(0) { Muted = true };
         foreach (int id in new[] { 0, 1, 2, 0 })
         {
             var entry = manifest.GetEntry(id);

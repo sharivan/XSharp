@@ -7,6 +7,7 @@ using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Games;
 using XSharp.Engine.Menus;
 using XSharp.Engine.Players;
+using XSharp.Engine.Sound;
 using Keys = XSharp.Engine.Keys;
 
 internal static class PauseRegressionSmoke
@@ -22,14 +23,19 @@ internal static class PauseRegressionSmoke
         for (int i = 0; i < 300 && (!engine.Player.Landed || !engine.Player.Standing); i++) Tick(Keys.NONE);
         Require(engine.Player.Landed && engine.Player.Standing, "Pause fixture did not settle on a solid floor.");
         for (int i = 0; i < 130; i++) Tick(Keys.SHOT);
-        var charge = engine.GetSoundChannelByIndex(2);
+        var charge = (NAudioSoundChannel)engine.GetSoundChannelByIndex(2);
         var music = engine.GetSoundChannelByIndex(3);
         var musicSource = music.Stream.Source;
         bool hadMusic = music.Playing;
         Require(charge.Playing, "Holding Shot did not start the production charge sound.");
+        var playback = charge.PlaybackCompletion;
+        Require(!playback.IsCompleted && charge.OutputPending, "Charge has no active output.");
         engine.PlayBusterShot(PlayerWeaponKind.Lemon, "Pause regression finite effect");
         Tick(Keys.SHOT | Keys.START);
-        Require(!charge.Playing && !charge.OutputPending, "Pause left a charge voice or device tail running.");
+        Require(!charge.Playing && !charge.OutputPending, "Pause left a charge voice attached.");
+        // Stop detaches immediately. Only the test harness waits for device shutdown.
+        Require(playback.Wait(TimeSpan.FromSeconds(5)) && charge.LastPlaybackException == null,
+            "The paused charge failed to finish stopping on the device.");
         Require(music.Playing == hadMusic && ReferenceEquals(musicSource, music.Stream.Source), "Pause replaced/stopped stage music.");
         for (int i = 0; engine.NativePausePhase != NativePauseMenuPhase.Active && i < 120; i++) Tick(Keys.SHOT);
         Tick(Keys.SHOT); // Return from the blocking fade precedes menu dispatch.

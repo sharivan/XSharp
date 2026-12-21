@@ -26,10 +26,11 @@ public sealed class ChannelVolumeProvider(IWaveProvider source) : IWaveProvider
         if (gain == 1 || read == 0)
             return read;
         var data = buffer.AsSpan(offset, read);
-        int bits = WaveFormat.BitsPerSample;
+        var format = WaveFormat;
+        int bits = format.BitsPerSample;
         if (gain == 0)
         {
-            data.Fill(WaveFormat.Encoding == WaveFormatEncoding.Pcm && bits == 8 ? (byte) 128 : (byte) 0);
+            data.Fill(format.Encoding == WaveFormatEncoding.Pcm && bits == 8 ? (byte) 128 : (byte) 0);
             return read;
         }
         int size = bits / 8;
@@ -38,7 +39,7 @@ public sealed class ChannelVolumeProvider(IWaveProvider source) : IWaveProvider
         for (int i = 0; i < read; i += size)
         {
             var sample = data[i..];
-            if (WaveFormat.Encoding == WaveFormatEncoding.IeeeFloat)
+            if (format.Encoding == WaveFormatEncoding.IeeeFloat)
             {
                 if (bits == 32)
                     BinaryPrimitives.WriteSingleLittleEndian(sample, BinaryPrimitives.ReadSingleLittleEndian(sample) * gain);
@@ -47,7 +48,7 @@ public sealed class ChannelVolumeProvider(IWaveProvider source) : IWaveProvider
                 else
                     throw new NotSupportedException("Unsupported float PCM format.");
             }
-            else if (WaveFormat.Encoding == WaveFormatEncoding.Pcm)
+            else if (format.Encoding == WaveFormatEncoding.Pcm)
             {
                 switch (bits)
                 {

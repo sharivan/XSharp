@@ -58,3 +58,37 @@ tests are opt-in in `DevicePlaybackTests.cs`; enable `XSHARP_TEST_AUDIO_DEVICE=1
 and set `XSHARP_TEST_NATIVE_AUDIO` to the Native asset root for the real X1 files.
 The normal build keeps native assets restricted to executable output directories.
 Recorded counts are also available in `audio-restart-validation.json`.
+
+## Queued game playback
+
+The game hosts now use one serial output queue per NAudio channel. The
+constructor accepting a device factory retains its synchronous contract by
+default. Passing `queueDeviceOperations: true` exercises the same path as the
+game and is used with controlled workers and real muted WaveOut devices.
+
+* The game thread still owns the source, guard, cursor, loop, playback
+  revision and gains. A stop detaches the old reader under the same lock
+  as the PCM read. Only an in-flight read needs to finish before a source
+  switch. Device initialization, format changes, Play, Stop and waiting for
+  PlaybackStopped run outside that lock on the output worker.
+* Each channel can have one current request and one replacement. Replacing
+  a pending request completes it without playing stale audio later. The
+  device reader has a fixed format. A different rate or encoding gets a
+  new reader and device after the old worker exits. Setting a volume during
+  device creation still affects the first buffer.
+* `OutputPending` describes the current voice, including pending starts.
+  After detachment it is false. Keep the previous `PlaybackCompletion`
+  task to observe the device stop. A finite run completes after its queued
+  buffers drain. The pause regression checks both states. Disposal joins
+  the worker before closing the device.
+* Initialization failures release the logical playback guard and are
+  visible through `LastPlaybackException`. If stopping fails or times out,
+  reuse stays blocked until the original callback arrives. A stale callback
+  cannot release another run.
+* The gain provider reads the format once per callback. Zero output gain
+  still advances the decoded source. The worker never changes the saved
+  cursor to make up for device latency.
+
+The [video timing notes](development/video-timing.md) record the frame
+measurements. The physical tests check decoded position and device progress
+with muted output. They do not measure audible latency or speaker quality.

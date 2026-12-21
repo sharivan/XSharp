@@ -7,6 +7,18 @@ namespace XSharp.Audio.Tests;
 
 public sealed class ChannelVolumeProviderTests
 {
+    [Fact]
+    public void AttenuationReadsTheCurrentFormatOncePerBuffer()
+    {
+        var samples = new byte[4096];
+        var input = new Moq.Mock<IWaveProvider>();
+        input.SetupGet(p => p.WaveFormat).Returns(new WaveFormat(44100, 16, 2));
+        input.Setup(p => p.Read(samples, 0, samples.Length)).Returns(samples.Length);
+        var provider = new ChannelVolumeProvider(input.Object) { Volume = 0.5f };
+        Assert.Equal(samples.Length, provider.Read(samples, 0, samples.Length));
+        input.VerifyGet(p => p.WaveFormat, Moq.Times.Once);
+    }
+
     [Theory]
     [InlineData(8)]
     [InlineData(16)]
