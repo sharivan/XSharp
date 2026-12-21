@@ -675,6 +675,18 @@ once per volley. 03:A301 indexes 06:B545 by model minus two and attempts
 slots 1 then 0. Five live shots can therefore become seven. XSharp counts
 live and pending children belonging to the launcher, excluding retired
 ones. Each child keeps the launch model even if the station changes it.
+
+03:A301 calls 02:D8C4 separately for each shot. The allocator scans the
+first word of nine 40-byte player weapon records from 10D8 up to 1318
+(exclusive). A partial pair keeps the nearer shot. Even a full pool
+allows the shooting animation. In original-slot mode these weapons now
+share the X3 pool with other player weapons. Initialization replaces the
+integer coordinates and keeps subpixels +04 and +07. Retirement at
+02:D933 clears words +00, +02, +0E and +2C. Neither launch routine clears
++3A. A wet Frog lock writes its sector there. Reusing the slot preserves
+that sector through failed locks and through an intervening Hawk bolt.
+Without the original pool each launch starts with a zero target sector.
+
 00:F7A8 entries 23 and 24 lead through 00:F899 and 00:F89E to 01:C8AF and
 01:C97A. The common receiver at 06:E537 takes 1 and 7 damage respectively.
 04:CF40 sends the shot to action 08 on survival or 06 on defeat. Both
@@ -703,8 +715,10 @@ dispatch to the same retirement handler for each of these two types.
   candidate zero and seeds both distances with 7FFF. At 01:CB78 either
   smaller axis skips replacement, so the first eligible slot wins for
   ordinary stage distances. 04:D323 supplies the 32-way aim using the
-  shared octants, then 01:CAB8 halves it. The turn compares sector numbers
-  directly and uses every second pair from 06:E18E, with inverted Y.
+  octants at 06:B42C (identical to X1 06:BB5A), then 01:CAB8 halves it.
+  01:CA43 branches on the sign of the byte comparison against +3A and
+  masks the heading to four bits. The result uses every second pair
+  from 06:E18E, with inverted Y.
 
 Hawk 01:C90D requests effect 10/0D eight pixels behind each bolt.
 The vapor rises one pixel per update independently of its projectile.
@@ -723,10 +737,13 @@ Leaving the view takes the silent retirement path.
 The station scenarios exercise the ground pair in X3/01 and a
 swimming pair in X3/04. The managed tests cover both facings, wet and
 dry timing, failed locks, admission, contact axes and effect capacity.
-Remaining differences include approximated enemy eligibility and
-fallback ordering by entity index for unmapped
-actors. New rockets start with sector zero as their aim. 02:D933 does
-not clear offset 3A, so stale aim on native slot reuse remains unverified.
+Tests also cover zero, one and two free records, retained fractions,
+retained aim, signed turning and the integer visibility boundaries.
+The original checks +00, +0E and action +01 equal to 02 before the
+damage lookup. XSharp approximates this with live, visible actors in
+the submission window, excluding pending spawns and removals. It lacks
+a universal previous-submission byte and native action mapping. Unmapped
+actors still use the ordinary shot eligibility and entity index order.
 No whole-movie parity claim follows from the code or map checks.
 
 ### X3 Ride Armor modules and session ownership

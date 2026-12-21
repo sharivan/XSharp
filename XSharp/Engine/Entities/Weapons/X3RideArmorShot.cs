@@ -17,6 +17,7 @@ public sealed class X3RideArmorShot : Weapon, INativeWeaponAttack
     private long launched;
     private int launchIndex, facing, age;
     private bool outside;
+    private byte initialAim;
     private enum Response { Flying, Contact, Explosion }
     private Response response;
     private Vector contact;
@@ -39,13 +40,22 @@ public sealed class X3RideArmorShot : Weapon, INativeWeaponAttack
         Engine.PrecacheEntityAssets<X3SmallExplosionEffect>();
     }
 
-    internal void Launch(ChimeraRideArmor armor, int index)
+    internal void Launch(ChimeraRideArmor armor, int index, SnesObjectPoolController slots)
     {
         Shooter = armor;
         Model = armor.Model;
         facing = armor.Direction.GetHorizontalSignal();
         launchIndex = index;
         Origin = armor.Origin.RoundToFloor();
+        initialAim = 0;
+        if (slots != null)
+        {
+            if (!slots.TryReserveUntilDeath(this, out var slot))
+                throw new System.InvalidOperationException("Ride Armor slot changed during allocation.");
+            Origin = slot.ApplyFractions(armor.Origin);
+            // Neither launch nor $02:D933 clears the last acquired sector.
+            initialAim = slots.Pool.ReadRetainedByte(Index, 0x3A);
+        }
         Layer = armor.Layer;
         Spawn();
     }
@@ -68,7 +78,7 @@ public sealed class X3RideArmorShot : Weapon, INativeWeaponAttack
         KillOnOffscreen = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         ReflectionSoundGame = OriginalGame.X3;
         launched = Engine.FrameCounter;
-        Origin += flight.Launch(Model, launchIndex, facing);
+        Origin += flight.Launch(Model, launchIndex, facing, initialAim);
         age = 0;
         response = Response.Flying;
         MirrorAnimationFromDirection = flight.Hawk;
@@ -95,9 +105,14 @@ public sealed class X3RideArmorShot : Weapon, INativeWeaponAttack
         if (flight.Hawk) SetCurrentAnimationByName("Hawk", age / 2 % 3);
         else SetCurrentAnimationByName("Frog", flight.Sector);
         Animating = false;
+        outside = !InView(Origin);
+    }
+
+    private bool InView(Vector origin)
+    {
         var camera = Engine.Camera;
-        outside = camera != null && (Origin.X < camera.Left - 32 || Origin.X >= camera.Right + 32 ||
-            Origin.Y < camera.Top - 32 || Origin.Y >= camera.Bottom + 32);
+        return camera == null || X3RideArmorShotControl.InView(origin, camera.LeftTop,
+            camera.Width.Floor(), camera.Height.Floor());
     }
 
     private Vector? FindTarget()
@@ -106,8 +121,10 @@ public sealed class X3RideArmorShot : Weapon, INativeWeaponAttack
         Vector? target = null;
         foreach (var entity in Engine.Entities)
         {
-            if (entity is not Enemy { Alive: true, MarkedToRemove: false, AcceptShots: true } enemy ||
-                enemy.Health <= 0 || enemy is IEnemyProjectile || enemy.Hitbox.Width <= 0 || enemy.Hitbox.Height <= 0)
+            if (entity is not Enemy { Alive: true, Spawning: false, MarkedToRemove: false, Visible: true } enemy ||
+                enemy.Health <= 0 || enemy is IEnemyProjectile || !InView(enemy.Origin))
+                continue;
+            if (enemy.CameraEventSlotAddress == 0 && (!enemy.AcceptShots || enemy.Hitbox.Width <= 0 || enemy.Hitbox.Height <= 0))
                 continue;
             int order = X3RideArmorShotControl.SlotOrder(enemy.CameraEventSlotAddress, enemy.Index);
             if (order >= best || enemy.ResolvePersistentWeaponDamage(this, Damage) == 0) continue;
@@ -140,7 +157,10 @@ public sealed class X3RideArmorShot : Weapon, INativeWeaponAttack
             int? surface = X3Water.Surface(Engine.CurrentStage, Engine.Camera?.Left.Floor() ?? 0,
                 Engine.CurrentGame == OriginalGame.X3);
             bool wet = InDynamicWater(Origin) || surface.HasValue && Origin.Y >= surface.Value;
-            flight.Step(wet, Origin, wet && flight.NeedsTarget ? FindTarget() : null);
+            var target = wet && flight.NeedsTarget ? FindTarget() : null;
+            flight.Step(wet, Origin, target);
+            if (target.HasValue && Engine.X3WeaponPool()?.Pool is { } pool && pool.TryGetOwnedSlot(Index, out _))
+                pool.WriteRetainedByte(Index, 0x3A, flight.TargetSector);
             Velocity = flight.Velocity;
         }
         age++;

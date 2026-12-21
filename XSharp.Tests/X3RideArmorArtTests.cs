@@ -78,6 +78,20 @@ public sealed class X3RideArmorArtTests
     }
 
     [SourceFact]
+    public void VerifyPlayerPoolRetirementAndFrogTargetingAgainstSource()
+    {
+        var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        Assert.Equal(new byte[] { 0xC2, 0x30, 0xA2, 0xD8, 0x10, 0xBD, 0, 0, 0xF0, 0xF3, 0x8A, 0x18, 0x69,
+            0x40, 0, 0xAA, 0xE0, 0x18, 0x13, 0x90, 0xF0 }, rom.Read(0x02D8C4, 21).ToArray());
+        Assert.Equal(new byte[] { 0xC2, 0x20, 0x64, 0, 0x64, 2, 0x64, 0x0E, 0x64, 0x2C, 0xE2, 0x20, 0x6B },
+            rom.Read(0x02D933, 13).ToArray());
+        Assert.Equal(new byte[] { 0xC5, 0x3A, 0xF0, 6, 0x10, 3, 0x1A, 0x80, 1, 0x3A, 0x29, 15 },
+            rom.Read(0x01CA4A, 12).ToArray());
+        Assert.Equal(Enumerable.Range(0, 64).Select(XSharp.Gameplay.X1.X1SnowShooterData.Octant).ToArray(),
+            rom.Read(0x06B42C, 64).ToArray());
+    }
+
+    [SourceFact]
     public void EveryAssemblyMatchesSourceBoundsPivotAndPixels()
     {
         var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);

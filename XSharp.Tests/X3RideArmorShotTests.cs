@@ -105,6 +105,33 @@ public class X3RideArmorShotTests
         Assert.Equal(new Vector(0, -2), shot.Velocity);
     }
 
+    [Theory]
+    [InlineData(12, 9)]
+    [InlineData(255, 15)]
+    public void RetainedAimSurvivesFailedLockAndUsesByteComparison(byte initialAim, int expected)
+    {
+        var shot = new X3RideArmorShotControl();
+        shot.Launch(RideArmorModels.Frog, 1, 1, initialAim);
+        for (int tick = 1; tick <= 40; tick++)
+            shot.Step(true, default, null);
+        Assert.Equal(initialAim, shot.TargetSector);
+        Assert.Equal(expected, shot.Sector);
+    }
+
+    [Fact]
+    public void ViewUsesTheIntegerCameraAndAnExclusiveUpperEdge()
+    {
+        static bool Inside(double x, double y) => X3RideArmorShotControl.InView((x, y), (100.75, 100.5), 256, 224);
+        Assert.True(Inside(68, 68));
+        Assert.True(Inside(387.75, 355.75));
+        Assert.False(Inside(67.75, 68));
+        Assert.False(Inside(68, 67.75));
+        Assert.False(Inside(388, 68));
+        Assert.False(Inside(68, 356));
+        Assert.Equal(int.MaxValue, X3RideArmorShotControl.SlotOrder(0x0D19, 1));
+        Assert.Equal(int.MaxValue, X3RideArmorShotControl.SlotOrder(0x10D8, 1));
+    }
+
     [Fact]
     public void AdmissionPrecedesThePairAndNativeSlotsPrecedeUnmappedActors()
     {

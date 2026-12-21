@@ -342,12 +342,15 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
                 (shot.Alive || shot.Spawning) && !shot.MarkedToRemove)
                 active++;
         if (!X3RideArmorShotControl.CanFire(active)) return false;
+        // $03:A301 checks each allocation independently, after admitting the animation.
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES) return true;
+        var slots = Engine.X3WeaponPool();
         for (int index = 1; index >= 0; index--)
         {
             // Launch sets the muzzle position. A configured Origin would be
             // restored over the offset by Entity.OnPostSpawn.
-            if (!Engine.Entities.TryCreate<X3RideArmorShot>(out var created)) break;
-            created.Target.Launch(this, index);
+            if (slots is { Pool.HasFree: false } || !Engine.Entities.TryCreate<X3RideArmorShot>(out var created)) break;
+            created.Target.Launch(this, index, slots);
         }
         return true;
     }
