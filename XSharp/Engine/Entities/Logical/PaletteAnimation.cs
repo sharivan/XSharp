@@ -13,6 +13,16 @@ public sealed class PaletteAnimation : LogicalEntity
 {
     private PaletteAnimationData data;
     private PaletteSequenceControl clock = new();
+    // The existing placement dictionary preserves the positional save format.
+    [NotStartupable]
+    public ushort[] ImportedColors
+    {
+        get => GetConfigurationValue<ushort[]>(nameof(ImportedColors), null);
+        private set
+        {
+            if (value != null || ImportedColors != null) SetConfigurationValue(nameof(ImportedColors), value);
+        }
+    }
     [XSharp.Serialization.NotSerializable] private Palette lastForeground, lastBackground;
     [XSharp.Serialization.NotSerializable] private int foregroundRevision, backgroundRevision;
     [Property] public string Program { get; set; }
@@ -85,7 +95,7 @@ public sealed class PaletteAnimation : LogicalEntity
             throw new System.IO.InvalidDataException("Invalid palette start frame or delay.");
         data = definition;
     }
-    [Input] public void Reset() { clock.Reset(StartFrame, InitialDelay); lastForeground = lastBackground = null; }
+    [Input] public void Reset() { ImportedColors = null; clock.Reset(StartFrame, InitialDelay); lastForeground = lastBackground = null; }
     protected override bool StartsEnabled => GetConfigurationValue(nameof(StartEnabled), StartEnabled);
 
     protected override void OnSpawn()
@@ -148,6 +158,7 @@ public sealed class PaletteAnimation : LogicalEntity
             else Kill();
             return;
         }
+        if (changed) ImportedColors = null;
         ApplyFrame(changed);
     }
 
@@ -155,7 +166,7 @@ public sealed class PaletteAnimation : LogicalEntity
         data != null && (uint)frame < data.Frames.Length && remaining > 0 && remaining <= data.Frames[frame].Duration &&
         data.FirstColor * 2 == destination && data.Frames[frame].Colors.Length == count;
 
-    internal void RestoreClock(int frame, int remaining, bool pending)
+    internal void RestoreClock(int frame, int remaining, bool pending, ReadOnlySpan<byte> colors = default)
     {
         if (remaining == 0)
         {
@@ -166,6 +177,17 @@ public sealed class PaletteAnimation : LogicalEntity
             return;
         }
         clock.Restore(data, frame, remaining);
+        ImportedColors = null;
+        if (!colors.IsEmpty)
+        {
+            // Keep the actual shared colors until this program writes again.
+            // Never mutate a prepared sequence shared with another placement.
+            var current = new ushort[data.Frames[frame].Colors.Length];
+            for (int i = 0; i < current.Length; i++)
+                current[i] = System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(colors[(i * 2)..]);
+            if (!current.AsSpan().SequenceEqual(data.Frames[frame].Colors))
+                ImportedColors = current;
+        }
         ApplyFrame(true);
     }
 
@@ -194,7 +216,7 @@ public sealed class PaletteAnimation : LogicalEntity
     private void Apply(Palette palette)
     {
         if (palette == null) return;
-        var raw = data.Frames[clock.Frame].Colors;
+        var raw = ImportedColors ?? data.Frames[clock.Frame].Colors;
         // Preserve every transparent tile-bank entry. CGRAM itself has no alpha.
         Span<Color> colors = stackalloc Color[raw.Length];
         for (int i = 0; i < raw.Length; i++)

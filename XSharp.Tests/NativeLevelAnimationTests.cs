@@ -530,6 +530,20 @@ public sealed class NativeLevelAnimationTests
         Assert.Equal(2,native.RootElement.EnumerateArray().Count(e=>e.GetProperty("type").GetInt32()==3 && e.GetProperty("id").GetInt32()==0x0B));
     }
 
+    [SupportedRomFact(1)]
+    public void X2MoviePaletteInstructionDirectoryAndSharedDestinationMatchTheUsRom()
+    {
+        var rom = File.ReadAllBytes(RomPath(1));
+        int header = rom.Length % 32768;
+        int start = header + 5 * 32768;
+        var pointers = XSharp.Engine.BaseEngine.X2PaletteStarts;
+        Assert.Equal(75, pointers.Length);
+        for (int id = 0; id < pointers.Length; id++)
+            Assert.Equal(2 + System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(rom.AsSpan(start + id * 2)), pointers[id]);
+        Assert.Equal("A6017CC0F1C6F1FAF10AF2", Convert.ToHexString(rom.AsSpan(header + 0xF1BB, 11)));
+        Assert.Equal("9D0003E8E8C8C8", Convert.ToHexString(rom.AsSpan(header + 8 * 32768 + 0x49A3, 7)));
+    }
+
     [SupportedRomFact(2)]
     public void X3MoviePaletteInstructionDirectoryMatchesAllExportedSelectors()
     {

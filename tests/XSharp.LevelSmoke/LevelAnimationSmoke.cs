@@ -891,6 +891,84 @@ internal static class LevelAnimationSmoke
         Console.WriteLine("PASS Catfish mid-trip partial BK2 import and first supported step");
     }
 
+    internal static int RunX2PaletteMovie(BaseEngine engine, string path)
+    {
+        for (int i = 0; i < 1200 && engine.Player is not { Alive: true, State: PlayerState.STAND }; i++)
+            BaseEngine.RunSingleFrame();
+        var movie = XSharp.Engine.Demos.Bk2MovieFile.Read(path);
+        engine.Demo.StartPartialPlayback(movie);
+        var ram = movie.BizHawk!.LowRam.Span;
+        var actors = engine.Entities.OfType<PaletteAnimation>().Where(a => a.Alive && !a.MarkedToRemove).ToArray();
+        int matched = 0, colors = 0;
+        for (int slot = 0x1818; slot < 0x1D18; slot += 32)
+        {
+            var row = ram.Slice(slot, 32);
+            if (row[0] == 0 || row[10] != 0x33) continue;
+            int x = row[5] | row[6] << 8, y = row[8] | row[9] << 8;
+            string program = $"animations/palette-{row[11]:X2}.json";
+            var actor = actors.SingleOrDefault(a => a.Program == program);
+            Require(actor != null && actor.Origin.X.RawValue == (x << 16 | row[4] << 8) &&
+                actor.Origin.Y.RawValue == (y << 16 | row[7] << 8),
+                $"Missing {program} at ({x},{y}) in slot {slot:X4}.");
+            int remaining = row[1] switch { 0 => -1, 2 => 0, 4 => row[19], _ => throw new InvalidDataException() };
+            Require(actor!.Remaining == remaining, $"Remaining ticks for {program}: {actor.Remaining} instead of {remaining}.");
+            matched++;
+            if (row[1] != 4) continue;
+            int start = row[11] switch
+            {
+                5 or 6 => 0x813F, 7 => 0x8150, 8 => 0x8161, 0x0E => 0x81CE,
+                0x20 => 0x8128, 0x26 => 0x81DF, 0x27 => 0x81F0, 0x29 => 0x8212,
+                _ => throw new InvalidDataException($"Missing reference for {program}.")
+            };
+            Require(start + 3 * actor.AnimationFrame == (row[20] | row[21] << 8),
+                $"Incorrect instruction for {program}.");
+            for (int i = 0; i < row[24]; i++)
+            {
+                int index = row[15] / 2 + i;
+                int expected = (ram[0x300 + index * 2] | ram[0x301 + index * 2] << 8) & 0x7FFF;
+                var pixel = engine.ForegroundPalette.GetColor(index);
+                int actual = pixel.R >> 3 | pixel.G >> 3 << 5 | pixel.B >> 3 << 10;
+                Require(actual == expected, $"Palette {index}: {actual:X4} instead of {expected:X4} in {program}.");
+                colors++;
+            }
+        }
+        Require(matched > 0 && colors > 0, "No running palette effects in this starting state.");
+        if (actors.Any(a => a.ImportedColors != null))
+        {
+            engine.Demo.StopPlayback();
+            using var saved = new MemoryStream();
+            using (var writer = new BinaryWriter(saved, Encoding.UTF8, true)) engine.Serialize(writer);
+            var expected = Trace().ToArray();
+            saved.Position = 0;
+            using (var reader = new BinaryReader(saved, Encoding.UTF8, true)) engine.Deserialize(reader);
+            Require(expected.SequenceEqual(Trace()), "Shared palette diverged after reloading a movie start.");
+        }
+        else
+        {
+            for (int i = 0; i < 5; i++) BaseEngine.RunSingleFrame();
+        }
+        Console.WriteLine($"PASS {Path.GetFileName(path)}: {matched} palette actors, {colors} color checks.");
+        return 0;
+
+        IEnumerable<int> Trace()
+        {
+            for (int tick = 0; tick < 8; tick++)
+            {
+                BaseEngine.RunSingleFrame();
+                foreach (var actor in engine.Entities.OfType<PaletteAnimation>().Where(a => a.Alive))
+                {
+                    yield return actor.AnimationFrame;
+                    yield return actor.Remaining;
+                }
+                for (int i = 0; i < 128; i++)
+                {
+                    var color = engine.ForegroundPalette.GetColor(i);
+                    yield return color.R | color.G << 8 | color.B << 16 | color.A << 24;
+                }
+            }
+        }
+    }
+
     internal static int RunCatfishPaletteMovie(BaseEngine engine, string level, string path)
     {
         for (int i = 0; i < 1200; i++)

@@ -13,23 +13,6 @@ namespace XSharp.Engine;
 
 public abstract partial class BaseEngine
 {
-    // Partial imports can meet a live checkpoint enemy that has no
-    // decoder yet. Never evict it or steal another recorded actor's slot.
-    private ushort X3ImportAddress(SnesObjectPoolController slots, ushort requested, ReadOnlySpan<byte> ram)
-    {
-        if (slots.Pool.IsVacant((requested - slots.StartAddress) / slots.SlotSize)) return requested;
-        for (int i = 0; i < slots.Capacity; i++)
-        {
-            ushort address = (ushort)(slots.StartAddress + i * slots.SlotSize);
-            if (!slots.Pool.IsVacant(i) || BinaryPrimitives.ReadUInt16LittleEndian(ram[address..]) != 0)
-                continue;
-            LogWarning($"X3 slot {requested:X4} is occupied. Restoring in free slot {address:X4}.", "BizHawk");
-            return address;
-        }
-        LogWarning($"X3 slot {requested:X4} is occupied and there is no common vacancy.", "BizHawk");
-        return 0;
-    }
-
     private void RetireImportedTerrain(Breakable block)
     {
         block.LeaveCameraGroup();
@@ -68,7 +51,7 @@ public abstract partial class BaseEngine
         {
             if (slots != null)
             {
-                ushort address = X3ImportAddress(slots, state.Address, ram);
+                ushort address = ImportAddress(slots, state.Address, ram);
                 if (address == 0 || !slots.TryRestoreUntilDeath(group, address, ram.Slice(state.Address, 16)))
                 {
                     if (group.Alive || group.Spawning) group.RetireEntrance();
@@ -118,7 +101,7 @@ public abstract partial class BaseEngine
             var row = ram.Slice(state.Address, 64);
             if (slots != null)
             {
-                ushort address = X3ImportAddress(slots, state.Address, ram);
+                ushort address = ImportAddress(slots, state.Address, ram);
                 if (address == 0 || !slots.TryRestoreUntilDeath(lift, address, row))
                 {
                     RetireImportedLift(lift);
@@ -180,7 +163,7 @@ public abstract partial class BaseEngine
             var record = ram.Slice(state.Address, 64);
             if (slots != null)
             {
-                ushort address = X3ImportAddress(slots, state.Address, ram);
+                ushort address = ImportAddress(slots, state.Address, ram);
                 if (address == 0)
                 {
                     if (!broken) RetireImportedTerrain(block);

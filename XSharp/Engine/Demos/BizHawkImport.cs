@@ -274,6 +274,8 @@ namespace XSharp.Engine
                 // The enemy records already include every lift admitted in this view.
                 restored.Add(typeof(VerticalLift));
             }
+            if (start.Game == OriginalGame.X2 && start.PlayerInitialized)
+                RestoreX2Palettes(ram);
             if (start.Game == OriginalGame.X3 && !start.LoadingCheckpoint && (start.PlayerInitialized || start.ReadyFrames > 0))
                 RestoreX3SmallEffects(ram);
             RestartImportedCameraEvents(restored);

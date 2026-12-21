@@ -228,6 +228,27 @@ try {
         foreach ($game in 'X1','X2','X3') {
             $enemyAssets += "--asset-package=$(Join-Path $graphicsHost "XSharp.Assets.$game.dll")"
         }
+        if ($env:XSHARP_TEST_X2_MOVIES) {
+            foreach ($fixture in @(
+                '01 Moth Stage (reaching the capsule)'
+                '01 Moth Stage (capsule)'
+                '01 Moth Stage (slope jumps)'
+                '02 Gap Jumps'
+                '03 Sea Canthller'
+                '04 Stag Final Climb'
+            )) {
+                $id, $movie = $fixture -split ' ', 2
+                $path = Join-Path $env:XSHARP_TEST_X2_MOVIES "$movie.bk2"
+                $playback = @((Join-Path $sandboxLevels "X2/$id.xlevel"), '0', "--x2-palette-movie=$path") + $enemyAssets
+                if ($id -ne '01') { $playback += '--original-object-slots' }
+                $label = $movie -replace '[^a-zA-Z]+','-'
+                Invoke-PlayerStartupTest "x2-palette-$label" $playback @{
+                    XSHARP_PLAYER = 'x2'
+                    XSHARP_BUSTER = 'x2'
+                    XSHARP_PHYSICS = 'x2'
+                }
+            }
+        }
         $previousBuster = $env:XSHARP_BUSTER
         try {
             foreach ($case in @(

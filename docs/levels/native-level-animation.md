@@ -41,6 +41,58 @@ X3 `04:BC02/BC2D`. In particular, X3's script bank and color bank differ.
 Native BGR555 values are converted to engine palette colors; each tile bank's
 transparent entry remains transparent.
 
+### Restoring X2 palette programs at a movie start
+
+The X2 US small effect dispatcher at $01:F1BB selects the state of actor
+$33 in the 40 records at $1818..$1D17 (stride $20). Admission at
+$01:F1C6 enforces one live placement per selector. State 2 at $01:F1FA
+waits for a living player inside the half-open XY rectangle. State 4
+at $01:F20A runs the effect. The Gator stage also checks $1F38 here.
+The interpreter at $08:C92B tests $1F2C before advancing.
+
+$08:C956 reads the two-byte header through the 75 little-endian pointers
+at $05:8000. The first instruction follows the header. In a running
+record, +$14 points at an instruction three bytes per step from that
+start. Validate the alignment, frame, remaining count (+$13), destination
+byte (+$0F) and color count (+$18) against the prepared level program.
+Ignore residual instruction bytes in states 0 and 2. Match placement by
+selector and integer coordinates before restoring both subpixel bytes
+after spawn. A checkpoint placement of the same program must release its
+claim before the recorded placement can start.
+
+The store at $08:C9A3 writes to the shared palette at $0300,X. In
+`Gap Jumps`, $06 and $05 target byte $34 with six ticks left but point to
+frames 2 and 0 respectively. The buffer matches $06. Reading only the
+last program in slot order would overwrite that range incorrectly. $07
+also differs from its own instruction. In `Sea Canthller`, $08 has just
+one tick left and its two colors also differ. The import takes the
+visible range from WRAM and retains it through palette invalidation and
+save/load until the next program write. Prepared frames remain immutable.
+
+For BSNESv115+ partial starts with an initialized player, set
+`XSHARP_TEST_X2_MOVIES` to the movie folder and run
+`tools/Test-Regressions.ps1` with the graphics fixtures installed.
+The packaged checks use the following selector and frame/remaining pairs.
+
+| Movie | Initial clocks |
+| --- | --- |
+| Moth Stage (reaching the capsule) | $20 5/6 |
+| Moth Stage (capsule) | $20 0/6 |
+| Moth Stage (slope jumps) | $20 1/3 |
+| Gap Jumps | $06 2/6, $05 0/6, $07 2/1 |
+| Sea Canthller | $08 2/1, $0E 1/3, $09 and $0B waiting |
+| Stag Final Climb | $29 1/4, $26 and $27 3/6 |
+
+These six starts cover 13 controllers and 65 color comparisons including
+shared destinations. When the shared colors differ, the test saves the
+imported state and compares eight further engine updates with an
+uninterrupted run. The input recordings remain external. Basic Movements,
+Gator Capsule and the two Moth opening clips lack an initialized player
+at the start and are outside this path. This checks palette animation
+only. Direct VRAM tile writes, queue timing and whole-scene parity require
+separate evidence. Existing editable and packaged programs supply the
+frame data without a runtime ROM or map changes.
+
 ### Restoring X3 palette programs at a movie start
 
 The BSNESv115+ adapter for X3 US reads running effect $33 records from

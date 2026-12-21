@@ -260,6 +260,9 @@ internal static class Program
             const string catfishOpening = "--catfish-opening=";
             if (args.FirstOrDefault(a => a.StartsWith(catfishOpening)) is { } openingPath)
                 return LevelAnimationSmoke.RunCatfishOpening(engine, openingPath[catfishOpening.Length..]);
+            const string x2PaletteMovie = "--x2-palette-movie=";
+            if (args.FirstOrDefault(a => a.StartsWith(x2PaletteMovie)) is { } x2Movie)
+                return LevelAnimationSmoke.RunX2PaletteMovie(engine, x2Movie[x2PaletteMovie.Length..]);
             const string paletteMovie = "--catfish-palette-movie=";
             if (args.FirstOrDefault(a => a.StartsWith(paletteMovie)) is { } catfish)
                 return LevelAnimationSmoke.RunCatfishPaletteMovie(engine, args[0], catfish[paletteMovie.Length..]);

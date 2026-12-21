@@ -57,14 +57,14 @@ public abstract partial class BaseEngine
         slots?.Pool.RestoreVacantRecords(ram);
         // Palette programs can still run far beyond the camera column that
         // created them. Bind them before the fresh scan of the restored view.
-        if (palettes.Length > 0) RestoreX3Palettes(ram, palettes, slots);
+        if (palettes.Length > 0) RestoreMoviePalettes(ram, palettes, slots, X3PaletteStarts, restoreColors: false);
         if (lifts.Length > 0) RestoreX3LiftMotors(ram, lifts, slots);
         for (ushort source = 0x1818; source < 0x1D18; source += 32)
         {
             var row = ram.Slice(source, 32);
             bool burst = X3SmallExplosionEffect.TryRead(row, out int age);
             if (!burst && (!hasCurrent || !IsCurrentSpray(row))) continue;
-            ushort address = slots == null ? source : X3ImportAddress(slots, source, ram);
+            ushort address = slots == null ? source : ImportAddress(slots, source, ram);
             if (address == 0) continue;
             if (burst)
             {
@@ -116,7 +116,7 @@ public abstract partial class BaseEngine
             owners.TryGetValue(parent, out var owner);
             if (!ending && (owner == null || BinaryPrimitives.ReadUInt16LittleEndian(ram[(parent + 62)..]) != source))
                 continue;
-            ushort address = slots == null ? source : X3ImportAddress(slots, source, ram);
+            ushort address = slots == null ? source : ImportAddress(slots, source, ram);
             if (address == 0 || !Entities.TryCreate<VerticalLiftMotor>(out var reference)) continue;
             var motor = reference.Target;
             if (slots != null && !slots.TryRestoreUntilDeath(motor, address, row))
@@ -124,66 +124,6 @@ public abstract partial class BaseEngine
             motor.Bind(owner, (Coordinate(row[4..]), Coordinate(row[7..])), image, row[19],
                 (row[14] & 0x80) != 0, ending);
             SpawnImportedActor(motor);
-        }
-    }
-
-    // $04:BC2D reads the program directory at $05:8000. These are the
-    // first instruction offsets (after both header bytes) for X3 US.
-    internal static ReadOnlySpan<ushort> X3PaletteStarts =>
-    [
-        0x8373, 0x8390, 0x83AD, 0x8190, 0x81A1, 0x81BE, 0x81F1, 0x81CF,
-        0x81CF, 0x81E0, 0x81A1, 0x8202, 0x8269, 0x824A, 0x827A, 0x8269,
-        0x824A, 0x8373, 0x83CD, 0x83CD, 0x83EA, 0x8407, 0x8449, 0x8418,
-        0x8407, 0x8390, 0x8213, 0x823C, 0x824A, 0x825B, 0x823C, 0x824A,
-        0x82AB, 0x82EB, 0x8438, 0x8308, 0x82C8, 0x8339, 0x832B, 0x80D2,
-        0x80F5, 0x8118, 0x813B, 0x816D, 0x84BC, 0x84CD, 0x84DE, 0x84EF,
-        0x8500, 0x8511, 0x8522, 0x8533, 0x8544, 0x8466, 0x8497, 0x8474,
-        0x84A8, 0x8497, 0x8594, 0x85B7, 0x85B7, 0x85C5, 0x8555, 0x8572,
-        0x8577, 0x857C, 0x8650, 0x865E, 0x866C, 0x8602, 0x8613, 0x8618,
-        0x861D, 0x862E, 0x863F, 0x8719, 0x8727, 0x873E, 0x8755, 0x86CF,
-        0x86E0, 0x80F5, 0x813B, 0x816D, 0x828B, 0x828B, 0x85F1, 0x84A8,
-        0x8339, 0x8213, 0x8581, 0x8581, 0x8581, 0x8586, 0x83EA, 0x86F1,
-        0x86F1, 0x86FC, 0x8356, 0x8586, 0x867D, 0x86A6, 0x867D, 0x86A6,
-    ];
-
-    private void RestoreX3Palettes(ReadOnlySpan<byte> ram, PaletteAnimation[] palettes, SnesObjectPoolController slots)
-    {
-        var matches = new System.Collections.Generic.Dictionary<PaletteAnimation, (ushort Source, int Frame)>();
-        for (ushort source = 0x1818; source < 0x1D18; source += 32)
-        {
-            var row = ram.Slice(source, 32);
-            int id = row[11];
-            if (row[0] == 0 || row[10] != 0x33 || row[1] is not (0 or 2 or 4) || id >= X3PaletteStarts.Length)
-                continue;
-            int x = BinaryPrimitives.ReadUInt16LittleEndian(row[5..]);
-            int y = BinaryPrimitives.ReadUInt16LittleEndian(row[8..]);
-            string program = $"animations/palette-{id:X2}.json";
-            var actor = palettes.FirstOrDefault(p => p.Program == program &&
-                p.ProximitySpawnOrigin.X.Floor() == x && p.ProximitySpawnOrigin.Y.Floor() == y);
-            if (actor == null || matches.ContainsKey(actor)) continue;
-            int frame = 0;
-            if (row[1] == 4)
-            {
-                int offset = BinaryPrimitives.ReadUInt16LittleEndian(row[20..]) - X3PaletteStarts[id];
-                if (offset < 0 || offset % 3 != 0) continue;
-                frame = offset / 3;
-                if (!actor.MatchesClock(frame, row[19], row[15], row[24])) continue;
-            }
-            matches.Add(actor, (source, frame));
-            if (slots != null && actor.CameraEventSlotAddress != 0) slots.ReleaseSlot(actor, actor.Origin);
-        }
-
-        foreach (var (actor, state) in matches)
-        {
-            var row = ram.Slice(state.Source, 32);
-            if (slots != null)
-            {
-                ushort address = X3ImportAddress(slots, state.Source, ram);
-                if (address == 0 || !slots.TryRestoreUntilDeath(actor, address, row)) continue;
-            }
-            actor.Origin = (Coordinate(row[4..]), Coordinate(row[7..]));
-            EnsureImportedSpawn(actor);
-            if (!actor.MarkedToRemove) actor.RestoreClock(state.Frame, row[1] == 4 ? row[19] : 0, row[1] == 0);
         }
     }
 
