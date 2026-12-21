@@ -25,10 +25,13 @@ internal sealed class DoorReplay
         var control = engine.Entities.OfType<NativeCameraBoundsController>().SingleOrDefault(c => c.Alive);
         var camera = engine.Camera;
         var x = engine.Player;
+        var shield = engine.Entities.OfType<XSharp.Engine.Entities.Effects.X3BodyBarrierEffect>().SingleOrDefault(e => e.Alive);
         return new
         {
             door.State, door.Enabled, camera.LeftTop, camera.NoConstraints, Following = camera.FocusOn == x,
             engine.CameraConstraintsBox, Effective = control?.EffectiveBounds, Requested = control?.RequestedBounds,
+            Barrier = shield?.Origin, Attached = shield?.Parent == x,
+            BarrierFrame = shield?.CurrentAnimation?.CurrentFrame, BarrierVisible = shield?.Visible,
             x.Origin, x.Velocity, PlayerState = x.State, x.CrossingBossDoor, x.InputLocked,
             Animation = x.CurrentAnimation?.Name, Frame = x.CurrentAnimation?.CurrentFrame, engine.FreezingSprites,
             engine.BossBattle, engine.BossIntroducing, BossAlive = engine.Boss?.Alive, BossOrigin = engine.Boss?.Origin

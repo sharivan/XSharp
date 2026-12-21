@@ -1648,8 +1648,20 @@ an unavailable allocation attempt, as in `$04:87FA`. The host currently uses the
 engine's entity capacity; it does not reproduce the original twelve-slot small
 effect pool or its retained slot fractions.
 
-`X3BodyBarrierEffect` follows the player's integer position independently of
-player invincibility blinking. Thirteen 64x64 images are packaged in the common
+`X3BodyBarrierEffect` is parented to the player at the exact fixed-point
+origin. Both sprites draw at the same integer pixel. The barrier keeps its own
+visibility, facing and animation clock. When a door freezes sprites, the parent
+still transfers each movement delta to the barrier. This also covers motion
+after the last effect callback of a frame. A stale spawn position must not be
+restored after the effect attaches.
+
+The unit tests move X without stepping the effect and check fractional position
+and timer stability for both body variants. LevelSmoke --room-doors checks the
+last X3 crossing in each stage with the barrier active and samples position,
+parent, visibility and animation across a mid-crossing save and restore.
+Earlier doors still exercise the unshielded path.
+
+Thirteen 64x64 images are packaged in the common
 resource-only assembly so that mixed equipment needs no X3 executable module.
 They were composed from the pinned ROM's OAM assembly, frame-aligned VRAM and
 CGRAM, with OBJ tile baseC000/offset38 and palette2. Every assembly is checked

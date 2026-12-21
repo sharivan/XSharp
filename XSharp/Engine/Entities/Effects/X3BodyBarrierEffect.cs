@@ -28,6 +28,7 @@ public sealed class X3BodyBarrierEffect : SpriteEffect
     {
         base.OnCreate();
         SpriteSheetName = "X3 Body Barrier";
+        UpdateDirectionFromParent = UpdateOriginFromParentDirection = false;
     }
     protected override void OnSpawn()
     {
@@ -63,7 +64,10 @@ public sealed class X3BodyBarrierEffect : SpriteEffect
             Kill();
             return;
         }
-        Origin = player.Origin.RoundToFloor();
+        // Doors freeze the barrier's callbacks while moving X. Keep the same
+        // subpixel origin so inherited deltas also line up at pixel boundaries.
+        if (Parent != player) Parent = player;
+        if (Origin != player.Origin) Origin = player.Origin;
         Layer = player.Layer;
         Visible = player.BodyBarrier.Visible;
         CurrentAnimation.CurrentFrame = player.BodyBarrier.Image;

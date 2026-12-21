@@ -44,8 +44,7 @@ public partial class Player
             return;
         X3BodyBarrierEffect effect = Engine.Entities.Create<X3BodyBarrierEffect>(new
         {
-            PlayerOwner = this,
-            Origin
+            PlayerOwner = this
         });
         effect.Spawn();
     }

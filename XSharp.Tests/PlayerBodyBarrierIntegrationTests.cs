@@ -61,6 +61,32 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal((FixedSingle) 4, PlayerBodyCall(player, "ApplyArmorDamage", (FixedSingle) 8));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void FrozenBodyBarrierTracksEverySubpixelOfDoorTravel(bool enhanced)
+    {
+        var player = BodyBarrierPlayer(enhanced);
+        player.Origin = (120.75, 64.25);
+        PlayerBodyCall(player, "ApplyArmorDamage", (FixedSingle)8);
+        PlayerBodyCall(player, "RecoverBodyBarrier");
+        var effect = Assert.Single(engine.Entities.OfType<X3BodyBarrierEffect>());
+        effect.NotifySpawn();
+        effect.PostSpawn();
+        var state = player.BodyBarrierState;
+        // A door moves X while the barrier receives neither Think nor PostThink.
+        for (int tick = 0; tick < 128; tick++)
+        {
+            if (tick == 64) player.Direction = player.Direction.Oposite();
+            player.Origin += (1.5, tick < 64 ? 0.25 : -0.25);
+            Assert.Equal(player.PixelOrigin, effect.PixelOrigin);
+            Assert.Equal(player.Origin, effect.Origin);
+            Assert.Equal(state, player.BodyBarrierState);
+        }
+        Assert.Same(player, effect.Parent);
+        Assert.Contains(effect, player.Childs);
+    }
+
     [Fact]
     public void BarrierFollowsCompletedPlayerMotionWithoutSharingPlayerBlinkOrAdvancingItsClockTwice()
     {
@@ -76,7 +102,8 @@ public sealed partial class LadderGapPhysicsTests
         player.Origin = (140.5, 88.25);
         player.InvisibleOnNextFrame = true;
         typeof(X3BodyBarrierEffect).GetMethod("OnPostThink", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(effect, null);
-        Assert.Equal(new Vector(140, 88), effect.Origin);
+        Assert.Equal(new Vector(140, 88), effect.PixelOrigin);
+        Assert.Equal(player.Origin, effect.Origin);
         Assert.True(effect.Visible);
         Assert.False(effect.Animating);
         Assert.True(effect.InitializeInCurrentUpdate);

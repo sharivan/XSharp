@@ -1,4 +1,8 @@
+using System.Reflection;
 using System.Text.Json;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Games;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities.Objects;
@@ -82,6 +86,16 @@ internal static class RoomDoorSmoke
                     XSharp.Engine.Entities.CameraConstraintEdges.Top | XSharp.Engine.Entities.CameraConstraintEdges.Bottom));
             camera.FocusOn = player;
             camera.SetOrigin((left + 128, top + 128), false);
+            // Leave earlier doors as the no-barrier control. The last X3 door
+            // also restores a save made while all ordinary sprites are frozen.
+            bool withBarrier = engine.CurrentGame == OriginalGame.X3 && door == doors[^1];
+            if (withBarrier)
+            {
+                engine.EquipArmor(ArmorParts.Body, new(OriginalGame.X3, engine.CurrentStage % 2 == 0));
+                const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;
+                typeof(Player).GetMethod("ApplyArmorDamage", flags)!.Invoke(player, [(FixedSingle)8]);
+                typeof(Player).GetMethod("RecoverBodyBarrier", flags)!.Invoke(player, null);
+            }
             sounds.Clear();
             input(floor ? Keys.NONE : Keys.RIGHT);
             try { Until(() => door.State == BossDoorState.OPENING, 90); }
@@ -104,6 +118,12 @@ internal static class RoomDoorSmoke
                 bool finalStep = (floor ? camera.Top : camera.Left) == (floor ? origin.Y : origin.X) + 8;
                 Require((floor ? player.Velocity.Y : player.Velocity.X) == speed, "Incorrect crossing speed");
                 Tick();
+                if (withBarrier)
+                {
+                    var shield = engine.Entities.OfType<X3BodyBarrierEffect>().Single(e => e.Alive);
+                    Require(shield.PixelOrigin == player.PixelOrigin && shield.Parent == player,
+                        $"Barrier left at {shield.Origin} during crossing");
+                }
                 Require(player.Origin == before + motion, $"Incorrect crossing displacement from {before}, expected {motion}");
                 Require((door.State == BossDoorState.CLOSING) == finalStep, "Incorrect scroll equality handoff");
             } while (door.State == BossDoorState.OPEN && frame - opened < 330);
