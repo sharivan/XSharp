@@ -51,13 +51,7 @@ public sealed class X3ChargedFrostShieldControl
         }
     }
 
-    // $02:DF16 uses the scroll position, not the weapon's X.
-    public static int? WaterSurface(int stage, int cameraX, bool enabled) => !enabled ? null : stage switch
-    {
-        4 => 0x3C0,
-        11 => cameraX < 0x1000 ? 0x830 : 0x200,
-        _ => null
-    };
+    public static int? WaterSurface(int stage, int cameraX, bool enabled) => X3Water.Surface(stage, cameraX, enabled);
 
     internal void TranslateAttachment(Vector delta)
     {

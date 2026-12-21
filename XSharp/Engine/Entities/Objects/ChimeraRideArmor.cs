@@ -9,7 +9,7 @@ namespace XSharp.Engine.Entities.Objects;
 public enum ChimeraState
 {
     Suspended, Falling, Opening, Empty, Boarding, Idle, Walking, Jumping, Landing, Dashing, Dismounting,
-    Punch, AirPunch, DashPunch, Exploding, DashEnd
+    Punch, AirPunch, DashPunch, Exploding, DashEnd, FrogHop, Swimming
 }
 
 /// <summary>X3's hanger vehicle. The hanger requests release, but only the
@@ -22,7 +22,9 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
     private EntityReference<Player> rider;
     private EntityReference<VerticalLift> lift;
     private Keys held, pressed;
-    private bool release, move;
+    private X3RideArmorMotion motion = new();
+    public bool Flooded => motion.Flooded;
+    private bool release, move, horizontalOnly;
     private int ticks;
     private int dashRemaining, tapTimer;
     private bool buttonDash, dashMomentum;
@@ -48,6 +50,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
         if (Rider != pilot && !pilot.MountVehicle(this)) return false;
         rider = Engine.Entities.GetReferenceTo(pilot);
         Model = model;
+        motion.Reset();
         Origin = spawn;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = true;
         Health = 32;
@@ -105,6 +108,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
         Health = 32;
         StationHeld = false;
         Model = RideArmorModels.Chimera;
+        motion.Reset();
         tapTimer = 0;
         tapDirection = Keys.NONE;
         buttonDash = dashMomentum = false;
@@ -125,6 +129,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
     private void Enter(ChimeraState phase)
     {
         Phase = phase;
+        if (phase == ChimeraState.Falling) motion.BeginFall();
         if (phase is ChimeraState.Landing or ChimeraState.Idle or ChimeraState.DashEnd or ChimeraState.Opening)
             dashMomentum = false;
         ticks = 0;
@@ -212,12 +217,13 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
         if (move) base.DoPhysics();
     }
 
-    protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp) => Velocity;
+    protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp) =>
+        horizontalOnly ? (Velocity.X, 0) : Velocity;
 
     protected override void OnThink()
     {
         base.OnThink();
-        move = false;
+        move = horizontalOnly = false;
         if (StationHeld || Engine.Paused) return;
         if (Engine.Camera is { } camera && Phase != ChimeraState.Suspended)
         {
@@ -229,11 +235,22 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
             }
         }
         if (DamageCooldown > 0) DamageCooldown--;
+        if (Phase is not (ChimeraState.Suspended or ChimeraState.Exploding))
+        {
+            UpdateSubmersion();
+            if (Flooded)
+            {
+                // $03:A25C remains available even when steering is disabled.
+                held &= Keys.UP;
+                pressed &= Keys.JUMP;
+                if (!held.HasUp()) pressed = Keys.NONE;
+            }
+        }
         if (recoil != 0)
             UpdateRecoil();
         else
         {
-            if (Rider != null && Phase != ChimeraState.Dismounting)
+            if (!Flooded && Rider != null && Phase != ChimeraState.Dismounting)
                 CheckDashCommand();
             UpdateVehicle();
         }
@@ -257,6 +274,17 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
         if ((!doubleTap && !pressed.HasDash()) ||
             Phase is not (ChimeraState.Idle or ChimeraState.Walking or ChimeraState.Landing))
             return;
+        if (Model == RideArmorModels.Frog)
+        {
+            if (Phase == ChimeraState.Walking) return; // action 1E is outside $03:A401
+            if (motion.Submerged)
+            {
+                Enter(ChimeraState.Swimming);
+                Velocity = motion.StartSwim(Direction.GetHorizontalSignal());
+            }
+            else BeginJump();
+            return;
+        }
         buttonDash = !doubleTap;
         dashMomentum = true;
         dashRemaining = 64;
@@ -270,7 +298,9 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
 
     private void BeginJump()
     {
-        Velocity = (0, -FixedSingle.FromSubpixels(JumpSpeed));
+        Velocity = Model == RideArmorModels.Frog
+            ? motion.Leap(Direction.GetHorizontalSignal(), false)
+            : (dashMomentum ? Velocity.X : 0, -FixedSingle.FromSubpixels(JumpSpeed));
         Enter(ChimeraState.Jumping);
         PlayCue(0x31);
     }
@@ -313,12 +343,26 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
                 return;
         }
 
+        // $03:99EC advances selector 03, then $02:D7F3 integrates X only.
+        // The Y impulse is stored until the first nonzero pose flag.
+        if (Phase == ChimeraState.Jumping && Model != RideArmorModels.Frog && age < 8)
+        {
+            ShowPose(age < 4 ? 3 : 7);
+            horizontalOnly = move = age > 0 && Velocity.X != 0;
+            return;
+        }
+
         if (Rider != null && held.HasUp() && pressed.HasJump())
         {
             Enter(ChimeraState.Dismounting);
             return;
         }
         int horizontal = held.HasLeft() ? -1 : held.HasRight() ? 1 : 0;
+        if (Model == RideArmorModels.Frog && Phase is ChimeraState.Swimming or ChimeraState.FrogHop or ChimeraState.Jumping)
+        {
+            UpdateFrogLeap(age, horizontal);
+            return;
+        }
         int facing = Direction.GetHorizontalSignal();
         if (Phase == ChimeraState.Dashing)
         {
@@ -361,14 +405,14 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
         var vx = FixedSingle.FromSubpixels(horizontal * AirSpeed);
         if (Phase == ChimeraState.Jumping)
         {
-            ShowPose(age < 4 ? 3 : 7);
-            if (BlockedUp || Velocity.Y >= 0)
+            ShowPose(7);
+            if (BlockedUp || Velocity.Y >= 0 || X3RideArmorMotion.CutAscent(Model, held.HasJump()))
             {
                 Velocity = Vector.NULL_VECTOR;
                 Enter(ChimeraState.Falling);
                 return;
             }
-            Velocity = (vx, age < 8 ? Velocity.Y : Velocity.Y + VehicleGravity);
+            Velocity = (vx, Velocity.Y + VehicleGravity);
             move = true;
             return;
         }
@@ -380,7 +424,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
                 Velocity = Vector.NULL_VECTOR;
                 return;
             }
-            Velocity = (vx, FallStep(Velocity.Y));
+            Velocity = (vx, FallStep(motion.FallImpulse(Model, Rider != null && held.HasJump(), Velocity.Y)));
             ShowPose(Rider == null ? 0 : 7);
             move = true;
             return;
@@ -406,10 +450,22 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
         }
         if (horizontal != 0)
         {
+            if (Phase == ChimeraState.Landing && Model == RideArmorModels.Frog && age < 14)
+            {
+                ShowPose(age >= 3 ? 4 : 3);
+                Velocity = (vx, 0);
+                move = true;
+                return;
+            }
             if (Phase != ChimeraState.Walking)
             {
                 Enter(ChimeraState.Walking);
                 return;
+            }
+            if (Model == RideArmorModels.Frog && age == 4)
+            {
+                // The fifth short ground step changes action. Launch is on the next dispatch.
+                Enter(ChimeraState.FrogHop);
             }
             ShowPose(5 + (age / 8 & 1));
             Velocity = (vx, 0);
@@ -425,6 +481,70 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle
         else ShowPose(age >= 3 ? 4 : 3);
     }
 
-    private FixedSingle VehicleGravity => FixedSingle.FromSubpixels(Underwater ? 0x20 : 0x40);
+    private void UpdateFrogLeap(int age, int horizontal)
+    {
+        bool swim = Phase == ChimeraState.Swimming;
+        if (age == 0)
+        {
+            if (Phase == ChimeraState.FrogHop)
+            {
+                Velocity = motion.Leap(Direction.GetHorizontalSignal(), true);
+                PlayCue(0x31);
+            }
+            ShowPose(swim ? 7 : 3);
+            return;
+        }
+        ShowPose(swim || age >= 4 ? 7 : 3);
+        // Selector 03 has two four-tick poses before flag 01. The swim
+        // action bypasses this delay and integrates on its second dispatch.
+        if (!swim && age < 8) return;
+        if (Landed && Velocity.Y >= 0)
+        {
+            Enter(ChimeraState.Landing);
+            Velocity = Vector.NULL_VECTOR;
+            PlayCue(0x32);
+            return;
+        }
+        var next = Velocity;
+        if (BlockedUp && next.Y < 0) next = (next.X, 0);
+        if (swim)
+        {
+            bool descending = next.Y >= 0;
+            if (!motion.Swim(Direction.GetHorizontalSignal(), pressed.HasDash(), ref next))
+            {
+                Velocity = Vector.NULL_VECTOR;
+                Enter(ChimeraState.Falling);
+                return;
+            }
+            if (descending && next.Y < 0)
+            {
+                // $03:98C1 jumps back to impulse setup and returns before integration.
+                Velocity = next;
+                return;
+            }
+        }
+        else
+        {
+            if (motion.Submerged && horizontal != 0)
+                Direction = horizontal < 0 ? Direction.LEFT : Direction.RIGHT;
+            next = (motion.Steer(next.X, horizontal), next.Y);
+        }
+        Velocity = (next.X, FallStep(next.Y));
+        move = true;
+    }
+
+    private void UpdateSubmersion()
+    {
+        var sample = Origin.RoundToFloor() + (0, -16);
+        int? surface = X3Water.Surface(Engine.CurrentStage, Engine.Camera?.Left.Floor() ?? 0,
+            Engine.CurrentGame == OriginalGame.X3);
+        bool wet = InDynamicWater(sample) || (surface.HasValue ? sample.Y >= surface.Value : Underwater);
+        if (!motion.UpdateWater(Model, wet, Overheating)) return;
+        // Short-circuit damage bypasses enemy contact cooldown and recoil.
+        if (Health <= 8) BeginOverheat();
+        Health = Health > 8 ? Health - 8 : 0;
+    }
+
+    private FixedSingle VehicleGravity => FixedSingle.FromSubpixels(motion.Submerged ? 0x20 : 0x40);
     private void PlayCue(byte cue) => Engine.PlayNativeSound(OriginalGame.X3, cue, "Chimera", nameof(ChimeraRideArmor));
 }

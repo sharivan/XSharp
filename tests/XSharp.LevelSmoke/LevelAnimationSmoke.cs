@@ -48,6 +48,65 @@ internal static class LevelAnimationSmoke
             Require(station.Phase == phase, $"Expected {phase}, saw {station.Phase} at {player.Origin}.");
         }
         inventory.RideArmors |= RideArmorModels.Chimera;
+        if (engine.CurrentStage == 4)
+        {
+            inventory.RideArmors |= RideArmorModels.Frog;
+            Wait(StationPhase.Selecting, 120);
+            Drive(XSharp.Engine.Keys.DOWN);
+            Drive(XSharp.Engine.Keys.NONE);
+            Drive(XSharp.Engine.Keys.DOWN);
+            Drive(XSharp.Engine.Keys.SHOT);
+            Wait(StationPhase.WaitingForExit, 440);
+            var frog = player.MountedVehicle as ChimeraRideArmor ??
+                throw new InvalidOperationException("Failed to board Frog.");
+            Require(frog.Model == RideArmorModels.Frog, "Unexpected station model.");
+            Drive(XSharp.Engine.Keys.NONE, 6);
+            var start = frog.Origin;
+            Drive(XSharp.Engine.Keys.LEFT, 6);
+            Require(frog.Phase == ChimeraState.FrogHop && frog.Origin.X == start.X - XSharp.Math.Fixed.FixedSingle.FromSubpixels(0x140),
+                $"Frog step failed at {frog.Origin}, started at {start}, phase {frog.Phase}.");
+            Drive(XSharp.Engine.Keys.RIGHT, 9);
+            Require(frog.Velocity.X == XSharp.Math.Fixed.FixedSingle.FromSubpixels(-0x178) &&
+                frog.Velocity.Y == -3, $"Wrong dry hop {frog.Velocity} at {frog.Origin}.");
+            Drive(XSharp.Engine.Keys.NONE, 36);
+            engine.Camera.SetOrigin((3750, 1152), false);
+            frog.Origin = (3750, 1152);
+            frog.Velocity = Vector.NULL_VECTOR;
+            Drive(XSharp.Engine.Keys.NONE, 55);
+            Require(!frog.Flooded && frog.Landed && frog.Health == 32, $"Underwater Frog at {frog.Origin}, HP {frog.Health}, phase {frog.Phase}.");
+            Drive(XSharp.Engine.Keys.DASH, 2);
+            Require(frog.Phase == ChimeraState.Swimming &&
+                frog.Velocity.Y == XSharp.Math.Fixed.FixedSingle.FromSubpixels(-0x320),
+                $"Wrong swim impulse {frog.Velocity} in {frog.Phase} at {frog.Origin}.");
+            Drive(XSharp.Engine.Keys.NONE, 26);
+            Drive(XSharp.Engine.Keys.DASH);
+            Require(frog.Phase == ChimeraState.Swimming && frog.Velocity.Y < -3, $"Second stroke failed at {frog.Origin}, speed {frog.Velocity}.");
+            Drive(XSharp.Engine.Keys.NONE, 70);
+            engine.Camera.SetOrigin(center + (0, -64), false);
+            frog.Origin = center + (0, -40);
+            frog.Velocity = Vector.NULL_VECTOR;
+            Wait(StationPhase.Selecting, 120);
+            Drive(XSharp.Engine.Keys.SHOT);
+            Wait(StationPhase.WaitingForExit, 440);
+            Require(frog.Model == RideArmorModels.Chimera, "Failed to replace Frog.");
+            engine.Camera.SetOrigin((3750, 1050), false);
+            // Isolate the water counter from the enemies in this current.
+            frog.Invincible = true;
+            frog.Origin = (3750, 975);
+            Drive(XSharp.Engine.Keys.NONE);
+            Require(!frog.Flooded && frog.Health == 32, "Flooded before the Y-16 sensor reached water.");
+            frog.Origin = (3750, 976);
+            Drive(XSharp.Engine.Keys.NONE);
+            Require(frog.Flooded && frog.Health == 24, $"First water hit left {frog.Health} HP.");
+            engine.Camera.SetOrigin((3750, 1152), false);
+            frog.Origin = (3750, 1152);
+            Drive(XSharp.Engine.Keys.NONE, 190);
+            Require(frog.Health == 8 && !station.Disabled, $"Early overheat at {frog.Origin} ({frog.Health}).");
+            Drive(XSharp.Engine.Keys.NONE);
+            Require(frog.Health == 0 && frog.Overheating && station.Disabled, "Flooding failed to disable the station.");
+            Console.WriteLine("PASS Frog hop, swim, second stroke, module change, water boundary and Chimera failure.");
+            return 0;
+        }
         Wait(StationPhase.Opening, 40);
         Drive(XSharp.Engine.Keys.DOWN, 52);
         Require(station.Phase == StationPhase.Selecting && player.InputLocked &&
@@ -78,6 +137,16 @@ internal static class LevelAnimationSmoke
             "Vehicle was not released on the deck.");
         var vehicle = player.MountedVehicle as ChimeraRideArmor ??
             throw new InvalidOperationException("Pilot lost control of the deployed vehicle.");
+        Drive(XSharp.Engine.Keys.JUMP, 10);
+        Require(vehicle.Phase == ChimeraState.Jumping && vehicle.Velocity.Y < 0,
+            $"Hawk failed to launch at {vehicle.Origin} in {vehicle.Phase}.");
+        Drive(XSharp.Engine.Keys.NONE);
+        Require(vehicle.Phase == ChimeraState.Falling,
+            $"Hawk should end ascent on release, got {vehicle.Phase} at {vehicle.Origin}.");
+        Drive(XSharp.Engine.Keys.JUMP);
+        Require(vehicle.Velocity.Y == XSharp.Math.Fixed.FixedSingle.FromSubpixels(-0xC0),
+            $"Unexpected Hawk thrust: {vehicle.Velocity}.");
+        Drive(XSharp.Engine.Keys.NONE, 48);
         vehicle.Origin = center + (-90, -56);
         Drive(XSharp.Engine.Keys.NONE, 3);
         Require(station.Phase == StationPhase.Ready, "Pilot failed to clear the station.");
@@ -159,10 +228,15 @@ internal static class LevelAnimationSmoke
         Drive(XSharp.Engine.Keys.LEFT, 6);
         Require(vehicle.Phase == ChimeraState.Walking && vehicle.Origin.X < landed.X &&
             player.Origin.RoundToFloor() == vehicle.Origin.RoundToFloor(), $"Walk failed at {vehicle.Origin}, {vehicle.Phase}.");
-        Drive(XSharp.Engine.Keys.JUMP, 4);
-        Require(vehicle.Phase == ChimeraState.Jumping && vehicle.Origin.Y < landed.Y && vehicle.Rider == player,
-            $"Jump failed at {vehicle.Origin}, {vehicle.Phase}.");
-        Drive(XSharp.Engine.Keys.JUMP, 7);
+        var jumpStart = vehicle.Origin;
+        Drive(XSharp.Engine.Keys.JUMP, 9);
+        Require(vehicle.Phase == ChimeraState.Jumping && vehicle.Origin == jumpStart &&
+            vehicle.Velocity.Y == XSharp.Math.Fixed.FixedSingle.FromSubpixels(-0x553),
+            $"Moved before jump pose marker at {vehicle.Origin}, {vehicle.Phase}.");
+        Drive(XSharp.Engine.Keys.JUMP, 1);
+        Require(vehicle.Origin.Y == jumpStart.Y - XSharp.Math.Fixed.FixedSingle.FromSubpixels(0x513) &&
+            vehicle.Rider == player, $"Wrong first ascent at {vehicle.Origin}, {vehicle.Velocity}.");
+        Drive(XSharp.Engine.Keys.JUMP, 1);
         Drive(XSharp.Engine.Keys.JUMP | XSharp.Engine.Keys.SHOT, 1);
         Drive(XSharp.Engine.Keys.JUMP, 1);
         Require(vehicle.Phase == ChimeraState.AirPunch && vehicle.PunchActive, $"Air strike failed in {vehicle.Phase}.");
@@ -189,7 +263,7 @@ internal static class LevelAnimationSmoke
         Drive(XSharp.Engine.Keys.NONE, 7);
         Require(!vehicle.PunchActive, "Dash punch remained active beyond its third pose.");
         Drive(XSharp.Engine.Keys.NONE, 12);
-        Drive(XSharp.Engine.Keys.JUMP, 4);
+        Drive(XSharp.Engine.Keys.JUMP, 10);
         Drive(XSharp.Engine.Keys.NONE, 3);
         Drive(XSharp.Engine.Keys.UP | XSharp.Engine.Keys.JUMP, 3);
         Require(vehicle.Rider == null && player.MountedVehicle == null && player.Visible && !player.InputLocked &&

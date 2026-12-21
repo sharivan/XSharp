@@ -152,14 +152,16 @@ public sealed partial class ChimeraRideArmor : INativeWeaponAttack, IWeaponAttac
         DamageCooldown = 0x79;
         int strength = System.Math.Min(7, damage.Ceil());
         recoil = (attacker.Origin.X.Floor() < Origin.X.Floor() ? strength : -strength) * 256;
-        if (Health == 0)
-        {
-            warningInterval = warningTicks = 30;
-            foreach (var entity in Engine.Entities)
-                if (entity is RideArmorStation station) station.Disabled = true;
-        }
+        if (Health == 0) BeginOverheat();
         PlayCue(0x0D);
         base.OnTakeDamagePost(attacker, damage);
+    }
+
+    private void BeginOverheat()
+    {
+        warningInterval = warningTicks = 30;
+        foreach (var entity in Engine.Entities)
+            if (entity is RideArmorStation station) station.Disabled = true;
     }
 
     protected override bool OnBreak() => !Overheating && base.OnBreak();

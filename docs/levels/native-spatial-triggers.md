@@ -451,8 +451,75 @@ Remaining comparisons include entry centering and camera transitions,
 the exact dispatch boundary of the beam and vehicle slot, intermediate
 savestate restoration, original art and HDMA. The selector and chassis
 use temporary graphics. Kangaroo, Hawk and Frog still need dedicated
-combat and movement controllers. Current checks cover placement and
+attacks. See the movement review below for the current model differences. Current checks cover placement and
 interaction separately from complete movie parity.
+
+### X3 Ride Armor movement and flooding
+
+All addresses below use the US ROM. The four model assembly IDs at
+06:B517 (1E, 22, 3B, 3C) share the script table at 3F:D589. Selector
+03 at 3F:D5FE has two four-tick startup poses followed by flag 81.
+03:99BB writes vertical impulse 0553. During startup 03:99EC advances
+the animation and calls 02:D7F3, which integrates X only. The first
+vertical displacement follows the pose marker with acceleration already
+applied, 0513 upward on dry ground. This corrects an older functional
+check which accepted a rise by the fourth tick.
+
+* Chimera and Kangaroo keep rising on button release. Hawk tests the
+  held jump bit at 03:9A44 and starts falling on release. 03:9D96
+  starts a 40-tick counter. While falling, 03:9E14 spends one tick
+  per held update and writes 0100 upward before acceleration. This
+  gives 00C0 upward in air. Unheld updates conserve the remaining fuel.
+* For Frog, 03:A277 selects 1E instead of 04. 03:9767 counts five
+  steps at 0040 each and then requests action 20. 03:98DA starts
+  the hop with 0178 horizontal and 0340 upward. Action 22 at 03:9913
+  uses 0130 and 0553 for an ordinary jump or a dry dash. 03:997C
+  gates midair steering on the submerged bit.
+* 03:9B5A routes Frog dash to 03:9815. In water it enters action 24,
+  with five follow-up strokes and a 16-update descent window. Each
+  qualifying dash edge jumps back to 03:9840 and reloads the window,
+  without spending another tick of gravity on that dispatch. Rising
+  frames do not spend the window. The ascent ends naturally before
+  the check for loss of water or remaining strokes.
+* 03:A7BF samples Y minus 16 via 02:DF16. The water heights are shared
+  with Frost Shield. 03:A7D9 exempts Frog and already overheating
+  vehicles. Otherwise flag 04 disables normal steering. Initial entry
+  sets the counter to FF and immediately subtracts 8 HP. Subsequent
+  wet ticks decrement it and apply a further 8 HP when the low six bits
+  become zero. Starting at 32 HP, hits occur on wet updates 0, 63, 127
+  and 191, with the last one starting the failure warning and setting
+  1FE1 bit 2. Dry updates do not clear the latch or spend the timer.
+
+The X3/01 station probe checks Hawk release and thrust. The X3/04 probe
+checks a dry hop, underwater dash, a second stroke, changing back to
+Chimera and the water threshold at Y=975/976. Its water damage check
+isolates the timer by preventing enemy contact damage. Both probes
+use controlled placements and input. The station probe and the
+separate suspended Chimera probe are registered in both scheduling
+modes. Tests also follow the ROM dispatch, jump script and counters.
+Remaining gaps include the native water enable flag at 1F53 across
+stage transitions, per-action interruptions on flooding, exact dash
+jump horizontal substeps, flight effects, projectiles, charged attacks,
+original artwork and full scene replay.
+
+### X3 Ride Armor weapon dispatch audit
+
+These paths are still pending runtime implementation. 03:A74D starts
+a 60-update charge on held shot for Kangaroo. 03:A2F7 checks the live
+projectile counter against six. 03:A301 indexes 06:B545 by model minus
+two and attempts child slots 1 then 0. The counter increments after
+each successful allocation. 00:F7A8 entries 23 and 24 lead through
+00:F899 and 00:F89E to 01:C8AF and 01:C97A.
+
+* Hawk uses offsets -6 and -48, Y+2, speed -0600 and cue 51. The
+  projectile moves horizontally at 01:C952.
+* Frog uses offsets -2 and -28, Y-2, speed -0400 and cue 50. After
+  the 16-tick delay, wet movement looks up targets at 01:CAE0 every
+  16 ticks and turns every fourth tick. The dry path at 01:CA76 turns
+  every eighth tick. Direction vectors start at 06:E18E.
+* 01:8CA4 negates the horizontal quantities for right-facing parents.
+  Both receivers use radii 9,5. Retirement decrements 0D15. Recheck
+  target selection and cleanup during vehicle replacement before enabling.
 
 ### X3 Ride Armor modules and session ownership
 

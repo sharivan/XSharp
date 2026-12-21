@@ -271,6 +271,7 @@ try {
                 'X3/03 0 ride-armor-module'
                 'X3/04 0 room-doors'
                 'X3/04 0 ride-armor-module'
+                'X3/04 0 ride-armor-station'
                 'X3/04 0 current-field'
                 'X3/05 0 room-doors'
                 'X3/06 0 room-doors'

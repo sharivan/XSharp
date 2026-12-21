@@ -192,6 +192,72 @@ class X3ClockTests(unittest.TestCase):
             self.assertEqual(x.to_bytes(2, "little") + y.to_bytes(2, "little"),
                              read(0x06B0BC + (stage - 1) * 4, 4), stage)
 
+    def test_ride_armor_model_dispatch_and_water_when_available(self):
+        if not os.environ.get("XSHARP_TEST_ROM_X3"):
+            self.skipTest("X3 US ROM not configured")
+        rom = Path(os.environ["XSHARP_TEST_ROM_X3"]).read_bytes()[-0x200000:]
+        self.assertEqual("B226F7EC59283B05C1E276E2F433893F45027CAC", hashlib.sha1(rom).hexdigest().upper())
+
+        def read(address, size):
+            offset = (address >> 16) * 32768 + (address & 32767)
+            return rom[offset:offset + size]
+
+        def word(address):
+            return int.from_bytes(read(address, 2), "little")
+
+        for action, entry in ((8, 0x99B0), (14, 0x9B56), (24, 0x9D79), (30, 0x9767),
+                              (32, 0x98CF), (34, 0x9908), (36, 0x9815)):
+            self.assertEqual(entry, word(0x039516 + action))
+        # The four assemblies share the selector 03 timing and marker.
+        for model in read(0x06B517, 4):
+            table = int.from_bytes(read(0x3F8000 + model * 3, 3), "little")
+            pose = table + word(table + 6)
+            self.assertEqual(bytes.fromhex("040000040010308112"), read(pose, 9))
+        for address, pattern in (
+                (0x0399EC, "224ab90422f3d702a50f297fd00160"),
+                (0x02D7F3, "08c221a504651a8504"),
+                (0x039A44, "a54bc902d00fa5378980d009"),
+                (0x039D96, "a928854a"), (0x039E14, "a54bc902d01ca5378980f016"),
+                (0x039E2B, "c64ac220a90001851c"),
+                (0x039775, "a905854a"), (0x0397C0, "c64ad005a9204c72a2"),
+                (0x039B5A, "a54bc903d0034c1598"),
+                (0x03981E, "a54c8901d007a92285024c0899"),
+                (0x039833, "a9058548"), (0x039856, "a910854a"),
+                (0x0398B7, "c64aa53a8980f007c6484c4098"),
+                (0x0398EC, "a97801"), (0x039900, "a94003851c"),
+                (0x039925, "a93001"), (0x039939, "a95305851c"),
+                (0x0394E0, "20bfa7900320d9a7"),
+                (0x03A7C5, "a5081869f0ff2216df02"),
+                (0x03A7D9, "a54bc903f042240b303e"),
+                (0x03A7E9, "044ca9ff854e800b"),
+                (0x03A7F1, "a54ef02c3a854e293fd025a52738e908"),
+                (0x03A80F, "a9040ce11fa9008527")):
+            self.assertEqual(bytes.fromhex(pattern), read(address, len(pattern) // 2), hex(address))
+
+    def test_ride_armor_projectile_dispatch_when_available(self):
+        if not os.environ.get("XSHARP_TEST_ROM_X3"):
+            self.skipTest("X3 US ROM not configured")
+        rom = Path(os.environ["XSHARP_TEST_ROM_X3"]).read_bytes()[-0x200000:]
+
+        def read(address, size):
+            offset = (address >> 16) * 32768 + (address & 32767)
+            return rom[offset:offset + size]
+
+        self.assertEqual(bytes.fromhex("a54dc906300238601860"), read(0x03A2F7, 10))
+        self.assertEqual(bytes.fromhex("a9028549a93c8548"), read(0x03A76A, 8))
+        self.assertEqual(bytes.fromhex("2324"), read(0x06B545, 2))
+        for actor, entry, data, offsets, speed, cue in (
+                (0x23, 0x01C8AF, 0x06BBEA, (-48, -6), -0x600, 0x51),
+                (0x24, 0x01C97A, 0x06BBF2, (-28, -2), -0x400, 0x50)):
+            slot = int.from_bytes(read(0x00F7A8 + 2 * actor, 2), "little")
+            self.assertEqual(b"\x22" + entry.to_bytes(3, "little") + b"\x60", read(slot, 5))
+            self.assertEqual(bytes((0, 0, 9, 5)), read(data, 4))
+            self.assertEqual(offsets, tuple(int.from_bytes(read(data + i, 2), "little", signed=True)
+                                            for i in (4, 6)))
+            self.assertIn(b"\xa9" + speed.to_bytes(2, "little", signed=True) + bytes.fromhex("22a48c01"),
+                          read(entry, 120))
+            self.assertIn(bytes((0xA9, cue, 0, 0x22, 0x2B, 0x80, 1)), read(entry, 120))
+
     def test_chimera_attack_slots_and_damage_when_available(self):
         if not os.environ.get("XSHARP_TEST_ROM_X3"):
             self.skipTest("X3 US ROM not configured")
