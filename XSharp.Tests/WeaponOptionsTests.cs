@@ -10,6 +10,34 @@ namespace XSharp.Tests;
 
 public sealed class WeaponOptionsTests
 {
+    [Theory]
+    [InlineData(false, 16, BaseEngine.TornadoFangWeaponId)]
+    [InlineData(false, 14, BaseEngine.FrostShieldWeaponId)]
+    [InlineData(false, 12, null)]
+    [InlineData(false, 15, null)]
+    [InlineData(true, 16, null)]
+    public void X3MovieRestoresOwnedWeaponsAndFractionalEnergy(bool loading, int selected, string? expected)
+    {
+        var engine = Engine();
+        foreach (string id in new[] { BaseEngine.FrostShieldWeaponId, BaseEngine.TornadoFangWeaponId, "gravity_well" })
+            engine.RegisterSpecialWeapon(new(id, id, 0x1C00, 256)
+                { EnergyUnitsPerPoint = 256, SourceGame = OriginalGame.X3 }, _ => false);
+        engine.TryUnlockWeapon("alpha");
+        engine.TrySelectWeapon("alpha");
+        byte[] ram = new byte[8192];
+        ram[0xA0B] = (byte)selected;
+        ram[0x1FC6] = 0x9C; // Bit 7 alone is not ownership.
+        ram[0x1FC8] = 0x40; // Owned even at zero energy.
+        ram[0x1FC9] = 0x80;
+        ram[0x1FCA] = 0xD7;
+        engine.RestoreX3WeaponInventory(ram, loading);
+        Assert.Equal(new[] { BaseEngine.FrostShieldWeaponId, BaseEngine.TornadoFangWeaponId },
+            engine.UnlockedSpecialWeapons.Select(w => w.Id));
+        Assert.Equal(expected, engine.SelectedSpecialWeapon?.Id);
+        Assert.Equal(0, engine.GetWeaponEnergy(BaseEngine.FrostShieldWeaponId));
+        Assert.Equal(0x1780, engine.GetWeaponEnergy(BaseEngine.TornadoFangWeaponId));
+    }
+
     private static BaseEngine Engine()
     {
         var engine = new Mock<BaseEngine>().Object;

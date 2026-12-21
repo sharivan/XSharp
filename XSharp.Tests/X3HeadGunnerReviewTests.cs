@@ -34,6 +34,21 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Theory]
+    [InlineData(false, 18, 6)]
+    [InlineData(true, 12, 4)]
+    public void HeadGunnerUsesBlastHornetProgressAtSpawn(bool cleared, int health, int contact)
+    {
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(engine,
+            new XSharp.Engine.Games.DemoGameManager("gunner", new("test", () => new MemoryStream())));
+        engine.RegisterSpecialWeapon(new("parasitic_bomb", "Bomb", 28, 1) { SourceGame = OriginalGame.X3 }, _ => false);
+        if (cleared) Assert.True(engine.TryUnlockWeapon("parasitic_bomb"));
+        var gunner = SpawnHeadGunner(false);
+        Assert.Equal(health, gunner.Health.Floor());
+        Assert.Equal(contact, gunner.ContactDamage.Floor());
+        Assert.False(gunner.IsCustom);
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void HeadGunnerUsesBothMuzzlesOncePerMarkerAndHoldsItsPosition(bool right)

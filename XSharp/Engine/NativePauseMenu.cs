@@ -90,6 +90,10 @@ public abstract partial class BaseEngine
         int slot = NativeStageExitRules.RequiredWeaponSlot(game.ToString(), stage);
         if (slot < 1)
             return false;
+        // Imported stage flags exist even when the host lacks a playable
+        // controller for the corresponding weapon. Input-only replays have no import.
+        if (game == OriginalGame.X3 && Demo.ImportedStart is { Game: OriginalGame.X3 } start)
+            return (start.LowRam.Span[0x1FBA + 2 * slot] & 0x40) != 0;
         string[] ids = game switch
         {
             OriginalGame.X1 => X1MenuWeaponIds,

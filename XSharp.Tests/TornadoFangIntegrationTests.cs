@@ -502,15 +502,58 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(2, body.ContactDamage.Floor());
     }
 
-    private Probe PrepareCrablasterHost()
+    [Theory]
+    [InlineData(false, 16)]
+    [InlineData(true, 12)]
+    public void GunnerSkipsAttackAndWeaponDispatchForSixteenDrillUpdates(bool charged, int expectedHealth)
+    {
+        var player = PrepareDrillReceiver(typeof(HeadGunner), HeadGunner.Data, typeof(HeadGunnerShot));
+        Assert.True(engine.TryFireSelectedWeapon(player, charged));
+        var shot = Assert.Single(FangShots());
+        shot.CreateResources();
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        var gunner = engine.Entities.Create<HeadGunner>(new { Origin = new Vector(180, 100) }).Target;
+        gunner.Spawn();
+        gunner.CreateResources();
+        gunner.NotifySpawn();
+        gunner.PostSpawn();
+        gunner.SpawnOnCameraColumn = true;
+        void Step()
+        {
+            gunner.PreThink();
+            gunner.DoFrame();
+            gunner.PostThink();
+        }
+        Step();
+        Assert.Equal(48, gunner.AttackTicks);
+        Step();
+        Assert.Equal(47, gunner.AttackTicks);
+        shot.Hit(gunner);
+        Assert.Equal(expectedHealth, gunner.Health.Floor());
+        Assert.Equal(16, gunner.DrillTicks);
+        var clock = typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!;
+        for (int tick = 1; tick <= 17; tick++)
+        {
+            clock.SetValue(engine, (long)tick);
+            Step();
+            if (charged && tick == 8) shot.Hit(gunner);
+            Assert.Equal(expectedHealth, gunner.Health.Floor());
+            Assert.Equal(System.Math.Max(0, 16 - tick), gunner.DrillTicks);
+            Assert.Equal(tick == 17 ? 46 : 47, gunner.AttackTicks);
+        }
+    }
+
+    private Probe PrepareCrablasterHost() => PrepareDrillReceiver(typeof(Crablaster), Crablaster.Data,
+        typeof(CrablasterShot), typeof(CrablasterShellPiece), typeof(ExplosionEffect));
+
+    private Probe PrepareDrillReceiver(Type type, XSharp.Enemies.Common.EnemyDefinition data, params Type[] dependencies)
     {
         var player = PrepareTornadoFang();
-        var type = typeof(XSharp.Enemies.X3.Crablaster);
-        var data = XSharp.Enemies.X3.Crablaster.Data;
         var flags = BindingFlags.Instance | BindingFlags.NonPublic;
         T Field<T>(string name) => (T)typeof(BaseEngine).GetField(name, flags)!.GetValue(engine)!;
         Field<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
-        foreach (var dependency in new[] { typeof(CrablasterShot), typeof(CrablasterShellPiece), typeof(ExplosionEffect) })
+        foreach (var dependency in dependencies)
             Field<Dictionary<string, PrecacheAction>>("precacheActions")[dependency.AssemblyQualifiedName!] = new(dependency) { Called = true };
         var sheet = new Sheet();
         XSharp.Enemies.Common.EnemyDefinition.AddSequences(sheet, data);

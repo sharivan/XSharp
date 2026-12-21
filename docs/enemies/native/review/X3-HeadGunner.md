@@ -25,8 +25,29 @@ X3HeadGunnerReviewTests exercises the placement boundary, alternating release ti
 the one-shot marker latch, position, velocity, cue, flight lifetime and steering.
 The customer review tests cover the mortar cycle and signed launch arithmetic.
 
-Scope is the body attack and projectile behavior. The level status override at $1FBE,
-both independent damage regions, exact map and weapon collision ordering, effect 10,
-destruction pieces, native drop selection and slot occupancy remain outside this
-translation. It keeps the engine's normal break and damage path. Static review and
-managed regressions do not establish live or frame-exact parity.
+## Durability and drill recovery
+
+$02:E15C reads the five-byte event record at $06:E301. The last
+three bytes give contact 4, HP 12 and receiver 04. $07:C475..C4A5 adds
+2 contact damage and 6 HP to the custom type and also to a standard
+gun when $1FBE bit 6 (Blast Hornet) is clear. The latter keeps the
+standard attack schedule. The initial update for a streamed placement
+returns from routine 00 before starting the 48-update attack countdown.
+
+$07:C51F calls $04:CB74 after the attack, using the weapon's current
+phase. $04:CEDC selects the row at $06:E5A9 through receiver 04.
+The extractor now checks this row alongside the existing default
+and Crablaster rows. For positive numeric hits, ordinary and charged
+Tornado Fang (0E and 17) remove 2 and 6 HP respectively. $04:CF68
+sets routine 0A and a timer of 16 after a surviving drill impact.
+$07:C4F5 calls $02:DDF6 instead of the attack and contact path.
+The timer reaches zero on the sixteenth subsequent update, which
+restores routine 02. The next update runs the attack again. The shot's
+own delay is separate. In Catfish, a continuous overlap gives impacts
+at 553 and 583, with no player damage or horizontal recoil.
+
+The implementation still uses a single body shape in place of the two
+successive native regions. Column 08's special handler, zero-response
+side effects, muzzle effect 10, destruction pieces, drop selection
+and exact slot occupancy remain open. The partial movie checks do not
+establish full scene parity.

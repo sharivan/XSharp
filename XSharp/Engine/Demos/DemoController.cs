@@ -12,6 +12,7 @@ public sealed class DemoController
     private int readyFrames;
     private bool x3Opening;
     private int openingScroll;
+    internal BizHawkStart ImportedStart { get; private set; }
 
     internal void EndReady()
     {
@@ -96,6 +97,7 @@ public sealed class DemoController
         readyFrames = movie.BizHawk.ReadyFrames;
         x3Opening = readyFrames > 0 && movie.BizHawk.Game == Content.OriginalGame.X3;
         session.BeginPlayback(movie, inputsOnly: true);
+        ImportedStart = movie.BizHawk;
     }
 
     public void StartPlayback(string path)
@@ -165,6 +167,7 @@ public sealed class DemoController
         if (ImportingReady && ReadyRemaining >= -1 && host is BaseEngine { Player: { Alive: true } player })
             player.BeginImportedTeleport();
         EndReady();
+        ImportedStart = null;
         session.Stop();
     }
 

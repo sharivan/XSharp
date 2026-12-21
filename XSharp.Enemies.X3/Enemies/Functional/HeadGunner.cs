@@ -1,6 +1,8 @@
 using XSharp.Enemies.Common;
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -11,8 +13,14 @@ namespace XSharp.Enemies.X3;
 public sealed class HeadGunner : HeadGunnerBase
 {
     public static EnemyDefinition Data { get; } = CreateDefinition(typeof(HeadGunner),
-        new(EnemyMotion.Stationary, EnemyAttack.Horizontal, Health: 12, Damage: 4));
+        new(EnemyMotion.Stationary, EnemyAttack.Horizontal, Health: 18, Damage: 6));
     public override EnemyDefinition Definition => Data;
+
+    // $07:C475 skips the standard gun's reinforcement after Blast Hornet.
+    // The custom gun always receives the bonus and uses its own attack cycle.
+    private static readonly EnemyProfile AfterHornet = Data.Profile with { Health = 12, Damage = 4 };
+    protected override EnemyProfile SelectProfile() =>
+        Engine.HasNativeStageExitWeapon(OriginalGame.X3, 1) ? AfterHornet : Data.Profile;
 
     [Precache]
     internal static void Precache()
@@ -76,6 +84,7 @@ public abstract class HeadGunnerBase : ContentEnemy
         };
         Origin += (0, -8);
         Velocity = Vector.NULL_VECTOR;
+        DrillTicks = 0;
         age = 0;
         mortarCycle = released = false;
         lowerMuzzle = true;
@@ -97,9 +106,56 @@ public abstract class HeadGunnerBase : ContentEnemy
     public override FixedSingle GetGravity() => 0;
     protected override void DoPhysics() { }
 
+    public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
+    public int DrillTicks { get; private set; }
+    private long drillStart;
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
+    {
+        if (damage > 0 && attacker is INativeWeaponAttack
+            { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X3, NativeWeaponIndex: var column } &&
+            column < X3EnemyDamageData.Receiver04.Length && X3EnemyDamageData.Receiver04[column] is > 0 and < 128)
+            return X3EnemyDamageData.Receiver04[column];
+        return base.GetWeaponDamage(attacker, damage);
+    }
+
+    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
+    {
+        // $04:CB74 skips weapon resolution while the receiver timer is set.
+        if (DrillTicks > 0 && attacker is Weapon) return false;
+        return base.OnTakeDamage(attacker, ref damage);
+    }
+
+    protected override void OnDamaged(Sprite attacker, FixedSingle damage)
+    {
+        base.OnDamaged(attacker, damage);
+        if (Health > 0 && damage > 0 && attacker is X3TornadoFangWeapon)
+        {
+            // $04:CF68..CFA2 puts the receiver into routine 0A.
+            DrillTicks = 16;
+            drillStart = Engine.FrameCounter;
+        }
+    }
+
+    protected override void OnContactDamage(Player player)
+    {
+        // Routine 0A bypasses the ordinary $04:CB31 player contact pass.
+        if (DrillTicks == 0) base.OnContactDamage(player);
+    }
+
     protected override void UpdateController()
     {
         age++;
+        // $07:C451 initializes a streamed actor without executing $07:C4FA.
+        if (SpawnOnCameraColumn && age == 1) return;
+        // $07:C4F5 -> $02:DDF6 decrements on subsequent updates. Even the
+        // tick restoring routine 02 omits attack and animation dispatch.
+        if (DrillTicks > 0 && Engine.FrameCounter != drillStart)
+        {
+            DrillTicks--;
+            return;
+        }
+
         // $07:C717 tests the sign of body X minus player X. Equality advances the left-facing gun.
         // A target behind the gun freezes the countdown, but the current animation still runs.
         if (Engine.Player is { } player &&
@@ -119,6 +175,12 @@ public abstract class HeadGunnerBase : ContentEnemy
             released = true;
             FireHorizontal();
         }
+
+        // $07:C51F runs after attack selection, using the drill's new phase
+        // even when the shot never left this receiver between contacts.
+        if (OwnsWeaponCollisionPass)
+            CheckOriginalWeapons(stopAfterContact: true);
+        if (!Alive || MarkedToRemove) return;
 
         // $04:B94A advances after action dispatch, including the update that set a new selector.
         if (--AnimationTicks == 0)

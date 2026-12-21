@@ -383,4 +383,30 @@ position correction is used in gameplay.
 
 The platform uses an existing elevator deck as temporary art. The native
 motor effect, Ride Armor passenger contacts, active mid-trip savestate
-import and the later wall interaction beyond the jump still need work.
+import and the video hold still need work.
+
+## X3 inventory and the Head Gunner beyond the lift
+
+In the US revision, $04:AFF0..B044 moves the player's +33 selector by
+two on a shoulder edge. It skips slots with bit 6 clear at $1FBA + selector.
+$01:AF5D reads the low six bits and the preceding fractional byte.
+The X3 partial importer replaces the host weapon list with available
+Maverick controllers from slots 1..8. It preserves fractional energy,
+leaves armor actions to equipment and restores +33 on an in-level start.
+A checkpoint load starts on the buster. The initial flags still determine
+stage gates during a partial import even if a weapon has no controller.
+Input-only playback retains the host equipment.
+
+In Catfish Stage (begin), $1FC8 and $1FCA start at DC. Right shoulder
+edges select Frost Shield at 446 and Tornado Fang at 458. At 553 the
+first drill ($10D8, column 0E) spends one unit and hits event 18 at
+$0D98. The target has 18 HP before the impact, 16 after it and 14
+after the next impact at 583. X stays at 20 HP. With a missing inventory
+the same shot used a buster, X took contact damage at 555, and the recoil
+put X against the wall. The wall was a consequence of the wrong attack.
+
+The consecutive comparison through 537 now checks selection and energy.
+The independent jump test checks both impacts, the receiver timer,
+player health and continued upward motion. It does not require identical
+launch coordinates or resolve the hold at 538. See the
+[Head Gunner review](../../enemies/native/review/X3-HeadGunner.md).

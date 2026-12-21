@@ -120,6 +120,25 @@ internal static class LevelAnimationSmoke
             if (i != 0) BaseEngine.RunSingleFrame();
             Require(engine.Demo.Position == i, $"Input count mismatch at {i}.");
             var ram = scene.AsSpan(i * 8192, 8192);
+            string? expectedWeapon = ram[0xA0B] switch
+            {
+                0 => null,
+                14 => BaseEngine.FrostShieldWeaponId,
+                16 => BaseEngine.TornadoFangWeaponId,
+                _ => throw new InvalidDataException($"Unexpected selected weapon at {i}.")
+            };
+            Require(engine.SelectedSpecialWeapon?.Id == expectedWeapon, $"Selected weapon at {i}: expected {expectedWeapon ?? "buster"}.");
+            Require(engine.GetWeaponEnergy(BaseEngine.FrostShieldWeaponId) == (word(i, 0x1FC7) & 0x3FFF) &&
+                engine.GetWeaponEnergy(BaseEngine.TornadoFangWeaponId) == (word(i, 0x1FC9) & 0x3FFF), $"Catfish weapon energy at {i}: {engine.GetWeaponEnergy(BaseEngine.FrostShieldWeaponId)}/{engine.GetWeaponEnergy(BaseEngine.TornadoFangWeaponId)}.");
+            if (i >= 519)
+            {
+                // Event 18 is reserved at 518. Routine 00 finishes on 519.
+                var actor = engine.Entities.OfType<XSharp.Enemies.X3.HeadGunner>().Single(e => e.Alive);
+                Require(actor.Origin == new Vector(word(i, 0xD9D), word(i, 0xDA0)) &&
+                    actor.AttackTicks == ram[0xDCD] && actor.Health == ram[0xDBF] &&
+                    actor.ContactDamage == ram[0xDBE] && actor.DrillTicks == 0,
+                    $"Head Gunner at {i}: {actor.Origin} attack {actor.AttackTicks} hp {actor.Health} contact {actor.ContactDamage}.");
+            }
             RequireCameraLimits(bounds, ram, i);
             var camera = new Vector(word(i, 0x1E5D), word(i, 0x1E60));
             if (i >= 313 && i <= 360)
@@ -215,6 +234,23 @@ internal static class LevelAnimationSmoke
                 player.Velocity.Y < 0, "Player failed to leave the descending lift.");
         }
         Console.WriteLine("PASS independent Catfish lift contact, descent and dash jump with all inputs consumed");
+        // The native hold changes launch position, but both paths reach
+        // the same receiver on the first shot and again as the drill resumes.
+        var gunner = engine.Entities.OfType<XSharp.Enemies.X3.HeadGunner>().Single(e => e.Alive && e.Origin == new Vector(1288, 2680));
+        for (int i = 551; i <= 585; i++)
+        {
+            BaseEngine.RunSingleFrame();
+            var ram = scene.AsSpan(i * 8192, 8192);
+            Require(engine.SelectedSpecialWeapon?.Id == BaseEngine.TornadoFangWeaponId &&
+                engine.GetWeaponEnergy(BaseEngine.TornadoFangWeaponId) == (word(i, 0x1FC9) & 0x3FFF), $"Drill selection or energy at {i}.");
+            Require(player.Health == ram[0x9FF] && !player.TakingDamage, $"Player hit by drilling gunner at {i}.");
+            Require(gunner.Health == (ram[0xDBF] & 127), $"Head Gunner HP at {i}: {gunner.Health}.");
+            Require(gunner.DrillTicks == ram[0xDC8], $"Head Gunner drill timer at {i}: {gunner.DrillTicks}.");
+            if (i >= 553 && i <= 566)
+                Require(player.State == PlayerState.GOING_UP && player.Velocity.X == player.Physics.DashSpeed,
+                    $"Lost dash jump at {i}.");
+        }
+        Console.WriteLine("PASS Catfish weapon switches, drill hits and uninterrupted player jump");
         // Move the camera independently after the input test. At the left
         // margin the native dispatcher keeps x=-64 and retires x=-65.
         engine.Demo.StopPlayback();

@@ -167,6 +167,35 @@ namespace XSharp.Engine
             }
         }
 
+        // $04:AFF0 cycles even offsets in +33 over $1FBA, testing bit 6
+        // of each high byte. $01:AF5D tests both the six whole bits and
+        // the preceding fractional byte. Bit 7 is cleared on first selection.
+        internal void RestoreX3WeaponInventory(ReadOnlySpan<byte> ram, bool loadingCheckpoint)
+        {
+            if (GameManager?.Context is not { } session) return;
+
+            TrySelectWeapon(null);
+            foreach (string id in OwnedWeaponIds().ToArray())
+                session.WeaponEnergy.Remove(id);
+
+            // Only the eight Maverick slots belong to the inventory.
+            // Armor actions remain under EquipArmor's control.
+            int selected = loadingCheckpoint ? 0 : ram[0xA0B];
+            for (int slot = 1; slot <= 8; slot++)
+            {
+                int offset = slot * 2;
+                int record = BinaryPrimitives.ReadUInt16LittleEndian(ram[(0x1FB9 + offset)..]);
+                string id = X3MenuWeaponIds[slot - 1];
+                if ((record & 0x4000) == 0 || !specialWeapons.TryGetValue(id, out var weapon) ||
+                    weapon.Definition.SourceGame != OriginalGame.X3 || !TryUnlockWeapon(id))
+                    continue;
+
+                int energy = (record & 0x3FFF) * weapon.Definition.EnergyUnitsPerPoint / 256;
+                TrySetWeaponEnergy(id, System.Math.Min(energy, weapon.Definition.EnergyCapacity));
+                if (selected == offset) TrySelectWeapon(id);
+            }
+        }
+
         internal void ApplyBizHawkStart(BizHawkStart start, Vector position)
         {
             ResetX1Transfers();
@@ -199,6 +228,8 @@ namespace XSharp.Engine
             }
             // Changing the arm part can reset charge, so restore charge last.
             EquipArmor(start.Armor);
+            if (start.Game == OriginalGame.X3)
+                RestoreX3WeaponInventory(ram, start.LoadingCheckpoint);
             PlayerMaxHealthOverride = start.HealthCapacity;
             player.ApplyBizHawkPlayer(start, position);
             player.Health = start.LoadingCheckpoint ? start.HealthCapacity : start.HP;

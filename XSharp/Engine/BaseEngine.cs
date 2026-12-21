@@ -897,6 +897,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         get; set;
     }
 
+    /// <summary>Controllers that own shot contact use the same dispatch order as the frame loop.</summary>
+    public bool DispatchPlayerBeforeActors => Player != null &&
+        (PlayerProfile.SourceGame == XSharp.Engine.Content.OriginalGame.X3 || UpdatePlayerWeaponsAfterPlayer || UpdatePlayerPhysicsBeforeActors);
+
     /// <summary>Complete player and weapon motion before actor AI reads their positions.</summary>
     public bool UpdatePlayerPhysicsBeforeActors
     {
@@ -2137,7 +2141,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         bool CanUpdate(Entity entity) => !(FreezingSprites != initialFreeze ? FreezingSprites : spritesFrozen) || entity is not Sprite || freezingSpriteExceptions.Contains(entity);
         // X3 runs the player before either shot pool. Ordinary drills move before
         // receivers check them, even when a receiver owns an earlier entity slot.
-        if (!(x3 || UpdatePlayerWeaponsAfterPlayer || UpdatePlayerPhysicsBeforeActors) || Player == null || !CanUpdate(Player))
+        if (!DispatchPlayerBeforeActors || !CanUpdate(Player))
         {
             foreach (var entity in aliveEntities.OrderBy(Priority))
                 if (CanUpdateGameplayEntity(entity) && entity != Camera && !entity.UpdateAfterCamera && CanUpdate(entity))
