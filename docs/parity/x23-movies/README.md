@@ -287,3 +287,58 @@ Predicting task completion from work performed, including transfer and
 interrupt timing, remains open. Startup already models elapsed READY time.
 Applying an extra hold to every repeated counter would count some loading
 time twice. The runtime never reads this report or skips recorded inputs.
+
+### Live sprite work and the next physical contact
+
+[Task boundaries](task-boundaries.csv) records post-dispatch samples with
+a pending interrupt. The sample column identifies the earlier observation.
+The nextHeld column is measured independently from the following task
+counter. Address columns are hexadecimal. Empty slots mean there is no
+live entity pointer to decode. The last column is the byte at slot +$0A,
+whose interpretation depends on the pool.
+
+* In 34 samples task zero is running. $00:9C5A calls $00:DD59, which calls
+  $03:8DA0. The returns at $0137..013D identify this path. In 18 cases
+  $03:8F70 is called from a list and in five from a fixed slot. The other
+  11 have a long-call return to $03:8DEF from the WRAM path at $7E:26A0.
+  All 34 are followed by a hold.
+* In four samples task zero has yielded ($30/$31 = 02/01, $013C = 998E).
+  Ignore stale return addresses below that continuation. Catfish opening
+  832 and Frost Shield 827 advance on the following sample. Frost Shield
+  2910 and 4011 hold. The sampled stack alone cannot resolve interrupt
+  timing in the scheduler after yield.
+* At Catfish opening 537 the returns $8DE2/$8F22 identify the loop at
+  $03:8F10. Index $0E is 1 of 3, so the word at $0802 selects $0D58.
+  $03:8F70 builds a CX4 sprite record. Seeing event $26 here does not
+  establish that one object alone exhausted the budget.
+
+The same slot supplies the missing floor in the next jump. In a temporary
+diagnostic copy, removing the redundant held-right sample at 538 isolates
+movement from the video clock. Original samples 537 through 539 all hold
+the same buttons. At original sample 541 XSharp reaches Y 2716 + 221/256
+and the lower camera limit reaches 2586. The reference has Y 2715 + 221/256
+and limit 2585. The unmodified level test still ends at 537. The diagnostic
+copy is excluded from parity and from the fixtures.
+
+#### Catfish lift, event $26
+
+The opening instance is reserved at 495 and initialized at 496. $07:E3F0
+records home Y, selects the shape ($06:C1C8 outside stage 01) and uses the
+direction bit to select the initial travel direction. The sample has native
+parameter $84. At $07:E49F the special route checks the count of bit $40
+in eight weapon entries ($07:E64E). The capture has two, with $1FD8 bits
+$30 clear. The contact and delay tests still apply. Keep these native
+encodings in the importer when implementing the object.
+
+| Sample | Observed order |
+| --- | --- |
+| 540 | Lift at (1224, 2736), waiting in action 04. Player Y is 2714 + 93/256. |
+| 541 | After 640 subpixels of fall, $04:BFAE and $04:CC5C test the player against the lift. Shapes $06:B404 and $06:C1C8 have vertical radii 14 and 8 and center offsets -1 and 0. $04:C01E corrects one integer pixel and sets player +$2C bit 2. The platform changes to action 02, selects signed speed -240 and creates effect $1E in $1858. |
+| 542–545 | $07:E5A4 checks support before $02:D78E integrates the platform. $04:C07F adds its integer displacement to X. Lift Y is 2736, 2737, 2738 and 2739. X keeps fraction 221, even on the prepared jump. |
+| 546 | X launches, losing the support flag. The lift continues independently. |
+| 601–603 | Lift reaches 2792 + 64/256. The left culling margin at $02:D58A is exceeded, routine 04 is selected, then the slot is released. |
+
+Run `test_x3_clock_summary.py` with `XSHARP_TEST_X3_CAPTURES` pointing to
+the capture root and `XSHARP_TEST_ROM_X3` pointing to the US image. This
+checks the original observations and source locations. The lift still
+needs a game-side controller and a separate unpaced level regression.

@@ -1,0 +1,39 @@
+movie,sample,nextHeld,path,callerReturn,emitReturn,slot,id
+Frost Shield,733,1,wram,8DEF,,,
+Frost Shield,756,1,list,8DE2,8F0B,0D98,06
+Frost Shield,761,1,fixed,8DDF,8FEB,09D8,00
+Frost Shield,777,1,list,8DE2,8F22,1358,03
+Frost Shield,780,1,wram,8DEF,,,
+Frost Shield,783,1,list,8DE2,8F22,13D8,04
+Frost Shield,787,1,list,8DD9,8EDC,10D8,0D
+Frost Shield,789,1,wram,8DEF,,,
+Frost Shield,791,1,list,8DD9,8EDC,1978,31
+Frost Shield,793,1,wram,8DEF,,,
+Frost Shield,795,1,fixed,8DDF,8FEB,09D8,00
+Frost Shield,800,1,wram,8DEF,,,
+Frost Shield,804,1,list,8DD9,8EDC,1898,37
+Frost Shield,816,1,list,8DE2,8F22,1318,03
+Frost Shield,827,0,yielded,,,,
+Frost Shield,2904,1,wram,8DEF,,,
+Frost Shield,2910,1,yielded,,,,
+Frost Shield,2916,1,wram,8DEF,,,
+Frost Shield,3984,1,list,8DE2,8F22,1418,04
+Frost Shield,4011,1,yielded,,,,
+Frost Shield,4336,1,list,8DE2,8F22,18F8,2B
+Frost Shield,4354,1,wram,8DEF,,,
+Catfish Stage (begin),537,1,list,8DE2,8F22,0D58,26
+Catfish Stage (begin),832,0,yielded,,,,
+Catfish Stage (begin),877,1,wram,8DEF,,,
+Catfish Stage (begin),880,1,list,8DE2,8F22,0D18,18
+Catfish Stage (begin),883,1,list,8DE2,8F22,0D18,18
+Catfish Stage (begin),886,1,list,8DE2,8F0B,1358,0B
+Catfish Stage (begin),890,1,fixed,8DDC,8F6E,0AE8,00
+Catfish Stage (begin),894,1,list,8DE2,8F0B,1358,0B
+Catfish Stage (climbing to body armor),154,1,wram,8DEF,,,
+Catfish Stage (climbing to body armor),160,1,wram,8DEF,,,
+Catfish Stage (climbing to body armor),191,1,list,8DE2,8F22,1858,32
+Catfish Stage (climbing to body armor),236,1,list,8DE2,8F0B,10D8,03
+Catfish Stage (climbing to body armor),238,1,fixed,8DDC,8F5E,0B28,00
+Catfish Stage (climbing to body armor),241,1,fixed,8DDC,8F5E,0B28,00
+Catfish Stage (climbing to body armor),244,1,list,8DD9,8EF3,1A38,34
+Catfish Stage (climbing to body armor),248,1,list,8DE2,8F22,1918,2B

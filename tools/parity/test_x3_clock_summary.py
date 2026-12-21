@@ -6,7 +6,7 @@ import os
 import unittest
 from pathlib import Path
 
-from extract_x23_movie_checks import clock_summary
+from extract_x23_movie_checks import clock_summary, task_boundaries
 
 
 ROOT = Path(__file__).resolve().parents[2] / "docs/parity/x23-movies"
@@ -24,6 +24,38 @@ class X3ClockTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "changed range"):
             clock_summary(scene, rows, "test")
 
+    def test_boundary_requires_an_active_call_chain(self):
+        scene = bytearray(2 * 8192)
+        scene[0x9CE] = 255
+        scene[0x9D9] = 2
+        scene[0x30] = 3
+        scene[0x132:0x13E] = bytes.fromhex("228fe28d365cdd005c9c8b99")
+        scene[0xEC] = 3
+        scene[0x0E] = 1
+        scene[0x802:0x804] = bytes.fromhex("580d")
+        scene[0xD62] = 0x26
+        self.assertEqual([["probe", 0, 1, "list", "8DE2", "8F22", "0D58", "26"]],
+                         list(task_boundaries(scene, "probe")))
+        scene[0x0E] = 3
+        with self.assertRaisesRegex(ValueError, "queue"):
+            list(task_boundaries(scene, "probe"))
+        # A yielded stack can still contain addresses from an earlier call.
+        scene[0x30:0x32] = bytes([2, 1])
+        scene[0x13C:0x13E] = bytes.fromhex("8e99")
+        self.assertEqual([["probe", 0, 1, "yielded", "", "", "", ""]],
+                         list(task_boundaries(scene, "probe")))
+        scene[8192 + 0x9CB] = 1
+        self.assertEqual(0, next(task_boundaries(scene, "probe"))[2])
+
+    def test_post_dispatch_boundaries(self):
+        with (ROOT / "task-boundaries.csv").open() as stream:
+            rows = list(csv.reader(stream))[1:]
+        self.assertEqual(38, len(rows))
+        self.assertEqual(34, sum(row[3] != "yielded" for row in rows))
+        self.assertEqual(2, sum(row[3] == "yielded" and row[2] == "1" for row in rows))
+        self.assertEqual(2, sum(row[3] == "yielded" and row[2] == "0" for row in rows))
+        self.assertIn(["Catfish Stage (begin)", "537", "1", "list", "8DE2", "8F22", "0D58", "26"], rows)
+
     def test_pinned_x3_measurements(self):
         manifest = json.loads((ROOT / "movies.json").read_text(encoding="utf-8"))
         with (ROOT / "clock-summary.csv").open() as stream:
@@ -32,6 +64,8 @@ class X3ClockTests(unittest.TestCase):
         self.assertEqual(set(sources), {row[0] for row in report})
         self.assertEqual([11449, 73, 36, 0, 2],
                          [sum(int(row[k]) for row in report) for k in range(1, 6)])
+        with (ROOT / "task-boundaries.csv").open() as stream:
+            captured = list(csv.reader(stream))[1:]
         for name, *values in report:
             source = sources[name]
             self.assertEqual(source["inputs"], int(values[0]))
@@ -43,6 +77,56 @@ class X3ClockTests(unittest.TestCase):
             with (folder / "frames.csv").open() as stream:
                 rows = list(csv.DictReader(stream))
             self.assertEqual([name, *map(int, values)], clock_summary(scene, rows, name))
+            boundaries = [r for r in captured if r[0] == name]
+            self.assertEqual(boundaries, [list(map(str, r)) for r in task_boundaries(scene, name)])
+
+    def test_catfish_platform_support_and_release(self):
+        if not os.environ.get("XSHARP_TEST_X3_CAPTURES"):
+            self.skipTest("X3 captures not configured")
+        folder = Path(os.environ["XSHARP_TEST_X3_CAPTURES"]) / "Catfish Stage (begin)"
+        scene = (folder / "scene-memory.bin").read_bytes()
+
+        def sample(frame):
+            return memoryview(scene)[frame * 8192:(frame + 1) * 8192]
+
+        def word(row, start):
+            return int.from_bytes(row[start:start + 2], "little")
+
+        # The same slot being submitted at 537 supports the player at 541.
+        slot = 0xD58
+        before = sample(540)
+        self.assertEqual((0x26, 0x84, 4, 1224, 2736),
+                         (before[slot + 10], before[slot + 11], before[slot + 2],
+                          word(before, slot + 5), word(before, slot + 8)))
+        self.assertEqual(2, sum(bool(b & 0x40) for b in before[0x1FBC:0x1FCC:2]))
+        self.assertEqual(0, before[0x1FD8] & 0x30)
+        self.assertEqual(0, before[0xA04] & 4)
+        impact = sample(541)
+        self.assertEqual(0xB404, word(impact, 0x9F8))
+        self.assertEqual(0xC1C8, word(impact, slot + 0x20))
+        # Integrate the falling velocity first. Resolve the contact in whole pixels.
+        y = (word(before, 0x9E0) << 8) + before[0x9DF]
+        y += 0x10000 - word(impact, 0x9F4)
+        self.assertEqual((2716, 0xDD), divmod(y, 256))
+        self.assertEqual(2736 - 8 - 14 + 1, word(impact, 0x9E0))
+        self.assertEqual(y & 255, impact[0x9DF])
+        self.assertEqual(1, impact[slot + 0x39] & 1)
+        self.assertEqual(0x1858, word(impact, slot + 0x3E))
+        self.assertEqual(0x1E, impact[0x1862])
+        for frame in range(541, 602):
+            row = sample(frame)
+            self.assertEqual(2, row[slot + 2])
+            self.assertEqual(0xFF10, word(row, slot + 0x1C))
+            position = (word(row, slot + 8) << 8) + row[slot + 7]
+            self.assertEqual((2736 << 8) + (frame - 541) * 0xF0, position)
+            if frame <= 545:
+                self.assertEqual(4, row[0xA04] & 4)
+                self.assertEqual((position >> 8) - 21, word(row, 0x9E0))
+                self.assertEqual(0xDD, row[0x9DF])
+        self.assertEqual(0, sample(546)[0xA04] & 4)
+        self.assertLess(word(sample(602), slot + 5) - word(sample(602), 0x1E5D), -64)
+        self.assertEqual(4, sample(602)[slot + 1])
+        self.assertEqual(0, sample(603)[slot])
 
     def test_interrupt_and_dispatch_instructions_when_available(self):
         if not os.environ.get("XSHARP_TEST_ROM_X3"):
@@ -51,7 +135,14 @@ class X3ClockTests(unittest.TestCase):
         self.assertEqual("B226F7EC59283B05C1E276E2F433893F45027CAC", hashlib.sha1(rom).hexdigest().upper())
         for address, pattern in ((0x088014, "eecf09"), (0x088034, "8dce09"),
                                  (0x008103, "adce09f0fbeecb09"), (0x008128, "9cce094cfb809cce09"),
-                                 (0x00D970, "eecc09")):
+                                 (0x00D970, "eecc09"), (0x009C5A, "2059dd"),
+                                 (0x00DD59, "22a08d03"), (0x038DD7, "20b38e203f8f20e28f20f98e"),
+                                 (0x038DEC, "22a0267e"), (0x038F1D, "be000820708f"),
+                                 (0x038F70, "a900ebad2066ee2066"),
+                                 (0x06B404, "00ff060e"), (0x06C1C8, "00002008"),
+                                 (0x07E49F, "204ee6c9023051c908f04d"),
+                                 (0x07E4C3, "a9f000851c"), (0x07E5B0, "22aebf04228ed702"),
+                                 (0x04C08E, "a50838e524186de0098de009")):
             offset = (address >> 16) * 32768 + (address & 32767)
             expected = bytes.fromhex(pattern)
             self.assertEqual(expected, rom[offset:offset + len(expected)], hex(address))

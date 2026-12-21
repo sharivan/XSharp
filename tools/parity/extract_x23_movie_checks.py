@@ -96,8 +96,51 @@ def clock_summary(scene, rows, movie):
     return [movie, count, holds, dispatched, flags, exceptions]
 
 
+def task_boundaries(scene, movie):
+    """Inspect live return paths at pending interrupts, never pace playback."""
+    # $03:8EB3 and $03:8EF9 walk six word-pointer queues indexed by $0E.
+    queues = {0x8EC5: 0, 0x8EDC: 1, 0x8EF3: 2, 0x8F0B: 3, 0x8F22: 4, 0x8F39: 5}
+    fixed = {0x8F4E: 0xB08, 0x8F5E: 0xB28, 0x8F6E: 0xAE8, 0x8FEB: 0x9D8}
+    memory = memoryview(scene)
+    for offset in range(0, len(scene) - 8192, 8192):
+        ram = memory[offset:offset+8192]
+        if ram[0x9CE] != 255 or ram[0x9D9] != 2:
+            continue
+        frame = offset // 8192
+        held = ram[0x9CB] == memory[offset + 8192 + 0x9CB]
+        prefix = [movie, frame, int(held)]
+        if ram[0x30:0x32] == b"\x02\x01" and ram[0x13C:0x13E] == b"\x8E\x99":
+            yield prefix + ["yielded", "", "", "", ""]
+            continue
+        if ram[0x30] != 3 or ram[0x137:0x13E] != bytes.fromhex("5cdd005c9c8b99"):
+            raise ValueError(f"{movie} at {frame}: unexpected gameplay stack")
+        inner, outer = struct.unpack_from("<HH", ram, 0x132)
+        if inner == 0x8DEF and ram[0x134] == 3:
+            # JSL $7E:26A0 saves a bank byte and the caller saved P.
+            yield prefix + ["wram", "8DEF", "", "", ""]
+            continue
+        if inner in queues:
+            group = queues[inner]
+            index = ram[0x0E]
+            if not index < ram[0xE8 + group] <= 32:
+                raise ValueError(f"{movie} at {frame}: invalid sprite queue index")
+            slot, = struct.unpack_from("<H", ram, 0x700 + group * 64 + index * 2)
+            expected = 0x8DD9 if group < 3 else 0x8DE2
+            kind = "list"
+        elif inner in fixed:
+            slot = fixed[inner]
+            expected = 0x8DDF if slot == 0x9D8 else 0x8DDC
+            kind = "fixed"
+        else:
+            raise ValueError(f"{movie} at {frame}: unknown sprite return {inner:X}")
+        if outer != expected or not 0 < slot < len(ram) - 10:
+            raise ValueError(f"{movie} at {frame}: invalid sprite caller or slot")
+        yield prefix + [kind, f"{outer:04X}", f"{inner:04X}", f"{slot:04X}", f"{ram[slot + 10]:02X}"]
+
+
 def extract(root, output):
     clocks = []
+    boundaries = []
     camera = []
     recovery = []
     scans = []
@@ -148,6 +191,7 @@ def extract(root, output):
             raise ValueError(f"Frame gap in {name}")
         if game == "x3":
             clocks.append(clock_summary(scene, rows, name))
+            boundaries.extend(task_boundaries(scene, name))
         if name.startswith("Catfish Stage"):
             camera.extend(camera_transitions(scene, name))
         manifest.append(dict(movie=meta["movie"], game=game, stage=int(rows[0]["stage"]),
@@ -409,6 +453,10 @@ def extract(root, output):
         writer = csv.writer(stream, lineterminator=chr(10))
         writer.writerow("movie inputs logicHolds holdsAfterDispatch inputLagDuringHolds pendingButAdvanced".split())
         writer.writerows(clocks)
+    with (output / "task-boundaries.csv").open("w", newline="") as stream:
+        writer = csv.writer(stream, lineterminator=chr(10))
+        writer.writerow("movie sample nextHeld path callerReturn emitReturn slot id".split())
+        writer.writerows(boundaries)
     with (output / "camera-limits.csv").open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator=chr(10))
         writer.writerow(("movie frame update scene cameraX cameraY playerX playerY previousX previousY "
