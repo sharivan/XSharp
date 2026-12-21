@@ -25,6 +25,7 @@ internal static class BlizzardBuffaloSmoke
 
         var player = engine.Player;
         var camera = engine.Camera;
+        bool checkingEntry = false;
         var boss = engine.Entities.OfType<BlizzardBuffalo>().Single();
         var door = engine.Entities.OfType<BossDoor>().Single(d => d.StartBossBattle);
         int frame = 0, firstIce = 0;
@@ -53,6 +54,7 @@ internal static class BlizzardBuffaloSmoke
         Until(() => door.State == BossDoorState.CLOSING, 300, "The crossing did not reach its destination.");
         Require(camera.LeftTop == new Vector(5888, 768) && !boss.Alive && !boss.Spawning && !engine.BossBattle,
             "Incorrect door scroll or premature boss admission.");
+        checkingEntry = true;
         Until(() => door.State == BossDoorState.READY && engine.BossBattle && boss.Alive, 300,
             "Closing the door did not admit Buffalo.");
         int admitted = frame;
@@ -85,8 +87,16 @@ internal static class BlizzardBuffaloSmoke
             boss.HealthHUD.Visible && boss.HealthHUD.Value == 32, "The full health bar did not release X.");
         // Event 123 extends the horizontal limits beyond the one-screen door scroll.
         var bounds = engine.CameraConstraintsBox;
-        Require(bounds.Left == 5888 && bounds.Right == 6400 && bounds.Top == 768 && bounds.Bottom == 992,
-            $"Incorrect combat camera limits {bounds}.");
+        checkingEntry = false;
+        // $03:DDD3 requests the whole arena. $00:E3B9 expands the effective
+        // right edge from the camera by two while X stands left of center.
+        var controller = engine.Entities.OfType<XSharp.Engine.Entities.X3CameraBoundsController>().Single();
+        var requested = controller.RequestedBounds;
+        Require(requested.MinX == 5888 && requested.MaxX + camera.Width == 6400 &&
+            requested.MinY == 768 && requested.MaxY + camera.Height == 992,
+            $"Incorrect combat camera request {requested}.");
+        Require(bounds.Left == 5888 && bounds.Right == 5888 + camera.Width + 2 &&
+            bounds.Top == 768 && bounds.Bottom == 992, $"Incorrect effective camera limits {bounds}.");
 
         WaitFor(Phase.Choosing, 90);
         WaitFor(Phase.PreparingCharge, 12);
@@ -432,6 +442,8 @@ internal static class BlizzardBuffaloSmoke
         {
             BaseEngine.RunSingleFrame();
             frame++;
+            if (checkingEntry)
+                Require(camera.LeftTop == new Vector(5888, 768), "Camera left the room during Buffalo's entry.");
             if (firstIce == 0 && boss.Alive && boss.Control.LiveShards > 0 &&
                 engine.Entities.OfType<BlizzardProjectile>().Any(ice => ice.Alive && !ice.MarkedToRemove))
                 firstIce = frame;

@@ -25,6 +25,7 @@ internal static class BlastHornetSmoke
         var boss = engine.Entities.OfType<BlastHornet>().Single();
         var door = engine.Entities.OfType<BossDoor>().Single(d => d.StartBossBattle);
         int frame = 0, pulses = 0;
+        bool arrived = false;
         var music = new List<byte>();
         engine.NativeMusicRequested += (game, command) => { if (game == OriginalGame.X3) music.Add(command); };
         engine.NativeSoundRequested += cue => { if (cue.Game == OriginalGame.X3 && cue.Command == 0x15) pulses++; };
@@ -41,6 +42,7 @@ internal static class BlastHornetSmoke
         Until(() => door.State == BossDoorState.CLOSING, 300, "Crossing did not finish.");
         Require(camera.LeftTop == new Vector(7936, 2048) && !boss.Alive && !engine.BossBattle,
             "Incorrect scroll or early admission.");
+        arrived = true;
         Until(() => door.State == BossDoorState.READY && boss.Alive && engine.BossBattle, 300, "No room admission.");
         int admitted = frame;
         Require(ReferenceEquals(engine.Boss, boss) && engine.BossIntroducing && player.InputLocked &&
@@ -245,6 +247,8 @@ internal static class BlastHornetSmoke
         {
             BaseEngine.RunSingleFrame();
             frame++;
+            if (arrived)
+                Require(camera.LeftTop == new Vector(7936, 2048), "Camera left the destination room after crossing.");
             Require(ReferenceEquals(engine.Player, player) && player.Alive && !player.Dying, "X died or restarted.");
         }
 

@@ -164,6 +164,24 @@ public abstract class NativeCameraBoundsController : Entity, IPlayerUpdateObserv
 
     protected abstract void ConfigureFocus();
 
+    // The door scroll advances while normal camera follow is suspended.
+    // Once it reaches the requested edge, the old room must no longer clamp
+    // the camera, even if focus resumes after BeforePlayerUpdate this frame.
+    internal void CompleteDoorScroll(bool horizontalScroll)
+    {
+        if (!initialized) return;
+        var camera = Engine.Camera;
+        int edge = (horizontalScroll ? camera.Left : camera.Top).Floor();
+        X2CameraLimits AtDoor(X2CameraLimits limits) => horizontalScroll
+            ? limits with { MinX = edge, MaxX = edge }
+            : limits with { MinY = edge, MaxY = edge };
+
+        // Retain movement on the other axis. Pending requests (including an
+        // extended exit beyond the door) still enter through OnCameraUpdated.
+        control.Initialize(AtDoor(control.Effective), AtDoor(control.Requested));
+        Publish();
+    }
+
     // A scene owner runs before the camera pass. Unlike a streamed trigger,
     // it writes the destination consumed by this very update.
     internal bool TrySetSceneBounds(Box bounds, out Box saved)

@@ -63,6 +63,7 @@ internal static class RoomDoorSmoke
         foreach (var door in doors)
         {
             int frame = 0;
+            bool arrived = false;
             var origin = door.Origin;
             Require(!door.StartBossBattle && door.State == BossDoorState.READY && door.Enabled, "Missing dormant door");
             CheckPanels(door.ClosingMaps);
@@ -105,6 +106,7 @@ internal static class RoomDoorSmoke
             } while (door.State == BossDoorState.OPEN && frame - opened < 330);
             Require(door.State == BossDoorState.CLOSING, "Timed out during crossing");
             int closing = frame;
+            arrived = true;
             var closingX = player.Origin.X;
             Require((floor ? camera.Top : camera.Left) == (floor ? origin.Y : origin.X) + 8, "Wrong scroll target");
             CheckPanels(door.OpeningMaps);
@@ -135,6 +137,10 @@ internal static class RoomDoorSmoke
             Require(floor ? sounds.Contains(0x37) : sounds.Count(c => c == 0x36) == 2, "Missing closing cue");
             Require(!door.Enabled && !camera.NoConstraints && camera.FocusOn == player, "Door or camera still active");
 
+            // Some doors release focus after the last player update of the frame.
+            // Keep observing through the next limit publication as well.
+            for (int i = 0; i < 12; i++) Tick();
+
             void CheckPanels(ushort[] ids)
             {
                 Require(ids?.Length == 6, "Missing panel IDs");
@@ -150,6 +156,9 @@ internal static class RoomDoorSmoke
             {
                 BaseEngine.RunSingleFrame();
                 frame++;
+                if (arrived)
+                    Require((floor ? camera.Top : camera.Left) >= (floor ? origin.Y : origin.X) + 8,
+                        "Camera returned to the previous room after crossing");
                 if (Environment.GetEnvironmentVariable("XSHARP_TRACE_DOORS") == "1" &&
                     (frame <= 5 || frame % 20 == 0 || door.State == BossDoorState.READY))
                     Console.WriteLine($"{frame}: {door.State} {player.Origin} {player.Velocity} cam={camera.LeftTop} bounds={engine.CameraConstraintsBox}");

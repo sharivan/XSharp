@@ -497,6 +497,10 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         var scroll = IsVerticalDoor ? camera.Left : camera.Top;
         if (scroll == destination)
         {
+            // X2 $81:E0EC / X3 $81:E1C8 finish the scroll before closing.
+            foreach (var controller in Engine.Entities.OfType<NativeCameraBoundsController>())
+                if (controller.Alive && !controller.MarkedToRemove)
+                    controller.CompleteDoorScroll(IsVerticalDoor);
             if (!FloorPanel)
                 Engine.Player.BeginDoorLanding();
             // The X2 scroll equality gate fixes X only. In a tall destination

@@ -344,6 +344,65 @@ public sealed class CameraConstraintObserverTests : IDisposable
         Assert.Equal(514, camera.Top.Floor());
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DoorArrivalBeforeCameraPassKeepsDestinationAndIndependentVerticalTransition(bool x3)
+    {
+        var source = new X2CameraLimits(5120, 5376, 200, 200);
+        var controller = CreatePolicy(source, source with { MaxY = 512 }, x3);
+        var camera = engine.Camera;
+        camera.FocusOn = null;
+        camera.NoConstraints = true;
+        controller.BeforePlayerUpdate(engine.Player);
+        var door = new XSharp.Engine.Entities.Objects.BossDoor { Origin = (5624, 343) };
+        door.LockDestination(camera);
+        camera.SetOrigin((5632 + 128, 200 + 128), false);
+        engine.Player.Origin = (5660, 320);
+        controller.CompleteDoorScroll(horizontalScroll: true);
+        Assert.Equal(new X2CameraLimits(5632, 5632, 200, 200), controller.EffectiveBounds);
+        Assert.Equal(512, controller.RequestedBounds.MaxY);
+
+        // The door releases focus after the player pass. No BeforePlayerUpdate
+        // can repair the room before this frame's camera clamp.
+        camera.NoConstraints = false;
+        camera.FocusOn = engine.Player;
+        controller.OnCameraUpdated();
+        Assert.Equal(5632, camera.Left.Floor());
+        Assert.Equal(5632, controller.EffectiveBounds.MinX);
+        Assert.Equal(5632, controller.EffectiveBounds.MaxX);
+        Assert.Equal(512, controller.RequestedBounds.MaxY);
+        Assert.True(controller.EffectiveBounds.MaxY > 200);
+    }
+
+    [Fact]
+    public void FloorDoorArrivalAllowsTheRequestedLowerEdgeToContinueOpening()
+    {
+        var source = new X2CameraLimits(5120, 5632, 200, 200);
+        var controller = CreatePolicy(source, source);
+        var camera = engine.Camera;
+        camera.FocusOn = null;
+        camera.NoConstraints = true;
+        var door = new XSharp.Engine.Entities.Objects.BossDoor
+        {
+            Origin = (5504, 759),
+            Orientation = XSharp.Engine.Entities.Objects.BossDoorOrientation.HORIZONTAL,
+            MaximumScroll = 1296
+        };
+        door.LockDestination(camera);
+        camera.SetOrigin((5508, 767 + 128), false);
+        engine.Player.Origin = (5508, 835);
+        controller.CompleteDoorScroll(horizontalScroll: false);
+        camera.NoConstraints = false;
+        camera.FocusOn = engine.Player;
+        controller.OnCameraUpdated();
+        Assert.Equal(767, camera.Top.Floor());
+        Assert.Equal(new X2CameraLimits(5120, 5632, 767, 1296), controller.RequestedBounds);
+        controller.OnCameraUpdated();
+        Assert.True(controller.EffectiveBounds.MaxY > 767);
+        Assert.Equal(767, controller.EffectiveBounds.MinY);
+    }
+
     [Fact]
     public void TeleportIntoAnotherRoomHandsOffBeforeFirstPlayerStep()
     {

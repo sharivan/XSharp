@@ -103,3 +103,40 @@ the doors on the final map. Test-Regressions runs X2/01 to X2/00 and
 X1/08 to X2/00 to X3/01 to X1/08 to X2/00 to X3/01.
 These checks use the same LoadLevelPackage entry point as the selector.
 They verify the map change and controlled crossings, without UI automation.
+
+## Returning from a scripted scroll
+
+The X2 and X3 camera controller keeps requested bounds separate from
+effective bounds. The crossing advances the camera directly while follow
+is suspended. Until the handoff, the effective limits can therefore still
+belong to the previous room. Releasing focus in the door update can occur
+after the last player observer in the same tick. Waiting until the next
+player update lets the old limits clamp the camera back one room for the
+first boss update.
+
+At scroll equality (X2 $81:E0EC, X3 $81:E1C8, X2 floor $01:DD7D), the
+XSharp controller aligns the effective and requested coordinates on the
+crossing axis with the completed scroll before restoring follow. It leaves
+the other axis, transition speed, focus targets and queued level requests
+intact. An exit with a larger range can still open beyond the door.
+This bridges the separately implemented camera and door controllers. It
+does not add a second scripted scroll. Hosts without the native controller
+retain their existing camera path.
+
+The X3/01 room smoke previously returned from X 2560 to 2304 at update
+320. The boss smoke returned from 7936 to 7680 at update 294, one update
+before admission. The checks now cover the closing animation, post-close
+hold and subsequent player control. The Hornet smoke also checks camera
+position during the encounter. These update numbers describe XSharp
+fixtures and are independent of movie timing.
+
+For Buffalo the arrival trigger requests the full two-page fight area.
+The X3 US instructions at $00:E3B9..E3F8 compare the requested maximum
+with the current scroll and use the positive part of player displacement
+plus the boundary step when expanding away from the focus target. At
+left scroll 5888 with X stationary near the entrance, the requested
+maximum scroll is 6144 and the effective maximum is 5890. The corresponding
+world edges are 6400 and 6146 at width 256. The smoke checks both and
+keeps the camera at (5888, 768) throughout the entrance. See
+[Buffalo's room](../bosses/review/X3-BlizzardBuffalo-details.md) and
+[X3 camera transitions](../parity/x23-movies/README.md#x3-camera-limit-transitions).
