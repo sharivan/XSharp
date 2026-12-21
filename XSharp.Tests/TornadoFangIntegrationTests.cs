@@ -571,12 +571,28 @@ public sealed partial class LadderGapPhysicsTests
             return shot;
         }
 
+        engine.Camera.Top = gunner.Origin.Y + 32;
+        gunner.PreThink();
+        gunner.DoFrame();
+        gunner.PostThink();
+        Assert.True(((IX3WeaponTarget)gunner).ActiveForTargeting);
         var lower = Drill(18);
         var upper = Drill(upperContact ? -10 : -35);
+        // $07:C4FE submits at -32. $07:C502 keeps the actor alive out to -64.
+        engine.Camera.Top = gunner.Origin.Y + 33;
+        gunner.PreThink();
+        gunner.DoFrame();
+        gunner.PostThink();
+        Assert.False(((IX3WeaponTarget)gunner).ActiveForTargeting);
+        Assert.Equal(18, gunner.Health.Floor());
+        Assert.False(gunner.MarkedToRemove);
+        engine.Camera.Top = gunner.Origin.Y + 32;
         gunner.PreThink();
         gunner.DoFrame();
         gunner.PostThink();
         Assert.Equal(16, gunner.Health.Floor());
+        Assert.Equal(16, gunner.DrillTicks);
+        Assert.False(((IX3WeaponTarget)gunner).ActiveForTargeting);
         Assert.Equal(upperContact, upper.OrdinaryState.Disabled == 1);
         Assert.Equal(!upperContact, lower.OrdinaryState.Disabled == 1);
         Assert.Equal(2, gunner.HitboxPartCount);

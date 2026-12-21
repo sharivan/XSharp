@@ -12,8 +12,11 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X3;
 
 /// <summary>X3 USA $07:B68F..B9C4. The ring is a separate damage receiver.</summary>
-public sealed class Crablaster : OriginalAnimatedEnemy
+public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget
 {
+    private bool submitted;
+    bool IX3WeaponTarget.ActiveForTargeting => submitted && !retiring && !pendingDeath && DrillTicks == 0;
+
     public static EnemyDefinition Data { get; } = new(typeof(Crablaster),
         new(EnemyMotion.Patrol, EnemyAttack.Aimed, Health: 12, Damage: 2), nativeAnimation: true)
     {
@@ -50,6 +53,7 @@ public sealed class Crablaster : OriginalAnimatedEnemy
     {
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         UpsideDown = CeilingMounted;
+        submitted = false;
         ShellBroken = shifted = pendingDeath = retiring = false;
         dropRow = 0;
         steps = stage = DrillTicks = releaseTicks = 0;
@@ -86,7 +90,7 @@ public sealed class Crablaster : OriginalAnimatedEnemy
             RetireForProximity();
             return;
         }
-        if (X3EnemyVisibility.BeginRetirement(this, Engine.Camera, 32))
+        if (X3EnemyVisibility.BeginRetirement(this, Engine.Camera, 32, out submitted))
         {
             retiring = true;
             return;
@@ -184,7 +188,7 @@ public sealed class Crablaster : OriginalAnimatedEnemy
                 }
                 break;
         }
-        if (!IgnoreShots && OwnsWeaponCollisionPass)
+        if (submitted && !IgnoreShots && OwnsWeaponCollisionPass)
             CheckOriginalWeapons();
     }
 

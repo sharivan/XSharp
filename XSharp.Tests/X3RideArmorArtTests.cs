@@ -78,6 +78,31 @@ public sealed class X3RideArmorArtTests
     }
 
     [SourceFact]
+    public void RideArmorWeaponPassAndEnemyReceiversMatchSource()
+    {
+        var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        Assert.Equal(new byte[] { 0x20, 0x9F, 0xDB }, rom.Read(0x00D9A1, 3).ToArray());
+        Assert.Equal(new byte[] { 0x20, 0xC0, 0xDC }, rom.Read(0x00D9D5, 3).ToArray());
+        Assert.Equal(new byte[] { 0xA0, 0x18, 0x0D, 0xE2, 0x20, 0xB9, 0, 0, 0xF0, 0x33, 0xB9, 0x0E, 0,
+            0xF0, 0x2E, 0xB9, 1, 0, 0xC9, 2, 0xD0, 0x27 }, rom.Read(0x01CAF0, 22).ToArray());
+        foreach (int call in new[] { 0x07B718, 0x07C4FE, 0x05BE36 })
+            Assert.Equal(new byte[] { 0x22, 0x36, 0xD6, 2 }, rom.Read(call, 4).ToArray());
+        foreach (int call in new[] { 0x07B72D, 0x07C51F, 0x05BE52 })
+            Assert.Equal(new byte[] { 0x22, 0x74, 0xCB, 4 }, rom.Read(call, 4).ToArray());
+
+        foreach (var (id, receiver) in new[] { (0x11, 2), (0x18, 4), (0x3D, 12) })
+        {
+            Assert.Equal(receiver, rom.Read(0x06E292 + 5 * (id - 1), 1)[0]);
+            int offset = System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(rom.Read(0x06E4A5 + receiver * 2, 2));
+            int row = 0x06E4A5 + offset;
+            if (receiver == 12)
+                Assert.Equal(new byte[] { 16, 16 }, rom.Read(row + 0x19, 2).ToArray());
+            Assert.Equal(receiver == 12 ? new byte[] { 16, 16, 16 } : new byte[] { 30, 9, 6 },
+                rom.Read(row + 0x22, 3).ToArray());
+        }
+    }
+
+    [SourceFact]
     public void VerifyPlayerPoolRetirementAndFrogTargetingAgainstSource()
     {
         var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);

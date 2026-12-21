@@ -1,15 +1,22 @@
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Serialization;
 
 namespace XSharp.Enemies.X3;
 
 /// <summary>Directional alarm sensor. The alarm's stage-wide effect is owned by stage logic.</summary>
-public sealed class Trapper : OriginalAnimatedEnemy, IX3LegacyPlacement
+public sealed class Trapper : OriginalAnimatedEnemy, IX3LegacyPlacement, IX3WeaponTarget
 {
+    private bool submitted;
+    bool IX3WeaponTarget.ActiveForTargeting => submitted && !Retiring;
+
     void ISerializableListener.OnDeserialized(Serializer serializer) =>
         IX3LegacyPlacement.Restore(this, GetConfigurationValue<object?>, SetConfigurationValue<object>);
 
@@ -78,6 +85,7 @@ public sealed class Trapper : OriginalAnimatedEnemy, IX3LegacyPlacement
     protected override void InitializeOriginalControl()
     {
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        submitted = false;
         Retiring = false;
         BeginScan();
         // $05:BE0C needs the linked scanner. A missed alarm flash or a
@@ -109,6 +117,24 @@ public sealed class Trapper : OriginalAnimatedEnemy, IX3LegacyPlacement
         SetOriginalAnimation(0);
     }
 
+    public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
+
+    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
+    {
+        // Receiver 0C ($06:E9D1) accepts the Ride Armor strikes, drill and
+        // both ranged attacks even though an ordinary buster is reflected.
+        if (damage <= 0 || attacker is not INativeWeaponAttack
+            { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X3,
+              NativeWeaponIndex: 0x19 or 0x1A or 0x22 or 0x23 or 0x24 })
+            return base.OnTakeDamage(attacker, ref damage);
+
+        var previous = HitResponse;
+        HitResponse = HitResponse.ACCEPT;
+        damage = 16;
+        try { return base.OnTakeDamage(attacker, ref damage); }
+        finally { HitResponse = previous; }
+    }
+
     protected override void ThinkOriginalControl()
     {
         if (Retiring)
@@ -123,7 +149,7 @@ public sealed class Trapper : OriginalAnimatedEnemy, IX3LegacyPlacement
             return;
         }
         if (SpawnOnCameraColumn && ControllerAge == 2) Visible = true;
-        if (X3EnemyVisibility.BeginRetirement(this, Engine.Camera, 32))
+        if (X3EnemyVisibility.BeginRetirement(this, Engine.Camera, 32, out submitted))
         {
             StartRetirement();
             return;
@@ -149,7 +175,11 @@ public sealed class Trapper : OriginalAnimatedEnemy, IX3LegacyPlacement
         else if (--ScanTicks == 0)
             AdvanceScan();
 
-        AdvanceOriginalAnimation();
+        // $05:BE52 follows the scan action. The detection branch above
+        // goes straight to $05:BE74, skipping both contact and animation.
+        if (submitted && OwnsWeaponCollisionPass)
+            CheckOriginalWeapons();
+        if (!MarkedToRemove) AdvanceOriginalAnimation();
     }
 
     // $05:BE84. Each direction change selects a separate beam script,

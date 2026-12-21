@@ -739,11 +739,41 @@ swimming pair in X3/04. The managed tests cover both facings, wet and
 dry timing, failed locks, admission, contact axes and effect capacity.
 Tests also cover zero, one and two free records, retained fractions,
 retained aim, signed turning and the integer visibility boundaries.
-The original checks +00, +0E and action +01 equal to 02 before the
-damage lookup. XSharp approximates this with live, visible actors in
-the submission window, excluding pending spawns and removals. It lacks
-a universal previous-submission byte and native action mapping. Unmapped
-actors still use the ordinary shot eligibility and entity index order.
+#### Weapon scheduling and receiver submission
+
+With 1F35 clear, 00:D9A1 calls 00:DB9F (weapons) before 00:D9D5
+calls 00:DCC0 (enemies). With the flag set, 00:D9E7 dispatches the
+pool after enemies. The Hawk and Frog keep the pilot who fired as the
+weapon owner and retain the launcher separately for the volley count.
+This keeps an in-flight shot eligible for 04:CB74 after a dismount.
+The original tests slot occupancy +00, submission +0E and action +01
+equal to 02 at 01:CAF5 before looking up the damage response. The
+normal weapon pass therefore sees the *preceding* enemy submission,
+even if the camera has scrolled since then.
+
+The controllers below remember the integer visibility result from
+02:D636 in simulation state. Streamed initialization alone does not
+submit an actor. Retirement and the Tornado Fang stun dispatch do not
+qualify as ordinary action 02. No graphics device is needed for a lock.
+
+| Enemy | Submission | Weapon check | Receiver | Hawk / Frog damage |
+| --- | --- | --- | --- | --- |
+| Crablaster | 07:B718 | 07:B72D | 02 | 9 / 6 |
+| Head Gunner | 07:C4FE | 07:C51F | 04 | 9 / 6 |
+| Trapper | 05:BE36 | 05:BE52 | 0C | 16 / 16 |
+
+Head Gunner also uses 02:D58A for retirement. Between 33 and 64 pixels
+left of or above the camera it remains active outside the submission
+window. Trapper's successful detection branches to 05:BE74, skipping
+the weapon check and animation advance on that dispatch. Row 0C at
+06:E9D1 also accepts columns 19, 1A and 22 for 16 damage. Its normal
+five HP mask that amount. The regression uses a higher-health receiver
+to measure the full debit.
+
+Other controllers still approximate eligibility using current visibility
+and camera position. Unmapped actors retain shot eligibility and entity
+index ordering. The headless cases check contacts, a camera move between
+passes and the receiver tables in the supplied X3 USA image.
 No whole-movie parity claim follows from the code or map checks.
 
 ### X3 Ride Armor modules and session ownership

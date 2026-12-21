@@ -1,7 +1,9 @@
 using System.Reflection;
+using XSharp.Enemies.X3;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Games;
@@ -13,13 +15,8 @@ namespace XSharp.Tests;
 
 public sealed partial class LadderGapPhysicsTests
 {
-    [Theory]
-    [InlineData(7, 2)]
-    [InlineData(8, 1)]
-    [InlineData(9, 0)]
-    public void RideArmorVolleySharesThePlayerWeaponPool(int occupied, int expected)
+    private void PrepareRideArmorSprites()
     {
-        PrepareFrostShield();
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
         var actions = (Dictionary<string, PrecacheAction>)typeof(BaseEngine).GetField("precacheActions", flags)!.GetValue(engine)!;
         foreach (var type in new[] { typeof(SnesObjectPoolController), typeof(ChimeraRideArmor), typeof(X3RideArmorShot) })
@@ -35,7 +32,110 @@ public sealed partial class LadderGapPhysicsTests
         }
         names[nameof(X3RideArmorShot)] = names[nameof(ChimeraRideArmor)] = sheets.Count;
         sheets.Add(sheet);
+    }
 
+    [Fact]
+    public void FrogUsesCrablasterSubmissionFromTheLastEnemyPass()
+    {
+        PrepareCrablasterHost();
+        PrepareRideArmorSprites();
+        var actor = SpawnCrablaster((256, 384));
+        actor.SpawnOnCameraColumn = true;
+        actor.CameraEventSlotAddress = 0xD18;
+        actor.KillOnOffscreen = false;
+        var shot = engine.Entities.Create<X3RideArmorShot>().Target;
+        shot.Damage = 7;
+        Vector? Scan() => shot.FindTarget();
+        void Dispatch()
+        {
+            actor.PreThink();
+            actor.DoFrame();
+            actor.PostThink();
+        }
+
+        Assert.Null(Scan());
+        Dispatch(); // $07:B6A1 initializes the actor without submitting it.
+        Assert.Null(Scan());
+        Dispatch();
+        Assert.Equal(actor.Origin, Scan());
+        engine.Camera.SetOrigin((640, 384), false);
+        Assert.Equal(actor.Origin, Scan());
+        Dispatch();
+        Assert.Null(Scan());
+        engine.Camera.SetOrigin((256, 384), false);
+        Assert.Null(Scan());
+        Dispatch();
+        Assert.Equal(actor.Origin, Scan());
+    }
+
+    [Theory]
+    [InlineData(RideArmorModels.Frog, false, false, 6)]
+    [InlineData(RideArmorModels.Frog, false, true, 6)]
+    [InlineData(RideArmorModels.Frog, true, false, 16)]
+    [InlineData(RideArmorModels.Frog, true, true, 16)]
+    [InlineData(RideArmorModels.Hawk, false, false, 9)]
+    [InlineData(RideArmorModels.Hawk, false, true, 9)]
+    [InlineData(RideArmorModels.Hawk, true, false, 16)]
+    [InlineData(RideArmorModels.Hawk, true, true, 16)]
+    public void RideArmorShotReachesTheEnemyWeaponPass(RideArmorModels model, bool alarm, bool dismount, int debit)
+    {
+        var pilot = alarm ? PrepareDrillReceiver(typeof(Trapper), Trapper.Data) : PrepareCrablasterHost();
+        PrepareRideArmorSprites();
+        engine.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X3;
+        Enemy actor = alarm ? SpawnSensor() : SpawnCrablaster((256, 384));
+
+        Trapper SpawnSensor()
+        {
+            var sensor = engine.Entities.Create<Trapper>(new { Origin = new Vector(256, 384), DetectionRange = 0 }).Target;
+            sensor.Spawn();
+            sensor.CreateResources();
+            sensor.NotifySpawn();
+            sensor.PostSpawn();
+            sensor.Health = 32; // Expose the full debit instead of clamping a five-HP kill.
+            return sensor;
+        }
+
+        var armor = engine.Entities.Create<ChimeraRideArmor>().Target;
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        typeof(ChimeraRideArmor).GetField("rider", flags)!.SetValue(armor, engine.Entities.GetReferenceTo<Player>(pilot));
+        typeof(ChimeraRideArmor).GetProperty(nameof(ChimeraRideArmor.Model))!.SetValue(armor, model);
+        armor.Direction = Direction.RIGHT;
+        bool hawk = model == RideArmorModels.Hawk;
+        if (hawk)
+        {
+            // Suppress only the optional smoke companion.
+            engine.UseOriginalObjectSlots = true;
+            var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+            for (int i = 0; i < 40; i++) Assert.True(pool.TryAllocate(1000 + i, out _));
+        }
+        armor.Origin = actor.Origin - (hawk ? new Vector(6, 2) : new Vector(2, -2));
+        var shot = engine.Entities.Create<X3RideArmorShot>().Target;
+        shot.Launch(armor, 1, engine.X3WeaponPool());
+        shot.CreateResources();
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        if (dismount) armor.RiderDetached(pilot);
+        Assert.True(shot.CanHit(actor));
+        actor.PreThink();
+        actor.DoFrame();
+        actor.PostThink();
+        Assert.Equal((alarm ? 32 : 12) - debit, actor.Health.Floor());
+        if (alarm) Assert.True(actor.ReflectShots);
+        Assert.True(actor.OwnsWeaponCollisionPass);
+        Assert.Same(pilot, shot.Shooter);
+        Assert.Same(armor, shot.Launcher);
+        Assert.Equal(0, shot.Damage.Floor());
+    }
+
+    [Theory]
+    [InlineData(7, 2)]
+    [InlineData(8, 1)]
+    [InlineData(9, 0)]
+    public void RideArmorVolleySharesThePlayerWeaponPool(int occupied, int expected)
+    {
+        PrepareFrostShield();
+        PrepareRideArmorSprites();
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
         engine.UseOriginalObjectSlots = true;
         var pool = SnesObjectPoolController.GetOrCreate(engine, 0x10D8, 64, 9, OriginalGame.X3).Pool;
         var memory = new byte[8192];

@@ -10,6 +10,13 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Weapons;
 
+/// <summary>Enemies that publish X3's active action and last display submission
+/// for the weapon pass. This state is independent of the renderer.</summary>
+public interface IX3WeaponTarget
+{
+    bool ActiveForTargeting { get; }
+}
+
 public sealed class X3RideArmorShot : Weapon, INativeWeaponAttack
 {
     private const string Sheet = nameof(X3RideArmorShot);
@@ -23,6 +30,8 @@ public sealed class X3RideArmorShot : Weapon, INativeWeaponAttack
     private Vector contact;
     private long responseFrame;
 
+    private EntityReference<ChimeraRideArmor> launcher;
+    public ChimeraRideArmor Launcher => launcher;
     public RideArmorModels Model { get; private set; }
     public OriginalGame WeaponGame => OriginalGame.X3;
     public byte NativeWeaponIndex => (byte)(Model == RideArmorModels.Hawk ? 0x23 : 0x24);
@@ -42,7 +51,10 @@ public sealed class X3RideArmorShot : Weapon, INativeWeaponAttack
 
     internal void Launch(ChimeraRideArmor armor, int index, SnesObjectPoolController slots)
     {
-        Shooter = armor;
+        // $00:D9A1 dispatches these in the player pool before the enemy pass.
+        // Preserve the pilot across dismounts and the chassis for the volley limit.
+        launcher = Engine.Entities.GetReferenceTo(armor);
+        Shooter = armor.Rider;
         Model = armor.Model;
         facing = armor.Direction.GetHorizontalSignal();
         launchIndex = index;
@@ -115,16 +127,23 @@ public sealed class X3RideArmorShot : Weapon, INativeWeaponAttack
             camera.Width.Floor(), camera.Height.Floor());
     }
 
-    private Vector? FindTarget()
+    internal Vector? FindTarget()
     {
         int best = int.MaxValue;
         Vector? target = null;
         foreach (var entity in Engine.Entities)
         {
-            if (entity is not Enemy { Alive: true, Spawning: false, MarkedToRemove: false, Visible: true } enemy ||
-                enemy.Health <= 0 || enemy is IEnemyProjectile || !InView(enemy.Origin))
+            if (entity is not Enemy { Alive: true, Spawning: false, MarkedToRemove: false } enemy ||
+                enemy.Health <= 0 || enemy is IEnemyProjectile)
                 continue;
-            if (enemy.CameraEventSlotAddress == 0 && (!enemy.AcceptShots || enemy.Hitbox.Width <= 0 || enemy.Hitbox.Height <= 0))
+            // $01:CAE0 reads the actor's submission byte before its next dispatch.
+            // Recomputing it here would use the camera after scrolling.
+            if (enemy is IX3WeaponTarget native)
+            {
+                if (!native.ActiveForTargeting) continue;
+            }
+            else if (!enemy.Visible || !InView(enemy.Origin) || enemy.CameraEventSlotAddress == 0 &&
+                (!enemy.AcceptShots || enemy.Hitbox.Width <= 0 || enemy.Hitbox.Height <= 0))
                 continue;
             int order = X3RideArmorShotControl.SlotOrder(enemy.CameraEventSlotAddress, enemy.Index);
             if (order >= best || enemy.ResolvePersistentWeaponDamage(this, Damage) == 0) continue;

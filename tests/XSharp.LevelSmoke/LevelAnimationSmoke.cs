@@ -186,7 +186,7 @@ internal static class LevelAnimationSmoke
                 $"Wrong swim impulse {frog.Velocity} in {frog.Phase} at {frog.Origin}.");
             Drive(XSharp.Engine.Keys.SHOT);
             Drive(XSharp.Engine.Keys.NONE);
-            var rockets = engine.Entities.OfType<X3RideArmorShot>().Where(s => s.Alive && s.Shooter == frog).ToArray();
+            var rockets = engine.Entities.OfType<X3RideArmorShot>().Where(s => s.Alive && s.Launcher == frog && s.Shooter == player).ToArray();
             Require(frog.Phase == ChimeraState.Swimming && rockets.Length == 2 &&
                 rockets.All(s => s.NativeWeaponIndex == 0x24 && s.Damage == 7 && s.Velocity.X.Abs == 4 && s.Velocity.Y == 0) &&
                 (rockets[0].Origin.X - rockets[1].Origin.X).Abs == 26,
@@ -304,7 +304,7 @@ internal static class LevelAnimationSmoke
             throw new InvalidOperationException("Pilot lost control of the deployed vehicle.");
         Drive(XSharp.Engine.Keys.SHOT);
         Require(vehicle.Phase == ChimeraState.Shooting, $"Hawk dispatched {vehicle.Phase} instead of a volley.");
-        var bolts = engine.Entities.OfType<X3RideArmorShot>().Where(s => s.Alive && s.Shooter == vehicle).ToArray();
+        var bolts = engine.Entities.OfType<X3RideArmorShot>().Where(s => s.Alive && s.Launcher == vehicle && s.Shooter == player).ToArray();
         var smoke = engine.Entities.OfType<X3HawkVapor>().Where(s => s.Alive).ToArray();
         Require(bolts.Length == 2 && smoke.Length == 2 && bolts.All(b => smoke.Any(e =>
             e.PixelOrigin == b.PixelOrigin - (8 * b.Direction.GetHorizontalSignal(), 0) && !e.Visible)),

@@ -338,7 +338,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
     {
         int active = 0;
         foreach (var entity in Engine.Entities)
-            if (entity is X3RideArmorShot shot && shot.Shooter == this &&
+            if (entity is X3RideArmorShot shot && shot.Launcher == this &&
                 (shot.Alive || shot.Spawning) && !shot.MarkedToRemove)
                 active++;
         if (!X3RideArmorShotControl.CanFire(active)) return false;

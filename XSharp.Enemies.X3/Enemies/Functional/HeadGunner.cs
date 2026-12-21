@@ -35,8 +35,11 @@ public sealed class HeadGunner : HeadGunnerBase
 public enum HeadGunnerFacing { Player, Right, Left }
 
 /// <summary>X3 USA $07:C43F..C727. The volley variant replaces the long reload with a mortar cycle.</summary>
-public abstract class HeadGunnerBase : ContentEnemy
+public abstract class HeadGunnerBase : ContentEnemy, IX3WeaponTarget
 {
+    private bool submitted;
+    bool IX3WeaponTarget.ActiveForTargeting => submitted && !retiring && DrillTicks == 0;
+
     protected static EnemyDefinition CreateDefinition(Type actor, EnemyProfile profile) =>
         new(actor, profile, nativeAnimation: true)
         {
@@ -89,6 +92,7 @@ public abstract class HeadGunnerBase : ContentEnemy
         Velocity = Vector.NULL_VECTOR;
         DrillTicks = 0;
         age = 0;
+        submitted = false;
         retiring = mortarCycle = released = false;
         lowerMuzzle = true;
         AttackTicks = 48;
@@ -196,7 +200,7 @@ public abstract class HeadGunnerBase : ContentEnemy
             RetireForProximity();
             return;
         }
-        if (X3EnemyVisibility.BeginRetirement(this, Engine.Camera, 64))
+        if (X3EnemyVisibility.BeginRetirement(this, Engine.Camera, 64, out submitted))
         {
             retiring = true;
             return;
@@ -224,7 +228,7 @@ public abstract class HeadGunnerBase : ContentEnemy
 
         // $07:C51F runs after attack selection, using the drill's new phase
         // even when the shot never left this receiver between contacts.
-        if (OwnsWeaponCollisionPass)
+        if (submitted && OwnsWeaponCollisionPass)
         {
             // $07:C51F tries all shots against the upper region before
             // exposing the base. Keep the matching box for impact placement.
