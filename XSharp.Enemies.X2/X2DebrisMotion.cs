@@ -33,7 +33,7 @@ internal sealed class X2DebrisMotion
     internal void Initialize(Vector origin, byte subtype, Func<ushort> draw)
     {
         if (subtype is not (>= 6 and <= 10) and not (>= 22 and <= 28) and not (>= 39 and <= 42)
-            and not (>= 0x7A and <= 0x7E) and not (>= 0x8B and <= 0x92) and not (>= 0x94 and <= 0x98))
+            and not (>= 0x7A and <= 0x7E) and not (>= 0x8B and <= 0x92) and not (>= 0x94 and <= 0x99))
             throw new ArgumentOutOfRangeException(nameof(subtype));
         Origin = origin;
         Counter = 0;
@@ -49,7 +49,7 @@ internal sealed class X2DebrisMotion
             Animation = new DiskBoyDebrisAnimation();
             Animation.Set((byte) (subtype - 0x6F));
         }
-        else if (subtype is >= 0x94 and <= 0x98)
+        else if (subtype is >= 0x94 and <= 0x99)
         {
             Animation = new HangedDebrisAnimation();
             Animation.Set(subtype switch
@@ -58,7 +58,8 @@ internal sealed class X2DebrisMotion
                 0x95 => 13,
                 0x96 => 14,
                 0x97 => 16,
-                _ => 17
+                0x98 => 17,
+                _ => 6
             });
         }
         else if (subtype is >= 39 and <= 42)

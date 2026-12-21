@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using XSharp.Enemies.X2;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
@@ -909,8 +910,8 @@ internal static class LevelAnimationSmoke
         // The reference windows end before the first unpaired enemy interaction.
         int last = scene == null ? start.ReadyFrames + 69 : Path.GetFileNameWithoutExtension(path) switch
         {
-            "Moth Stage (begin with burner)" => 418,
-            "Moth Stage (begin with neons)" => 442,
+            "Moth Stage (begin with burner)" => 438,
+            "Moth Stage (begin with neons)" => 483,
             _ => throw new InvalidDataException("Unknown X2 opening capture.")
         };
         for (int i = 0; i <= last; i++)
@@ -954,6 +955,48 @@ internal static class LevelAnimationSmoke
                     $"Moth palette at {i} is {palette.AnimationFrame}/{palette.Remaining}, expected {(Word(0x182C) - 0x8128) / 3}/{ram[0x182B]}.");
             }
             if (!engine.Demo.PlayerDispatched) continue;
+            Require(x.Health == ram[0x9FF], $"Player HP differs at {i}.");
+            if (ram[0x10D8] != 0 && ram[0x10E2] == 3)
+            {
+                var shot = engine.Entities.OfType<X2StoredBuster>().Single(w => w.Alive && !w.MarkedToRemove);
+                var state = shot.OriginalState;
+                Require((state.Routine, state.State, state.Substate) == (ram[0x10D9], ram[0x10DA], ram[0x10DB]),
+                    $"Stored shot at {i} is {state.Routine}/{state.State}/{state.Substate}, expected {ram[0x10D9]}/{ram[0x10DA]}/{ram[0x10DB]}.");
+                Require(shot.Origin == new Vector(Word(0x10DD), Word(0x10E0)),
+                    $"Stored shot at {i} is {shot.Origin}, expected {Word(0x10DD)}/{Word(0x10E0)}.");
+                if (ram[0xD58] != 0 && ram[0xD62] == 0x11)
+                {
+                    var body = engine.Entities.OfType<HangedReploid>().Single(e => e.Alive && e.Origin.X == Word(0xD5D));
+                    Require(body.Origin.Y == XSharp.Math.Fixed.FixedSingle.FromPixelsAndSubPixels(Word(0xD60), ram[0xD5F]) &&
+                        body.Released == (ram[0xD5A] == 4 || ram[0xD59] == 4), $"Reploid contact differs at {i}.");
+                }
+            }
+            if (ram[0x1858] != 0 && ram[0x1862] == 0x2B)
+            {
+                var fragments = engine.Entities.OfType<X2EnemyDebris>()
+                    .Where(e => e.Alive && !e.MarkedToRemove && e.FragmentSubtype is >= 0x94 and <= 0x99)
+                    .OrderByDescending(e => e.FragmentSubtype).ToArray();
+                Require(fragments.Length == 6, $"Expected six Reploid fragments at {i}.");
+                for (int part = 0; part < fragments.Length; part++)
+                {
+                    int slot = 0x1858 + part * 32;
+                    var fragment = fragments[part];
+                    Require(fragment.FragmentSubtype == 0x99 - part && fragment.OriginalState.AnimationFrame == (ram[slot + 23] & 0x7F),
+                        $"Reploid fragment {part} at {i} has image {fragment.OriginalState.AnimationFrame}, expected {ram[slot + 23] & 0x7F}.");
+                }
+            }
+            if (ram[0xD18] != 0 && ram[0xD22] == 0x49 && ram[0x10E2] == 7)
+            {
+                if (ram[0x10D8] != 0 && (ram[0x10D9] is 2 or 6 || ram[0x10D9] == 8 && ram[0x10DA] == 0))
+                {
+                    var crystal = engine.Entities.OfType<X2CrystalHunterWeapon>().Single(w => w.Alive && !w.MarkedToRemove);
+                    Require(crystal.PixelOrigin == new Vector(Word(0x10DD), Word(0x10E0)),
+                        $"Crystal shot at {i} is {crystal.Origin}, expected {Word(0x10DD)}/{Word(0x10E0)}.");
+                }
+                var disk = engine.Entities.OfType<DiskBoy08>().Single(e => e.Alive && e.Origin.X == Word(0xD1D));
+                Require(disk.Health == (ram[0xD3F] & 0x7F) && disk.IsCrystallized == ((ram[0xD3F] & 0x80) != 0) &&
+                    disk.OriginalState.ShieldCondition == ram[0xD4E], $"Disk Boy shield or capture differs at {i}.");
+            }
             var position = new Vector(
                 XSharp.Math.Fixed.FixedSingle.FromPixelsAndSubPixels(Word(0x9DD), ram[0x9DC]),
                 XSharp.Math.Fixed.FixedSingle.FromPixelsAndSubPixels(Word(0x9E0), ram[0x9DF]));
@@ -972,6 +1015,7 @@ internal static class LevelAnimationSmoke
                 (8, 0 or 2) => x.Falling && !x.AirDashing && !x.RecoveringAirDash && !arm.Active,
                 (0x14, 1) => x.Dashing,
                 (0x4E, 0 or 2) => arm is { Active: true, Air: true, Second: false },
+                (0x50, 0 or 2) => arm is { Active: true, Air: true, Second: true },
                 (0x54, 1) => x.AirDashing,
                 (0x56, 0) => x.RecoveringAirDash,
                 (0x5E, 1) => x.State == PlayerState.DASH && engine.Entities.OfType<X2SpeedBurnerWeapon>()

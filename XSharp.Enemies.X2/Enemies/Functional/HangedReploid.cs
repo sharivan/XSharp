@@ -2,6 +2,7 @@ using XSharp.Enemies.Common;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
@@ -30,6 +31,9 @@ public sealed class HangedReploid : ContentEnemy
         Engine.PrecacheEntityAssets<X2ActorDispatcher>();
         Engine.PrecacheEntityAssets<X2EnemyExplosion>();
         Engine.PrecacheEntityAssets<X2EnemyDebris>();
+        Engine.PrecacheEntityAssets<SmallHealthRecover>();
+        Engine.PrecacheEntityAssets<SmallAmmoRecover>();
+        Engine.PrecacheEntityAssets<LifeUp>();
     }
 
     [NotSerializable] private HangedReploidControl? control;
@@ -72,7 +76,17 @@ public sealed class HangedReploid : ContentEnemy
     }
     protected override void UpdateController()
     {
-        var motion = EnsureControl().Motion;
+        var owner = EnsureControl();
+        if (owner.Defeat != HangedReploidDefeat.None)
+        {
+            AdvanceDefeat(owner);
+            return;
+        }
+        var motion = owner.Motion;
+        // A growing stored shot may already have been overlapping the
+        // support on its non-damaging setup update.
+        if (!Released)
+            CheckStoredShots();
         byte previousHealth = motion.Health;
         byte cue = motion.Advance(Engine.Player?.PixelOrigin.X.Floor() ?? motion.Origin.X.Floor() + 128,
             point => Engine.World.ForegroundLayout.GetMapFrom(point + Consts.WORLD_OFFSET)?.CollisionData ?? CollisionData.NONE);
@@ -85,6 +99,8 @@ public sealed class HangedReploid : ContentEnemy
             Health = motion.Health;
         SetCurrentAnimationByName("Original", motion.Animation.Frame);
         Animating = false;
+        if (Released && motion.Step != 0)
+            CheckStoredShots();
         if (cue != 0)
             PlayNativeSound(cue, cue == 8 ? "Hanged Reploid jump" : "Hanged Reploid landing");
         var dispatcher = X2EnemyFactories.EnsureDispatcher(Engine);
@@ -102,13 +118,85 @@ public sealed class HangedReploid : ContentEnemy
             Break();
         }
     }
+    [NotSerializable] private bool checkingStoredShots;
+
+    private void CheckStoredShots()
+    {
+        foreach (var entity in Engine.Entities)
+        {
+            if (entity is not X2StoredBuster shot || !shot.Alive || shot.MarkedToRemove || !shot.CanHit(this))
+                continue;
+            checkingStoredShots = true;
+            try { shot.Hit(this); }
+            finally { checkingStoredShots = false; }
+            if (Health <= 0)
+                break;
+        }
+    }
+
+    protected override bool OnBreak()
+    {
+        if (!Released || Control is not { } owner || owner.Defeat == HangedReploidDefeat.Finished)
+            return base.OnBreak();
+        if (owner.Defeat == HangedReploidDefeat.None)
+        {
+            owner.Defeat = HangedReploidDefeat.Explode;
+            ContactDamage = 0;
+            Velocity = Vector.NULL_VECTOR;
+            if (Health != 0)
+                Health = 0;
+        }
+        return false;
+    }
+
+    private void AdvanceDefeat(HangedReploidControl owner)
+    {
+        var dispatcher = X2EnemyFactories.EnsureDispatcher(Engine);
+        if (owner.Defeat == HangedReploidDefeat.Explode)
+        {
+            // $01:C27B calls $08:E0F0 and then $08:DFF5, row zero.
+            owner.Defeat = HangedReploidDefeat.Scatter;
+            Visible = false;
+            dispatcher.SpawnExplosion(Origin);
+            switch (SelectIntactDrop((byte)Engine.RNG.NextValue()))
+            {
+                case 1: Engine.DropSmallHealthRecover(PixelOrigin, Consts.ITEM_DURATION_FRAMES); break;
+                case 3: Engine.DropSmallAmmoRecover(PixelOrigin, Consts.ITEM_DURATION_FRAMES); break;
+                case 5: Engine.DropLifeUp(PixelOrigin, Consts.ITEM_DURATION_FRAMES); break;
+            }
+            return;
+        }
+
+        // $01:C291 starts the fragment counter at seven for an intact actor.
+        dispatcher.QueueHangedReploidFragments(Origin, Direction, intact: true);
+        owner.Defeat = HangedReploidDefeat.Finished;
+        Break();
+    }
+
+    // $06:B096 row zero, cumulative exclusive bounds BF, E7, E7, FF, FF, 100.
+    internal static int SelectIntactDrop(byte value) => value switch
+    {
+        < 0xBF => 0,
+        < 0xE7 => 1,
+        < 0xFF => 3,
+        _ => 5
+    };
+
+    protected override void DropItems()
+    {
+        if (Control is null or { Defeat: HangedReploidDefeat.None })
+            base.DropItems();
+    }
+
     protected override void OnExplode()
     {
-        if (Control?.Motion.Events.HasFlag(HangedReploidEvents.Destroy) != true)
+        if (Control is null or { Defeat: HangedReploidDefeat.None } && Control?.Motion.Events.HasFlag(HangedReploidEvents.Destroy) != true)
             X2EnemyFactories.EnsureDispatcher(Engine).SpawnExplosion(Origin);
     }
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {
+        if (attacker is X2StoredBuster && !checkingStoredShots)
+            return false;
         var motion = EnsureControl().Motion;
         var zone = SelectHitZone(attacker.Hitbox, Origin, motion.State, motion.Step);
         if (!Released && attacker is Weapon && zone == HangedReploidHitZone.None)

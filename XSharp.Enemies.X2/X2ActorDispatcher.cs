@@ -305,13 +305,13 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver, ILogicClo
         return true;
     }
 
-    internal void QueueHangedReploidFragments(Vector origin, Direction direction)
+    internal void QueueHangedReploidFragments(Vector origin, Direction direction, bool intact = false)
     {
         pendingFragments.Add(new()
         {
             Origin = origin.RoundToFloor(),
             Direction = direction,
-            Subtypes = [0x98, 0x97, 0x96, 0x95, 0x94]
+            Subtypes = intact ? [0x99, 0x98, 0x97, 0x96, 0x95, 0x94] : [0x98, 0x97, 0x96, 0x95, 0x94]
         });
     }
 

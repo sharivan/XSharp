@@ -46,6 +46,19 @@ public partial class Player
             : reserved;
     }
 
+    internal Vector X2DashGunOrigin(Vector reserved, Direction direction, bool startingDash)
+    {
+        if (!armMotionIntegrated || !Engine.UpdatePlayerPhysicsBeforeActors ||
+            Physics is not MegaManX2PhysicsProfile || !Engine.PlayerProfile.UsesLegacyVisualProjection)
+            return reserved;
+
+        // $01:8D47 calls $892B after movement. +3C selects the firing
+        // image's pair at $06:B5F6, including the distinct dash startup.
+        int pose = ArmorAirDashUsesDashPose ? 44 : startingDash || state == PlayerState.PRE_DASH ? 40 :
+            state == PlayerState.DASH ? 44 : -1;
+        return pose < 0 ? reserved : X2BusterControl.GunOrigin(ArmAttachmentOrigin, (byte)pose, direction == Direction.RIGHT);
+    }
+
     internal Vector FiringGunOrigin
     {
         get

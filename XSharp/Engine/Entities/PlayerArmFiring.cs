@@ -112,6 +112,10 @@ public partial class Player
         {
             nativeArmMotion = Vector.NULL_VECTOR;
             SetState(Landed ? PlayerState.STAND : PlayerState.FALL, Direction, 0);
+            // X2 $08:ADF6 reads horizontal input before the animation-end
+            // branch to $08:BA25. Store velocity without another move.
+            if (NativeArmFiring.Game == Content.OriginalGame.X2)
+                PrepareNativeArmFallMotion();
             return;
         }
         Shooting = true;

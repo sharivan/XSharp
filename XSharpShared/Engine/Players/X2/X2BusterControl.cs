@@ -226,10 +226,8 @@ public sealed class X2BusterControl
             animation.Advance();
             var origin = GunOrigin(player, pose, right);
             x = (origin.X.Floor() << 8) | (x & 255);
-            // $01:88ED skips the Y write for id01 only. Full id03 preparation
-            // follows the player's integer Y too, retaining the slot fraction.
-            if (id == 3)
-                y = (origin.Y.Floor() << 8) | (y & 255);
+            // $01:86E3 calls $88ED for ID 01. ID 03 instead jumps from
+            // $8B42 to $8C07, which writes +05 only. Both keep launch Y.
         }
         else
         {

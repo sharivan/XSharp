@@ -1045,6 +1045,41 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         }
     }
     [Fact]
+    public void HangedReploidIntactDefeatRunsTheDropBeforeSixFragments()
+    {
+        Prepare(typeof(XSharp.Enemies.X2.HangedReploid));
+        Target();
+        var body = (XSharp.Enemies.X2.HangedReploid) Spawn(typeof(XSharp.Enemies.X2.HangedReploid));
+        CompleteDiskSpawns();
+        void Tick(Entity actor)
+        {
+            actor.PreThink();
+            actor.DoFrame();
+            actor.PostThink();
+        }
+        engine.Player.Origin = body.Origin;
+        for (int i = 0; i < 3; i++) Tick(body);
+        Assert.True(body.Released);
+        Assert.Equal(8, body.Health.Floor());
+        engine.RNG.UpdateSeed(0x466D);
+        body.Health = 0;
+        Assert.False(body.MarkedToRemove);
+        Assert.Empty(engine.Entities.OfType<XSharp.Enemies.X2.X2EnemyExplosion>());
+        engine.RNG.NextValue();
+        Tick(body);
+        Assert.Equal(0x79B9, engine.RNG.Value);
+        Assert.Single(engine.Entities.OfType<XSharp.Enemies.X2.X2EnemyExplosion>());
+        Assert.Empty(engine.Entities.OfType<XSharp.Enemies.X2.X2EnemyDebris>());
+        engine.RNG.NextValue();
+        Tick(body);
+        Tick(Assert.Single(engine.Entities.OfType<XSharp.Enemies.X2.X2ActorDispatcher>()));
+        Assert.True(body.MarkedToRemove);
+        var parts = engine.Entities.OfType<XSharp.Enemies.X2.X2EnemyDebris>().ToArray();
+        Assert.Equal(new byte[] { 0x99, 0x98, 0x97, 0x96, 0x95, 0x94 }, parts.Select(p => p.FragmentSubtype));
+        Assert.Equal(0x2F44, engine.RNG.Value);
+    }
+
+    [Fact]
     public void HangedReploidSwaysThenReleasesWhenPlayerPassesUnderIt()
     {
         Prepare(typeof(XSharp.Enemies.X2.HangedReploid));

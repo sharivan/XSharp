@@ -11,6 +11,24 @@ namespace XSharp.Tests;
 
 public sealed class X2ArmBusterTests
 {
+    [Fact]
+    public void SecondArmRequestStartsChargingBeforeTheProjectileFreezesTheCounter()
+    {
+        var charge = new XSharp.Engine.Players.X2BusterChargeControl();
+        charge.Restore(new(200, 0, 1, 2, 12, SecondStored: 2));
+        Assert.Equal(2, charge.Step(true, true, false, true, arms: true).ArmRequest);
+        Assert.Equal(2, charge.Snapshot.Phase);
+        Assert.Equal(0, charge.Snapshot.Counter);
+        for (int i = 1; i <= 9; i++)
+        {
+            charge.Step(true, false, false, true, arms: true, firing: true);
+            Assert.Equal(i, charge.Snapshot.Counter);
+        }
+        Assert.Equal(2, charge.ConsumeStored(true));
+        charge.Step(true, false, true, true, arms: true, firing: true);
+        Assert.Equal(9, charge.Snapshot.Counter);
+    }
+
     private static Vector Position(int x, int y)
     {
         return new(FixedSingle.FromSubpixels(x), FixedSingle.FromSubpixels(y));
@@ -165,15 +183,15 @@ public sealed class X2ArmBusterTests
     }
 
     [Theory]
-    [InlineData((byte) 1, 940.5)]
-    [InlineData((byte) 3, 927.5)]
-    public void FirstShotPreparationFollowsYOnlyForTheFullCharge(byte id, double y)
+    [InlineData((byte) 1)]
+    [InlineData((byte) 3)]
+    public void FirstShotPreparationTracksHorizontalMotionOnly(byte id)
     {
         var model = new X2BusterControl();
         model.Initialize(id, 82, true, (152.25, 940.5));
         model.Step((140.75, 930.25), 0, 784);
         Assert.Equal((FixedSingle) 164.25, model.Origin.X);
-        Assert.Equal((FixedSingle) y, model.Origin.Y);
+        Assert.Equal((FixedSingle) 940.5, model.Origin.Y);
     }
 
     [Theory]

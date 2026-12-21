@@ -29,6 +29,26 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(shield.Origin.X + (right ? 15 : -15), shield.Hitbox.Center.X);
     }
     [Fact]
+    public void CrystalHunterBreaksTheShieldWithoutCapturingItOrDamagingTheOwner()
+    {
+        Prepare(typeof(DiskBoy08));
+        Target().Origin = (-200, 100);
+        var body = (DiskBoy08) Spawn(typeof(DiskBoy08));
+        CompleteDiskSpawns();
+        TickDisk();
+        TickDisk();
+        var shield = Assert.Single(engine.Entities.OfType<DiskBoyShield>());
+        var shot = new X2CrystalHunterWeapon { Alive = true, Damage = 1 };
+        Assert.Equal((byte)1, DiskBoy08.NativeDamage(shot, 0x06F5D1));
+        shot.Hit(shield);
+        TickDisk();
+        Assert.Equal((byte)0, body.OriginalState.ShieldCondition);
+        Assert.False(shield.IsCrystallized);
+        Assert.Equal(16, body.Health.Floor());
+        Assert.Equal(0, shield.ContactDamage.Floor());
+    }
+
+    [Fact]
     public void DiskBoyShieldReflectsNormalShotsThenBreaksAndReattachesWithoutAnExplosion()
     {
         Prepare(typeof(DiskBoy08));

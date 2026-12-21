@@ -48,6 +48,31 @@ cues, no gameplay audio loading, and a 180-update body/projectile/RNG/cue state
 replay. The test positions its weapon for receiver checks; it is not an ordinary-
 input paired-stage reproduction.
 
+## Intact release and defeat in Moth
+
+The X2 US capture `Moth Stage (begin with neons).bk2` supplies
+consecutive low WRAM samples. The stored weapon in $10D8 can overlap
+the support before its damage is enabled. $01:BE9A checks the hanging
+zones before motion. $01:BF3C checks the released body after motion.
+For the actor in $0D58 the support releases at 437, the body takes
+its initial 8 HP at 438, and the lethal contact enters routine 4 at 442.
+
+- At 443 $01:C27B calls $08:E0F0 for effect $02 and then $08:DFF5
+  with row zero. The weights at $06:B096 are BF 28 00 18 00 01 00 00.
+  The jump table at $08:E00D selects no item, small health, small
+  ammo or a life for this row. The draw advances RNG to $79B9.
+- At 444 $01:C291 decrements a counter initially set to 7.
+  The list at $01:C2BD emits six fragments ($99 through $94).
+  The separate surviving-head path still emits five. $01:F068
+  masks the high bit before indexing $06:EB38. Subtype $99 selects
+  animation 6 at $06:EB9C. Two draws per allocated fragment leave
+  RNG at $2F44 in this recording.
+
+The integration test checks ordering, fragment IDs and both RNG
+values. The continuous movie test also checks the weapon position
+and body release against the capture. This does not verify every
+fragment pixel, slot or subsequent enemy action.
+
 ## Native sound assets
 
 Common command `$41` is now named `Hanged Reploid Projectile Impact`. The extractor

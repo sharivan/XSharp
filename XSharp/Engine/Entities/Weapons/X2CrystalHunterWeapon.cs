@@ -16,6 +16,8 @@ public sealed class X2CrystalHunterWeapon : Weapon,INativeWeaponAttack,IX2Crysta
     private long initializedFrame;
     private FixedSingle playerStartX,requestedPlayerSpeed;
     public Player PlayerOwner {get=>(Player)Shooter;set=>Shooter=value;}
+    [field: XSharp.Serialization.NotSerializable]
+    internal bool StartingDash { get; set; }
     public bool Upward {get;set;}
     public bool LimitedCrystalLifetime {get;set;}
     public Direction InitialDirection {get;set;}
@@ -32,6 +34,7 @@ public sealed class X2CrystalHunterWeapon : Weapon,INativeWeaponAttack,IX2Crysta
     {
         base.OnSpawn();initializedFrame=Engine.FrameCounter;DefaultDirection=Direction.LEFT;Direction=InitialDirection;Layer=PlayerOwner.Layer;
         KillOnOffscreen=false;CheckCollisionWithWorld=true;CheckCollisionWithSolidSprites=false;AutoAdjustOnTheFloor=false;
+        Origin = PlayerOwner.X2DashGunOrigin(Origin, Direction, StartingDash);
         ReflectionSoundGame=OriginalGame.X2;captured=null;control.Begin(Origin,Direction==Direction.RIGHT,Upward);Sync();
     }
     protected override void OnPostSpawn(){base.OnPostSpawn();Sync();}

@@ -82,7 +82,9 @@ public abstract partial class BaseEngine
         if(crystals.Length>=3||crystals.Any(e=>e.CountsAsOutgoing))return false;
         X2CrystalHunterWeapon shot=Entities.Create<X2CrystalHunterWeapon>(new{PlayerOwner=player,
             Origin=player.SpecialWeaponGunOrigin,Upward=player.Keys.HasFlag(Keys.UP),
-            InitialDirection=player.WallSliding?player.Direction.Oposite():player.Direction});shot.Spawn();return true;
+            InitialDirection=player.WallSliding?player.Direction.Oposite():player.Direction});
+        shot.StartingDash = player.State == PlayerState.PRE_DASH;
+        shot.Spawn();return true;
     }
     private bool AdmitCrystalHunterGameplay()
     {

@@ -22,6 +22,8 @@ internal sealed class DiskBoyShield : Enemy
     public override bool InitializeInCurrentUpdate => true;
     public override int ControllerPriority => slot.Address == 0 ? 101 : 100 + (slot.Address - 0xD18) / 64;
     public override OriginalGame SoundGame => OriginalGame.X2;
+    // $06:F5D1 + 07 is 01. The one-HP shield breaks without forming a crystal.
+    public override bool TakesCrystalHunterDamageWithoutCapture => true;
     [Precache]
     internal static void Precache()
     {

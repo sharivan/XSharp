@@ -132,8 +132,9 @@ public abstract class SnesBusterChargeControl
             switch (phase)
             {
                 case 0:
-                    // X2 $08:BC19 clears +57 only on entry to phase 2.
-                    if (held && second == 0)
+                    // X2 $08:BC19 tests held fire even with stock in +8F.
+                    // The +7D projectile gate freezes the counter after emission.
+                    if (held && (Game == OriginalGame.X2 || second == 0))
                     {
                         phase = 2;
                         counter = 0;

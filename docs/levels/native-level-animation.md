@@ -153,8 +153,8 @@ two other opening tests still end 69 updates after READY.
 
 ### X2 Moth movement after READY
 
-The two continuous Moth checks include sample zero and stop at 442
-(neons) and 418 (burner), respectively. The existing movie starts and
+The two continuous Moth checks include sample zero and stop at 483
+(neons) and 438 (burner), respectively. The existing movie starts and
 low WRAM captures are the inputs. No player or camera samples are
 injected during playback.
 
@@ -180,11 +180,39 @@ injected during playback.
 - The neons route reaches the air dash at 420 and the first airborne
   arm action ($4E) at 428. The inactive counter remains 200 at 429.
 
-The first outstanding differences observed were contact damage in
-XSharp at 419 on the burner route and RNG $D340 versus reference
-$79B9 at 443 on the neons route. In that trace object $11 in slot
-$0D58 enters death at 442, effect $02 appears at 443 and fragments
-$2B appear at 444. The ordering of those effects still needs review.
+### X2 Moth weapon contacts and recovery
+
+On the burner route Crystal Hunter ($07) breaks the shield at 402.
+The shield row at $06:F5D1 + 7 accepts 1 damage without capture.
+At 419 the exposed Disk Boy goes from 16 to 15 HP and is captured
+($0D3F = $8F). X keeps 26 HP. The post-movement attachment at
+$01:8D47 / $01:892B uses the image offsets at $06:B5F6. The horizontal
+air dash uses image 44 at 401 (691, 912). The second launch uses the
+startup pose 40 at 419 (725, 908) even as X enters the running dash.
+
+On the neons route $01:8AED resolves the upgraded arm shot after
+movement. During preparation $01:8B42 jumps to $01:8C07 and writes
+only the horizontal coordinate. ID 01 also retains launch Y via
+$01:88ED. The shot breaks the support at 437 and hits the released
+body at 442. See [Hanged Reploid](../enemies/native/hanged-reploid-validation.md)
+for the two subsequent updates.
+
+At 450 $08:ADF6 / $08:BEB3 reads horizontal input before $08:AED0
+branches to $08:BA25. X stores VX 376 without moving and enters
+fall with VY -19 in XSharp units. That residual velocity does not
+restart ascent. At 474 the second arm request starts phase 2 even
+with stock at +8F. $08:BC19 tests held fire. The +7D gate at
+$08:BBD7 freezes the counter at 9 after the projectile appears at 483.
+
+The continuous checks cover X, camera, RNG, weapon selection, charge,
+a palette clock and selected contacts. Crystal launch checks compare
+whole pixels only. The recycled slot fractions and floor correction
+during crystal formation still need review. At 421 the reference
+center moves from Y 896 to 890 over floor 912. The first subsequent
+player discrepancy is at 439. On the neons route sample 484 repeats
+the preceding state, including RNG $5BF3. No artificial pause or
+sample offset is applied to match this recording.
+
 These are partial logical regressions. The checks do not establish
 rendered pixels, all entity states or whole-scene parity.
 

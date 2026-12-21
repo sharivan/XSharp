@@ -50,6 +50,11 @@ public sealed class X2StoredBuster : BusterWeapon
         ReflectionSoundGame = OriginalGame.X2;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         KillOnOffscreen = false;
+        // $01:8AED resolves both axes after the player moves. The initial
+        // reservation precedes that motion, unlike the weapon update.
+        if (Engine.UpdatePlayerPhysicsBeforeActors)
+            Origin = X2ArmBusterControl.GunOrigin(PlayerOwner.ArmAttachmentOrigin, PoseIndex,
+                Direction == Direction.RIGHT, Origin);
         control.Initialize(WeaponId, PoseIndex, Direction == Direction.RIGHT, Origin);
         Sync();
         Engine.PlayNativeSound(OriginalGame.X2, 6, "Upgraded first arm shot", GetType().FullName, channelIndex: 1);

@@ -3138,7 +3138,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private void SetAirStateAnimation(bool forceGoingUp = false)
     {
-        if (UsesOriginalAscentExit && Falling && !forceGoingUp && Velocity.Y >= 0)
+        if (UsesOriginalAscentExit && Falling && !forceGoingUp &&
+            (Velocity.Y >= 0 || Physics is MegaManX2PhysicsProfile && PreservingNativeArmFall))
             return;
         if (Velocity.Y >= Physics.FallAnimationMinimumSpeed)
         {
