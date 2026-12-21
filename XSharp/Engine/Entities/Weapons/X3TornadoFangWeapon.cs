@@ -79,7 +79,13 @@ public sealed class X3TornadoFangWeapon : Weapon, INativeWeaponAttack, IPlayerFi
     protected override void OnThink()
     {
         base.OnThink();
-        if(PlayerOwner==null || !PlayerOwner.Alive || PlayerOwner.Dying) { Kill();return; }
+        // $01:AB43 stops motion and requests routine 0A. The actor still
+        // owns its slot until $01:AC79 on the next dispatch.
+        if (PlayerOwner == null || !PlayerOwner.Alive || PlayerOwner.Dying || !Charged && !normal.Alive)
+        {
+            Kill();
+            return;
+        }
         if(initializedFrame!=Engine.FrameCounter)
         {
             if(Charged)
@@ -104,7 +110,9 @@ public sealed class X3TornadoFangWeapon : Weapon, INativeWeaponAttack, IPlayerFi
                 if(normal.ExplosionRequested)Engine.CreateExplosionEffect(normal.Origin,nativeGame:OriginalGame.X3);
             }
         }
-        Sync();if(!(Charged?charge.Alive:normal.Alive))Kill();
+        Sync();
+        if (Charged && !charge.Alive)
+            Kill();
     }
     private void EmitDebris(Vector origin)
     {

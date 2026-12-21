@@ -259,7 +259,7 @@ internal static class Program
                 return LevelAnimationSmoke.RunTerrainBlocks(engine);
             const string catfishOpening = "--catfish-opening=";
             if (args.FirstOrDefault(a => a.StartsWith(catfishOpening)) is { } openingPath)
-                return LevelAnimationSmoke.RunCatfishOpening(engine, openingPath[catfishOpening.Length..]);
+                return LevelAnimationSmoke.RunCatfishOpening(engine, openingPath[catfishOpening.Length..], args.Contains("--catfish-controllers"));
             const string x2Opening = "--x2-opening=";
             const string openingCapture = "--opening-capture=";
             if (args.FirstOrDefault(a => a.StartsWith(x2Opening)) is { } x2Start)

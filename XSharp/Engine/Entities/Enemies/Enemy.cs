@@ -437,17 +437,24 @@ public abstract partial class Enemy : Sprite
 
     protected void CheckOriginalWeapons() => CheckOriginalWeapons(false);
 
-    protected void CheckOriginalWeapons(bool stopAfterContact)
+    protected void CheckOriginalWeapons(bool stopAfterContact) =>
+        ResolveOriginalWeapons(Engine.Entities.OfType<Weapon>().ToArray(), stopAfterContact);
+
+    // Multi-region receivers must test the same snapshot in each pass.
+    protected bool ResolveOriginalWeapons(Weapon[] shots, bool stopAfterContact)
     {
-        foreach (var shot in Engine.Entities.OfType<Weapon>().ToArray())
+        bool hit = false;
+        foreach (var shot in shots)
         {
             if (!shot.Alive || shot.MarkedToRemove || shot.Shooter != Engine.Player || !shot.CanHit(this))
                 continue;
             var health = Health;
             shot.Hit(this);
+            hit = true;
             if (stopAfterContact || Health != health || MarkedToRemove || IsCrystallized)
                 break;
         }
+        return hit;
     }
 
 }

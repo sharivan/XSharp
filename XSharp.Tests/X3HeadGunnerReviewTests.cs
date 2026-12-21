@@ -46,6 +46,33 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(health, gunner.Health.Floor());
         Assert.Equal(contact, gunner.ContactDamage.Floor());
         Assert.False(gunner.IsCustom);
+        CheckGunnerRegions(gunner, !cleared);
+    }
+
+    private static void CheckGunnerRegions(HeadGunnerBase gunner, bool reinforced)
+    {
+        Assert.Equal(2, gunner.HitboxPartCount);
+        int sign = gunner.Direction == Direction.RIGHT ? -1 : 1;
+        var upper = gunner.GetHitboxPart(0);
+        var lower = gunner.GetHitboxPart(1);
+        Assert.Equal(gunner.Origin + (reinforced ? (sign * -3, -6) : (0, -10)), upper.Center);
+        Assert.Equal(reinforced ? 24 : 32, upper.Width.Floor());
+        Assert.Equal(reinforced ? 16 : 22, upper.Height.Floor());
+        Assert.Equal(gunner.Origin + (sign * -4, 12), lower.Center);
+        Assert.Equal(38, lower.Width.Floor());
+        Assert.Equal(24, lower.Height.Floor());
+        Assert.Equal((upper | lower).LeftTop, gunner.Hitbox.LeftTop);
+        Assert.Equal((upper | lower).RightBottom, gunner.Hitbox.RightBottom);
+        var corner = new Box(gunner.Origin + (-21 * sign, -10), 2, 2);
+        Assert.True(gunner.Hitbox.IsOverlaping(corner));
+        Assert.False(gunner.IntersectsHitbox(corner));
+    }
+
+    [Fact]
+    public void HeadGunnerMirrorsBothRegionsAndCustomerKeepsReinforcedShape()
+    {
+        CheckGunnerRegions(SpawnHeadGunner(true), true);
+        CheckGunnerRegions(SpawnCustomGunner(), true);
     }
 
     [Theory]

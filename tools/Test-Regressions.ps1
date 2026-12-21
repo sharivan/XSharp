@@ -373,6 +373,7 @@ try {
                         $profiles = @{ XSHARP_PLAYER = 'x3'; XSHARP_BUSTER = 'x3'; XSHARP_PHYSICS = 'x3' }
                         Invoke-PlayerStartupTest 'catfish-opening' $playback $profiles
                         Invoke-PlayerStartupTest 'catfish-opening-slots' ($playback + '--original-object-slots') $profiles
+                        Invoke-PlayerStartupTest 'catfish-controllers' ($playback + '--original-object-slots' + '--catfish-controllers') $profiles
                     }
                     if ($stage -eq 'X3/05' -and $env:XSHARP_TEST_X3_MOVIES) {
                         foreach ($movie in 'Catfish Stage (heart tank)','Catfish Stage (climbing to body armor)',

@@ -639,7 +639,7 @@ internal static class LevelAnimationSmoke
             System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(ram[address..]);
     }
 
-    internal static int RunCatfishOpening(BaseEngine engine, string folder)
+    internal static int RunCatfishOpening(BaseEngine engine, string folder, bool compareControllers)
     {
         for (int i = 0; i < 1200; i++)
         {
@@ -656,9 +656,24 @@ internal static class LevelAnimationSmoke
         var chargeProperty = typeof(Player).GetProperty("NativeBusterChargeState",
             System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
         var bounds = engine.Entities.OfType<X3CameraBoundsController>().Single();
-        for (int i = 0; i <= 537; i++)
+        Require(!compareControllers || engine.UseOriginalObjectSlots,
+            "Catfish controller comparison requires --original-object-slots for retained positions.");
+        int last = compareControllers ? 710 : 537;
+        Require(scene.Length >= (last + 1) * 8192 && movie.FrameCount >= last, "Incomplete Catfish reference.");
+        for (int i = 0; i <= last; i++)
         {
-            if (i != 0) BaseEngine.RunSingleFrame();
+            if (i == 538)
+            {
+                // External clock diagnostic only. Interrupt bytes CE/CF change
+                // during the hold. No player input or gameplay state is patched.
+                var previous = scene.AsSpan((i - 1) * 8192, 8192);
+                var current = scene.AsSpan(i * 8192, 8192);
+                Require(previous[0x9CB..0x9CE].SequenceEqual(current[0x9CB..0x9CE]) &&
+                    previous[0x9D0..0x1E62].SequenceEqual(current[0x9D0..0x1E62]) &&
+                    movie[i - 1] == movie[i - 2] && engine.Demo.TryResolveInput(XSharp.Engine.Keys.NONE, out var held) &&
+                    held == movie[i - 1], "Unexpected gameplay work on the Catfish video hold.");
+            }
+            else if (i != 0) BaseEngine.RunSingleFrame();
             Require(engine.Demo.Position == i, $"Input count mismatch at {i}.");
             var ram = scene.AsSpan(i * 8192, 8192);
             string? expectedWeapon = ram[0xA0B] switch
@@ -671,14 +686,58 @@ internal static class LevelAnimationSmoke
             Require(engine.SelectedSpecialWeapon?.Id == expectedWeapon, $"Selected weapon at {i}: expected {expectedWeapon ?? "buster"}.");
             Require(engine.GetWeaponEnergy(BaseEngine.FrostShieldWeaponId) == (word(i, 0x1FC7) & 0x3FFF) &&
                 engine.GetWeaponEnergy(BaseEngine.TornadoFangWeaponId) == (word(i, 0x1FC9) & 0x3FFF), $"Catfish weapon energy at {i}: {engine.GetWeaponEnergy(BaseEngine.FrostShieldWeaponId)}/{engine.GetWeaponEnergy(BaseEngine.TornadoFangWeaponId)}.");
-            if (i >= 519)
+            if (i >= 519 && i < 624)
             {
                 // Event 18 is reserved at 518. Routine 00 finishes on 519.
                 var actor = engine.Entities.OfType<XSharp.Enemies.X3.HeadGunner>().Single(e => e.Alive);
                 Require(actor.Origin == new Vector(word(i, 0xD9D), word(i, 0xDA0)) &&
-                    actor.AttackTicks == ram[0xDCD] && actor.Health == ram[0xDBF] &&
-                    actor.ContactDamage == ram[0xDBE] && actor.DrillTicks == 0,
+                    actor.AttackTicks == ram[0xDCD] && actor.Health == (ram[0xDBF] & 127) &&
+                    actor.ContactDamage == ram[0xDBE] && actor.DrillTicks == ram[0xDC8],
                     $"Head Gunner at {i}: {actor.Origin} attack {actor.AttackTicks} hp {actor.Health} contact {actor.ContactDamage}.");
+            }
+            if (i is >= 538 and <= 603)
+            {
+                var platform = engine.Entities.OfType<VerticalLift>().Single(e => e.RequiresProgress);
+                Require((platform.Alive && !platform.MarkedToRemove) == (ram[0xD58] != 0), $"Lift lifetime differs at {i}.");
+                if (ram[0xD58] != 0)
+                    Require(platform.Origin == new Vector(word(i, 0xD5D),
+                        XSharp.Math.Fixed.FixedSingle.FromPixelsAndSubPixels(word(i, 0xD60), ram[0xD5F])),
+                        $"Lift at {i} has {platform.Origin}, expected Y={word(i, 0xD60)}+{ram[0xD5F]}/256.");
+            }
+            if (i >= 609)
+            {
+                var receiver = engine.Entities.OfType<XSharp.Enemies.X3.Crablaster>()
+                    .Single(e => e.Alive && e.Origin.X == word(i, 0xD5D));
+                Require(receiver.Origin.Y == XSharp.Math.Fixed.FixedSingle.FromPixelsAndSubPixels(word(i, 0xD60), ram[0xD5F]) &&
+                    receiver.DrillTicks == ram[0xD88] && receiver.Health == (ram[0xD7F] & 127) &&
+                    receiver.AttackTicks == ram[0xD8F] && receiver.ActionCode == ram[0xD5A],
+                    $"Crablaster at {i} has {receiver.Origin} {receiver.Health}/{receiver.DrillTicks}/{receiver.AttackTicks}/{receiver.ActionCode}, expected {word(i, 0xD60)}+{ram[0xD5F]}/256 {ram[0xD7F] & 127}/{ram[0xD88]}/{ram[0xD8F]}/{ram[0xD5A]}.");
+            }
+            if (i >= 553)
+            {
+                var shot = engine.Entities.OfType<XSharp.Engine.Entities.Weapons.X3TornadoFangWeapon>()
+                    .SingleOrDefault(e => e.Alive && !e.MarkedToRemove);
+                Require((shot != null) == (ram[0x10D8] != 0), $"Catfish drill lifetime differs at {i}.");
+                if (shot != null)
+                {
+                    var drill = shot.OrdinaryState;
+                    var expected = new Vector(
+                        XSharp.Math.Fixed.FixedSingle.FromPixelsAndSubPixels(word(i, 0x10DD), ram[0x10DC]),
+                        XSharp.Math.Fixed.FixedSingle.FromPixelsAndSubPixels(word(i, 0x10E0), ram[0x10DF]));
+                    Require(drill.Alive == (ram[0x10D9] != 10) && drill.Contacts == ram[0x10FF] &&
+                        drill.MotionRow == ram[0x10DB] && drill.MotionTimer == ram[0x1113] &&
+                        drill.Vx == (short)word(i, 0x10F2) && drill.NativeVy == (short)word(i, 0x10F4),
+                        $"Drill at {i} has live={drill.Alive}, contacts={drill.Contacts}, row/timer={drill.MotionRow}/{drill.MotionTimer}, velocity={drill.Vx}/{drill.NativeVy}.");
+                    Require(shot.Origin == expected && drill.Phase == ram[0x10DA] && drill.Disabled == ram[0x1108] &&
+                        drill.Timer == ram[0x110F] && drill.Admission == ram[0x1112],
+                        $"Drill at {i} has {shot.Origin} {drill.Phase}/{drill.Disabled}/{drill.Timer}/{drill.Admission}, expected {expected} {ram[0x10DA]}/{ram[0x1108]}/{ram[0x110F]}/{ram[0x1112]}.");
+                }
+                Require(engine.Player.Health == ram[0x9FF], $"Catfish HP differs at {i}.");
+                var streamedGunner = engine.Entities.OfType<XSharp.Enemies.X3.HeadGunner>()
+                    .SingleOrDefault(e => e.Alive && !e.MarkedToRemove && e.Origin.X == 1288);
+                Require((streamedGunner != null) == (ram[0xD98] != 0), $"Gunner lifetime differs at {i}.");
+                if (streamedGunner != null && ram[0xD99] == 4)
+                    Require(!streamedGunner.Visible && !streamedGunner.CheckTouchingEntities, $"Gunner still active while retiring at {i}.");
             }
             RequireCameraLimits(bounds, ram, i);
             var camera = new Vector(word(i, 0x1E5D), word(i, 0x1E60));
@@ -745,6 +804,11 @@ internal static class LevelAnimationSmoke
                 Require(actor.Alive && actor.AnimationFrame == frame && actor.Remaining == ram[slot + 19],
                     $"Palette {selector:X2} at {i} is {actor.AnimationFrame}/{actor.Remaining}, expected {frame}/{ram[slot + 19]}.");
             }
+        }
+        if (compareControllers)
+        {
+            Console.WriteLine($"PASS Catfish through {last} with a captured task boundary (not video parity).");
+            return 0;
         }
         // Independent gameplay regression. The native video hold at 538 is not
         // simulated. Do not advance the full-parity frontier with these checks.

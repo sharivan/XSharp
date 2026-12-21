@@ -46,8 +46,32 @@ restores routine 02. The next update runs the attack again. The shot's
 own delay is separate. In Catfish, a continuous overlap gives impacts
 at 553 and 583, with no player damage or horizontal recoil.
 
-The implementation still uses a single body shape in place of the two
-successive native regions. Column 08's special handler, zero-response
-side effects, muzzle effect 10, destruction pieces, drop selection
-and exact slot occupancy remain open. The partial movie checks do not
-establish full scene parity.
+## Ordered receivers and offscreen retirement
+
+At $07:C50D, byte +38 selects the upper receiver. The native records
+below use offsets from the adjusted gun origin and half extents. Mirror
+the X offset when facing right.
+
+| Record | Left-facing center | Half extents | Use |
+| --- | --- | --- | --- |
+| $06:C095 | (-3, -6) | (12, 8) | Reinforced gun, including the custom variant |
+| $06:C09F | (0, -10) | (16, 11) | Standard gun after Blast Hornet |
+| $06:C0A9 | (-4, 12) | (19, 12) | Base |
+
+$07:C51F invokes $04:CB74 with the upper receiver first. Only a zero
+result retries the pass with the base. The XSharp controller tests the
+same snapshot of player shots on both passes. An earlier shot at the
+base cannot take precedence over a later one at the top. Outside that
+pass the broad box encloses both regions and precise overlap uses the
+two separate parts.
+
+$07:C502 checks $02:D58A before normal attack dispatch. The previous
+camera scroll defines the visible area extended by 64 pixels on each
+side, with exclusive right and bottom edges. In Catfish, scroll 1353
+puts the gun at X 1288 one pixel beyond that margin. At sample 624 it
+is inactive but occupies $0D98 in routine 04/02. The slot clears at 625.
+The drill response bypasses the normal offscreen check.
+
+Column 08's special handler, zero-response side effects, muzzle effect
+10, destruction pieces, drop selection and complete slot timing remain
+open. The partial movie checks do not establish full scene parity.

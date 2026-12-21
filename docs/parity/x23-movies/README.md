@@ -637,5 +637,28 @@ four against captured player state independently of the host clock.
 
 At 553 the replay previously launched at (+18, -6) relative to the
 player. It now checks (+22, -9) using the actual replayed shot and
-player. Absolute coordinates remain outside the consecutive comparison
-because of the unresolved hold at 538.
+player. The consecutive playback check ends at 537.
+
+### Catfish controller comparison through sample 710
+
+Run the same opening with `--original-object-slots --catfish-controllers`.
+At sample 538 the harness verifies unchanged input and low WRAM ranges
+$09CB..09CD and $09D0..1E61, consumes the repeated input and omits one
+gameplay update. Interrupt bytes $09CE..09CF change during this hold.
+The engine does not infer that hold yet. The extended comparison is a
+diagnostic with an external clock and cannot establish video parity.
+
+The test follows both ordinary drills, including position fractions,
+velocity, motion row, contact budget, response delay and slot release.
+The first hits Head Gunner at 553 and 583. At 611, $01:AB43 has requested
+routine 0A on the previous draw flag. Motion and damage end there, but
+$10D8 is still occupied. The next dispatch at $01:AC79 frees the slot.
+The shot at 634 inherits the X fraction $90. The same routine 0A is
+requested on exhaustion of the contact budget at $01:AC1D.
+
+The lift still occupies $0D58 at 602 and clears at 603. Crablaster
+reuses the slot at 609 with a Y fraction of $40. The second drill hits
+at 634, 664 and 694. The check includes the receiver's health, attack
+timer, action and stun, plus the retiring Head Gunner at 624 and its
+absence at 625. These checks supplement the existing independent launch
+and collision tests. Other actors and later samples remain unverified.

@@ -544,6 +544,44 @@ public sealed partial class LadderGapPhysicsTests
         }
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void HeadGunnerTestsAllUpperShotsBeforeTheLowerRegion(bool upperContact)
+    {
+        var player = PrepareDrillReceiver(typeof(HeadGunner), HeadGunner.Data, typeof(HeadGunnerShot));
+        engine.UpdatePlayerPhysicsBeforeActors = true;
+        var gunner = engine.Entities.Create<HeadGunner>(new { Origin = new Vector(180, 100) }).Target;
+        gunner.Spawn();
+        gunner.CreateResources();
+        gunner.NotifySpawn();
+        gunner.PostSpawn();
+        Assert.True(gunner.OwnsWeaponCollisionPass);
+
+        X3TornadoFangWeapon Drill(int y)
+        {
+            var shot = engine.Entities.Create<X3TornadoFangWeapon>(new
+            {
+                PlayerOwner = player, InitialDirection = Direction.RIGHT, Origin = gunner.Origin + (-5, y)
+            }).Target;
+            shot.Spawn();
+            shot.CreateResources();
+            shot.NotifySpawn();
+            shot.PostSpawn();
+            return shot;
+        }
+
+        var lower = Drill(18);
+        var upper = Drill(upperContact ? -10 : -35);
+        gunner.PreThink();
+        gunner.DoFrame();
+        gunner.PostThink();
+        Assert.Equal(16, gunner.Health.Floor());
+        Assert.Equal(upperContact, upper.OrdinaryState.Disabled == 1);
+        Assert.Equal(!upperContact, lower.OrdinaryState.Disabled == 1);
+        Assert.Equal(2, gunner.HitboxPartCount);
+    }
+
     private Probe PrepareCrablasterHost() => PrepareDrillReceiver(typeof(Crablaster), Crablaster.Data,
         typeof(CrablasterShot), typeof(CrablasterShellPiece), typeof(ExplosionEffect));
 

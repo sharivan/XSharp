@@ -1,3 +1,4 @@
+using System.Linq;
 using XSharp.Enemies.Common;
 using XSharp.Engine;
 using XSharp.Engine.Content;
@@ -19,6 +20,7 @@ public sealed class HeadGunner : HeadGunnerBase
     // $07:C475 skips the standard gun's reinforcement after Blast Hornet.
     // The custom gun always receives the bonus and uses its own attack cycle.
     private static readonly EnemyProfile AfterHornet = Data.Profile with { Health = 12, Damage = 4 };
+    protected override bool Reinforced => SimulationProfile != AfterHornet;
     protected override EnemyProfile SelectProfile() =>
         Engine.HasNativeStageExitWeapon(OriginalGame.X3, 1) ? AfterHornet : Data.Profile;
 
@@ -62,7 +64,8 @@ public abstract class HeadGunnerBase : ContentEnemy
     public int AnimationFrame { get; private set; }
 
     private int age, pose;
-    private bool lowerMuzzle, released, mortarCycle;
+    private bool lowerMuzzle, released, mortarCycle, retiring;
+    protected override bool AutomaticallyRetireOffscreen => false;
 
     protected override void OnCreate()
     {
@@ -86,7 +89,7 @@ public abstract class HeadGunnerBase : ContentEnemy
         Velocity = Vector.NULL_VECTOR;
         DrillTicks = 0;
         age = 0;
-        mortarCycle = released = false;
+        retiring = mortarCycle = released = false;
         lowerMuzzle = true;
         AttackTicks = 48;
         RemainingRounds = 3;
@@ -101,6 +104,36 @@ public abstract class HeadGunnerBase : ContentEnemy
         Vector origin = Origin;
         base.OnPostSpawn();
         Origin = origin;
+    }
+
+    // $07:C50D selects the first receiver using +38 (reinforcement).
+    // $06:C095, C09F and C0A9 store offsets and half extents for left facing.
+    private static readonly Box ReinforcedUpper = new((-3, -6), (-12, -8), (12, 8));
+    private static readonly Box StandardUpper = new((0, -10), (-16, -11), (16, 11));
+    private static readonly Box Lower = new((-4, 12), (-19, -12), (19, 12));
+    protected virtual bool Reinforced => true;
+    private Box Upper => Reinforced ? ReinforcedUpper : StandardUpper;
+    [XSharp.Serialization.NotSerializable] private int receiverPass;
+
+    protected override Box GetHitbox() => receiverPass switch
+    {
+        1 => Upper,
+        2 => Lower,
+        _ => Upper | Lower
+    };
+
+    public override int HitboxPartCount => Alive && receiverPass == 0 ? 2 : 1;
+    public override Box GetHitboxPart(int index)
+    {
+        if (HitboxPartCount == 1) return base.GetHitboxPart(index);
+        Box box = index switch
+        {
+            0 => Upper,
+            1 => Lower,
+            _ => throw new System.ArgumentOutOfRangeException(nameof(index))
+        };
+        box += Origin;
+        return Direction == DefaultDirection ? box : box.Mirror(Origin);
     }
 
     public override FixedSingle GetGravity() => 0;
@@ -156,6 +189,25 @@ public abstract class HeadGunnerBase : ContentEnemy
             return;
         }
 
+        // $07:C502 tests the previous camera through $02:D58A. Routine
+        // 04/02 releases the placement one dispatch after leaving the margin.
+        if (retiring)
+        {
+            RetireForProximity();
+            return;
+        }
+        if (KillOnOffscreen && Engine.Camera is { } camera)
+        {
+            int dx = Origin.X.Floor() - camera.Left.Floor();
+            int dy = Origin.Y.Floor() - camera.Top.Floor();
+            if (dx < -64 || dx >= camera.Width + 64 || dy < -64 || dy >= camera.Height + 64)
+            {
+                retiring = true;
+                Visible = CheckTouchingEntities = false;
+                return;
+            }
+        }
+
         // $07:C717 tests the sign of body X minus player X. Equality advances the left-facing gun.
         // A target behind the gun freezes the countdown, but the current animation still runs.
         if (Engine.Player is { } player &&
@@ -179,7 +231,24 @@ public abstract class HeadGunnerBase : ContentEnemy
         // $07:C51F runs after attack selection, using the drill's new phase
         // even when the shot never left this receiver between contacts.
         if (OwnsWeaponCollisionPass)
-            CheckOriginalWeapons(stopAfterContact: true);
+        {
+            // $07:C51F tries all shots against the upper region before
+            // exposing the base. Keep the matching box for impact placement.
+            var shots = Engine.Entities.OfType<Weapon>().ToArray();
+            try
+            {
+                receiverPass = 1;
+                if (!ResolveOriginalWeapons(shots, stopAfterContact: true))
+                {
+                    receiverPass = 2;
+                    ResolveOriginalWeapons(shots, stopAfterContact: true);
+                }
+            }
+            finally
+            {
+                receiverPass = 0;
+            }
+        }
         if (!Alive || MarkedToRemove) return;
 
         // $04:B94A advances after action dispatch, including the update that set a new selector.
