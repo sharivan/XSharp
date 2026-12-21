@@ -228,6 +228,21 @@ public partial class LadderGapPhysicsTests
     }
 
     [Fact]
+    public void RuntimeEscapedFieldsKeepPunctuationThroughDelayedDeliveryAndRestore()
+    {
+        var source = OutputEntity<LogicalTimer>("source");
+        var sink = OutputEntity<PointConsole>("sink");
+        const string message = "room: west, slot: 2";
+        var io = engine.EntityOutputs;
+        Assert.True(io.AddOutput(source, "OnUser1 " + string.Join((char)27, "sink", "SetMessage", message, "0.5", "1")));
+        source.FireUser1();
+        io.Restore(io.Capture());
+        OutputFrame(30);
+        io.Drain();
+        Assert.Equal(message, sink.Message);
+    }
+
+    [Fact]
     public void RuntimeConnectionsAndFiniteCountsSurviveBinaryEntityAndIoSave()
     {
         var source = OutputEntity<LogicalTimer>("source"); var sink = OutputEntity<LogicalTimer>("sink");

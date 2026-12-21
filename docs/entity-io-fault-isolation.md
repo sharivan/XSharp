@@ -1,10 +1,20 @@
 # Recoverable entity I/O
 
 Invalid authored connections must not stop the simulation. Empty output/target/input
-names, unknown procedural selectors, missing outputs, unsupported output payloads,
-and dispatch errors on a single explicitly named target isolate the connection.
-Isolation removes its generated subscriptions and pending calls. Other connections
-continue normally.
+names, unknown procedural selectors, oversized wildcard expressions rejected by the
+matcher, unsupported output payloads and dispatch errors on a single explicitly
+named target isolate the connection. Isolation removes its generated subscriptions
+and pending calls. Other connections continue normally.
+
+An authored source name or wildcard can match several entity classes. A missing
+output on one class isolates that class for this connection. For example, if
+a timer and a relay are both named `alarm`, an `alarm.OnTimer` connection still
+fires for the timer. The relay generates a single diagnostic. Binding caches
+the rejection by connection and CLR type, so it need not throw on every frame.
+Restoring a save rebuilds the type cache and retains the saved diagnostic keys.
+A new compatible emitter can bind later, even if the original changed names
+or left the level. Pending deliveries and per-emitter fire counts survive.
+Runtime actions created by `AddOutput` remain bound to a single owner.
 
 An absent target is no longer a permanent configuration fault. A targetname,
 classname, GUID, index or procedural name can match no entity at dispatch time.

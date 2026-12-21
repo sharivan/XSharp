@@ -25,6 +25,83 @@ public partial class LadderGapPhysicsTests
         typeof(BaseEngine).GetProperty("FrameCounter")!.SetValue(engine, frame);
     }
 
+    [Theory]
+    [InlineData("group", true)]
+    [InlineData("group", false)]
+    [InlineData("gr*up", false)]
+    [InlineData("gro?p", true)]
+    public void OutputGroupSkipsOnlyIncompatibleEmittersAndPreservesEachFireLimit(string selector, bool invalidFirst)
+    {
+        ConsoleForTest();
+        if (invalidFirst) OutputEntity<LogicalRelay>("group");
+        var first = OutputEntity<LogicalTimer>("group");
+        if (!invalidFirst) OutputEntity<LogicalRelay>("group");
+        var second = OutputEntity<LogicalTimer>("group");
+        var sink = OutputEntity<LogicalTimer>("sink");
+        var io = engine.EntityOutputs;
+        var id = Guid.NewGuid();
+        io.Configure([new(id, selector, "OnTimer", "sink", "Increment", "3", 0.5, Once: true)]);
+        io.Bind();
+        first.FireTimer();
+        Assert.Equal(1, io.PendingCount);
+        Assert.False(io.HasOutputConnections(first, "OnTimer"));
+        Assert.True(io.HasOutputConnections(second, "OnTimer"));
+        io.Restore(io.Capture());
+        io.Bind();
+        first.FireTimer();
+        second.FireTimer();
+        second.FireTimer();
+        Assert.Equal(2, io.PendingCount);
+        OutputFrame(30);
+        io.Drain();
+        Assert.Equal(6, sink.TickCounter);
+        DrainLogs();
+        Assert.Single(engine.Console.Lines, l => l.Text.Contains(id.ToString()) && l.Text.Contains("LogicalRelay"));
+    }
+
+    [Fact]
+    public void OutputGroupKeepsQueuedActionsWhenOnlyAnIncompatibleReplacementRemains()
+    {
+        ConsoleForTest();
+        var source = OutputEntity<LogicalTimer>("group");
+        var sink = OutputEntity<LogicalTimer>("sink");
+        var io = engine.EntityOutputs;
+        io.Configure([new(Guid.NewGuid(), "group", "OnTimer", "sink", "Increment", "2", 0.5)]);
+        io.Bind();
+        source.FireTimer();
+        source.TargetName = "departed";
+        OutputEntity<LogicalRelay>("group");
+        io.Bind();
+        io.Restore(io.Capture());
+        var replacement = OutputEntity<LogicalTimer>("group");
+        io.Bind();
+        source.FireTimer();
+        replacement.FireTimer();
+        OutputFrame(30);
+        io.Drain();
+        Assert.Equal(4, sink.TickCounter);
+    }
+
+    [Fact]
+    public void OutputGroupInvalidWildcardCannotInterruptOtherBindingsOrExplicitQueries()
+    {
+        ConsoleForTest();
+        var source = OutputEntity<LogicalTimer>("source");
+        var sink = OutputEntity<LogicalTimer>("sink");
+        var io = engine.EntityOutputs;
+        var invalid = new string('a', 2048) + "*";
+        io.Configure([new(Guid.NewGuid(), invalid, "OnTimer", "sink", "Increment", "8"),
+            new(Guid.NewGuid(), "source", "OnTimer", "sink", "Increment", "2")]);
+        io.Bind();
+        io.Bind();
+        Assert.True(io.HasOutputConnections(source, "OnTimer"));
+        io.EmitOutput(source, "OnTimer", source);
+        source.FireTimer();
+        io.Drain();
+        Assert.Equal(4, sink.TickCounter);
+        Assert.Equal(1, io.IsolatedCount);
+    }
+
     [Fact]
     public void GenericPackagedEntitiesUseTypedWritablePropertiesAndKeepThemAcrossSpawn()
     {

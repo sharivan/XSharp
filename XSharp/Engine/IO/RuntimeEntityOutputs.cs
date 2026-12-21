@@ -71,9 +71,9 @@ public sealed partial class EntityOutputSystem
             _ = new OutputBridge(this, Guid.Empty, owner).Create(output.EventHandlerType);
             RetireRuntimeOutputs();
             if (connections.Count >= 4096) throw new InvalidDataException("The entity output connection list is full.");
-            string actions = value.Replace(':', ',');
-            char delimiter = actions.Contains((char)27) ? (char)27 : ',';
-            var fields = actions.Split(delimiter);
+            // ESC separates literal fields, including script or message text
+            // containing commas and colons. Only normalize the legacy syntax.
+            var fields = value.Contains((char)27) ? value.Split((char)27) : value.Replace(':', ',').Split(',');
             if (fields.Length is < 1 or > 5 || string.IsNullOrWhiteSpace(fields[0]))
                 throw new InvalidDataException("Invalid AddOutput connection fields.");
             string Field(int index) => index < fields.Length ? fields[index] : "";

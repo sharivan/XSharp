@@ -68,6 +68,9 @@ public sealed partial class EntityOutputSystem
     private readonly Dictionary<Entity, string> identities = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<string, Entity> entitiesByToken = new(StringComparer.Ordinal);
     private readonly HashSet<Guid> isolated = [];
+    // An output is declared by type. A single name can match unrelated types,
+    // and its membership may change while previous deliveries are still queued.
+    private readonly HashSet<(Guid Connection, Type Source)> rejectedSources = [];
     private readonly HashSet<string> manualFaults = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> warnings = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<PropertyLink> propertyLinks = [];
@@ -88,7 +91,7 @@ public sealed partial class EntityOutputSystem
     }
     public IReadOnlyList<LevelOutputConnection> Connections => connections;
     public int PendingCount => pending.Count;
-    public int IsolatedCount => isolated.Count + manualFaults.Count;
+    public int IsolatedCount => isolated.Count + rejectedSources.Count + manualFaults.Count;
     // Owned by the level queue. Map changes reset subscriptions, not session globals.
     internal const int MaxGlobals = 4096;
     internal MapLoadReason LoadReason { get; set; }
@@ -144,6 +147,7 @@ public sealed partial class EntityOutputSystem
         entitiesByToken.Clear();
         authored.Clear();
         isolated.Clear();
+        rejectedSources.Clear();
         manualFaults.Clear();
         warnings.Clear();
         propertyLinks.Clear();
@@ -243,7 +247,18 @@ public sealed partial class EntityOutputSystem
             var owner = Resolve(token);
             return owner == null ? [] : [owner];
         }
-        return Selector.FindAll(connection.Source);
+        if (isolated.Contains(connection.Id)) return [];
+        try
+        {
+            return Selector.FindAll(connection.Source);
+        }
+        catch (Exception error) when (error is NotSupportedException or ArgumentException)
+        {
+            // The non-backtracking matcher can reject an oversized pattern.
+            // This failure concerns the selector itself, independent of its members.
+            Isolate(connection.Id, error.Message);
+            return [];
+        }
     }
 
     private bool Exists(Entity entity)
@@ -301,12 +316,22 @@ public sealed partial class EntityOutputSystem
         // Bind runs both before and after controllers. Share a single name lookup within
         // this pass only, preserving factory order, duplicate names and layout scope.
         ILookup<string, Entity> names = null;
+        Dictionary<string, IEnumerable<Entity>> groups = null;
         IEnumerable<Entity> BindingSources(LevelOutputConnection connection)
         {
             string name = connection.Source;
-            if (runtimeOwners.ContainsKey(connection.Id) || EntitySelector.IsDynamic(name) ||
-                name.StartsWith('#') || name.StartsWith('@') || Guid.TryParse(name, out _))
+            if (runtimeOwners.ContainsKey(connection.Id) || name.StartsWith('#') || name.StartsWith('@') || Guid.TryParse(name, out _))
                 return Sources(connection);
+            if (EntitySelector.IsDynamic(name))
+            {
+                groups ??= new(StringComparer.Ordinal);
+                if (!groups.TryGetValue(name, out var sources))
+                {
+                    sources = Sources(connection);
+                    if (!isolated.Contains(connection.Id)) groups.Add(name, sources);
+                }
+                return sources;
+            }
 
             names ??= engine.Entities.Where(e => !string.IsNullOrEmpty(e.TargetName) && Selector.CanTarget(e))
                 .ToLookup(e => e.TargetName, StringComparer.OrdinalIgnoreCase);
@@ -331,7 +356,11 @@ public sealed partial class EntityOutputSystem
         foreach (var id in authored.Keys.Where(id => !Exists(authored[id])).ToArray())
             authored.Remove(id);
         if (propertyLinks.Count != 0)
-            names = null; // Applying startup properties can change the set of sources.
+        {
+            // Applying startup properties can change the set of sources.
+            names = null;
+            groups = null;
+        }
         foreach (var link in propertyLinks.ToArray())
         {
             var owner = Resolve(link.Owner);
@@ -381,7 +410,8 @@ public sealed partial class EntityOutputSystem
             {
                 if (isolated.Contains(connection.Id))
                     break;
-                if (subscriptions.ContainsKey((connection.Id, source)))
+                if (subscriptions.ContainsKey((connection.Id, source)) ||
+                    rejectedSources.Contains((connection.Id, source.GetType())))
                     continue;
                 try
                 {
@@ -392,7 +422,16 @@ public sealed partial class EntityOutputSystem
                     subscriptions.Add((connection.Id, source), new(source, output, handler));
                     Token(source);
                 }
-                catch (Exception error) { Isolate(connection.Id, error.GetBaseException().Message); }
+                catch (Exception error)
+                {
+                    var type = source.GetType();
+                    string reason = error.GetBaseException().Message;
+                    if (runtimeOwners.ContainsKey(connection.Id))
+                        Isolate(connection.Id, reason);
+                    else if (rejectedSources.Add((connection.Id, type)))
+                        WarnOnce($"source|{connection.Id}|{type.FullName}",
+                            $"Connection {connection.Id}: {connection.Source}.{connection.Output} isolated for {type.Name}: {reason}");
+                }
             }
         }
     }
@@ -444,7 +483,7 @@ public sealed partial class EntityOutputSystem
             return [];
         string token = Token(source);
         return connections.Where(connection => connection.Output.Equals(output, StringComparison.OrdinalIgnoreCase) &&
-            !isolated.Contains(connection.Id) && !legacyConsumed.Contains(connection.Id) &&
+            !isolated.Contains(connection.Id) && !rejectedSources.Contains((connection.Id, source.GetType())) && !legacyConsumed.Contains(connection.Id) &&
             (connection.FireLimit < 0 || fireCounts.GetValueOrDefault((connection.Id, token)) < connection.FireLimit) &&
             Sources(connection).Any(entity => ReferenceEquals(entity, source)));
     }
@@ -459,7 +498,7 @@ public sealed partial class EntityOutputSystem
 
     private void Queue(Guid id, Entity source, Entity activator, object value, bool hasValue, bool forwardCaller)
     {
-        if (isolated.Contains(id) || !Exists(source))
+        if (isolated.Contains(id) || !Exists(source) || rejectedSources.Contains((id, source.GetType())))
             return;
         var connection = connectionsById.GetValueOrDefault(id);
         if (connection == null)

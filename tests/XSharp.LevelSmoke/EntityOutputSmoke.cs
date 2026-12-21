@@ -13,6 +13,10 @@ internal static class EntityOutputSmoke
         source.TargetName = "native_io_source";
         source.Interval = int.MaxValue;
         source.Spawn();
+        // A differently typed member shares the source name but cannot fire
+        // OnTimer. Both the save and movie must retain the timer's delayed work.
+        LogicalRelay other = engine.Entities.Create<LogicalRelay>(new { TargetName = source.TargetName });
+        other.Spawn();
         LogicalTimer target = engine.Entities.Create<LogicalTimer>();
         target.TargetName = "native_io_target";
         target.Interval = int.MaxValue;

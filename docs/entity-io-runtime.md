@@ -23,6 +23,9 @@ engine.fire_input('switch', 'FireUser2')
 
 The connection format is `output target:input:parameter:delay:max-fires`.
 Comma-separated and Source's ESC-delimited action fields are also accepted.
+When fields are separated by ESC (character 27), commas and colons inside
+a field are literal. This lets a script pass a message such as `room: west, slot: 2`
+to `point_console.SetMessage` without altering its text.
 A missing input means `Use` (which the recipient must expose); missing delay is
 zero and missing count is unlimited. Zero count is also unlimited, matching the
 SDK parser. An empty parameter inherits the output payload. Use the authored
@@ -57,6 +60,17 @@ C# callers can use `entity.AddOutput(text)` or the owning
 `EntityOutputSystem.AddOutput(entity, text)`, whose result reports acceptance.
 Run a menu/layout callback in its existing I/O scope when invoking entity APIs;
 independent C# callers can address that layout's I/O system explicitly.
+
+## Shared source names
+
+Connections loaded by source name or wildcard can include emitters of
+different classes. A relay sharing a timer's name cannot suppress the
+timer's `OnTimer` actions. XSharp checks each class independently, reports
+incompatibility once per class and connection, and retains queued work
+when group membership changes. Wildcard results are reused within one
+binding pass and refreshed after startup property changes. The packaged
+`--entity-io` test uses a shared timer and relay name during save restoration
+and movie playback.
 
 ## Declared data properties
 
