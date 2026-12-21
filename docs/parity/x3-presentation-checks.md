@@ -107,13 +107,35 @@ dotnet run --project EnemyExtractor -c Release -- --rom <X3-USA.sfc> --x3-ride-a
   selects a loop within the action. Selector $1A shares the last entry
   of $03. The suspended Chimera uses image $12, 57 by 60, pivot (28, 21).
 
+### Station selector and deployment
+
+- $03:D70D calls $03:DAB2 to allocate five effect objects ($11).
+  $02:F481 uses group $3E, with assemblies at $0D:9812 and scripts at
+  $3F:9784. The stage 01 load at $08:8928 selects graphics $3B with
+  palette $1C ($0C:B0E0). $08:DABF places eight tiles on each of two
+  rows with a 16-tile stride.
+- $06:D9DA places four icons at Y offsets -72, -48, -24 and 0. The
+  signed window offset plus 16 places their centers 72 pixels to either
+  side of the station. $02:F503 checks the inventory mask at $06:D9E8.
+  The cursor alternates image $10 with $13, $11 or $12 every eight
+  updates. $02:F514 advances the script even while hidden and restarts
+  it on a row change. Only the drawing depends on station byte $3A.
+- $03:D88C and $03:DB86 write inclusive window endpoints. The selector
+  opens to 33 by 103 pixels. The three-pixel beam rises two lines per
+  tick and expands to 63 pixels across. $03:DB11 configures the color
+  window and masks OBJ pixels inside the beam. $03:DB75 varies the low
+  three green bits with $09CC. The contraction keeps the last color
+  through the final single-pixel column. The renderer draws the uniform
+  band after the actors so a newly spawned vehicle cannot cover it.
+
 X3RideArmorArtTests checks script boundaries and loops. With the supplied
-image it also checks the packed data and compares all 217 decoded frames
+image it also checks the packed data and compares all 237 decoded frames
 against SpriteExtractor.Compose, including transparent pixels and pivots.
+LevelSmoke --ride-armor-station samples the DX9 render target for two
+selector phases eight ticks apart and checks the beam across the cockpit.
 The two station probes and the hanger probe exercise vehicle selection
-and gameplay. These checks do not verify final PPU compositing, pilot
-overlays, the station selector, beam, projectiles or exact action timing
-against a recorded playthrough.
+and gameplay. Full PPU compositing, pilot overlays, projectiles and exact
+action timing against a recorded playthrough remain unverified.
 
 ## Blast Hornet roof support
 

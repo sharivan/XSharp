@@ -6,7 +6,6 @@ using XSharp.Engine.Graphics;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
-using RectangleF = XSharp.Math.Geometry.RectangleF;
 
 namespace XSharp.Engine.Entities.Objects;
 
@@ -17,7 +16,7 @@ public enum StationPhase
 
 /// <summary>X3 event 2F. The camera column and physical deck are independent.</summary>
 [Entity("func_ride_armor_station")]
-public sealed class RideArmorStation : Sprite
+public sealed class RideArmorStation : Sprite, ISceneOverlayEntity
 {
     private const string Sheet = nameof(RideArmorStation);
     [Property] public Vector StationCenter { get; set; }
@@ -27,6 +26,8 @@ public sealed class RideArmorStation : Sprite
     public bool Disabled { get; internal set; }
     private int timer;
     private int approachAge;
+    private int cursorAge;
+    private byte releaseClock;
     private Keys previousKeys;
     private EntityReference cameraFocus;
     private bool confirmed;
@@ -61,6 +62,9 @@ public sealed class RideArmorStation : Sprite
         KillOnOffscreen = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         CheckTouchingEntities = Static = Invincible = true;
         CollisionData = CollisionData.SOLID;
+        // $03:D6DB initializes $34 once, not on each activation.
+        Selection = (Engine.Player?.MountedVehicle as ChimeraRideArmor)?.Model ?? RideArmorModels.Chimera;
+        cursorAge = 0;
         Phase = StationPhase.Ready;
     }
 
@@ -107,7 +111,11 @@ public sealed class RideArmorStation : Sprite
         }
 
         user = Engine.Entities.GetReferenceTo(player);
-        Selection = RideArmorModels.Chimera;
+        if ((Inventory & Selection) == 0)
+        {
+            Selection = RideArmorModels.Chimera;
+            cursorAge = 0;
+        }
         confirmed = false;
         approachAge = 0;
         Enter(StationPhase.Centering, armor == null ? 0 : 20);
@@ -151,6 +159,8 @@ public sealed class RideArmorStation : Sprite
             return;
         }
 
+        // Effect $11 advances while hidden. A row change restarts its script.
+        cursorAge = (cursorAge + 1) & 15;
         var armor = player.MountedVehicle as ChimeraRideArmor;
         Sprite body = (Sprite)armor ?? player;
         if (Phase == StationPhase.Ready)
@@ -231,8 +241,12 @@ public sealed class RideArmorStation : Sprite
                 else if (edge.HasUp() || edge.HasDown())
                 {
                     var next = Navigate(Selection, Inventory, !edge.HasUp());
-                    if (next != Selection) Play(0x1C);
-                    Selection = next;
+                    if (next != Selection)
+                    {
+                        Play(0x1C);
+                        Selection = next;
+                        cursorAge = 1;
+                    }
                 }
                 break;
             case StationPhase.Closing:
@@ -246,16 +260,22 @@ public sealed class RideArmorStation : Sprite
                 else timer -= 2;
                 break;
             case StationPhase.Clearing:
-                if (--timer == 0) Enter(StationPhase.Loading, 120);
+                // $03:DA02 and $03:DA0F precede the 120-tick load.
+                if (--timer == 0) Enter(StationPhase.Loading, 122);
                 break;
             case StationPhase.Loading:
                 if (--timer == 0) Deploy(player, armor);
                 break;
             case StationPhase.Deploying:
-                if (--timer == 0) Enter(StationPhase.Releasing, 31);
+                if (--timer == 0)
+                {
+                    releaseClock = player.X3LogicCounter;
+                    Enter(StationPhase.Releasing, 31);
+                }
                 break;
             case StationPhase.Releasing:
-                if (--timer == 0) Release();
+                // $03:DA7B waits for the signed timer to become negative.
+                if (--timer < 0) Release();
                 break;
         }
     }
@@ -293,40 +313,71 @@ public sealed class RideArmorStation : Sprite
         Enter(StationPhase.Deploying, 60);
     }
 
-    // Temporary letter display. Each row shows an unlocked module and the selected cursor.
-    private static readonly string[] Symbols = { "74447", "55655", "55755", "74744" };
-
-    public override void Render(IRenderTarget target)
+    // $03:D88C and $03:DB86 write inclusive left/right pairs for each scanline.
+    // The rows are identical across each active band, so one rectangle suffices.
+    internal static (int Left, int Top, int Width, int Height) Window(
+        StationPhase phase, int timer, int offset, int deckY)
     {
-        base.Render(target);
-        if (Phase is < StationPhase.Opening or > StationPhase.Releasing) return;
-        var at = Origin.RoundToFloor() - Engine.Camera.LeftTop.RoundToFloor();
-        float scale = Engine.AnimationDrawScale;
-        void Fill(int x, int y, int w, int h, Color color) =>
-            Engine.FillRectangle(new RectangleF(x * scale, y * scale, w * scale, h * scale), color);
-
-        int cx = at.X.Floor(), cy = at.Y.Floor();
-        if (Phase >= StationPhase.Beam)
+        if (phase is StationPhase.Opening or StationPhase.Selecting or StationPhase.Closing)
         {
-            int top = Phase == StationPhase.Beam ? timer : 0;
-            if (cy - 8 > top) Fill(cx - 1, top, 2, cy - 8 - top, Color.Cyan);
-            return;
+            int radius = phase switch
+            {
+                StationPhase.Opening => 52 - timer,
+                StationPhase.Closing => timer - 2,
+                _ => 51
+            };
+            return radius < 0 ? default : (offset, deckY - 28 - radius, 33, radius * 2 + 1);
         }
-        int left = cx + SelectorOffsetX, middle = cy - 36;
-        int height = Phase == StationPhase.Opening ? 52 - timer : Phase == StationPhase.Closing ? timer : 52;
-        if (height <= 0) return;
-        Fill(left, middle - height, 32, height * 2, Color.Black);
-        for (int i = 0; i < 4; i++)
+
+        if (phase == StationPhase.Clearing && timer == 30) return (-1, 0, 3, deckY);
+        if (phase == StationPhase.Beam)
+            return timer >= deckY ? default : (-1, timer, 3, deckY - timer);
+        int halfWidth = phase switch
         {
-            var bit = (RideArmorModels)(1 << i);
-            int y = middle - 46 + i * 26;
-            if (y < middle - height || y + 15 > middle + height || (Inventory & bit) == 0) continue;
-            bool selected = bit == Selection;
-            if (selected) Fill(left + 2, y - 2, 28, 19, Color.Cyan);
-            for (int row = 0; row < 5; row++)
-                for (int column = 0; column < 3; column++)
-                    if (((Symbols[i][row] - '0') & (4 >> column)) != 0)
-                        Fill(left + 11 + column * 3, y + row * 3, 3, 3, selected ? Color.Black : Color.White);
+            StationPhase.Clearing => 31 - timer,
+            StationPhase.Loading or StationPhase.Deploying => 31,
+            StationPhase.Releasing => timer,
+            _ => -1
+        };
+        return halfWidth < 0 ? default : (-halfWidth, 0, 2 * halfWidth + 1, deckY + 1);
+    }
+
+    // $03:DB11 sets CGWSEL=$90, CGADSUB=$7F. Inside the window the main
+    // color is clipped to black, so fixed color addition is not halved.
+    internal static Color BeamColor(byte clock, bool expanding)
+    {
+        int green = expanding ? 24 | (clock & 7) : 24;
+        return new Color(198, green << 3 | green >> 2, 0);
+    }
+
+    // The SNES color window also covers OBJ pixels, including the newly deployed armor.
+    public void RenderSceneOverlay(IRenderTarget target)
+    {
+        if (!Visible || Phase is < StationPhase.Opening or > StationPhase.Releasing) return;
+
+        var at = Origin.RoundToFloor();
+        var top = Engine.Camera.LeftTop.Y.Floor();
+        var band = Window(Phase, timer, SelectorOffsetX, at.Y.Floor() - top - 8);
+        if (band.Width > 0 && band.Height > 0)
+        {
+            var color = Phase < StationPhase.Beam ? Color.Black :
+                BeamColor(Phase == StationPhase.Releasing ? releaseClock : Engine.Player.X3LogicCounter,
+                    Phase > StationPhase.Beam && !(Phase == StationPhase.Clearing && timer == 30));
+            Engine.FillRectangle(new Box(at.X + band.Left, top + band.Top, band.Width, band.Height), color);
+        }
+
+        // $02:F481 gates the five OBJ effects on station byte $3A.
+        if (Phase != StationPhase.Selecting) return;
+        var frames = SpriteSheet.GetFrameSequence("StationSelector");
+        for (int i = 0; i < Engine.RideArmorRows.Length; i++)
+        {
+            var model = (RideArmorModels)(1 << i);
+            if ((Inventory & model) == 0) continue;
+            var row = Engine.RideArmorRows[i];
+            var point = at + (SelectorOffsetX + 16, row.Y);
+            CurrentAnimation.Render(target, frames[row.Icon], point);
+            if (model == Selection)
+                CurrentAnimation.Render(target, frames[row.Cursor[cursorAge]], point);
         }
     }
 }

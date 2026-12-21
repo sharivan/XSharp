@@ -521,8 +521,10 @@ hitbox for solid sprite contacts, including the offset between X's
 terrain and sprite boxes. The station stays available after its
 activation column scrolls away. On foot, a live vehicle blocks entry.
 A pilot can drive onto the deck to change the current model. The
-selector begins with Chimera and handles shot before jump, then up
-before down. Jump cancels. After either exit, 03:D955 waits for both
+selector initializes once at 03:D6DB with Chimera or the mounted
+model. It retains its row across cancellation and re-entry, handles
+shot before jump, then up before down. Jump cancels. After either exit,
+03:D955 waits for both
 a cleared platform and horizontal separation before rearming.
 
 03:D821 and 03:D91E use 52-count transitions. Confirmation starts
@@ -534,10 +536,12 @@ during this sequence and preserves vehicle identity on a model change.
 Vehicle failure disables the station and X3 movie import reads 1FE1
 bit 2 independently of the permanent 1FD7 module mask.
 
-Remaining comparisons include camera transitions,
-the exact dispatch boundary of the beam and vehicle slot, intermediate
-savestate restoration, selector graphics, beam and HDMA. The deck and
-vehicle now use X3 assemblies. The following sections cover movement and attacks
+The deck, selector and vehicle use X3 assemblies. The selector and
+deployment beam draw after the world and before the HUD. See
+[the X3 presentation checks](../parity/x3-presentation-checks.md) for
+the window data and pixel tests. Camera transitions, the exact dispatch
+boundary of the beam and vehicle slot, intermediate savestate restoration
+and full PPU comparison remain open. The following sections cover movement and attacks
 for each model. Current checks cover placement and interaction separately
 from complete movie parity.
 

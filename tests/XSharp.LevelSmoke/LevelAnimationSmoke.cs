@@ -17,7 +17,75 @@ using XSharp.Gameplay.X2;
 
 internal static class LevelAnimationSmoke
 {
-    internal static int RunStation(BaseEngine engine, Action<XSharp.Engine.Keys> input)
+    private static bool CheckStationPixels(BaseEngine engine, RideArmorStation station, string? capture)
+    {
+        using var surface = ((DX9Engine)engine).Device.GetRenderTarget(0);
+        using var stream = SharpDX.Direct3D9.Surface.ToStream(surface, SharpDX.Direct3D9.ImageFileFormat.Png);
+        if (capture != null)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(capture)!);
+            using var output = File.Create(capture);
+            stream.CopyTo(output);
+            stream.Position = 0;
+        }
+        using var image = new System.Drawing.Bitmap(stream);
+        var center = station.StationCenter - engine.Camera.LeftTop.RoundToFloor();
+        int x = center.X.Floor() + station.SelectorOffsetX + 16;
+        int y = center.Y.Floor() - 72;
+        int Pixel(int px, int py) => image.GetPixel((2 * px + 1) * image.Width / 512,
+            (2 * py + 1) * image.Height / 448).ToArgb() & 0xFFFFFF;
+
+        // SHA-256 over 16x16 RGB cells, in row order, from X3 group $3E
+        // images 00 and 08 on black. The cursor leaves the center untouched.
+        bool arrow = false;
+        var bytes = new byte[16 * 16 * 3];
+        for (int row = 0; row < 4; row++)
+        {
+            int offset = 0;
+            for (int dy = -8; dy < 8; dy++)
+            for (int dx = -8; dx < 8; dx++)
+            {
+                int rgb = Pixel(x + dx, y + 24 * row + dy);
+                bytes[offset++] = (byte)(rgb >> 16);
+                bytes[offset++] = (byte)(rgb >> 8);
+                bytes[offset++] = (byte)rgb;
+            }
+            string actual = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes));
+            // The lower arrow of cursor $13 extends into the next (locked) cell.
+            if (row == 1 && actual == "132120f484fad7fad025a2dd13ccc8f3a6eb0c86942d7f846540b4c450d0da08")
+            {
+                arrow = true;
+                continue;
+            }
+            string expected = row switch
+            {
+                0 => "b594b319f2af5810ac7d18bde92add16b7c2d28ddbde084068e2458e0dad627a",
+                2 => "36ddfab04a3de0c6a621c09b206c67cfa0f9b65ab7606874a6bdc587082cbb32",
+                _ => "ef115a0e0c15cdc41958ca46b5b14b456115f4baec5e3ca68599d2a8f435e3b8"
+            };
+            Require(actual == expected, $"Station row {row} at {x},{y + 24 * row} has RGB hash {actual}.");
+        }
+        return arrow;
+    }
+
+    private static void CheckDeploymentPixels(BaseEngine engine, RideArmorStation station)
+    {
+        using var surface = ((DX9Engine)engine).Device.GetRenderTarget(0);
+        using var stream = SharpDX.Direct3D9.Surface.ToStream(surface, SharpDX.Direct3D9.ImageFileFormat.Png);
+        using var image = new System.Drawing.Bitmap(stream);
+        var center = station.StationCenter - engine.Camera.LeftTop.RoundToFloor();
+        // $03:DB86 masks the cockpit too, even when a new vehicle was spawned last.
+        for (int x = center.X.Floor() - 31; x <= center.X.Floor() + 31; x++)
+        {
+            int y = center.Y.Floor() - 39;
+            var color = image.GetPixel((2 * x + 1) * image.Width / 512, (2 * y + 1) * image.Height / 448);
+            Require(color.R == 198 && color.G >= 198 && color.B == 0,
+                $"Deployment beam at {x},{y} exposed {color}.");
+        }
+    }
+
+    internal static int RunStation(BaseEngine engine, Action<XSharp.Engine.Keys> input,
+        Action<Action?> beforePresent, string? capture)
     {
         void Drive(XSharp.Engine.Keys keys, int frames = 1)
         {
@@ -27,6 +95,23 @@ internal static class LevelAnimationSmoke
         Drive(XSharp.Engine.Keys.NONE, 300);
         static string Describe(IEnumerable<X3RideArmorShot> shots) => string.Join(", ", shots.Select(s =>
             $"{s.Model} id={s.NativeWeaponIndex} pos={s.Origin} vel={s.Velocity} hp={s.Damage} box={s.Hitbox}"));
+
+        // Present catches device exceptions. Propagate readback failures to the test runner.
+        void CheckPresentation(Action check)
+        {
+            bool called = false;
+            Exception? error = null;
+            beforePresent(() =>
+            {
+                called = true;
+                try { check(); }
+                catch (Exception e) { error = e; }
+            });
+            try { Drive(XSharp.Engine.Keys.NONE); }
+            finally { beforePresent(null); }
+            if (error != null) throw new InvalidOperationException("Station readback failed.", error);
+            Require(called, "No station frame was presented.");
+        }
 
         var station = engine.Entities.OfType<RideArmorStation>().Single();
         var player = engine.Player;
@@ -47,6 +132,8 @@ internal static class LevelAnimationSmoke
         player.Origin = center + (-12, -54);
         player.NoClip = false;
         Drive(XSharp.Engine.Keys.NONE, 40);
+        Require(station.SpriteSheet.GetFrameSequence("StationSelector") is { Count: 20 },
+            "Missing X3 station icons and cursor assemblies.");
         Require(station.CurrentAnimation.CurrentFrameBoundingBox.Width == 96 &&
             station.CurrentAnimation.CurrentFrameBoundingBox.Height == 24, "Expected the 18-part station deck.");
         Require(station.Alive && station.Origin == center && station.Phase == StationPhase.Ready &&
@@ -124,6 +211,10 @@ internal static class LevelAnimationSmoke
             frog.Origin = center + (0, -40);
             frog.Velocity = Vector.NULL_VECTOR;
             Wait(StationPhase.Selecting, 120);
+            Require(station.Selection == RideArmorModels.Frog, "Lost the current Frog selection.");
+            Drive(XSharp.Engine.Keys.UP);
+            Drive(XSharp.Engine.Keys.NONE);
+            Drive(XSharp.Engine.Keys.UP);
             Drive(XSharp.Engine.Keys.SHOT);
             Wait(StationPhase.WaitingForExit, 440);
             Require(frog.Model == RideArmorModels.Chimera, "Failed to replace Frog.");
@@ -162,7 +253,11 @@ internal static class LevelAnimationSmoke
         Drive(XSharp.Engine.Keys.DOWN, 52);
         Require(station.Phase == StationPhase.Selecting && player.InputLocked &&
             station.Selection == RideArmorModels.Chimera, "Wrong initial station selection.");
-        Drive(XSharp.Engine.Keys.NONE);
+        bool arrow = false, alternate = false;
+        CheckPresentation(() => arrow = CheckStationPixels(engine, station, capture));
+        Drive(XSharp.Engine.Keys.NONE, 7);
+        CheckPresentation(() => alternate = CheckStationPixels(engine, station, null));
+        Require(arrow != alternate, "Expected the cursor arrow to alternate every eight updates.");
         Drive(XSharp.Engine.Keys.DOWN);
         Require(station.Selection == RideArmorModels.Hawk, "Did not skip Kangaroo.");
         Drive(XSharp.Engine.Keys.JUMP);
@@ -185,12 +280,16 @@ internal static class LevelAnimationSmoke
         Require(station.Phase == StationPhase.Opening && player.Standing && player.Direction == Direction.RIGHT,
             "Station did not open facing right after a stationary sample.");
         Wait(StationPhase.Selecting, 120);
-        Drive(XSharp.Engine.Keys.DOWN);
+        Require(station.Selection == RideArmorModels.Hawk, "Cancel reset the native row.");
         Drive(XSharp.Engine.Keys.SHOT);
         Wait(StationPhase.Deploying, 325);
         Require(player.MountedVehicle is ChimeraRideArmor { Model: RideArmorModels.Hawk } &&
             player.Origin.RoundToFloor() == center + (0, -39), $"Deployment failed at {player.Origin}.");
-        Wait(StationPhase.WaitingForExit, 91);
+        CheckPresentation(() => CheckDeploymentPixels(engine, station));
+        Drive(XSharp.Engine.Keys.NONE, 90);
+        Require(station.Phase == StationPhase.Releasing, "Lost the final one-pixel beam.");
+        Drive(XSharp.Engine.Keys.NONE);
+        Require(station.Phase == StationPhase.WaitingForExit, "Station held the pilot after the beam.");
         Drive(XSharp.Engine.Keys.NONE, 4);
         Require(player.MountedVehicle is ChimeraRideArmor { Landed: true } && !player.EncounterHeld,
             "Vehicle was not released on the deck.");
@@ -248,6 +347,8 @@ internal static class LevelAnimationSmoke
         Require(vehicle.Origin.X == center.X + 9 - FixedSingle.FromSubpixels(0x130) &&
             vehicle.Direction == Direction.LEFT, $"Station vehicle did not walk left, {vehicle.Origin}.");
         Wait(StationPhase.Selecting, 96);
+        Require(station.Selection == RideArmorModels.Hawk, "Reentry did not preserve Hawk.");
+        Drive(XSharp.Engine.Keys.UP);
         Drive(XSharp.Engine.Keys.SHOT | XSharp.Engine.Keys.JUMP);
         Wait(StationPhase.WaitingForExit, 430);
         Require(vehicle.Model == RideArmorModels.Chimera && vehicle.Rider == player &&

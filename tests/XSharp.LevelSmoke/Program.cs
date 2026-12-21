@@ -250,7 +250,8 @@ internal static class Program
                 return 0;
             }
             if (args.Contains("--ride-armor-station"))
-                return LevelAnimationSmoke.RunStation(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
+                return LevelAnimationSmoke.RunStation(engine, keys => ((ScriptedLevelEngine)engine).Input = keys,
+                    callback => ((ScriptedLevelEngine)engine).BeforePresent = callback, capturePath);
             if (args.Contains("--chimera"))
                 return LevelAnimationSmoke.RunChimera(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--ride-armor-module"))

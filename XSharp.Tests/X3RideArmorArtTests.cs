@@ -20,6 +20,17 @@ public sealed class X3RideArmorArtTests
     {
         var art = new RideArmorArt(new MemoryStream(Packet()));
         Assert.Equal(["Chimera", "Kangaroo", "Hawk", "Frog"], art.Vehicles.Select(v => v.Name));
+        Assert.Equal(20, art.Selector.Frames.Length);
+        for (int row = 0; row < 4; row++)
+        {
+            var entry = art.Rows[row];
+            Assert.Equal(row * 24 - 72, entry.Y);
+            Assert.Equal(row * 4, entry.Icon);
+            int second = row == 0 ? 19 : row == 3 ? 18 : 17;
+            Assert.Equal(16, entry.Cursor.Length);
+            for (int tick = 0; tick < 16; tick++)
+                Assert.Equal(tick < 8 ? 16 : second, entry.Cursor[tick]);
+        }
         Check(RidePose.Fall, (0, 18), (300, 18));
         Check(RidePose.Walk, (4, 0), (5, 4), (20, 7), (21, 8), (41, 12), (42, 0), (425, 4));
         Check(RidePose.Jump, (3, 0), (4, 16), (7, 16), (8, 18), (60, 18));
@@ -62,6 +73,9 @@ public sealed class X3RideArmorArtTests
         // $08:DAC9 sends 12 tiles to the first row and six to the next row.
         byte[][] deck = Tiles(0x3C);
         Compare(art.Deck, 0x3F, 0x96, [.. deck[..12], .. new byte[4][], .. deck[12..]]);
+        // $08:DABF splits the 16 selector tiles over two OBJ rows.
+        byte[][] icons = Tiles(0x3B);
+        Compare(art.Selector, 0x3E, 0x1C, [.. icons[..8], .. new byte[8][], .. icons[8..]]);
         byte[][] common = Tiles(0x25);
         Compare(art.Vehicles[0], 0x1E, 0xE6, [.. common, .. Tiles(0x32)]);
         Compare(art.Vehicles[1], 0x22, 0x194, [.. common, .. Tiles(0x33)]);

@@ -11,7 +11,7 @@ public static class X3RideArmorResources
         using var stream = new MemoryStream();
         using var writer = new BinaryWriter(stream);
         writer.Write("X3RA"u8);
-        writer.Write((byte)1);
+        writer.Write((byte)2);
 
         // $02:E15C indexes the five-byte object descriptors with (event ID - 1).
         int station = rom.Profile.Sprites + 5 * (0x2F - 1);
@@ -39,6 +39,18 @@ public static class X3RideArmorResources
         if (scripts != 0x3FD589)
             throw new InvalidDataException("Unexpected station animation table.");
         writer.Write(rom.Read(scripts, 0x3FD722 - scripts));
+        // $03:DAB2 creates five effects ($11). $02:F4AB selects group
+        // $3E. $02:F54F looks up the dynamic tile and palette slots.
+        int selector = rom.Number(0x02F4B4);
+        int icons = rom.Number(0x02F550);
+        int table = rom.Number(0x3F8000 + 3 * selector, 3);
+        if (icons != rom.Number(0x02F556) || table != 0x3F9784)
+            throw new InvalidDataException("Unexpected station selector resources.");
+        int row = resources[icons].Where(r => r.Level == 1 && r.LoadSet == 1).Single().PaletteIndex;
+        WriteTiles(icons);
+        WriteGroup(selector, row, 20);
+        writer.Write(rom.Read(0x06D9DA, 22)); // Y offsets, icon selectors, masks and cursor selectors
+        writer.Write(rom.Read(table, 0x3F9816 - table));
         return stream.ToArray();
 
         void WriteTiles(int id, int modelUpload = 0)

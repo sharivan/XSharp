@@ -19,6 +19,9 @@ internal sealed class RideArmorArt
 {
     internal sealed record Frame(int X, int Y, int Width, int Height, int[] Pixels);
     internal sealed record Group(string Name, Frame[] Frames);
+    internal sealed record SelectorRow(int Y, int Icon, int[] Cursor);
+    internal Group Selector { get; }
+    internal SelectorRow[] Rows { get; }
     internal Group Deck { get; }
     internal Group[] Vehicles { get; }
     internal byte[] Scripts { get; }
@@ -26,7 +29,7 @@ internal sealed class RideArmorArt
     internal RideArmorArt(Stream source)
     {
         using var reader = new BinaryReader(source, System.Text.Encoding.UTF8, true);
-        if (reader.ReadUInt32() != 0x41523358 || reader.ReadByte() != 1)
+        if (reader.ReadUInt32() != 0x41523358 || reader.ReadByte() != 2)
             throw new InvalidDataException("Unknown Ride Armor format.");
 
         Deck = ReadGroup("Original", 1, ReadTiles());
@@ -34,6 +37,23 @@ internal sealed class RideArmorArt
         Vehicles = [ReadVehicle("Chimera"), ReadVehicle("Kangaroo"), ReadVehicle("Hawk"), ReadVehicle("Frog")];
         Scripts = new byte[0x3FD722 - 0x3FD589];
         source.ReadExactly(Scripts);
+
+        Selector = ReadGroup("StationSelector", 20, ReadTiles());
+        Span<byte> table = stackalloc byte[22];
+        source.ReadExactly(table);
+        Span<byte> scripts = stackalloc byte[0x3F9816 - 0x3F9784];
+        source.ReadExactly(scripts);
+        Rows = new SelectorRow[4];
+        for (int row = 0; row < Rows.Length; row++)
+        {
+            if (table[14 + row] != 1 << row)
+                throw new InvalidDataException("Unexpected Ride Armor inventory mask.");
+            int[] cursor = new int[16];
+            for (int tick = 0; tick < cursor.Length; tick++)
+                cursor[tick] = Image(scripts, table[18 + row], tick);
+            Rows[row] = new(BinaryPrimitives.ReadInt16LittleEndian(table[(row * 2)..]),
+                Image(scripts, table[10 + row], 0), cursor);
+        }
 
         Group ReadVehicle(string name) => ReadGroup(name, 54, [.. chassis, .. ReadTiles()]);
 
@@ -101,9 +121,12 @@ internal sealed class RideArmorArt
         return new(-left, -top, width, height, pixels);
     }
 
-    internal static int Image(ReadOnlySpan<byte> scripts, RidePose selector, int age)
+    internal static int Image(ReadOnlySpan<byte> scripts, RidePose selector, int age) =>
+        Image(scripts, (int)selector, age);
+
+    private static int Image(ReadOnlySpan<byte> scripts, int selector, int age)
     {
-        int start = BinaryPrimitives.ReadUInt16LittleEndian(scripts.Slice(2 * (int)selector));
+        int start = BinaryPrimitives.ReadUInt16LittleEndian(scripts.Slice(2 * selector));
         int offset = start, elapsed = 0;
         while (true)
         {
@@ -127,6 +150,7 @@ internal sealed class RideArmorArt
 
 public abstract partial class BaseEngine
 {
+    internal RideArmorArt.SelectorRow[] RideArmorRows { get; private set; }
     internal byte[] RideArmorScripts { get; private set; }
 
     internal void PrecacheRideArmorArt()
@@ -134,7 +158,8 @@ public abstract partial class BaseEngine
         using var stream = OpenAssetForPrecache("Objects/X3/RideArmor.bin");
         var art = new RideArmorArt(stream);
         RideArmorScripts = art.Scripts;
-        Register(nameof(RideArmorStation), [art.Deck]);
+        RideArmorRows = art.Rows;
+        Register(nameof(RideArmorStation), [art.Deck, art.Selector]);
         Register(nameof(ChimeraRideArmor), art.Vehicles);
 
         void Register(string name, RideArmorArt.Group[] groups)
