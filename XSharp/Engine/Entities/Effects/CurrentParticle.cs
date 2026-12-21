@@ -70,9 +70,20 @@ public sealed class CurrentParticle : SpriteEffect
             return;
         }
         Origin += (Drift, 0);
-        SetCurrentAnimationByName("Original", Image((int)FrameCounter) - 7);
+        Present((int)FrameCounter, InView(Origin, Engine.Camera, 32));
+    }
+
+    internal void RestoreMotion(int completedMoves, bool visible)
+    {
+        RestoreImportedAge(completedMoves + 1);
+        if (completedMoves > 0) Present(completedMoves, visible);
+    }
+
+    private void Present(int moves, bool visible)
+    {
+        SetCurrentAnimationByName("Original", Image(moves) - 7);
         Animating = false;
-        Visible = InView(Origin, Engine.Camera, 32);
+        Visible = visible;
     }
 
     protected override void DoPhysics() { }

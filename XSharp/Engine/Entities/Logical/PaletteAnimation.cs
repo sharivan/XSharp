@@ -118,6 +118,11 @@ public sealed class PaletteAnimation : LogicalEntity
     {
         base.OnThink();
         if (!Enabled || data == null) return;
+        if (clock.Remaining == -1 && InitialDelay == 0)
+        {
+            clock.Reset(StartFrame, 0);
+            return;
+        }
         var player = Engine.Player;
         var point = GateByCamera ? Engine.Camera.LeftTop : player?.Origin ?? Vector.NULL_VECTOR;
         if (HorizontalOnly && clock.Started && RequireLivingPlayer && (player is not { Alive: true } || player.Health <= 0))
@@ -138,6 +143,29 @@ public sealed class PaletteAnimation : LogicalEntity
             else Kill();
             return;
         }
+        ApplyFrame(changed);
+    }
+
+    internal bool MatchesClock(int frame, int remaining, int destination, int count) =>
+        data != null && (uint)frame < data.Frames.Length && remaining > 0 && remaining <= data.Frames[frame].Duration &&
+        data.FirstColor * 2 == destination && data.Frames[frame].Colors.Length == count;
+
+    internal void RestoreClock(int frame, int remaining, bool pending)
+    {
+        if (remaining == 0)
+        {
+            Reset();
+            // A newly allocated controller consumes its first dispatch
+            // entering the spatial gate, before testing the player.
+            if (pending) clock.Reset(StartFrame, 1);
+            return;
+        }
+        clock.Restore(data, frame, remaining);
+        ApplyFrame(true);
+    }
+
+    private void ApplyFrame(bool changed)
+    {
         var foreground = Engine.ForegroundPalette;
         var background = Engine.BackgroundPalette;
         if (Engine.EntityLayout(this) is { } layout)

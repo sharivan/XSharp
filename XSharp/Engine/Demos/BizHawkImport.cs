@@ -225,7 +225,10 @@ namespace XSharp.Engine
                 RestoreX1CameraLocks(ram);
             }
             if (start.Game == OriginalGame.X3 && start.PlayerInitialized)
+            {
                 RestoreX3Terrain(ram);
+                RestoreX3SmallEffects(ram);
+            }
             RestartImportedCameraEvents(restored);
             if (enemies != null && start.PlayerInitialized)
                 RestoreX1DynamicLines(ram);

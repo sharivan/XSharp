@@ -302,6 +302,20 @@ try {
                             "--switch-level=$firstLevel", "--switch-level=$intro", "--switch-level=$level"
                         ) + $enemyAssets) @{ XSHARP_PLAYER = 'x3'; XSHARP_BUSTER = 'x3'; XSHARP_PHYSICS = 'x3' }
                     }
+                    if ($stage -eq 'X3/05' -and $env:XSHARP_TEST_X3_MOVIES) {
+                        foreach ($movie in 'Catfish Stage (heart tank)','Catfish Stage (climbing to body armor)',
+                            'Catfish Stage (neons to heart tank)','Tornado Fang') {
+                            $path = Join-Path $env:XSHARP_TEST_X3_MOVIES "$movie.bk2"
+                            $playback = @($level, '0', "--catfish-palette-movie=$path") + $enemyAssets
+                            if ($movie -ne 'Tornado Fang') { $playback += '--original-object-slots' }
+                            $label = $movie -replace '[^a-zA-Z]+','-'
+                            Invoke-PlayerStartupTest "catfish-palette-$label" $playback @{
+                                XSHARP_PLAYER = 'x3'
+                                XSHARP_BUSTER = 'x3'
+                                XSHARP_PHYSICS = 'x3'
+                            }
+                        }
+                    }
                     if ($option -eq 'current-field') {
                         foreach ($point in '1','2') {
                             Invoke-PlayerStartupTest "$name-checkpoint-$point" (@($level, $point, "--$option") + $enemyAssets) @{ XSHARP_PLAYER = 'x3' }

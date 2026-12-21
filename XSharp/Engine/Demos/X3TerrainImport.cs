@@ -23,10 +23,10 @@ public abstract partial class BaseEngine
             ushort address = (ushort)(slots.StartAddress + i * slots.SlotSize);
             if (!slots.Pool.IsVacant(i) || BinaryPrimitives.ReadUInt16LittleEndian(ram[address..]) != 0)
                 continue;
-            LogWarning($"Terrain slot {requested:X4} is occupied. Restoring in free slot {address:X4}.", "BizHawk");
+            LogWarning($"X3 slot {requested:X4} is occupied. Restoring in free slot {address:X4}.", "BizHawk");
             return address;
         }
-        LogWarning($"Terrain slot {requested:X4} is occupied and there is no common vacancy.", "BizHawk");
+        LogWarning($"X3 slot {requested:X4} is occupied and there is no common vacancy.", "BizHawk");
         return 0;
     }
 

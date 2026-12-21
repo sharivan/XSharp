@@ -91,6 +91,47 @@ internal static class LevelAnimationSmoke
         return 0;
     }
 
+    internal static int RunCatfishPaletteMovie(BaseEngine engine, string level, string path)
+    {
+        for (int i = 0; i < 1200; i++)
+        {
+            BaseEngine.RunSingleFrame();
+            if (engine.Player is { Alive: true, Dying: false, State: PlayerState.STAND }) break;
+        }
+        Require(engine.Player is { Alive: true, State: PlayerState.STAND },
+            $"Catfish startup ended in {engine.Player.State} at {engine.Player.Origin}.");
+        using var package = System.IO.Compression.ZipFile.OpenRead(level);
+        var movie = XSharp.Engine.Demos.Bk2MovieFile.Read(path);
+        engine.Demo.StartPartialPlayback(movie);
+        var ram = movie.BizHawk!.LowRam.Span;
+        var actors = engine.Entities.OfType<PaletteAnimation>().ToArray();
+        int matched = 0;
+        for (int slot = 0x1818; slot < 0x1D18; slot += 32)
+        {
+            var row = ram.Slice(slot, 32);
+            if (row[0] == 0 || row[1] != 4 || row[10] != 0x33 || row[11] is not (0x35 or 0x36)) continue;
+            string program = $"animations/palette-{row[11]:X2}.json";
+            var actor = actors.Single(a => a.Program == program && a.Alive && !a.MarkedToRemove);
+            int start = row[11] == 0x35 ? 0x8466 : 0x8497;
+            int frame = (System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(row[20..]) - start) / 3;
+            Require(actor.AnimationFrame == frame && actor.Remaining == row[19], $"Incorrect initial clock for {program}.");
+            using var input = package.GetEntry(program)!.Open();
+            var data = JsonSerializer.Deserialize<XSharp.Engine.Levels.PaletteAnimationData>(input)!;
+            var colors = data.Frames[frame].Colors;
+            for (int j = 0; j < colors.Length; j++)
+            {
+                var pixel = engine.ForegroundPalette.GetColor(data.FirstColor + j);
+                int word = pixel.R >> 3 | (pixel.G >> 3) << 5 | (pixel.B >> 3) << 10;
+                Require(word == (colors[j] & 0x7FFF), $"Color {j} not restored for {program}.");
+            }
+            matched++;
+        }
+        Require(matched == 2, "Expected two running Catfish palette programs.");
+        for (int i = 0; i < 5; i++) BaseEngine.RunSingleFrame();
+        Console.WriteLine("PASS Catfish palette clocks and foreground colors at movie start");
+        return 0;
+    }
+
     internal static int RunCurrentField(BaseEngine engine)
     {
         for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();

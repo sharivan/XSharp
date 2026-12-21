@@ -365,6 +365,20 @@ CurrentParticleTests covers pool pressure, RNG consumption, fractional
 reuse, the full pose cycle and expiry. LevelSmoke exercises the two motor
 states, both motors off, and save continuation of an existing particle.
 
+For an initialized X3 movie start, the importer scans the 40 small effect
+records from $1818 through $1D17 on maps containing a current emitter.
+The allocation signature at 39:BC14 includes effect $10, motion $08,
+selector $10 and a counter of $FF. After the first dispatch the selector
+is zero and group $1A points into 3F:AB50. The next update number is
+one plus the number of moves already made ($FF minus the counter).
+A zero counter therefore still permits the last displayed pose at sample
+zero. The next update retires the effect. The recorded visibility bit,
+fractional coordinates and horizontal speed survive import without a
+random draw. Repeat imports retire previously imported spray and keep
+unrelated slot owners. X3MovieCurrentTests exercises constructed WRAM
+records from these routines. No Giant Dam start was available in the
+six X3 movies reviewed.
+
 03:C7B3 group 3 allocates two 1A receivers using rows 12 and 11 at
 06:BE51 + 16 * index. They share 07:B9C5 and set separate flags at
 07:BA80. The map uses two func_breakable receivers with OnBreak wired

@@ -530,6 +530,17 @@ public sealed class NativeLevelAnimationTests
         Assert.Equal(2,native.RootElement.EnumerateArray().Count(e=>e.GetProperty("type").GetInt32()==3 && e.GetProperty("id").GetInt32()==0x0B));
     }
 
+    [SupportedRomFact(2)]
+    public void X3MoviePaletteInstructionDirectoryMatchesAllExportedSelectors()
+    {
+        var rom = File.ReadAllBytes(RomPath(2));
+        int start = rom.Length % 32768 + 5 * 32768;
+        var pointers = XSharp.Engine.BaseEngine.X3PaletteStarts;
+        Assert.Equal(104, pointers.Length);
+        for (int id = 0; id < pointers.Length; id++)
+            Assert.Equal(2 + System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(rom.AsSpan(start + id * 2)), pointers[id]);
+    }
+
     private static readonly string[] RomNames = ["ShittyDash.mmx", "BestGame.mmx", "ZeroIsJegue.mmx"];
     private static string RomPath(int game) => Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X" + (game + 1)) ??
         Path.Combine(Root, "XSharp/Assets/ROMs", RomNames[game]);

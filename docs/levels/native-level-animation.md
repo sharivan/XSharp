@@ -41,6 +41,35 @@ X3 `04:BC02/BC2D`. In particular, X3's script bank and color bank differ.
 Native BGR555 values are converted to engine palette colors; each tile bank's
 transparent entry remains transparent.
 
+### Restoring X3 palette programs at a movie start
+
+The BSNESv115+ adapter for X3 US reads running effect $33 records from
+$1818 in steps of $20. A placement may be well behind the current camera.
+Match the original integer coordinates and the exported program together.
+Two effects at (384, 2688) in Catfish use different programs at once.
+
+The dispatch at 02:FE6C enters the spatial gate in state 2 and runs the
+sequence in state 4. In state 0 the first update enters the gate. Bytes
+left in the clock and pointer by the previous slot owner do not apply.
+04:BC2D loads the two-byte header through the $05:8000 directory.
+The current instruction at +$14 must be an integral number of three-byte
+steps from that first instruction. Validate +$0F (destination byte),
++$18 (length) and +$13 (remaining updates) against the level program.
+Restore the clock and write the current colors before input sample zero.
+The ordinary gate then controls subsequent advances. The source directory
+test checks the first instruction addresses of all 104 entries through $67.
+
+For example, the heart-tank start contains $36 at $84A0 with 25 updates
+remaining and $35 at $846C with one. The latter loops on the next active
+update. X3MoviePaletteTests retains small fixtures for both programs.
+Set XSHARP_TEST_X3_MOVIES to a folder containing the Catfish heart tank,
+neons to heart tank and climbing to body armor movies, plus Tornado Fang
+and Frost Shield. The first four starts have running clocks. Frost Shield
+has a pending $35 placement. LevelSmoke --catfish-palette-movie=<path>
+checks both running clocks and all 19 foreground colors through the real
+partial playback entry point on X3/05. These are start-state checks only.
+They do not establish whole-scene or uninterrupted playback parity.
+
 ## Dynamic tile transfer lists
 
 The three level loaders use a stage/selector directory of relative offsets.
