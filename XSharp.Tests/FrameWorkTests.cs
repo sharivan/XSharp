@@ -37,6 +37,54 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Fact]
+    public void FrameWorkMapCellsMatchWorldLookupAcrossBlockAndSceneBoundaries()
+    {
+        StandingPlayer(PlayerPhysicsProfile.MegaManXStrict);
+        var layout = engine.World.ForegroundLayout;
+        foreach (int row in new[] { 0, 1, 2, 15, 16, 17, layout.MapRowCount - 1 })
+        foreach (int col in new[] { 0, 1, 2, 15, 16, 17, layout.MapColCount - 1 })
+            if (row < layout.MapRowCount && col < layout.MapColCount)
+                layout.AddMap(Functions.GetMapLeftTop(row, col), CollisionData.SOLID);
+
+        for (int row = 0; row < layout.MapRowCount; row++)
+        for (int col = 0; col < layout.MapColCount; col++)
+            Assert.Same(layout.GetMapFrom(Functions.GetMapLeftTop(row, col)), layout.GetMapAtCell(row, col));
+
+        Assert.Null(layout.GetMapAtCell(-1, 0));
+        Assert.Null(layout.GetMapAtCell(0, layout.MapColCount));
+        var corner = Functions.GetMapLeftTop(1, 0);
+        Assert.NotNull(layout.GetMapAtCell(1, 0));
+        layout.SetMapLocal(corner, null);
+        Assert.Null(layout.GetMapAtCell(1, 0));
+    }
+
+    [Fact]
+    public void FrameWorkWallAndWaterQueriesLeaveFloorPlacementsUntouched()
+    {
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManXStrict);
+        var box = new Box(64, 320 + Consts.WORLD_OFFSET.Y - 16, 16, 16);
+        var collider = new SpriteCollider(player, box, useCollisionPlacements: true);
+        var floor = (LanderCollisionChecker)typeof(SpriteCollider)
+            .GetField("downCollisionChecker", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(collider)!;
+        _ = collider.BlockedRight;
+        _ = collider.BlockedUp;
+        _ = collider.Underwater;
+        Assert.Empty(floor.Placements);
+        Assert.Equal(RightTriangle.EMPTY, collider.LandedSlope);
+        Assert.True(collider.Landed);
+        int count = floor.Placements.Count();
+        Assert.True(count > 0);
+        Assert.True(collider.LandedOnBlock);
+        Assert.Equal(count, floor.Placements.Count());
+        collider.Box = box + new Vector(0, -32);
+        Assert.Empty(floor.Placements);
+        Assert.False(collider.Landed);
+        collider.Box = box;
+        Assert.True(collider.Landed);
+        Assert.Equal(count, floor.Placements.Count());
+    }
+
+    [Fact]
     public void FrameWorkFloorQueriesDoNotScanWallsOrWaterUntilRequested()
     {
         var player = StandingPlayer(PlayerPhysicsProfile.MegaManXStrict);

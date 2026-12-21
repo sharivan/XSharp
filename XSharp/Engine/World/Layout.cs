@@ -147,6 +147,19 @@ public abstract partial class Layout(int sceneRowCount, int sceneColCount) : IRe
         return scene?.GetMapFrom(pos - GetSceneLeftTop(row, col));
     }
 
+    // Collision probes already have cell coordinates. Read the live scene so
+    // local edits and breakable replacements are visible on the next probe.
+    internal Map GetMapAtCell(int row, int col)
+    {
+        const int mapsPerScene = SIDE_BLOCKS_PER_SCENE * SIDE_MAPS_PER_BLOCK;
+        if ((uint)row >= (uint)MapRowCount || (uint)col >= (uint)MapColCount)
+            return null;
+
+        var scene = scenes[row / mapsPerScene, col / mapsPerScene];
+        var block = scene?[row % mapsPerScene / SIDE_MAPS_PER_BLOCK, col % mapsPerScene / SIDE_MAPS_PER_BLOCK];
+        return block?[row % SIDE_MAPS_PER_BLOCK, col % SIDE_MAPS_PER_BLOCK];
+    }
+
     public Block GetBlockFrom(Vector pos)
     {
         Cell tsp = GetSceneCellFromPos(pos);

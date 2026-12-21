@@ -63,44 +63,19 @@ public class PixelCollisionChecker : CollisionChecker
     protected override CollisionFlags GetCollisionBoxFlags()
     {
         Box box = TestBox.RoundOriginToFloor();
-        Cell start = GetMapCellFromPos(box.LeftTop);
-        Cell end = GetMapCellFromPos(box.RightBottom);
-
-        int startRow = start.Row;
-        int startCol = start.Col;
-
-        if (startRow < 0)
-            startRow = 0;
-
-        if (startRow >= World.ForegroundLayout.MapRowCount)
-            startRow = World.ForegroundLayout.MapRowCount - 1;
-
-        if (startCol < 0)
-            startCol = 0;
-
-        if (startCol >= World.ForegroundLayout.MapColCount)
-            startCol = World.ForegroundLayout.MapColCount - 1;
-
-        int endRow = end.Row;
-        int endCol = end.Col;
-
-        if (endRow < 0)
-            endRow = 0;
-
-        if (endRow >= World.ForegroundLayout.MapRowCount)
-            endRow = World.ForegroundLayout.MapRowCount - 1;
-
-        if (endCol < 0)
-            endCol = 0;
-
-        if (endCol >= World.ForegroundLayout.MapColCount)
-            endCol = World.ForegroundLayout.MapColCount - 1;
-
         CollisionFlags result = CollisionFlags.NONE;
-
         if (CheckWithWorld)
         {
-            foreach (var pose in World.ForegroundLayout.StaticPoses)
+            var layout = World.ForegroundLayout;
+            Cell start = GetMapCellFromPos(box.LeftTop);
+            Cell end = GetMapCellFromPos(box.RightBottom);
+            int lastRow = layout.MapRowCount - 1, lastCol = layout.MapColCount - 1;
+            int startRow = System.Math.Min(System.Math.Max(start.Row, 0), lastRow);
+            int startCol = System.Math.Min(System.Math.Max(start.Col, 0), lastCol);
+            int endRow = System.Math.Min(System.Math.Max(end.Row, 0), lastRow);
+            int endCol = System.Math.Min(System.Math.Max(end.Col, 0), lastCol);
+
+            foreach (var pose in layout.StaticPoses)
                 foreach (var obstacle in pose.PlacedBoxes)
                 {
                     var flags = TestCollision(obstacle, CollisionData.SOLID, box, ComputePlacements ? placements : null, ref slopeTriangle, IgnoreFlags);
@@ -110,8 +85,7 @@ public class PixelCollisionChecker : CollisionChecker
             {
                 for (int col = startCol; col <= endCol; col++)
                 {
-                    var mapPos = GetMapLeftTop(row, col);
-                    Map map = World.ForegroundLayout.GetMapFrom(mapPos);
+                    Map map = layout.GetMapAtCell(row, col);
                     if (map != null)
                     {
                         Box mapBox = GetMapBoundingBox(row, col);

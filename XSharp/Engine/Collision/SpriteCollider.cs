@@ -28,6 +28,7 @@ public class SpriteCollider
     private bool upMaskComputed;
     private bool rightMaskComputed;
     private bool innerMaskComputed;
+    private bool downMaskComputed;
 
     public Sprite Owner => owner;
 
@@ -171,7 +172,11 @@ public class SpriteCollider
 
     public CollisionFlags DownMaskFlags
     {
-        get;
+        get
+        {
+            EnsureFloorContact();
+            return field;
+        }
         private set;
     }
 
@@ -219,7 +224,11 @@ public class SpriteCollider
 
     public RightTriangle LandedSlope
     {
-        get;
+        get
+        {
+            EnsureFloorContact();
+            return field;
+        }
         private set;
     }
 
@@ -314,19 +323,22 @@ public class SpriteCollider
         rightCollisionChecker.Setup(RightCollider, horizontalIgnore, IgnoreSprites, checkCollisionWithWorld, checkCollisionWithSolidSprites, UseCollisionPlacements);
         innerCollisionChecker.Setup(box, CollisionFlags.NONE, IgnoreSprites, checkCollisionWithWorld, checkCollisionWithSolidSprites, UseCollisionPlacements);
 
-        UpdateFlags();
+        leftMaskComputed = upMaskComputed = rightMaskComputed = innerMaskComputed = downMaskComputed = false;
     }
 
-    private void UpdateFlags()
+    private void EnsureFloorContact()
     {
-        DownMaskFlags = downCollisionChecker.ComputeLandedState();
-        // A neighboring collision can add modifier bits to a valid slope.
-        // Keep the geometry in sync with the same test used by movement.
-        LandedSlope = LandedOnSlope ? downCollisionChecker.SlopeTriangle : RightTriangle.EMPTY;
+        if (downMaskComputed)
+            return;
 
-        // Keep the floor and its slope together. The other four probes are independent
-        // and their getters compute each at most once for this collider setup.
-        leftMaskComputed = upMaskComputed = rightMaskComputed = innerMaskComputed = false;
+        // A failed sweep can leave its own ignore flags and placements on the
+        // checker without changing Box. Probe the original feet with no mask.
+        downCollisionChecker.Setup(DownCollider, CollisionFlags.NONE, checkCollisionWithWorld,
+            checkCollisionWithSolidSprites, UseCollisionPlacements);
+        DownMaskFlags = downCollisionChecker.ComputeLandedState();
+        downMaskComputed = true;
+        // LandedOnSlope reads the flags above and accepts slope modifier bits.
+        LandedSlope = LandedOnSlope ? downCollisionChecker.SlopeTriangle : RightTriangle.EMPTY;
     }
 
     public void Translate(Vector delta)

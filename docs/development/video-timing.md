@@ -180,3 +180,52 @@ protects the old stream against reuse during playback replacement
 (`OutputRestartTests`). A remaining performance task is to isolate device
 turnaround from the game thread while keeping worker ownership, playback
 completion, format changes and pause/restore semantics intact.
+
+### Deferred floor contact and cell lookup
+
+A second X3 Hornet moving trace still sampled the two foot probes under
+`SpriteCollider.Box` when only testing a wall, ceiling or water. Assigning
+the box now invalidates all five masks. The first floor or slope query
+computes both the flags and their slope geometry together. This is scoped
+to that collider setup. Reassigning even an identical box must invalidate
+contact because a moving platform or map replacement can change the result.
+An unsuccessful sweep can also leave an ignore mask or placements behind,
+so a fresh floor query starts from DownCollider with no ignored flags.
+
+The pixel checker only computes map bounds for world collisions. A cell
+already has row and column indices. Reading the corresponding scene, block
+and map directly avoids converting it back into a world position and
+decomposing that position again. No map reference survives the lookup.
+`FrameWorkTests` covers the placement count, floor invalidation, cell
+boundaries and replacement of a placed map.
+
+A local Debug microbenchmark compared c6770ef3 with this change using the
+same test fixture and disabled JIT optimization in each engine. The fixture
+was `LadderGapPhysicsTests.StandingPlayer(MegaManXStrict)`. Each iteration
+assigned a 16 x 16 world collider at (64, 320 + WORLD_OFFSET.Y - 16) before
+each of three reads (Landed, BlockedLeft, Underwater). Four processes ran in
+A/B/B/A order, each with one warmup and five measured batches of 20,000
+iterations. Median process CPU time per batch went from 953 to 336 ms.
+Both versions returned 20,000 positive results per batch and allocated zero
+bytes on the measuring thread inside the loop. This measures the query
+cost in isolation. The Visual Studio debugger was detached.
+
+The hidden, muted DX11 Hornet probe ran twice per build in A/B/B/A
+order with the saved host window settings, synthetic tests disabled and
+240 presentations per segment. Each line lists VSync off, on and off.
+The first segment had the same start and end X in the first A/B pair.
+Later segments depend on progress during VSync.
+
+| Debug build | FPS | Worst frame (ms) | Bytes per frame |
+| --- | --- | --- | --- |
+| A (c6770ef3) | 59.74 / 58.13 / 59.27 | 34 / 50 / 65 | 72212 / 76237 / 75793 |
+| B (deferred floor) | 57.60 / 55.65 / 59.07 | 54 / 183 / 56 | 68960 / 71183 / 70474 |
+| B (deferred floor) | 56.90 / 54.39 / 59.09 | 78 / 79 / 79 | 68903 / 70597 / 70505 |
+| A (c6770ef3) | 48.35 / 55.01 / 58.49 | 132 / 73 / 80 | 72251 / 75516 / 75855 |
+
+Each software-paced segment completed 240 logical updates. Frame 710 of
+the first B run took 183.47 ms including 111.03 ms in synchronous audio
+calls, 0.81 ms in Present and no reported GC pause. Allocation fell in
+each segment. FPS varied across runs. A separate A run overlapped a test
+build and averaged 27.60 FPS in its first segment. These measurements
+do not isolate the cause of sustained slowdowns under F5.
