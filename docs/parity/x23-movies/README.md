@@ -381,8 +381,42 @@ A large camera teleport can jump over a column without scanning it.
 Keep the consecutive reference comparison at 537. No timer, movie or
 position correction is used in gameplay.
 
-The platform uses an existing elevator deck as temporary art. The native
-motor effect, Ride Armor passenger contacts and the video hold still need work.
+The deck still uses temporary art. The motor uses procedural exhaust.
+Original graphics, Ride Armor passenger contacts and the video hold remain open.
+
+### Vertical lift motor
+
+At departure $07:E60C calls $02:D859 once. The first vacant one of 40
+small records at $1818..1D17 receives effect $1E. Failure leaves the lift
+moving without exhaust. The lift stores the effect address at +3E. The
+child keeps the owner address at +1B and, after initialization, +1E.
+The driver at $00:F563 routes this effect through $00:F640 to $02:F730.
+
+$02:F73C initializes a script on the departure tick. The following ticks
+use $02:F763. The check at $02:D636 uses the previous motor position
+and current camera, with a 32-pixel margin. $04:B94A advances the script
+before $02:F79B copies the owner's integer coordinates. The effect retains
+its own position fractions. When the owner or link disappears the motor
+selects routine 04 and stops advancing. $02:F7C2 frees it on the next tick.
+
+| Direction | Script in assembly 41 | Images in order | Ticks per image |
+| --- | --- | --- | --- |
+| Up | 4 at $3F:9844 | 4, 5, 6 | 3 |
+| Down | 5 at $3F:984F | 7, 8 | 3 |
+
+The part records at $0F:B595..B5CD place exhaust eight pixels below the
+deck center. The upward envelope reaches 32 pixels wide and 24 pixels
+high. The downward envelope is 16 by 8. No visual identity is claimed.
+
+Catfish Stage (begin) allocates $1858 at 541. The visibility flag is set
+at 542 through 590. Routine 02 continues offscreen through 602. The lift
+releases $0D58 at 603, then the motor releases $1858 at 604. The optional
+capture tests check all these samples, including both directions of the
+link and the image timer. The partial importer matches the original owner
+before assigning a host slot, so a remapped deck still owns the right
+effect. The level smoke test verifies the first cycle and the first step
+after importing at 542. The upward cycle has source and controller tests
+but no equivalent live capture.
 
 ### Resuming a lift from X3 movie memory
 

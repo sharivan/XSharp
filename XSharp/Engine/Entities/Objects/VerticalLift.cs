@@ -1,5 +1,6 @@
 using System;
 using XSharp.Engine.Content;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Parity;
 using XSharp.Math.Fixed;
@@ -22,6 +23,7 @@ public sealed class VerticalLift : Sprite, IPlayerSolidContactSource
     [Property] public bool RequiresProgress { get; set; }
     [Property] public bool Locked { get; set; }
     public bool InTransit { get; private set; }
+    internal bool MotorActive => InTransit || retiring;
     public bool Returning { get; private set; }
     public int Delay { get; private set; }
     private int HalfWidth => Narrow ? 18 : 32;
@@ -30,6 +32,7 @@ public sealed class VerticalLift : Sprite, IPlayerSolidContactSource
     [Precache]
     internal static void Precache()
     {
+        Engine.PrecacheEntityAssets<VerticalLiftMotor>();
         // Reuse a deck from the engine's existing elevator sheet.
         var sheet = Engine.CreateSpriteSheet(nameof(VerticalLift), true, true);
         sheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource("Sprites.Objects.Boomer Kuwanger Elevator.png");
@@ -139,7 +142,11 @@ public sealed class VerticalLift : Sprite, IPlayerSolidContactSource
         if (!InTransit)
         {
             if (Delay > 0) Delay--;
-            else if (contact == Direction.DOWN && Travel != 0 && MayDepart()) InTransit = true;
+            else if (contact == Direction.DOWN && Travel != 0 && MayDepart())
+            {
+                InTransit = true;
+                VerticalLiftMotor.Start(this, (Travel > 0) != Returning);
+            }
             return;
         }
 

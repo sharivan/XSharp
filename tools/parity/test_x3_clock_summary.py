@@ -128,6 +128,36 @@ class X3ClockTests(unittest.TestCase):
         self.assertEqual(4, sample(602)[slot + 1])
         self.assertEqual(0, sample(603)[slot])
 
+    def test_catfish_lift_motor_tracks_the_deck_until_the_owner_releases_it(self):
+        if not os.environ.get("XSHARP_TEST_X3_CAPTURES"):
+            self.skipTest("X3 captures not configured")
+        folder = Path(os.environ["XSHARP_TEST_X3_CAPTURES"]) / "Catfish Stage (begin)"
+        scene = (folder / "scene-memory.bin").read_bytes()
+
+        def word(row, offset):
+            return int.from_bytes(row[offset:offset + 2], "little")
+
+        owner, effect = 0xD58, 0x1858
+        for frame in range(540, 605):
+            ram = memoryview(scene)[frame * 8192:(frame + 1) * 8192]
+            row = ram[effect:effect + 32]
+            self.assertEqual(541 <= frame <= 603, bool(row[0]), frame)
+            if not row[0]:
+                continue
+            self.assertEqual((0x1E, 0x41, owner, owner), (row[10], row[22], word(row, 27), word(row, 30)))
+            self.assertEqual(4 if frame == 603 else 2, row[1])
+            if frame == 603:
+                self.assertEqual(0, ram[owner])
+                self.assertEqual(2, row[19])  # no animation step on the way out
+                continue
+            self.assertEqual(effect, word(ram, owner + 0x3E))
+            self.assertEqual((word(ram, owner + 5), word(ram, owner + 8)), (word(row, 5), word(row, 8)))
+            elapsed = frame - 541
+            pose = elapsed // 3 % 2
+            self.assertEqual((3 - elapsed % 3, 0x984F + 3 * pose, 0x87 + pose),
+                             (row[19], word(row, 20), row[23]), frame)
+            self.assertEqual(542 <= frame <= 590, bool(row[14] & 128), frame)
+
     def test_interrupt_and_dispatch_instructions_when_available(self):
         if not os.environ.get("XSHARP_TEST_ROM_X3"):
             self.skipTest("X3 US ROM not configured")
@@ -142,6 +172,12 @@ class X3ClockTests(unittest.TestCase):
                                  (0x06B404, "00ff060e"), (0x06C1C8, "00002008"),
                                  (0x07E49F, "204ee6c9023051c908f04d"),
                                  (0x07E4C3, "a9f000851c"), (0x07E5B0, "22aebf04228ed702"),
+                                 (0x07E60C, "c2102259d802d037"), (0x07E630, "a5024a1869049d1e00"),
+                                 (0x00F563, "40f6"), (0x00F640, "2230f70260"),
+                                 (0x02F763, "c210a61ebd0000f015"), (0x02F773, "2236d602224ab904"),
+                                 (0x02F79B, "bd05008505bd08008508"), (0x02F7C2, "2228d90260"),
+                                 (0x3F80C3, "24983f"), (0x3F982C, "20002b00"),
+                                 (0x3F9844, "030004030005038006f7ff"), (0x3F984F, "030007038008faff"),
                                  (0x04C08E, "a50838e524186de0098de009")):
             offset = (address >> 16) * 32768 + (address & 32767)
             expected = bytes.fromhex(pattern)

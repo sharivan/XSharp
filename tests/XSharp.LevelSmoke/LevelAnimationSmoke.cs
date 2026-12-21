@@ -249,6 +249,12 @@ internal static class LevelAnimationSmoke
             if (i >= 540)
             {
                 var sample = scene.AsSpan((i + 1) * 8192, 8192);
+                var motor = engine.Entities.OfType<VerticalLiftMotor>().SingleOrDefault(s => s.Alive);
+                Require(motor != null, $"Missing lift motor at {i}.");
+                Require(motor!.PixelOrigin == lift.PixelOrigin && motor.Visible == (sample[0x1866] != 0) &&
+                    motor.Remaining == sample[0x186B] &&
+                    motor.CurrentAnimation.CurrentFrame == (sample[0x186F] & 127) - 4,
+                    $"Lift motor at {i}: {motor.Origin}, visible {motor.Visible}, image {motor.CurrentAnimation.CurrentFrame + 4}.");
                 Require(lift.Origin.Y == XSharp.Math.Fixed.FixedSingle.FromPixelsAndSubPixels(
                     word(i + 1, 0xD60), sample[0xD5F]), $"Lift motion at {i}.");
                 if (i <= 545)
@@ -362,8 +368,12 @@ internal static class LevelAnimationSmoke
         engine.Demo.StartPartialPlayback(movie);
         var lift = engine.Entities.OfType<VerticalLift>().Single(s => s.Alive);
         Require(lift.InTransit && lift.Origin == new Vector(1224, 2736.9375), $"Lift at import: {lift.Origin}.");
+        var motor = engine.Entities.OfType<VerticalLiftMotor>().SingleOrDefault(s => s.Alive);
+        Require(motor is { Visible: true, Image: 7, Remaining: 2 } && motor.PixelOrigin == lift.PixelOrigin,
+            "Missing or restarted motor after import.");
         Require(lift.GetPlayerSolidContact(engine.Player).BlockingSides == Direction.DOWN, "No support at import.");
         BaseEngine.RunSingleFrame();
+        Require(motor!.Remaining == 1 && motor.PixelOrigin == lift.PixelOrigin, "Motor did not follow the lift after import.");
         Require(lift.Origin == new Vector(1224, 2737.875) && engine.Player.Origin.Y == 2716.86328125,
             $"First lift step after import: {lift.Origin}, player {engine.Player.Origin}.");
         engine.Demo.StopPlayback();

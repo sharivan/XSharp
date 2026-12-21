@@ -4,6 +4,8 @@ using System.Linq;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Logical;
+using XSharp.Engine.Entities.Objects;
+using XSharp.Engine.Demos;
 using XSharp.Math.Fixed;
 
 namespace XSharp.Engine;
@@ -33,8 +35,9 @@ public abstract partial class BaseEngine
     {
         bool hasCurrent = Entities.OfType<CurrentParticles>().Any(e => !IsInterfaceEntity(e));
         var palettes = Entities.OfType<PaletteAnimation>().Where(p => !p.MarkedToRemove && !IsInterfaceEntity(p)).ToArray();
-        if (!hasCurrent && palettes.Length == 0) return;
-        foreach (var old in Entities.OfType<CurrentParticle>().Where(e => !IsInterfaceEntity(e)).ToArray())
+        var lifts = Entities.OfType<VerticalLift>().Where(l => !IsInterfaceEntity(l)).ToArray();
+        if (!hasCurrent && palettes.Length == 0 && lifts.Length == 0) return;
+        foreach (var old in Entities.Where(e => (e is CurrentParticle or VerticalLiftMotor) && !IsInterfaceEntity(e)).ToArray())
         {
             old.Kill();
             if (old.MarkedToRemove && removedEntities.Remove(old)) RemoveEntity(old, force: true);
@@ -45,6 +48,7 @@ public abstract partial class BaseEngine
         // Palette programs can still run far beyond the camera column that
         // created them. Bind them before the fresh scan of the restored view.
         if (palettes.Length > 0) RestoreX3Palettes(ram, palettes, slots);
+        if (lifts.Length > 0) RestoreX3LiftMotors(ram, lifts, slots);
         if (!hasCurrent) return;
         for (ushort source = 0x1818; source < 0x1D18; source += 32)
         {
@@ -59,6 +63,45 @@ public abstract partial class BaseEngine
             particle.Drift = FixedSingle.FromSubpixels(BinaryPrimitives.ReadInt16LittleEndian(row[26..]));
             SpawnImportedActor(particle);
             if (row[1] == 1) particle.RestoreMotion(255 - row[3], (row[14] & 0x80) != 0);
+        }
+    }
+
+    private void RestoreX3LiftMotors(ReadOnlySpan<byte> ram, VerticalLift[] lifts, SnesObjectPoolController slots)
+    {
+        // Actor slots can be remapped around live checkpoint owners. Bind
+        // through the recorded placement, not the host's current slot number.
+        var owners = new System.Collections.Generic.Dictionary<int, VerticalLift>();
+        foreach (var lift in lifts)
+        {
+            if (!lift.Alive || lift.MarkedToRemove || !lift.MotorActive) continue;
+            var home = lift.ProximitySpawnOrigin;
+            var state = X3LiftStart.Read(ram, home.X.Floor(), home.Y.Floor(), lift.Travel);
+            if (state.Address != 0) owners[state.Address] = lift;
+        }
+
+        for (ushort source = 0x1818; source < 0x1D18; source += 32)
+        {
+            var row = ram.Slice(source, 32);
+            if (row[0] == 0 || row[10] != 0x1E || row[22] != 0x41 || row[1] is not (2 or 4) ||
+                row[2] != 0 || row[19] is < 1 or > 3) continue;
+            int image = row[23] & 127;
+            int script = BinaryPrimitives.ReadUInt16LittleEndian(row[20..]);
+            if (image is < 4 or > 8 || script != (image < 7 ? 0x9844 + (image - 4) * 3 : 0x984F + (image - 7) * 3)) continue;
+            int parent = BinaryPrimitives.ReadUInt16LittleEndian(row[27..]);
+            if (parent < 0x0D18 || parent >= 0x10D8 || (parent - 0x0D18) % 64 != 0 ||
+                BinaryPrimitives.ReadUInt16LittleEndian(row[30..]) != parent) continue;
+            bool ending = row[1] == 4;
+            owners.TryGetValue(parent, out var owner);
+            if (!ending && (owner == null || BinaryPrimitives.ReadUInt16LittleEndian(ram[(parent + 62)..]) != source))
+                continue;
+            ushort address = slots == null ? source : X3ImportAddress(slots, source, ram);
+            if (address == 0 || !Entities.TryCreate<VerticalLiftMotor>(out var reference)) continue;
+            var motor = reference.Target;
+            if (slots != null && !slots.TryRestoreUntilDeath(motor, address, row))
+                throw new InvalidOperationException("Lift motor slot allocation changed during import.");
+            motor.Bind(owner, (Coordinate(row[4..]), Coordinate(row[7..])), image, row[19],
+                (row[14] & 0x80) != 0, ending);
+            SpawnImportedActor(motor);
         }
     }
 
