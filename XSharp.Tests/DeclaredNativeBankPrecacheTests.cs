@@ -12,6 +12,23 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    [Fact]
+    public void DeviceResetRecreatesAnAlreadyDeclaredDependencyBeforeTheParentUsesIt()
+    {
+        var type = typeof(XSharp.Engine.Entities.Enemies.BombBeen.BombBeen);
+        var prepared = Get<HashSet<Type>>("preparedEntityAssets");
+        var actions = Get<Dictionary<string, PrecacheAction>>("precacheActions");
+        var action = actions[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
+        prepared.Add(type);
+
+        // Simulate the first pass of RecallPrecacheActions. The level still
+        // owns the declaration but the graphics backing it have been released.
+        action.Reset();
+        engine.PrecacheEntityAssets(type);
+        Assert.True(action.Called);
+        Assert.Contains(type, prepared);
+    }
+
     [Theory]
     [InlineData(typeof(XSharp.Engine.Entities.Enemies.GunVolt.GunVolt), OriginalGame.X1)]
     [InlineData(typeof(BattonBoneG), OriginalGame.X2)]

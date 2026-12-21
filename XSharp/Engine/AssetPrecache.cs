@@ -58,7 +58,15 @@ public abstract partial class BaseEngine
         if (!typeof(Entity).IsAssignableFrom(type) || type.ContainsGenericParameters)
             throw new ArgumentException("A closed entity type is required.", nameof(type));
         if (!preparedEntityAssets.Add(type))
+        {
+            // Device reset keeps the level dependency graph but invalidates its
+            // graphics. A parent can need the child's sheet before the replay
+            // reaches it (Bomb Been composes its blast from Sky Claw's poses).
+            // Call guards circular dependencies and runs each action only once.
+            if (precacheActions.TryGetValue(type.AssemblyQualifiedName, out var action) && !action.Called)
+                action.Call();
             return;
+        }
         try
         {
             CallPrecacheAction(type);
