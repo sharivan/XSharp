@@ -140,3 +140,43 @@ world edges are 6400 and 6146 at width 256. The smoke checks both and
 keeps the camera at (5888, 768) throughout the entrance. See
 [Buffalo's room](../bosses/review/X3-BlizzardBuffalo-details.md) and
 [X3 camera transitions](../parity/x23-movies/README.md#x3-camera-limit-transitions).
+
+## Interrupted crossings and save continuation
+
+A script may remove a door through the Kill input. During an automatic
+crossing the panel normally returns control through the end of its closing
+animation or a later hold timer. Removing it also removes that callback.
+The packaged Penguin test reproduced a permanent freeze when Kill arrived
+during opening. X was still crossing, locked and unable to animate, and
+the camera had no target.
+
+Removing the active door cancels its hold, releases the indefinite sprite
+freeze that included the panel, restores player collision and animation,
+and resumes camera follow. It does not restore entry speed, report a
+successful close or schedule a boss. A timed freeze owned by another
+action keeps its timer and callback. A synchronous contact listener can
+also remove the door before the acceptance checks finish. That path must
+stop before reading the removed panel.
+
+The following automated checks exercise packaged maps with muted output.
+
+- `--penguin 2 --door-outputs` branches from the approach and the opening
+  save. It checks contact cancellation, ordinary completion, restoration
+  of the original activator, and Kill during opening, scroll and closing.
+- `--room-doors` checks every intermediate panel. On the last crossing of
+  each map it also saves after 24 scrolling updates, then restores and
+  compares the remaining updates through 12 ticks after control returns.
+  The X3/04 exit includes the 255-tick hold.
+- `--blast-hornet`, `--wire-sponge` and `--flame-stag` repeat the scroll
+  through room admission and the start of the boss descent. The X2 tests
+  and the X2/00 floor panel also run with `--native-camera-bounds` to
+  exercise the optional camera controller used for movie analysis.
+  The default Sandbox module configuration is unchanged.
+
+DoorReplay compares the restored initial sample and each subsequent
+update against the uninterrupted XSharp run. It tracks door state,
+camera scroll and follow, world bounds, effective and requested limits
+when available, X's position, velocity, state and animation, control
+locks, sprite freeze, encounter flags and boss presence and position.
+These are deterministic save regressions. They do not qualify an
+original-game movie for the full-scene parity registry.

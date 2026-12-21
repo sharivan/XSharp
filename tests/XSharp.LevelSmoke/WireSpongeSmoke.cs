@@ -36,11 +36,15 @@ internal static class WireSpongeSmoke
         Require(door.Origin == new Vector(6136, 135) && door.State == BossDoorState.READY &&
             boss.Origin == new Vector(6272, 135) && !boss.Alive && !boss.Spawning && !engine.BossBattle,
             "Expected the closed second door and dormant event $23.");
+        DoorReplay? capture = null;
         input(Keys.RIGHT);
         try { Until(() => door.State == BossDoorState.OPENING, 180, "X did not reach the second door."); }
         finally { input(Keys.NONE); }
         Until(() => door.State == BossDoorState.OPEN, 180, "Door never opened.");
         Require(player.CrossingBossDoor && player.InputLocked, "Door never took control of X.");
+        for (int i = 0; i < 24; i++) Tick();
+        Require(door.State == BossDoorState.OPEN, "Expected a scroll in progress.");
+        var replay = capture = new DoorReplay(engine, door);
         Until(() => door.State == BossDoorState.CLOSING, 300, "Crossing did not finish.");
         Require(camera.LeftTop.X == 6144 && !boss.Alive && !engine.BossBattle,
             "Incorrect scroll or early admission.");
@@ -51,6 +55,7 @@ internal static class WireSpongeSmoke
 
         Until(() => boss.Control.State == Body.Phase.Dropping, 10, "No descent.");
         int descent = frame;
+        capture = null;
         Require(boss.Origin == new Vector(6352, 0) && boss.Velocity == new Vector(0, 2), "Incorrect drop.");
         Tick();
         Require(Active(Kind.EntryHook) && Shots().Count(p => p.Hook?.Role == Kind.EntryLinks) == 11, "Entry chain absent.");
@@ -155,6 +160,7 @@ internal static class WireSpongeSmoke
             wireSponge = true, admitted, descent, landing, snap, filling, battle, volley, seed, powered,
             splitDelay, cleared = frame, noRom = engine.ROMPath == null
         }));
+        replay.Verify(engine);
         return 0;
 
         string Observe() => $"{boss.Control.State}/{boss.Control.Animation}/{boss.AnimationAge}/" +
@@ -195,6 +201,7 @@ internal static class WireSpongeSmoke
         {
             BaseEngine.RunSingleFrame();
             frame++;
+            capture?.Record(engine);
             Require(ReferenceEquals(engine.Player, player) && player.Alive && !player.Dying, "X died or restarted.");
         }
 

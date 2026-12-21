@@ -34,11 +34,15 @@ internal static class BlastHornetSmoke
         Require(door.Origin == new Vector(7928, 2199) && door.State == BossDoorState.READY &&
             boss.Origin == new Vector(8096, 2208) && !boss.Alive && !boss.Spawning, "Missing dormant $53 or second door.");
 
+        DoorReplay? capture = null;
         input(Keys.RIGHT);
         try { Until(() => door.State == BossDoorState.OPENING, 180, "X did not reach the second door."); }
         finally { input(Keys.NONE); }
         Until(() => door.State == BossDoorState.OPEN, 180, "Door never opened.");
         Require(player.CrossingBossDoor && player.InputLocked, "Door never took control of X.");
+        for (int i = 0; i < 24; i++) Tick();
+        Require(door.State == BossDoorState.OPEN, "Expected a scroll in progress.");
+        var replay = capture = new DoorReplay(engine, door);
         Until(() => door.State == BossDoorState.CLOSING, 300, "Crossing did not finish.");
         Require(camera.LeftTop == new Vector(7936, 2048) && !boss.Alive && !engine.BossBattle,
             "Incorrect scroll or early admission.");
@@ -55,6 +59,7 @@ internal static class BlastHornetSmoke
         Tick();
         Require(boss.Visible && boss.Animations["Wings"].CurrentFrame == 1, "Incorrect first wing pose.");
         WaitFor(Phase.Descent, 90);
+        capture = null;
         WaitFor(Phase.EntryPause, 90);
         Require(boss.Control.Origin == new Vector(8144, 2145.5) && boss.Control.Velocity == new Vector(0, -4.75),
             "Entry braking lost its fractional position or stored speed.");
@@ -200,6 +205,7 @@ internal static class BlastHornetSmoke
             volley, returned, gravityReleased, tracker, bee, lethal, landed, notified, notifications,
             hp = boss.Health.Floor(), noRom = engine.ROMPath == null
         }));
+        replay.Verify(engine);
         return 0;
 
         bool HasChild(BlastHornetControl.ShotKind kind) => engine.Entities.OfType<BlastHornetProjectile>()
@@ -247,6 +253,7 @@ internal static class BlastHornetSmoke
         {
             BaseEngine.RunSingleFrame();
             frame++;
+            capture?.Record(engine);
             if (arrived)
                 Require(camera.LeftTop == new Vector(7936, 2048), "Camera left the destination room after crossing.");
             Require(ReferenceEquals(engine.Player, player) && player.Alive && !player.Dying, "X died or restarted.");

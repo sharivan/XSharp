@@ -307,6 +307,24 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
 
     protected override void OnDeath()
     {
+        // Kill can arrive through I/O while the panel owns the player. The
+        // panel's closing callback will never run once its sprite is gone.
+        if (crossing)
+        {
+            crossing = false;
+            holdRemaining = 0;
+            touchActivator = null;
+            Engine.CancelSpriteFreezeFor(Effect);
+            if (Engine.Player is { Alive: true, MarkedToRemove: false, CrossingBossDoor: true } player)
+            {
+                player.Animating = true;
+                player.StopBossDoorCrossing();
+                player.InputLocked = false;
+                Engine.Camera.NoConstraints = false;
+                Engine.Camera.FocusOn = player;
+            }
+        }
+
         if (placementOrder != 0)
             RevealPanels();
         if (Effect != null)
@@ -353,7 +371,9 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         }
         base.OnStartTrigger(entity);
 
-        if (entity is Player player && !Locked && State == BossDoorState.READY && CanContinueTrigger(player, requireContact: true))
+        // StartTriggerEvent may synchronously remove the door and its panel.
+        if (entity is Player player && !Locked && CanContinueTrigger(player, requireContact: true) &&
+            State == BossDoorState.READY)
         {
             touchActivator = Engine.EntityOutputs.CaptureEntityIdentity(player);
             if (!AutoCross)
@@ -378,6 +398,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
             }
             player.StartBossDoorCrossing(SinglePanel);
             Engine.KillAllAliveEnemiesAndWeapons();
+            if (!crossing) return; // A death callback may have removed this door.
 
             ChargingEffect chargingEffect = player.ChargingEffect;
             if (chargingEffect != null)

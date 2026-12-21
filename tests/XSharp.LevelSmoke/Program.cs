@@ -189,7 +189,8 @@ internal static class Program
                 controllerSmokeProvider = new();
             IGameContentModule[] modules = args.Contains("--demo-assets-only")
                 ? [new XSharp.Enemies.X1.X1EnemiesModule(), new XSharp.Objects.X1.X1ObjectsModule(), new XSharp.Bosses.X1.X1BossesModule()]
-                : XSharp.LevelSandbox.SandboxContent.CreateModules(args.Contains("--native-player-animation"));
+                : XSharp.LevelSandbox.SandboxContent.CreateModules(args.Contains("--native-player-animation"),
+                    args.Contains("--native-camera-bounds"));
             BaseEngine.Initialize(typeof(ScriptedLevelEngine), init, modules, manager, configure);
             var engine = BaseEngine.Engine;
             if (args.Contains("--room-doors"))
@@ -290,6 +291,9 @@ internal static class Program
             }
             if (!engine.Player.Alive)
                 throw new InvalidOperationException("The player did not survive normal level startup.");
+            if (args.Contains("--native-camera-bounds") &&
+                !engine.Entities.OfType<XSharp.Gameplay.X2.CameraBoundsController>().Any(c => c.Alive))
+                throw new InvalidOperationException("The X2 camera bounds controller was not installed.");
             if (args.Contains("--x1-bee-blader"))
                 return BeeBladerSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--x1-intro-rescue"))

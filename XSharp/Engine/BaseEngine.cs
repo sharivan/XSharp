@@ -6675,6 +6675,15 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         FreezeSprites(-1, null, exceptions);
     }
 
+    // A scripted transition can be removed before reaching its release
+    // callback. Leave a replacement freeze and its completion action alone.
+    internal void CancelSpriteFreezeFor(Sprite participant)
+    {
+        if (FreezingSprites && FreezingSpritesFrames == -1 && OnFreezeSpritesComplete == null &&
+            participant != null && freezingSpriteExceptions.Contains(participant))
+            UnfreezeSprites();
+    }
+
     public void UnfreezeSprites()
     {
         FreezingSprites = false;

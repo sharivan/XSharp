@@ -294,6 +294,7 @@ try {
                         Invoke-PlayerStartupTest "$name-slots" ($options + '--original-object-slots') @{ XSHARP_PLAYER = 'x3' }
                     }
                     if ($stage -eq 'X2/00') {
+                        Invoke-PlayerStartupTest "$name-native-camera" ($options + '--native-camera-bounds') @{ XSHARP_PLAYER = 'x2' }
                         # Exercise the same map change used by F8 without restarting the host.
                         $priorLevel = Join-Path $repo 'XSharp.LevelSandbox/Assets/Levels/X2/01.xlevel'
                         Invoke-PlayerStartupTest 'room-doors-after-moth' (@(
@@ -348,6 +349,9 @@ try {
                 if ($option -in 'eagle','penguin-rematch','rangda','boss-handoff') { $arguments += '--original-object-slots' }
                 if ($option -in 'octopus','chameleon' -and $stage -eq 'X1/11') { $arguments += '--original-object-slots' }
                 Invoke-RegressionPhase "enemy-$($stage.Replace('/','-'))-$option" 'dotnet' $arguments
+                if ($option -in 'flame-stag','wire-sponge') {
+                    Invoke-RegressionPhase "enemy-$($stage.Replace('/','-'))-$option-native-camera" 'dotnet' ($arguments + '--native-camera-bounds')
+                }
             }
         }
         finally {

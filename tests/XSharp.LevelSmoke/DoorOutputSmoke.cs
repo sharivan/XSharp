@@ -46,6 +46,9 @@ internal static class DoorOutputSmoke
         for (int i = 0; i < 20; i++)
             BaseEngine.RunSingleFrame();
         Send("Unlock");
+        using var approach = new MemoryStream();
+        using (var writer = new BinaryWriter(approach, Encoding.UTF8, true))
+            engine.Serialize(writer);
         void CancelEntry(XSharp.Engine.Entities.Triggers.BaseTrigger source, XSharp.Engine.Entities.Entity actor)
         {
             if (actor == engine.Player) source.Disable();
@@ -65,14 +68,49 @@ internal static class DoorOutputSmoke
         using (var writer = new BinaryWriter(saved, Encoding.UTF8, true))
             engine.Serialize(writer);
         FinishCrossing();
-        saved.Position = 0;
-        using (var reader = new BinaryReader(saved, Encoding.UTF8, true))
-            engine.Deserialize(reader);
-        door = engine.Entities.OfType<BossDoor>().Single(d => d.StartBossBattle);
-        sink = engine.Entities.OfType<RemapReceiver>().Single(e => e.TargetName == "door_receiver");
+        Restore(saved);
         FinishCrossing();
-        Console.WriteLine("Door inputs, phase outputs, lock, touch and restored activator passed.");
+        foreach (var phase in new[] { BossDoorState.OPENING, BossDoorState.OPEN, BossDoorState.CLOSING })
+        {
+            Restore(saved);
+            WaitFor(() => door.State == phase);
+            for (int i = 0; i < 10; i++) BaseEngine.RunSingleFrame();
+            if (!engine.Player.CrossingBossDoor || !engine.FreezingSprites || door.State != phase)
+                throw new InvalidOperationException($"Expected an active crossing during {phase}.");
+            int before = sink.Count;
+            Send("Kill");
+            for (int i = 0; i < 16; i++) BaseEngine.RunSingleFrame();
+            var player = engine.Player;
+            if (door.Alive || player.InputLocked || player.CrossingBossDoor || !player.Animating ||
+                !player.CheckCollisionWithWorld || !player.CheckCollisionWithSolidSprites ||
+                engine.FreezingSprites || engine.Camera.NoConstraints || engine.Camera.FocusOn != player ||
+                engine.BossBattle || engine.BossIntroducing || sink.Count != before)
+                throw new InvalidOperationException($"Killing door during {phase} left a broken handoff. " +
+                    $"Crossing={player.CrossingBossDoor}, locked={player.InputLocked}, frozen={engine.FreezingSprites}, " +
+                    $"following={engine.Camera.FocusOn == player}, animating={player.Animating}, events={sink.Count}.");
+        }
+        Restore(approach);
+        door.StartTriggerEvent += (source, actor) =>
+        {
+            if (actor == engine.Player) source.Kill();
+        };
+        input(Keys.RIGHT);
+        try { WaitFor(() => !door.Alive || door.MarkedToRemove); }
+        finally { input(Keys.NONE); }
+        if (engine.Player.CrossingBossDoor || engine.Player.InputLocked || engine.FreezingSprites ||
+            engine.Camera.FocusOn != engine.Player || sink.Count != 5)
+            throw new InvalidOperationException("Removing the door on contact still began a crossing.");
+        Console.WriteLine("Door inputs, phase outputs, restored activator and interrupted crossings passed.");
         return 0;
+
+        void Restore(MemoryStream snapshot)
+        {
+            snapshot.Position = 0;
+            using var reader = new BinaryReader(snapshot, Encoding.UTF8, true);
+            engine.Deserialize(reader);
+            door = engine.Entities.OfType<BossDoor>().Single(d => d.StartBossBattle);
+            sink = engine.Entities.OfType<RemapReceiver>().Single(e => e.TargetName == "door_receiver");
+        }
 
         void FinishCrossing()
         {

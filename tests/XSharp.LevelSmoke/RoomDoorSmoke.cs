@@ -64,6 +64,7 @@ internal static class RoomDoorSmoke
         {
             int frame = 0;
             bool arrived = false;
+            DoorReplay? replay = null;
             var origin = door.Origin;
             Require(!door.StartBossBattle && door.State == BossDoorState.READY && door.Enabled, "Missing dormant door");
             CheckPanels(door.ClosingMaps);
@@ -97,6 +98,8 @@ internal static class RoomDoorSmoke
             var motion = floor ? new Vector(0, speed) : new Vector(speed, 0);
             do
             {
+                if (door == doors[^1] && frame == opened + 24)
+                    replay = new DoorReplay(engine, door);
                 var before = player.Origin;
                 bool finalStep = (floor ? camera.Top : camera.Left) == (floor ? origin.Y : origin.X) + 8;
                 Require((floor ? player.Velocity.Y : player.Velocity.X) == speed, "Incorrect crossing speed");
@@ -140,6 +143,11 @@ internal static class RoomDoorSmoke
             // Some doors release focus after the last player update of the frame.
             // Keep observing through the next limit publication as well.
             for (int i = 0; i < 12; i++) Tick();
+            if (door == doors[^1])
+            {
+                Require(replay != null, "Missing mid-scroll snapshot");
+                replay!.Verify(engine);
+            }
 
             void CheckPanels(ushort[] ids)
             {
@@ -156,6 +164,7 @@ internal static class RoomDoorSmoke
             {
                 BaseEngine.RunSingleFrame();
                 frame++;
+                replay?.Record(engine);
                 if (arrived)
                     Require((floor ? camera.Top : camera.Left) >= (floor ? origin.Y : origin.X) + 8,
                         "Camera returned to the previous room after crossing");

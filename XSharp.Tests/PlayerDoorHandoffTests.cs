@@ -160,6 +160,34 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Fact]
+    public void RemovingAHeldRoomDoorDoesNotRunALateHandoffOrCancelAnotherFreeze()
+    {
+        var player = SolidPlayer("x3");
+        var door = PrepareRoomCrossing(OriginalGame.X3, player, new Vector(2, 0), 255);
+        door.Index = 42;
+        door.Alive = true;
+        door.OnEndClosing();
+        Assert.True(player.CrossingBossDoor && player.InputLocked);
+        Set("freezingSpriteExceptions", new EntitySet<Sprite>());
+        bool completed = false;
+        engine.FreezeSprites(60, () => completed = true, player);
+
+        door.Kill();
+
+        Assert.True(engine.FreezingSprites);
+        Assert.False(completed);
+        Assert.False(player.InputLocked || player.CrossingBossDoor || player.DoorHoldsCameraTriggers);
+        Assert.True(player.CheckCollisionWithWorld && player.CheckCollisionWithSolidSprites);
+        Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
+        Assert.Same(player, engine.Camera.FocusOn);
+        Assert.False(engine.Camera.NoConstraints);
+        player.InputLocked = true;
+        for (int i = 0; i < 255; i++) door.AdvanceHold();
+        Assert.True(player.InputLocked);
+        Assert.False(completed);
+    }
+
+    [Fact]
     public void FinalDoorWithoutARegisteredEncounterReturnsControl()
     {
         var player = SolidPlayer("x1-strict");
