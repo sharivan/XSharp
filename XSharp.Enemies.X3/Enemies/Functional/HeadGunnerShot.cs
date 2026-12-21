@@ -20,6 +20,7 @@ public sealed class HeadGunnerShot : ContentEnemy, INativeProjectileContact
     public override int ControllerAge => FlightTicks;
     public int FlightTicks { get; private set; }
     public bool IsCustom { get; private set; }
+    public bool Reinforced { get; private set; }
     public bool IsBallistic { get; private set; }
     public int AnimationFrame { get; private set; }
     private Direction launchDirection;
@@ -31,9 +32,10 @@ public sealed class HeadGunnerShot : ContentEnemy, INativeProjectileContact
         // Both variants prepare their own sheet before creating shots.
     }
 
-    internal void Configure(bool custom, bool ballistic, Direction direction)
+    internal void Configure(bool custom, bool reinforced, bool ballistic, Direction direction)
     {
         IsCustom = custom;
+        Reinforced = reinforced;
         IsBallistic = ballistic;
         launchDirection = direction;
         SpriteSheetName = PaletteName = Definition.Key;
@@ -74,7 +76,7 @@ public sealed class HeadGunnerShot : ContentEnemy, INativeProjectileContact
             Kill();
             return;
         }
-        if (IsCustom && !IsBallistic && FlightTicks >= 10 && Engine.Player is { } player)
+        if (Reinforced && !IsBallistic && FlightTicks >= 10 && Engine.Player is { } player)
             Steer(player.Origin);
         ShowPose();
     }

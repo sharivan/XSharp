@@ -24,3 +24,17 @@ checks timer boundaries, the same attached receiver, tracking, velocity,
 script changes and the return to rest. The old controller would load 29
 instead of 144 on the first update after the turn. No new capture,
 projectile-pool exhaustion or whole-scene parity is asserted.
+
+## Leaving the viewport during a drill response
+
+$07:B6F2 handles drill stun separately from $07:B714. When ordinary
+dispatch resumes, $02:D636 adds 32 to each integer position relative
+to the previous scroll and compares unsigned against 320 and 288.
+$07:B71B branches on +0E to $07:B753 outside that region. Routine
+04/02 stops contact immediately and releases the slot next update.
+The engine scales the range to the viewport while keeping the 32-pixel
+margin. Disabling KillOnOffscreen bypasses this check.
+
+In Catfish the stun ends at 770. At 771 the body at Y 2720 is exactly
+256 pixels below the previous scroll 2464. $0D58 clears at 772.
+The ordinary drill occupies $10D8 through 772 and clears at 773.

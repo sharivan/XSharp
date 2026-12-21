@@ -31,7 +31,8 @@ public sealed class Crablaster : OriginalAnimatedEnemy
     public int AttackTicks => timer;
     public int ActionCode => (int)phase * 2;
     internal bool ExtendedDischarge => stage == 3;
-    private bool shifted, pendingDeath;
+    private bool shifted, pendingDeath, retiring;
+    protected override bool AutomaticallyRetireOffscreen => false;
     private byte dropRow;
     public bool ShellBroken { get; private set; }
     public int DrillTicks { get; private set; }
@@ -48,7 +49,7 @@ public sealed class Crablaster : OriginalAnimatedEnemy
     {
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         UpsideDown = CeilingMounted;
-        ShellBroken = shifted = pendingDeath = false;
+        ShellBroken = shifted = pendingDeath = retiring = false;
         dropRow = 0;
         steps = stage = DrillTicks = releaseTicks = 0;
         phase = Phase.Volley;
@@ -75,6 +76,18 @@ public sealed class Crablaster : OriginalAnimatedEnemy
         if (DrillTicks > 0)
         {
             DrillTicks = phase == Phase.BreakShell ? 0 : DrillTicks - 1;
+            return;
+        }
+        // $07:B714 -> $02:D636 runs after the drill dispatch has ended.
+        // The out-of-range branch enters 04/02 for one update before release.
+        if (retiring)
+        {
+            RetireForProximity();
+            return;
+        }
+        if (X3EnemyVisibility.BeginRetirement(this, Engine.Camera, 32))
+        {
+            retiring = true;
             return;
         }
         AdvanceOriginalAnimation();

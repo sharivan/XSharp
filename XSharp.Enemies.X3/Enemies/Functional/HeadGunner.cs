@@ -18,7 +18,7 @@ public sealed class HeadGunner : HeadGunnerBase
     public override EnemyDefinition Definition => Data;
 
     // $07:C475 skips the standard gun's reinforcement after Blast Hornet.
-    // The custom gun always receives the bonus and uses its own attack cycle.
+    // The custom gun always receives the bonus and the reinforced cycle.
     private static readonly EnemyProfile AfterHornet = Data.Profile with { Health = 12, Damage = 4 };
     protected override bool Reinforced => SimulationProfile != AfterHornet;
     protected override EnemyProfile SelectProfile() =>
@@ -196,16 +196,10 @@ public abstract class HeadGunnerBase : ContentEnemy
             RetireForProximity();
             return;
         }
-        if (KillOnOffscreen && Engine.Camera is { } camera)
+        if (X3EnemyVisibility.BeginRetirement(this, Engine.Camera, 64))
         {
-            int dx = Origin.X.Floor() - camera.Left.Floor();
-            int dy = Origin.Y.Floor() - camera.Top.Floor();
-            if (dx < -64 || dx >= camera.Width + 64 || dy < -64 || dy >= camera.Height + 64)
-            {
-                retiring = true;
-                Visible = CheckTouchingEntities = false;
-                return;
-            }
+            retiring = true;
+            return;
         }
 
         // $07:C717 tests the sign of body X minus player X. Equality advances the left-facing gun.
@@ -220,7 +214,7 @@ public abstract class HeadGunnerBase : ContentEnemy
         }
         else if (AnimationSelector < 2 || pose == (AnimationSelector == 6 ? 1 : 4))
         {
-            StartSequence(IsCustom ? 1 : 0);
+            StartSequence(Reinforced ? 1 : 0);
         }
         else if (pose == 3 && !released)
         {
@@ -266,14 +260,14 @@ public abstract class HeadGunnerBase : ContentEnemy
         released = false;
         if (lowerMuzzle)
         {
-            AttackTicks = IsCustom ? 144 : 96;
-            mortarCycle = IsCustom;
-            StartSequence(IsCustom ? 5 : 4);
+            AttackTicks = Reinforced ? 144 : 96;
+            mortarCycle = Reinforced;
+            StartSequence(Reinforced ? 5 : 4);
         }
         else
         {
-            AttackTicks = IsCustom ? 64 : 48;
-            StartSequence(IsCustom ? 3 : 2);
+            AttackTicks = Reinforced ? 64 : 48;
+            StartSequence(Reinforced ? 3 : 2);
         }
     }
 
@@ -289,7 +283,7 @@ public abstract class HeadGunnerBase : ContentEnemy
         RemainingRounds--;
         AttackTicks = 48;
         StartSequence(6);
-        FireRound(target, 2 - RemainingRounds);
+        FireRound(target);
     }
 
     private void StartSequence(int selector)
@@ -316,19 +310,31 @@ public abstract class HeadGunnerBase : ContentEnemy
     protected override void Fire(Vector target)
     {
         if (IsCustom)
-            FireRound(target, 0);
+            FireRound(target);
         else
             FireHorizontal();
     }
 
-    protected virtual void FireRound(Vector target, int shotIndex) { }
+    private void FireRound(Vector target)
+    {
+        // $06:C0C3 supplies integer muzzle offsets. Every round samples the current target.
+        int x = Origin.X.Floor() + (Direction == Direction.RIGHT ? 4 : -4);
+        int y = Origin.Y.Floor() - 20;
+        int height = y - target.Y.Floor();
+        // $07:C6F7 complements the difference, then shifts the word three times.
+        // The resulting sign (before height correction) selects addition or subtraction.
+        short horizontal = unchecked((short) (~(x - target.X.Floor()) << 3));
+        short speed = unchecked((short) (horizontal + (horizontal < 0 ? -height : height)));
+        if (SpawnRound(new Vector(x, y), new Vector(FixedSingle.FromSubpixels(speed), -5), true))
+            PlayNativeSound(0x42, "Head Gunner Custom ballistic shot");
+    }
 
     private void FireHorizontal()
     {
         int side = Direction.GetHorizontalSignal();
         Vector muzzle = new(Origin.X.Floor() + side * (lowerMuzzle ? 15 : 12),
             Origin.Y.Floor() - (lowerMuzzle ? 4 : 8));
-        Vector velocity = new(FixedSingle.FromSubpixels(side * (IsCustom ? 0x370 : 0x270)), 0);
+        Vector velocity = new(FixedSingle.FromSubpixels(side * (Reinforced ? 0x370 : 0x270)), 0);
         if (SpawnRound(muzzle, velocity, false))
             PlayNativeSound(0x13, "Head Gunner shot");
     }
@@ -338,7 +344,7 @@ public abstract class HeadGunnerBase : ContentEnemy
         if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
             return false;
         HeadGunnerShot shot = Engine.Entities.Create<HeadGunnerShot>();
-        shot.Configure(IsCustom, ballistic, Direction);
+        shot.Configure(IsCustom, Reinforced, ballistic, Direction);
         shot.Origin = muzzle;
         shot.LaunchVelocity = velocity;
         shot.Spawn();

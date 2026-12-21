@@ -639,7 +639,7 @@ At 553 the replay previously launched at (+18, -6) relative to the
 player. It now checks (+22, -9) using the actual replayed shot and
 player. The consecutive playback check ends at 537.
 
-### Catfish controller comparison through sample 710
+### Catfish controller comparison through sample 877
 
 Run the same opening with `--original-object-slots --catfish-controllers`.
 At sample 538 the harness verifies unchanged input and low WRAM ranges
@@ -658,7 +658,16 @@ requested on exhaustion of the contact budget at $01:AC1D.
 
 The lift still occupies $0D58 at 602 and clears at 603. Crablaster
 reuses the slot at 609 with a Y fraction of $40. The second drill hits
-at 634, 664 and 694. The check includes the receiver's health, attack
-timer, action and stun, plus the retiring Head Gunner at 624 and its
-absence at 625. These checks supplement the existing independent launch
-and collision tests. Other actors and later samples remain unverified.
+at 634, 664, 694, 724 and 754. The check includes the receiver's health,
+attack timer, action, stun, retirement at 771 and absence at 772. It
+also checks the retiring Head Gunner at 624 and its absence at 625.
+
+During the wall climb X enters $10/00 at 711. The comparison checks
+WallJumping and WallJumpAge because the previous sprite pose can remain
+during startup. The countdown at +4E identifies the preparation and
+movement ticks. The impulse is prepared at 716, the first displacement
+occurs at 717 and $06/02 resumes at 724. The camera, player and weapon
+checks continue through 877. Both simultaneous gunners at X 1664 are
+matched by full position, action, remaining rounds, weapon timer, HP,
+damage, stun and image. The next video hold at 878 and other entities
+remain outside this diagnostic.

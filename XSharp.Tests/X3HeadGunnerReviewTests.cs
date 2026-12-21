@@ -14,8 +14,12 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
-    private HeadGunner SpawnHeadGunner(bool right)
+    private HeadGunner SpawnHeadGunner(bool right, bool cleared = true)
     {
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(engine,
+            new XSharp.Engine.Games.DemoGameManager("gunner", new("test", () => new MemoryStream())));
+        engine.RegisterSpecialWeapon(new("parasitic_bomb", "Bomb", 28, 1) { SourceGame = OriginalGame.X3 }, _ => false);
+        if (cleared) Assert.True(engine.TryUnlockWeapon("parasitic_bomb"));
         var shot = typeof(HeadGunnerShot);
         Get<Dictionary<string, PrecacheAction>>("precacheActions")[shot.AssemblyQualifiedName!] = new(shot) { Called = true };
         Prepare(typeof(HeadGunner));
@@ -38,15 +42,30 @@ public partial class CommonEnemyIntegrationTests
     [InlineData(true, 12, 4)]
     public void HeadGunnerUsesBlastHornetProgressAtSpawn(bool cleared, int health, int contact)
     {
-        typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(engine,
-            new XSharp.Engine.Games.DemoGameManager("gunner", new("test", () => new MemoryStream())));
-        engine.RegisterSpecialWeapon(new("parasitic_bomb", "Bomb", 28, 1) { SourceGame = OriginalGame.X3 }, _ => false);
-        if (cleared) Assert.True(engine.TryUnlockWeapon("parasitic_bomb"));
-        var gunner = SpawnHeadGunner(false);
+        var gunner = SpawnHeadGunner(false, cleared);
         Assert.Equal(health, gunner.Health.Floor());
         Assert.Equal(contact, gunner.ContactDamage.Floor());
         Assert.False(gunner.IsCustom);
         CheckGunnerRegions(gunner, !cleared);
+    }
+
+    [Fact]
+    public void HeadGunnerBeforeHornetUsesReinforcedCycleWithItsOwnSheet()
+    {
+        var gunner = SpawnHeadGunner(true, cleared: false);
+        StepHeadGunner(gunner, 48);
+        Assert.Equal(3, gunner.AnimationSelector);
+        Assert.Equal(64, gunner.AttackTicks);
+        StepHeadGunner(gunner, 12);
+        var first = Assert.Single(engine.Entities.OfType<HeadGunnerShot>());
+        Assert.Same(HeadGunner.Data, first.Definition);
+        Assert.True(first.Reinforced);
+        Assert.Equal(FixedSingle.FromSubpixels(0x370), first.LaunchVelocity.X);
+        StepHeadGunner(gunner, 52);
+        Assert.Equal(5, gunner.AnimationSelector);
+        Assert.Equal(144, gunner.AttackTicks);
+        StepHeadGunner(gunner, 144);
+        Assert.Single(engine.Entities.OfType<HeadGunnerShot>(), shot => shot.IsBallistic);
     }
 
     private static void CheckGunnerRegions(HeadGunnerBase gunner, bool reinforced)
@@ -71,7 +90,7 @@ public partial class CommonEnemyIntegrationTests
     [Fact]
     public void HeadGunnerMirrorsBothRegionsAndCustomerKeepsReinforcedShape()
     {
-        CheckGunnerRegions(SpawnHeadGunner(true), true);
+        CheckGunnerRegions(SpawnHeadGunner(true, cleared: false), true);
         CheckGunnerRegions(SpawnCustomGunner(), true);
     }
 

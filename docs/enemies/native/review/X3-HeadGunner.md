@@ -7,14 +7,17 @@ each update. A player behind the gun pauses its attack countdown while the anima
 continues. At equal X the left-facing gun advances.
 
 $07:C59E..C64A alternates two firing heights. The first 48 updates arm the sequence.
-The standard gun then reloads for 48 and 96 updates in turn. The flagged fourth pose
+After Blast Hornet the standard gun reloads for 48 and 96 updates in turn. The flagged fourth pose
 of each five-pose animation spawns one shot. With the target always in front the first
 two releases are updates 60 and 108. $3F:95B6 supplies the selectors and timing,
-and $06:C0B3 supplies the two mirrored muzzle offsets. The custom sequence uses the
-same marker with longer intervals before its separate mortar volley.
+and $06:C0B3 supplies the two mirrored muzzle offsets. With reinforcement, $07:C5B6 and
+$07:C5CE instead select 64 and 144 updates, poses 3 and 5, and the
+mortar action. Both variants can take this path. In Catfish, a standard
+placement at (1664, 2480) initializes at 746. It selects the first
+reinforced attack at 794 and the second at 858, entering action 02.
 
 $07:C64B and $04:F62B..F767 describe projectile 0B. Standard horizontal speed is
-624 subpixels per update. The custom gun adds 256 and starts steering after ten
+624 subpixels per update. The reinforced gun adds 256 and starts steering after ten
 moves. The direction selector uses $06:B42C and $06:E18E. A correction cannot turn
 the projectile backward or reverse an established vertical direction. The mortar
 uses its launch velocity and adds 90 downward subpixels before each move. Both forms
@@ -30,8 +33,10 @@ The customer review tests cover the mortar cycle and signed launch arithmetic.
 $02:E15C reads the five-byte event record at $06:E301. The last
 three bytes give contact 4, HP 12 and receiver 04. $07:C475..C4A5 adds
 2 contact damage and 6 HP to the custom type and also to a standard
-gun when $1FBE bit 6 (Blast Hornet) is clear. The latter keeps the
-standard attack schedule. The initial update for a streamed placement
+gun when $1FBE bit 6 (Blast Hornet) is clear. Both paths write 1 to
++38. This flag also selects the attack schedule, idle frame and collision
+record. $07:C66A copies it to the shot for steering. The placement type
+still selects the sheet. The initial update for a streamed placement
 returns from routine 00 before starting the 48-update attack countdown.
 
 $07:C51F calls $04:CB74 after the attack, using the weapon's current

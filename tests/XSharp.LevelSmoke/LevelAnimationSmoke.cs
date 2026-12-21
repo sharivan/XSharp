@@ -658,7 +658,7 @@ internal static class LevelAnimationSmoke
         var bounds = engine.Entities.OfType<X3CameraBoundsController>().Single();
         Require(!compareControllers || engine.UseOriginalObjectSlots,
             "Catfish controller comparison requires --original-object-slots for retained positions.");
-        int last = compareControllers ? 710 : 537;
+        int last = compareControllers ? 877 : 537;
         Require(scene.Length >= (last + 1) * 8192 && movie.FrameCount >= last, "Incomplete Catfish reference.");
         for (int i = 0; i <= last; i++)
         {
@@ -686,14 +686,32 @@ internal static class LevelAnimationSmoke
             Require(engine.SelectedSpecialWeapon?.Id == expectedWeapon, $"Selected weapon at {i}: expected {expectedWeapon ?? "buster"}.");
             Require(engine.GetWeaponEnergy(BaseEngine.FrostShieldWeaponId) == (word(i, 0x1FC7) & 0x3FFF) &&
                 engine.GetWeaponEnergy(BaseEngine.TornadoFangWeaponId) == (word(i, 0x1FC9) & 0x3FFF), $"Catfish weapon energy at {i}: {engine.GetWeaponEnergy(BaseEngine.FrostShieldWeaponId)}/{engine.GetWeaponEnergy(BaseEngine.TornadoFangWeaponId)}.");
-            if (i >= 519 && i < 624)
+            // Event 18 occupies more than one slot during the climb. A
+            // reservation with routine 00 starts its controller next update.
+            if (i >= 519)
             {
-                // Event 18 is reserved at 518. Routine 00 finishes on 519.
-                var actor = engine.Entities.OfType<XSharp.Enemies.X3.HeadGunner>().Single(e => e.Alive);
-                Require(actor.Origin == new Vector(word(i, 0xD9D), word(i, 0xDA0)) &&
-                    actor.AttackTicks == ram[0xDCD] && actor.Health == (ram[0xDBF] & 127) &&
-                    actor.ContactDamage == ram[0xDBE] && actor.DrillTicks == ram[0xDC8],
-                    $"Head Gunner at {i}: {actor.Origin} attack {actor.AttackTicks} hp {actor.Health} contact {actor.ContactDamage}.");
+                var guns = engine.Entities.OfType<XSharp.Enemies.X3.HeadGunner>()
+                    .Where(e => e.Alive && !e.MarkedToRemove).ToArray();
+                int expectedGuns = 0;
+                for (int slot = 0xD18; slot < 0x10D8; slot += 64)
+                {
+                    if (ram[slot] == 0 || ram[slot + 10] != 0x18 || ram[slot + 1] == 0) continue;
+                    expectedGuns++;
+                    var origin = new Vector(word(i, slot + 5), word(i, slot + 8));
+                    var actor = guns.SingleOrDefault(e => e.Origin == origin);
+                    Require(actor != null, $"Missing Head Gunner at {origin} on {i}.");
+                    if (ram[slot + 1] == 4)
+                    {
+                        Require(!actor!.Visible && !actor.CheckTouchingEntities, $"Gunner still active while retiring at {i}.");
+                        continue;
+                    }
+                    Require(actor!.AttackTicks == ram[slot + 0x35] && actor.Health == (ram[slot + 0x27] & 127) &&
+                        actor.ContactDamage == ram[slot + 0x26] && actor.DrillTicks == ram[slot + 0x30] &&
+                        actor.ActionCode == ram[slot + 2] && actor.RemainingRounds == ram[slot + 0x37] &&
+                        actor.AnimationFrame == (ram[slot + 0x17] & 127),
+                        $"Head Gunner at {i}: {origin} attack {actor.AttackTicks} hp {actor.Health} image {actor.AnimationFrame}/{ram[slot + 0x17] & 127}.");
+                }
+                Require(guns.Length == expectedGuns, $"Head Gunner count at {i} is {guns.Length}, expected {expectedGuns}.");
             }
             if (i is >= 538 and <= 603)
             {
@@ -706,12 +724,16 @@ internal static class LevelAnimationSmoke
             }
             if (i >= 609)
             {
-                var receiver = engine.Entities.OfType<XSharp.Enemies.X3.Crablaster>()
-                    .Single(e => e.Alive && e.Origin.X == word(i, 0xD5D));
-                Require(receiver.Origin.Y == XSharp.Math.Fixed.FixedSingle.FromPixelsAndSubPixels(word(i, 0xD60), ram[0xD5F]) &&
-                    receiver.DrillTicks == ram[0xD88] && receiver.Health == (ram[0xD7F] & 127) &&
-                    receiver.AttackTicks == ram[0xD8F] && receiver.ActionCode == ram[0xD5A],
-                    $"Crablaster at {i} has {receiver.Origin} {receiver.Health}/{receiver.DrillTicks}/{receiver.AttackTicks}/{receiver.ActionCode}, expected {word(i, 0xD60)}+{ram[0xD5F]}/256 {ram[0xD7F] & 127}/{ram[0xD88]}/{ram[0xD8F]}/{ram[0xD5A]}.");
+                var crab = engine.Entities.OfType<XSharp.Enemies.X3.Crablaster>()
+                    .SingleOrDefault(e => e.Alive && !e.MarkedToRemove && e.Origin.X == word(i, 0xD5D));
+                Require((crab != null) == (ram[0xD58] != 0), $"Crablaster lifetime differs at {i}.");
+                if (crab != null && ram[0xD59] == 4)
+                    Require(!crab.Visible && !crab.CheckTouchingEntities, $"Crablaster still active while retiring at {i}.");
+                else if (crab != null)
+                    Require(crab.Origin.Y == XSharp.Math.Fixed.FixedSingle.FromPixelsAndSubPixels(word(i, 0xD60), ram[0xD5F]) &&
+                        crab.DrillTicks == ram[0xD88] && crab.Health == (ram[0xD7F] & 127) &&
+                        crab.AttackTicks == ram[0xD8F] && crab.ActionCode == ram[0xD5A],
+                        $"Crablaster at {i} has {crab.Origin} {crab.Health}/{crab.DrillTicks}/{crab.AttackTicks}/{crab.ActionCode}.");
             }
             if (i >= 553)
             {
@@ -733,11 +755,6 @@ internal static class LevelAnimationSmoke
                         $"Drill at {i} has {shot.Origin} {drill.Phase}/{drill.Disabled}/{drill.Timer}/{drill.Admission}, expected {expected} {ram[0x10DA]}/{ram[0x1108]}/{ram[0x110F]}/{ram[0x1112]}.");
                 }
                 Require(engine.Player.Health == ram[0x9FF], $"Catfish HP differs at {i}.");
-                var streamedGunner = engine.Entities.OfType<XSharp.Enemies.X3.HeadGunner>()
-                    .SingleOrDefault(e => e.Alive && !e.MarkedToRemove && e.Origin.X == 1288);
-                Require((streamedGunner != null) == (ram[0xD98] != 0), $"Gunner lifetime differs at {i}.");
-                if (streamedGunner != null && ram[0xD99] == 4)
-                    Require(!streamedGunner.Visible && !streamedGunner.CheckTouchingEntities, $"Gunner still active while retiring at {i}.");
             }
             RequireCameraLimits(bounds, ram, i);
             var camera = new Vector(word(i, 0x1E5D), word(i, 0x1E60));
@@ -784,6 +801,8 @@ internal static class LevelAnimationSmoke
                     (8, 0 or 2) => PlayerState.FALL,
                     (6, 0) => PlayerState.JUMP,
                     (6, 2) => (ram[0x9EF] & 127) is 0x19 or 0x22 ? PlayerState.GOING_UP : PlayerState.JUMP,
+                    (0x10, 0 or 2 or 4) => PlayerState.WALL_JUMP,
+                    (0x12, 0 or 2) => PlayerState.WALL_SLIDE,
                     _ => throw new InvalidDataException($"Unexpected player state in reference at {i}.")
                 };
                 var velocity = new Vector(XSharp.Math.Fixed.FixedSingle.FromSubpixels((short)word(i, 0x9F2)),
@@ -792,8 +811,19 @@ internal static class LevelAnimationSmoke
                 var charge = (XSharp.Engine.Players.SnesBusterChargeControl.State)chargeProperty.GetValue(x)!;
                 Require(charge.Counter == ram[0xA2F] && charge.Phase == ram[0xA30],
                     $"Charge at {i} is {charge.Counter}/{charge.Phase}, expected {ram[0xA2F]}/{ram[0xA30]}.");
-                Require(x.Origin == pos && x.Velocity == velocity && x.State == state,
-                    $"X at {i} is {x.Origin} {x.Velocity} {x.State}, expected {pos} {velocity} {state}.");
+                // WallJumping selects the controller before its first visual pose.
+                // $04:887E prepares motion and $04:8896 loads eight into +4E.
+                bool matches = state == PlayerState.WALL_JUMP
+                    ? x.WallJumping && x.WallJumpAge == (ram[0x9DB] switch
+                    {
+                        0 => 1,
+                        2 => 5 - ram[0xA26],
+                        4 => 14 - ram[0xA26],
+                        _ => -1
+                    })
+                    : x.State == state;
+                Require(x.Origin == pos && x.Velocity == velocity && matches,
+                    $"X at {i} is {x.Origin} {x.Velocity} {x.State} age={x.WallJumpAge}, expected {pos} {velocity} {state}.");
             }
             foreach (int slot in new[] { 0x1818, 0x1838 })
             {
