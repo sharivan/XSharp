@@ -83,6 +83,26 @@ public partial class Player
 
     private void AdvanceNativeArmFiring()
     {
+        // The air shot checks latched side contact before emitting or moving
+        // (X2 $08:AE8C/AFDE, X3 $04:9984/9AD9), even during ascent.
+        if (Physics.UseOriginalWallSlideTiming && NativeArmFiring.ChecksAirContact &&
+            !Landed && !InputLocked)
+        {
+            Direction side = Keys.HasLeft() ? Direction.LEFT : Keys.HasRight() ? Direction.RIGHT : Direction.NONE;
+            if ((PreviousHorizontalContact & side) != 0 && GetWallJumpDir() == side)
+            {
+                if (!NativeArmFiring.Emitted)
+                    EmitNativeArmShot(NativeArmFiring.Second, NativeArmFiring.Image);
+                NativeArmFiring.Cancel();
+                NativeArmFallRemainder = false;
+                nativeArmMotionPrepared = true;
+                nativeArmMotion = Vector.NULL_VECTOR;
+                wallSlideFrameCounter = 0;
+                SetState(PlayerState.WALL_SLIDE, side, 0);
+                PlaySound("X Land");
+                return;
+            }
+        }
         var action = NativeArmFiring.Step(!InputLocked && PressedShot, !InputLocked && PressedJump, Landed,
             HasX2ArmUpgrade ? Engine.CanAllocateX2ArmPart(this) : Engine.CanAllocateX3ArmPart(this),
             allowUnsupportedJump:Engine.IsNeonJumpEnabled(NativeArmFiring.Game,NativeArmFiring.UpwardDash));
@@ -112,10 +132,11 @@ public partial class Player
         {
             nativeArmMotion = Vector.NULL_VECTOR;
             SetState(Landed ? PlayerState.STAND : PlayerState.FALL, Direction, 0);
-            // X2 $08:ADF6 reads horizontal input before the animation-end
-            // branch to $08:BA25. Store velocity without another move.
-            if (NativeArmFiring.Game == Content.OriginalGame.X2)
-                PrepareNativeArmFallMotion();
+            // X2 $08:ADF6 and X3 $04:98EE/$04:9A42 process direction and
+            // jump release before branching to fall without another move.
+            if (PreservingNativeArmFall && !PressingJump && Velocity.Y < 0)
+                Velocity = Velocity.XVector;
+            PrepareNativeArmFallMotion();
             return;
         }
         Shooting = true;

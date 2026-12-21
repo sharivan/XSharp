@@ -3155,7 +3155,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     private void SetAirStateAnimation(bool forceGoingUp = false)
     {
         if (UsesOriginalAscentExit && Falling && !forceGoingUp &&
-            (Velocity.Y >= 0 || Physics is MegaManX2PhysicsProfile && PreservingNativeArmFall))
+            (Velocity.Y >= 0 || PreservingNativeArmFall))
             return;
         if (Velocity.Y >= Physics.FallAnimationMinimumSpeed)
         {
@@ -3642,14 +3642,14 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         bool touching = (PreviousHorizontalContact & stateDirection) != 0 && (towardLeft ? PressingLeft : PressingRight);
         if (!touching || GetWallJumpDir() != stateDirection)
         {
-            // X1 initializes the slide even when the direction is released on
-            // its first update. The transition stores both speeds without moving.
-            if (Physics is StrictMegaManXPhysicsProfile)
+            // X1 and X3 ($04:8961) initialize both slide speeds even if
+            // support is lost before the first slide update.
+            if (Physics is StrictMegaManXPhysicsProfile or MegaManX3PhysicsProfile)
             {
                 if (wallSlideFrameCounter == 0)
                     PrepareOriginalWallSlideSpeeds();
                 // The second slide pose flips the facing bit on update six
-                // ($81:8887). Carry that facing into the falling controller.
+                // ($81:8887, $04:89A7). Carry that facing into fall.
                 if (wallSlideFrameCounter >= 5 && !PressingLeft && !PressingRight)
                     Direction = stateDirection.Oposite();
             }

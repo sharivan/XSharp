@@ -38,6 +38,7 @@ internal sealed class X3WeaponAnimation
         0x0F => X3GravityWellData.Get(Selector),
         0x10 => X3FrostShieldData.Get(Selector),
         0x13 => X3TornadoFangData.Get(Selector),
+        0x33 or 0x34 when Selector == 0x36 => X3ArmorDashData.StoredShotEntry,
         _ => X3BusterAnimationData.Get(sheet, Selector)
     };
     internal byte Remaining

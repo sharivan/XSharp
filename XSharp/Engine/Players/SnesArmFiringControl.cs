@@ -50,6 +50,8 @@ public abstract class SnesArmFiringControl
     public bool Second { get; private set;
     }
     public bool UpwardDash {get;private set;}
+    internal bool ChecksAirContact => Active && Air && pendingSelector == 0 && !entryDeferred;
+    internal bool Emitted => emitted;
     public byte Image => Active ? Game == OriginalGame.X2 ? x2.Frame : animation.Frame : (byte) 0;
     public State Snapshot => !Active ? default : new(true, Second, Air, buffered, Selector, Address, Remaining, emitted, pendingSelector, entryDeferred,UpwardDash);
     public void Restore(State state)
@@ -71,7 +73,9 @@ public abstract class SnesArmFiringControl
         else
         {
             var restored = new X3WeaponAnimation();
-            restored.Restore(0, state.Selector, state.Script, state.Remaining);
+            bool upwardEntry = state.UpwardDash && state.Second && state.Selector == 0x36 &&
+                state.Script == X3ArmorDashData.StoredShotEntry.Address;
+            restored.Restore(upwardEntry ? (byte)0x33 : (byte)0, state.Selector, state.Script, state.Remaining);
             animation = restored;
         }
         Active = true;
@@ -126,6 +130,11 @@ public abstract class SnesArmFiringControl
             buffered = true;
         if (!Air && (pressedJump || !landed))
         {
+            // X3 $04:948C keeps the vertical dash sheet ($33) for the
+            // second shot. Selector $36 starts with phase 3 at $3F:D162.
+            // $04:986B carries that phase into the player sheet at $04:9A10.
+            if (Second && UpwardDash && Selector == 0x36)
+                animation.Set(0x33, Selector);
             byte phase = (byte) (Flags & 7);
             Air = true;
             jump = pressedJump&&(landed||allowUnsupportedJump);

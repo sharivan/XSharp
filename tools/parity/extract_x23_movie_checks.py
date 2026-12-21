@@ -164,6 +164,14 @@ def task_boundaries(scene, movie):
         yield prefix + [kind, f"{outer:04X}", f"{inner:04X}", f"{slot:04X}", f"{ram[slot + 10]:02X}"]
 
 
+# Post-input frames, from arm activation into the first subsequent dash or kick.
+NEON_WINDOWS = {
+    "Moth Stage (begin with neons)": [(428, 461), (474, 509)],
+    "Catfish Stage (neons to heart tank)": [(380, 406), (535, 562)],
+    "Catfish Stage (climbing to body armor)": [(205, 257), (832, 860)],
+}
+
+
 def extract(root, output):
     clocks = []
     x2_clocks = []
@@ -189,22 +197,26 @@ def extract(root, output):
         game = "x2" if name.startswith("Moth") else "x3"
         scene = (folder / "scene-memory.bin").read_bytes()
         count = meta["input_frames"]
-        jumps = {"Moth Stage (begin with neons)": (428, 474),
-                 "Catfish Stage (neons to heart tank)": (380, 535),
-                 "Catfish Stage (climbing to body armor)": (205, 832)}
-        if name in jumps:
+        if name in NEON_WINDOWS:
             with zipfile.ZipFile(folder / "source.bk2") as movie:
                 inputs = [s[4:16] for s in movie.read("Input Log.txt").decode("utf-8-sig").splitlines()
                           if s.startswith("|")]
             with (folder / "frames.csv").open() as stream:
                 rows = list(csv.DictReader(stream))
-            for trigger in jumps[name]:
-                for i in range(trigger - 1, trigger + 3):
+            for trigger, end in NEON_WINDOWS[name]:
+                for i in range(trigger - 1, end + 1):
                     row = rows[i]
                     if int(row["frame"]) != i or len(inputs) != count:
                         raise ValueError("Input and frame logs do not align")
+                    base = i * 8192
+                    advanced = scene[base + 0x9CB] != scene[base - 8192 + 0x9CB]
+                    if not advanced and (inputs[i-1] != inputs[i-2] or
+                                         scene[base+0x9D8:base+0xA98] != scene[base-8192+0x9D8:base-8192+0xA98]):
+                        raise ValueError(f"{name} at {i}: pending input or partial player update")
                     neon.append([game, trigger, i, inputs[i-1],
-                                 *(row[k] for k in ("state", "substate", "x", "y", "vx", "vy"))])
+                                 *(row[k] for k in ("state", "substate", "x", "y", "vx", "vy")),
+                                 int(advanced), struct.unpack_from("<H", scene, base+0x9EC)[0],
+                                 scene[base+0x9EB]])
         if (meta["movie"] != name + ".bk2" or meta["header"]["Core"] != "BSNESv115+" or
                 meta["rom_sha1"] != (ROM_SHA1 if game == "x2" else X3_SHA1) or
                 meta["movie_sha256"] != sha256(folder / "source.bk2") or
@@ -460,7 +472,7 @@ def extract(root, output):
         writer.writerows(samples)
     with (output / "neons.csv").open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator=chr(10))
-        writer.writerow("game trigger frame input state substate x y vx vy".split())
+        writer.writerow("game trigger frame input state substate x y vx vy advanced script remaining".split())
         writer.writerows(neon)
     with (output / "frost-fragments.csv").open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator=chr(10))

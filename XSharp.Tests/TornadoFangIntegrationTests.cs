@@ -721,12 +721,17 @@ public sealed partial class LadderGapPhysicsTests
         player.ApplyConsolePhysics(PlayerPhysicsProfile.MegaManX3);
         for (int y = 128; y < 448; y += 16)
             engine.World.ForegroundLayout.AddMap((224, y), XSharp.Engine.Collision.CollisionData.SOLID);
-        player.Origin = (217, 200);
+        // Tornado Fang 852, translated by (-1408,-912) to the fixture wall.
+        // Retain +5C and the fractional position before the first side hit.
+        player.Origin = (FixedSingle.FromSubpixels(55079), FixedSingle.FromSubpixels(51809));
         player.Fall();
+        player.ClearFloorContact();
+        player.SetAirSpeed(player.Physics.DashSpeed);
         const Keys toward = Keys.RIGHT | Keys.SHOT;
-        player.PushKeys(toward);
-        player.PushKeys(toward);
-        player.Velocity = (player.Physics.WalkingSpeed, 1);
+        const Keys approach = toward | Keys.JUMP | Keys.DASH;
+        player.PushKeys(approach);
+        player.PushKeys(approach);
+        player.Velocity = (player.Physics.DashSpeed, FixedSingle.FromSubpixels(128));
         Assert.True(engine.TryFireSelectedWeapon(player, true));
         var shot = Assert.Single(FangShots());
         shot.CreateResources();
@@ -734,6 +739,16 @@ public sealed partial class LadderGapPhysicsTests
         shot.PostSpawn();
         var think = typeof(X3TornadoFangWeapon).GetMethod("OnThink", BindingFlags.NonPublic | BindingFlags.Instance)!;
         typeof(X3TornadoFangWeapon).GetField("initializedFrame", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(shot, -1L);
+        player.Tick(approach);
+        Assert.True(player.Falling);
+        Assert.Equal(Direction.RIGHT, player.ResolvedWallContact);
+        Assert.Equal(new Vector(FixedSingle.FromSubpixels(55708), FixedSingle.FromSubpixels(52001)), player.Origin);
+        think.Invoke(shot, null);
+        player.Tick(approach);
+        Assert.True(player.WallSliding);
+        Assert.Equal(new Vector(FixedSingle.FromSubpixels(55569), FixedSingle.FromSubpixels(52257)), player.Origin);
+        Assert.Equal(new Vector(player.Physics.DashSpeed, 1), player.Velocity);
+        think.Invoke(shot, null);
         var start = player.Origin.Y;
         if (full)
         {

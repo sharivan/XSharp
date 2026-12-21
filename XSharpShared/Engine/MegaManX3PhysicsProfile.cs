@@ -16,6 +16,13 @@ public sealed record MegaManX3PhysicsProfile : PlayerPhysicsProfile
         // $04:85B8, which can enter full walk in this same update.
         DeferFlatFloorContact = true;
         UseOriginalLandingTiming = true;
+        // $04:8573 consumes last update's wall contact. $04:8961 and
+        // $04:8844 prepare the slide and kick on separate updates.
+        UseOriginalWallSlideTiming = true;
+        UseOriginalWallJumpTiming = true;
+        // $04:8896 loads eight into +4E at impulse preparation.
+        // $04:8922 returns to ascent without moving on the eighth tick.
+        WallJumpDuration = 13;
         // $04:8A99 requests post-dash before moving on release.
         UseOriginalDashStopTiming = true;
         // $04:83C1/$842F/$8A81 request fall before moving beyond a ledge.

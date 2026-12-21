@@ -1,7 +1,9 @@
 using XSharp.CommandConsole;
 using XSharp.Engine;
 using XSharp.Engine.Content;
+using XSharp.Engine.Collision;
 using XSharp.Engine.Games;
+using XSharp.Engine.IO;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -22,11 +24,15 @@ public sealed partial class LadderGapPhysicsTests
     {
         var rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Armor", "neons.csv"))
             .Skip(1).Select(line => line.Split(',')).Where(row => int.Parse(row[1]) == trigger).ToArray();
-        Assert.Equal(4, rows.Length);
+        Assert.Equal(trigger - 1, int.Parse(rows[0][2]));
+        Assert.Equal(trigger switch { 428 => 461, 474 => 509, 380 => 406, 535 => 562, 205 => 257, 832 => 860, _ => -1 },
+            int.Parse(rows[^1][2]));
+        Assert.Equal(Enumerable.Range(trigger - 1, rows.Length), rows.Select(row => int.Parse(row[2])));
         var first = rows[0];
         bool x3 = first[0] == "x3";
         var game = x3 ? OriginalGame.X3 : OriginalGame.X2;
         var player = PrepareEquippedX3Arms(first[0]);
+        player.CapturePhysics(PlayerPhysicsProfile.FromName(first[0]));
         engine.EquipArmor(ArmorParts.Arms, new(game));
         engine.EquipArmor(ArmorParts.Legs, new(game));
         player.ClearFloorContact();
@@ -41,22 +47,104 @@ public sealed partial class LadderGapPhysicsTests
         // Initialize the recorded dash axis before applying the movie inputs.
         player.Tick((first[4] == "104" ? Keys.UP : Input(first) & ~Keys.UP) | Keys.DASH | (second ? Keys.NONE : Keys.SHOT));
         Assert.True(player.AirDashing);
+        if (x3)
+        {
+            new JsonLevelLoader(LevelPackage.Read(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X3", "Catfish.xlevel")))
+                .ApplyGeometry(engine);
+            player.Origin = Position(first);
+            engine.Camera.NoConstraints = true;
+            engine.Camera.LeftTop = player.Origin.RoundToFloor() - new Vector(128, 112);
+        }
         var offset = Position(first) - player.Origin;
         player.Velocity = Speed(first);
         foreach (var row in rows.Skip(1))
         {
-            player.Tick(Input(row));
-            Assert.True(player.NativeArmFiringState.Active);
-            Assert.Equal(second, player.NativeArmFiringState.Second);
-            Assert.Equal(Position(row), player.Origin + offset);
-            Assert.Equal(Speed(row), player.Velocity);
+            if (row[10] == "1") player.Tick(Input(row));
+            var arm = player.NativeArmFiringState;
+            bool pose = int.Parse(row[4]) switch
+            {
+                78 or 80 => arm.Active && arm.Air && arm.Second == second,
+                6 => !arm.Active && player.GoingUp,
+                8 => !arm.Active && player.Falling && !player.AirDashing,
+                84 or 104 => !arm.Active && player.AirDashing,
+                18 => !arm.Active && player.WallSliding,
+                16 => !arm.Active && player.WallJumping,
+                _ => false
+            };
+            if (arm.Active)
+                Assert.True(arm.Script == ushort.Parse(row[11]) && arm.Remaining == byte.Parse(row[12]),
+                    $"frame {row[2]} script {arm.Script:X4}/{arm.Remaining}, expected {ushort.Parse(row[11]):X4}/{row[12]}");
+            Assert.True(pose && Position(row) == player.Origin + offset && Speed(row) == player.Velocity,
+                $"frame {row[2]} got {player.State} {player.Origin+offset} {player.Velocity} arm={arm.Active} script={arm.Script:X4}/{arm.Remaining} expected {row[4]} {Position(row)} {Speed(row)}");
         }
 
         static Keys Input(string[] row) => (row[3][0] == 'U' ? Keys.UP : Keys.NONE)
             | (row[3][2] == 'L' ? Keys.LEFT : Keys.NONE) | (row[3][3] == 'R' ? Keys.RIGHT : Keys.NONE)
-            | (row[3][6] == 'Y' ? Keys.SHOT : Keys.NONE) | (row[3][7] == 'B' ? Keys.JUMP : Keys.NONE);
+            | (row[3][6] == 'Y' ? Keys.SHOT : Keys.NONE) | (row[3][7] == 'B' ? Keys.JUMP : Keys.NONE)
+            | (row[3][9] == 'A' ? Keys.DASH : Keys.NONE);
         static Vector Position(string[] row) => new(FixedSingle.FromSubpixels(int.Parse(row[6])), FixedSingle.FromSubpixels(int.Parse(row[7])));
         static Vector Speed(string[] row) => new(FixedSingle.FromSubpixels(int.Parse(row[8])), FixedSingle.FromSubpixels(-int.Parse(row[9])));
+    }
+
+    [Theory]
+    [InlineData("x2", false, false)]
+    [InlineData("x2", true, true)]
+    [InlineData("x3", true, false)]
+    [InlineData("x3", false, true)]
+    public void AirShotWallTransitionRequiresHeldDirectionAndClimbableContact(string profile, bool second, bool left)
+    {
+        var player = PrepareEquippedX3Arms(profile);
+        player.CapturePhysics(PlayerPhysicsProfile.FromName(profile));
+        engine.EquipArmor(ArmorParts.Arms, new(profile == "x2" ? OriginalGame.X2 : OriginalGame.X3));
+        var side = left ? Direction.LEFT : Direction.RIGHT;
+        var toward = (left ? Keys.LEFT : Keys.RIGHT) | Keys.JUMP;
+        var layout = engine.World.ForegroundLayout;
+        foreach (var (material, held) in new[] { (CollisionData.UNCLIMBABLE_SOLID, true),
+                                                (CollisionData.SOLID, false), (CollisionData.SOLID, true) })
+        {
+            for (int y = 128; y <= 224; y += 16)
+                layout.AddMap((left ? 112 : 160, y), material);
+            player.ClearFloorContact();
+            player.Fall();
+            player.Origin = (left ? 136 : 152, 200);
+            player.Direction = side;
+            player.SetAirSpeed(player.Physics.WalkingSpeed);
+            player.Velocity = (0, -2);
+            player.ResolvedWallContact = Direction.NONE;
+            SnesArmFiringControl control = profile == "x2" ? new X2ArmFiringControl() : new X3ArmFiringControl();
+            control.Begin(second, true);
+            player.RestoreNativeArmFiring(control.Snapshot);
+            for (int tick = 0; tick < 4 && player.ResolvedWallContact == Direction.NONE; tick++)
+                player.Tick(toward);
+            Assert.Equal(side, player.ResolvedWallContact);
+            var previous = (player.Origin, player.Velocity);
+            player.Tick(held ? toward : Keys.JUMP);
+            bool slide = held && material == CollisionData.SOLID;
+            Assert.Equal(slide, player.WallSliding);
+            Assert.Equal(!slide, player.NativeArmFiringState.Active);
+            if (slide) Assert.Equal(previous, (player.Origin, player.Velocity));
+        }
+    }
+
+    [Fact]
+    public void UpwardSecondShotResumesFromEntryBeforeTheFirstAirUpdate()
+    {
+        var control = new X3ArmFiringControl();
+        control.Begin(true, false, upwardDash: true);
+        Assert.True(control.Step(false, true, false).JumpImpulse);
+        var entry = control.Snapshot;
+        Assert.Equal(0xD162, entry.Script);
+        Assert.Equal(76, entry.PendingSelector);
+        var restored = new X3ArmFiringControl();
+        restored.Restore(entry);
+        Assert.Equal(entry, restored.Snapshot);
+        Assert.Equal(control.Image, restored.Image);
+        for (int i = 0; i < 16; i++)
+        {
+            Assert.Equal(control.Step(false, false, false), restored.Step(false, false, false));
+            Assert.Equal(control.Snapshot, restored.Snapshot);
+        }
+        Assert.False(restored.Active);
     }
 
     public static IEnumerable<object[]> NeonOptions=>new[]

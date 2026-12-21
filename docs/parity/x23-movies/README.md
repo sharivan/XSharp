@@ -34,10 +34,13 @@ player firing and rendering. They do not establish whole-movie parity.
 ## Neon Jump launch
 
 Run the MovieNeonLaunchMatchesMothAndCatfish tests against neons.csv.
-Each four-frame window includes the preceding dash, activation and two
-subsequent inputs. The test sets up the dash axis and stored charge, aligns
-position and velocity once, then compares both vectors after each input.
-It does not test entry into the dash or the rest of the level.
+The six windows now include the preceding dash, the complete air shot
+or its interruption, and the next dash or wall kick. The player test uses
+the corresponding physics profile and arm and leg equipment. It sets up
+the dash axis and stored charge, aligns position and speed once, then checks
+motion, action and the firing script pointer and timer. Catfish uses the
+packaged foreground for collision. Moth uses an isolated free-flight probe.
+This test does not measure entry into the dash or whole-scene parity.
 
 | Movie | Release ($4E) | Press ($50) |
 | --- | --- | --- |
@@ -48,9 +51,51 @@ It does not test entry into the dash or the rest of the level.
 From horizontal ($54) and vertical ($68) air dash, both actions set upward
 speed to 1363 without moving. Release applies gravity and moves by 1299 on
 the next tick. Press retains the position and speed through $50/02 for
-one more tick before moving. $09CC advances throughout. In particular,
-frame 206 keeps VX=-885 with left released, then frame 207 applies right
-input at VX=376. This concerns the dash-to-air transition only.
+one more tick before moving. Frame 206 keeps VX=-885 with left released,
+then frame 207 applies right input at VX=376.
+
+The Moth windows cover 427..461 and 473..509. At 484 and 491 the task
+counter stays stationary. The extractor rejects a held sample if either
+the input or player record changed. The isolated movement check compares
+each repeated sample without a second physics tick. This also applies
+at 237, 239, 242, 245 and 249 on the Catfish body route. Across all
+six windows the test reads 213 samples including six initial states
+and seven repeats. It executes 200 player updates. It does not modify
+BK2 playback or predict interrupt timing. Continuous input playback
+is still checked through 483 for the neons opening.
+
+### Catfish arm and wall transitions
+
+The X3 US first-shot entry at $04:9417 calls $04:A63C before selecting
+the script. The stored shot at $04:948C retains the incoming sheet.
+Both upward dash sheets ($33 and $34) point at $3F:D09E. Selector $36
+therefore reads the first triple 03 03 05 at $3F:D162. $04:986B
+saves phase 3 from the flags in +90. The air entry at $04:99FF
+restores the player sheet and selects $49 + 3 at $3F:CDBD.
+A horizontal dash starts with phase 0 at $3F:CDF3 and continues
+at $3F:CDB4. The vertical press reaches firing phase $43 earlier.
+
+- The heart route covers 379..406 and 534..562. Jump release at 402
+  clears upward speed before the animation-end branch. The second shot
+  at 535 uses the short script and returns to fall at 551 with signed
+  screen VY -467. Its next upward dash begins at 562.
+- The body route covers 204..257 and 831..860. On the horizontal path
+  the right sweep at 222 marks +2B with material $3B. $04:9AD9 reads
+  the previous side bit at +5E, checks held direction and excludes $36.
+  $04:A78D enters slide at 223 with no movement, even on ascent.
+  The corresponding first-shot branch is $04:9984. X2 checks the same
+  conditions at $08:AE8C and $08:AFDE.
+- At 224 the X3 slide reads VX 256 and screen VY 512 from $06:B2A8
+  via $04:AF67. The stationary transition has cleared contact, so
+  $04:89E5 requests fall. At 225 the fall controller moves again.
+  X slides at 226 and kicks at 230. $04:887E prepares the impulse
+  at 235 and movement begins at 236. $04:8896 sets +4E to eight.
+  On the eighth active update, $04:8922 decrements it to zero and
+  returns to $06.02 without integrating motion. At 247 X retains
+  VX -376 and VY -915. Air control reverses VX to +376 at 248.
+  Jump release at 253 transitions to fall. The next kick starts at
+  257. The second vertical press at 832 returns to fall at 848,
+  followed by an upward dash at 860.
 
 ## Charged Tornado Fang
 
@@ -68,7 +113,10 @@ of the attached drill. See the attachment sampling rules below.
   produce poses 12, 13 and 15. Facing reverses on 860. X descends two
   pixels per update on 863–866. Contact at $01:BFC4 sets player +77,
   suppressing descent on the following update ($04:8A19) and slide dust
-  ($04:B3D6). The integration test uses a solid wall and player input.
+  ($04:B3D6). The integration test starts at 852 on a translated
+  solid-wall fixture. It checks contact at 853, preserves the last
+  falling displacement and speed at 854, and checks the drill for
+  27 slide updates with both available and exhausted effect pools.
 * The second press on 1679 deploys on 1820 with 512 units. Frame 1883
   consumes the remaining energy. Frame 1884 retires the actor with Shot
   still held. Neither interval enters the separate $01:BF1B arc.
