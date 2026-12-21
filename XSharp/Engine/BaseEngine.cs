@@ -4652,6 +4652,20 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         return Entities.GetReferenceTo(trigger);
     }
 
+    private VerticalLift AddVerticalLift(Vector origin, ushort placement)
+    {
+        int route = placement & 0x7F;
+        VerticalLift lift = Entities.Create<VerticalLift>(new
+        {
+            Origin = origin,
+            Travel = XSharp.Engine.Parity.X3VerticalLiftControl.Travel(route),
+            Narrow = CurrentLevel == 1,
+            RequiresProgress = route == 4
+        });
+        lift.Place();
+        return lift;
+    }
+
     public Sprite AddObjectEvent(ushort id, ushort subid, Vector origin)
     {
         if (ENABLE_ENEMIES && Content.TryCreate(CurrentGame, id, this, subid, origin, out var contentEntity))
@@ -4686,6 +4700,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 0x1E when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddMadPecker(subid, origin),
                 0x20 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddAmenhopper(subid, origin),
                 0x22 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddBeeBlader(subid, origin),
+                0x26 when CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && XSharp.Engine.Parity.X3VerticalLiftControl.IsPlacement(subid)
+                    => AddVerticalLift(origin, subid),
                 0x27 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddBallDeVoux(subid, origin),
                 0x29 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddGunVolt(subid, origin),
                 0x2B when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddMineCart(subid, origin),

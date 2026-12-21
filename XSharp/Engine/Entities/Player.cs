@@ -960,9 +960,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private void ConsumeFloorContact()
     {
-        // A late X1 support can acquire the feet after player physics.
+        // A late X1 or X3 support can acquire the feet after player physics.
         // Dispatch landing before horizontal input, once (TAScar 605..606).
-        if (!Engine.Paused && Physics is StrictMegaManXPhysicsProfile && Falling &&
+        if (!Engine.Paused && Physics is StrictMegaManXPhysicsProfile or MegaManX3PhysicsProfile && Falling &&
             !WasLanded && Velocity.Y >= 0 && HasSolidContact(Direction.DOWN))
         {
             WasLanded = true;
@@ -2349,7 +2349,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                         SpriteCollider worldCollider = WorldCollider;
                         SpriteCollider spriteCollider = SpriteCollider;
 
-                        bool groundContact = UsesDeferredWorldFloorContact ? Landed : worldCollider.Landed || spriteCollider.Landed;
+                        // Late solid controllers report support without inserting geometry
+                        // into the sweep. Use the same contact that allowed ground movement.
+                        bool groundContact = UsesDeferredWorldFloorContact || HasSolidContact(Direction.DOWN)
+                            ? Landed : worldCollider.Landed || spriteCollider.Landed;
                         if (jumpBeforeSupportLoss || groundContact || (worldCollider.TouchingWaterSurface || spriteCollider.TouchingWaterSurface) && !CanWallJump)
                         {
                             if (Physics.PrepareGroundJumpImpulse)

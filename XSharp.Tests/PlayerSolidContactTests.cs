@@ -151,6 +151,25 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Fact]
+    public void X3ControllerFloorSupportsWalkingAndADashJumpWithoutMapGeometry()
+    {
+        var source = SolidSource(new(Direction.DOWN));
+        var player = SolidPlayer();
+        player.Tick(Keys.RIGHT);
+        Assert.Equal(PlayerState.WALK, player.State);
+        player.Tick(Keys.RIGHT | Keys.DASH);
+        Assert.Equal(PlayerState.PRE_DASH, player.State);
+        player.Tick(Keys.RIGHT | Keys.DASH | Keys.JUMP);
+        Assert.Equal(PlayerState.JUMP, player.State);
+        Assert.Equal(-player.Physics.JumpSpeed, player.Velocity.Y);
+        source.Contact = default;
+        player.Tick(Keys.RIGHT | Keys.DASH | Keys.JUMP);
+        Assert.False(player.Landed);
+        Assert.Equal(player.Physics.DashSpeed, player.Velocity.X);
+        Assert.True(player.Velocity.Y < 0);
+    }
+
+    [Fact]
     public void PreviousFloorContactCannotCancelThePlayersUpwardImpulse()
     {
         SolidSource(new(Direction.DOWN));

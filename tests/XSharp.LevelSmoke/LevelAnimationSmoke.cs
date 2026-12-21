@@ -186,6 +186,60 @@ internal static class LevelAnimationSmoke
                     $"Palette {selector:X2} at {i} is {actor.AnimationFrame}/{actor.Remaining}, expected {frame}/{ram[slot + 19]}.");
             }
         }
+        // Independent gameplay regression. The native video hold at 538 is not
+        // simulated. Do not advance the full-parity frontier with these checks.
+        var lift = engine.Entities.OfType<VerticalLift>().Single(s => s.RequiresProgress);
+        Require(lift.Alive && lift.Travel == 280 && !lift.InTransit && lift.Origin == new Vector(1224, 2736),
+            "Missing Catfish lift before landing.");
+        var player = engine.Player;
+        for (int i = 538; i <= 550; i++)
+        {
+            BaseEngine.RunSingleFrame();
+            Require(engine.Demo.Position == i, $"Lift input count mismatch at {i}.");
+            Require(lift.InTransit == (i >= 540), $"Unexpected departure at {i}.");
+            Require(lift.GetPlayerSolidContact(player).BlockingSides ==
+                (i is >= 540 and <= 545 ? Direction.DOWN : Direction.NONE), $"Lift contact at {i}.");
+            if (i >= 540)
+            {
+                var sample = scene.AsSpan((i + 1) * 8192, 8192);
+                Require(lift.Origin.Y == XSharp.Math.Fixed.FixedSingle.FromPixelsAndSubPixels(
+                    word(i + 1, 0xD60), sample[0xD5F]), $"Lift motion at {i}.");
+                if (i <= 545)
+                    Require(player.Origin.Y == lift.Origin.Y.Floor() - 21 + XSharp.Math.Fixed.FixedSingle.FromSubpixels(221),
+                        $"Lift lost the rider's foot offset at {i}.");
+            }
+            if (i == 541) Require(player.State == PlayerState.WALK, "Missing landing transition.");
+            if (i == 545) Require(player.State == PlayerState.JUMP && player.Velocity.Y == -player.Physics.JumpSpeed,
+                "The lift rejected the dash jump.");
+            if (i >= 546) Require(!player.Landed && player.Velocity.X == player.Physics.DashSpeed &&
+                player.Velocity.Y < 0, "Player failed to leave the descending lift.");
+        }
+        Console.WriteLine("PASS independent Catfish lift contact, descent and dash jump with all inputs consumed");
+        // Move the camera independently after the input test. At the left
+        // margin the native dispatcher keeps x=-64 and retires x=-65.
+        engine.Demo.StopPlayback();
+        engine.Camera.FocusOn = null!;
+        engine.NoCameraConstraints = true;
+        player.NoClip = true;
+        void CenterView(int left, int ticks)
+        {
+            player.Origin = (left + 128, 2700);
+            engine.Camera.SetOrigin(player.Origin, false);
+            for (int tick = 0; tick < ticks; tick++)
+                BaseEngine.RunSingleFrame();
+        }
+        CenterView(1288, 2);
+        Require(lift.Alive && lift.InTransit, "Lift retired at the inclusive left margin.");
+        CenterView(1289, 3);
+        Require(!lift.Alive, "Lift survived beyond the camera margin.");
+        // Enter every 32-pixel column on the return journey. A teleport
+        // across the placement is not a camera-band admission.
+        for (int left = 1280; left >= 1088; left -= 32)
+            CenterView(left, 1);
+        CenterView(1096, 5);
+        Require(lift.Alive && !lift.InTransit && !lift.Returning && lift.Delay == 0 &&
+            lift.Origin.RoundToFloor() == new Vector(1224, 2736), $"Lift failed to rearm at placement: {lift.Alive} {lift.Origin}.");
+        Console.WriteLine("PASS Catfish lift retirement and camera-column re-entry");
         Console.WriteLine("PASS Catfish opening, camera, two palette clocks, RNG, charge and player motion and Crablaster impacts through update 537");
         return 0;
     }

@@ -268,6 +268,21 @@ internal static class EditorCatalog
     {
         foreach (var entity in project.Entities.Where(e => e.ClassName == "original_object"))
         {
+            var properties = entity.Properties;
+            string game = properties["game"]?.ToString() ?? project.Metadata["game"]?.ToString() ?? "X1";
+            if (game.Equals("X3", StringComparison.OrdinalIgnoreCase) && properties["id"]?.ToString() == "38" &&
+                properties["subid"] != null && Engine.Parity.X3VerticalLiftControl.IsPlacement((int)LevelSettingsEditor.Number(properties["subid"])))
+            {
+                int route = (int)LevelSettingsEditor.Number(properties["subid"]) & 0x7F;
+                entity.ClassName = "func_vertical_lift";
+                properties["Travel"] = Engine.Parity.X3VerticalLiftControl.Travel(route);
+                properties["Narrow"] = LevelSettingsEditor.Number(project.Metadata["stageId"]) == 1;
+                properties["RequiresProgress"] = route == 4;
+                properties["SpawnOnNear"] = true;
+                properties["Respawnable"] = true;
+                foreach (string key in new[] { "game", "id", "subid" }) properties.Remove(key);
+                continue;
+            }
             var item = Resolve(entity, project, catalog);
             if (item?.Definition == null)
                 continue;

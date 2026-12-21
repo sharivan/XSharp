@@ -94,7 +94,7 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
     internal static SnesObjectPoolController X3EnemySlots =>
         SnesObjectPoolController.GetOrCreate(Engine, 0x0D18, 64, 15, Content.OriginalGame.X3);
 
-    internal static bool TryReserveX3Enemy(Enemies.Enemy enemy)
+    internal static bool TryReserveX3Enemy(Entity enemy)
     {
         if (!enemy.UseX3CameraEventSlot) return true;
         if (!X3EnemySlots.TryReserveUntilDeath(enemy, out var slot)) return false;
@@ -166,6 +166,8 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
                 entity.CameraEventSlotAddress = slot.Address;
                 entity.Origin = slot.ApplyFractions(position);
             }
+            else if (entity is VerticalLift lift && !TryReserveX3Enemy(lift))
+                continue;
             else if (entity is Enemies.Enemy enemy && (Engine.UseOriginalObjectSlots && !Engine.Content.AdmitCameraEnemy(Engine, enemy)
                 || !TryReserveX3Enemy(enemy)))
                 continue;

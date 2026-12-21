@@ -206,7 +206,11 @@ namespace XSharp.Engine
             Camera.SetOrigin(new Vector(start.CameraX, cameraY) + new Vector(Camera.Width, Camera.Width) * FixedSingle.HALF, false);
             Camera.StopMoving();
             if (start.Game == OriginalGame.X3)
+            {
                 Entities.OfType<X3CameraBoundsController>().SingleOrDefault()?.RestoreMovie(ram);
+                foreach (var lift in Entities.OfType<VerticalLift>())
+                    lift.ImportProgress(ram);
+            }
             var restored = new System.Collections.Generic.HashSet<Type>();
             if (enemies != null && start.PlayerInitialized)
             {

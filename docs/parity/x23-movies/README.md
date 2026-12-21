@@ -315,9 +315,9 @@ whose interpretation depends on the pool.
 The same slot supplies the missing floor in the next jump. In a temporary
 diagnostic copy, removing the redundant held-right sample at 538 isolates
 movement from the video clock. Original samples 537 through 539 all hold
-the same buttons. At original sample 541 XSharp reaches Y 2716 + 221/256
-and the lower camera limit reaches 2586. The reference has Y 2715 + 221/256
-and limit 2585. The unmodified level test still ends at 537. The diagnostic
+the same buttons. Before lift support, at original sample 541 XSharp reached Y 2716 + 221/256
+and the lower camera limit reached 2586. The reference has Y 2715 + 221/256
+and limit 2585. The consecutive comparison still ends at 537. The diagnostic
 copy is excluded from parity and from the fixtures.
 
 #### Catfish lift, event $26
@@ -340,5 +340,47 @@ encodings in the importer when implementing the object.
 
 Run `test_x3_clock_summary.py` with `XSHARP_TEST_X3_CAPTURES` pointing to
 the capture root and `XSHARP_TEST_ROM_X3` pointing to the US image. This
-checks the original observations and source locations. The lift still
-needs a game-side controller and a separate unpaced level regression.
+checks the original observations and source locations.
+
+### Vertical lift integration
+
+XSharp accepts all five current placements through the standard exported
+type 3 event. Both the runtime factory and the editor translate this record
+on import. No binary patch or special build step is needed after exporting
+the editable and packaged maps. The editor exposes `func_vertical_lift` with
+signed `Travel` in pixels (positive downward), `Narrow`, `RequiresProgress`
+and `Locked`. The optional original slots share the ordinary X3 actor pool.
+
+| Stage | Origin | Travel | Width | Progress gate |
+| --- | --- | ---: | ---: | --- |
+| 01 | 3472, 1992 | -528 | 36 | No |
+| 05 | 1224, 1464 | -656 | 64 | No |
+| 05 | 1224, 2736 | +280 | 64 | Yes |
+| 05 | 1480, 1944 | -624 | 64 | No |
+| 05 | 1736, 2745 | -640 | 64 | No |
+
+The five signed offsets come from $06:C1DC. $07:E4F8 and $07:E57E
+compare integer coordinates before moving. Rising stops on reaching the
+upper limit. The opposite check waits until the lift passes the lower
+limit. The controller leaves fractional overshoot intact and sets a
+144-update cooldown. The restricted lift checks the departure direction
+at $07:E49B. It cannot depart upward after reaching the bottom. The
+weapon-count gate admits two through seven. Partial X3 imports read
+the count and lock independently of installed weapon implementations.
+Outside playback the engine uses unlocked X3 stage weapons and the
+authored lock. Reproducing the campaign events that set $1FD8 remains open.
+
+The muted `--catfish-opening` check consumes every input, including 538.
+The native hold does not yet occur in XSharp. Its lift activates at 540,
+one video sample early, so the independent descent check uses elapsed
+steps since contact. X lands at Y 2715 + 221/256. The controller publishes
+support for walking and for the dash jump at input 545. X leaves the
+platform at 546. The level test separately moves the camera over the
+inclusive -64 margin, outside it and back through the placement column.
+A large camera teleport can jump over a column without scanning it.
+Keep the consecutive reference comparison at 537. No timer, movie or
+position correction is used in gameplay.
+
+The platform uses an existing elevator deck as temporary art. The native
+motor effect, Ride Armor passenger contacts, active mid-trip savestate
+import and the later wall interaction beyond the jump still need work.

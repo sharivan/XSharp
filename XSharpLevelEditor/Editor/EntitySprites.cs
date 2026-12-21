@@ -90,12 +90,17 @@ internal sealed class EntitySprites : IDisposable
             return null;
         var definition = project.EntityClasses.FirstOrDefault(c => c.Name == entity.ClassName) ?? item.Definition;
         int subtype = (int) LevelSettingsEditor.Number(EntityClassKeyValues.RuntimeProperties(entity, definition)["subid"]);
-        string key = type.FullName + ":" + subtype + ":" + project.Metadata["stageId"];
+        bool lift = type == typeof(Engine.Entities.Objects.VerticalLift);
+        bool narrow = lift && bool.TryParse(entity.Properties["Narrow"]?.ToString(), out bool isNarrow) && isNarrow;
+        string key = type.FullName + ":" + subtype + ":" + project.Metadata["stageId"] + (narrow ? ":narrow" : "");
         if (cache.TryGetValue(key, out var cached))
             return cached;
         try
         {
-            var frame = Read(type, item, subtype);
+            int half = narrow ? 18 : 32;
+            var frame = lift
+                ? Crop(type.Assembly, "Sprites.Objects.Boomer Kuwanger Elevator.png", 80 - half, 0, 2 * half, 16, half, 8)
+                : Read(type, item, subtype);
             if (frame == null)
             {
                 cache[key] = null;

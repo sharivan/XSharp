@@ -1,0 +1,61 @@
+using XSharp.Engine;
+using Xunit;
+using static XSharp.Engine.Parity.X3VerticalLiftControl;
+
+namespace XSharp.Tests;
+
+public class X3VerticalLiftTests
+{
+    [Theory]
+    [InlineData(0, -640)]
+    [InlineData(1, -624)]
+    [InlineData(2, -656)]
+    [InlineData(3, -528)]
+    [InlineData(4, 280)]
+    public void IntegerChecksPrecedeMovement(int route, int travel)
+    {
+        Assert.Equal(travel, Travel(route));
+        Assert.False(Reached(1200, 1200, travel, false));
+        Assert.Equal(travel < 0, Reached(1200 + travel, 1200, travel, false));
+        Assert.True(Reached(1200 + travel + System.Math.Sign(travel), 1200, travel, false));
+        Assert.False(Reached(1200 + travel, 1200, travel, true));
+        Assert.Equal(travel < 0, Reached(1200, 1200, travel, true));
+        Assert.True(Reached(1200 - System.Math.Sign(travel), 1200, travel, true));
+        Assert.Equal(144, EndpointDelay);
+    }
+
+    [Fact]
+    public void OnlyTheSpecialLiftNeedsTwoThroughSevenWeaponsAndAnOpenRoute()
+    {
+        for (int count = 0; count <= 8; count++)
+        {
+            Assert.Equal(count is >= 2 and < 8, CanStart(true, count, false));
+            Assert.False(CanStart(true, count, true));
+            Assert.True(CanStart(false, count, true));
+        }
+    }
+
+    [Fact]
+    public void BodyAndDashHaveDifferentCentersButTheSameFoot()
+    {
+        Assert.Equal(default, Contact(2, -23, 32, false));
+        Assert.Equal((Direction.DOWN, 0, -1), Contact(2, -21, 32, false));
+        Assert.Equal((Direction.DOWN, 0, 0), Contact(9, -16, 32, true));
+        Assert.Equal((Direction.DOWN, 0, 0), Contact(-38, -22, 32, false));
+        Assert.Equal(default, Contact(-39, -22, 32, false));
+        Assert.Equal((Direction.UP, 0, 3), Contact(0, 20, 32, false));
+        Assert.Equal((Direction.LEFT, 2, 0), Contact(22, 0, 18, false));
+        Assert.Equal((Direction.RIGHT, -6, 0), Contact(-10, 0, 18, false));
+    }
+
+    [Fact]
+    public void RetiresOnlyBeyondTheCameraMargin()
+    {
+        Assert.False(Outside(-64, -64));
+        Assert.False(Outside(319, 287));
+        Assert.True(Outside(-65, 0));
+        Assert.True(Outside(0, -65));
+        Assert.True(Outside(320, 0));
+        Assert.True(Outside(0, 288));
+    }
+}

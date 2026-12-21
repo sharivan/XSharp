@@ -237,6 +237,20 @@ public partial class LevelEditorForm
                 throw new InvalidOperationException("Object preview is missing: " + name);
         if (form.entitySprites.Get(new ProjectEntity { ClassName = "func_lift_platform", Properties = new() { ["route"] = "Left, right" } }, project) == null)
             throw new InvalidOperationException("Route-specific platform preview is missing.");
+        var liftMap = new LevelProject
+        {
+            Metadata = new() { ["game"] = "X3", ["stageId"] = 5 },
+            Entities = [new ProjectEntity { ClassName = "original_object", Properties = new() { ["id"] = 38, ["subid"] = 132 } }]
+        };
+        EditorCatalog.ResolveImportedClasses(liftMap, form.catalog);
+        var lift = liftMap.Entities.Single();
+        if (lift.ClassName != "func_vertical_lift" || lift.Properties.ContainsKey("subid") ||
+            lift.Properties["Travel"]!.GetValue<int>() != 280 || !lift.Properties["RequiresProgress"]!.GetValue<bool>() ||
+            form.entitySprites.Get(lift, liftMap)?.Bitmap.Width != 64)
+            throw new InvalidOperationException("Catfish lift properties or sprite missing.");
+        lift.Properties["Narrow"] = true;
+        if (form.entitySprites.Get(lift, liftMap)?.Bitmap.Width != 36)
+            throw new InvalidOperationException("Narrow lift preview did not follow the property.");
         // Keep a representative source map for an isolated desktop inspection.
         form.document.AddEntity(new ProjectEntity { ClassName = "vehicle_ride_armor", X = 120, Y = 128 }, form.catalog.Single(c => c.ClassName == "vehicle_ride_armor").Definition);
         string visual = Path.Combine(Path.GetTempPath(), "xsharp-editor-classes-visual/Entities.xproject");
