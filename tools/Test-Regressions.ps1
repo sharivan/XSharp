@@ -302,6 +302,11 @@ try {
                             "--switch-level=$firstLevel", "--switch-level=$intro", "--switch-level=$level"
                         ) + $enemyAssets) @{ XSHARP_PLAYER = 'x3'; XSHARP_BUSTER = 'x3'; XSHARP_PHYSICS = 'x3' }
                     }
+                    if ($option -eq 'current-field') {
+                        foreach ($point in '1','2') {
+                            Invoke-PlayerStartupTest "$name-checkpoint-$point" (@($level, $point, "--$option") + $enemyAssets) @{ XSHARP_PLAYER = 'x3' }
+                        }
+                    }
                     if ($stage -eq 'X3/04') {
                         # The X2 profile runs player physics before the map controllers.
                         Invoke-PlayerStartupTest "$name-x2" $options @{ XSHARP_PLAYER = 'x2' }

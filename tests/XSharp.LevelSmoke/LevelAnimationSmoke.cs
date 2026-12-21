@@ -199,7 +199,40 @@ internal static class LevelAnimationSmoke
         Step(1136, 0);
         Step(1152, 0);
         Require(!upper.Alive && !upper.Spawning, "Restored motor is still accepting damage.");
-        Console.WriteLine("PASS X3 currents, motor import, delayed terrain and save continuation");
+        // Start with just the lower motor broken. Going through death with
+        // lives left must keep this flag, a new stage entry must clear it.
+        LoadScene(intactScene);
+        int deathCheckpoint = engine.CurrentCheckpoint.Point;
+        var originalPlayer = player;
+        player.GodMode = false;
+        player.Lives = 2;
+        player.Die();
+        for (int i = 0; i < 500 && ReferenceEquals(engine.Player, originalPlayer); i++)
+            BaseEngine.RunSingleFrame();
+        Require(engine.Player != null && !ReferenceEquals(engine.Player, originalPlayer),
+            "Player did not return through the death transition.");
+        void CheckAfterLoad(bool preserve)
+        {
+            for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
+            Require(engine.CurrentCheckpoint.Point == (preserve ? deathCheckpoint : 0),
+                $"Wrong checkpoint after stage load (preserve={preserve}).");
+            var motors = engine.Entities.OfType<Breakable>().Where(e => e.SpawnWithGroup).ToArray();
+            Require(motors.Single(e => e.TargetName == "lower_current_motor").GroupBroken == preserve &&
+                !motors.Single(e => e.TargetName == "upper_current_motor").GroupBroken,
+                $"Wrong motor flags after stage load (preserve={preserve}).");
+            var currents = engine.Entities.OfType<TriggerPush>().ToArray();
+            Require(currents.Length == 12 && currents.All(f => f.Enabled == (!preserve || f.TargetName == "upper_current")),
+                $"Wrong current activation after stage load (preserve={preserve}).");
+            var foreground = engine.World.ForegroundLayout;
+            Require(foreground.GetMapFrom(upperPoint)?.ID == intactTile?.ID, "Upper motor tiles changed after load.");
+            foreach (var cell in cells)
+                Require(foreground.GetMapFrom(cell.point)?.ID == (preserve ? cell.after : cell.before)?.ID,
+                    $"Unexpected motor tile at {cell.point} after load (preserve={preserve}).");
+        }
+        CheckAfterLoad(true);
+        engine.LoadLevel(engine.CurrentLevelDefinition, 0);
+        CheckAfterLoad(false);
+        Console.WriteLine("PASS X3 currents, motor import, save continuation, death and fresh stage entry");
         return 0;
 
         MemoryStream SaveScene()

@@ -154,13 +154,31 @@ row pointer at +34. The flag alone cannot distinguish these cases.
 The importer preserves an existing owner if its slot conflicts with a
 record in the movie. Exact slot matching then remains unresolved. Reload
 the stage first if the incoming state needs an intact block that has
-already been broken. 00:9B2E clears 1FE0 conditionally on 1FB6. The full
-set of checkpoint and death transitions still needs validation.
+already been broken.
+
+### X3 stage entry and death
+
+On the US ROM, 00:9B2E clears both bytes at 1FE0 only when the stage
+marker at 1FB6 is zero. The loader then sets the marker to one. For X
+with lives remaining, 00:9D1C decrements 1FB4 and returns to D1=04,
+D2=D3=00 without clearing the marker. The no-lives branch at 00:9D56
+selects D1=0A and the game-over path clears the marker at 00:A182.
+The new-game and stage-exit paths also clear it at 00:99C0 and 00:9DA2.
+
+XSharp carries the latched masks of grouped terrain across the death
+reload of an X3 stage. A pending actor before the first flag write
+contributes no bit. The new placements restore the effects and foreground
+without repeating the hit or inheriting actor slots. A new stage load,
+even of the same map, starts clean. This does not emulate the campaign
+game-over flow or establish the first visible update of each tile during
+the reload.
 
 X3CameraSlotTests checks the last slot, the leading update, all four
 countdown values, positive-HP wraparound, pool exhaustion and early
 retirement. LevelSmoke --current-field saves and reloads a pending
-upper motor while the lower one is already broken. These use synthetic
+upper motor while the lower one is already broken. It also kills X with
+lives remaining and checks both motors, their tiles and all twelve current
+volumes after respawn and after a fresh load. The import cases use synthetic
 records checked against the ROM code and loaded maps. The six available
 X3 movies all start in X3/05 and provide no live terrain trace.
 

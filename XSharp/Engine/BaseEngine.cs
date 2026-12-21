@@ -2771,7 +2771,20 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public void LoadLevel()
     {
+        // X3 keeps the stage's destruction bits on death (00:9D1C, 00:9B2E).
+        // The checkpoint rebuilds placements, not the old actors or their slot timers.
+        int destroyed = 0;
+        if (respawning && !gameOver && CurrentGame == XSharp.Engine.Content.OriginalGame.X3)
+            foreach (var block in Entities.OfType<Breakable>())
+                if (block.SpawnWithGroup && block.DestructionLatched && !IsInterfaceEntity(block))
+                    destroyed |= block.DestructionMask;
+
         LoadLevel(CurrentStage, (ushort) (CurrentCheckpoint != null ? CurrentCheckpoint.Point : 0));
+
+        if (destroyed != 0)
+            foreach (var block in Entities.OfType<Breakable>())
+                if (block.SpawnWithGroup && (destroyed & block.DestructionMask) != 0 && !IsInterfaceEntity(block))
+                    block.RestoreBroken();
     }
 
     public void LoadLevel(ushort level, ushort checkpoint = 0)

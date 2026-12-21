@@ -94,13 +94,16 @@ public class Breakable : Enemy
         private set => SetConfigurationValue(nameof(SlotUpdates), value);
     }
 
+    // The first update of a five-update import still precedes the flag write.
+    internal bool DestructionLatched => GroupBroken && RestorationUpdates != 5;
+
     internal void RestoreBroken(int updates = 0)
     {
         GroupBroken = true;
         Respawnable = true;
         LeaveCameraGroup();
         RestorationUpdates = updates;
-        if (updates != 5) RestoredDestruction?.Invoke(this);
+        if (DestructionLatched) RestoredDestruction?.Invoke(this);
         if (updates == 0) RestoredBroken?.Invoke(this);
         else CameraEventSpawner.TrackTerrain(this);
     }
