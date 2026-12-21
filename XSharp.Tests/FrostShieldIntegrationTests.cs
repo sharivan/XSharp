@@ -31,6 +31,24 @@ public sealed partial class LadderGapPhysicsTests
         protected override Box GetHitbox() => Bounds;
     }
 
+    [Fact]
+    public void FullX3EffectPoolDropsVaporAndImpactWithoutAllocatingActors()
+    {
+        PrepareFrostShield();
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var actions = (Dictionary<string, PrecacheAction>)typeof(BaseEngine).GetField("precacheActions", flags)!.GetValue(engine)!;
+        actions[typeof(SnesObjectPoolController).AssemblyQualifiedName!] = new(typeof(SnesObjectPoolController)) { Called = true };
+        engine.UseOriginalObjectSlots = true;
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        for (int i = 0; i < 40; i++) Assert.True(pool.TryAllocate(1000 + i, out _));
+        int count = engine.Entities.Count;
+        Assert.Null(engine.CreateX3SmallEffect<X3HawkVapor>((100, 80)));
+        Assert.Null(engine.CreateX3SmallEffect<X3SmallExplosionEffect>((100, 80)));
+        engine.EmitX3WeaponImpact((100, 80), 0);
+        Assert.Equal(count, engine.Entities.Count);
+        Assert.False(pool.HasFree);
+    }
+
     private (X3FrostShieldWeapon shield, Action advance) FormShield(bool right)
     {
         var player = PrepareFrostShield();
@@ -56,10 +74,10 @@ public sealed partial class LadderGapPhysicsTests
     {
         var player = PrepareFrostShield();
         var sheet = new Sheet();
-        sheet.AddFrameSquence("LemonShotExplode").AddFrame(new Box(0, 0, 12, 12), Box.EMPTY_BOX, 1, false);
+        sheet.AddFrameSquence("Impact").AddFrame(new Box(0, 0, 12, 12), Box.EMPTY_BOX, 1, false);
         var sheets = (List<SpriteSheet>)typeof(BaseEngine).GetField("spriteSheets", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
         var names = (Dictionary<string, int>)typeof(BaseEngine).GetField("spriteSheetsByName", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
-        names["X Weapons"] = sheets.Count;
+        names[BaseEngine.X3WeaponEffects] = sheets.Count;
         sheets.Add(sheet);
         Assert.True(engine.TryFireSelectedWeapon(player, charged));
         var shot = Assert.Single(FrostShots());

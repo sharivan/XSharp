@@ -290,23 +290,7 @@ public class Breakable : Enemy
                     Engine.SpawnExplosion(point, ExplosionEffectSound.ENEMY_DIE_1, SoundGame);
                 continue;
             }
-            var slots = Engine.UseOriginalObjectSlots && Engine.Entities.Count < Consts.MAX_ENTITIES
-                ? SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40) : null;
-            if (slots is not { Pool.HasFree: false } && Engine.Entities.Count < Consts.MAX_ENTITIES)
-            {
-                var effect = Engine.Entities.Create<X3SmallExplosionEffect>().Target;
-                if (slots != null)
-                {
-                    if (!slots.TryReserveUntilDeath(effect, out var slot))
-                        throw new InvalidOperationException("Explosion slot changed during allocation.");
-                    point = slot.ApplyFractions(point);
-                }
-                effect.Origin = point;
-                effect.EffectSound = ExplosionEffectSound.NONE;
-                effect.Spawn();
-            }
-            if (!Engine.PlayCommonSound(Players.CommonAudioAction.EnemyExplosion, SoundGame, "Enemy explosion", GetType().FullName))
-                Engine.PlaySound(2, "Enemy Die (1)");
+            Engine.EmitX3SmallExplosion(point, GetType().FullName);
         }
     }
 

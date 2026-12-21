@@ -83,22 +83,6 @@ public abstract partial class BaseEngine
         }
     }
 
-    internal void EmitX3WeaponImpact(Vector contact, int layer)
-    {
-        var pool = UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(this, 0x1818, 32, 40).Pool : null;
-        if (Entities.Count >= Consts.MAX_ENTITIES || pool is { HasFree: false }) return;
-        X3WeaponImpact impact = Entities.Create<X3WeaponImpact>();
-        if (pool != null)
-        {
-            if (!pool.TryAllocate(impact.Index, out var slot))
-                throw new System.InvalidOperationException("Weapon impact allocation changed.");
-            impact.NativeSlot = slot;
-        }
-        impact.Origin = contact.RoundToFloor();
-        impact.Layer = layer;
-        impact.Spawn();
-    }
-
     internal void EmitFrostTrail(X3FrostShieldWeapon emitter)
     {
         var pool = UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(this, 0x1818, 32, 40).Pool : null;
@@ -132,36 +116,6 @@ public abstract partial class BaseEngine
         bubble.Origin = origin.RoundToFloor() + (facing == Direction.RIGHT ? -12 : 12, 0);
         bubble.LaunchIndex = RNG.NextValue() & 3;
         bubble.Spawn();
-    }
-
-    internal void PrecacheFrostBubbleArt()
-    {
-        if (GetSpriteSheetByName(FrostBubbleSheet) != null) return;
-        var sheet = CreateSpriteSheet(FrostBubbleSheet, true, true);
-        var texture = CreateAtlasSource(8, 8);
-        sheet.CurrentTexture = texture;
-        try
-        {
-            var rect = texture.LockRectangle();
-            try
-            {
-                var row = new int[8];
-                for (int y = 0; y < 8; y++)
-                {
-                    for (int x = 0; x < 8; x++)
-                    {
-                        int dx = 2 * x - 7, dy = 2 * y - 7;
-                        int radius = dx * dx + dy * dy;
-                        row[x] = radius is >= 18 and <= 40
-                            ? unchecked((int)(dx + dy < 0 ? 0xFFFFFFFF : 0xFF69DBFF)) : 0;
-                    }
-                    Marshal.Copy(row, 0, rect.DataPointer + y * rect.Pitch, row.Length);
-                }
-            }
-            finally { texture.UnlockRectangle(); }
-            sheet.AddFrameSquence("Original").AddFrame(0, 0, 8, 8, 1, true);
-        }
-        finally { sheet.ReleaseCurrentTexture(); }
     }
 
     internal void PrecacheFrostShieldArt()

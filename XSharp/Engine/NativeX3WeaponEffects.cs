@@ -1,0 +1,53 @@
+using System;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Players;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Engine;
+
+public abstract partial class BaseEngine
+{
+    // The 40 small-effect slots retain the fractional position of the previous occupant.
+    internal T CreateX3SmallEffect<T>(Vector point) where T : SpriteEffect, new()
+    {
+        if (Entities.Count >= Consts.MAX_ENTITIES) return null;
+        var slots = UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(this, 0x1818, 32, 40) : null;
+        if (slots is { Pool.HasFree: false } || Entities.Count >= Consts.MAX_ENTITIES) return null;
+        var effect = Entities.Create<T>().Target;
+        if (slots != null)
+        {
+            if (!slots.TryReserveUntilDeath(effect, out var slot))
+                throw new InvalidOperationException("X3 small-effect slot changed during allocation.");
+            point = slot.ApplyFractions(point);
+        }
+        effect.Origin = point;
+        return effect;
+    }
+
+    internal void EmitX3SmallExplosion(Vector point, string owner)
+    {
+        var effect = CreateX3SmallEffect<X3SmallExplosionEffect>(point);
+        effect?.Spawn();
+        // $04:D6E0 and $02:DED5 queue cue $23 even when allocation fails.
+        if (!PlayCommonSound(CommonAudioAction.EnemyExplosion, OriginalGame.X3, "Enemy explosion", owner))
+            PlaySound(2, "Enemy Die (1)");
+    }
+
+    internal void EmitX3WeaponImpact(Vector contact, int layer)
+    {
+        var pool = UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(this, 0x1818, 32, 40).Pool : null;
+        if (Entities.Count >= Consts.MAX_ENTITIES || pool is { HasFree: false }) return;
+        X3WeaponImpact impact = Entities.Create<X3WeaponImpact>();
+        if (pool != null)
+        {
+            if (!pool.TryAllocate(impact.Index, out var slot))
+                throw new System.InvalidOperationException("Weapon impact allocation changed.");
+            impact.NativeSlot = slot;
+        }
+        impact.Origin = contact.RoundToFloor();
+        impact.Layer = layer;
+        impact.Spawn();
+    }
+}

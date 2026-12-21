@@ -3,6 +3,48 @@ namespace XSharp.Tools.Enemies;
 /// <summary>Packages the existing X3 OBJ data without rasterizing or recoloring any frame.</summary>
 public static class X3RideArmorResources
 {
+    // Shared group $17 uses the global OBJ upload, independent of the mounted model.
+    public static byte[] ReadWeaponEffects(RomImage rom)
+    {
+        if (rom.Sha1 != "B226F7EC59283B05C1E276E2F433893F45027CAC" ||
+            !rom.Read(0x06F4A5, 5).SequenceEqual(new byte[] { 10, 0, 16, 0, 0xE8 }) ||
+            !rom.Read(0x06D912, 4).SequenceEqual(new byte[] { 10, 0x17, 0, 2 }))
+            throw new InvalidDataException("Unsupported X3 weapon effects source.");
+        int descriptor = rom.Profile.Graphics + 5 * 0x0A;
+        var tiles = GraphicsDecoder.Decompress(rom.RawBytes, rom.Offset(rom.Number(descriptor + 2, 3)), 4096, "x3");
+        var (_, frames) = SpriteExtractor.Frames(rom, 0x17);
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write("X3FX"u8);
+        writer.Write((byte)1);
+        writer.Write(tiles.Bytes);
+        writer.Write(SpriteExtractor.ReadPalette(rom, 0x1C).Raw);
+        foreach (int image in new[] { 0, 1, 2, 3, 4, 5, 6, 7, 31 })
+        {
+            var frame = frames[image];
+            writer.Write(rom.Read(frame.Address, 1 + frame.Parts.Count * 4));
+        }
+        // $01:F62B selects GFX $18, group $1A. Stage 04 loads the same
+        // palette as the shared effects. Only tiles $09 and $19 are used.
+        var load = SpriteExtractor.ResourceContexts(rom)[0x18].Single(r => r.Level == 4 && r.LoadSet == 3);
+        var transfer = X3StageSpriteUploads.Read(rom, 0x18).Single();
+        if (load.PaletteIndex != 0x1C || transfer.ByteCount != 1024)
+            throw new InvalidDataException("Unexpected X3 bubble upload.");
+        int bubbles = rom.Profile.Graphics + 5 * 0x18;
+        var raw = GraphicsDecoder.Decompress(rom.RawBytes, rom.Offset(rom.Number(bubbles + 2, 3)), 1024, "x3");
+        foreach (int tile in new[] { 9, 25 })
+            writer.Write(raw.Bytes, tile * 32, 32);
+        var (_, poses) = SpriteExtractor.Frames(rom, 0x1A);
+        for (int i = 7; i <= 12; i++)
+        {
+            var part = poses[i].Parts.Single();
+            if (part.Size != 8 || part.Tile != (i < 10 ? 25 : 9))
+                throw new InvalidDataException("Unexpected X3 bubble pose.");
+            writer.Write(rom.Read(poses[i].Address, 5));
+        }
+        return stream.ToArray();
+    }
+
     public static byte[] Read(RomImage rom)
     {
         if (rom.Sha1 != "B226F7EC59283B05C1E276E2F433893F45027CAC")

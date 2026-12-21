@@ -7,7 +7,7 @@ namespace XSharp.Engine.Entities.Effects;
 
 public sealed class X3FrostBubble : SpriteEffect
 {
-    [Graphics.Precache] internal new static void Precache() => Engine.PrecacheFrostBubbleArt();
+    [Graphics.Precache] internal new static void Precache() => Engine.PrecacheX3WeaponEffects();
 
     public SnesObjectSlot NativeSlot { get; set; }
     public int LaunchIndex { get; set; }
@@ -18,6 +18,7 @@ public sealed class X3FrostBubble : SpriteEffect
     protected override void OnCreate()
     {
         base.OnCreate();
+        MirrorAnimationFromDirection = false; // $01:F63B replaces the incoming attributes with the loaded palette.
         SpriteSheetName = BaseEngine.FrostBubbleSheet;
         SetAnimationNames("Original");
     }

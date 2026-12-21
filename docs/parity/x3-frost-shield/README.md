@@ -145,8 +145,10 @@ Underwater $01:A7BC requests a bubble every eight global ticks. $01:A962
 allocates via $02:D859 before sampling RNG. Effect 0C/42 starts 12 pixels
 behind the projectile. Indices 7..10 (+16 right) select twice the word at
 $06:E18E and the vertical word at $06:E110. $02:D7C2 integrates before
-clamping. LevelSmoke exercises stage 04 at (3040,1040). The bubble graphic
-is procedural and the alternate $1F40 surface remains unverified.
+clamping. LevelSmoke exercises stage 04 at (3040,1040). The bubble uses
+group $1A selector 2 from the shared X3 weapon effect package. The test
+checks the 40-tick sequence and the loop at tick 20. The alternate
+$1F40 surface remains unverified.
 
 ## Fragment motion and allocation
 
@@ -277,8 +279,10 @@ Sprite $17 at $3F:8045 resolves to $3F:A97E. Selector 1 at $3F:A9A5
 contains 05 00 00, 02 00 01, 02 80 02. The initial call to $04:B94A
 decrements the first delay immediately. The marker retires the effect
 at one tick remaining, giving visible durations of 4, 2 and 1 updates.
-XSharp uses the shared LemonShotExplode sequence with those durations.
-This reuses existing art. Pixel and palette equivalence are unverified.
+XSharp uses group $17 selector 1 and palette $1C from the X3 weapon
+effect package. The source test compares all three images and pivots.
+See [X3 presentation checks](../x3-presentation-checks.md) for the
+extraction command and limits of this evidence.
 
 ReflectedFrostShieldEmitsOneImpactAtSavedContact displaces each weapon
 after latching the contact and checks that a single effect uses the

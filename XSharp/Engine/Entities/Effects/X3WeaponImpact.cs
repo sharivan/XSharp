@@ -7,7 +7,7 @@ namespace XSharp.Engine.Entities.Effects;
 // retires with one tick left on the marker, displaying 4/2/1 ticks.
 public sealed class X3WeaponImpact : SpriteEffect
 {
-    [Precache] internal new static void Precache() { }
+    [Precache] internal new static void Precache() => Engine.PrecacheX3WeaponEffects();
 
     public SnesObjectSlot NativeSlot { get; set; }
     public override bool InitializeInCurrentUpdate => true;
@@ -15,8 +15,8 @@ public sealed class X3WeaponImpact : SpriteEffect
     protected override void OnCreate()
     {
         base.OnCreate();
-        SpriteSheetName = "X Weapons";
-        SetAnimationNames("LemonShotExplode");
+        SpriteSheetName = BaseEngine.X3WeaponEffects;
+        SetAnimationNames("Impact");
     }
 
     protected override void OnSpawn()

@@ -6,9 +6,9 @@ namespace XSharp.Tests;
 
 public sealed class X3RideArmorArtTests
 {
-    private static byte[] Packet()
+    private static byte[] Packet(string name = "RideArmor")
     {
-        using var stream = typeof(X3RideArmorArtTests).Assembly.GetManifestResourceStream("Objects/X3/RideArmor.bin");
+        using var stream = typeof(X3RideArmorArtTests).Assembly.GetManifestResourceStream($"Objects/X3/{name}.bin");
         Assert.NotNull(stream);
         using var buffer = new MemoryStream();
         stream.CopyTo(buffer);
@@ -103,6 +103,19 @@ public sealed class X3RideArmorArtTests
         Compare(art.Drill[1], 0x3D, 0x194, kangaroo, [10, 11, 12, 13, 14, 15]);
         Compare(art.Shots[0], 0x3D, 0x196, [.. common, .. Tiles(0x34)], [26, 28, 29]);
         Compare(art.Shots[1], 0x3D, 0x198, [.. common, .. Tiles(0x3A)], [.. Enumerable.Range(30, 16)]);
+
+        byte[] effects = Packet("WeaponEffects");
+        Assert.Equal(X3RideArmorResources.ReadWeaponEffects(rom), effects);
+        var groups = RideArmorArt.ReadWeaponEffects(new MemoryStream(effects));
+        byte[][] global = [.. new byte[128][], .. Tiles(0x0A)];
+        Compare(groups[0], 0x17, 0x1C, global, [0, 1, 2]);
+        Compare(groups[2], 0x1A, 0x1C, Tiles(0x18), [7, 8, 9, 10, 11, 12]);
+        Assert.Equal(new byte[] { 5, 0, 10, 5, 0, 11, 5, 0, 12, 5, 0, 11, 5, 0, 7, 5, 0, 8, 5, 0, 9, 5, 128, 8, 244, 255 },
+            rom.Read(0x3FAB50, 26).ToArray());
+        Compare(groups[1], 0x17, 0x1C, global, [3, 4, 5, 6, 7, 31]);
+        Assert.Equal(new byte[] { 6, 0, 3, 5, 0, 4, 5, 0, 5, 3, 0, 6, 3, 0, 7, 2, 0, 31, 2, 128, 31 },
+            rom.Read(0x3FA98E, 21).ToArray());
+        Assert.Equal(new byte[] { 5, 0, 0, 2, 0, 1, 2, 128, 2 }, rom.Read(0x3FA9A5, 9).ToArray());
 
         int modules = rom.Number(0x3F8000 + 3 * 0x3E, 3);
         for (int row = 1; row <= 3; row++)

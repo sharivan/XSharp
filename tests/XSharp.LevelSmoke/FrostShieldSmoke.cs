@@ -40,6 +40,12 @@ internal static class FrostShieldSmoke
             var ice = Shots().Single();
             var material = engine.World.ForegroundLayout.GetMapFrom(ice.Origin + Consts.WORLD_OFFSET)?.CollisionData;
             Require(material == XSharp.Engine.Collision.CollisionData.WATER, $"Expected submerged gun at {ice.Origin}, got {material}.");
+            var frames = engine.GetSpriteSheetByName("X3 Frost Bubble").GetFrameSequence("Original");
+            Require(frames.Count == 40 && frames.LoopFromFrame == 20,
+                $"Expected group 1A/2, got {frames.Count} ticks, loop {frames.LoopFromFrame}.");
+            int[] poses = [3, 4, 5, 4, 0, 1, 2, 1];
+            for (int tick = 0; tick < 40; tick++)
+                Require(frames[tick].Index - frames[20].Index == poses[tick / 5], $"Wrong bubble pose at {tick}.");
             bool bubbles = false;
             for (int i = 0; i < 96; i++)
             {
@@ -150,7 +156,7 @@ internal static class FrostShieldSmoke
         {
             Tick();
             var hit = Impacts().Single();
-            var sequence = hit.SpriteSheet.GetFrameSequence("LemonShotExplode");
+            var sequence = hit.SpriteSheet.GetFrameSequence("Impact");
             // RunSingleFrame returns after Sprite.OnPostRender advances the timeline.
             int image = sequence[tick].Index - sequence[0].Index;
             int expectedImage = tick < 4 ? 0 : tick < 6 ? 1 : 2;

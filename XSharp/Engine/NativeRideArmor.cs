@@ -35,7 +35,7 @@ internal sealed class RideArmorArt
         if (reader.ReadUInt32() != 0x41523358 || reader.ReadByte() != 3)
             throw new InvalidDataException("Unknown Ride Armor format.");
 
-        Deck = ReadGroup("Original", 1, ReadTiles());
+        Deck = ReadGroup(reader, "Original", 1, ReadTiles());
         byte[] chassis = ReadTiles();
         Vehicles = new Group[4];
         Drill = new Group[2];
@@ -44,20 +44,20 @@ internal sealed class RideArmorArt
         for (int model = 0; model < names.Length; model++)
         {
             byte[] tiles = [.. chassis, .. ReadTiles()];
-            var palette = ReadColors();
-            Vehicles[model] = ReadGroup(names[model], 54, tiles, palette);
+            var palette = ReadColors(reader);
+            Vehicles[model] = ReadGroup(reader, names[model], 54, tiles, palette);
             if (model == 1)
             {
-                Drill[0] = ReadGroup("Head", 4, tiles, palette);
-                Drill[1] = ReadGroup("Shaft", 6, tiles, palette);
+                Drill[0] = ReadGroup(reader, "Head", 4, tiles, palette);
+                Drill[1] = ReadGroup(reader, "Shaft", 6, tiles, palette);
             }
             else if (model >= 2)
-                Shots[model - 2] = ReadGroup(names[model], model == 2 ? 3 : 16, tiles, palette);
+                Shots[model - 2] = ReadGroup(reader, names[model], model == 2 ? 3 : 16, tiles, palette);
         }
         Scripts = new byte[0x3FD722 - 0x3FD589];
         source.ReadExactly(Scripts);
 
-        Selector = ReadGroup("StationSelector", 20, ReadTiles());
+        Selector = ReadGroup(reader, "StationSelector", 20, ReadTiles());
         Span<byte> table = stackalloc byte[22];
         source.ReadExactly(table);
         Span<byte> scripts = stackalloc byte[0x3F9816 - 0x3F9784];
@@ -80,26 +80,43 @@ internal sealed class RideArmorArt
             source.ReadExactly(tiles);
             return tiles;
         }
+    }
 
-        int[] ReadColors()
-        {
-            var colors = new int[16];
-            for (int i = 0; i < colors.Length; i++)
-            {
-                int c = reader.ReadUInt16();
-                colors[i] = unchecked((int)0xFF000000) | (c & 31) << 19 | (c >> 5 & 31) << 11 | (c >> 10 & 31) << 3;
-            }
-            return colors;
-        }
+    internal static Group[] ReadWeaponEffects(Stream source)
+    {
+        using var reader = new BinaryReader(source, System.Text.Encoding.UTF8, true);
+        if (reader.ReadUInt32() != 0x58463358 || reader.ReadByte() != 1)
+            throw new InvalidDataException("Unknown X3 weapon effect format.");
+        // GFX $0A starts at OBJ tile $80. Keep the absolute tile indices.
+        byte[] tiles = new byte[256 * 32];
+        source.ReadExactly(tiles.AsSpan(128 * 32));
+        var colors = ReadColors(reader);
+        var impact = ReadGroup(reader, "Impact", 3, tiles, colors);
+        var vapor = ReadGroup(reader, "HawkVapor", 6, tiles, colors);
+        byte[] bubbles = new byte[32 * 32];
+        source.ReadExactly(bubbles.AsSpan(9 * 32, 32));
+        source.ReadExactly(bubbles.AsSpan(25 * 32, 32));
+        return [impact, vapor, ReadGroup(reader, "Original", 6, bubbles, colors)];
+    }
 
-        Group ReadGroup(string name, int count, byte[] tiles, int[] colors = null)
+    private static int[] ReadColors(BinaryReader reader)
+    {
+        var colors = new int[16];
+        for (int i = 0; i < colors.Length; i++)
         {
-            colors ??= ReadColors();
-            var frames = new Frame[count];
-            for (int i = 0; i < count; i++)
-                frames[i] = ReadFrame(reader, tiles, colors);
-            return new(name, frames);
+            int c = reader.ReadUInt16();
+            colors[i] = unchecked((int)0xFF000000) | (c & 31) << 19 | (c >> 5 & 31) << 11 | (c >> 10 & 31) << 3;
         }
+        return colors;
+    }
+
+    private static Group ReadGroup(BinaryReader reader, string name, int count, byte[] tiles, int[] colors = null)
+    {
+        colors ??= ReadColors(reader);
+        var frames = new Frame[count];
+        for (int i = 0; i < count; i++)
+            frames[i] = ReadFrame(reader, tiles, colors);
+        return new(name, frames);
     }
 
     private static Frame ReadFrame(BinaryReader reader, byte[] tiles, int[] colors)
@@ -192,42 +209,66 @@ public abstract partial class BaseEngine
             if (GetSpriteSheetByName(name) != null) return;
             var sheet = CreateSpriteSheet(name, true, true);
             foreach (var group in groups)
-                Upload(sheet, group);
+                UploadObjectGroup(sheet, group);
         }
+    }
 
-        void Upload(SpriteSheet sheet, RideArmorArt.Group group)
+    internal const string X3WeaponEffects = "X3 Weapon Effects";
+
+    internal void PrecacheX3WeaponEffects()
+    {
+        const string path = "Objects/X3/WeaponEffects.bin";
+        if (GetSpriteSheetByName(X3WeaponEffects) != null || !AssetExistsForPrecache(path)) return;
+        using var stream = OpenAssetForPrecache(path);
+        var groups = RideArmorArt.ReadWeaponEffects(stream);
+        var sheet = CreateSpriteSheet(X3WeaponEffects, true, true);
+        UploadObjectGroup(sheet, groups[0], [4, 2, 1]);
+        UploadObjectGroup(sheet, groups[1]);
+
+        // $3F:AB50 enters through 0A/0B/0C/0B, then loops 07/08/09/08.
+        var bubbles = CreateSpriteSheet(FrostBubbleSheet, true, true);
+        UploadObjectGroup(bubbles, groups[2]);
+        var sequence = bubbles.GetFrameSequence("Original");
+        var poses = Enumerable.Range(0, 6).Select(i => sequence[i]).ToArray();
+        sequence.Clear();
+        foreach (int pose in new[] { 3, 4, 5, 4, 0, 1, 2, 1 })
+            sequence.AddRepeated(poses[pose], 5);
+        sequence.LoopFromFrame = 20;
+    }
+
+    private void UploadObjectGroup(SpriteSheet sheet, RideArmorArt.Group group, ReadOnlySpan<int> durations = default)
+    {
+        int columns = System.Math.Min(group.Frames.Length, 8);
+        int stride = group.Frames.Max(f => f.Width) + 2, rows = group.Frames.Max(f => f.Height) + 2;
+        int width = columns * stride, height = (group.Frames.Length + columns - 1) / columns * rows;
+        var texture = CreateAtlasSource(width, height);
+        sheet.CurrentTexture = texture;
+        try
         {
-            int columns = System.Math.Min(group.Frames.Length, 8);
-            int stride = group.Frames.Max(f => f.Width) + 2, rows = group.Frames.Max(f => f.Height) + 2;
-            int width = columns * stride, height = (group.Frames.Length + columns - 1) / columns * rows;
-            var texture = CreateAtlasSource(width, height);
-            sheet.CurrentTexture = texture;
+            var rect = texture.LockRectangle();
             try
             {
-                var rect = texture.LockRectangle();
-                try
-                {
-                    int[] pixels = new int[width * height];
-                    for (int i = 0; i < group.Frames.Length; i++)
-                    {
-                        var frame = group.Frames[i];
-                        int start = (i / columns * rows + 1) * width + i % columns * stride + 1;
-                        for (int y = 0; y < frame.Height; y++)
-                            Array.Copy(frame.Pixels, y * frame.Width, pixels, start + y * width, frame.Width);
-                    }
-                    for (int y = 0; y < height; y++)
-                        Marshal.Copy(pixels, y * width, rect.DataPointer + y * rect.Pitch, width);
-                }
-                finally { texture.UnlockRectangle(); }
-
-                var sequence = sheet.AddFrameSquence(group.Name);
+                int[] pixels = new int[width * height];
                 for (int i = 0; i < group.Frames.Length; i++)
                 {
-                    var f = group.Frames[i];
-                    sequence.AddFrame(f.X, f.Y, i % columns * stride + 1, i / columns * rows + 1, f.Width, f.Height, 1, i == 0);
+                    var frame = group.Frames[i];
+                    int start = (i / columns * rows + 1) * width + i % columns * stride + 1;
+                    for (int y = 0; y < frame.Height; y++)
+                        Array.Copy(frame.Pixels, y * frame.Width, pixels, start + y * width, frame.Width);
                 }
+                for (int y = 0; y < height; y++)
+                    Marshal.Copy(pixels, y * width, rect.DataPointer + y * rect.Pitch, width);
             }
-            finally { sheet.ReleaseCurrentTexture(); }
+            finally { texture.UnlockRectangle(); }
+
+            var sequence = sheet.AddFrameSquence(group.Name);
+            for (int i = 0; i < group.Frames.Length; i++)
+            {
+                var f = group.Frames[i];
+                sequence.AddFrame(f.X, f.Y, i % columns * stride + 1, i / columns * rows + 1, f.Width, f.Height,
+                    durations.IsEmpty ? 1 : durations[i], durations.IsEmpty && i == 0);
+            }
         }
+        finally { sheet.ReleaseCurrentTexture(); }
     }
 }

@@ -1,4 +1,5 @@
 using XSharp.Engine.Content;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Games;
@@ -16,6 +17,10 @@ public sealed class X3RideArmorShot : Weapon, INativeWeaponAttack
     private long launched;
     private int launchIndex, facing, age;
     private bool outside;
+    private enum Response { Flying, Contact, Explosion }
+    private Response response;
+    private Vector contact;
+    private long responseFrame;
 
     public RideArmorModels Model { get; private set; }
     public OriginalGame WeaponGame => OriginalGame.X3;
@@ -29,6 +34,9 @@ public sealed class X3RideArmorShot : Weapon, INativeWeaponAttack
     {
         if (Engine.GetSpriteSheetByName(Sheet) == null)
             Engine.PrecacheRideArmorArt();
+        Engine.PrecacheEntityAssets<X3WeaponImpact>();
+        Engine.PrecacheEntityAssets<X3HawkVapor>();
+        Engine.PrecacheEntityAssets<X3SmallExplosionEffect>();
     }
 
     internal void Launch(ChimeraRideArmor armor, int index)
@@ -62,10 +70,21 @@ public sealed class X3RideArmorShot : Weapon, INativeWeaponAttack
         launched = Engine.FrameCounter;
         Origin += flight.Launch(Model, launchIndex, facing);
         age = 0;
+        response = Response.Flying;
         MirrorAnimationFromDirection = flight.Hawk;
         Direction = facing > 0 ? Direction.RIGHT : Direction.LEFT;
         Velocity = flight.Velocity;
         Engine.PlayNativeSound(OriginalGame.X3, flight.Hawk ? (byte)0x51 : (byte)0x50, Model.ToString(), Sheet);
+        if (flight.Hawk)
+        {
+            var vapor = Engine.CreateX3SmallEffect<X3HawkVapor>(Origin.RoundToFloor() - (8 * facing, 0));
+            if (vapor != null)
+            {
+                vapor.Direction = Direction;
+                vapor.Layer = Layer;
+                vapor.Spawn();
+            }
+        }
         Publish();
     }
 
@@ -102,6 +121,15 @@ public sealed class X3RideArmorShot : Weapon, INativeWeaponAttack
     {
         base.OnThink();
         if (Engine.FrameCounter == launched || MarkedToRemove) return;
+        // $01:C969/$01:CAA7 handle the receiver's action on the next weapon update.
+        if (response != Response.Flying)
+        {
+            if (Engine.FrameCounter == responseFrame) return;
+            if (response == Response.Contact) Engine.EmitX3WeaponImpact(contact, Layer);
+            else Engine.EmitX3SmallExplosion(Origin.RoundToFloor(), Sheet);
+            Kill();
+            return;
+        }
         if (outside)
         {
             Kill();
@@ -129,15 +157,48 @@ public sealed class X3RideArmorShot : Weapon, INativeWeaponAttack
 
     protected override void OnHit(Enemy enemy, FixedSingle damage)
     {
+        if (response != Response.Flying) return;
+        var shot = Hitbox.RoundOriginToFloor();
+        contact = Origin.RoundToFloor();
+        for (int i = 0; i < enemy.HitboxPartCount; i++)
+        {
+            var part = enemy.GetHitboxPart(i).RoundOriginToFloor();
+            if (!part.IsOverlaping(shot)) continue;
+            contact = ContactPoint(shot, part);
+            break;
+        }
+        Queue(Response.Contact);
         base.OnHit(enemy, damage);
-        Damage = 0;
-        Kill();
     }
 
     public override void Reflect()
     {
+        if (response != Response.Flying) return;
+        Queue(Response.Explosion);
         PlayReflectionSound();
+    }
+
+    private void Queue(Response next)
+    {
+        response = next;
+        responseFrame = Engine.FrameCounter;
         Damage = 0;
-        Kill();
+    }
+
+    // $04:CC5C and $04:D781 use inclusive integer penetration. A deeper
+    // overlap than the projectile radius selects its own origin on that axis.
+    internal static Vector ContactPoint(Box shot, Box target)
+    {
+        static int Axis(int origin, int radius, int center, int extent)
+        {
+            int distance = center - origin;
+            int overlap = radius + extent - System.Math.Abs(distance) + 1;
+            if (overlap > radius) return origin;
+            int offset = extent - overlap / 2;
+            return distance < 0 ? center + offset : center - offset;
+        }
+        return new Vector(
+            Axis(shot.Origin.X.Floor(), shot.Width.Floor() / 2, target.Center.X.Floor(), target.Width.Floor() / 2),
+            Axis(shot.Origin.Y.Floor(), shot.Height.Floor() / 2, target.Center.Y.Floor(), target.Height.Floor() / 2));
     }
 }

@@ -194,6 +194,7 @@ internal static class LevelAnimationSmoke
             Require(rockets.All(s => s.CurrentAnimationName == "Frog" &&
                 s.CurrentAnimation.CurrentFrame == (s.Velocity.X > 0 ? 4 : 12) && !s.MirrorAnimationFromDirection),
                 "Frog did not select the absolute launch heading.");
+            Require(!engine.Entities.OfType<X3HawkVapor>().Any(e => e.Alive), "Frog emitted Hawk launch vapor.");
             Drive(XSharp.Engine.Keys.NONE, 24);
             Drive(XSharp.Engine.Keys.DASH);
             Require(frog.Phase == ChimeraState.Swimming && frog.Velocity.Y < -3, $"Second stroke failed at {frog.Origin}, speed {frog.Velocity}.");
@@ -303,8 +304,16 @@ internal static class LevelAnimationSmoke
             throw new InvalidOperationException("Pilot lost control of the deployed vehicle.");
         Drive(XSharp.Engine.Keys.SHOT);
         Require(vehicle.Phase == ChimeraState.Shooting, $"Hawk dispatched {vehicle.Phase} instead of a volley.");
-        Drive(XSharp.Engine.Keys.NONE);
         var bolts = engine.Entities.OfType<X3RideArmorShot>().Where(s => s.Alive && s.Shooter == vehicle).ToArray();
+        var smoke = engine.Entities.OfType<X3HawkVapor>().Where(s => s.Alive).ToArray();
+        Require(bolts.Length == 2 && smoke.Length == 2 && bolts.All(b => smoke.Any(e =>
+            e.PixelOrigin == b.PixelOrigin - (8 * b.Direction.GetHorizontalSignal(), 0) && !e.Visible)),
+            $"Hawk launch: {Describe(bolts)}, smoke: {string.Join(", ", smoke.Select(e => $"{e.Origin} visible={e.Visible}"))}.");
+        var starts = smoke.Select(e => e.Origin).ToArray();
+        Drive(XSharp.Engine.Keys.NONE);
+        Require(smoke.All(e => e.Visible && e.CurrentAnimation.CurrentFrame == 0) &&
+            smoke.Select(e => e.Origin).SequenceEqual(starts.Select(o => o - (0, 1))),
+            $"Wrong first Hawk smoke update: {string.Join(", ", smoke.Select(e => $"{e.Origin} visible={e.Visible}"))}.");
         Require(bolts.Length == 2 && bolts.All(s => s.NativeWeaponIndex == 0x23 && s.Damage == 1 &&
             s.Velocity.X.Abs == 6 && s.Velocity.Y == 0 && s.Origin.Y == vehicle.Origin.Y.Floor() + 2 &&
             s.Hitbox.Width == 18 && s.Hitbox.Height == 10) && (bolts[0].Origin.X - bolts[1].Origin.X).Abs == 42,
@@ -318,10 +327,26 @@ internal static class LevelAnimationSmoke
         receiver.Spawn();
         Drive(XSharp.Engine.Keys.SHOT);
         Drive(XSharp.Engine.Keys.NONE, 3);
+        Require(engine.Entities.OfType<X3WeaponImpact>().Count(e => e.Alive) == 1,
+            "Hawk contact did not produce exactly one impact.");
         Require(receiver.Health == 31 && bolts.Count(s => s.Alive && !s.MarkedToRemove) == 1,
             $"Hawk hit left {receiver.Health} HP, shots {Describe(bolts)}.");
         receiver.Kill();
-        Drive(XSharp.Engine.Keys.NONE, 12);
+        var remaining = bolts.Single(s => s.Alive && !s.MarkedToRemove);
+        var point = remaining.PixelOrigin;
+        int explosions = 0;
+        engine.NativeSoundRequested += cue => { if (cue.Command == 0x23) explosions++; };
+        remaining.Reflect();
+        remaining.Reflect();
+        Require(remaining.Alive && !remaining.MarkedToRemove && remaining.Damage == 0 && explosions == 0,
+            "Ricochet skipped the pending response.");
+        Drive(XSharp.Engine.Keys.NONE);
+        Require(explosions == 1 && engine.Entities.OfType<SpriteEffect>().Any(e => e.Alive && e.CurrentAnimationName == "Explosion" && e.PixelOrigin == point),
+            $"Hawk ricochet at {point}, explosion cues {explosions}.");
+        Drive(XSharp.Engine.Keys.NONE, 11);
+        Require(smoke.All(e => e.Visible && e.CurrentAnimation.CurrentFrame == 3) &&
+            smoke.Select(e => e.Origin).SequenceEqual(starts.Select(o => o - (0, 17))),
+            "Muzzle vapor did not outlive the projectiles.");
         Require(vehicle.Phase == ChimeraState.Shooting && !vehicle.PunchActive &&
             engine.Entities.OfType<X3RideArmorShot>().Count(s => s.Alive) <= 2, "Hawk repeated or ended the ground volley too early.");
         Drive(XSharp.Engine.Keys.NONE);

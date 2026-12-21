@@ -159,8 +159,32 @@ The source test compares 29 additional weapon assemblies with the model
 tiles and checks the corresponding script bytes. The module probe reads
 the opaque 14 by 13 center from DX9 for all four poses over twelve updates,
 in assembly order, then checks the RGB digest for the stage's model.
-Launch debris, impact effects and independent companion-slot scheduling
-remain open.
+The same extraction command also writes `WeaponEffects.bin`. The runtime
+reads it independently of the vehicle packet so the Frost Shield does
+not load station graphics. The X1 demo does not require either resource.
+
+- The common GFX $0A transfer at $06:F4A5 places 4096 bytes at VRAM
+  word $6800. Group $17 uses absolute tile numbers from $80. The
+  original $0C:B0E0 palette row ($1C) matches OBJ2 in the starting
+  BSNES states of Frost Shield, Tornado Fang and Catfish Stage (begin).
+- $01:F4DE advances selector 1 on initialization. Images 0, 1 and 2
+  display for 4, 2 and 1 updates. The Hawk vapor at $02:F263 uses
+  selector 0. It skips the first draw and advances before submission.
+  Images 3 through 7 and $1F display for 5, 5, 5, 3, 3 and 3 updates.
+  The final image spans two script rows.
+- $01:F62B loads the tile and palette bindings for GFX $18. The X3/04
+  water loads at $08:8B40 and $08:8B53 select palette $1C. Effect
+  $0C/$42 takes group $1A selector 2 at $3F:AB50. Tiles $09 and $19
+  each have three distinct horizontal pivots. The first four poses
+  run once, then the final four repeat. All poses last five updates.
+  Mine Tortoise also uses this sheet. $07:CF4E supplies $40 for the
+  wake, and $07:CFB2 combines the caller flags with $02 before allocating
+  effect $0C. $01:F62B uses the low nibble to select the animation.
+
+The source-backed comparison covers the pixels and pivots of these
+15 assemblies, the packet bytes and the script rows. Station and Frost
+Shield probes check the running actors. Independent original slot order
+and synchronized PPU captures across these sequences remain open.
 
 ## Blast Hornet roof support
 

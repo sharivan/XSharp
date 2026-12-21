@@ -1,3 +1,4 @@
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Games;
 using XSharp.Math.Fixed;
@@ -8,6 +9,31 @@ namespace XSharp.Tests;
 
 public class X3RideArmorShotTests
 {
+    [Fact]
+    public void HawkVaporSkipsInitializationAndRetiresAfterTheMarker()
+    {
+        int[] expected = [-1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, -1];
+        Assert.Equal(expected, Enumerable.Range(0, expected.Length).Select(X3HawkVapor.Image));
+    }
+
+    [Theory]
+    [InlineData(17, 13, 9, 5)]
+    [InlineData(16, 12, 9, 5)]
+    [InlineData(9, 9, 5, 3)]
+    [InlineData(8, 8, 0, 0)]
+    [InlineData(0, 13, 0, 5)]
+    [InlineData(15, 0, 8, 0)]
+    public void ContactUsesInclusiveOverlapOnEachAxis(int x, int y, int dx, int dy)
+    {
+        var shot = new Box((100, 200), (-9, -5), (9, 5));
+        foreach (int sign in new[] { 1, -1 })
+        {
+            // The target origin need not be its hitbox center.
+            var part = new Box((100 + sign * x - 3, 200 + sign * y + 2), (-5, -10), (11, 6));
+            Assert.Equal(new Vector(100 + sign * dx, 200 + sign * dy), X3RideArmorShot.ContactPoint(shot, part));
+        }
+    }
+
     [Theory]
     [InlineData(RideArmorModels.Hawk, 1, 6, 2, 6)]
     [InlineData(RideArmorModels.Hawk, 0, 48, 2, 6)]

@@ -706,11 +706,25 @@ dispatch to the same retirement handler for each of these two types.
   shared octants, then 01:CAB8 halves it. The turn compares sector numbers
   directly and uses every second pair from 06:E18E, with inverted Y.
 
-The headless station scenarios exercise the ground pair in X3/01 and a
+Hawk 01:C90D requests effect 10/0D eight pixels behind each bolt.
+The vapor rises one pixel per update independently of its projectile.
+Frog 01:C989 omits this allocation. A full 1818 pool suppresses the
+effect without suppressing the shot.
+
+04:CF40 selects actions 06 and 08 for lethal and nonlethal hits.
+04:D781 saves the contact separately on each axis. Inclusive overlap
+greater than the shot radius selects the shot origin. Otherwise the
+point is half the overlap inward from the near edge of the receiver.
+The next weapon update calls 04:D757 with this saved point. A blocked
+shot instead takes action 04 through 04:CFEC, then 04:D6E0 emits a small
+explosion at the shot itself with cue 23 even if allocation fails.
+Leaving the view takes the silent retirement path.
+
+The station scenarios exercise the ground pair in X3/01 and a
 swimming pair in X3/04. The managed tests cover both facings, wet and
-dry timing, failed locks and admission. Remaining differences include
-missing launch debris and impact effects, approximated
-enemy eligibility and fallback ordering by entity index for unmapped
+dry timing, failed locks, admission, contact axes and effect capacity.
+Remaining differences include approximated enemy eligibility and
+fallback ordering by entity index for unmapped
 actors. New rockets start with sector zero as their aim. 02:D933 does
 not clear offset 3A, so stale aim on native slot reuse remains unverified.
 No whole-movie parity claim follows from the code or map checks.

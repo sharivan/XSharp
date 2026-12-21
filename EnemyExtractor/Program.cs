@@ -222,9 +222,12 @@ try
     {
         if (roms.Count != 1 || output == null || args.Length != 5)
             throw new ArgumentException("Use --x3-ride-armor with one --rom and --output directory.");
-        var packet = X3RideArmorResources.Read(RomImage.Load(roms[0]));
+        var rom = RomImage.Load(roms[0]);
+        var packet = X3RideArmorResources.Read(rom);
+        var effects = X3RideArmorResources.ReadWeaponEffects(rom);
         Directory.CreateDirectory(output);
         File.WriteAllBytes(Path.Combine(output, "RideArmor.bin"), packet);
+        File.WriteAllBytes(Path.Combine(output, "WeaponEffects.bin"), effects);
         return 0;
     }
     if (x3RoomDoorArt)
