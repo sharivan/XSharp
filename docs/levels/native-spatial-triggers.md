@@ -147,7 +147,7 @@ the list. Each call to 02:DED5 adds both signed bytes to the integer
 actor origin, requests small effect 02 with sheet 08 and selector 05
 at 04:D6AE, then requests cue 23 even on failed allocation. The script
 at 3F:8598 has nine visible entries with durations 1,2,3,3,3,3,3,2,2
-followed by an 80 marker. XSharp reuses ExplosionEffect, queues the
+followed by an 80 marker. XSharp steps an ExplosionEffect subclass, queues the
 common explosion sound independently of the visual slot and uses the
 retained slot fractions when the X3 pool is enabled. The exporter
 stores the signed pairs in func_breakable.ExplosionOffsets. The ROM
@@ -155,8 +155,35 @@ regression verifies the ordered offsets for all 23 placements.
 
 OnBreakEffects also runs on the first update of an imported state
 04/00, just before the four-update countdown. State 04/01 and a
-previously broken placement skip that request. An already active burst
-or shake at movie start still needs a dedicated state decoder.
+previously broken placement skip that request.
+
+### X3 movie starts during terrain effects
+
+The 40 small records at 1818 have a stride of 20 hex. For effect 02,
+sheet 08, selector 05, 01:F31C initializes a pending record even when
+the previous slot owner left a stale timer. In an initialized record,
+the pointer at +14, remaining ticks at +13 and image at +17 locate
+one of 22 updates. Image 05 occurs twice. Import resumes without
+requesting the allocation cue. At 00:DB07 the dispatcher clears bit
+7 of +0E. The next tick retires a burst if no low bits survived.
+02:D636 tests integer coordinates against foreground scroll plus a
+32-pixel margin, excluding the far edge.
+
+00:DFC6 selects independent horizontal and vertical clocks with bits
+0 and 1 of 1E88. 00:E317 and 00:E348 decrement duration (1E89/8A)
+before sampling. A zero countdown (1E90/91) reloads the interval
+(1E8E/8F) and toggles bit 7 of 1E94/95. A clear phase adds unsigned
+1E92/93 to 1E5D/60. Subtract this active displacement once when
+recovering the logical camera. Reuse the terrain receiver for a
+matching vertical clock so the next impact restarts the same pulse.
+During READY, 00:9C09 dispatches effects before camera motion. In
+gameplay 00:DA0D runs camera motion first.
+
+The ROM tests pin the routines and script. Managed tests construct
+records for both update orders, all ages and repeat imports. The
+four Catfish starts, Frost Shield and Tornado Fang sampled locally
+contained no active matching burst or shake. A movie starting during
+the effect remains necessary for visual and whole-scene validation.
 
 ### Destruction flags and re-entry
 

@@ -2193,6 +2193,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     /// <summary>Optional content phase after the camera has consumed completed actor motion.</summary>
     internal void AdvanceAfterCameraControllers(bool spritesFrozen)
     {
+        effectScrollPending = true;
         bool CanUpdate(Entity entity) => !spritesFrozen || entity is not Sprite || freezingSpriteExceptions.Contains(entity);
         foreach (var entity in aliveEntities.OrderBy(entity => entity.ControllerPriority))
             if (CanUpdateGameplayEntity(entity) && entity != Player && entity != Camera && entity.UpdateAfterCamera && CanUpdate(entity))
@@ -2280,12 +2281,12 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         }
         if (Demo.X3Opening is { } third)
         {
-            if (third.DispatchEffects) AdvanceX3OpeningPalettes();
+            if (third.DispatchEffects) AdvanceX3OpeningEffects();
             return false;
         }
         if (Demo.ImportingReady && Demo.ReadyRemaining is -1 or -2)
         {
-            if (Demo.ImportingX3Ready) AdvanceX3OpeningPalettes();
+            if (Demo.ImportingX3Ready) AdvanceX3OpeningEffects();
             else Player.AdvanceImportedTeleportClock();
         }
         if (Demo.ReadyRemaining == -1 && Demo.ImportingReady)

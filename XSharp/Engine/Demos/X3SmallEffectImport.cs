@@ -24,11 +24,22 @@ public abstract partial class BaseEngine
         }
     }
 
-    private void AdvanceX3OpeningPalettes()
+    internal void AdvanceX3OpeningEffects()
     {
         foreach (var actor in Entities.OfType<PaletteAnimation>())
             if (actor.Alive && !actor.MarkedToRemove && !IsInterfaceEntity(actor))
                 actor.AdvanceSequence();
+        foreach (var burst in Entities.OfType<X3SmallExplosionEffect>())
+            if (burst.Alive && !burst.MarkedToRemove && !IsInterfaceEntity(burst))
+                burst.AdvanceBurst();
+        // READY dispatches $00:DB07 before the camera at $00:9C09.
+        foreach (var source in Entities)
+        {
+            if (!source.Alive || source.MarkedToRemove || IsInterfaceEntity(source)) continue;
+            if (source is X3MovieShake transient) transient.AdvancePulse();
+            if (source is ScreenShake { TargetName: "terrain_shake", Enabled: true } terrain) terrain.AdvancePulse();
+        }
+        RefreshEntityCameraShake();
     }
 
     internal void RestoreX3SmallEffects(ReadOnlySpan<byte> ram)
@@ -36,8 +47,7 @@ public abstract partial class BaseEngine
         bool hasCurrent = Entities.OfType<CurrentParticles>().Any(e => !IsInterfaceEntity(e));
         var palettes = Entities.OfType<PaletteAnimation>().Where(p => !p.MarkedToRemove && !IsInterfaceEntity(p)).ToArray();
         var lifts = Entities.OfType<VerticalLift>().Where(l => !IsInterfaceEntity(l)).ToArray();
-        if (!hasCurrent && palettes.Length == 0 && lifts.Length == 0) return;
-        foreach (var old in Entities.Where(e => (e is CurrentParticle or VerticalLiftMotor) && !IsInterfaceEntity(e)).ToArray())
+        foreach (var old in Entities.Where(e => (e is CurrentParticle or VerticalLiftMotor or X3SmallExplosionEffect) && !IsInterfaceEntity(e)).ToArray())
         {
             old.Kill();
             if (old.MarkedToRemove && removedEntities.Remove(old)) RemoveEntity(old, force: true);
@@ -49,13 +59,25 @@ public abstract partial class BaseEngine
         // created them. Bind them before the fresh scan of the restored view.
         if (palettes.Length > 0) RestoreX3Palettes(ram, palettes, slots);
         if (lifts.Length > 0) RestoreX3LiftMotors(ram, lifts, slots);
-        if (!hasCurrent) return;
         for (ushort source = 0x1818; source < 0x1D18; source += 32)
         {
             var row = ram.Slice(source, 32);
-            if (!IsCurrentSpray(row)) continue;
+            bool burst = X3SmallExplosionEffect.TryRead(row, out int age);
+            if (!burst && (!hasCurrent || !IsCurrentSpray(row))) continue;
             ushort address = slots == null ? source : X3ImportAddress(slots, source, ram);
-            if (address == 0 || !Entities.TryCreate<CurrentParticle>(out var reference)) continue;
+            if (address == 0) continue;
+            if (burst)
+            {
+                if (!Entities.TryCreate<X3SmallExplosionEffect>(out var explosion)) continue;
+                var effect = explosion.Target;
+                if (slots != null && !slots.TryRestoreUntilDeath(effect, address, row))
+                    throw new InvalidOperationException("Explosion slot allocation changed during import.");
+                effect.Origin = (Coordinate(row[4..]), Coordinate(row[7..]));
+                SpawnImportedActor(effect);
+                effect.RestoreMotion(age, row[14]);
+                continue;
+            }
+            if (!Entities.TryCreate<CurrentParticle>(out var reference)) continue;
             var particle = reference.Target;
             if (slots != null && !slots.TryRestoreUntilDeath(particle, address, row))
                 throw new InvalidOperationException("Current particle slot allocation changed during import.");

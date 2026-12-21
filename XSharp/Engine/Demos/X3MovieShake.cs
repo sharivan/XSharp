@@ -1,0 +1,82 @@
+using System;
+using System.Linq;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Logical;
+using XSharp.Engine.Levels;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Engine;
+
+// The source camera stores two independent clocks. A movie can start after
+// the source actor died, or with no corresponding placement in this level.
+internal sealed class X3MovieShake : LogicalEntity, ICameraShakeSource
+{
+    private SteppedShakeControl horizontal = new();
+    private SteppedShakeControl vertical = new();
+    public Vector CameraShakeOffset => new(horizontal.Offset, vertical.Offset);
+
+    internal void Restore(int axis, ReadOnlySpan<byte> ram)
+    {
+        var control = axis == 0 ? horizontal : vertical;
+        control.Restore(ram[0x1E89 + axis], ram[0x1E92 + axis], ram[0x1E8E + axis],
+            ram[0x1E90 + axis], (ram[0x1E94 + axis] & 128) != 0);
+    }
+
+    protected override bool AutomaticallyRetireOffscreen => false;
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        AdvancePulse();
+    }
+
+    internal void AdvancePulse()
+    {
+        horizontal.Advance();
+        vertical.Advance();
+        if (!horizontal.Active && !vertical.Active) Kill();
+    }
+}
+
+public abstract partial class BaseEngine
+{
+    // $00:DFC6 runs $00:E317 and $00:E348 before saving scroll. Keep the
+    // already shifted foreground position for display only, not collision.
+    internal Vector RestoreX3CameraShake(ReadOnlySpan<byte> ram)
+    {
+        foreach (var old in Entities.OfType<X3MovieShake>().Where(e => !IsInterfaceEntity(e)).ToArray())
+        {
+            old.Kill();
+            if (old.MarkedToRemove && removedEntities.Remove(old)) RemoveEntity(old, force: true);
+        }
+        var terrain = Entities.OfType<ScreenShake>().FirstOrDefault(e =>
+            e.TargetName == "terrain_shake" && !e.MarkedToRemove && !IsInterfaceEntity(e));
+        terrain?.StopShake();
+        X3MovieShake residual = null;
+        for (int axis = 0; axis < 2; axis++)
+        {
+            byte duration = ram[0x1E89 + axis], period = ram[0x1E8E + axis], countdown = ram[0x1E90 + axis];
+            if ((ram[0x1E88] & (1 << axis)) == 0 || duration == 0 || period == 0 ||
+                countdown == 0 || countdown > period) continue;
+            // Reuse the exported receiver so that a second block restarts this
+            // clock instead of adding a second vertical displacement.
+            if (axis == 1 && terrain is { Enabled: true } && terrain.Period == period &&
+                terrain.Amplitude == new Vector(0, ram[0x1E93]) && duration <= terrain.Duration)
+            {
+                EnsureImportedSpawn(terrain);
+                terrain.RestorePulse(duration, countdown, (ram[0x1E95] & 128) != 0);
+                continue;
+            }
+            if (residual == null)
+            {
+                if (!Entities.TryCreate<X3MovieShake>(out var reference)) break;
+                residual = reference.Target;
+                SpawnImportedActor(residual);
+            }
+            residual.Restore(axis, ram);
+        }
+        RefreshEntityCameraShake();
+        return (terrain?.CameraShakeOffset ?? Vector.NULL_VECTOR) +
+            (residual?.CameraShakeOffset ?? Vector.NULL_VECTOR);
+    }
+}

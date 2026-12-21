@@ -17,6 +17,14 @@ public class SteppedShakeControl
         if (period == 0) throw new ArgumentOutOfRangeException(nameof(period));
         remaining = duration; amplitude = strength; interval = countdown = period; alternate = false;
     }
+    public void Restore(byte duration, byte strength, byte period, byte untilToggle, bool alternatePhase)
+    {
+        if (untilToggle == 0 || untilToggle > period) throw new ArgumentOutOfRangeException(nameof(untilToggle));
+        Begin(duration, strength, period);
+        countdown = untilToggle;
+        alternate = alternatePhase;
+    }
+
     public void Advance()
     {
         if (!Active || --remaining == 0) return;

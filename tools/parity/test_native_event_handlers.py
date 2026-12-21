@@ -150,6 +150,12 @@ class NativeEventHandlersTests(unittest.TestCase):
             (0x07BAAA, "08 E2 30 A5 38 29 7F AA C2 20 BD 09 BE F0 0A DA 22 D5 DE 02"),
             (0x02DF02, "A9 08 05 8D 04 00 22 AE D6 04 E2 20 A9 23 22 00 80 01"),
             (0x07BAF7, "E2 20 A5 38 24 80 F0 2A"),
+            # READY runs effects before camera, gameplay reverses this order.
+            (0x009C09, "08 0B 20 07 DB 20 C6 DF 20 C6 E0"),
+            (0x00DA0D, "20 C6 DF 20 27 DD 20 C6 E0 AE 29 1F F0 05 20 2C DB 80 03 20 07 DB"),
+            (0x00DFC6, "08 0B C2 20 A9 58 1E 5B A6 01 FC FE DF A5 30 89 01 00 F0 03 20 17 E3 A5 30 89 02 00 F0 03 20 48 E3"),
+            (0x00E317, "E2 20 C6 31 F0 24 C6 38 D0 0A A5 3C 49 80 85 3C A5 36 85 38 A5 3C 30 16 A5 3A 8D 00 00 9C 01 00 C2 21 A5 05 6D 00 00 85 05 60 A9 01 14 30 C2 20 60"),
+            (0x00E348, "E2 20 C6 32 F0 24 C6 39 D0 0A A5 3D 49 80 85 3D A5 37 85 39 A5 3D 30 16 A5 3B 8D 00 00 9C 01 00 C2 21 A5 08 6D 00 00 85 08 60 A9 02 14 30 C2 20 60"),
             # Small effect 02 runs after the enemy pass. The dispatcher clears
             # visibility bit 7 before the actor tests its prior draw admission.
             (0x00DB07, "C2 20 A9 18 18 5B E2 30 A5 00 F0 0B A9 80 14 0E A5 0A 0A AA FC 27 F5"),

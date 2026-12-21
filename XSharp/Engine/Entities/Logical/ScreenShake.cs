@@ -33,6 +33,12 @@ public sealed class ScreenShake : LogicalEntity, ICameraShakeSource
         int duration = Duration + (DurationVariationMask == 0 ? 0 : Random.NextValue() & DurationVariationMask);
         clock.Begin((byte)System.Math.Min(255, duration), 1, Period);
     }
+    internal void RestorePulse(byte remaining, byte untilToggle, bool alternate)
+    {
+        clock.Restore(remaining, 1, Period, untilToggle, alternate);
+        visiblePulse = clock.Offset != 0;
+    }
+
     [Input] public void StopShake() { clock = new(); visiblePulse = false; }
     protected override void OnSpawn()
     {
@@ -68,6 +74,11 @@ public sealed class ScreenShake : LogicalEntity, ICameraShakeSource
         }
         // The stage actor requests first; the following camera pass consumes
         // the initial decrement/toggle in this same simulation update.
+        AdvancePulse();
+    }
+
+    internal void AdvancePulse()
+    {
         clock.Advance();
         visiblePulse = clock.Offset != 0;
     }

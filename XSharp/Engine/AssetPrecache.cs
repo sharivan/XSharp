@@ -109,6 +109,11 @@ public abstract partial class BaseEngine
             PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X1SmallExplosionEffect>();
             PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X1HurtPulse>();
         }
+        else if (CurrentGame == XSharp.Engine.Content.OriginalGame.X3)
+        {
+            PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X3SmallExplosionEffect>();
+            PrecacheEntityAssets<X3MovieShake>();
+        }
         PrecacheEntityAssets<XSharp.Engine.Entities.Weapons.BusterSemiCharged>();
         PrecacheEntityAssets<XSharp.Engine.Entities.Weapons.BusterCharged>();
         PrecacheEntityAssets<XSharp.Engine.Entities.Weapons.X1FullCharge>();

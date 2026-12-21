@@ -20,8 +20,21 @@ public abstract partial class BaseEngine
     /// <summary>Foreground view origin including the shake sampled for the current draw.</summary>
     public Vector WorldCameraLeftTop => Editing ? Camera.LeftTop : Camera.LeftTop + WorldShakeOffset;
     private Vector RenderCameraLeftTop => renderingShakenWorld ? WorldCameraLeftTop : Camera.LeftTop;
+    // Gameplay effects run after camera motion. Sample once for the whole
+    // pass, and only when an effect actually needs the shaken viewport.
+    private bool effectScrollPending;
+    internal Vector EffectCameraLeftTop
+    {
+        get
+        {
+            if (effectScrollPending) RefreshEntityCameraShake();
+            return WorldCameraLeftTop;
+        }
+    }
+
     private void RefreshEntityCameraShake()
     {
+        effectScrollPending = false;
         entityCameraShakeOffset = Vector.NULL_VECTOR;
         entityBackgroundShakeOffset = Vector.NULL_VECTOR;
         foreach (var entity in aliveEntities)

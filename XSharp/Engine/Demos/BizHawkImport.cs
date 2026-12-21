@@ -237,7 +237,9 @@ namespace XSharp.Engine
             player.ApplyBizHawkPlayer(start, position);
             player.Health = start.LoadingCheckpoint ? start.HealthCapacity : start.HP;
             RNG.UpdateSeed(BinaryPrimitives.ReadUInt16LittleEndian(ram[(start.PlayerSlot - 2)..]));
-            Camera.SetOrigin(new Vector(start.CameraX, cameraY) + new Vector(Camera.Width, Camera.Width) * FixedSingle.HALF, false);
+            var shake = start.Game == OriginalGame.X3 && !start.LoadingCheckpoint
+                ? RestoreX3CameraShake(ram) : Vector.NULL_VECTOR;
+            Camera.SetOrigin(new Vector(start.CameraX, cameraY) - shake + new Vector(Camera.Width, Camera.Width) * FixedSingle.HALF, false);
             Camera.StopMoving();
             if (start.Game == OriginalGame.X3)
             {
@@ -271,9 +273,8 @@ namespace XSharp.Engine
                 RestoreX3Terrain(ram);
                 // The enemy records already include every lift admitted in this view.
                 restored.Add(typeof(VerticalLift));
-                RestoreX3SmallEffects(ram);
             }
-            if (start.Game == OriginalGame.X3 && start.ReadyFrames > 0 && !start.LoadingCheckpoint)
+            if (start.Game == OriginalGame.X3 && !start.LoadingCheckpoint && (start.PlayerInitialized || start.ReadyFrames > 0))
                 RestoreX3SmallEffects(ram);
             RestartImportedCameraEvents(restored);
             if (start.LoadingCheckpoint && start.Game == OriginalGame.X3)

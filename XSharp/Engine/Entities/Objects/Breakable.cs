@@ -294,7 +294,7 @@ public class Breakable : Enemy
                 ? SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40) : null;
             if (slots is not { Pool.HasFree: false } && Engine.Entities.Count < Consts.MAX_ENTITIES)
             {
-                var effect = Engine.Entities.Create<ExplosionEffect>().Target;
+                var effect = Engine.Entities.Create<X3SmallExplosionEffect>().Target;
                 if (slots != null)
                 {
                     if (!slots.TryReserveUntilDeath(effect, out var slot))
