@@ -5,6 +5,42 @@ using XSharp.Engine.Sound;
 
 internal static class HornetSpawnSmoke
 {
+    internal static int RunRoof(BaseEngine engine)
+    {
+        for (int i = 0; i < 300; i++)
+            BaseEngine.RunSingleFrame();
+        var player = engine.Player;
+        if (engine.CurrentGame != OriginalGame.X3 || player.Physics is not MegaManX3PhysicsProfile)
+            throw new InvalidOperationException("Use Blast Hornet and the X3 physics profile.");
+
+        engine.Camera.FocusOn = null!;
+        engine.NoCameraConstraints = true;
+        engine.Camera.SetOrigin((3410, 1224), false);
+        player.GodMode = true;
+        // X3 $04:C17B probes the center first, even when stationary. $04:C627/C63F
+        // use (local X + 1) >> 1. Include the 02/01 seam and the flat deck.
+        foreach (var (x, foot) in new[] { (3340, 1217), (3338, 1218), (3343, 1215), (3344, 1215),
+            (3350, 1212), (3372, 1201), (3398, 1188), (3420, 1183) })
+        {
+            player.NoClip = true;
+            player.Origin = (x, 1140);
+            BaseEngine.RunSingleFrame();
+            player.NoClip = false;
+            for (int i = 0; i < 40; i++)
+                BaseEngine.RunSingleFrame();
+            var resting = player.Origin;
+            for (int i = 0; i < 10; i++)
+            {
+                BaseEngine.RunSingleFrame();
+                if (!player.Standing || !player.Landed || player.Velocity != XSharp.Math.Fixed.Geometry.Vector.NULL_VECTOR ||
+                    player.Origin != resting || player.Origin.X != x || player.CollisionBox.Bottom.Floor() != foot)
+                    throw new InvalidOperationException($"Expected stationary support at {x}/{foot}, got {player.Origin}, bottom {player.CollisionBox.Bottom}, {player.State}, velocity {player.Velocity}.");
+            }
+        }
+        Console.WriteLine("Hornet roof passed eight stationary landing probes.");
+        return 0;
+    }
+
     internal static int Run(BaseEngine engine, string? capture)
     {
         if (engine.CurrentGame != OriginalGame.X3 || engine.CurrentCheckpoint?.TeleportCollisionDelay != 18)

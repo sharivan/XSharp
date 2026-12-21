@@ -6,6 +6,47 @@ namespace XSharp.Tests;
 
 public sealed class SnesSlopeSurfaceTests
 {
+    private sealed class X3SourceFactAttribute : FactAttribute
+    {
+        public X3SourceFactAttribute()
+        {
+            if (!File.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")))
+                Skip = "Set XSHARP_TEST_ROM_X3 to the supplied X3 image.";
+        }
+    }
+
+    [X3SourceFact]
+    public void X3RoofUsesCenterProbeBeforeSideSupportAndOneBasedHalfSlopes()
+    {
+        var rom = XSharp.Tools.Enemies.RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        void Check(int address, params byte[] expected)
+        {
+            for (int i = 0; i < expected.Length; i++)
+                Assert.Equal((int)expected[i], rom.Number(address + i, 1));
+        }
+
+        // Grounded reach, water override, airborne suppression and center flag.
+        Check(0x04C17D, 0xA0, 4, 0, 0xAD, 0x2E, 0x1F, 0xF0, 3, 0xA0, 6, 0,
+            0xB5, 0x2F, 0xF0, 3, 0xA0, 0, 0, 0x98, 0x09, 0x80, 0x85, 8);
+        Check(0x04C1AB, 0x20, 0xF7, 0xC4, 0xD0, 0x32, 0xA5, 8, 0x29, 0x7F, 0x85, 8);
+        Check(0x04BE95, 0xA5, 0, 0x29, 15, 0x1A, 0x85, 0x0C, 0xA5, 2, 0x29, 15, 0x1A, 0x85, 0x0E);
+
+        // Both halves reject side samples, then shift the one-based column.
+        foreach (int material in new[] { 1, 2 })
+        {
+            int handler = 0x040000 | rom.Number(0x04C553 + 2 * material, 2);
+            Check(handler, 0xA5, 8, 0x30, 3, 0x4C, 0x16, 0xC7, 0xA5, 0x0C, 0x4A);
+            if (material == 2)
+                Check(handler + 10, 0x18, 0x69, 8);
+            Check(handler + (material == 1 ? 10 : 13), 0x85, 0, 0xA9, 16, 0x38, 0xE5, 0, 0xC5, 0x0E, 0x90);
+            for (int x = 0; x < 16; x++)
+            {
+                Assert.True(SnesSlopeSurface.TryGetHeight((CollisionData)material, x, out int height));
+                Assert.Equal((material == 1 ? 16 : 8) - ((x + 1) >> 1), height);
+            }
+        }
+    }
+
     [Theory]
     [InlineData(1,16,15,14,12,8)] [InlineData(2,8,7,6,4,0)]
     [InlineData(3,8,9,10,12,16)] [InlineData(4,0,1,2,4,8)]

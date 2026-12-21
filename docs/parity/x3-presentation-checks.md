@@ -49,6 +49,27 @@ selection that remains completely inside a rectangle.
 
 - The station deck and suspended Chimera are still procedural stand-ins
   (DeckPixel and VehiclePixel). No verified existing replacement was found.
-- The roof at X=3340 gave a bottom of 1216.25 after a vertical landing and
-  approximately 1217 while walking down the slope. Capture the approach and
-  center-foot probe before changing the global slope rule.
+
+## Blast Hornet roof support
+
+X3 US $04:C17B checks the center before the left and right endpoints.
+It adds four pixels on land or six in water, zero with +2F set. A center
+hit returns before either side can substitute its own material. $04:BE95
+uses one-based coordinates. The $04:C553 entries for materials 01 and 02
+point at $04:C627 and $04:C63F. Both require the center flag and compare
+the surface strictly below the one-based foot sample. Material 02 uses
+eight minus half the one-based column, rounded down before subtraction.
+
+On X3/01, X=3340 is column 12 of material 02 at map Y=1216. The expected
+resting foot is 1216 - 1 + 8 - (13 >> 1) = 1217, including WORLD_OFFSET.
+A vertical drop from Y=1140 used to leave the foot at 1216.25 indefinitely.
+The stationary X3 controller now resamples grounded center support and
+retains the fractional byte. This does not change falling sweep timing
+or the X1 and X2 controllers.
+
+LevelSmoke --hornet-roof checks eight vertical drops across both slope
+halves, their seam and the flat roof. It requires ten consecutive stable
+updates with zero velocity, standing state and the expected integer foot
+height. The regression uses controlled starting positions. It does not
+establish which trajectory was used in the screenshot or verify the
+rendered roof silhouette against a recorded original-game approach.

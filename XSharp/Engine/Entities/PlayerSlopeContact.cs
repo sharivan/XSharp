@@ -75,6 +75,23 @@ public partial class Player
         return collider.LandedOnSlope;
     }
 
+    // X3 $04:C17B still probes the center first on a stationary update.
+    // A falling sweep can stop on an outer probe before the center reaches
+    // the slope. Re-evaluate with grounded reach and preserve the Y fraction.
+    private void ResolveRestingSlopeSupport()
+    {
+        if (Physics is not MegaManX3PhysicsProfile || !Standing || !CheckCollisionWithWorld ||
+            NoClip || Static || Velocity != Vector.NULL_VECTOR || HasSolidContact(Direction.DOWN) ||
+            CheckCollisionWithSolidSprites && SpriteCollider.Landed)
+            return;
+
+        var collider = WorldCollider;
+        if (collider.Landed && !collider.BlockedUp &&
+            TrySampleSlope(collider, 0, out _, out var correction) && correction != 0 &&
+            correction < (collider.Underwater ? 6 : 4))
+            Origin += (0, correction);
+    }
+
     private bool TrySampleSlope(SpriteCollider collider, FixedSingle dx, out CollisionData material, out FixedSingle correction)
     {
         material = CollisionData.NONE;

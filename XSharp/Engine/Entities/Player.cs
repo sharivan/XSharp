@@ -3838,6 +3838,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             x1ExternalMotionX = ExternalVelocity.X;
         ApplyMagneticJumpLimit(MagneticDrain);
         base.DoPhysics();
+        if (Origin == before && RequestedPhysicsOrigin == before)
+            ResolveRestingSlopeSupport();
         x1GunBeforeLanding = fallingBeforeMove && RequestedPhysicsOrigin.Y > before.Y &&
             RequestedPhysicsOrigin.Y > Origin.Y;
         armMotionIntegrated = true;

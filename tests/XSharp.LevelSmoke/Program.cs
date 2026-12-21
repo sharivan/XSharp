@@ -284,6 +284,8 @@ internal static class Program
             if (args.Contains("--background-crossing") || args.Contains("--intro-skip"))
                 return LevelAnimationSmoke.RunBackgroundCrossing(engine, args.Contains("--intro-skip"),
                     keys => ((ScriptedLevelEngine)engine).Input = keys);
+            if (args.Contains("--hornet-roof"))
+                return HornetSpawnSmoke.RunRoof(engine);
             if (args.Contains("--hornet-spawn"))
                 return HornetSpawnSmoke.Run(engine, capturePath);
             if (args.Contains("--sea-canthller"))

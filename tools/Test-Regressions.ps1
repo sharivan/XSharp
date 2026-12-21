@@ -356,6 +356,11 @@ try {
                         ) + $enemyAssets) @{ XSHARP_PLAYER = 'x2'; XSHARP_BUSTER = 'x2'; XSHARP_PHYSICS = 'x2' }
                     }
                     if ($stage -eq 'X3/01') {
+                        Invoke-PlayerStartupTest 'x3-hornet-roof' (@($level, '0', '--hornet-roof') + $enemyAssets) @{
+                            XSHARP_PHYSICS = 'x3'
+                            XSHARP_PLAYER = 'x3'
+                            XSHARP_BUSTER = 'x3'
+                        }
                         Invoke-PlayerStartupTest 'x3-hornet-spawn' (@($level, '0', '--hornet-spawn') + $enemyAssets) @{
                             XSHARP_PLAYER = 'x3'
                             XSHARP_BUSTER = 'x3'
