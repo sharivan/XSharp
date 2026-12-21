@@ -126,18 +126,43 @@ and the normal delay. The two motors use masks 1 and 2, matching 39:BB9F.
 
 The exporter reads DestructionMask for 23 placements across X3/01, 02,
 03, 04, 06 and 08. OnBreak retains the four-update delay. OnRestoreBroken
-reapplies the same patch without firing OnBreak. Both outputs switch off
-the corresponding current on X3/04. The dormant placement stores GroupBroken
-in its serialized parameters. Camera re-entry checks for a free enemy slot
-when native capacity is enabled. The partial BSNES importer restores the
-flagged placements before the first camera scan. Reload the stage first
-if the incoming state needs an intact block that has already been broken.
+reapplies the same patch without firing OnBreak. On X3/04 the current
+stops on OnBreak or OnRestoreDestruction as soon as the motor flag is set.
+The dormant placement stores GroupBroken in its serialized parameters.
 
-Coverage is limited to latched destruction flags. Import treats them as
-settled even during the four-update window. The lifetime of the native
-noncolliding slot after initialization, including the retained countdown
-byte, is not simulated. 00:9B2E clears 1FE0 conditionally on 1FB6. The
-full set of checkpoint and death transitions still needs validation.
+The normal enemy pass at 00:D9D5 calls 00:DCC0 before the call at
+00:DA2D to the type 2 dispatcher at 00:DB5D. A broken member allocated
+by 03:C837 therefore runs 07:B9D8 on the next update. It applies the
+map during initialization. With native capacity enabled the slot stays
+occupied even though the receiver cannot take damage. The initializer
+at 02:E15C reloads HP at +27 and leaves +36 untouched. 07:BA9B uses
+an 8-bit DEC, so an initial zero lasts 256 decrements. Retirement at
+03:C7E7 preserves the unused countdown byte for the next allocation.
+Completion via 02:D928 leaves the byte at zero.
+
+For a partial BSNES import the adapter checks active actors in the 15
+slots at 0D18. It matches actor type, placement coordinates and the
+row pointer at +34. The flag alone cannot distinguish these cases.
+
+| State +01/+02 | HP | Flag | Remaining work |
+| --- | --- | --- | --- |
+| 04/00 | 0 | clear | Lethal contact at 04:CF5C and 07:BA49 has occurred. Set the flag next update, then wait four updates for the map. |
+| 04/01 | 0 | set | Stop the current immediately. Apply the map after the remaining 1 to 4 updates from +36. |
+| 04/01 | positive | set | The restored actor already applied the map. Only its slot timer remains. |
+| No matching actor | any | set | Restore the settled foreground and motor state without claiming a slot. |
+
+The importer preserves an existing owner if its slot conflicts with a
+record in the movie. Exact slot matching then remains unresolved. Reload
+the stage first if the incoming state needs an intact block that has
+already been broken. 00:9B2E clears 1FE0 conditionally on 1FB6. The full
+set of checkpoint and death transitions still needs validation.
+
+X3CameraSlotTests checks the last slot, the leading update, all four
+countdown values, positive-HP wraparound, pool exhaustion and early
+retirement. LevelSmoke --current-field saves and reloads a pending
+upper motor while the lower one is already broken. These use synthetic
+records checked against the ROM code and loaded maps. The six available
+X3 movies all start in X3/05 and provide no live terrain trace.
 
 With UseOriginalObjectSlots enabled on an X3 map, camera-spawned enemies
 and these terrain receivers share 15 slots at 0D18 (stride 40 hex).

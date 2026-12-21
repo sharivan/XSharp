@@ -9,6 +9,115 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    private static void TickTerrain(CameraEventSpawner scanner)
+    {
+        scanner.PreThink();
+        scanner.DoFrame();
+        scanner.PostThink();
+    }
+
+    [Theory]
+    [InlineData(0, 255, 5)]
+    [InlineData(1, 4, 4)]
+    [InlineData(1, 3, 3)]
+    [InlineData(1, 2, 2)]
+    [InlineData(1, 1, 1)]
+    public void X3TerrainImportDoesNotApplyAnUnfinishedBreakEarly(int phase, int timer, int remaining)
+    {
+        PrepareTerrainGroup(false, 0);
+        var block = engine.Entities.Create<Breakable>(new
+        {
+            Origin = new Vector(4048, 1120), SpawnWithGroup = true, DestructionMask = 1
+        }).Target;
+        block.Place(false);
+        int hits = 0, flags = 0, patches = 0;
+        block.RestoredDestruction += _ => flags++;
+        block.Broken += _ => hits++;
+        block.RestoredBroken += _ => patches++;
+        var ram = new byte[8192];
+        ram[0x1FE0] = (byte)phase;
+        var slot = ram.AsSpan(0x1098, 64);
+        slot[0] = 1;
+        slot[1] = 4;
+        slot[2] = (byte)phase;
+        slot[5] = 0xD0;
+        slot[6] = 0x0F;
+        slot[8] = 0x60;
+        slot[9] = 0x04;
+        slot[10] = 0x1A;
+        slot[11] = 17;
+        slot[0x34] = 0x61;
+        slot[0x35] = 0xBF;
+        slot[0x36] = (byte)timer;
+        var scanner = Assert.Single(engine.Entities.OfType<CameraEventSpawner>());
+        FinishSpawn(scanner);
+        engine.RestoreX3Terrain(ram);
+        Assert.True(block.GroupBroken);
+        for (int i = 0; i <= remaining; i++)
+        {
+            Assert.Equal(phase == 0 && i == 0 ? 0 : 1, flags);
+            Assert.Equal(i == remaining ? 1 : 0, patches);
+            Assert.False(block.Spawning || block.Alive);
+            TickTerrain(scanner);
+        }
+        Assert.Equal(1, patches);
+        Assert.Equal(0, hits);
+    }
+
+    [Theory]
+    [InlineData(0, 256)]
+    [InlineData(1, 1)]
+    [InlineData(4, 4)]
+    [InlineData(255, 255)]
+    public void X3RestoredTerrainUsesTheRetainedCounterWithoutDelayingTheMap(int timer, int ticks)
+    {
+        PrepareTerrainGroup(true, 0);
+        var block = engine.Entities.Create<Breakable>(new
+        {
+            Origin = new Vector(1624, 728), SpawnWithGroup = true, DestructionMask = 1
+        }).Target;
+        block.Place(false);
+        int patches = 0;
+        block.RestoredBroken += _ => patches++;
+        var ram = new byte[8192];
+        ram[0x1FE0] = 1;
+        var slot = ram.AsSpan(0x0D58, 64);
+        slot[0] = 1;
+        slot[1] = 4;
+        slot[2] = 1;
+        slot[4] = 128;
+        slot[5] = 0x58;
+        slot[6] = 6;
+        slot[8] = 0xD8;
+        slot[9] = 2;
+        slot[10] = 0x12;
+        slot[11] = 8;
+        slot[0x27] = 10;
+        slot[0x34] = 0xD1;
+        slot[0x35] = 0xBE;
+        slot[0x36] = (byte)timer;
+        ram[0x0D18 + 0x36] = 13;
+        var scanner = Assert.Single(engine.Entities.OfType<CameraEventSpawner>());
+        FinishSpawn(scanner);
+        engine.RestoreX3Terrain(ram);
+        var slots = CameraEventSpawner.X3EnemySlots.Pool;
+        Assert.Equal(13, slots.VacantRecord(0)[0x36]);
+        Assert.Equal(new Vector(1624.5, 728), block.Origin);
+        for (int i = 0; i < ticks; i++)
+        {
+            Assert.Equal(1, patches);
+            Assert.Equal(0x0D58, block.CameraEventSlotAddress);
+            Assert.False(slots.IsVacant(1));
+            Assert.False(block.Alive || block.Spawning);
+            TickTerrain(scanner);
+        }
+        Assert.Equal(0, block.CameraEventSlotAddress);
+        Assert.Equal(0, slots.VacantRecord(1)[0x36]);
+        Assert.Equal(128, slots.VacantRecord(1)[4]);
+        Assert.Empty(scanner.PendingTerrain);
+        Assert.Equal(1, patches);
+    }
+
     private Breakable[] PrepareTerrainGroup(bool bounded, int count)
     {
         PrepareEventSpawning();
@@ -65,23 +174,40 @@ public partial class CommonEnemyIntegrationTests
         engine.RestoreX3Terrain(ram);
         Assert.Equal(new[] { "first", "second" }, outputs);
         Assert.False(intact.GroupBroken || unrelated.GroupBroken);
-        Assert.Single(engine.Entities.OfType<CameraEventSpawner>()).OnCameraUpdated();
+        var scanner = Assert.Single(engine.Entities.OfType<CameraEventSpawner>());
+        scanner.OnCameraUpdated();
+        FinishSpawn(scanner);
         FinishSpawn(entrance);
         void Tick()
         {
+            TickTerrain(scanner);
             entrance.PreThink();
             entrance.DoFrame();
             entrance.PostThink();
         }
         outputs.Clear();
         Tick();
-        Assert.Equal(bounded ? Array.Empty<string>() : new[] { "first" }, outputs);
+        Assert.Empty(outputs);
         actors[0].Kill();
         Tick();
-        Assert.Equal("second", outputs.Last());
+        Assert.Equal(bounded ? Array.Empty<string>() : new[] { "first" }, outputs);
         Assert.False(first.Spawning || second.Spawning || first.Alive || second.Alive);
         Tick();
-        Assert.True(intact.Spawning);
+        Assert.Equal("second", outputs.Last());
+        Assert.Equal(!bounded, intact.Spawning);
+        if (bounded)
+        {
+            Assert.Equal(0x0D18, second.CameraEventSlotAddress);
+            var slots = CameraEventSpawner.X3EnemySlots.Pool;
+            Assert.False(slots.HasFree);
+            Assert.Equal(256, second.SlotUpdates);
+            engine.Camera.SetOrigin(448, 128, false);
+            Tick();
+            Tick();
+            Assert.True(slots.HasFree);
+            Assert.Equal(254, slots.VacantRecord(0)[0x36]);
+            Assert.Equal(0, second.CameraEventSlotAddress);
+        }
     }
 
     [Theory]

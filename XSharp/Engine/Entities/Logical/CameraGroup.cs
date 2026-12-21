@@ -51,11 +51,7 @@ public sealed class CameraGroup : LogicalEntity
             // A full pool consumes this attempt. Do not retry the same row.
             if (block == null || block.Alive || block.Spawning) return;
             if (block.GroupBroken)
-            {
-                // 03:C837 still needs a free slot to reach the flag check at 07:BAC5.
-                if (!block.UseX3CameraEventSlot || CameraEventSpawner.X3EnemySlots.Pool.HasFree)
-                    block.RestoreBroken();
-            }
+                CameraEventSpawner.AdmitBrokenTerrain(block);
             else if ((!block.Dead || block.KilledOnOffscreen) && CameraEventSpawner.TryReserveX3Enemy(block))
                 block.Spawn();
             return;

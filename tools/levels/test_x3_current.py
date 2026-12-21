@@ -21,8 +21,9 @@ class CurrentTests(unittest.TestCase):
                              dict(rule.split("=") for rule in props["WeaponDamage"].split(";")))
             connection, patch, shutdown, restore = motor["Outputs"]
             self.assertEqual(4, len({o["id"] for o in motor["Outputs"]}))
-            for original, restored in ((connection, shutdown), (patch, restore)):
-                self.assertEqual(("OnRestoreBroken", original["input"], original["target"], 0),
+            for event, original, restored in (("OnRestoreDestruction", connection, shutdown),
+                                              ("OnRestoreBroken", patch, restore)):
+                self.assertEqual((event, original["input"], original["target"], 0),
                                  (restored["output"], restored["input"], restored["target"], restored.get("delay", 0)))
             self.assertEqual(("OnBreak", props["targetname"] + "_patch", "Apply", 4),
                              (patch["output"], patch["target"], patch["input"], patch["delay"] * 60))

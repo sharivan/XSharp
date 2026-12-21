@@ -70,7 +70,18 @@ public sealed class SnesObjectPoolController : Entity
         return true;
     }
 
-    private void ReleaseSlot(Entity actor) => ReleaseSlot(actor, actor.Origin);
+    private void ReleaseSlot(Entity actor)
+    {
+        if (addressSpace == OriginalGame.X3 && StartAddress == 0x0D18 && Pool.UsesNativeSlots &&
+            actor is Objects.Breakable { GroupBroken: true, KilledOnOffscreen: false } block)
+        {
+            // 07:BA87 keeps the slot until the delayed foreground edit.
+            actor.DeathEvent -= ReleaseSlot;
+            block.HoldTerrainSlot(4);
+            return;
+        }
+        ReleaseSlot(actor, actor.Origin);
+    }
 
     internal void ReleaseSlot(Entity actor, Vector origin)
     {

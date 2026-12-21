@@ -284,6 +284,9 @@ try {
                     $options = @($level, $checkpoint, "--$option") + $enemyAssets
                     $name = "enemy-$($stage.Replace('/','-'))-$option"
                     Invoke-PlayerStartupTest $name $options @{ XSHARP_PLAYER = $env:XSHARP_BUSTER }
+                    if ($option -in 'terrain-blocks','current-field') {
+                        Invoke-PlayerStartupTest "$name-slots" ($options + '--original-object-slots') @{ XSHARP_PLAYER = 'x3' }
+                    }
                     if ($stage -eq 'X2/00') {
                         # Exercise the same map change used by F8 without restarting the host.
                         $priorLevel = Join-Path $repo 'XSharp.LevelSandbox/Assets/Levels/X2/01.xlevel'

@@ -77,12 +77,60 @@ public class Breakable : Enemy
 
     [Output("OnRestoreBroken"), XSharp.Serialization.NotSerializable] public event EntityEvent RestoredBroken;
 
-    internal void RestoreBroken()
+    /// <summary>Restore persistent effects that start before the terrain patch, such as stopping a motor.</summary>
+    [Output("OnRestoreDestruction"), XSharp.Serialization.NotSerializable] public event EntityEvent RestoredDestruction;
+
+    [NotStartupable]
+    public int RestorationUpdates
+    {
+        get => GetConfigurationValue(nameof(RestorationUpdates), 0);
+        private set => SetConfigurationValue(nameof(RestorationUpdates), value);
+    }
+
+    [NotStartupable]
+    public int SlotUpdates
+    {
+        get => GetConfigurationValue(nameof(SlotUpdates), 0);
+        private set => SetConfigurationValue(nameof(SlotUpdates), value);
+    }
+
+    internal void RestoreBroken(int updates = 0)
     {
         GroupBroken = true;
         Respawnable = true;
         LeaveCameraGroup();
-        RestoredBroken?.Invoke(this);
+        RestorationUpdates = updates;
+        if (updates != 5) RestoredDestruction?.Invoke(this);
+        if (updates == 0) RestoredBroken?.Invoke(this);
+        else CameraEventSpawner.TrackTerrain(this);
+    }
+
+    internal void HoldTerrainSlot(int updates)
+    {
+        SlotUpdates = updates;
+        CameraEventSpawner.TrackTerrain(this);
+    }
+
+    internal void AdvanceBrokenTerrain()
+    {
+        if (RestorationUpdates > 0)
+        {
+            if (--RestorationUpdates == 4) RestoredDestruction?.Invoke(this);
+            else if (RestorationUpdates == 0) RestoredBroken?.Invoke(this);
+        }
+        if (SlotUpdates > 0 && --SlotUpdates == 0)
+            ReleaseTerrainSlot();
+    }
+
+    private void ReleaseTerrainSlot()
+    {
+        var slots = CameraEventSpawner.X3EnemySlots;
+        slots.Pool.WriteRetainedByte(Index, 0x36, unchecked((byte)SlotUpdates));
+        // Dormant placements may already have had their original integer
+        // position reapplied by ResetFromInitParams. Retain the slot fractions.
+        slots.Pool.TryGetOwnedSlot(Index, out var slot);
+        slots.ReleaseSlot(this, slot.ApplyFractions(ProximitySpawnOrigin));
+        SlotUpdates = 0;
     }
 
     public override bool CanSpawnFromProximity() => !SpawnWithGroup && base.CanSpawnFromProximity();
@@ -90,6 +138,8 @@ public class Breakable : Enemy
     {
         if (SpawnWithGroup && (Alive || Spawning) && !MarkedToRemove)
             RetireForProximity();
+        if (SlotUpdates > 0)
+            ReleaseTerrainSlot();
     }
 
     protected override void OnCreate()

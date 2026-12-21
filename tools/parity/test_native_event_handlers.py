@@ -122,6 +122,23 @@ class NativeEventHandlersTests(unittest.TestCase):
         self.assertEqual(read(0x03C7D9, 7), bytes.fromhex("C6 0E 20 37 C8 A5 0E"))
         self.assertEqual(read(0x03C837, 8), bytes.fromhex("C2 10 22 A7 D8 02 D0 1F"))
         self.assertEqual(read(0x07B9FC, 10), bytes.fromhex("BD 00 00 85 05 BD 02 00 85 08"))
+        # Lethal contact clears HP. Initialization reloads HP but leaves +36 alone.
+        for address, sequence in (
+            (0x00D9D5, "20 C0 DC"),  # normal enemy pass before camera events
+            (0x00DCC0, "C2 20 A9 18 0D 5B"),
+            (0x00DA2D, "20 5D DB"),
+            (0x00DB5D, "C2 20 A9 18 1D 5B"),
+            (0x04CF5C, "64 27 A9 06 9D 01 00"),
+            (0x02E184, "BD 91 E2 85 27"),
+            (0x07BA49, "A9 04 85 01 64 02 6B"),
+            (0x07BA7B, "A6 34 BD 0C 00 0C E0 1F E2 30 E6 02 A9 04 85 36"),
+            (0x07BA99, "E2 20 C6 36 D0 0A 20 C5 BA 20 F7 BA 5C 28 D9 02"),
+            (0x07BAC5, "C2 30 A6 34 AD E0 1F 3D 0C 00 F0 23"),
+            (0x07BAE5, "A9 04 85 01 A9 01 85 02 BD 0A 00 22 11 C4 02"),
+            (0x02D928, "C2 20 64 00 64 02 64 0E E2 20 6B"),
+        ):
+            expected = bytes.fromhex(sequence)
+            self.assertEqual(read(address, len(expected)), expected, f"{address:06X}")
         bank5 = memoryview(rom)[4 * 32768:6 * 32768]
         bank6 = memoryview(rom)[5 * 32768:7 * 32768]
         self.assertEqual(bank6[0xE02B:0xE043], bytes.fromhex("1312121a131a131a08080102010101020008101113141516"))

@@ -63,6 +63,8 @@ internal static class LevelAnimationSmoke
         {
             BaseEngine.RunSingleFrame();
             Require(layout.GetMapFrom(point) == (frame < 4 ? before : after), $"Terrain patch mismatch at frame {frame}.");
+            if (engine.UseOriginalObjectSlots)
+                Require(block.SlotUpdates == 4 - frame, $"Terrain slot released at the wrong time at frame {frame}.");
         }
         Move(1983, 640, 4);
         Require(blocks.Count(b => b.Alive) == 7, "Terrain retired before the exclusive right limit.");
@@ -76,8 +78,11 @@ internal static class LevelAnimationSmoke
         Require(blocks.Count(b => b.Alive) == 7 && !block.Alive && layout.GetMapFrom(point) == after,
             "Re-entry restored broken terrain or lost intact receivers.");
         Require(breaks == 1 && restorations == 1, "Re-entry fired a fresh break or missed restoration.");
+        if (engine.UseOriginalObjectSlots)
+            Require(block.SlotUpdates > 0, "Re-entry did not retain the noncolliding terrain slot.");
         Move(1151, 896, 4);
-        Require(!blocks.Any(b => b.Alive || b.Spawning), "Terrain remained below its inclusive left limit.");
+        Require(!blocks.Any(b => b.Alive || b.Spawning || b.SlotUpdates != 0),
+            "Terrain remained below its inclusive left limit.");
         Move(1728, 640, 14);
         Require(blocks.Count(b => b.Alive) == 7 && !block.Alive, "Second entrance did not rearm intact terrain.");
         Require(breaks == 1 && restorations == 2, "Second entrance lost the shared destruction flag.");
@@ -137,19 +142,56 @@ internal static class LevelAnimationSmoke
                 Require(layout.GetMapFrom(cell.point) == (frame < 4 ? cell.before : cell.after),
                     $"Wrong motor tile at {cell.point} after {frame} updates.");
         }
-        // Import the other motor's flag without attacking it. Apply the scene
-        // before the first update and keep the lower motor disabled.
+        // A movie can start between the flag write and the foreground edit.
+        // Test that path and a settled import from the same intact scene.
+        using var intactScene = SaveScene();
         var upper = engine.Entities.OfType<Breakable>().Single(e => e.TargetName == "upper_current_motor");
         var upperPoint = upper.Origin;
         var replacement = engine.ResolveLevelMap("ForegroundTilemap", 15);
         Require(upper.Alive && layout.GetMapFrom(upperPoint) != replacement, "Missing intact upper motor.");
-        int hits = 0;
-        upper.Broken += _ => hits++;
+        var intactTile = layout.GetMapFrom(upperPoint);
         var ram = new byte[8192];
         ram[0x1FE0] = 3;
         var restore = typeof(BaseEngine).GetMethod("RestoreX3Terrain",
             System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
             .CreateDelegate<Action<ReadOnlySpan<byte>>>(engine);
+        var record = ram.AsSpan(0x0D18, 64);
+        record[0] = 1;
+        record[1] = 4;
+        record[2] = 1;
+        record[5] = 0xD0;
+        record[6] = 0x0F;
+        record[8] = 0x60;
+        record[9] = 0x04;
+        record[10] = 0x1A;
+        record[11] = 17;
+        record[0x34] = 0x61;
+        record[0x35] = 0xBF;
+        record[0x36] = 3;
+        restore(ram);
+        Require(fields.All(f => !f.Enabled) && layout.GetMapFrom(upperPoint) == intactTile,
+            "The flag must stop the upper current before its foreground changes.");
+        Step(1136, 0);
+        Require(!upper.Alive && upper.RestorationUpdates == 2, "Motor countdown did not advance.");
+        using var pendingScene = SaveScene();
+        void FinishMotor()
+        {
+            for (int frame = 1; frame <= 2; frame++)
+            {
+                BaseEngine.RunSingleFrame();
+                var tile = engine.World.ForegroundLayout.GetMapFrom(upperPoint);
+                var expected = frame == 2 ? replacement : intactTile;
+                Require(tile?.ID == expected?.ID && upper.RestorationUpdates == 2 - frame,
+                    $"After {frame} updates expected tile {expected?.ID}, got {tile?.ID}, remaining {upper.RestorationUpdates}.");
+            }
+        }
+        FinishMotor();
+        LoadScene(pendingScene);
+        FinishMotor();
+        LoadScene(intactScene);
+        record.Clear();
+        int hits = 0;
+        upper.Broken += _ => hits++;
         restore(ram);
         Require(upper.GroupBroken && upper.MarkedToRemove && hits == 0 &&
             fields.All(f => !f.Enabled) && layout.GetMapFrom(upperPoint) == replacement,
@@ -157,8 +199,29 @@ internal static class LevelAnimationSmoke
         Step(1136, 0);
         Step(1152, 0);
         Require(!upper.Alive && !upper.Spawning, "Restored motor is still accepting damage.");
-        Console.WriteLine("PASS X3 upper and lower current displacement, isolation and destroyed motor import");
+        Console.WriteLine("PASS X3 currents, motor import, delayed terrain and save continuation");
         return 0;
+
+        MemoryStream SaveScene()
+        {
+            var stream = new MemoryStream();
+            using var writer = new BinaryWriter(stream, Encoding.UTF8, true);
+            engine.Serialize(writer);
+            return stream;
+        }
+
+        void LoadScene(MemoryStream stream)
+        {
+            stream.Position = 0;
+            using var reader = new BinaryReader(stream, Encoding.UTF8, true);
+            engine.Deserialize(reader);
+            player = engine.Player;
+            fields = engine.Entities.OfType<TriggerPush>().ToArray();
+            upper = engine.Entities.OfType<Breakable>().Single(e => e.TargetName == "upper_current_motor");
+            layout = engine.World.ForegroundLayout;
+            replacement = engine.ResolveLevelMap("ForegroundTilemap", 15);
+            Require(layout.GetMapFrom(upperPoint)?.ID == intactTile?.ID, "Loading a state did not restore the intact motor.");
+        }
     }
 
     internal static int RunDebrisMaterial(BaseEngine engine)

@@ -1,4 +1,5 @@
 using System.Linq;
+using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Levels;
 using XSharp.Math.Fixed.Geometry;
 
@@ -11,6 +12,63 @@ public interface IX1StageObject { }
 public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
 {
     private CameraEventScanner scanner = new();
+
+    // Broken terrain is no longer a live sprite. Keep its remaining controller
+    // updates on the gameplay clock and in the existing snapshot dictionary.
+    [NotStartupable]
+    public Breakable[] PendingTerrain
+    {
+        get => GetConfigurationValue<Breakable[]>(nameof(PendingTerrain), []);
+        private set => SetConfigurationValue(nameof(PendingTerrain), value);
+    }
+
+    // The regular actor pass at 00:D9D5 precedes the camera pass at 00:DA2D.
+    // Advance existing timers before any new admission or break in this update.
+    public override int ControllerPriority => -1;
+
+    internal static void AdmitBrokenTerrain(Breakable block)
+    {
+        if (block.RestorationUpdates != 0 || block.SlotUpdates != 0) return;
+        if (!block.UseX3CameraEventSlot)
+        {
+            block.RestoreBroken(1);
+            return;
+        }
+
+        // 03:C837 allocates after the ordinary actor pass. 07:B9D8 runs next
+        // update and initializes HP but not +36. DEC starts one update later.
+        var pool = X3EnemySlots.Pool;
+        if (!pool.TryAllocate(block.Index, out var slot)) return;
+        block.CameraEventSlotAddress = slot.Address;
+        block.Origin = slot.ApplyFractions(block.ProximitySpawnOrigin);
+        int timer = pool.ReadRetainedByte(block.Index, 0x36);
+        block.RestoreBroken(1);
+        block.HoldTerrainSlot(1 + (timer == 0 ? 256 : timer));
+    }
+
+    internal static void TrackTerrain(Breakable block)
+    {
+        var scanner = Engine.Entities.OfType<CameraEventSpawner>().First(e =>
+            ReferenceEquals(Engine.EntityLayout(e), Engine.EntityLayout(block)));
+        if (!scanner.PendingTerrain.Contains(block))
+            scanner.PendingTerrain = [.. scanner.PendingTerrain, block];
+    }
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        static bool Pending(Breakable block) =>
+            block is { Index: >= 0 } && (block.RestorationUpdates > 0 || block.SlotUpdates > 0);
+
+        bool finished = false;
+        foreach (var block in PendingTerrain)
+        {
+            if (Pending(block)) block.AdvanceBrokenTerrain();
+            finished |= !Pending(block);
+        }
+        if (finished)
+            PendingTerrain = PendingTerrain.Where(Pending).ToArray();
+    }
 
     protected override bool ContactsEnabledByDefault => false;
 

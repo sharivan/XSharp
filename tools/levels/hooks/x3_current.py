@@ -33,5 +33,7 @@ def apply(entries, repo):
             key_id = str(uuid.uuid5(uuid.NAMESPACE_URL, "xsharp/X3/04/" + motor + suffix))
             receiver["Outputs"] = [o for o in receiver["Outputs"] if o["id"] != key_id]
             receiver["Outputs"].insert(receiver["Outputs"].index(action), {
-                "id": key_id, "output": event, "target": target, "input": "Disable", "parameter": ""})
+                # 39:BB9F observes the flag before 07:BA99 commits the map.
+                "id": key_id, "output": "OnRestoreDestruction" if suffix else event,
+                "target": target, "input": "Disable", "parameter": ""})
     entries[key] = json.dumps(entities).encode()
