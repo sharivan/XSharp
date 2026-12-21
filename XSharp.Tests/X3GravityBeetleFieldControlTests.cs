@@ -67,6 +67,40 @@ public sealed class X3GravityBeetleFieldControlTests
         Assert.Equal("88B5CCE315BCA6E9DED369924A7A18064BE494A7C432958D5877FAD092596878", Hash(0x3FB476, 50));
     }
 
+    [SourceFact]
+    public void RideArmorBoardingRequestsTheActionExcludedByBothCurrentAndGravityField()
+    {
+        var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        Assert.Equal("B226F7EC59283B05C1E276E2F433893F45027CAC", rom.Sha1);
+        void Expect(int address, string hex)
+        {
+            byte[] expected = Convert.FromHexString(hex.Replace(" ", ""));
+            Assert.Equal(expected, rom.Read(address, expected.Length).ToArray());
+        }
+
+        // Vehicle action zero tests contact with the player and requests a forced action.
+        Assert.Equal(0x960E, rom.Number(0x039516, 2));
+        Expect(0x03964A, "C2 10 A2 D8 09 22 5C CC 04");
+        Expect(0x03967F, "20 49 A1");
+        Expect(0x03A149, "A9 AC 8D 7B 0A");
+        Expect(0x03A39E, "C2 20 A5 05 8D DD 09 A5 08 8D E0 09");
+
+        // $09D8 + $A3 = $0A7B. Strip the request bit, dispatch and consume the pilot pose.
+        Expect(0x048227, "A5 A3 29 7F 20 00 B9");
+        Expect(0x04B900, "85 02 64 03 60");
+        int action = rom.Number(0x03A14A) & rom.Number(0x04822A);
+        Assert.Equal(0x2C, action);
+        Expect(0x04823F, "A6 02 FC 4B 82");
+        Assert.Equal(0xA009, rom.Number(0x04824B + action, 2));
+        Expect(0x04A015, "A5 7B 20 F4 B8");
+
+        Expect(0x04DB77, "20 23 DC F0 27");
+        Expect(0x04DBE5, "20 23 DC F0 36");
+        Expect(0x04DC2A, "AD DA 09");
+        Expect(0x04DC3D, "C9 2C 60");
+        Assert.False(Field.CanPull(Room with { PlayerState = action }));
+    }
+
     [Fact]
     public void OnlyARealFieldAllocationCanCreateThePullSource()
     {

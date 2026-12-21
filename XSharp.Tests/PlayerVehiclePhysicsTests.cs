@@ -1,6 +1,7 @@
 using System.Reflection;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Triggers;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -52,6 +53,57 @@ public sealed partial class LadderGapPhysicsTests
         Assert.True(player.Visible);
         Assert.Equal(1, vehicle.Detachments);
         return (player, vehicle);
+    }
+
+    [Fact]
+    public void MountedPlayerResistsX3FieldUntilEjection()
+    {
+        var (player, vehicle) = EjectPlayer(PlayerPhysicsProfile.FromName("x3"), 0x178);
+        var pull = typeof(XSharp.Bosses.X3.GravityBeetleProjectile)
+            .GetMethod("Pull", BindingFlags.Static | BindingFlags.NonPublic)!.CreateDelegate<Action<Player>>();
+        var launch = player.Velocity;
+        vehicle.Origin = player.Origin;
+        Assert.True(player.MountVehicle(vehicle));
+        var origin = player.Origin;
+        var velocity = player.Velocity;
+        pull(player);
+        Assert.Equal(origin, player.Origin);
+        Assert.Equal(origin, vehicle.Origin);
+        Assert.Equal(velocity, player.Velocity);
+
+        player.DismountVehicle(launch);
+        origin = player.Origin;
+        pull(player);
+        Assert.Equal(origin - new Vector(0, FixedSingle.FromSubpixels(32)), player.Origin);
+        Assert.Equal(launch, player.Velocity);
+    }
+
+    [Fact]
+    public void MountedPlayerResistsX3CurrentUntilEjection()
+    {
+        var (player, vehicle) = EjectPlayer(PlayerPhysicsProfile.FromName("x3"), 0x178);
+        var current = OutputEntity<TriggerPush>("current");
+        current.Hitbox = new Box(224, 224, 64, 64);
+        current.Push = (-2, 0);
+        current.OnlyMoving = true;
+
+        void Step()
+        {
+            player.CheckTouchingEntities = true;
+            player.Origin = (256, 256);
+            player.Velocity = (0, 1);
+            player.UpdatePartition(true);
+            current.PreThink();
+            current.DoFrame();
+            Assert.Equal(new Vector(0, 1), player.Velocity);
+        }
+
+        Assert.True(player.MountVehicle(vehicle));
+        Step();
+        Assert.Equal(Vector.NULL_VECTOR, player.ExternalVelocity);
+        player.DismountVehicle((0, 1));
+        Step();
+        Assert.Equal(current.Push, player.ExternalVelocity);
     }
 
     [Fact]

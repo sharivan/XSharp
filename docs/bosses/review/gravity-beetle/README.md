@@ -226,10 +226,10 @@ Static review of the supplied US X3 image, SHA-1 `B226F7EC59283B05C1E276E2F43389
 
 ### Adapter and lifetime boundaries
 
-- Avoid casting the engine's `Player.State` to the native byte. Wall jump and slide enter `$10/$12` via `$04:A77D/A78D`. `$04:93FC/9481` handle the two grounded arm charge actions `$4A/$4C`. The forced action `$2C` at `$04:A009` can be requested through `$03:A149`. Its host mapping remains unverified.
+- Avoid casting the engine's `Player.State` to the native byte. Wall jump and slide enter `$10/$12` via `$04:A77D/A78D`. `$04:93FC/9481` handle the two grounded arm charge actions `$4A/$4C`. [Ride Armor boarding](../../../levels/native-spatial-triggers.md#x3-ride-armor-action-and-external-forces) requests `$AC` through `$03:A149`. The player dispatches `$2C` at `$04:A009`. Map an attached pilot to this action before checking the field. This suppresses the independent 32-subpixel pull on X. The contact pass still checks the vehicle hitbox.
 - Apply the fractional delta after player movement. `PlaceFromExternalController` preserves the old fraction and is unsuitable. If player physics runs later, defer the displacement to the corresponding post-physics phase and account for it when checking contact. Do not apply it twice.
 - `$08:A70B` observes owner defeat before motion or pull, queues centered cue `$72` once and enters cleanup. `$08:A5FB` releases the slot on the following update with the explosion flag clear. No natural expiry or field-clear write was identified in this branch. The body owns its separate `FieldActive` latch.
-- `X3GravityBeetleFieldControlTests` exercises all native action bytes, ground and ceiling gates, signed displacement, collision order, anchoring, timing, visibility, cleanup and snapshot continuation. The optional `XSHARP_TEST_ROM_X3` case pins eight source regions. No build, test run, emulator or integrated replay was performed here.
+- `X3GravityBeetleFieldControlTests` exercises all native action bytes, ground and ceiling gates, signed displacement, collision order, anchoring, timing, visibility, cleanup and snapshot continuation. The optional `XSHARP_TEST_ROM_X3` cases pin the field routines and follow the boarding request to the shared force predicate. `MountedPlayerResistsX3FieldUntilEjection` exercises the player callback with a vehicle probe. Natural vehicle contact in the boss room remains unverified.
 
 ## X3 Gravity Beetle audio integration
 

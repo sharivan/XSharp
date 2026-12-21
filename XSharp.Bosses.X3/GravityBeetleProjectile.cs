@@ -183,7 +183,9 @@ public sealed partial class GravityBeetleProjectile : Enemy, INativeProjectileCo
     private static void Pull(Player player)
     {
         if (player.Dying || player.GodMode || player.NoClip) return;
-        int state = player.WallJumpingToLeft || player.WallJumpingToRight ? 0x10 :
+        // Boarding requests $AC at $03:A149. The player dispatches action $2C.
+        int state = player.MountedVehicle != null ? 0x2C :
+            player.WallJumpingToLeft || player.WallJumpingToRight ? 0x10 :
             player.WallSliding ? 0x12 : player.IsGroundArmFiring ? 0x4A : 0;
         var dy = GravityBeetleFieldControl.Displacement(new(default, PlayerHealth: player.Health.Floor(),
             PlayerState: state, Grounded: player.Landed, Ceiling: player.BlockedUp));

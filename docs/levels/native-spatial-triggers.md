@@ -267,8 +267,33 @@ routine masks HP at 09FF with 7F and rejects zero HP, then compares the
 state at 09DA with 10, 12, 4A, 4C and 2C (hex). At 04:DB7E the OR of
 09F2 and 09F4 rejects a stationary player. The generator sets OnlyMoving
 and excludes wall jump, wall slide and both grounded arm firing poses.
-Air shots remain eligible. The mapping of 2C on X3 still needs confirmation.
-The engine independently rejects mounted players.
+Air shots remain eligible. Action 2C identifies the Ride Armor pilot.
+The current and Gravity Beetle's field share this exclusion. XSharp uses
+the player's vehicle link, which also works while the pilot is hidden.
+
+### X3 Ride Armor action and external forces
+
+On the US revision (SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC),
+the Hangerter at 05:C5DC checks Chimera availability at 1FD7 bit 0.
+05:C5FB activates the vehicle slot at 0CC8 and writes 2C to 0CCA.
+That is the suspended vehicle state. The player's action at 09DA comes
+from a separate write during boarding.
+
+1. 00:DA67 dispatches vehicle type zero through 00:DA71 to 03:93ED.
+   The vehicle action table at 03:9516 routes state zero to 03:960E.
+   03:964A checks contact with player 09D8. After the boarding checks,
+   03:967A sets pose 09 and calls 03:A149 to request AC at 0A7B.
+2. The player reads offset A3 at 04:8227, masks AC with 7F and calls
+   04:B900 to set action 2C and clear the substate. Table 04:824B
+   resolves 2C to 04:A009, which reads the pilot pose at 0A53.
+3. With vehicle offset 0B bit 40 set, 03:94F4 calls 03:A39E to copy
+   integer X, Y and facing to the pilot. Ejection requests 86 at 03:A1E3.
+   Once airborne and detached, X can be affected again.
+
+The two callers at 04:DB77 and 04:DBE5 both branch on the zero flag
+from 04:DC23. The last comparison is against 2C. Regression tests cover
+the boarding request and dispatch bytes, horizontal current and vertical
+pull before and after ejection. The host tests use a vehicle probe.
 
 External velocity leaves stored velocity unchanged and goes through the
 host collision solver. The native direct position write, the particle
