@@ -26,6 +26,166 @@ public partial class LadderGapPhysicsTests
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RecipientReplacementKeepsAlreadyEmittedActionsAndFireLimits(bool byIndex)
+    {
+        ConsoleForTest();
+        var source = OutputEntity<LogicalTimer>("source");
+        var old = OutputEntity<LogicalRelay>("recipient");
+        var io = engine.EntityOutputs;
+        var id = Guid.NewGuid();
+        string target = byIndex ? "#" + old.Index : "recipient";
+        io.Configure([new(id, "source", "OnTimer", target, "Increment", "3", 0.5, MaxFireCount: 2)]);
+        io.Bind();
+        source.FireTimer();
+        OutputFrame(10);
+        source.FireTimer();
+        OutputFrame(30);
+        io.Drain();
+        Assert.Equal(1, io.PendingCount);
+        io.Restore(io.Capture());
+        int slot = old.Index;
+        if (byIndex) engine.Entities.Remove(old);
+        else old.TargetName = "former_recipient";
+        var replacement = OutputEntity<LogicalTimer>("recipient");
+        if (byIndex) Assert.Equal(slot, replacement.Index);
+        io.Bind();
+        OutputFrame(40);
+        io.Drain();
+        Assert.Equal(3, replacement.TickCounter);
+        source.FireTimer();
+        Assert.Equal(0, io.PendingCount);
+        DrainLogs();
+        Assert.Single(engine.Console.Lines, l => l.Text.Contains(id.ToString()) && l.Text.Contains("LogicalRelay"));
+    }
+
+    [Fact]
+    public void RecipientGroupCanShrinkAndGrowWithoutSilencingItsConnection()
+    {
+        ConsoleForTest();
+        var source = OutputEntity<LogicalTimer>("source");
+        OutputEntity<LogicalRelay>("recipient");
+        var timer = OutputEntity<LogicalTimer>("recipient");
+        var io = engine.EntityOutputs;
+        var id = Guid.NewGuid();
+        io.Configure([new(id, "source", "OnTimer", "recipient", "Increment", "2")]);
+        io.Bind();
+        source.FireTimer();
+        io.Drain();
+        timer.TargetName = "away";
+        source.FireTimer();
+        io.Drain();
+        io.Restore(io.Capture());
+        timer.TargetName = "recipient";
+        source.FireTimer();
+        io.Drain();
+        Assert.Equal(4, timer.TickCounter);
+        DrainLogs();
+        Assert.Single(engine.Console.Lines, l => l.Text.Contains(id.ToString()) && l.Text.Contains("LogicalRelay"));
+    }
+
+    [Fact]
+    public void RecipientCanReceiveValidValuesAfterInvalidQueueAndConsoleArguments()
+    {
+        ConsoleForTest();
+        var source = OutputEntity<LogicalTimer>("source");
+        var timer = OutputEntity<LogicalTimer>("recipient");
+        var io = engine.EntityOutputs;
+        var id = Guid.NewGuid();
+        io.Configure([new(id, "source", "OnTimer", "recipient", "Increment")]);
+        io.Bind();
+        io.EmitOutput(source, "OnTimer", source, "bad");
+        io.EmitOutput(source, "OnTimer", source, 3);
+        io.Drain();
+        Assert.Equal(3, timer.TickCounter);
+        io.FireTextInput("recipient", "Increment", "bad");
+        io.Restore(io.Capture());
+        io.FireTextInput("recipient", "Increment", "4");
+        Assert.Equal(7, timer.TickCounter);
+    }
+
+    [Fact]
+    public void RecipientKeepsFiniteActionsWhenAnEmitterSuppliesAnInvalidValue()
+    {
+        ConsoleForTest();
+        var source = OutputEntity<LogicalTimer>("source");
+        var timer = OutputEntity<LogicalTimer>("recipient");
+        var io = engine.EntityOutputs;
+        var id = Guid.NewGuid();
+        io.Configure([new(id, "source", "OnTimer", "recipient", "Increment", Delay: 0.5, MaxFireCount: 2)]);
+        io.Bind();
+        io.EmitOutput(source, "OnTimer", source, 2);
+        io.EmitOutput(source, "OnTimer", source, float.NaN);
+        io.Restore(io.Capture());
+        io.EmitOutput(source, "OnTimer", source, new object());
+        io.EmitOutput(source, "OnTimer", source, 4);
+        io.EmitOutput(source, "OnTimer", source, 8);
+        Assert.Equal(2, io.PendingCount);
+        OutputFrame(30);
+        io.Drain();
+        Assert.Equal(6, timer.TickCounter);
+        DrainLogs();
+        Assert.Single(engine.Console.Lines, line => line.Text.Contains(id.ToString()));
+    }
+
+    public sealed class RecipientProbe : LogicalEntity
+    {
+        public LogicalTimer Timer { get; private set; }
+        public bool Ready { get; set; }
+        public int Calls { get; private set; }
+
+        [Input] public void Assign(LogicalTimer value) => Timer = value;
+
+        [Input] public void Run(int value)
+        {
+            if (!Ready) throw new InvalidOperationException("not ready");
+            Calls += value;
+        }
+    }
+
+    [Fact]
+    public void RecipientFixedArgumentsCanResolveNewActivatorsAndRetryStatefulHandlers()
+    {
+        ConsoleForTest();
+        var source = OutputEntity<LogicalTimer>("source");
+        var target = OutputEntity<RecipientProbe>("recipient");
+        var io = engine.EntityOutputs;
+        io.Configure([new(Guid.NewGuid(), "source", "OnTimer", "recipient", "Assign", "!activator"),
+            new(Guid.NewGuid(), "source", "OnTimer", "recipient", "Run", "5")]);
+        io.Bind();
+        io.EmitOutput(source, "OnTimer", target);
+        io.Drain();
+        Assert.Null(target.Timer);
+        Assert.Equal(0, target.Calls);
+        target.Ready = true;
+        io.EmitOutput(source, "OnTimer", source);
+        io.Drain();
+        Assert.Same(source, target.Timer);
+        Assert.Equal(5, target.Calls);
+    }
+
+    [Fact]
+    public void RecipientManualCallsResolveCompatibleClassesAfterANameChange()
+    {
+        ConsoleForTest();
+        var first = OutputEntity<LogicalRelay>("recipient");
+        var io = engine.EntityOutputs;
+        int calls = 0;
+        TimerEvent handler = _ => calls++;
+        io.FireInput("recipient", "Increment", 3);
+        io.RegisterOutput("recipient", "OnTimer", handler);
+        io.Restore(io.Capture());
+        first.TargetName = "old";
+        var timer = OutputEntity<LogicalTimer>("recipient");
+        io.FireInput("recipient", "Increment", 3);
+        io.RegisterOutput("recipient", "OnTimer", handler);
+        Assert.Equal(3, timer.TickCounter);
+        timer.FireTimer();
+        Assert.Equal(1, calls);
+    }
+
+    [Theory]
     [InlineData("group", true)]
     [InlineData("group", false)]
     [InlineData("gr*up", false)]

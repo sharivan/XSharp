@@ -71,6 +71,7 @@ public sealed partial class EntityOutputSystem
     // An output is declared by type. A single name can match unrelated types,
     // and its membership may change while previous deliveries are still queued.
     private readonly HashSet<(Guid Connection, Type Source)> rejectedSources = [];
+    private readonly HashSet<(Guid Connection, Type Target)> rejectedInputs = [];
     private readonly HashSet<string> manualFaults = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> warnings = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<PropertyLink> propertyLinks = [];
@@ -91,7 +92,7 @@ public sealed partial class EntityOutputSystem
     }
     public IReadOnlyList<LevelOutputConnection> Connections => connections;
     public int PendingCount => pending.Count;
-    public int IsolatedCount => isolated.Count + rejectedSources.Count + manualFaults.Count;
+    public int IsolatedCount => isolated.Count + rejectedSources.Count + rejectedInputs.Count + manualFaults.Count;
     // Owned by the level queue. Map changes reset subscriptions, not session globals.
     internal const int MaxGlobals = 4096;
     internal MapLoadReason LoadReason { get; set; }
@@ -148,6 +149,7 @@ public sealed partial class EntityOutputSystem
         authored.Clear();
         isolated.Clear();
         rejectedSources.Clear();
+        rejectedInputs.Clear();
         manualFaults.Clear();
         warnings.Clear();
         propertyLinks.Clear();
@@ -295,11 +297,25 @@ public sealed partial class EntityOutputSystem
         return Resolve(identity);
     }
 
-    private MethodInfo Input(Entity entity, string input)
+    private MethodInfo FindInput(Entity entity, string input) =>
+        engine.GetInputByTarget(entity, input) ??
+        EntitySchema.Describe(entity.GetType().Name, entity.GetType()).Inputs.FirstOrDefault(i => i.Name.Equals(input, StringComparison.OrdinalIgnoreCase)).Method;
+
+    private MethodInfo Input(Entity entity, string input) =>
+        FindInput(entity, input) ?? throw new InvalidDataException($"Input '{input}' is not exposed.");
+
+    // Only schema errors and conversion of a constant, non-entity parameter
+    // apply to every instance of this class. A handler can depend on state,
+    // and even a constant !activator or targetname can resolve differently.
+    private bool RejectsInput(Entity entity, string input, Exception error, bool constant)
     {
-        return engine.GetInputByTarget(entity, input) ??
-        EntitySchema.Describe(entity.GetType().Name, entity.GetType()).Inputs.FirstOrDefault(i => i.Name.Equals(input, StringComparison.OrdinalIgnoreCase)).Method
-        ?? throw new InvalidDataException($"Input '{input}' is not exposed.");
+        if (error is TargetInvocationException || input.Equals("Kill", StringComparison.OrdinalIgnoreCase) ||
+            entity is IEnableDisable && (input.Equals("Enable", StringComparison.OrdinalIgnoreCase) ||
+                input.Equals("Disable", StringComparison.OrdinalIgnoreCase) || input.Equals("Toggle", StringComparison.OrdinalIgnoreCase)))
+            return false;
+
+        var method = FindInput(entity, input);
+        return method == null || constant && !method.GetParameters().Any(p => typeof(Entity).IsAssignableFrom(p.ParameterType));
     }
 
     private EventInfo Output(Entity entity, string output)
@@ -496,6 +512,12 @@ public sealed partial class EntityOutputSystem
     public double GetMaxOutputDelay(Entity source, string output) =>
         AvailableOutputConnections(source, output).Select(connection => connection.Delay).DefaultIfEmpty(0).Max();
 
+    // Identical AddOutput actions can be recreated with new IDs every frame.
+    private string DiagnosticRoute(LevelOutputConnection connection) =>
+        runtimeOwners.TryGetValue(connection.Id, out var owner)
+            ? $"runtime|{owner}|{connection.Output}|{connection.Target}|{connection.Input}"
+            : connection.Id.ToString();
+
     private void Queue(Guid id, Entity source, Entity activator, object value, bool hasValue, bool forwardCaller)
     {
         if (isolated.Contains(id) || !Exists(source) || rejectedSources.Contains((id, source.GetType())))
@@ -528,9 +550,21 @@ public sealed partial class EntityOutputSystem
             if (connection.FireLimit >= 0)
                 fireCounts[key] = count + 1;
         }
-        catch (Exception error) when (error is ArgumentException or JsonException or InvalidDataException or NotSupportedException or OverflowException)
+        catch (Exception error) when (error is ArgumentException or JsonException or InvalidDataException or NotSupportedException)
         {
-            Isolate(id, "An entity output supplied a nonfinite or unsupported value: " + error.Message);
+            // A malformed constant will fail for every emission, independent
+            // of caller or recipient. Variable values may be valid next time.
+            if (connection.HasParameterOverride)
+            {
+                Isolate(id, "Invalid output parameter: " + error.Message);
+                return;
+            }
+            WarnOnce($"payload|{DiagnosticRoute(connection)}|{source.GetType().FullName}",
+                $"Connection {id}: nonfinite or unsupported output value skipped: {error.Message}");
+        }
+        catch (OverflowException error)
+        {
+            Isolate(id, "Entity output scheduling overflow: " + error.Message);
         }
     }
 
@@ -680,19 +714,18 @@ public sealed partial class EntityOutputSystem
                     WarnOnce("direct-selector|" + selector, error.GetBaseException().Message);
                 continue;
             }
+            string DiagnosticTarget() => direct ? $"direct|{selector}|{input}" : DiagnosticRoute(connection);
             if (targets.Length == 0)
             {
                 // A selector can legitimately match nothing now and resolve at the next emission.
-                WarnOnce($"missing|{call.Connection}|{selector}|{input}", $"Connection {call.Connection}: target '{selector}' does not exist; event skipped.");
+                WarnOnce($"missing|{DiagnosticTarget()}", $"Connection {call.Connection}: target '{selector}' does not exist; event skipped.");
                 continue;
             }
-            bool dynamicTarget = direct || EntitySelector.IsDynamic(selector) || targets.Length > 1 ||
-                (!selector.StartsWith('@') && !selector.StartsWith('#') && !Guid.TryParse(selector, out _) && !targets.Any(e => selector.Equals(e.TargetName, StringComparison.OrdinalIgnoreCase)));
             foreach (var target in targets)
             {
                 if (generation != currentGeneration)
                     return;
-                if (!Selector.CanTarget(target))
+                if (!Selector.CanTarget(target) || rejectedInputs.Count != 0 && rejectedInputs.Contains((call.Connection, target.GetType())))
                     continue;
                 var previous = dispatching;
                 dispatching = call;
@@ -704,14 +737,15 @@ public sealed partial class EntityOutputSystem
                 {
                     if (generation != currentGeneration)
                         return;
-                    string reason = ex.GetBaseException().Message;
-                    if (dynamicTarget)
-                        WarnOnce($"dispatch|{call.Connection}|{selector}|{input}|{target.GetType().FullName}|{reason}", $"Connection {call.Connection}: {selector}.{input} skipped for {target.GetType().Name}: {reason}");
-                    else
-                    {
-                        Isolate(call.Connection, reason);
-                        break;
-                    }
+                    // A single match today can be a different class tomorrow.
+                    // Isolating the whole connection also discards unrelated delayed calls.
+                    var type = target.GetType();
+                    bool reject = !direct && RejectsInput(target, input, ex, connection.HasParameterOverride);
+                    if (reject)
+                        rejectedInputs.Add((call.Connection, type));
+                    string status = reject ? "isolated" : "skipped";
+                    WarnOnce($"dispatch|{DiagnosticTarget()}|{type.FullName}|{status}",
+                        $"Connection {call.Connection}: {selector}.{input} {status} for {type.Name}: {ex.GetBaseException().Message}");
                 }
                 finally
                 {
@@ -800,7 +834,8 @@ public sealed partial class EntityOutputSystem
     private void Manual(string kind, string target, string member, EntityIOContext context, Action<Entity> action)
     {
         string key = kind + "|" + target + "|" + member;
-        if (manualFaults.Contains(key))
+        string selectorKey = "selector|" + key;
+        if (manualFaults.Contains(selectorKey))
             return;
         try
         {
@@ -818,20 +853,29 @@ public sealed partial class EntityOutputSystem
                     return;
                 if (!Selector.CanTarget(entity))
                     continue;
+                string recipient = key + "|" + entity.GetType().FullName;
+                if (manualFaults.Contains(recipient))
+                    continue;
                 try
                 {
                     action(entity);
                 }
-                catch (Exception error) when (EntitySelector.IsDynamic(target) || targets.Length > 1 ||
-                    (!target.StartsWith('@') && !target.StartsWith('#') && !Guid.TryParse(target, out _) && !target.Equals(entity.TargetName, StringComparison.OrdinalIgnoreCase)))
+                catch (Exception error)
                 {
-                    WarnOnce(key + "|" + entity.GetType().FullName + "|" + error.GetBaseException().Message, $"{kind} {target}.{member} skipped: {error.GetBaseException().Message}");
+                    if (generation != before)
+                        return;
+                    bool reject = kind == "output" ? error is InvalidDataException :
+                        RejectsInput(entity, member, error, constant: false);
+                    if (reject && manualFaults.Count < 4096)
+                        manualFaults.Add(recipient);
+                    string status = reject ? "isolated" : "skipped";
+                    WarnOnce(recipient + "|" + status, $"{kind} {target}.{member} {status} for {entity.GetType().Name}: {error.GetBaseException().Message}");
                 }
             }
         }
         catch (Exception error)
         {
-            if (manualFaults.Count < 4096 && manualFaults.Add(key))
+            if (manualFaults.Count < 4096 && manualFaults.Add(selectorKey))
                 Warn($"{kind} {target}.{member} isolated: {error.GetBaseException().Message}");
         }
     }

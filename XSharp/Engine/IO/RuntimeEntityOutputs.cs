@@ -116,5 +116,7 @@ public sealed partial class EntityOutputSystem
             runtimeOwners.Remove(id); connections.RemoveAll(c => c.Id == id); isolated.Remove(id); legacyConsumed.Remove(id);
             foreach (var key in fireCounts.Keys.Where(k => k.Connection == id).ToArray()) fireCounts.Remove(key);
         }
+        if (rejectedInputs.Count != 0)
+            rejectedInputs.RemoveWhere(key => !connectionsById.ContainsKey(key.Connection));
     }
 }

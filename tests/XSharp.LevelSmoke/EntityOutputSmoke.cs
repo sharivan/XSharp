@@ -37,12 +37,17 @@ internal static class EntityOutputSmoke
         volume.Spawn();
         MathCounter occupancy = engine.Entities.Create<MathCounter>(new { TargetName = "io_occupancy" });
         occupancy.Spawn();
+        LogicalRelay incompatible = engine.Entities.Create<LogicalRelay>(new { TargetName = "io_shared" });
+        incompatible.Spawn();
+        MathCounter replacement = engine.Entities.Create<MathCounter>(new { TargetName = "io_standby" });
+        replacement.Spawn();
         runFrame();
         engine.EntityOutputs.Configure([new(Guid.NewGuid(), source.TargetName, "OnTimer", target.TargetName, "Increment", "7", 0.5, true)]);
         engine.EntityOutputs.Bind();
         source.FireTimer();
         source.AddOutput("OnUser1 native_io_target:Increment:5:0.25:1");
         source.FireUser1();
+        ScheduleRecipientChange();
         ScheduleQuery();
         ScheduleMapActivation();
         using var saved = new MemoryStream();
@@ -63,6 +68,10 @@ internal static class EntityOutputSmoke
             source.FireTimer();
             source.AddOutput("OnUser1 native_io_target:Increment:4:0.125:1");
             source.FireUser1();
+            replacement = Counter("io_shared");
+            replacement.TargetName = "io_standby";
+            replacement.SetValueNoFire(0);
+            ScheduleRecipientChange();
             ScheduleQuery();
             ScheduleMapActivation();
             engine.Demo.StartRecording(movie);
@@ -306,6 +315,17 @@ internal static class EntityOutputSmoke
                 throw new InvalidOperationException("Manual loading must replace the pending transition with OnLoadGame.");
         }
 
+        void ScheduleRecipientChange()
+        {
+            // At the same deadline the first delivery sees only a relay. A
+            // KeyValue then places a counter in the group for the second call.
+            source.AddOutput("OnUser2 io_shared:Add:9:0.25:2");
+            source.FireUser2();
+            engine.EntityOutputs.EnqueueInput("io_standby", "AddOutput",
+                XSharp.Engine.IO.EntityIOValue.FromText("targetname io_shared"), 0.25);
+            source.FireUser2();
+        }
+
         void ScheduleMapActivation()
         {
             var gate = engine.Entities.OfType<EnvironmentGlobal>().Single(g => g.TargetName == "io_gate");
@@ -363,6 +383,8 @@ internal static class EntityOutputSmoke
             var source = engine.Entities.OfType<LogicalTimer>().Single(t => t.TargetName == "native_io_source");
             source.FireUser1();
             long actualCounter = engine.Entities.OfType<LogicalTimer>().Single(t => t.TargetName == "native_io_target").TickCounter;
+            if (Counter("io_shared").Value != 9)
+                throw new InvalidOperationException("A rejected recipient suppressed the next queued delivery.");
             if (Counter("io_occupancy").Value != 1)
                 throw new InvalidOperationException("Expected a single reply to the delayed trigger occupancy query.");
             if (Counter("io_global_result").Value != 17)

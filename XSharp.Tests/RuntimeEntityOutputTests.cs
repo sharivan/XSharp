@@ -292,20 +292,23 @@ public partial class LadderGapPhysicsTests
         source.FireUser1(); io.Drain(); Assert.Equal(1, sink.TickCounter);
     }
 
-    [Fact]
-    public void RecreatingAnInvalidRuntimeActionDoesNotFloodDiagnosticsAcrossRestore()
+    [Theory]
+    [InlineData("OnUser1 sink:MissingInput::0:1")]
+    [InlineData("OnUser1 absent:Increment:1:0:1")]
+    public void RecreatingAnInvalidRuntimeActionDoesNotFloodDiagnosticsAcrossRestore(string action)
     {
         var source = OutputEntity<LogicalTimer>("source"); OutputEntity<LogicalTimer>("sink");
         var io = engine.EntityOutputs;
         for (int i = 0; i < 4; i++)
         {
-            Assert.True(io.AddOutput(source, "OnUser1 sink:MissingInput::0:1"));
+            Assert.True(io.AddOutput(source, action));
             source.FireUser1(); io.Drain(); io.Bind();
             Assert.Empty(io.Connections);
+            Assert.Equal(0, io.IsolatedCount);
         }
         Assert.Single(JsonNode.Parse(io.Capture())!["Warnings"]!.AsArray());
         io.Restore(io.Capture());
-        Assert.True(io.AddOutput(source, "OnUser1 sink:MissingInput::0:1")); source.FireUser1(); io.Drain();
+        Assert.True(io.AddOutput(source, action)); source.FireUser1(); io.Drain();
         Assert.Single(JsonNode.Parse(io.Capture())!["Warnings"]!.AsArray());
     }
 
