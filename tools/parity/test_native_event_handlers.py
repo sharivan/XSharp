@@ -124,6 +124,13 @@ class NativeEventHandlersTests(unittest.TestCase):
         self.assertEqual(read(0x07B9FC, 10), bytes.fromhex("BD 00 00 85 05 BD 02 00 85 08"))
         # Lethal contact clears HP. Initialization reloads HP but leaves +36 alone.
         for address, sequence in (
+            # Camera group phases, remaining rows and pre-initialization records.
+            (0x03C7B3, "A6 01 7C B8 C7 BE C7 1A C8 E7 C7 A6 02 7C C3 C7 C7 C7 D9 C7"),
+            (0x03C7CE, "A9 02 85 02 A6 0B BD 33 E0 85 0E C6 0E 20 37 C8 A5 0E D0 04 A9 02 85 01 6B"),
+            (0x03C81A, "A5 0B 0A 0A AA C2 20 AD 5D 1E DD 43 E0 90 07 DD 45 E0 E2 20 90 06 E2 20 A9 04 85 01 6B"),
+            (0x03C849, "FE 00 00 9E 01 00 B9 2B E0 9D 0A 00 B9 3B E0 18 65 0E 9D 0B 00"),
+            (0x02E17B, "A9 02 85 01 BD 90 E2 85 26 BD 91 E2 85 27"),
+            (0x07B9D8, "E2 30 22 5C E1 02 A9 0C 85 12 64 02 64 03 A9 30 04 11 C2 30 A5 0B 29 FF 00 0A 0A 0A 0A 18 69 51 BE 85 34"),
             # Stage initialization, death with lives remaining and fresh entry.
             (0x009B2E, "AD B6 1F D0 09 9C E0 1F 9C E1 1F 20 5E DD 20 C9 A1 A9 01 8D B6 1F"),
             (0x009D1C, "AD B4 1F F0 35 CE B4 1F A9 04 85 D1 64 D2 64 D3 20 41 86"),

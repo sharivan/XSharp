@@ -232,7 +232,45 @@ internal static class LevelAnimationSmoke
         CheckAfterLoad(true);
         engine.LoadLevel(engine.CurrentLevelDefinition, 0);
         CheckAfterLoad(false);
-        Console.WriteLine("PASS X3 currents, motor import, save continuation, death and fresh stage entry");
+        // Start between the two motor allocations, well beyond the entrance.
+        // The lower motor is awaiting initialization. The cursor must
+        // admit only the upper one and must survive a native XSharp snapshot.
+        engine.Player.GodMode = true;
+        engine.Camera.FocusOn = null!;
+        engine.NoCameraConstraints = true;
+        engine.Player.Origin = (3750, 1152);
+        engine.Camera.SetOrigin((3750, 1152), false);
+        Array.Clear(ram);
+        var controller = ram.AsSpan(0x1E08, 16);
+        controller[0] = 1;
+        controller[2] = 2;
+        controller[5] = controller[8] = 0x80;
+        controller[6] = 9;
+        controller[9] = 2;
+        controller[10] = 12;
+        controller[11] = 3;
+        controller[14] = 1;
+        record[0] = 1;
+        record[4] = 128;
+        record[10] = 0x1A;
+        record[11] = 18;
+        restore(ram);
+        using var partialGroup = SaveScene();
+        void FinishGroup()
+        {
+            var lower = engine.Entities.OfType<Breakable>().Single(b => b.TargetName == "lower_current_motor");
+            var next = engine.Entities.OfType<Breakable>().Single(b => b.TargetName == "upper_current_motor");
+            Require(lower.Spawning && !lower.Alive &&
+                !next.Alive && !next.Spawning, "Incorrect motor state before the second admission.");
+            BaseEngine.RunSingleFrame();
+            Require(next.Spawning && lower.Alive && lower.Health == 15, "The imported entrance lost its next row.");
+            BaseEngine.RunSingleFrame();
+            Require(next.Alive && next.Health == 15 && lower.Health == 15, "The imported motor group did not finish.");
+        }
+        FinishGroup();
+        LoadScene(partialGroup);
+        FinishGroup();
+        Console.WriteLine("PASS X3 currents, group cursor, motor import, save continuation, death and fresh stage entry");
         return 0;
 
         MemoryStream SaveScene()

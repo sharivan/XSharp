@@ -36,6 +36,14 @@ public sealed class CameraGroup : LogicalEntity
         retiring = false;
     }
 
+    internal void ResumeMembers(int admitted, bool retireNext)
+    {
+        memberIndex = admitted;
+        retiring = retireNext;
+    }
+
+    internal void RetireEntrance() => RetireForProximity();
+
     private Breakable Find(string name)
         => Engine.Entities.GetEntitiesByTargetName(name)?.OfType<Breakable>().FirstOrDefault(b => b.SpawnWithGroup &&
             ReferenceEquals(Engine.EntityLayout(this), Engine.EntityLayout(b)));

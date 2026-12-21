@@ -140,9 +140,26 @@ an 8-bit DEC, so an initial zero lasts 256 decrements. Retirement at
 03:C7E7 preserves the unused countdown byte for the next allocation.
 Completion via 02:D928 leaves the byte at zero.
 
-For a partial BSNES import the adapter checks active actors in the 15
-slots at 0D18. It matches actor type, placement coordinates and the
-row pointer at +34. The flag alone cannot distinguish these cases.
+### X3 movie starts inside a group
+
+The partial BSNES importer first checks the 16 type 2 slots at 1D18.
+It matches event 0C to the entrance by its coordinates. The dispatcher
+at 03:C7B3 uses +01 and then +02. State 00/00 has not attempted any
+members. State 00/02 has +0E rows left, including the next attempt.
+State 02 waits for the scroll to leave the group. State 04 retires it
+on the next update. A consumed row with no matching actor stays absent.
+Reconstructing the cursor from the number of live members would retry
+failed allocations and destroyed members.
+
+The importer then checks the 15 enemy slots at 0D18. Before the first
+actor update, 03:C849 has written the type and row at +0A/+0B but not
+the position or row pointer. For those pending actors, the importer
+uses the admitted names in reverse row order and the tables at 06:E02B,
+06:E033 and 06:E03B. The next update initializes the receiver.
+For an initialized record it checks the actor type, placement coordinates
+and row pointer at +34. State 02/00 restores the remaining HP from +27
+and fractions from +04/+07. The flag alone cannot distinguish the
+following destruction states.
 
 | State +01/+02 | HP | Flag | Remaining work |
 | --- | --- | --- | --- |
@@ -151,10 +168,14 @@ row pointer at +34. The flag alone cannot distinguish these cases.
 | 04/01 | positive | set | The restored actor already applied the map. Only its slot timer remains. |
 | No matching actor | any | set | Restore the settled foreground and motor state without claiming a slot. |
 
-The importer preserves an existing owner if its slot conflicts with a
-record in the movie. Exact slot matching then remains unresolved. Reload
-the stage first if the incoming state needs an intact block that has
-already been broken.
+The importer releases the checkpoint group's old claims before assigning
+the incoming ones. This handles swapped addresses and retires groups absent
+from the movie. An unrelated owner keeps its slot. In that case, the
+importer logs a warning and uses the first address vacant in both the movie
+and the engine. If there is none, the actor cannot be restored in the
+bounded pool. Neither fallback establishes exact slot parity. Reload the
+stage first if the incoming state needs an intact block that has already
+been broken.
 
 ### X3 stage entry and death
 
@@ -178,7 +199,10 @@ countdown values, positive-HP wraparound, pool exhaustion and early
 retirement. LevelSmoke --current-field saves and reloads a pending
 upper motor while the lower one is already broken. It also kills X with
 lives remaining and checks both motors, their tiles and all twelve current
-volumes after respawn and after a fresh load. The import cases use synthetic
+volumes after respawn and after a fresh load. It saves and resumes an
+entrance between its two allocations, beyond the original camera marker.
+X3CameraSlotTests also covers swapped addresses, damaged motors, conflicting
+owners, absent groups and consumed rows. The import cases use synthetic
 records checked against the ROM code and loaded maps. The six available
 X3 movies all start in X3/05 and provide no live terrain trace.
 

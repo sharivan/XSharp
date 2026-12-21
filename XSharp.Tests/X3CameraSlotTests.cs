@@ -9,6 +9,206 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    private (Breakable Lower, Breakable Upper, CameraGroup Group, byte[] Ram) PrepareMotorImport(bool bounded)
+    {
+        PrepareTerrainGroup(bounded, 0);
+        Breakable Motor(string name, int y, int mask)
+        {
+            var block = engine.Entities.Create<Breakable>(new
+            {
+                Origin = new Vector(4048, y), SpawnWithGroup = true, DestructionMask = mask,
+                StartingHealth = (XSharp.Math.Fixed.FixedSingle)15, KillOnOffscreen = false
+            }).Target;
+            block.TargetName = name;
+            block.Place(false);
+            return block;
+        }
+        var lower = Motor("lower", 1184, 2);
+        var upper = Motor("upper", 1120, 1);
+        var group = engine.Entities.Create<CameraGroup>(new
+        {
+            Origin = new Vector(2432, 640), Members = "lower,upper", MinimumScrollX = 2304, MaximumScrollX = 4608
+        }).Target;
+        group.Place();
+        var ram = new byte[8192];
+        var control = ram.AsSpan(0x1E08, 16);
+        control[0] = 1;
+        control[1] = 2;
+        control[2] = 2;
+        control[5] = control[8] = 0x80;
+        control[6] = 9;
+        control[9] = 2;
+        control[10] = 12;
+        control[11] = 3;
+        return (lower, upper, group, ram);
+    }
+
+    private static void WriteMotor(byte[] ram, int address, bool lower, byte state, byte hp)
+    {
+        var actor = ram.AsSpan(address, 64);
+        actor[0] = 1;
+        actor[1] = state;
+        actor[2] = (byte)(state == 4 ? 1 : 0);
+        actor[4] = 128;
+        actor[5] = 0xD0;
+        actor[6] = 0x0F;
+        actor[7] = 64;
+        actor[8] = (byte)(lower ? 0xA0 : 0x60);
+        actor[9] = 4;
+        actor[10] = 0x1A;
+        actor[11] = (byte)(lower ? 18 : 17);
+        actor[0x27] = hp;
+        actor[0x34] = (byte)(lower ? 0x71 : 0x61);
+        actor[0x35] = 0xBF;
+        actor[0x36] = 3;
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void X3TerrainMovieRestoresSwappedSlotsAndDamagedMotor(bool bounded)
+    {
+        var (lower, upper, group, ram) = PrepareMotorImport(bounded);
+        foreach (var motor in new[] { lower, upper })
+        {
+            Assert.True(CameraEventSpawner.TryReserveX3Enemy(motor));
+            motor.Spawn();
+            FinishSpawn(motor);
+        }
+        WriteMotor(ram, 0x0D18, false, 2, 7);
+        WriteMotor(ram, 0x0D58, true, 4, 0);
+        ram[0x1FE0] = 2;
+        engine.RestoreX3Terrain(ram);
+        Assert.Equal(bounded ? 0x0D58 : 0, lower.CameraEventSlotAddress);
+        Assert.Equal(bounded ? 0x0D18 : 0, upper.CameraEventSlotAddress);
+        Assert.Equal(3, lower.RestorationUpdates);
+        Assert.True(lower.MarkedToRemove);
+        Assert.True(upper.Alive && !upper.MarkedToRemove && !upper.GroupBroken);
+        Assert.Equal(7, upper.Health);
+        Assert.Equal(new Vector(4048.5, 1120.25), upper.Origin);
+        Assert.True(group.Alive);
+        Assert.Equal(bounded ? 0x1E08 : 0, group.CameraEventSlotAddress);
+        var scanner = Assert.Single(engine.Entities.OfType<CameraEventSpawner>());
+        FinishSpawn(scanner);
+        for (int i = 0; i < 3; i++) TickTerrain(scanner);
+        Assert.Equal(0, lower.CameraEventSlotAddress);
+        Assert.Equal(0, lower.RestorationUpdates);
+        if (bounded) Assert.Equal(14, CameraEventSpawner.X3EnemySlots.Pool.FreeCount);
+        // State 02 checks the scroll now, 04 retires the group next update.
+        group.PreThink(); group.DoFrame(); group.PostThink();
+        Assert.False(upper.MarkedToRemove);
+        group.PreThink(); group.DoFrame(); group.PostThink();
+        Assert.True(upper.MarkedToRemove && group.MarkedToRemove);
+        if (bounded) Assert.Equal(15, CameraEventSpawner.X3EnemySlots.Pool.FreeCount);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void X3TerrainMovieContinuesFromNextRowAfterFailedAllocation(bool bounded)
+    {
+        var (lower, upper, group, ram) = PrepareMotorImport(bounded);
+        ram[0x1E09] = 0;
+        ram[0x1E16] = 1;
+        engine.RestoreX3Terrain(ram);
+        Assert.True(group.Alive);
+        Assert.DoesNotContain(group, (IEnumerable<Entity>)engine.spawnedEntities);
+        group.PreThink(); group.DoFrame(); group.PostThink();
+        Assert.False(lower.Alive || lower.Spawning);
+        Assert.True(upper.Spawning);
+    }
+
+    [Fact]
+    public void X3TerrainMovieRestoresPendingActorBeforeItHasCoordinates()
+    {
+        var (lower, upper, group, ram) = PrepareMotorImport(true);
+        ram[0x1E09] = 0;
+        ram[0x1E16] = 1;
+        WriteMotor(ram, 0x1098, true, 0, 0);
+        ram.AsSpan(0x1098 + 5, 5).Clear();
+        ram.AsSpan(0x1098 + 0x34, 2).Clear();
+        engine.RestoreX3Terrain(ram);
+        Assert.True(lower.Spawning && !lower.Alive);
+        Assert.Equal(0x1098, lower.CameraEventSlotAddress);
+        FinishSpawn(lower);
+        Assert.Equal(15, lower.Health);
+        group.PreThink(); group.DoFrame(); group.PostThink();
+        Assert.True(upper.Spawning);
+    }
+
+    [Fact]
+    public void X3TerrainMovieResetsCheckpointActorsBeforeFirstAdmission()
+    {
+        var (lower, upper, group, ram) = PrepareMotorImport(true);
+        foreach (var block in new[] { lower, upper })
+        {
+            Assert.True(CameraEventSpawner.TryReserveX3Enemy(block));
+            block.Spawn();
+            FinishSpawn(block);
+        }
+        ram[0x1E09] = ram[0x1E0A] = 0;
+        ram[0x1E16] = 99; // unused until 03:C7D2 loads the count
+        engine.RestoreX3Terrain(ram);
+        Assert.False(lower.Alive || upper.Alive);
+        group.PreThink(); group.DoFrame(); group.PostThink();
+        Assert.True(lower.Spawning && !lower.MarkedToRemove);
+        Assert.False(upper.Spawning);
+        Assert.Equal(0x0D18, lower.CameraEventSlotAddress);
+    }
+
+    [Fact]
+    public void X3TerrainMoviePreservesUnrelatedOwnersAndOtherRecordedAddresses()
+    {
+        var (lower, upper, group, ram) = PrepareMotorImport(true);
+        var pool = CameraEventSpawner.X3EnemySlots.Pool;
+        Assert.True(pool.TryAllocate(9001, out _));
+        var controls = SnesObjectPoolController.GetOrCreate(engine, 0x1D18, 16, 16, XSharp.Engine.Content.OriginalGame.X3);
+        Assert.True(controls.Pool.TryAllocateAt(9002, 15, out _));
+        WriteMotor(ram, 0x0D18, true, 2, 6);
+        WriteMotor(ram, 0x0D58, false, 2, 8);
+        engine.RestoreX3Terrain(ram);
+        Assert.True(pool.TryGetOwnedSlot(9001, out var other));
+        Assert.Equal(0x0D18, other.Address);
+        Assert.True(controls.Pool.TryGetOwnedSlot(9002, out other));
+        Assert.Equal(0x1E08, other.Address);
+        Assert.Equal(0x1D18, group.CameraEventSlotAddress);
+        Assert.Equal(0x0D58, upper.CameraEventSlotAddress);
+        Assert.Equal(0x0D98, lower.CameraEventSlotAddress);
+        Assert.DoesNotContain(lower, (IEnumerable<Entity>)engine.spawnedEntities);
+        Assert.DoesNotContain(upper, (IEnumerable<Entity>)engine.spawnedEntities);
+        Assert.Equal(6, lower.Health);
+        Assert.Equal(8, upper.Health);
+        Assert.Equal(new Vector(4048.5, 1184.25), lower.Origin);
+        Assert.Equal(12, pool.FreeCount);
+        Assert.Equal(14, controls.Pool.FreeCount);
+    }
+
+    [Fact]
+    public void X3TerrainMovieRetiresAbsentCheckpointGroupAndRestoresVacantBytes()
+    {
+        var (lower, upper, group, ram) = PrepareMotorImport(true);
+        var controls = SnesObjectPoolController.GetOrCreate(engine, 0x1D18, 16, 16, XSharp.Engine.Content.OriginalGame.X3);
+        Assert.True(controls.TryReserveUntilDeath(group, out _));
+        group.Spawn();
+        FinishSpawn(group);
+        foreach (var block in new[] { lower, upper })
+        {
+            Assert.True(CameraEventSpawner.TryReserveX3Enemy(block));
+            block.Spawn();
+            FinishSpawn(block);
+        }
+        Array.Clear(ram);
+        ram[0x0D1C] = 53;
+        ram[0x0D58 + 0x36] = 36;
+        engine.RestoreX3Terrain(ram);
+        Assert.False(group.Alive || lower.Alive || upper.Alive);
+        Assert.Equal(16, controls.Pool.FreeCount);
+        var pool = CameraEventSpawner.X3EnemySlots.Pool;
+        Assert.Equal(15, pool.FreeCount);
+        Assert.Equal(53, pool.VacantRecord(0)[4]);
+        Assert.Equal(36, pool.VacantRecord(1)[0x36]);
+    }
+
     private static void TickTerrain(CameraEventSpawner scanner)
     {
         scanner.PreThink();

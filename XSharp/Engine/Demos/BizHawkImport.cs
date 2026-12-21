@@ -232,38 +232,6 @@ namespace XSharp.Engine
             RefreshImportedHudOrigins();
         }
 
-        // 07:BA7A latches the flag on a fresh break. On an already destroyed
-        // placement 07:BAC5 writes the map without replaying the weapon hit.
-        internal void RestoreX3Terrain(ReadOnlySpan<byte> ram)
-        {
-            if (CurrentGame != OriginalGame.X3) return;
-            int flags = BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1FE0..]);
-            var blocks = Entities.OfType<Breakable>().Where(b => b.SpawnWithGroup &&
-                b.DestructionMask != 0 && !IsInterfaceEntity(b)).ToArray();
-            if (blocks.Length == 0) return;
-            var slots = UseOriginalObjectSlots ? CameraEventSpawner.X3EnemySlots.Pool : null;
-            slots?.RestoreVacantRecords(ram);
-            bool changed = false;
-            foreach (var block in blocks)
-            {
-                bool latched = (flags & block.DestructionMask) != 0;
-                var origin = block.ProximitySpawnOrigin;
-                var state = X3TerrainStart.Read(ram, origin.X.Floor(), origin.Y.Floor(), latched);
-                if (!latched && state.Address == 0) continue;
-                block.RestoreBroken(state.PatchUpdates);
-                changed = true;
-                if (slots != null && state.Address != 0 &&
-                    slots.TryRestoreOwner(block.Index, state.Address, ram.Slice(state.Address, 64)))
-                {
-                    block.CameraEventSlotAddress = state.Address;
-                    slots.TryGetOwnedSlot(block.Index, out var slot);
-                    block.Origin = slot.ApplyFractions(origin);
-                    block.HoldTerrainSlot(state.SlotUpdates);
-                }
-            }
-            if (changed) EntityOutputs.Drain();
-        }
-
         // The restored camera replaces the checkpoint before the first
         // gameplay tick. Re-anchor meters without advancing HUD controllers.
         internal void RefreshImportedHudOrigins()
