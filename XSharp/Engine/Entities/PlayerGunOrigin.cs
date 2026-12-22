@@ -7,9 +7,10 @@ public partial class Player
 {
     // $01:8BA0 and $01:BF62 sample the same player image after movement.
     // A reservation can precede the switch from the plain to the firing row.
-    private byte? X3DashGunImage => HorizontalDashPresentation is { Game: OriginalGame.X3 } dash
+    private byte? X3WalkOrDashGunImage => HorizontalDashPresentation is { Game: OriginalGame.X3 } dash
         ? (byte)(dash.Image < 57 ? dash.Image + 3 : dash.Image)
-        : null;
+        : Physics is MegaManX3PhysicsProfile && WalkingPresentationTicks.HasValue
+            ? (byte)(13 + x1WalkGunFrame) : null;
 
     // $04:9F51, $04:8958 and $04:8837 select the ladder, slide and kick
     // firing rows. $01:8BA0 samples the image and facing after player motion.
@@ -42,7 +43,7 @@ public partial class Player
     {
         gun = default;
         if (!Engine.PlayerProfile.UsesLegacyVisualProjection) return false;
-        if ((X3ContactShot?.Image ?? X3DashGunImage) is byte pose)
+        if ((X3ContactShot?.Image ?? X3WalkOrDashGunImage) is byte pose)
             return Players.X3BusterControl.TryGunOrigin(ArmAttachmentOrigin, pose, direction == Direction.RIGHT, out gun);
         if (ArmorAirDashUsesDashPose) return false;
         // $01:8BA0 uses the firing image at the end of the player update.
@@ -74,7 +75,7 @@ public partial class Player
 
         var contact = X3ContactShot;
         direction = contact?.Facing ?? direction;
-        byte image = contact?.Image ?? X3DashGunImage ?? (Shooting && Physics is MegaManX3PhysicsProfile && AirPresentation is { } air
+        byte image = contact?.Image ?? X3WalkOrDashGunImage ?? (Shooting && Physics is MegaManX3PhysicsProfile && AirPresentation is { } air
             ? air.Image : X3ArmGunPose);
         return Players.X3BusterControl.TryGunOrigin(ArmAttachmentOrigin, image, direction == Direction.RIGHT, out var gun)
             ? (gun + (reserved - reserved.RoundToFloor()), direction)

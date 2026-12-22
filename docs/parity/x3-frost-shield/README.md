@@ -246,6 +246,46 @@ The XSharp player tests cover both a directional exit and all eight
 recovery ticks without steering. Absolute OAM positions across all poses
 and reproduction of the original damage freeze remain separate checks.
 
+### Movement and the gun socket
+
+The held weapon calls $01:8C24 on each update. It reads the current
+player image from $09EF and uses the normal gun table at $39:9000.
+Images 32 through 34 in the ascent script at $3F:CFD3 use right-facing
+offsets (29,-7), (23,-9) and (22,-9). Falling starts with image 34 at
+$3F:CFEC, then advances to 35 and 36 with (23,-8) and (23,-7).
+Frost Shield.bk2 frames 2762 through 2764 show the first falling
+offset before the change at 2765. Frames 5340 through 5347 show
+the two ascent transitions at 5343 and 5347.
+
+Ladder entry and top transitions ($3F:CE50, CE58 and CE63) use
+images 67, 72 or 73. All three have zero entries in the socket table.
+The firing image on the ladder is 74 with offset (14,-9). Wall slide
+images 44, 45 and 46 have valid sockets even after the facing reverses.
+Only Tornado Fang remaps 45 and 46 at $01:BEC8. Wall kicks continue
+with 47 and 48. X3HeldShield tests exercise both sides through the turn
+and kick, and check that a forming shield retires on ladder transitions.
+
+### Walking and changing the firing row
+
+X3 $04:83EC initializes selector $0C plus the row offset at +6F.
+The ten phases at $3F:CEE3 and $3F:CF88 have the same durations as
+their X1 and X2 equivalents. The plain and firing rows have different
+durations. $04:A3D8 saves +13, selects the firing row at the current
+phase (+0F masked with $0F), then restores +13 at $04:A400.
+The walk advances before the weapon pass. A shot on the last tick
+of a phase samples the next gun offset. On import an initialized
+walk ($04/02) carries its phase, countdown, row and shot timer.
+A pending walk ($04/00) still has the previous controller's image.
+
+In Frost Shield.bk2 frame 3818 the player has image 12 with three
+ticks left. Frames 3819 and 3820 retain the phase with image 22
+and two then one tick left. Frame 3821 wraps to image 13.
+X3HeldShieldWalking compares the ten images and relative gun positions
+through frame 3850 against charged-shield.csv. The fixture faces
+right. The leftward case mirrors the offsets. These tests use a
+local floor and preserve the weapon slot fractions. They do not
+establish whole-scene or pixel parity.
+
 ### Vertical dash
 
 The X3 USA air-dash dispatcher at $04:A95B and $04:A9D4 admits the

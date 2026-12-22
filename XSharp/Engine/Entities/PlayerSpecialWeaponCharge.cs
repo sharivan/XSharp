@@ -12,28 +12,28 @@ public partial class Player
     internal XSharp.Math.Fixed.Geometry.Vector ArmAttachmentOrigin =>
         armMotionIntegrated ? RequestedPhysicsOrigin : Origin;
 
-    internal byte X3ArmGunPose => X3ContactShot?.Image ?? X3DashGunImage ?? (WallSliding
+    internal byte X3ArmGunPose => X3ContactShot?.Image ?? X3WalkOrDashGunImage ?? (WallSliding
         ? wallSlideFrameCounter switch { <= 5 => (byte)44, <= 11 => (byte)40, _ => (byte)41 }
         : Players.X3WeaponAnimation.GunPose(State, CurrentAnimation?.CurrentFrame ?? 0));
     internal Direction X3ArmFacing => X3ContactShot?.Facing ??
         (WallSliding && wallSlideFrameCounter > 5 ? Direction.Oposite() : Direction);
 
-    // Only the attached drill remaps the last two slide images ($01:BEC8).
-    internal byte X3DrillGunPose
+    internal byte X3DrillGunPose => X3HeldGunPose(drill: true);
+
+    private byte X3HeldGunPose(bool drill)
     {
-        get
-        {
-            if (X3ContactShot is { } contact)
-                return contact.Image is 45 or 46 ? (byte)(contact.Image - 5) : contact.Image;
-            // $3F:CE50/CE58/CE63 have no drill attachment. The firing row
-            // on the ladder itself ($2A, image 74) is valid.
-            if (PreLadderClimbing) return 67;
-            if (TopLadderClimbing) return 72;
-            if (TopLadderDescending) return 73;
-            if (Physics is MegaManX3PhysicsProfile && Shooting && AirPresentation is { } air)
-                return air.Image;
-            return X3ArmGunPose;
-        }
+        // Only the attached drill remaps the last two slide images ($01:BEC8).
+        if (X3ContactShot is { } contact)
+            return drill && contact.Image is 45 or 46 ? (byte)(contact.Image - 5) : contact.Image;
+
+        // $3F:CE50/CE58/CE63 lack a socket in both weapon tables.
+        // The ladder firing row itself uses image 74.
+        if (PreLadderClimbing) return 67;
+        if (TopLadderClimbing) return 72;
+        if (TopLadderDescending) return 73;
+        if (Physics is MegaManX3PhysicsProfile && Shooting && AirPresentation is { } air)
+            return air.Image;
+        return X3ArmGunPose;
     }
 
     internal byte FrostShieldGunPose(ref bool previousAirDash)
@@ -51,7 +51,7 @@ public partial class Player
             return ArmorAirDash.UpwardGunImage;
         if (lostArm) return 27;
         if (!horizontal || Physics is MegaManX3PhysicsProfile && Engine.PlayerProfile.UsesLegacyVisualProjection)
-            return X3ArmGunPose;
+            return X3HeldGunPose(drill: false);
         // Other profiles can equip X3 boots without using the X3 animation clock.
         var dash = ArmorAirDashState;
         if (dash.Phase == Players.ArmorAirDashPhase.Inactive || RecoveringAirDash && dash.Initialized)

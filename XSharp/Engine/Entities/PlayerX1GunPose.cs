@@ -47,10 +47,10 @@ public partial class Player
         return null;
     }
 
-    // X2 $2F:A4F7/A57D use the same durations. Keep the serialized field
-    // names for existing XSharp demos.
+    // X2 $2F:A4F7/A57D and X3 $3F:CEE3/CF88 share these durations.
+    // Keep the serialized field names for existing XSharp demos.
     private bool UsesOriginalWalkClock => Physics is StrictMegaManXPhysicsProfile ||
-        Physics is MegaManX2PhysicsProfile && Engine.PlayerProfile.UsesLegacyVisualProjection;
+        Physics is (MegaManX2PhysicsProfile or MegaManX3PhysicsProfile) && Engine.PlayerProfile.UsesLegacyVisualProjection;
 
     private void AdvanceOriginalGunClock()
     {

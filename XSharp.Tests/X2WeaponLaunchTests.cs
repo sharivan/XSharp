@@ -140,7 +140,7 @@ public sealed partial class LadderGapPhysicsTests
         slot[0x13] = 2;
         slot[0x6F] = row;
         slot[0x50] = 1;
-        player.RestoreX2WalkingPresentation(slot);
+        player.RestoreWalkingPresentation(slot);
         Assert.Equal(firing, player.Shooting);
         Assert.Equal((byte)(substate == 2 ? 36 : 18), player.CaptureX2GunPose());
         player.Tick(Keys.RIGHT, true);

@@ -533,23 +533,11 @@ public sealed partial class LadderGapPhysicsTests
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
         var actions = (Dictionary<string, PrecacheAction>)typeof(BaseEngine).GetField("precacheActions", flags)!.GetValue(engine)!;
         actions[typeof(X3FrostFragment).AssemblyQualifiedName!] = new(typeof(X3FrostFragment)) { Called = true };
-        Assert.True(engine.TryFireSelectedWeapon(player, true));
-        var shot = Assert.Single(FrostShots());
-        shot.CreateResources();
-        shot.NotifySpawn();
-        shot.PostSpawn();
-        var clock = typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!;
+        var (shot, advance) = StartHeldShield(player);
         var charge = (X3ChargedFrostShieldControl)typeof(X3FrostShieldWeapon).GetField("charge", flags)!.GetValue(shot)!;
-        void Step()
-        {
-            clock.SetValue(engine, engine.FrameCounter + 1);
-            shot.PreThink();
-            shot.DoFrame();
-            shot.PostThink();
-        }
         if (formed)
         {
-            for (int i = 0; i < 120 && charge.Phase != 4; ++i) Step();
+            for (int i = 0; i < 120 && charge.Phase != 4; ++i) advance();
             Assert.Equal(4, charge.Phase);
         }
         bool previous = false;
@@ -562,7 +550,7 @@ public sealed partial class LadderGapPhysicsTests
             byte image = (byte)(i < 3 ? 22 : 23);
             Assert.Equal(new NativeArmorPose(OriginalGame.X3, true, image), pose);
             Assert.Equal(image, player.FrostShieldGunPose(ref previous));
-            Step();
+            advance();
             if (i == 3) break;
             Assert.True(shot.HoldsFiringPose(player));
             Assert.Equal(player.RequestedPhysicsOrigin.RoundToFloor() +
@@ -615,6 +603,193 @@ public sealed partial class LadderGapPhysicsTests
         CheckRow(0x21, [3, 0, 27, 3, 0, 26, 3, 0x80, 40, 0xFD, 0xFF]);
         Assert.Equal(new byte[] { 20, 0, 0, 0, 0, 0, 0 }, rom.Read(0x399000 + 22, 7));
         Assert.Equal(0, rom.Read(0x399000 + 40, 1)[0]);
+    }
+
+    private (X3FrostShieldWeapon Shield, Action Advance) StartHeldShield(Probe player)
+    {
+        Assert.True(engine.TryFireSelectedWeapon(player, true));
+        var shield = Assert.Single(FrostShots());
+        shield.CreateResources();
+        shield.NotifySpawn();
+        shield.PostSpawn();
+        var clock = typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!;
+        return (shield, () =>
+        {
+            clock.SetValue(engine, engine.FrameCounter + 1);
+            shield.PreThink();
+            shield.DoFrame();
+            shield.PostThink();
+        });
+    }
+
+    [Theory]
+    [InlineData(PlayerState.PRE_LADDER_CLIMB)]
+    [InlineData(PlayerState.TOP_LADDER_CLIMB)]
+    [InlineData(PlayerState.TOP_LADDER_DESCEND)]
+    [InlineData(PlayerState.LADDER)]
+    public void X3HeldShieldChecksTheLadderSocketOnEntryAndEveryUpdate(PlayerState state)
+    {
+        var player = PrepareX3WeaponLaunch(BaseEngine.FrostShieldWeaponId);
+        var (shield, advance) = StartHeldShield(player);
+        Assert.True(shield.HoldsFiringPose(player));
+        player.SetFiringPose(state, Direction.LEFT, 0);
+        advance();
+        Assert.Equal(state == PlayerState.LADDER, shield.HoldsFiringPose(player));
+        if (state == PlayerState.LADDER)
+            Assert.Equal(player.Origin.RoundToFloor() + new Vector(-13.5, -8.75), shield.Origin);
+        else
+            Assert.False(shield.Visible);
+    }
+
+    [Theory]
+    [InlineData(false, Direction.LEFT)]
+    [InlineData(false, Direction.RIGHT)]
+    [InlineData(true, Direction.LEFT)]
+    [InlineData(true, Direction.RIGHT)]
+    public void X3HeldShieldTracksTheFiringScriptThroughAscentAndFall(bool jump, Direction direction)
+    {
+        var player = PrepareX3WeaponLaunch(BaseEngine.FrostShieldWeaponId);
+        engine.Camera.LeftTop = (0, 128);
+        if (jump)
+        {
+            player = StandingPlayer(PlayerPhysicsProfile.MegaManX3);
+            Set("player", engine.Entities.GetReferenceTo<Player>(player));
+            player.PushKeys(Keys.NONE);
+            player.PushKeys(Keys.NONE);
+            player.Tick(Keys.NONE, true);
+            Assert.True(player.Standing);
+        }
+        else
+        {
+            player.Origin = (72, 210);
+            player.ClearFloorContact();
+            player.Fall();
+        }
+        player.Direction = direction;
+        var (shield, advance) = StartHeldShield(player);
+        if (jump)
+        {
+            player.Tick(Keys.JUMP, true);
+            advance();
+            Assert.Null(player.AirPresentation);
+        }
+        for (int age = 1; age <= 12; age++)
+        {
+            player.Tick(jump ? Keys.JUMP : Keys.NONE, true);
+            advance();
+            int image = (jump ? 32 : 34) + (age < 4 ? 0 : age < 8 ? 1 : 2);
+            Assert.Equal((byte)image, player.AirPresentation?.Image);
+            Assert.True(shield.HoldsFiringPose(player));
+            var (dx, dy) = image switch
+            {
+                32 => (29, -7), 33 => (23, -9), 34 => (22, -9), 35 => (23, -8), _ => (23, -7)
+            };
+            Assert.Equal(direction, shield.Direction);
+            Assert.Equal(player.RequestedPhysicsOrigin.RoundToFloor() +
+                new Vector(direction == Direction.RIGHT ? dx : -dx, dy) + new Vector(0.5, 0.25), shield.Origin);
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void X3HeldShieldTracksTheWallTurnAndKickWithoutTheDrillRemap(bool left)
+    {
+        var player = PrepareX3WeaponLaunch(BaseEngine.FrostShieldWeaponId);
+        engine.Camera.LeftTop = (80, 128);
+        for (int y = 128; y <= 320; y += 16)
+            engine.World.ForegroundLayout.AddMap((left ? 192 : 240, y), CollisionData.SOLID);
+        var effects = new Sheet();
+        effects.AddFrameSquence("WallSlideEffect").AddFrame(new Box(0, 0, 8, 8), Box.EMPTY_BOX, 1, false);
+        effects.AddFrameSquence("WallKickEffect").AddFrame(new Box(0, 0, 8, 8), Box.EMPTY_BOX, 1, false);
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var sheets = (List<SpriteSheet>)typeof(BaseEngine).GetField("spriteSheets", flags)!.GetValue(engine)!;
+        var names = (Dictionary<string, int>)typeof(BaseEngine).GetField("spriteSheetsByName", flags)!.GetValue(engine)!;
+        names["X Effects"] = sheets.Count;
+        sheets.Add(effects);
+        var wall = left ? Direction.LEFT : Direction.RIGHT;
+        var toward = left ? Keys.LEFT : Keys.RIGHT;
+        player.Origin = (left ? 214 : 233, 250);
+        player.Slide(wall);
+        player.ClearFloorContact();
+        player.ResolvedWallContact = wall;
+        player.PushKeys(toward);
+        player.PushKeys(toward);
+        var (shield, advance) = StartHeldShield(player);
+        for (int i = 1; i <= 18; i++)
+        {
+            player.Tick(toward | (i > 12 ? Keys.JUMP : Keys.NONE));
+            advance();
+            var (image, dx, dy) = i switch
+            {
+                < 6 => (44, 23, -7), < 12 => (45, 20, -4), < 14 => (46, 18, -2),
+                < 17 => (47, 20, -6), _ => (48, 23, -9)
+            };
+            var facing = image is 45 or 46 ? wall.Oposite() : wall;
+            Assert.Equal(image, player.X3ArmGunPose);
+            Assert.True(shield.HoldsFiringPose(player));
+            Assert.Equal(facing, shield.Direction);
+            Assert.Equal(player.RequestedPhysicsOrigin.RoundToFloor() +
+                new Vector(facing == Direction.RIGHT ? dx : -dx, dy) + new Vector(0.5, 0.25), shield.Origin);
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X3HeldShieldWalkingKeepsTheScriptCountdownAndAllTenGunOffsets(bool left)
+    {
+        PrepareX3WeaponLaunch(BaseEngine.FrostShieldWeaponId);
+        UsePlayerAnimationTable();
+        engine.Camera.LeftTop = (0, 128);
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX3);
+        Set("player", engine.Entities.GetReferenceTo<Player>(player));
+        var toward = left ? Keys.LEFT : Keys.RIGHT;
+        player.PushKeys(toward);
+        player.PushKeys(toward);
+        player.Origin = (left ? 145 : 48, 303);
+        player.Walk(left ? Direction.LEFT : Direction.RIGHT);
+        // Frost Shield.bk2 3818 has just reached plain walking phase 9.
+        for (int i = 0; i < 23; i++) player.Tick(toward, true);
+        var (shield, advance) = StartHeldShield(player);
+        var rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X3", "charged-shield.csv"))
+            .Skip(1).Select(line => line.Split(',').Select(int.Parse).ToArray())
+            .Where(row => row[1] is >= 3819 and <= 3850).ToArray();
+        Assert.Equal(32, rows.Length);
+        int[] atlas = [0, 1, 3, 6, 9, 12, 14, 16, 19, 22];
+        foreach (var row in rows)
+        {
+            player.Tick(toward, true);
+            advance();
+            Assert.True(player.WalkingOnly);
+            Assert.True(player.Shooting);
+            Assert.Equal(row[3], player.X3ArmGunPose);
+            Assert.Equal(atlas[row[3] - 13], player.WalkingPresentationIndex);
+            int dx = row[14] - row[12], dy = row[15] - row[13];
+            Assert.Equal(player.RequestedPhysicsOrigin.RoundToFloor() +
+                new Vector(left ? -dx : dx, dy) + new Vector(0.5, 0.25), shield.Origin);
+        }
+    }
+
+    [ContactSourceFact]
+    public void X3WalkingNormalAndFiringRowsSharePhasesWithDifferentDurations()
+    {
+        var rom = XSharp.Tools.Enemies.RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        void Check(int selector, int first, byte[] durations)
+        {
+            const int table = 0x3FCB64;
+            var offset = rom.Read(table + 2 * selector, 2);
+            var row = rom.Read(table + offset[0] + 256 * offset[1], 32);
+            for (int i = 0; i < 10; i++)
+            {
+                Assert.Equal(durations[i], row[3 * i]);
+                Assert.Equal(i == 9 ? 0x89 : i, row[3 * i + 1]);
+                Assert.Equal(first + i, row[3 * i + 2]);
+            }
+            Assert.Equal(new byte[] { 0xE2, 0xFF }, row[30..]);
+        }
+        Check(0x5C, 3, [2, 2, 3, 3, 3, 2, 2, 3, 3, 3]);
+        Check(0x0C, 13, [3, 3, 3, 2, 3, 3, 3, 3, 2, 3]);
     }
 
     private Probe PrepareFrostShield()

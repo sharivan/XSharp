@@ -623,7 +623,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     public bool PreWalking => state == PlayerState.PRE_WALK;
 
-    // X1 $81:834D and X2 $08:96FB check the resume timer independently of the shot pose.
+    // X1 $81:834D, X2 $08:96FB and X3 $04:8333 check the resume timer independently of the shot pose.
     private bool ShouldStartPreWalk => baseHSpeed == Physics.PreWalkingSpeed &&
         (!Shooting || UsesOriginalWalkClock);
 
@@ -2839,8 +2839,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             x2ControllerDashPose = dashPose;
             if (!Dashing && (PostDashing || NormalJumping || Falling || Standing || WalkingOnly))
                 horizontalDashRequestPose = dashPose;
-            // $08:97BA selects the entry row before the first fire request.
-            if (Physics is MegaManX2PhysicsProfile && UsesOriginalWalkClock && WalkingOnly &&
+            // X2 $08:97BA and X3 $04:83EC select the entry row before
+            // the first fire request. Switching rows preserves the countdown.
+            if (Physics is (MegaManX2PhysicsProfile or MegaManX3PhysicsProfile) && UsesOriginalWalkClock && WalkingOnly &&
                 !initializeWalkingAfterTransition && x1WalkGunRemaining == 0)
                 x1WalkGunRemaining = (Shooting ? X1FiringWalkDurations : X1WalkingDurations)[x1WalkGunFrame];
             x2ControllerContact = x2Contact;

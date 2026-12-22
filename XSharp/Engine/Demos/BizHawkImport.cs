@@ -387,7 +387,7 @@ namespace XSharp.Engine.Entities
             SetState(PlayerState.SPAWN, 0);
         }
 
-        internal void RestoreX2WalkingPresentation(ReadOnlySpan<byte> slot)
+        internal void RestoreWalkingPresentation(ReadOnlySpan<byte> slot)
         {
             // $04/00 has only requested a walk. Its old image still belongs to the previous state.
             int phase = slot[0x0F] & 15;
@@ -416,8 +416,9 @@ namespace XSharp.Engine.Entities
             Origin = position;
             Velocity = (FixedSingle.FromSubpixels(BinaryPrimitives.ReadInt16LittleEndian(slot[26..])),
                 FixedSingle.FromSubpixels(-BinaryPrimitives.ReadInt16LittleEndian(slot[28..])));
-            if (start.Game == OriginalGame.X2 && Physics is MegaManX2PhysicsProfile && UsesOriginalWalkClock)
-                RestoreX2WalkingPresentation(slot);
+            if (UsesOriginalWalkClock && (start.Game == OriginalGame.X2 && Physics is MegaManX2PhysicsProfile ||
+                start.Game == OriginalGame.X3 && Physics is MegaManX3PhysicsProfile))
+                RestoreWalkingPresentation(slot);
             if (start.Game == OriginalGame.X1)
             {
                 WalkingResumeUpdatesRemaining = ram[0xBF7];

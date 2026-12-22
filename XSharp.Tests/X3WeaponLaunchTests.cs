@@ -122,6 +122,41 @@ public sealed partial class LadderGapPhysicsTests
         CheckContactShot(player, image is 45 or 46 ? wall.Oposite() : wall, image, dx, dy);
     }
 
+    [Theory]
+    [InlineData("buster", Direction.LEFT)]
+    [InlineData(BaseEngine.TornadoFangWeaponId, Direction.RIGHT)]
+    [InlineData(BaseEngine.FrostShieldWeaponId, Direction.LEFT)]
+    [InlineData(BaseEngine.GravityWellWeaponId, Direction.RIGHT)]
+    public void X3WalkingLaunchReadsTheNewPhaseWhenTheCountdownExpires(string id, Direction direction)
+    {
+        PrepareX3WeaponLaunch(id);
+        engine.Camera.LeftTop = (0, 128);
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX3);
+        Set("player", engine.Entities.GetReferenceTo<Player>(player));
+        var toward = direction == Direction.RIGHT ? Keys.RIGHT : Keys.LEFT;
+        player.PushKeys(toward);
+        player.PushKeys(toward);
+        player.Walk(direction);
+        // One update remains on the plain walk row. Firing preserves
+        // that countdown, then the weapon pass sees phase 1 (image 14).
+        byte[] slot = new byte[0x80];
+        slot[3] = 2;
+        slot[0x13] = 1;
+        slot[0x6F] = 0x50;
+        slot[0x50] = 0xFF;
+        player.RestoreWalkingPresentation(slot);
+        Assert.False(player.Shooting);
+        if (id == BaseEngine.GravityWellWeaponId)
+        {
+            Assert.True(engine.FireGravityWell(player, false));
+            player.Tick(toward, true);
+        }
+        else player.Tick(toward | Keys.SHOT, true);
+        Assert.True(player.WalkingOnly);
+        Assert.Equal(1, player.WalkingPresentationIndex);
+        CheckContactShot(player, direction, 14, 26, -7);
+    }
+
     private void CheckContactShot(Probe player, Direction direction, byte image, int dx, int dy)
     {
         var shot = Assert.Single(engine.Entities.OfType<Weapon>().Where(w => w.Spawning));
