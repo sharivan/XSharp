@@ -1,4 +1,7 @@
 using XSharp.Enemies.X3;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -60,10 +63,97 @@ public partial class CommonEnemyIntegrationTests
         Assert.False(player.InUpdraft);
     }
 
+    private sealed class TurbineShot(OriginalGame game, byte column, bool native) : Sprite, INativeWeaponAttack
+    {
+        public OriginalGame WeaponGame => game;
+        public byte NativeWeaponIndex => column;
+        public bool UsesOriginalWeaponDamage => native;
+    }
+
+    [Theory]
+    [InlineData(OriginalGame.X3, 0, true, 3)]
+    [InlineData(OriginalGame.X3, 1, true, 5)]
+    [InlineData(OriginalGame.X3, 3, true, 9)]
+    [InlineData(OriginalGame.X3, 6, true, 5)]
+    [InlineData(OriginalGame.X3, 12, true, 0)]
+    [InlineData(OriginalGame.X3, 31, true, 18)]
+    [InlineData(OriginalGame.X3, 38, true, 7)]
+    [InlineData(OriginalGame.X3, 0, false, 7)]
+    [InlineData(OriginalGame.X2, 0, true, 7)]
+    public void X3WindTurbineAcceptsOnlyNativeX3ColumnsForReceiver02(OriginalGame game, byte column, bool native, int damage)
+    {
+        Prepare(typeof(WindTurbine));
+        var player = Target();
+        var turbine = (WindTurbine) Spawn(typeof(WindTurbine));
+        player.Origin = turbine.Origin + (48, 0);
+        UpdateWindTurbine(turbine);
+        var shot = new TurbineShot(game, column, native);
+        Assert.Equal((FixedSingle) damage, turbine.ResolvePersistentWeaponDamage(shot, 7));
+        Assert.Equal((FixedSingle) 0, turbine.ResolvePersistentWeaponDamage(shot, 0));
+        typeof(Entity).GetProperty(nameof(Entity.Alive))!.SetValue(shot, true);
+        shot.Hurt(turbine, 7);
+        Assert.Equal((FixedSingle) (32 - damage), turbine.Health);
+        Assert.Equal((FixedSingle) 48, turbine.Hitbox.Width);
+        Assert.Equal((FixedSingle) 32, turbine.Hitbox.Height);
+    }
+
+    [Fact]
+    public void X3WindTurbineDefersLethalDamageAndReleasesLiftWithFourLocalExplosions()
+    {
+        Prepare(typeof(WindTurbine));
+        var player = Target();
+        var turbine = (WindTurbine) Spawn(typeof(WindTurbine));
+        PrepareEnemyExplosion();
+        turbine.SmallHealthDropOdd = turbine.SmallAmmoDropOdd = 0;
+        turbine.NothingDropOdd = 100;
+        player.Origin = turbine.Origin + (0, -48);
+        UpdateWindTurbine(turbine);
+        UpdateWindTurbine(turbine);
+        Assert.True(player.InUpdraft);
+        var shot = new TurbineShot(OriginalGame.X3, 37, true);
+        typeof(Entity).GetProperty(nameof(Entity.Alive))!.SetValue(shot, true);
+        shot.Hurt(turbine, 1);
+        Assert.Equal((FixedSingle) 0, turbine.Health);
+        Assert.False(turbine.MarkedToRemove);
+        Assert.True(player.InUpdraft);
+        Assert.Empty(engine.Entities.OfType<ExplosionEffect>());
+        var before = player.Origin;
+        UpdateWindTurbine(turbine);
+        Assert.Equal(before, player.Origin);
+        Assert.True(turbine.MarkedToRemove);
+        Assert.False(turbine.WindActive);
+        Assert.False(player.InUpdraft);
+        Vector[] offsets = [(-16, -16), (16, -4), (-20, 8), (24, 16)];
+        Assert.Equal(offsets, engine.Entities.OfType<ExplosionEffect>().Select(e => e.Origin - turbine.Origin));
+    }
+
     private static void UpdateWindTurbine(WindTurbine turbine)
     {
         turbine.PreThink();
         turbine.DoFrame();
         turbine.PostThink();
+    }
+}
+
+public partial class LadderGapPhysicsTests
+{
+    [ContactSourceFact]
+    public void X3WindTurbineSourcePinsHousingReceiverAndBuffaloForegroundRuns()
+    {
+        var rom = XSharp.Tools.Enemies.RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        void Check(int address, int length, string hash) =>
+            Assert.Equal(hash, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(rom.Read(address, length))));
+        Check(0x07E1BB, 126, "2D6EAE398324DAC6C76A2D65F06A13D870EB0D58116396EC479894540858752B");
+        Check(0x07E243, 59, "3C50043709924879BF6CCDCA84B86CA693E7C83AE5B8A693C0E1EF67183920BA");
+        Check(0x07E2B4, 32, "FF98AFDABCCE87975AB51768BD613A50F74710BF34714719831548B0C7A33DEF");
+        Assert.Equal("012002", Convert.ToHexString(rom.Read(0x06E28E + 35 * 5 + 2, 3)));
+        Assert.Equal("0000181000", Convert.ToHexString(rom.Read(0x06C1B4, 5)));
+        Assert.Equal("F0F010FCEC0818100000", Convert.ToHexString(rom.Read(0x06C1BE, 10)));
+        int Word(int address) => System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(rom.Read(address, 2));
+        int table = 0x05E739;
+        int patch = 0x050000 | Word(table + Word(table + 2 * 2) + 2 * 8);
+        Assert.Equal(0x05EA64, patch);
+        Assert.Equal("01860000000065008600001000650086000020006B0000", Convert.ToHexString(rom.Read(patch, 23)));
+        Assert.Equal("00000000000059005A005B00", Convert.ToHexString(rom.Read(patch + 0x65, 12)));
     }
 }

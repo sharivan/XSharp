@@ -138,4 +138,4 @@ See [placement and Tubamail routing](X2-SemanticPlacement.md) for the import rul
 | [WallCancer](X3-WallCancer.md) | Wall crawl, volley timing, charge release and cancellation. | Ricochets and visual synchronization. |
 | [WallShock](X3-WallShock.md) | Initial direction and speed, player-relative distance and delayed removal. | Collision scheduling and rendering. |
 | [WildTank](X3-WildTank.md) | Buried emergence, patrol, volley limits and charge. | Planted resistance, slopes and repeated damage. |
-| [WindTurbine](X3-WindTurbine.md) | Activation, lift boundaries and release of the Triad Thunder flag. | Cosmetic helper, combat tables and map changes on destruction. |
+| [WindTurbine](X3-WindTurbine.md) | Buffalo event and housing, lift, receiver 02, deferred destruction, local terrain and re-entry. | Cosmetic helper, debris, shared stage flag and slot pressure. |
