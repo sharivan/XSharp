@@ -252,6 +252,8 @@ internal static class Program
             if (args.Contains("--ride-armor-station"))
                 return LevelAnimationSmoke.RunStation(engine, keys => ((ScriptedLevelEngine)engine).Input = keys,
                     callback => ((ScriptedLevelEngine)engine).BeforePresent = callback, capturePath);
+            if (args.Contains("--drill-waying"))
+                return LevelAnimationSmoke.RunDrillWaying(engine, Path.GetFileNameWithoutExtension(args[0]));
             if (args.Contains("--hell-crusher"))
                 return LevelAnimationSmoke.RunHellCrusher(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--rolling-rocks"))

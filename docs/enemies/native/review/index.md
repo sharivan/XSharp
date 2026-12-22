@@ -110,7 +110,7 @@ See [placement and Tubamail routing](X2-SemanticPlacement.md) for the import rul
 | [CarryArm](X3-CarryArm.md) | Stage 01 arena, payloads, capsule requests, camera and input release. | Other placements require explicit binding. Ride timing and effects are unverified. |
 | [Caterkiller](X3-Caterkiller.md) | Wall patrol, dive, twin charges and independent tread animation. | Drill stun, hit feedback and death timing. |
 | [Crablaster](X3-Crablaster.md) | Discharge stage persists across turns before patrol resumes. | The later turn lacks a capture. Pool exhaustion is unverified. |
-| [DrillWaying](X3-DrillWaying.md) | Drill alignment, shaft extension, impact and vibration. | Shaft capped at nine boxes. Rider and armor pushout are unresolved. |
+| [DrillWaying](X3-DrillWaying.md) | Drill alignment, shaft extension, impact, vibration, player and armor contacts. | Nine verified shaft boxes. Fragmented slot timing and replay remain open. |
 | [DrimoleW](X3-DrimoleW.md) | Patrol, separate drill bounds, lob impact, slots, debris, drops, wall impact and flying chips in X3/07. | PPU timing and full-scene comparison. |
 | [EarthCommander](X3-EarthCommander.md) | Flight sweep, rotor loss, fall and ground pursuit. | Terrain and allocation pressure. A failed rotor spawn leaves flight active. |
 | [Escanail](X3-Escanail.md) | Shell loss, hit delays, wall orientation and shatter pieces. | Special weapon stun and rider transfer. |

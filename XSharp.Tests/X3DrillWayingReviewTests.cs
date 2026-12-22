@@ -1,6 +1,9 @@
 using XSharp.Enemies.Common;
 using XSharp.Enemies.X3;
+using XSharp.Engine;
 using XSharp.Engine.Collision;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Objects;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
@@ -248,6 +251,148 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(new Vector(100, 67), bit.Origin);
         Assert.Equal(bit.Origin + (0, 16), hub.Origin);
         Assert.Equal(Vector.NULL_VECTOR, hub.Velocity);
+    }
+
+    private sealed class DrillWayingRomFactAttribute : FactAttribute
+    {
+        public DrillWayingRomFactAttribute()
+        {
+            if (!File.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")))
+                Skip = "Set XSHARP_TEST_ROM_X3 to the supplied X3 image.";
+        }
+    }
+
+    [DrillWayingRomFact]
+    public void DrillWayingMatchesShaftDescriptorsAndContactOrderInTheSourceImage()
+    {
+        var rom = XSharp.Tools.Enemies.RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        int address = 0x08C530;
+        foreach (int target in new[] { 0x04DD5A, 0x04CA30, 0x04BF72 })
+        {
+            Assert.Equal(0x22, rom.Number(address, 1));
+            Assert.Equal(target, rom.Number(address + 1, 3));
+            address += 4;
+        }
+        Floor();
+        var (body, _, _, shaft) = StartDrillWaying();
+        StepDrillWaying(body, 25);
+        for (int index = 0; index < 9; index++)
+        {
+            StepDrillWaying(body, 4);
+            StepGansekiCarrier(shaft);
+            int descriptor = 0x060000 | rom.Number(0x06D2EF + index * 2, 2);
+            var box = shaft.Hitbox;
+            Assert.Equal(new Vector((sbyte)rom.Number(descriptor, 1), (sbyte)rom.Number(descriptor + 1, 1)),
+                box.Center - shaft.Origin);
+            Assert.Equal(2 * rom.Number(descriptor + 2, 1), box.Width.Floor());
+            Assert.Equal(2 * rom.Number(descriptor + 3, 1), box.Height.Floor());
+        }
+        Assert.Equal(0, rom.Number(0x06D301, 2));
+    }
+
+    [Fact]
+    public void DrillWayingReprobesWallIndependentlyOfShaftFacing()
+    {
+        Floor();
+        var (body, _, _, shaft) = StartDrillWaying();
+        body.Direction = Direction.RIGHT;
+        var player = CreateShaftTarget();
+        player.Origin = (91, 96);
+        StepGansekiCarrier(shaft);
+        Assert.Equal(new Vector(87, 96), player.Origin);
+        Assert.Equal(new PlayerSolidContact(Direction.LEFT, Direction.RIGHT), shaft.GetPlayerSolidContact(player));
+    }
+
+    private X3ContactTarget CreateShaftTarget()
+    {
+        var player = CreateX3ContactTarget();
+        typeof(Sprite).GetField("spriteCollider", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+            .SetValue(player, new SpriteCollider(player, player.Hitbox) { CheckCollisionWithSolidSprites = true });
+        return player;
+    }
+
+    [Theory]
+    [InlineData(100, 73, 0, 0, Direction.NONE, Direction.NONE)]
+    [InlineData(100, 74, 0, 0, Direction.DOWN, Direction.RIGHT)]
+    [InlineData(94, 78, 0, -4, Direction.DOWN, Direction.RIGHT)]
+    [InlineData(93, 78, 0, 0, Direction.NONE, Direction.RIGHT)]
+    [InlineData(93, 79, -4, 0, Direction.RIGHT, Direction.RIGHT)]
+    [InlineData(106, 83, 4, -4, Direction.DOWN | Direction.UP, Direction.LEFT)]
+    [InlineData(87, 96, 0, 0, Direction.RIGHT, Direction.RIGHT)]
+    [InlineData(114, 96, 0, 0, Direction.NONE, Direction.NONE)]
+    [InlineData(96, 113, -4, 0, Direction.UP | Direction.RIGHT, Direction.RIGHT)]
+    [InlineData(96, 114, -4, 5, Direction.UP | Direction.RIGHT, Direction.NONE)]
+    public void DrillWayingSeparatesXThenRechecksTheWall(int x, int y, int dx, int dy, Direction blocked, Direction wall)
+    {
+        Floor();
+        var (body, _, _, shaft) = StartDrillWaying();
+        body.Direction = Direction.LEFT;
+        var player = CreateShaftTarget();
+        player.Origin = (x + 0.25, y + 0.75);
+        StepGansekiCarrier(shaft);
+        Assert.Equal(new Vector(x + dx + 0.25, y + dy + 0.75), player.Origin);
+        var source = Assert.IsAssignableFrom<IPlayerSolidContactSource>(shaft);
+        Assert.Equal(new PlayerSolidContact(blocked, wall), source.GetPlayerSolidContact(player));
+        var resolved = new EntitySet<Sprite>();
+        source.AddResolvedSolids(player, resolved);
+        Assert.Same(shaft, Assert.Single(resolved));
+        Assert.Empty(player.Contacts);
+    }
+
+    [Theory]
+    [InlineData(ChimeraState.Suspended, 100, 95, 0, 0)]
+    [InlineData(ChimeraState.Empty, 100, 56, 0, -1)]
+    [InlineData(ChimeraState.Empty, 84, 62, -6, 0)]
+    [InlineData(ChimeraState.Falling, 116, 62, 6, 0)]
+    [InlineData(ChimeraState.Exploding, 116, 62, 0, 0)]
+    public void DrillWayingUsesArmorTerrainBoxInsteadOfBoardingSensor(ChimeraState state, int x, int y, int dx, int dy)
+    {
+        Floor();
+        var shaft = StartDrillWaying().Shaft;
+        PrepareRideArmor();
+        var armor = engine.Entities.Create<ChimeraRideArmor>().Target;
+        armor.Spawn();
+        armor.CreateResources();
+        armor.NotifySpawn();
+        armor.PostSpawn();
+        typeof(ChimeraRideArmor).GetProperty(nameof(armor.Phase))!.SetValue(armor, state);
+        typeof(Sprite).GetProperty(nameof(armor.CheckCollisionWithSolidSprites))!.SetValue(armor, true);
+        armor.Origin = (x + 0.25, y + 0.75);
+        StepGansekiCarrier(shaft);
+        Assert.Equal(new Vector(x + dx + 0.25, y + dy + 0.75), armor.Origin);
+        if (state == ChimeraState.Empty && dy < 0)
+        {
+            Assert.True(armor.Landed);
+            armor.PostThink();
+            Assert.False(armor.Landed);
+        }
+    }
+
+    [Fact]
+    public void DrillWayingUsesPreviousExtentAndReleasesXOnCollapse()
+    {
+        Floor();
+        var (body, hub, _, shaft) = StartDrillWaying();
+        var player = CreateShaftTarget();
+        player.Origin = (100, 56);
+        StepDrillWaying(body, 33);
+        StepGansekiCarrier(shaft);
+        Assert.Equal(new Vector(100, 56), player.Origin);
+        StepGansekiCarrier(shaft);
+        Assert.Equal(new Vector(100, 55), player.Origin);
+        var source = Assert.IsAssignableFrom<IPlayerSolidContactSource>(shaft);
+        Assert.Equal(Direction.DOWN, source.GetPlayerSolidContact(player).BlockingSides);
+        player.NoClip = true;
+        StepGansekiCarrier(shaft);
+        Assert.Equal(default, source.GetPlayerSolidContact(player));
+        player.NoClip = false;
+        StepGansekiCarrier(shaft);
+        hub.Break();
+        StepDrillWaying(body);
+        Assert.Equal(default, source.GetPlayerSolidContact(player));
+        var resolved = new EntitySet<Sprite>();
+        source.AddResolvedSolids(player, resolved);
+        Assert.Empty(resolved);
     }
 
     [Fact]

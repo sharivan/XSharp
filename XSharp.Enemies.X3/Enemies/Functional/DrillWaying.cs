@@ -4,7 +4,9 @@ using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -266,7 +268,7 @@ public sealed class DrillWaying : ContentEnemy
 
 /// <summary>The hub alone receives player shots. The bit and shaft use the
 /// same assembly, remain linked to the base and never travel horizontally.</summary>
-public sealed class DrillWayingPart : ContentEnemy, INativeProjectileContact
+public sealed class DrillWayingPart : ContentEnemy, INativeProjectileContact, IPlayerSolidContactSource
 {
     public enum Kind { Hub, Bit, Shaft }
     public Kind Role { get; set; }
@@ -279,7 +281,9 @@ public sealed class DrillWayingPart : ContentEnemy, INativeProjectileContact
     public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
     internal bool HasNativeSlot => CameraEventSlotAddress != 0;
     public bool ExcludeFromShieldScan => true;
-    private int extent;
+    private int extent, nextExtent;
+    private Direction blocked, wall;
+    private bool SolidShaft => Role == Kind.Shaft && CollisionData == CollisionData.SOLID && Alive && !MarkedToRemove;
 
     [Precache]
     internal static void Precache()
@@ -300,7 +304,8 @@ public sealed class DrillWayingPart : ContentEnemy, INativeProjectileContact
         KillOnOffscreen = false;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         Disabled = false;
-        extent = 0;
+        extent = nextExtent = 0;
+        blocked = wall = Direction.NONE;
         if (Role != Kind.Hub)
         {
             HitResponse = HitResponse.IGNORE;
@@ -318,6 +323,79 @@ public sealed class DrillWayingPart : ContentEnemy, INativeProjectileContact
             return;
         }
         Direction = owner.Direction;
+        if (!SolidShaft) return;
+        // $08:C526 probes the previous descriptor before $08:C59F advances it.
+        var shaft = ShaftRectangle();
+        ResolvePlayer(shaft);
+        ResolveVehicle(shaft);
+        extent = nextExtent;
+    }
+
+    public PlayerSolidContact GetPlayerSolidContact(Player player) =>
+        SolidShaft && player == Engine.Player ? new(blocked, wall) : default;
+
+    public void AddResolvedSolids(Player player, EntitySet<Sprite> solids)
+    {
+        if (SolidShaft) solids.Add(this);
+    }
+
+    private void ResolvePlayer(X3CapsuleCollisionControl.Rectangle shaft)
+    {
+        blocked = wall = Direction.NONE;
+        if (Engine.Player is not { Alive: true, Dying: false, IsCaptured: false, NoClip: false,
+            CheckCollisionWithSolidSprites: true, MountedVehicle: null, PlayerSpawning: false, MarkedToRemove: false } player ||
+            player.Health <= 0) return;
+
+        // $04:DD5A selects vertical correction by horizontal depth, then
+        // independently checks the corrected feet against the top edge.
+        var hit = X3EnemyContact.Intersect(this, shaft, player, player.Hitbox);
+        if (!hit.Touching) return;
+        int dy = 0;
+        if (hit.DepthX >= 8)
+        {
+            if (hit.SignedY < 0)
+            {
+                blocked = Direction.DOWN;
+                dy = 1 - System.Math.Min((int)hit.DepthY, 5);
+            }
+            else
+            {
+                blocked = Direction.UP;
+                if (hit.DepthY < 6) dy = hit.DepthY;
+            }
+        }
+        int top = Origin.Y.Floor() + shaft.Y - shaft.HalfHeight;
+        int distance = unchecked((sbyte)(player.Hitbox.Bottom.Floor() + dy - top));
+        int dx = 0;
+        if (System.Math.Abs(distance) >= 5)
+        {
+            int push = System.Math.Min((int)hit.DepthX, 5) - 1;
+            dx = hit.SignedX < 0 ? -push : push;
+            // $04:DDF0 tests bit 6 of the shaft's +11. When clear and
+            // pushing right, X still contains $09D8 (low contact bits $08).
+            blocked |= Direction == Direction.RIGHT ? Direction.LEFT :
+                hit.SignedX < 0 ? Direction.RIGHT : Direction.UP;
+        }
+        if (dx != 0 || dy != 0) player.Origin += (dx, dy);
+
+        // $04:CA30 re-tests both axes, even when there was no side push.
+        var side = X3EnemyContact.Intersect(this, shaft, player, player.Hitbox);
+        if (side.Touching) wall = side.SignedX < 0 ? Direction.RIGHT : Direction.LEFT;
+    }
+
+    private void ResolveVehicle(X3CapsuleCollisionControl.Rectangle shaft)
+    {
+        // $04:BF72 uses the armor's second record, including while empty.
+        foreach (var entity in Engine.Entities)
+        {
+            if (entity is not ChimeraRideArmor { Alive: true, MarkedToRemove: false, NoClip: false,
+                CheckCollisionWithSolidSprites: true, Phase: not (ChimeraState.Suspended or ChimeraState.Exploding) } armor ||
+                armor.Health <= 0) continue;
+            var hit = X3EnemyContact.Intersect(this, shaft, armor, armor.CollisionBox);
+            var step = X3CapsuleCollisionControl.Resolve(hit, suppressCrush: true);
+            armor.ApplySolidContact(this, X3EnemyContact.BlockingSide(step.PlayerFlags), step.DeltaX, step.DeltaY);
+            if (hit.Touching) return;
+        }
     }
 
     protected override void DoPhysics() { }
@@ -335,16 +413,22 @@ public sealed class DrillWayingPart : ContentEnemy, INativeProjectileContact
         int elapsed = ticks % 40;
         Pose(frames[elapsed < 4 ? elapsed / 2 : 1 + elapsed / 4]);
         // $08:C5A0 advances the collision record separately from the art.
-        extent = System.Math.Clamp(ticks / 4 - 1, 0, 8);
+        nextExtent = System.Math.Clamp(ticks / 4 - 1, 0, 8);
+    }
+
+    private X3CapsuleCollisionControl.Rectangle ShaftRectangle()
+    {
+        // $06:D2EF points at nine verified shaft boxes.
+        ReadOnlySpan<int> centers = [59, 48, 41, 32, 25, 16, 9, 0, -7];
+        ReadOnlySpan<int> halves = [8, 16, 26, 34, 42, 50, 58, 66, 74];
+        return new(0, (short)centers[extent], 7, (byte)halves[extent]);
     }
 
     protected override Box GetHitbox()
     {
         if (Role != Kind.Shaft) return new(-9, -4, 18, 8);
-        // $06:D2EF points at nine verified shaft boxes.
-        ReadOnlySpan<int> centers = [59, 48, 41, 32, 25, 16, 9, 0, -7];
-        ReadOnlySpan<int> halves = [8, 16, 26, 34, 42, 50, 58, 66, 74];
-        return new(-7, centers[extent] - halves[extent], 14, 2 * halves[extent]);
+        var shaft = ShaftRectangle();
+        return new(-shaft.HalfWidth, shaft.Y - shaft.HalfHeight, 2 * shaft.HalfWidth, 2 * shaft.HalfHeight);
     }
 
     protected override Box GetCollisionBox() => GetHitbox();

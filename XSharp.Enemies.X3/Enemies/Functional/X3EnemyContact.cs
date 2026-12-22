@@ -17,22 +17,29 @@ internal static class X3EnemyContact
             CheckCollisionWithSolidSprites: true, MountedVehicle: null, PlayerSpawning: false, MarkedToRemove: false } player)
             return null;
 
-        var box = player.Hitbox;
-        var playerBox = new X3CapsuleCollisionControl.Rectangle(
-            (short) (box.Center.X.Floor() - player.Origin.X.Floor()), (short) (box.Center.Y.Floor() - player.Origin.Y.Floor()),
-            (byte) (box.Width.Floor() / 2), (byte) (box.Height.Floor() / 2));
-        var overlap = X3CapsuleCollisionControl.Intersect(
-            unchecked((ushort)actor.Origin.X.Floor()), unchecked((ushort)actor.Origin.Y.Floor()), platform,
-            unchecked((ushort)player.Origin.X.Floor()), unchecked((ushort)player.Origin.Y.Floor()), playerBox);
+        var overlap = Intersect(actor, platform, player, player.Hitbox);
         var step = X3CapsuleCollisionControl.Resolve(overlap, suppressCrush: true);
-        contact = step.PlayerFlags switch
-        {
-            1 => Direction.RIGHT, 2 => Direction.LEFT, 4 => Direction.DOWN, 8 => Direction.UP, _ => Direction.NONE
-        };
+        contact = BlockingSide(step.PlayerFlags);
         if (step.DeltaX != 0 || step.DeltaY != 0)
             player.Origin += (step.DeltaX, step.DeltaY);
         return step.Rider ? player : null;
     }
+
+    internal static X3CapsuleCollisionControl.Contact Intersect(Enemy actor, X3CapsuleCollisionControl.Rectangle platform,
+        Sprite target, Box box)
+    {
+        var bounds = new X3CapsuleCollisionControl.Rectangle(
+            (short) (box.Center.X.Floor() - target.Origin.X.Floor()), (short) (box.Center.Y.Floor() - target.Origin.Y.Floor()),
+            (byte) (box.Width.Floor() / 2), (byte) (box.Height.Floor() / 2));
+        return X3CapsuleCollisionControl.Intersect(
+            unchecked((ushort)actor.Origin.X.Floor()), unchecked((ushort)actor.Origin.Y.Floor()), platform,
+            unchecked((ushort)target.Origin.X.Floor()), unchecked((ushort)target.Origin.Y.Floor()), bounds);
+    }
+
+    internal static Direction BlockingSide(byte flags) => flags switch
+    {
+        1 => Direction.RIGHT, 2 => Direction.LEFT, 4 => Direction.DOWN, 8 => Direction.UP, _ => Direction.NONE
+    };
 
     // $04:CB31 and $04:CC5C. Call after the actor has tested its own draw flag.
     internal static void CheckPlayer(Enemy actor, Box contact)

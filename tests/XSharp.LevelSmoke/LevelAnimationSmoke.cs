@@ -471,6 +471,44 @@ internal static class LevelAnimationSmoke
         return 0;
     }
 
+    internal static int RunDrillWaying(BaseEngine engine, string stage)
+    {
+        var (x, y) = stage switch
+        {
+            "07" => (1520, 2224), "08" => (1864, 416), "09" => (2928, 1184), "10" => (4192, 1376),
+            _ => throw new ArgumentException($"No Drill Waying placement selected for {stage}.")
+        };
+        for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
+        var player = engine.Player;
+        player.GodMode = player.NoClip = true;
+        engine.Camera.FocusOn = null!;
+        engine.NoCameraConstraints = true;
+        for (int cx = x - 224; cx <= x - 88; cx += 8)
+        {
+            engine.Camera.SetOrigin((cx, y - 40), false);
+            player.Origin = (cx, y - 40);
+            BaseEngine.RunSingleFrame();
+        }
+        var shaft = engine.Entities.OfType<XSharp.Enemies.X3.DrillWayingPart>().Single(p => p.Alive &&
+            p.Role == XSharp.Enemies.X3.DrillWayingPart.Kind.Shaft && p.PixelOrigin.X == x);
+        var body = shaft.Owner.Target;
+        Require(body.Alive && shaft.Hitbox.Height == 16, $"Wrong initial shaft at {shaft.Origin}.");
+        player.NoClip = false;
+        player.Velocity = Vector.NULL_VECTOR;
+        player.Origin = shaft.PixelOrigin + (0, 39);
+        BaseEngine.RunSingleFrame();
+        var contact = shaft.GetPlayerSolidContact(player);
+        Require(contact.BlockingSides == Direction.DOWN && player.PixelOrigin.Y == shaft.PixelOrigin.Y + 38,
+            $"Failed shaft support at {player.Origin}, shaft {shaft.Origin}, {contact}.");
+        player.NoClip = true;
+        player.Origin = (x - 64, y - 40);
+        for (int i = 0; i < 40 && shaft.Hitbox.Height == 16; i++) BaseEngine.RunSingleFrame();
+        Require(shaft.Alive && shaft.Hitbox.Height == 32 && shaft.GetPlayerSolidContact(player) == default,
+            $"Failed extension or retained contact at {shaft.Origin}.");
+        Console.WriteLine($"Drill Waying at {body.Origin} supported X, extended and cleared the contact.");
+        return 0;
+    }
+
     internal static int RunHellCrusher(BaseEngine engine, Action<XSharp.Engine.Keys> input)
     {
         for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();

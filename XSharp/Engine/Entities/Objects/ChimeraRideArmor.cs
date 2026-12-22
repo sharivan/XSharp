@@ -24,6 +24,8 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
     private int WalkSpeed => Model == RideArmorModels.Frog ? 0x40 : 0x130;
     private EntityReference<Player> rider;
     private EntityReference<VerticalLift> lift;
+    private EntitySet<Sprite> resolvedSolids = new();
+    private Direction solidSides;
     private Keys held, pressed;
     private X3RideArmorMotion motion = new();
     private SteppedShakeControl landingShake = new();
@@ -100,6 +102,8 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        resolvedSolids.Clear();
+        solidSides = Direction.NONE;
         Direction = Direction.LEFT;
         Health = 32;
         StationHeld = false;
@@ -165,11 +169,26 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
         lift = Engine.Entities.GetReferenceTo(source);
         SynchronizeRider();
     }
-    private Direction LiftContact => lift?.Target?.GetVehicleContact(this) ?? Direction.NONE;
-    public override bool Landed => Velocity.Y >= 0 && LiftContact == Direction.DOWN || base.Landed;
-    public override bool BlockedUp => LiftContact == Direction.UP || base.BlockedUp;
-    public override bool BlockedLeft => LiftContact == Direction.LEFT || base.BlockedLeft;
-    public override bool BlockedRight => LiftContact == Direction.RIGHT || base.BlockedRight;
+    // Object controllers can run on either side of the armor's update.
+    // Keep their results for exactly one vehicle physics pass, including
+    // zero-depth contacts, without sweeping the same geometry twice.
+    public void ApplySolidContact(Sprite source, Direction side, int dx, int dy)
+    {
+        resolvedSolids.Add(source);
+        solidSides |= side;
+        if (dx == 0 && dy == 0) return;
+        Origin += (dx, dy);
+        SynchronizeRider();
+    }
+
+    internal override void AddIgnoredSolidSprites(EntitySet<Sprite> solids) => solids.UnionWith(resolvedSolids);
+
+    private bool HasContact(Direction side) =>
+        (solidSides & side) != 0 || lift?.Target?.GetVehicleContact(this) == side;
+    public override bool Landed => Velocity.Y >= 0 && HasContact(Direction.DOWN) || base.Landed;
+    public override bool BlockedUp => HasContact(Direction.UP) || base.BlockedUp;
+    public override bool BlockedLeft => HasContact(Direction.LEFT) || base.BlockedLeft;
+    public override bool BlockedRight => HasContact(Direction.RIGHT) || base.BlockedRight;
 
     public void ReadRiderInput(Player player, Keys input, Keys edge)
     {
@@ -212,6 +231,8 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
     {
         base.OnPostThink();
         if (!Alive || MarkedToRemove || Engine.Paused) return;
+        resolvedSolids.Clear();
+        solidSides = Direction.NONE;
         SynchronizeRider();
         InvisibleOnNextFrame = (DamageCooldown & 1) != 0 || Overheating && warningTicks == warningInterval;
         if (!StationHeld) ResolveCombat();
