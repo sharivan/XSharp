@@ -471,6 +471,54 @@ internal static class LevelAnimationSmoke
         return 0;
     }
 
+    internal static int RunDrimoleW(BaseEngine engine)
+    {
+        for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
+        engine.Camera.FocusOn = null!;
+        engine.NoCameraConstraints = true;
+        var player = engine.Player;
+        player.NoClip = player.GodMode = true;
+        for (int cx = 2624; cx <= 2928; cx += 8)
+        {
+            engine.Camera.SetOrigin((cx, 1712), false);
+            player.Origin = (2988, 1652);
+            BaseEngine.RunSingleFrame();
+        }
+
+        var body = engine.Entities.OfType<XSharp.Enemies.X3.DrimoleW>().Single(e => e.Alive);
+        Require(body.CurrentAction == XSharp.Enemies.X3.DrimoleW.Action.Patrol && body.Visible,
+            $"Expected an active patrol at {body.Origin}.");
+        player.Origin = body.PixelOrigin + (64, 0);
+        // Seeds 1 and 2 retain their low bit across intervening engine draws.
+        // Exercise the first lob on a fresh record, then the first drill.
+        engine.RNG.UpdateSeed(1);
+        bool drill = false, lob = false;
+        for (int tick = 0; tick < 90 && !drill; tick++)
+        {
+            BaseEngine.RunSingleFrame();
+            foreach (var shot in engine.Entities.OfType<XSharp.Enemies.X3.DrimoleWShot>().Where(s => s.Alive))
+            {
+                if (!shot.Lobbed && shot.ControllerAge == 16)
+                {
+                    Require(shot.Velocity == new Vector(2, 0) && shot.CurrentAnimation.CurrentFrame == 14,
+                        $"Unexpected drill acceleration at {shot.Origin} with {shot.Velocity}.");
+                    drill = true;
+                }
+                if (shot.Lobbed && shot.ContactDamage == 0)
+                {
+                    Require(shot.ControllerAge == 38 && shot.Origin == new Vector(3019.9375, 1691.25)
+                        && shot.Velocity == new Vector(2.15625, 4.5) && shot.CurrentAnimation.CurrentFrame == 17,
+                        $"Unexpected lob impact at {shot.Origin}, age {shot.ControllerAge}, speed {shot.Velocity}.");
+                    lob = true;
+                    engine.RNG.UpdateSeed(2);
+                }
+            }
+        }
+        Require(drill && lob, $"Drill {drill}, lob {lob}, body {body.Origin}, player {player.Origin}.");
+        Console.WriteLine($"Drimole-W patrol and both attacks verified at {body.Origin}.");
+        return 0;
+    }
+
     internal static int RunWildTank(BaseEngine engine)
     {
         for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();

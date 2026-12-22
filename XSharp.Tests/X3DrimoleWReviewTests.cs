@@ -3,6 +3,8 @@ using XSharp.Enemies.Common;
 using XSharp.Enemies.X3;
 using XSharp.Engine;
 using XSharp.Engine.Content;
+using XSharp.Engine.Collision;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
@@ -75,6 +77,128 @@ public partial class CommonEnemyIntegrationTests
         Assert.Single(cues);
     }
 
+    private DrimoleWShot FireDrimoleShot(bool lob, bool left = false)
+    {
+        Floor();
+        var body = SpawnDrimole(left ? 50 : 210, 100, (ushort)(lob ? 1 : 2));
+        PrepareEnemyExplosion();
+        AdvanceDrimole(body, 2);
+        CompleteSpawns();
+        var shot = Assert.Single(engine.Entities.OfType<DrimoleWShot>());
+        Assert.Equal(lob, shot.Lobbed);
+        if (!lob) AdvanceDrimole(shot, 16);
+        return shot;
+    }
+
+    [Theory]
+    [InlineData(false, 118.25, 128, 118.25)]
+    [InlineData(true, 90.625, 64, 89.625)]
+    public void DrimoleWDrillSnapsToWallBeforeBoring(bool left, double start, int wall, double corrected)
+    {
+        var shot = FireDrimoleShot(false, left);
+        engine.World.ForegroundLayout.AddMap((wall, 96), CollisionData.SOLID2);
+        shot.Origin = (start, 94.75);
+        AdvanceDrimole(shot);
+        var speed = FixedSingle.FromSubpixels(left ? -80 : 80);
+        Assert.Equal(new Vector(corrected, 94.75), shot.Origin);
+        Assert.Equal(new Vector(speed, 0), shot.Velocity);
+        Assert.Equal(4, shot.Hitbox.Height.Floor());
+        AdvanceDrimole(shot);
+        Assert.Equal(new Vector(corrected, 94.75) + (speed, 0), shot.Origin);
+    }
+
+    [Theory]
+    [InlineData(CollisionData.WATER)]
+    [InlineData(CollisionData.LADDER)]
+    [InlineData(CollisionData.SLOPE_16_8)]
+    public void DrimoleWDrillIgnoresNonWalls(CollisionData material)
+    {
+        var shot = FireDrimoleShot(false);
+        engine.World.ForegroundLayout.AddMap((128, 80), material);
+        AdvanceDrimole(shot, 2);
+        Assert.Equal(new Vector(120, 89), shot.Origin);
+        Assert.Equal(new Vector(2, 0), shot.Velocity);
+    }
+
+    [Fact]
+    public void DrimoleWLobKeepsFlyingThroughWaterThenSnapsAtTheFloorWithoutLookahead()
+    {
+        var shot = FireDrimoleShot(true);
+        engine.World.ForegroundLayout.AddMap((96, 176), CollisionData.WATER);
+        shot.Origin = (103.5, 185.25);
+        shot.Velocity = (0, 1);
+        AdvanceDrimole(shot);
+        Assert.Equal(new Vector(103.5, 186.5), shot.Origin);
+        Assert.Equal(1, shot.ContactDamage.Floor());
+        AdvanceDrimole(shot);
+        Assert.Equal(new Vector(103.5, 187), shot.Origin);
+        Assert.Equal(0, shot.ContactDamage.Floor());
+        Assert.False(shot.MarkedToRemove);
+        AdvanceDrimole(shot);
+        Assert.True(shot.MarkedToRemove);
+        Assert.Single(engine.Entities.OfType<ExplosionEffect>());
+    }
+
+    [Fact]
+    public void DrimoleWLobChecksTerrainBeforeThePlayer()
+    {
+        var shot = FireDrimoleShot(true);
+        var target = CreateX3ContactTarget();
+        target.Origin = shot.Origin = (102.25, 185.5);
+        shot.Velocity = (0, 2.5);
+        AdvanceDrimole(shot);
+        Assert.Equal(new Vector(102.25, 187.25), shot.Origin);
+        Assert.Empty(target.Contacts);
+        AdvanceDrimole(shot);
+        Assert.True(shot.MarkedToRemove);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DrimoleWLobChecksPlayerAfterMotionAndExplodesOnlyOnAcceptedContact(bool accept)
+    {
+        var shot = FireDrimoleShot(true);
+        var target = CreateX3ContactTarget();
+        target.AcceptContact = accept;
+        target.Origin = (103.75 - target.Hitbox.Left + target.Origin.X + 4, 100);
+        shot.Origin = (101.75, 100);
+        shot.Velocity = (2, -0.25);
+        AdvanceDrimole(shot);
+        Assert.Equal(1, Assert.Single(target.Contacts));
+        Assert.Equal(accept ? 0 : 1, shot.ContactDamage.Floor());
+        AdvanceDrimole(shot);
+        Assert.Equal(accept, shot.MarkedToRemove);
+    }
+
+    [Fact]
+    public void DrimoleWDrillHitsPlayerBeforeTerrainCorrectionWithTheTallerContactBox()
+    {
+        var shot = FireDrimoleShot(false);
+        var player = CreateX3ContactTarget();
+        engine.World.ForegroundLayout.AddMap((128, 80), CollisionData.SOLID);
+        player.Origin = (129 - player.Hitbox.Left + player.Origin.X, 96 - player.Hitbox.Top + player.Origin.Y);
+        AdvanceDrimole(shot);
+        Assert.Empty(player.Contacts);
+        AdvanceDrimole(shot);
+        Assert.Equal(2, Assert.Single(player.Contacts));
+        Assert.Equal(new Vector(118, 89), shot.Origin);
+    }
+
+    [Fact]
+    public void DrimoleWBodyRetiresSilentlyAfterLosingItsDrawFlag()
+    {
+        var body = SpawnDrimole(200, 100);
+        body.Origin = engine.WorldCameraLeftTop + (288, 100);
+        AdvanceDrimole(body);
+        Assert.False(body.Visible);
+        Assert.False(body.MarkedToRemove);
+        AdvanceDrimole(body);
+        Assert.True(body.MarkedToRemove && body.KilledOnOffscreen);
+        Assert.Empty(engine.Entities.OfType<DrimoleWShot>());
+        Assert.Empty(engine.Entities.OfType<ExplosionEffect>());
+    }
+
     [Fact]
     public void DrimoleWLobKeepsItsRecordThroughTerrainContact()
     {
@@ -92,7 +216,8 @@ public partial class CommonEnemyIntegrationTests
         Assert.False(shot.Visible);
         Assert.Equal(new Vector(94.25, 89.75), shot.Origin);
         AdvanceDrimole(shot);
-        Assert.Equal(new Vector(96.71875, 85), shot.Origin);
+        // $04:C316 moves the leading edge from 100 to 95 before the ceiling test.
+        Assert.Equal(new Vector(91.71875, 85), shot.Origin);
         Assert.Equal(17, shot.CurrentAnimation.CurrentFrame);
         Assert.Equal((FixedSingle) 0, shot.ContactDamage);
         Assert.Equal(0, pool.FreeCount);
@@ -377,5 +502,14 @@ public partial class CommonEnemyIntegrationTests
         Assert.Contains(drills, shot => shot.Origin == new Vector(111, 89));
         Assert.Contains(drills, shot => shot.Origin == new Vector(113, 98));
         Assert.Equal(new byte[] { 0x13, 0x13, 0x23 }, requests.Select(cue => cue.Command).ToArray());
+        var pieces = engine.Entities.OfType<X3ShatterPiece>().OrderBy(s => s.Index).ToArray();
+        Assert.Equal(4, pieces.Length);
+        foreach (var piece in pieces)
+        {
+            piece.NotifySpawn();
+            piece.PostSpawn();
+        }
+        Assert.Equal(new[] { 19, 20, 21, 22 }, pieces.Select(s => s.CurrentAnimation.CurrentFrame));
+        Assert.All(pieces, s => Assert.Equal(body.Origin, s.Origin));
     }
 }

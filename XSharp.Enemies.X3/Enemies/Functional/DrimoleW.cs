@@ -1,5 +1,6 @@
 using XSharp.Enemies.Common;
 using XSharp.Engine;
+using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
@@ -11,7 +12,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X3;
 
 /// <summary>X3 USA $07:A5B3. Patrol until vertically aligned, then choose a pair of drills or a lob.</summary>
-public sealed class DrimoleW : ContentEnemy
+public sealed class DrimoleW : ContentEnemy, IX3WeaponTarget
 {
     public static EnemyDefinition Data { get; } = new(typeof(DrimoleW),
         new(EnemyMotion.Patrol, EnemyAttack.Horizontal, Health: 18, Damage: 4, Speed: 1.125, ShotSpeed: 2), nativeAnimation: true);
@@ -23,13 +24,20 @@ public sealed class DrimoleW : ContentEnemy
     public int AttackTimer { get; private set; }
 
     private int age, patrolLeft, stage, poseTicks;
-    private bool pendingDeath;
+    private byte dropRow;
+    private bool pendingDeath, retiring;
+    protected override bool AutomaticallyRetireOffscreen => false;
+    public override bool OwnsPlayerCollisionPass => true;
+    public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
+    bool IX3WeaponTarget.Submitted => Visible;
+    bool IX3WeaponTarget.ActiveForTargeting => Visible && !pendingDeath && !retiring;
 
     [Precache]
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
         Engine.CallPrecacheAction<DrimoleWShot>();
+        Engine.CallPrecacheAction<DrimoleWFragment>();
     }
 
     protected override void OnCreate()
@@ -44,7 +52,9 @@ public sealed class DrimoleW : ContentEnemy
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         age = stage = poseTicks = AttackTimer = 0;
         patrolLeft = 40;
-        pendingDeath = false;
+        pendingDeath = retiring = false;
+        dropRow = 4;
+        Visible = true;
         CurrentAction = Action.Patrol;
         FacePlayer();
         ShowPose();
@@ -71,6 +81,25 @@ public sealed class DrimoleW : ContentEnemy
             Break();
             return;
         }
+        if (retiring)
+        {
+            RetireForProximity();
+            return;
+        }
+        if (SpawnOnCameraColumn && age == 1)
+        {
+            Visible = false;
+            return;
+        }
+        // $07:A61A gates the entire action on the pre-movement draw window.
+        Visible = X3ProjectileSlots.InDrawWindow(Origin);
+        if (!Visible && KillOnOffscreen)
+        {
+            retiring = true;
+            CheckTouchingEntities = false;
+            return;
+        }
+
         switch (CurrentAction)
         {
             case Action.Patrol:
@@ -92,6 +121,10 @@ public sealed class DrimoleW : ContentEnemy
                 UpdateDrills();
                 break;
         }
+        if (Visible && OwnsWeaponCollisionPass)
+            CheckOriginalWeapons();
+        if (pendingDeath || MarkedToRemove) return;
+        if (Visible) X3EnemyContact.CheckPlayer(this, Hitbox);
         // $07:A63B advances the newly selected animation on this update.
         poseTicks++;
         ShowPose();
@@ -209,6 +242,7 @@ public sealed class DrimoleW : ContentEnemy
         if (damage > 0 && Health <= 0)
         {
             ContactDamage = 0;
+            dropRow = X3WeaponDrops.SelectRow(attacker, 4);
             pendingDeath = true;
         }
     }
@@ -220,12 +254,25 @@ public sealed class DrimoleW : ContentEnemy
         // $07:A736 emits both independent projectiles before destruction.
         Launch(lobbed: false, lower: false);
         Launch(lobbed: false, lower: true);
+        DrimoleWFragment.Emit(this);
         base.OnExplode();
     }
+
+    protected override void DropItems() => X3WeaponDrops.Roll(Engine, Origin, dropRow);
+}
+
+public sealed class DrimoleWFragment : X3ShatterPiece
+{
+    [Precache]
+    internal static void Precache() { }
+
+    // $06:A6CF selects scripts 04..07 in assembly 15.
+    internal static void Emit(DrimoleW body) =>
+        EmitPieces<DrimoleWFragment>(body, [19, 20, 21, 22], randomOrientation: true);
 }
 
 /// <summary>X3 USA $08:BE75. Projectile 07 shares its owner's sheet and remains independent after launch.</summary>
-public sealed class DrimoleWShot : ContentEnemy, INativeProjectileContact
+public sealed class DrimoleWShot : ContentEnemy, INativeProjectileContact, IX3WeaponTarget
 {
     public override EnemyDefinition Definition => DrimoleW.Data;
     public override bool UsesGenericController => false;
@@ -235,6 +282,10 @@ public sealed class DrimoleWShot : ContentEnemy, INativeProjectileContact
     public OriginalGame ProjectileGame => OriginalGame.X3;
     public byte NativeProjectileId => 7;
     public bool Lobbed { get; set; }
+    public override bool OwnsPlayerCollisionPass => true;
+    public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
+    bool IX3WeaponTarget.Submitted => Visible;
+    bool IX3WeaponTarget.ActiveForTargeting => Visible && !Lobbed && !retiring;
 
     private int age, drilling;
     private bool pendingImpact, retiring;
@@ -270,7 +321,7 @@ public sealed class DrimoleWShot : ContentEnemy, INativeProjectileContact
 
     protected override void DoPhysics() { }
     public override FixedSingle GetGravity() => 0;
-    protected override Box GetHitbox() => Lobbed ? new(-4, -4, 8, 8) : new(-9, -7, 18, 14);
+    protected override Box GetHitbox() => Lobbed ? new(-4, -4, 8, 8) : new(-9, -2, 18, 4); // $06:D1D0
 
     protected override void UpdateController()
     {
@@ -285,6 +336,7 @@ public sealed class DrimoleWShot : ContentEnemy, INativeProjectileContact
         // $02:D7C2 subtracts acceleration from native upward speed before moving.
         if (Lobbed)
             Velocity = (Velocity.X, Velocity.Y + FixedSingle.FromSubpixels(64));
+        var previous = Origin;
         Origin += Velocity;
         // $08:BF17 tests the new position before touching terrain or the player.
         if (CameraEventSlotAddress != 0 && !X3ProjectileSlots.InDrawWindow(Origin))
@@ -294,13 +346,19 @@ public sealed class DrimoleWShot : ContentEnemy, INativeProjectileContact
         }
         if (Lobbed)
         {
-            int x = Velocity.X < 0 ? -4 : 4;
-            int y = Velocity.Y < 0 ? -4 : 4;
-            if ((Velocity.X != 0 && (DrimoleW.TileAt(Origin + (x, 0)) & 15) != 0) ||
-                (Velocity.Y != 0 && (DrimoleW.TileAt(Origin + (0, y)) & 15) != 0))
-                QueueImpact();
+            // $08:BFBB tests all four sides first. A blocked lob cannot also hurt X.
+            var hit = X3ProjectileTerrain.ProbeBothAxes(Engine.World.ForegroundLayout,
+                previous, Velocity, GetHitbox(), 0, floorLookahead: 0);
+            Origin = hit.Position;
+            if (hit.Flags != 0) QueueImpact();
+            else X3EnemyContact.CheckPlayer(this, Hitbox);
+            ShowPose();
+            return;
         }
-        else if (age == 16)
+
+        // $08:BF40/67/96 use the taller $06:D1CB record before wall correction.
+        X3EnemyContact.CheckPlayer(this, new Box(Origin, (-9, -7), (9, 7)));
+        if (age == 16)
         {
             // The sixteenth movement still uses the slow launch speed.
             Velocity = (Direction.GetHorizontalSignal() * 2, 0);
@@ -315,18 +373,25 @@ public sealed class DrimoleWShot : ContentEnemy, INativeProjectileContact
             }
             PlayNativeSound(0x45, "Drimole-W drilling");
         }
-        else if (age > 16 && HitsWall())
+        else if (age > 16)
         {
-            Velocity = LaunchVelocity;
-            drilling = 48;
+            var hit = X3ProjectileTerrain.ProbeBothAxes(Engine.World.ForegroundLayout,
+                previous, Velocity, GetHitbox(), 0);
+            Origin = hit.Position;
+            if ((hit.Flags & 3) != 0)
+            {
+                Velocity = LaunchVelocity;
+                drilling = 48;
+            }
         }
+        if (OwnsWeaponCollisionPass) CheckOriginalWeapons();
         ShowPose();
     }
 
     protected override void OnHurt(Sprite victim, FixedSingle damage)
     {
         base.OnHurt(victim, damage);
-        if (Lobbed && victim is Player && damage > 0)
+        if (Lobbed && damage > 0 && (victim is Player || victim == Engine.Player?.MountedVehicle))
             QueueImpact();
     }
 
@@ -352,15 +417,6 @@ public sealed class DrimoleWShot : ContentEnemy, INativeProjectileContact
         }
         damage = 0;
         return false;
-    }
-
-    private bool HitsWall()
-    {
-        // $06:D1CB horizontal probe at the leading edge, center and both ends.
-        int x = Direction.GetHorizontalSignal() * 9;
-        return (DrimoleW.TileAt(Origin + (x, 0)) & 3) != 0 ||
-               (DrimoleW.TileAt(Origin + (x, -2)) & 3) != 0 ||
-               (DrimoleW.TileAt(Origin + (x, 2)) & 3) != 0;
     }
 
     private void ShowPose()
