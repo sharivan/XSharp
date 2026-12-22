@@ -8,6 +8,7 @@ using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Sound;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.Tools.Enemies;
 using Xunit;
 
 namespace XSharp.Tests;
@@ -466,6 +467,109 @@ public partial class CommonEnemyIntegrationTests
         var effects = engine.Entities.OfType<X3SmallExplosionEffect>();
         if (full) Assert.Empty(effects);
         else Assert.Equal(shaft.PixelOrigin + (16, 48 + 20), Assert.Single(effects).Origin);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void DrillWayingRequestsSmokeAndCeilingMarkIndependently(int free)
+    {
+        Floor();
+        engine.World.ForegroundLayout.AddMap((96, 64), CollisionData.SOLID);
+        EnableX3ProjectileSlots();
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        for (int i = 0; i < 40 - free; i++) Assert.True(pool.TryAllocate(5000 + i, out _));
+        var (body, _, bit, _) = StartDrillWaying();
+        var sounds = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += sounds.Add;
+        StepDrillWaying(body, 23);
+        Assert.Empty(engine.Entities.OfType<SpriteEffect>());
+        StepDrillWaying(body);
+        Assert.Equal(free == 0 ? 0 : 1, sounds.Count);
+        if (free > 0) Assert.Equal(0x13, sounds[0].Command);
+        StepDrillWaying(body, 2);
+        CompleteSpawns();
+        Assert.Equal(75, bit.PixelOrigin.Y.Floor());
+        Assert.Equal(free, engine.Entities.OfType<SpriteEffect>().Count());
+        Assert.Equal(0, pool.FreeCount);
+        if (free == 0) return;
+        var smoke = Assert.Single(engine.Entities.OfType<SpriteEffect>(), e => e.Origin == new Vector(100, 99));
+        Assert.False(smoke.Visible);
+        Assert.Equal(5, smoke.CurrentAnimation.CurrentFrame);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, engine.FrameCounter + 1);
+        for (int tick = 1; tick <= 16; tick++)
+        {
+            StepGansekiCarrier(smoke);
+            Assert.True(smoke.Visible);
+            Assert.Equal(new Vector(100, 99), smoke.Origin);
+            Assert.Equal(5 + tick / 2, smoke.CurrentAnimation.CurrentFrame);
+            Assert.False(smoke.MarkedToRemove);
+        }
+        StepGansekiCarrier(smoke);
+        Assert.True(smoke.MarkedToRemove);
+        Assert.Equal(1, pool.FreeCount);
+        if (free < 2) return;
+        var ceiling = Assert.Single(engine.Entities.OfType<SpriteEffect>(), e => e.Origin == new Vector(100, 63));
+        StepGansekiCarrier(ceiling, 48);
+        Assert.True(ceiling.Visible);
+        Assert.Equal(28, ceiling.CurrentAnimation.CurrentFrame);
+        Assert.Equal(new Vector(100, 63), ceiling.Origin);
+        body.Kill();
+        StepGansekiCarrier(ceiling);
+        Assert.True(ceiling.MarkedToRemove);
+        Assert.Equal(2, pool.FreeCount);
+    }
+
+    [DrillWayingRomFact]
+    public void DrillWayingAtlasMatchesEverySourceFrameIncludingBothEffects()
+    {
+        var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        const int actor = 0x86E360, palette = 0xEE;
+        Assert.Equal(actor, rom.Profile.Sprites + (0x2B - 1) * 5);
+        var frames = SpriteExtractor.Frames(rom, rom.Number(actor)).Frames;
+        int descriptor = rom.Profile.Graphics + rom.Number(actor + 1) * 5;
+        var tiles = GraphicsDecoder.Tiles4Bpp(GraphicsDecoder.Decompress(rom.Data.ToArray(),
+            rom.Offset(rom.Number(descriptor + 2, 3)), rom.Number(descriptor + 5, 2), "x3").Bytes);
+        var colors = GraphicsDecoder.Palette(SpriteExtractor.ReadPalette(rom, palette).Raw);
+        var sheet = DrillWaying.Data.Art;
+        using var png = typeof(DrillWaying).Assembly.GetManifestResourceStream("XSharp.Enemies.X3.Assets.Enemies.DrillWaying.png")!;
+        var (width, height, pixels) = CommonEnemyArtTests.ReadPng(png);
+        Assert.Equal(frames.Count, sheet.Frames.Length);
+        foreach (var frame in frames)
+        {
+            var source = SpriteExtractor.Compose(frame, tiles, colors);
+            Assert.Empty(source.MissingTiles);
+            var actual = sheet.Frames[frame.Index];
+            Assert.Equal((source.Width, source.Height, source.Origin[0], source.Origin[1]),
+                (actual.Width, actual.Height, actual.OriginX, actual.OriginY));
+            Assert.InRange(actual.Left, 0, width - actual.Width);
+            Assert.InRange(actual.Top, 0, height - actual.Height);
+            for (int y = 0; y < actual.Height; y++)
+            {
+                var expected = source.Pixels.AsSpan(y * source.Width * 4, source.Width * 4);
+                var stored = pixels.AsSpan(((actual.Top + y) * width + actual.Left) * 4, actual.Width * 4);
+                Assert.True(expected.SequenceEqual(stored), $"Drill Waying frame {frame.Index}, row {y}.");
+            }
+        }
+    }
+
+    [DrillWayingRomFact]
+    public void DrillWayingUsesExistingEffectFramesSelectedByTheSourceScripts()
+    {
+        var rom = XSharp.Tools.Enemies.RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        Assert.Equal(0x02F6F6, rom.Number(0x00F61E, 3));
+        Assert.Equal(0x02F873, rom.Number(0x00F650, 3));
+        const int table = 0x3F9CA4;
+        int smoke = table + rom.Number(table + 5 * 2, 2);
+        for (int frame = 0; frame < 9; frame++)
+        {
+            Assert.Equal(2, rom.Number(smoke + frame * 3, 1));
+            Assert.Equal(frame == 8 ? 128 : 0, rom.Number(smoke + frame * 3 + 1, 1));
+            Assert.Equal(frame + 5, rom.Number(smoke + frame * 3 + 2, 1));
+        }
+        int mark = table + rom.Number(table + 8 * 2, 2);
+        Assert.Equal(28, rom.Number(mark + 2, 1));
     }
 
     [Fact]

@@ -34,6 +34,7 @@ public sealed class DrillWaying : ContentEnemy
     {
         EnemyDefinition.Precache(Data);
         Engine.CallPrecacheAction<DrillWayingPart>();
+        Engine.CallPrecacheAction<DrillWayingEffect>();
     }
 
     protected override void OnSpawn()
@@ -177,6 +178,9 @@ public sealed class DrillWaying : ContentEnemy
                 if (--remaining == 0) phase = Phase.Release;
                 break;
             case Phase.Release:
+                // $08:C6DC queues cue 13 only after reserving effect 21.
+                if (DrillWayingEffect.Emit(tip, ceiling: false))
+                    PlayNativeSound(0x13, "Drill Waying release");
                 phase = Phase.Pause;
                 break;
             case Phase.Pause:
@@ -228,6 +232,7 @@ public sealed class DrillWaying : ContentEnemy
             var probe = tip.Origin + (0, -7) + Consts.WORLD_OFFSET;
             var tile = Engine.World.ForegroundLayout.GetMapFrom(probe);
             if (((byte) (tile?.CollisionData ?? CollisionData.NONE) & 0x7F) == 0) return;
+            DrillWayingEffect.Emit(tip, ceiling: true);
             step = 2;
             remaining = 7;
             return;

@@ -6,7 +6,7 @@ The existing `x3/2b-drill-waying` packet and `docs/enemies/native/projectile-sou
 - $08:C26F–C430 and $08:C61E–C69B attach the bit and shaft. The shaft begins 59 pixels above the hub. $08:C430–C525 gates eight two-pixel steps on script 03, holds for the release transition, then advances four pixels per update. $04:BE4F probes seven pixels above the bit with mask 7F. The first hit selects seven two-pixel steps followed by a 48-count vibration. The hub is positioned before the final bit alignment.
 - $08:C3ED–C42F loads a stored downward speed of 96/256, waits until the 48-count timer expires, then clamps to the starting integer Y. $3F:9CA4 supplies script timing for existing poses. $08:C526–C61D and $06:D2EF drive the extending shaft. The broken hub signals a 96-count blink before cleanup.
 
-The focused tests cover admission at four versus three available slots, offsets, pose boundaries, open space versus a ceiling, contact travel, vibration, stored velocity and cleanup. The engine dispatches each linked part before the base. Without original slots the admission check counts live or pending IEnemyProjectile entities. The shaft caps at nine verified boxes. Effects 16/21, weapon ordering, drops, destruction graphics and live replay remain unverified. No complete parity claim.
+The focused tests cover admission at four versus three available slots, offsets, pose boundaries, open space versus a ceiling, contact travel, vibration, stored velocity and cleanup. The engine dispatches each linked part before the base. Without original slots the admission check counts live or pending IEnemyProjectile entities. The shaft caps at nine verified boxes. Weapon ordering, drops, destruction graphics and live replay remain unverified. No complete parity claim.
 
 ## Original projectile slots
 
@@ -99,3 +99,28 @@ map with both schedulers. It tests support, extension, release under
 NoClip, the countdown and the final two cleanup passes. Focused tests cover edge depths, facing, fractions, collapse,
 armor states and the source table. These checks do not establish
 whole-scene replay parity or simultaneous contact with several vehicles.
+
+## Release and ceiling effects
+
+- After eight spin steps, $08:C48C calls $08:C6DC. A free small-effect
+  record receives ID 21, the bit's integer X and Y + 20, a zero Y
+  velocity and selector 05. Only a successful reservation queues cue
+  13. $00:F64F dispatches $02:F873. Its update draws, advances the
+  script and retires on culling or the flagged last pose. Unlike the
+  Ganseki Mine caller, this plume stays at the release position.
+- The first masked ceiling hit at $08:C4CC calls $08:C69C independently.
+  Effect 16 starts at the bit's integer X and Y - 12. $00:F61D
+  dispatches $02:F6F6. $02:F717 checks the base's release signal.
+  The mark keeps its position while the bit advances and the hub
+  retracts. It stays through blinking and clears on base release.
+- The existing Drill Waying sheet contains both sequences. $3F:9CA4
+  selects script 05 at $3F:9CFF (poses 5 through 13, two counts each)
+  and script 08 at $3F:9D59 (fixed pose 28). No artwork was changed.
+  The ROM-backed atlas test compares dimensions, origins and every RGBA
+  pixel of all 33 embedded frames to assembly 58, graphics 4F and palette
+  EE from the supplied revision. All 33 matched.
+  The tests check the script bytes, both positions, cue admission, the
+  stationary plume, the last flagged pose, mark cleanup, and zero,
+  one and two free small-effect records. LevelSmoke checks the plume
+  on the four maps under both schedulers. Layer order and the exact
+  image submitted on the retirement frame still need video comparison.

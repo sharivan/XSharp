@@ -505,6 +505,11 @@ internal static class LevelAnimationSmoke
         for (int i = 0; i < 40 && shaft.Hitbox.Height == 16; i++) BaseEngine.RunSingleFrame();
         Require(shaft.Alive && shaft.Hitbox.Height == 32 && shaft.GetPlayerSolidContact(player) == default,
             $"Failed extension or retained contact at {shaft.Origin}.");
+        // $08:C6DC requests selector 05 relative to the bit at release.
+        var smoke = engine.Entities.OfType<XSharp.Enemies.X3.DrillWayingEffect>().Single(e => e.Alive &&
+            e.Visible && e.PixelOrigin == new Vector(x, y - 1));
+        Require(smoke.CurrentAnimation.CurrentFrame is >= 5 and <= 13 && smoke.Velocity == Vector.NULL_VECTOR,
+            $"Unexpected Drill Waying release pose or speed at {smoke.Origin}.");
         var start = body.Origin;
         var hub = engine.Entities.OfType<XSharp.Enemies.X3.DrillWayingPart>().Single(p =>
             p.Role == XSharp.Enemies.X3.DrillWayingPart.Kind.Hub && p.Owner?.Target == body);
@@ -524,7 +529,9 @@ internal static class LevelAnimationSmoke
         Require((!hub.Alive || hub.MarkedToRemove) && shaft.Alive && !shaft.MarkedToRemove, "Wrong hub release pass.");
         BaseEngine.RunSingleFrame();
         Require(!shaft.Alive || shaft.MarkedToRemove, "Shaft outlived its final cleanup pass.");
-        Console.WriteLine($"Drill Waying at {start} supported X, extended, blinked and released its parts in order.");
+        Require(!engine.Entities.OfType<XSharp.Enemies.X3.DrillWayingEffect>().Any(e =>
+            e.Alive && !e.MarkedToRemove && e.PixelOrigin.X == x), "Drill effects survived base cleanup.");
+        Console.WriteLine($"Drill Waying at {start} supported X, emitted smoke, extended and released its parts in order.");
         return 0;
     }
 
