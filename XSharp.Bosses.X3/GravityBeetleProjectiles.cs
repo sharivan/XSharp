@@ -19,10 +19,10 @@ public sealed class GravityBeetleProjectiles
 
     public bool Launch(GravityBeetle body, Body.Projectile? request)
     {
-        if (request is not { Allocated: true } shot || X3BossProjectiles.FreeSlots() == 0 ||
-            !Entity.Engine.Entities.TryCreate<GravityBeetleProjectile>(out var reference))
+        if (request is not { Allocated: true } shot ||
+            !X3BossProjectiles.TryCreate(shot.Origin, out GravityBeetleProjectile actor))
             return false;
-        reference.Target.Launch(body, shot);
+        actor.Launch(body, shot with { Origin = actor.Origin });
         return true;
     }
 

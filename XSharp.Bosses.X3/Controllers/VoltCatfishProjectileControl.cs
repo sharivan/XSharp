@@ -16,7 +16,7 @@ public sealed class VoltCatfishProjectileControl
     public KindId Kind { get; private set; }
     public int Index { get; private set; }
     public Phase State { get; private set; }
-    public Vector Origin { get; private set; }
+    public Vector Origin { get; internal set; }
     public Vector Velocity { get; private set; }
     public bool FacingRight { get; private set; }
     public int Timer { get; private set; }

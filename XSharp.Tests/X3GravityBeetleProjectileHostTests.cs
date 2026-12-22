@@ -72,6 +72,27 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Fact]
+    public void NativeAndLegacyOwnersEachOccupyExactlyOneShotSlot()
+    {
+        engine.UseOriginalObjectSlots = true;
+        var host = new GravityBeetleProjectiles();
+        var slots = SnesObjectPoolController.X3EnemyProjectiles(engine);
+        for (int i = 0; i < 6; i++) Assert.True(slots.Pool.TryAllocate(2000 + i, out _));
+
+        var reserved = engine.Entities.Create<BeetleSlotProbe>().Target;
+        Assert.True(slots.TryReserveUntilDeath(reserved, out _));
+        reserved.Spawn();
+        Assert.False(host.Prepare(default).ProjectilePoolFull);
+
+        var legacy = engine.Entities.Create<BeetleSlotProbe>().Target;
+        legacy.Spawn();
+        Assert.True(host.Prepare(default).ProjectilePoolFull);
+        reserved.Kill();
+        Assert.Equal(2, slots.Pool.FreeCount);
+        Assert.False(host.Prepare(default).ProjectilePoolFull);
+    }
+
+    [Fact]
     public void BeetleSlotsIncludePendingX3ShotsAndReleaseImmediatelyOnKill()
     {
         var host = new GravityBeetleProjectiles();

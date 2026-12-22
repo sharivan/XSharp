@@ -28,7 +28,8 @@ public sealed class ToxicSeahorseProjectile : Enemy, INativeProjectileContact
     public byte NativeProjectileId => Body.ProjectileId;
     public byte? ShieldResponse => (byte)(Control?.Receiver ?? 2);
     public override bool OwnsWeaponCollisionPass => true;
-    public override int ControllerPriority => -1; // $00:D9BB before $00:D9D5.
+    public override int ControllerPriority => CameraEventSlotAddress == 0
+        ? -1 : SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
 
     [Precache]
     internal static void Precache() => Engine.PrecacheEntityAssets<ToxicSeahorseEffect>();
@@ -38,14 +39,10 @@ public sealed class ToxicSeahorseProjectile : Enemy, INativeProjectileContact
 
     private static bool Admit(ToxicSeahorse body, Acid control)
     {
-        if (X3BossProjectiles.FreeSlots() == 0 ||
-            !Engine.Entities.TryCreate<ToxicSeahorseProjectile>(out var reference))
-            return false;
-
-        var actor = reference.Target;
+        if (!X3BossProjectiles.TryCreate(control.Origin, out ToxicSeahorseProjectile actor)) return false;
         actor.owner = Engine.Entities.GetReferenceTo(body);
         actor.Control = control;
-        actor.Origin = control.Origin;
+        control.Origin = actor.Origin;
         actor.Spawn();
         return true;
     }

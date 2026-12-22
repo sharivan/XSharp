@@ -21,19 +21,21 @@ public sealed class CrushCrawfishShot : Enemy, INativeProjectileContact
     public byte NativeProjectileId => CrushCrawfishControl.ProjectileId;
     public byte? ShieldResponse => Control?.Kind == CrushCrawfishProjectile.Claw ? (byte)0x0D : null;
     public override bool OwnsWeaponCollisionPass => true;
-    public override int ControllerPriority => -1;
+    public override int ControllerPriority => CameraEventSlotAddress == 0
+        ? -1 : SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
 
     [Precache]
     internal static void Precache() { } // The body owns the shared sheet.
 
     internal static void Launch(CrushCrawfish body)
     {
-        if (!Engine.Entities.TryCreate<CrushCrawfishShot>(out var reference)) return;
-        var shot = reference.Target;
         var source = body.Control;
+        if (!X3BossProjectiles.TryCreate(source.ProjectileOrigin, out CrushCrawfishShot shot)) return;
         shot.owner = Engine.Entities.GetReferenceTo(body);
         shot.Control = new(source.ProjectileRequest, source.ProjectileOrigin, source.FacingRight,
             source.PlayerAboveMidpointAtWindup);
+        if (shot.CameraEventSlotAddress != 0)
+            shot.Control.Origin += shot.Origin - shot.Origin.RoundToFloor();
         shot.Origin = shot.Control.Origin;
         shot.Spawn();
     }

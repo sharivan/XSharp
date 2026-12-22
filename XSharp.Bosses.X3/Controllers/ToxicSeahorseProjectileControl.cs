@@ -26,7 +26,7 @@ public sealed class ToxicSeahorseProjectileControl
     }
 
     public Phase State { get; private set; }
-    public Vector Origin { get; private set; }
+    public Vector Origin { get; internal set; }
     public Vector Velocity { get; private set; }
     public bool FacingRight { get; private set; }
     public bool Paired { get; private set; }

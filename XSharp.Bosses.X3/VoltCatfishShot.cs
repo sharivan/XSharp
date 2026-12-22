@@ -20,18 +20,19 @@ public sealed class VoltCatfishShot : Enemy, INativeProjectileContact
     public byte NativeProjectileId => VoltCatfishControl.ProjectileId;
     public byte? ShieldResponse => (byte)(Control?.Receiver ?? 0x16);
     public override bool OwnsWeaponCollisionPass => true;
-    public override int ControllerPriority => -1;
+    public override int ControllerPriority => CameraEventSlotAddress == 0
+        ? -1 : SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
 
     [Precache]
     internal static void Precache() { } // The body owns the shared sheet.
 
     internal static bool Launch(VoltCatfish body, VoltCatfishProjectile kind, int index)
     {
-        if (X3BossProjectiles.FreeSlots() == 0 ||
-            !Engine.Entities.TryCreate<VoltCatfishShot>(out var reference)) return false;
-        var shot = reference.Target;
+        if (!X3BossProjectiles.TryCreate(body.Origin, out VoltCatfishShot shot)) return false;
         shot.owner = Engine.Entities.GetReferenceTo(body);
         shot.Control = new(kind, index, body.Origin, body.Control.FacingRight, Draw);
+        if (shot.CameraEventSlotAddress != 0)
+            shot.Control.Origin += shot.Origin - shot.Origin.RoundToFloor();
         shot.Origin = shot.Control.Origin;
         shot.Spawn();
         return true;

@@ -15,7 +15,7 @@ public sealed class CrushCrawfishProjectileControl
     public const int Group = 0x68;
     public KindId Kind { get; private set; }
     public Phase State { get; private set; }
-    public Vector Origin { get; private set; }
+    public Vector Origin { get; internal set; }
     public Vector Velocity { get; private set; }
     public bool FacingRight { get; private set; }
     public bool Visible { get; private set; }

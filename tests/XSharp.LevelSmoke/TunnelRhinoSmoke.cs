@@ -79,6 +79,7 @@ internal static class TunnelRhinoSmoke
         Until(() => boss.Control.State == Phase.Brake, 45, "Did not brake on crossing the midpoint.");
         int brake = frame;
         Require(sounds.Contains(0x72), "Missing brake cue.");
+        if (engine.UseOriginalObjectSlots) CheckContestedSpread();
         Until(() => Shots(Kind.Spread) == 3 && sounds.Contains(0x70), 48, "Missing spread or launch cue.");
         int spread = frame;
         Require(boss.Control.OutstandingDrills == 3, "Missing reservation.");
@@ -144,11 +145,44 @@ internal static class TunnelRhinoSmoke
             string.Join(",", engine.Entities.OfType<TunnelRhinoDrill>().Where(e => e.Alive).Select(e =>
                 $"{e.Owner == boss}/{e.Control.Kind}/{e.Control.Number}/{e.Origin}/{e.Velocity}/{e.Control.Pose}/{e.Visible}"));
 
+        void CheckContestedSpread()
+        {
+            var pool = SnesObjectPoolController.X3EnemyProjectiles(engine).Pool;
+            Require(pool.FreeCount == 8, "Unexpected projectile before the first spread.");
+            using var before = new MemoryStream();
+            using (var writer = new BinaryWriter(before, Encoding.UTF8, true)) engine.Serialize(writer);
+            // Only the fourth record is available. Its prior occupant left both fractions.
+            const int first = 100000;
+            for (int i = 0; i < 8; i++)
+                Require(pool.TryAllocate(first + i, out _), "Cannot reserve the shared projectile bank.");
+            pool.Release(first + 3, (0.25, 0.75));
+            Until(() => Shots(Kind.Spread) != 0, 48, "Failed to use the last shared slot.");
+            Require(Shots(Kind.Spread) == 1 && pool.FreeCount == 0 && boss.Control.OutstandingDrills == 3,
+                $"Unexpected partial spread. Active={Shots(Kind.Spread)}, free={pool.FreeCount}.");
+            var drill = engine.Entities.OfType<TunnelRhinoDrill>().Single(d => d.Alive);
+            Require(drill.Control.Number == 3 && drill.ControllerPriority == -97 &&
+                pool.TryGetOwnedSlot(drill.Index, out var slot) && slot.Address == 0x13D8 &&
+                drill.Origin == slot.ApplyFractions(drill.Origin) && drill.Control.Origin == drill.Origin,
+                $"Wrong first-free drill or stale coordinates at {drill.Origin}.");
+            before.Position = 0;
+            using (var reader = new BinaryReader(before, Encoding.UTF8, true)) engine.Deserialize(reader);
+            frame = brake;
+            player = engine.Player;
+            camera = engine.Camera;
+            boss = engine.Entities.OfType<TunnelRhino>().Single(b => b.Alive);
+            Require(SnesObjectPoolController.X3EnemyProjectiles(engine).Pool.FreeCount == 8,
+                "Test reservations leaked across restore.");
+        }
+
         void CheckSpreadRetirement()
         {
             var drills = engine.Entities.OfType<TunnelRhinoDrill>()
                 .Where(d => d.Alive && d.Owner == boss && d.Control.Kind == Kind.Spread).ToArray();
             Require(drills.Length == 3 && boss.Control.OutstandingDrills == 3, "Incomplete spread at restore.");
+            var slots = SnesObjectPoolController.X3EnemyProjectiles(engine)?.Pool;
+            if (slots != null)
+                Require(slots.FreeCount == 5 && drills.All(d => slots.TryGetOwnedSlot(d.Index, out _)),
+                    "Lost native projectile ownership in the restored spread.");
             int marginTicks = 0;
             for (int i = 0; i < 800; i++)
             {
@@ -161,6 +195,9 @@ internal static class TunnelRhinoSmoke
                 for (int j = 0; j < drills.Length; j++)
                 {
                     var d = drills[j];
+                    if (slots != null)
+                        Require(slots.TryGetOwnedSlot(d.Index, out _) == !previous[j].Removed,
+                            "The physical slot must survive the reservation release dispatch.");
                     if (previous[j].Removed)
                     {
                         Require(!d.Alive || d.MarkedToRemove, "Retired drill kept its slot.");

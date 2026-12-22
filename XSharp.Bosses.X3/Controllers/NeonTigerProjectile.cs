@@ -16,7 +16,7 @@ public sealed class NeonTigerProjectile
     public bool Visible => Kind == NeonTigerProjectileKind.Ray && Contact;
     public NeonTigerProjectileKind Kind { get; private set; }
     public int Angle { get; private set; }
-    public Vector Origin { get; private set; }
+    public Vector Origin { get; internal set; }
     public Vector Velocity { get; private set; }
     public bool Contact { get; private set; }
     public bool Retiring { get; private set; }

@@ -20,18 +20,18 @@ public sealed class NeonTigerShot : Enemy, INativeProjectileContact
     public byte? ShieldResponse => 2;
     public bool ExcludeFromShieldScan => Control?.Kind != NeonTigerProjectileKind.Ray;
     public override bool OwnsWeaponCollisionPass => true;
-    public override int ControllerPriority => -1; // $00:D9BB reads the prior body marker.
+    public override int ControllerPriority => CameraEventSlotAddress == 0
+        ? -1 : SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
 
     [Precache]
     internal static void Precache() { } // Shared sheet and second row belong to the boss.
 
     internal static void Launch(NeonTiger body, NeonTigerProjectile control)
     {
-        if (!Engine.Entities.TryCreate<NeonTigerShot>(out var reference)) return;
-        var shot = reference.Target;
+        if (!X3BossProjectiles.TryCreate(control.Origin, out NeonTigerShot shot)) return;
         shot.owner = Engine.Entities.GetReferenceTo(body);
         shot.Control = control;
-        shot.Origin = control.Origin;
+        control.Origin = shot.Origin;
         shot.Spawn();
     }
 

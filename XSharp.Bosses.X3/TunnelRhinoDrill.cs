@@ -23,18 +23,18 @@ public sealed class TunnelRhinoDrill : Enemy, INativeProjectileContact
     public bool ExcludeFromShieldScan => Control?.Kind == DrillKind.Carry;
     public byte? ShieldResponse => Control?.Kind is DrillKind.Line or DrillKind.Spread ? (byte)0x0D : null;
     public override bool OwnsWeaponCollisionPass => true;
-    public override int ControllerPriority => -1;
+    public override int ControllerPriority => CameraEventSlotAddress == 0
+        ? -1 : SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
 
     [Precache]
     internal static void Precache() { } // The body owns the shared sheet.
 
     internal static void Launch(TunnelRhino body, Drill control)
     {
-        if (!Engine.Entities.TryCreate<TunnelRhinoDrill>(out var reference)) return;
-        var shot = reference.Target;
+        if (!X3BossProjectiles.TryCreate(control.Origin, out TunnelRhinoDrill shot)) return;
         shot.owner = Engine.Entities.GetReferenceTo(body);
         shot.Control = control;
-        shot.Origin = control.Origin;
+        control.Origin = shot.Origin;
         shot.Spawn();
     }
 

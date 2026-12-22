@@ -31,7 +31,8 @@ public sealed partial class GravityBeetleProjectile : Enemy, INativeProjectileCo
     public bool ExcludeFromShieldScan => kind is Body.ShotKind.DashContact or Body.ShotKind.Field;
     public byte? ShieldResponse => 2; // Orb +$28 stays constant through both growth steps.
     public override bool OwnsWeaponCollisionPass => true;
-    public override int ControllerPriority => -1; // $00:D9BB before $00:D9D5.
+    public override int ControllerPriority => CameraEventSlotAddress == 0
+        ? -1 : SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
 
     [Precache]
     internal static void Precache() => Engine.PrecacheEntityAssets<GravityBeetleFieldEffect>();

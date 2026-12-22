@@ -1,3 +1,4 @@
+using XSharp.Bosses.X3;
 using XSharp.Enemies.Common;
 using XSharp.Enemies.X3;
 using XSharp.Engine;
@@ -86,8 +87,11 @@ public partial class CommonEnemyIntegrationTests
         for (int i = 0; i < 8; i++) Assert.True(pool.TryAllocate(2000 + i, out _));
         pool.Release(2007, (0.25, 0.75));
 
+        var boss = new GravityBeetleProjectiles();
+        Assert.False(boss.Prepare(default).ProjectilePoolFull);
         StepSnowRider(rider, 48);
         var pellet = Assert.Single(engine.Entities.OfType<SnowRiderPellet>());
+        Assert.True(boss.Prepare(default).ProjectilePoolFull);
         Assert.True(pool.TryGetOwnedSlot(pellet.Index, out var rear));
         Assert.Equal(0x14D8, rear.Address);
         Assert.Equal(-93, pellet.ControllerPriority);
@@ -103,6 +107,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(engine.Player.Origin.RoundToFloor() + new Vector(0.25, -0.25), pellet.Origin);
         pellet.Kill();
         Assert.Equal(1, pool.FreeCount);
+        Assert.False(boss.Prepare(default).ProjectilePoolFull);
         StepSnowRiderPilot(pilot, 100); // poses 77 and 178
         Assert.Empty(engine.Entities.OfType<EnemyShot>());
         StepSnowRiderPilot(pilot, 1);

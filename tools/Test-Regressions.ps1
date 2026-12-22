@@ -446,7 +446,9 @@ try {
                 if ($option -in 'eagle','penguin-rematch','rangda','boss-handoff') { $arguments += '--original-object-slots' }
                 if ($option -in 'octopus','chameleon' -and $stage -eq 'X1/11') { $arguments += '--original-object-slots' }
                 Invoke-RegressionPhase "enemy-$($stage.Replace('/','-'))-$option" 'dotnet' $arguments
-                if ($option -in 'pararoid-s38','snow-rider','cannon-driver-intro') {
+                if ($option -in 'pararoid-s38','snow-rider','cannon-driver-intro',
+                    'blast-hornet','blizzard-buffalo','gravity-beetle','toxic-seahorse',
+                    'volt-catfish','crush-crawfish','tunnel-rhino','neon-tiger') {
                     Invoke-RegressionPhase "enemy-$($stage.Replace('/','-'))-$option-slots" 'dotnet' ($arguments + '--original-object-slots')
                 }
                 if ($option -in 'flame-stag','wire-sponge') {

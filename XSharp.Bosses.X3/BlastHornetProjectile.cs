@@ -45,7 +45,8 @@ public sealed class BlastHornetProjectile : Enemy, INativeProjectileContact
     }
 
     public override bool OwnsWeaponCollisionPass => true;
-    public override int ControllerPriority => -1; // $00:D9BB precedes the body at $00:D9D5.
+    public override int ControllerPriority => CameraEventSlotAddress == 0
+        ? -1 : SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
 
     [Precache]
     internal static void Precache() { } // The body precaches the shared sheet and sound contexts.

@@ -16,6 +16,40 @@ Spread allocation already adds ±4 to the low X byte in the body. Both diagonals
 
 Line 1 and 2 move vertically for 16 updates, then hold position for 96 without clearing the stored vertical speed until release. Line 3 waits 160. Selector 12 starts on the last wait update. Horizontal speed increases by 64 subpixels per update up to 1024 in magnitude.
 
+## Shared projectile allocation
+
+$02:D8DE scans eight $40-byte records at $1318..$14D8 in ascending order.
+It checks the first word and returns the first free address. The init
+routines write integer coordinates at offsets 5 and 8. The fractions at
+4 and 7 survive $02:D933 and slot reuse. The normal dispatch at $00:DC59
+visits these addresses in order before the boss pass.
+
+| Projectile | Admission or setup in X3 USA |
+| --- | --- |
+| $20 Blizzard Buffalo | $03:CE0A, $03:CE31, $03:CE6D |
+| $21 Blast Hornet | $39:A1A3, $39:A1DC, $39:A213, $39:A26E |
+| $22 Gravity Beetle | $13:F87C, $13:F8A9, $13:F8E4, $13:F922, $13:F949 |
+| $23 Toxic Seahorse | $13:E9DE, $13:E9EF, $13:EA06, $13:EA21 |
+| $24 Crush Crawfish | $03:D5F6, $03:D61C, $03:D630, $03:D644, $03:D664 |
+| $25 Neon Tiger | $13:E403, $13:E41B, $13:E461 |
+| $26 Tunnel Rhino | $3F:EBE3, $3F:EC04, $3F:EC1A, $3F:EC48 |
+| $27 Volt Catfish | $13:F119..F1BF |
+
+With original slots enabled, X3BossProjectiles shares the enemy pool with
+Snow Rider, its pilot, Head Gunner and Crablaster. The actor reserves its
+record before spawning. The death event releases it. Pending or active X3
+shots without a record still reduce the boss budget once. Only actors using
+the shared allocator inherit addresses and fractions. Disabled native slots
+keep the existing local eight-shot budget and ordinary launch coordinates.
+
+$3F:EC1A allocates spread drills in descending order until the first
+failure. $3F:EA7A still sets the owner's $3D to three and requests $70.
+The strict stage 07 test fills seven records and leaves $13D8 with
+fractions $40/$C0. Only drill 3 can spawn. After restoring the unrestricted
+spread, it also checks physical ownership through the final submission
+and across serialization. The mixed Snow Rider regression checks the
+same budget from the Gravity Beetle host before and after pellet removal.
+
 ## Shared projectile visibility
 
 The projectile pass ($00:DC59) runs before the camera update. The line

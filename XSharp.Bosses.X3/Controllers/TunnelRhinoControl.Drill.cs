@@ -30,7 +30,7 @@ public sealed partial class TunnelRhinoControl
 
         public DrillKind Kind { get; private set; }
         public int Number { get; private set; }
-        public Vector Origin { get; private set; }
+        public Vector Origin { get; internal set; }
         public Vector Velocity => (FixedSingle.FromSubpixels(vx), FixedSingle.FromSubpixels(-vy));
         public bool FacingRight => right;
         public bool Initialized => step is Step.Separate or Step.Travel or Step.Embedded or Step.Carry;
@@ -153,7 +153,7 @@ public sealed partial class TunnelRhinoControl
             switch (Kind)
             {
                 case DrillKind.Line:
-                    Origin = (Origin.X + (right ? 46 : -46), AddLow(Origin.Y.Floor(), -8));
+                    Origin += (right ? 46 : -46, AddLow(Origin.Y.Floor(), -8) - Origin.Y.Floor());
                     separate = Number == 3 ? 0 : 16;
                     wait = Number == 3 ? 160 : 96;
                     vy = Number switch { 1 => -256, 2 => 256, _ => 0 };

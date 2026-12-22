@@ -68,7 +68,7 @@ public sealed class BlastHornetProjectiles
 
         for (int index = 0; index < batch.Count; index++)
         {
-            if (!Entity.Engine.Entities.TryCreate<BlastHornetProjectile>(out var reference))
+            if (!X3BossProjectiles.TryCreate(batch.Origin, out BlastHornetProjectile shot))
             {
                 // Only a host-side capacity change after Prepare can make a counted
                 // allocation fail. Balance the bee already deducted by the body.
@@ -76,7 +76,7 @@ public sealed class BlastHornetProjectiles
                     ReturnBee(body.Control.BeesRemaining);
                 break;
             }
-            reference.Target.Launch(body, batch, index);
+            shot.Launch(body, batch with { Origin = shot.Origin }, index);
         }
     }
 }

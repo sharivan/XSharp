@@ -25,7 +25,8 @@ public sealed class BlizzardProjectile : Enemy, INativeProjectileContact
     public byte NativeProjectileId => 0x20;
     public override bool OwnsWeaponCollisionPass => true;
     // X3 $00:D9BB visits this pool before the body at $00:D9D5.
-    public override int ControllerPriority => -1;
+    public override int ControllerPriority => CameraEventSlotAddress == 0
+        ? -1 : SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
 
     [Precache]
     internal static void Precache()
@@ -39,8 +40,7 @@ public sealed class BlizzardProjectile : Enemy, INativeProjectileContact
     public static bool TryLaunch(BlizzardBuffalo body, Body.Projectile shot)
     {
         if (!shot.Allocated) return false;
-        BlizzardProjectile projectile = HasFreeSlot() ? Engine.Entities.Create<BlizzardProjectile>() : null;
-        if (projectile == null)
+        if (!X3BossProjectiles.TryCreate(shot.Origin, out BlizzardProjectile projectile))
         {
             // The body counted this successful request before the host reserved a real actor.
             if (!shot.Beam) body.Control.RetireShard();
@@ -48,7 +48,7 @@ public sealed class BlizzardProjectile : Enemy, INativeProjectileContact
         }
 
         projectile.owner = Engine.Entities.GetReferenceTo(body);
-        projectile.Origin = shot.Origin;
+        shot = shot with { Origin = projectile.Origin };
         if (shot.Beam)
         {
             projectile.Beam = new();
