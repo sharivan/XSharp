@@ -14,6 +14,9 @@ namespace XSharp.Enemies.X3;
 /// <summary>X3 USA projectile 0B, $04:F62B..F767. Both launch paths live for at most 48 updates.</summary>
 public sealed class HeadGunnerShot : ContentEnemy, INativeProjectileContact
 {
+    // $04:F655
+    public override bool IgnoresTriadThunderField => true;
+
     public OriginalGame ProjectileGame => OriginalGame.X3;
     public byte NativeProjectileId => 0x0B;
     public override EnemyDefinition Definition => IsCustom ? HeadGunnerCustomer.Data : HeadGunner.Data;

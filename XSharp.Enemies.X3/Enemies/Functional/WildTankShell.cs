@@ -14,6 +14,9 @@ namespace XSharp.Enemies.X3;
 /// <summary>X3 $04:F8DE..FB22. Enemy projectile $0D shares the tank's assembly.</summary>
 public sealed class WildTankShell : ContentEnemy, INativeProjectileContact, IX3WeaponTarget
 {
+    // $04:F929 and $04:FA3C
+    public override bool IgnoresTriadThunderField => phase == Phase.Flight;
+
     public override EnemyDefinition Definition => WildTank.Data;
     public override bool UsesGenericController => false;
     public OriginalGame ProjectileGame => OriginalGame.X3;

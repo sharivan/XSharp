@@ -85,6 +85,9 @@ public abstract class EarthCommanderSprite : ContentEnemy
 /// <summary>Projectile 03, $04:EB26. Its owner copies the body position each flight tick.</summary>
 public sealed class EarthCommanderRotor : EarthCommanderSprite, INativeProjectileContact
 {
+    // $04:EB4A
+    public override bool IgnoresTriadThunderField => true;
+
     public OriginalGame ProjectileGame => OriginalGame.X3;
     public byte NativeProjectileId => 3;
     public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);

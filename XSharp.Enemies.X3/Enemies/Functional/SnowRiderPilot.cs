@@ -11,6 +11,9 @@ namespace XSharp.Enemies.X3;
 /// <summary>Snow Slider on foot, including the launch after vehicle destruction ($07:DEF9..DF24).</summary>
 public sealed class SnowRiderPilot : ContentEnemy
 {
+    // $07:DF19 and $07:E064
+    public override bool IgnoresTriadThunderField => phase is Phase.Rising or Phase.Falling;
+
     public static EnemyDefinition Data { get; } = new(typeof(SnowRiderPilot),
         new(EnemyMotion.Stationary, EnemyAttack.Horizontal, Health: 9, Damage: 3, Speed: 0, ShotSpeed: 3),
         nativeAnimation: true);

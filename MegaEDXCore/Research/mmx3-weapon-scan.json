@@ -2,11 +2,14 @@
   "schema": "mmx3-weapon-scan-research-v1",
   "rom_sha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
   "rom_sha256": "65B03268AFAC296330E8FF8D60DD0825879E13ED658B37713C034A3BD074F1D7",
-  "scope": "X3 USA player weapon contact routine and selected enemy callers. This subset covers 36 calls in 29 controllers. Each hash covers the listed span of the headerless LoROM.",
+  "scope": "X3 USA player weapon contact routine and selected enemy callers and Triad Thunder receiver flags. This subset covers 36 calls in 29 enemy controllers and eight boss body calls. Each hash covers the listed span of the headerless LoROM.",
   "evidence": [
     "docs/enemies/native/x3-weapon-scan.md",
     "XSharp/Engine/Entities/Enemies/Enemy.cs",
-    "XSharp.Tests/X3WeaponScanTests.cs"
+    "XSharp.Tests/X3WeaponScanTests.cs",
+    "XSharp.Tests/X3TriadReceiverTests.cs",
+    "XSharp/Engine/Entities/Weapons/X3TriadThunderWeapon.cs",
+    "tests/XSharp.LevelSmoke/LevelAnimationSmoke.cs"
   ],
   "symbols": [
     {
@@ -358,6 +361,384 @@
       "bytes": 4,
       "encoding": "65816",
       "description": "WindTurbine calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.FieldGate",
+      "address": "04:CB98",
+      "kind": "Code",
+      "bytes": 10,
+      "encoding": "65816",
+      "description": "Test charged Triad Thunder column $12 and receiver +2F. A nonzero flag skips this slot and resumes at $04:CBB3.",
+      "sha256": "101BD08B3D309D15BB99B13E0A82B135AC571E08D2ECB36358740C886E628F15"
+    },
+    {
+      "name": "WeaponScan.DeVoux.Hang",
+      "address": "07:EA5B",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Clear the flag for the suspended core.",
+      "sha256": "953472F7B63CD6E2C6FE59C3FFA9F66C4B8565D5B874E3103AD653B0AB3734DC"
+    },
+    {
+      "name": "WeaponScan.DeVoux.Immediate",
+      "address": "07:EA68",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Set on immediate descent.",
+      "sha256": "C6DB04024CC4A23F2D757805CF5B131BD955C00293A6F294A75CE00072699620"
+    },
+    {
+      "name": "WeaponScan.DeVoux.Drop",
+      "address": "07:EB41",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Set when the shake completes and the body drops.",
+      "sha256": "C6DB04024CC4A23F2D757805CF5B131BD955C00293A6F294A75CE00072699620"
+    },
+    {
+      "name": "WeaponScan.DeVouxShell.Init",
+      "address": "08:C0B2",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Set on the independent shell record.",
+      "sha256": "C6DB04024CC4A23F2D757805CF5B131BD955C00293A6F294A75CE00072699620"
+    },
+    {
+      "name": "WeaponScan.DrimoleWShot.Drill",
+      "address": "08:BECA",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Clear for the horizontal drill.",
+      "sha256": "953472F7B63CD6E2C6FE59C3FFA9F66C4B8565D5B874E3103AD653B0AB3734DC"
+    },
+    {
+      "name": "WeaponScan.DrimoleWShot.Lob",
+      "address": "08:BEFB",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Set on the lobbed projectile.",
+      "sha256": "C6DB04024CC4A23F2D757805CF5B131BD955C00293A6F294A75CE00072699620"
+    },
+    {
+      "name": "WeaponScan.GansekiCarrier.Init",
+      "address": "3C:AB6D",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Set before branching by deployment.",
+      "sha256": "C6DB04024CC4A23F2D757805CF5B131BD955C00293A6F294A75CE00072699620"
+    },
+    {
+      "name": "WeaponScan.GansekiCarrier.Stationary",
+      "address": "3C:ABD2",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Clear for stationary deployment 2.",
+      "sha256": "953472F7B63CD6E2C6FE59C3FFA9F66C4B8565D5B874E3103AD653B0AB3734DC"
+    },
+    {
+      "name": "WeaponScan.HeadGunnerShot.Init",
+      "address": "04:F655",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Set before choosing the horizontal or ballistic shot.",
+      "sha256": "C6DB04024CC4A23F2D757805CF5B131BD955C00293A6F294A75CE00072699620"
+    },
+    {
+      "name": "WeaponScan.Hotareeca.Init",
+      "address": "3D:F90F",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Set on the swimming body.",
+      "sha256": "C6DB04024CC4A23F2D757805CF5B131BD955C00293A6F294A75CE00072699620"
+    },
+    {
+      "name": "WeaponScan.HotareecaProjectile.First",
+      "address": "3D:FD5E",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Set in the first projectile setup path.",
+      "sha256": "C6DB04024CC4A23F2D757805CF5B131BD955C00293A6F294A75CE00072699620"
+    },
+    {
+      "name": "WeaponScan.HotareecaProjectile.Second",
+      "address": "3D:FDA7",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Set in the second projectile setup path.",
+      "sha256": "C6DB04024CC4A23F2D757805CF5B131BD955C00293A6F294A75CE00072699620"
+    },
+    {
+      "name": "WeaponScan.Tombort.Init",
+      "address": "07:D852",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Set before the hover sequence.",
+      "sha256": "C6DB04024CC4A23F2D757805CF5B131BD955C00293A6F294A75CE00072699620"
+    },
+    {
+      "name": "WeaponScan.VictoroidGrenade.Init",
+      "address": "04:FB78",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Set for the grenade.",
+      "sha256": "C6DB04024CC4A23F2D757805CF5B131BD955C00293A6F294A75CE00072699620"
+    },
+    {
+      "name": "WeaponScan.VictoroidArmor.Init",
+      "address": "04:FBEC",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Clear for the attached armor.",
+      "sha256": "953472F7B63CD6E2C6FE59C3FFA9F66C4B8565D5B874E3103AD653B0AB3734DC"
+    },
+    {
+      "name": "WeaponScan.WildTankShell.Flight",
+      "address": "04:F929",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Set for shell flight.",
+      "sha256": "C6DB04024CC4A23F2D757805CF5B131BD955C00293A6F294A75CE00072699620"
+    },
+    {
+      "name": "WeaponScan.WildTankShell.Plant",
+      "address": "04:FA3C",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Clear at floor contact before weapon dispatch.",
+      "sha256": "953472F7B63CD6E2C6FE59C3FFA9F66C4B8565D5B874E3103AD653B0AB3734DC"
+    },
+    {
+      "name": "WeaponScan.Victoroid.Launch",
+      "address": "07:D6A2",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Set on launch after the jump anticipation pose.",
+      "sha256": "C6DB04024CC4A23F2D757805CF5B131BD955C00293A6F294A75CE00072699620"
+    },
+    {
+      "name": "WeaponScan.Victoroid.Land",
+      "address": "07:D6C6",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Clear on the floor bit before checking the pose end flag.",
+      "sha256": "953472F7B63CD6E2C6FE59C3FFA9F66C4B8565D5B874E3103AD653B0AB3734DC"
+    },
+    {
+      "name": "WeaponScan.Helit.Init",
+      "address": "07:A92C",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Set at body initialization.",
+      "sha256": "C6DB04024CC4A23F2D757805CF5B131BD955C00293A6F294A75CE00072699620"
+    },
+    {
+      "name": "WeaponScan.Helit.Update",
+      "address": "07:A98A",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Set before the action dispatcher.",
+      "sha256": "C6DB04024CC4A23F2D757805CF5B131BD955C00293A6F294A75CE00072699620"
+    },
+    {
+      "name": "WeaponScan.HelitMissile.Init",
+      "address": "04:EF21",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Set for the missile.",
+      "sha256": "C6DB04024CC4A23F2D757805CF5B131BD955C00293A6F294A75CE00072699620"
+    },
+    {
+      "name": "WeaponScan.EarthCommander.Init",
+      "address": "07:9983",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Set at body initialization.",
+      "sha256": "C6DB04024CC4A23F2D757805CF5B131BD955C00293A6F294A75CE00072699620"
+    },
+    {
+      "name": "WeaponScan.EarthCommander.Land",
+      "address": "07:9B18",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Clear after the fall on transition to running.",
+      "sha256": "953472F7B63CD6E2C6FE59C3FFA9F66C4B8565D5B874E3103AD653B0AB3734DC"
+    },
+    {
+      "name": "WeaponScan.EarthCommander.Edge",
+      "address": "07:9B46",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Set when a running actor loses floor support.",
+      "sha256": "C6DB04024CC4A23F2D757805CF5B131BD955C00293A6F294A75CE00072699620"
+    },
+    {
+      "name": "WeaponScan.EarthCommander.Run",
+      "address": "07:9B51",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Clear when supported during running.",
+      "sha256": "953472F7B63CD6E2C6FE59C3FFA9F66C4B8565D5B874E3103AD653B0AB3734DC"
+    },
+    {
+      "name": "WeaponScan.EarthCommanderRotor.Init",
+      "address": "04:EB4A",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Set independently on the rotor.",
+      "sha256": "C6DB04024CC4A23F2D757805CF5B131BD955C00293A6F294A75CE00072699620"
+    },
+    {
+      "name": "WeaponScan.Escanail.Init",
+      "address": "05:B7C8",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Set before orientation is applied.",
+      "sha256": "C6DB04024CC4A23F2D757805CF5B131BD955C00293A6F294A75CE00072699620"
+    },
+    {
+      "name": "WeaponScan.SnowRiderPilot.Init",
+      "address": "07:DE9F",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Clear on initial deployment.",
+      "sha256": "953472F7B63CD6E2C6FE59C3FFA9F66C4B8565D5B874E3103AD653B0AB3734DC"
+    },
+    {
+      "name": "WeaponScan.SnowRiderPilot.Eject",
+      "address": "07:DF19",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Set for the ejected pilot's ascent and descent.",
+      "sha256": "C6DB04024CC4A23F2D757805CF5B131BD955C00293A6F294A75CE00072699620"
+    },
+    {
+      "name": "WeaponScan.SnowRiderPilot.Land",
+      "address": "07:E064",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Clear before selecting the landing pose.",
+      "sha256": "953472F7B63CD6E2C6FE59C3FFA9F66C4B8565D5B874E3103AD653B0AB3734DC"
+    },
+    {
+      "name": "WeaponScan.CarryArmPayload.Init",
+      "address": "04:F7F1",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Store the nonzero object flags before payload release.",
+      "sha256": "C6DB04024CC4A23F2D757805CF5B131BD955C00293A6F294A75CE00072699620"
+    },
+    {
+      "name": "WeaponScan.HangingRock.Init",
+      "address": "3C:AA3A",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Clear despite being suspended. The field can trigger the rock.",
+      "sha256": "953472F7B63CD6E2C6FE59C3FFA9F66C4B8565D5B874E3103AD653B0AB3734DC"
+    },
+    {
+      "name": "WeaponScan.Boss.BlastHornet",
+      "address": "39:9E03",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "BlastHornet checks player weapons after dispatching the current action.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.Boss.BlizzardBuffalo",
+      "address": "03:CA0D",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "BlizzardBuffalo checks player weapons after dispatching the current action.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.Boss.ToxicSeahorse",
+      "address": "13:E64E",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "ToxicSeahorse checks player weapons after dispatching the current action.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.Boss.TunnelRhino",
+      "address": "3F:E7A7",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "TunnelRhino checks player weapons after dispatching the current action.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.Boss.VoltCatfish",
+      "address": "13:EBF9",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "VoltCatfish checks player weapons after dispatching the current action.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.Boss.CrushCrawfish",
+      "address": "03:D1EF",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "CrushCrawfish checks player weapons after dispatching the current action.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.Boss.NeonTiger",
+      "address": "13:DE4D",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "NeonTiger checks player weapons after dispatching the current action.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.Boss.GravityBeetle",
+      "address": "13:F3F7",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "GravityBeetle checks player weapons after dispatching the current action.",
       "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
     }
   ]

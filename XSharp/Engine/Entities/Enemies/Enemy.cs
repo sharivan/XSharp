@@ -492,6 +492,10 @@ public abstract partial class Enemy : Sprite
     /// Explicit Weapon.Hit/Hurt calls retain their normal damage semantics.</summary>
     public virtual bool OwnsWeaponCollisionPass => false;
 
+    /// <summary>X3 $04:CB98 skips the charged Triad Thunder field for marked
+    /// receivers. Its ground bolts and the following weapon slots still qualify.</summary>
+    public virtual bool IgnoresTriadThunderField => false;
+
     protected void CheckOriginalWeapons() => CheckOriginalWeapons(false);
 
     protected void CheckOriginalWeapons(bool stopAfterContact) =>
@@ -544,7 +548,8 @@ public abstract partial class Enemy : Sprite
         }
         return false;
 
-        static bool Eligible(Weapon shot) => shot.Alive && !shot.MarkedToRemove && shot.Shooter == Engine.Player;
+        bool Eligible(Weapon shot) => shot.Alive && !shot.MarkedToRemove && shot.Shooter == Engine.Player &&
+            !(shot is INativeWeaponAttack { WeaponGame: OriginalGame.X3, NativeWeaponIndex: 0x12 } && IgnoresTriadThunderField);
     }
 
     // Multi-region receivers must test the same snapshot in each pass.

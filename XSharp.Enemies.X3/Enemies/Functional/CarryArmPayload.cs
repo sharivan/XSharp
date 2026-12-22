@@ -13,6 +13,9 @@ namespace XSharp.Enemies.X3;
 /// The payload has its own visible frame, damage receiver and independent lifetime.</summary>
 public sealed class CarryArmPayload : ContentEnemy, INativeProjectileContact
 {
+    // $04:F7F1
+    public override bool IgnoresTriadThunderField => true;
+
     internal const int Offset = 24 + 42;
     private const int TargetY = 0x546;
     private enum Delivery { Approach, Align, Lower, Hold, Released }

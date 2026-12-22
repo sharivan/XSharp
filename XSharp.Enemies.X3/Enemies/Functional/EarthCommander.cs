@@ -10,6 +10,9 @@ namespace XSharp.Enemies.X3;
 /// <summary>X3 event 06, $07:995D. The rotor is an independent damage receiver.</summary>
 public sealed class EarthCommander : EarthCommanderSprite
 {
+    // $07:9983, $07:9B18 and $07:9B46..9B51
+    public override bool IgnoresTriadThunderField => phase != Phase.Run || !Landed;
+
     public static EnemyDefinition Data { get; } = new(typeof(EarthCommander),
         new(EnemyMotion.Fly, EnemyAttack.Horizontal, Health: 5, Damage: 2), nativeAnimation: true);
 

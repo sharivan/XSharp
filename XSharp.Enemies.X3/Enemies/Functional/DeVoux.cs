@@ -16,6 +16,9 @@ public enum DeVouxState
 /// <summary>X3 USA event 29, $07:E9EF. Ice and Iwan share the dispatch and differ in stage art.</summary>
 public abstract class DeVoux : ContentEnemy
 {
+    // $07:EA5B, $07:EA68 and $07:EB41
+    public override bool IgnoresTriadThunderField => State is not (DeVouxState.Hanging or DeVouxState.Shaking);
+
     protected static EnemyDefinition CreateDefinition(Type actor)
     {
         var definition = new EnemyDefinition(actor, new(EnemyMotion.Drop, Health: 10, Damage: 2), nativeAnimation: true)

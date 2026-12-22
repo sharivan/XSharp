@@ -28,6 +28,10 @@ public sealed class Victoroid : VictoroidBase
 /// The Customer returns through an additional grenade sequence.</summary>
 public abstract class VictoroidBase : ContentEnemy
 {
+    // $07:D6A2 and $07:D6C6
+    public override bool IgnoresTriadThunderField => action == Action.Jump &&
+        (jumpPhase is 1 or 2 || jumpPhase == 3 && !Landed);
+
     private enum Action { Wait, Ready, FireArm, Special, Jump }
     private Action action;
     private int age, arm, step, pose, poseAge;

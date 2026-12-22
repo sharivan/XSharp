@@ -14,6 +14,9 @@ namespace XSharp.Enemies.X3;
 /// to two missile releases, animation-driven reloading and an accelerating exit.</summary>
 public sealed class Helit : OriginalAnimatedEnemy
 {
+    // $07:A92C and $07:A98A
+    public override bool IgnoresTriadThunderField => true;
+
     public static EnemyDefinition Data { get; } = new(typeof(Helit),
         new(EnemyMotion.Fly, EnemyAttack.Horizontal, Health: 5, Damage: 2, Burst: 2), nativeAnimation: true)
     {
@@ -257,6 +260,9 @@ public sealed class Helit : OriginalAnimatedEnemy
 /// variant. Normal missiles select lateral motion without moving on the turn tick.</summary>
 internal sealed class HelitMissile : OriginalAnimatedEnemy, INativeProjectileContact
 {
+    // $04:EF21
+    public override bool IgnoresTriadThunderField => true;
+
     public OriginalGame ProjectileGame => OriginalGame.X3;
     public byte NativeProjectileId => 8;
     public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);

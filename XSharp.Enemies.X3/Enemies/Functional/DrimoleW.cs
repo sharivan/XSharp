@@ -275,6 +275,9 @@ public sealed class DrimoleWFragment : X3ShatterPiece
 /// <summary>X3 USA $08:BE75. Projectile 07 shares its owner's sheet and remains independent after launch.</summary>
 public sealed class DrimoleWShot : ContentEnemy, INativeProjectileContact, IX3WeaponTarget
 {
+    // $08:BECA and $08:BEFB
+    public override bool IgnoresTriadThunderField => Lobbed;
+
     public override EnemyDefinition Definition => DrimoleW.Data;
     public override bool UsesGenericController => false;
     public override int ControllerAge => age;

@@ -19,6 +19,9 @@ public enum GansekiCarrierDeployment
 /// <summary>X3 event $35, $3C:AB43. The patrol and the diving pass carry different mines.</summary>
 public sealed class GansekiCarrier : ContentEnemy, IX3WeaponTarget
 {
+    // $3C:AB6D and $3C:ABD2
+    public override bool IgnoresTriadThunderField => Deployment != GansekiCarrierDeployment.Stationary;
+
     public static EnemyDefinition Data { get; } = new(typeof(GansekiCarrier),
         new(EnemyMotion.Fly, EnemyAttack.Spawn, Health: 12, Damage: 4,
             Speed: 0.5, Range: 128, ShotSpeed: 3, ChildType: typeof(GansekiMine)), nativeAnimation: true)

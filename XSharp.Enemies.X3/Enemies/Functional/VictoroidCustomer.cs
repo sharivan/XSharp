@@ -101,6 +101,9 @@ public sealed class VictoroidCustomer : VictoroidBase
 /// <summary>Projectile $0E, grenade branch at $04:FB56, $04:FC67.</summary>
 public sealed class VictoroidGrenade : ContentEnemy, INativeProjectileContact
 {
+    // $04:FB78
+    public override bool IgnoresTriadThunderField => true;
+
     public override EnemyDefinition Definition => VictoroidCustomer.Data;
     public override bool UsesGenericController => false;
     public OriginalGame ProjectileGame => OriginalGame.X3;

@@ -10,6 +10,9 @@ namespace XSharp.Enemies.X3;
 /// <summary>X3 projectile 13, attached receiver at $08:C098.</summary>
 public sealed class DeVouxShell : Enemy, INativeProjectileContact
 {
+    // $08:C0B2
+    public override bool IgnoresTriadThunderField => true;
+
     public override OriginalGame SoundGame => OriginalGame.X3;
     public OriginalGame ProjectileGame => OriginalGame.X3;
     public byte NativeProjectileId => 0x13;

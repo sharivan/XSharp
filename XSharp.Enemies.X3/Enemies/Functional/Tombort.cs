@@ -15,6 +15,9 @@ namespace XSharp.Enemies.X3;
 /// in the number of player shots during the traverse.</summary>
 public sealed class Tombort : ContentEnemy, IPlayerSolidContactSource
 {
+    // $07:D852
+    public override bool IgnoresTriadThunderField => true;
+
     public static EnemyDefinition Data { get; } = new(typeof(Tombort),
         new(EnemyMotion.Fly, EnemyAttack.Spread, Health: 18, Damage: 6, Speed: 2, Burst: 3), nativeAnimation: true)
     {

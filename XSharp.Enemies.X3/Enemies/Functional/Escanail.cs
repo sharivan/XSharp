@@ -15,6 +15,9 @@ namespace XSharp.Enemies.X3;
 /// one-pixel descent, quarter-pixel ascent and shell-loss platform behavior.</summary>
 public sealed class Escanail : OriginalAnimatedEnemy
 {
+    // $05:B7C8
+    public override bool IgnoresTriadThunderField => true;
+
     public static EnemyDefinition Data { get; } = new(typeof(Escanail), new(EnemyMotion.Fly, Health: 63, Damage: 1, Speed: 0), nativeAnimation: true)
     {
         PlacementParameters = (variant, origin) => new { Origin = origin, ReversedWall = (variant & 0xF0) != 0 }

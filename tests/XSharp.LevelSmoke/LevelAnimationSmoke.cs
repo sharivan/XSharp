@@ -764,6 +764,7 @@ internal static class LevelAnimationSmoke
         var player = engine.Player;
         player.GodMode = true;
         var layout = engine.World.ForegroundLayout;
+        engine.TryUnlockWeapon(BaseEngine.TriadThunderWeaponId);
         Require(engine.TrySelectWeapon(BaseEngine.TriadThunderWeaponId), "Triad Thunder unavailable.");
         foreach (var (x, y, floor) in new[] { (1912, 1864, 1968), (3464, 888, 928) })
         {

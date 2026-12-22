@@ -13,6 +13,9 @@ namespace XSharp.Enemies.X3;
 /// <summary>X3 projectile $30, $3D:FCEA..FF1D. Uses Hotareeca's shared assembly.</summary>
 public sealed class HotareecaProjectile : ContentEnemy, INativeProjectileContact
 {
+    // $3D:FD5E and $3D:FDA7
+    public override bool IgnoresTriadThunderField => true;
+
     public override EnemyDefinition Definition => Hotareeca.Data;
     public override bool UsesGenericController => false;
     public override bool OwnsPlayerCollisionPass => true;

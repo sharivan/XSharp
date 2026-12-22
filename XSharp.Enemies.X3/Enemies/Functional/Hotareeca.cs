@@ -15,6 +15,9 @@ namespace XSharp.Enemies.X3;
 /// <summary>X3 $3D:F884..FCE9. Room events enter from below the camera.</summary>
 public sealed class Hotareeca : ContentEnemy
 {
+    // $3D:F90F
+    public override bool IgnoresTriadThunderField => true;
+
     public static EnemyDefinition Data { get; } = new(typeof(Hotareeca),
         new(EnemyMotion.Swim, EnemyAttack.Aimed, Health: 32, Damage: 2), nativeAnimation: true);
 

@@ -215,7 +215,8 @@ public sealed class X3TriadThunderWeapon : X3SpecialWeapon, INativeWeaponAttack,
     protected override FixedSingle GetBaseDamage() => X3BusterDamageData.Common(NativeWeaponIndex);
     protected override Box GetHitbox() => arc?.Hitbox ?? field?.Hitbox ?? ground?.Hitbox ?? new Box((0, 0), (-13, -15), (13, 15));
     protected override Box GetCollisionBox() => Actor == 0x0F ? new((0, 0), (-2, -2), (2, 2)) : GetHitbox();
-    public override bool CanHit(Enemy enemy) => Damage > 0 && X2BusterControl.Intersects(Hitbox, enemy.Hitbox);
+    public override bool CanHit(Enemy enemy) => Damage > 0 &&
+        (Actor != 0x12 || !enemy.IgnoresTriadThunderField) && X2BusterControl.Intersects(Hitbox, enemy.Hitbox);
     protected override void OnStartTouch(Entity entity) { if (entity is Enemy enemy && CanHit(enemy)) Hit(enemy); }
     protected override void OnTouching(Entity entity) { if (entity is Enemy enemy && CanHit(enemy)) Hit(enemy); }
     protected override void DoPhysics() { }
