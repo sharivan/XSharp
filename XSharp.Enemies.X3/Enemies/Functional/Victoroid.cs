@@ -82,7 +82,7 @@ public abstract class VictoroidBase : ContentEnemy
     private bool AttachLegacyAnimation() =>
         X3LegacyAnimation.Attach(this, GetConfigurationValue<object?>, SetConfigurationValue<object>);
 
-    private void InitializeBody()
+    protected void InitializeBody()
     {
         age = arm = step = jumpPhase = 0;
         Velocity = Vector.NULL_VECTOR;
@@ -258,9 +258,6 @@ public abstract class VictoroidBase : ContentEnemy
 
     protected void ShootHorizontal(int armIndex)
     {
-        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
-            return;
-
         // $06:C143..C15A. The special muzzle has an asymmetric pivot.
         int sign = Direction.GetHorizontalSignal();
         Vector offset = armIndex switch
@@ -269,9 +266,8 @@ public abstract class VictoroidBase : ContentEnemy
             1 => (40 * sign, -2),
             _ => (sign < 0 ? -5 : 4, -17)
         };
-        VictoroidBullet bullet = Engine.Entities.Create<VictoroidBullet>();
+        if (!X3ProjectileSlots.TryCreate(Origin.RoundToFloor() + offset, out VictoroidBullet bullet)) return;
         bullet.Configure(Definition, Direction, IsCustomer);
-        bullet.Origin = new Vector(Origin.X.Floor(), Origin.Y.Floor()) + offset;
         bullet.Spawn();
         PlayNativeSound(0x2E, "Victoroid horizontal shot");
     }
@@ -286,6 +282,9 @@ public sealed class VictoroidBullet : Enemy, INativeProjectileContact
 {
     public OriginalGame ProjectileGame => OriginalGame.X3;
     public byte NativeProjectileId => 0x0E;
+    public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
+    protected override bool AutomaticallyRetireOffscreen => CameraEventSlotAddress == 0;
+    private bool retiring;
     private bool customer;
     private Direction facing;
     private int lifetime, age;
@@ -333,12 +332,21 @@ public sealed class VictoroidBullet : Enemy, INativeProjectileContact
     protected override void OnThink()
     {
         base.OnThink();
+        if (!X3ProjectileSlots.BeginPass(this, CameraEventSlotAddress, retiring)) return;
         Origin += Velocity;
         age++;
         SetCurrentAnimationByName("Original", 27 + (age / 2 & 1));
         Animating = false;
-        if (age == lifetime)
-            Kill();
+        // $04:FC91 moves before $04:FD2F decrements. CMP $10 reads
+        // the attributes (bit $20 set at $00:B26C), not an immediate 16.
+        int remaining = lifetime - age;
+        if (remaining == 0)
+            X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
+        else
+        {
+            int period = remaining >= 48 ? 1 : remaining >= 32 ? 2 : 8;
+            Visible = remaining % period == 0 && X3ProjectileSlots.InDrawWindow(Origin);
+        }
     }
 
     protected override Box GetHitbox() => new(-7, -3, 14, 6); // $06:D29F

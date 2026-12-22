@@ -19,6 +19,9 @@ public sealed class GansekiCarrierShot : ContentEnemy, INativeProjectileContact
     public byte NativeProjectileId => 0x18;
     public Direction Facing { get; set; }
 
+    public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
+    protected override bool AutomaticallyRetireOffscreen => CameraEventSlotAddress == 0;
+    private bool retiring;
     private int age;
 
     [Precache]
@@ -51,16 +54,20 @@ public sealed class GansekiCarrierShot : ContentEnemy, INativeProjectileContact
 
     protected override void UpdateController()
     {
+        if (!X3ProjectileSlots.BeginPass(this, CameraEventSlotAddress, retiring)) return;
+        // $08:CA72 submits before the timer test. A missed submission alone
+        // does not retire a moving carrier shot.
+        if (CameraEventSlotAddress != 0) Visible = X3ProjectileSlots.InDrawWindow(Origin);
         if (++age == 60)
         {
-            Kill();
+            Retire();
             return;
         }
         Origin += Velocity;
         var leadingEdge = Origin + (8 * Facing.GetHorizontalSignal(), 0);
         var map = Engine.World.ForegroundLayout.GetMapFrom(leadingEdge + Consts.WORLD_OFFSET);
         if (map?.CollisionData.IsSolid() == true)
-            Kill();
+            Retire();
     }
 
     protected override void DoPhysics()
@@ -71,10 +78,75 @@ public sealed class GansekiCarrierShot : ContentEnemy, INativeProjectileContact
     protected override void OnContactDamage(Player player)
     {
         base.OnContactDamage(player);
-        Kill();
+        Retire();
+    }
+
+    private void Retire()
+    {
+        bool submitted = CameraEventSlotAddress != 0 && Visible;
+        X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
+        if (submitted) Visible = true;
     }
 
     protected override void DropItems()
     {
     }
+}
+
+/// <summary>Projectile 18 variant 1, $08:CAB9. Selectors 8..12 use the
+/// existing second layer of the carrier assembly, without player contact.</summary>
+public sealed class GansekiCarrierAttachment : ContentEnemy, INativeProjectileContact
+{
+    public override EnemyDefinition Definition => GansekiCarrier.Data;
+    public override bool UsesGenericController => false;
+    public OriginalGame ProjectileGame => OriginalGame.X3;
+    public byte NativeProjectileId => 0x18;
+    public bool ExcludeFromShieldScan => true;
+    public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
+    public EntityReference<GansekiCarrier> Owner { get; set; }
+    public int FirstFrame { get; set; }
+    private int retractTicks = -1;
+    private bool retiring;
+
+    [Precache]
+    internal static void Precache() { }
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        SpawnFacedToPlayer = false;
+        SetAnimationNames("Original");
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        KillOnOffscreen = CheckTouchingEntities = Visible = false;
+        HitResponse = HitResponse.IGNORE;
+        ContactDamage = 0;
+        if (Owner?.Target is { } owner) Direction = owner.Direction;
+        SetCurrentAnimationByName("Original", FirstFrame);
+        Animating = false;
+    }
+
+    internal void Retract() => retractTicks = 0;
+
+    protected override void UpdateController()
+    {
+        if (!X3ProjectileSlots.BeginPass(this, CameraEventSlotAddress, retiring)) return;
+        if (Owner?.Target is not { Alive: true, MarkedToRemove: false })
+        {
+            X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
+            return;
+        }
+
+        Visible = X3ProjectileSlots.InDrawWindow(Origin);
+        if (retractTicks < 0) return;
+        int frame = FirstFrame + ++retractTicks / 6;
+        if (frame >= 15) retractTicks = -1;
+        SetCurrentAnimationByName("Original", frame);
+        Animating = false;
+    }
+
+    protected override void DoPhysics() { }
 }

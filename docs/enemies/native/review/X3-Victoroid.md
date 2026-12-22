@@ -22,10 +22,20 @@ the existing Victoroid sheet are the sources for this controller.
   updates. The older projectile review established that the small grenade
   image existed, but the normal actor never selects the grenade action.
 
+With original slots enabled, $07:D784 requests one record for each release
+and omits the sound on failure. $04:FC22 bypasses the early submission and
+lifetime checks for horizontal shots. $04:FD2F decrements after moving and
+omits the zero pose. Counts 48 and above submit every update and 32 through
+47 submit on even values. The bytes C5 10 compare against direct page +10.
+$00:B26C sets bit $20 in the loaded attributes, so counts below 32 submit
+every eighth update for the ordinary and mirrored poses. The next mode 4 pass
+returns the record. `X3CarrierVictoroidSlotTests` checks both lifetimes and
+the Customer blink sequence in both directions.
+
 The focused integration cases check both facings, the first release boundary,
 recovery, muzzle changes, bullet poses, velocity, lifetime and charged versus
 normal shot gating. The Customer tests cover the additional sequence.
-Shared engine adapters still handle terrain, allocation, death and weapon
-damage. Native flash cadence, the Customer auxiliary damage receiver, death
+Shared engine adapters still handle terrain, death and weapon
+damage. Native damage flash cadence, death
 effects and full-scene timing have not been verified. No live capture or
 runtime parity is claimed.

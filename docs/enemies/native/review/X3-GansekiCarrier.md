@@ -15,4 +15,22 @@ The supplied stage 00 uses the dive and stage 13 uses stationary guns. Unknown p
 - Stage 07 load set 0 lists graphics $AC and palette $014C at $08:8D0A. Events $33 and $34 share assembly $84 and graphics $AC. The separately catalogued Boulder event $39 uses $97 and $BD. The standalone rock below the rider on the supplied XSharp/Assets/Sprites/Enemies/X3/enemies1.png sheet occupies a 48 by 48 rectangle beginning at (2, 789). The child uses that existing pose and its eight foreground colors. No additional graphics were generated. The association is based on the shared resource, dimensions and appearance, without a pixel comparison to the original.
 - The carrier takes the empty branch at $3C:ABE8 if the sheet is missing or allocation fails. The new child is only for this carried form. Independently placed $33 objects and the $34 rider require their own controllers and registration.
 
-The focused GansekiCarrier regressions cover the placement branches, mine and rock tracking, the 71/72 release boundary, impact, all rock blink counts, turn and firing boundaries, recoil poses, reloads, projectile expiry and wall contact, descent, ascent and replacement. Terrain uses engine point probes. Native slot pressure and ordering, contact and weapon responses, visual attachments, exhaust, debris, drops and full-scene parity remain unverified.
+## Shared projectile records
+
+$3C:AFE6 asks for variant 1 of projectile $18. The attachment is also
+present in ordinary play. Only the eight-record limit, retained fractions
+and native scheduling require `--original-object-slots` for this helper.
+It uses selector 8 for a mine, 9 for a rock and 12 for a stationary gun.
+An empty patrol has no attachment. The dive checks for failure at $3C:AE98
+and aborts. The stationary gun continues its cycle even when allocation fails.
+$3C:B160 updates the attachment after movement. $08:CAB9 checks the owner and
+retracts through selectors 10 or 11 to 12. The existing assembly frames
+11 through 15 and their six-tick transitions come from $3F:A399..A3C6.
+
+The moving variant competes with that attachment. $08:CA72 submits before the
+timer test. A missed draw does not cancel a shot. $08:CB04 releases the record
+on the following dispatch. `X3CarrierVictoroidSlotTests` checks the two variants,
+zero through two available records, failed launches, retraction and cleanup.
+These are controller tests. Original video and the trailing effects remain open.
+
+The focused GansekiCarrier regressions cover the placement branches, mine and rock tracking, the 71/72 release boundary, impact, all rock blink counts, turn and firing boundaries, recoil poses, reloads, projectile expiry and wall contact, descent, ascent and replacement. Terrain uses engine point probes. Cargo slot pressure, contact and weapon responses, exact attachment alignment, exhaust, debris, drops and full-scene parity remain unverified.

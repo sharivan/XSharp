@@ -19,11 +19,25 @@ owns the first three volleys, facing, horizontal projectile and recovery.
   `$04:FC67` calls `$02:D7C2` before terrain and contact tests, so the
   first displacement is 3.75 pixels up. The grenade has no item drop.
 
+$07:D7DA allocates projectile 0E variant 4. The receiver protects the body
+in both modes, using one of eight records with `--original-object-slots`.
+It is an invisible receiver with 10 HP, receiver index 02 and bounds at
+$06:D2A9. The body keeps contact damage and skips its own weapon scan while
+armored. $04:FCD5 starts 96 destruction updates. $04:FD18 clears the body
+variant and dispatcher, and the receiver frees its record one pass later.
+If the initial allocation fails, the host keeps the body damageable without
+an auxiliary receiver. The original stale pointer case is unverified.
+
+$07:D723 only requests sound 42 on success. $07:D61F consumes even a failed
+launch. $04:FC22 checks the grenade at its pre-motion position against both
+the 32-pixel draw margin and the 64-pixel live margin.
+`X3CarrierVictoroidSlotTests` covers failed launches, retained fractions,
+the next port, the two margins and armor loss.
+
 The focused tests cover release markers, both facings, alternating launch
 ports, the special shot latch, recovery, the first flight update, apex
 and terrain contact. They are source-derived tests without a movie comparison.
 Player +2F at `$0A07` is approximated from the engine's jump, ascent,
-fall and hurt states (`$04:A702`, `$04:9D92`, `$04:D081`). The native
-melee helper, uncommon player states, exact collision order, weapon
-receiver 0D damage, projectile allocation pressure and death effect
-timing remain outside this review.
+fall and hurt states (`$04:A702`, `$04:9D92`, `$04:D081`). Uncommon player states,
+exact collision order, receiver 0D damage, armor debris, palette transitions
+and death effect timing remain open.

@@ -800,13 +800,17 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         }
         // Native approaches, reloads and windups are actor-specific, rather than
         // the old generic brain's universal 24-update attack timer.
-        for (int i = 0; i < 360 && !engine.Entities.OfType<Sprite>().Any(e => e != enemy && e is not Player); i++)
+        // The armor receiver and the carrier mount exist before any attack.
+        // Require the actual bullet or payload even if a helper already spawned.
+        bool IsAttack(Sprite candidate) => candidate != enemy &&
+            candidate is not (Player or XSharp.Enemies.X3.GansekiCarrierAttachment or XSharp.Enemies.X3.VictoroidArmor);
+        for (int i = 0; i < 360 && !engine.Entities.OfType<Sprite>().Any(IsAttack); i++)
         {
             enemy.PreThink();
             enemy.DoFrame();
             enemy.PostThink();
         }
-        var emitted = engine.Entities.OfType<Sprite>().Where(e => e != enemy && e is not Player).ToArray();
+        var emitted = engine.Entities.OfType<Sprite>().Where(IsAttack).ToArray();
         Assert.True(emitted.Length != 0, $"{type.Name} did not emit: origin={enemy.Origin}, landed={enemy.Landed}, velocity={enemy.Velocity}, " +
             string.Join(", ", type.GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)
                 .Where(field => field.FieldType.IsPrimitive || field.FieldType.IsEnum).Select(field => $"{field.Name}={field.GetValue(enemy)}")));

@@ -2,6 +2,7 @@ using XSharp.Enemies.Common;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -14,7 +15,8 @@ public sealed class VictoroidCustomer : VictoroidBase
     public static EnemyDefinition Data { get; } = new(typeof(VictoroidCustomer),
         new(EnemyMotion.Stationary, EnemyAttack.Horizontal, Health: 30, Damage: 8), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
-    protected override bool IsCustomer => true;
+    protected override bool IsCustomer => !armorLost;
+    private bool armorLost;
     private bool firedUpperShot;
 
     [Precache]
@@ -23,12 +25,28 @@ public sealed class VictoroidCustomer : VictoroidBase
         EnemyDefinition.Precache(Data);
         Engine.CallPrecacheAction<VictoroidBullet>();
         Engine.CallPrecacheAction<VictoroidGrenade>();
+        Engine.CallPrecacheAction<VictoroidArmor>();
     }
 
     protected override void OnSpawn()
     {
+        armorLost = false;
         base.OnSpawn();
         firedUpperShot = false;
+        // $07:D478 requests the auxiliary receiver once, before the first volley.
+        if (X3ProjectileSlots.TryCreate(Origin, out VictoroidArmor armor))
+        {
+            armor.Owner = Engine.Entities.GetReferenceTo(this);
+            armor.Spawn();
+            HitResponse = HitResponse.IGNORE;
+        }
+    }
+
+    internal void LoseArmor()
+    {
+        armorLost = true;
+        HitResponse = HitResponse.ACCEPT;
+        InitializeBody();
     }
 
     protected override void UpdateSpecialAttack()
@@ -63,16 +81,14 @@ public sealed class VictoroidCustomer : VictoroidBase
 
     private void LaunchGrenade()
     {
-        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8) return;
-
         // $07:D723 indexes $06:C133 before decrementing the remaining count.
         // Aim uses the integer body X, independent of the alternating port.
         int x = Origin.X.Floor();
         int offset = (ShotsRemaining & 1) == 0 ? 2 : 14;
         int dx = (Engine.Player?.Origin.X.Floor() ?? x) - x;
         var velocityX = FixedSingle.FromSubpixels(unchecked((short) (dx * 8)));
-        VictoroidGrenade shot = Engine.Entities.Create<VictoroidGrenade>();
-        shot.Origin = new Vector(x + Direction.GetHorizontalSignal() * offset, Origin.Y.Floor() - 26);
+        var muzzle = new Vector(x + Direction.GetHorizontalSignal() * offset, Origin.Y.Floor() - 26);
+        if (!X3ProjectileSlots.TryCreate(muzzle, out VictoroidGrenade shot)) return;
         shot.Facing = Direction;
         shot.LaunchVelocity = new Vector(velocityX, -4);
         shot.Spawn();
@@ -87,6 +103,9 @@ public sealed class VictoroidGrenade : ContentEnemy, INativeProjectileContact
     public override bool UsesGenericController => false;
     public OriginalGame ProjectileGame => OriginalGame.X3;
     public byte NativeProjectileId => 0x0E;
+    public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
+    protected override bool AutomaticallyRetireOffscreen => CameraEventSlotAddress == 0;
+    private bool retiring;
     public Direction Facing { get; set; }
 
     [Precache]
@@ -124,6 +143,17 @@ public sealed class VictoroidGrenade : ContentEnemy, INativeProjectileContact
 
     protected override void UpdateController()
     {
+        if (!X3ProjectileSlots.BeginPass(this, CameraEventSlotAddress, retiring)) return;
+        // $04:FC22 submits the previous position, then checks the wider live area.
+        if (CameraEventSlotAddress != 0)
+        {
+            Visible = X3ProjectileSlots.InDrawWindow(Origin);
+            if (!Visible && !X3ProjectileSlots.InDrawWindow(Origin, 64))
+            {
+                X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
+                return;
+            }
+        }
         // $02:D7C2 applies gravity before advancing the position.
         Velocity += new Vector(0, FixedSingle.FromSubpixels(0x40));
         base.DoPhysics();
@@ -151,13 +181,80 @@ public sealed class VictoroidGrenade : ContentEnemy, INativeProjectileContact
 
     private void Detonate()
     {
-        if (MarkedToRemove) return;
+        if (MarkedToRemove || retiring) return;
         OnExplode();
-        Kill();
+        X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
     }
 
     protected override void DropItems()
     {
         // Projectile destruction does not use the body drop table.
+    }
+}
+
+/// <summary>Projectile 0E, variant 4. The Customer body handles touch damage.
+/// The invisible receiver occupies its own record through armor destruction.</summary>
+public sealed class VictoroidArmor : ContentEnemy, INativeProjectileContact
+{
+    public override EnemyDefinition Definition => VictoroidCustomer.Data;
+    public override bool UsesGenericController => false;
+    public OriginalGame ProjectileGame => OriginalGame.X3;
+    public byte NativeProjectileId => 0x0E;
+    public bool ExcludeFromShieldScan => true;
+    public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
+    public EntityReference<VictoroidCustomer> Owner { get; set; }
+    private int countdown;
+    private bool retiring;
+
+    [Precache]
+    internal static void Precache() { }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        KillOnOffscreen = Visible = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        HitResponse = HitResponse.ACCEPT;
+        Health = 10;
+        ContactDamage = 0;
+    }
+
+    protected override Box GetHitbox() => new(-19, -34, 38, 50); // $06:D2A9
+    protected override void DoPhysics() { }
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        X3EnemyDamage.TryReceiver02(attacker, damage, out var value) ? value : base.GetWeaponDamage(attacker, damage);
+
+    protected override void OnDeath()
+    {
+        // A direct engine removal can bypass the native destruction timer.
+        if (!retiring && Owner?.Target is { Alive: true, MarkedToRemove: false, IgnoreShots: true } owner)
+            owner.LoseArmor();
+        base.OnDeath();
+    }
+
+    protected override bool OnBreak()
+    {
+        // $04:FCD5 enters the destruction phase without freeing the record.
+        countdown = 96;
+        CheckTouchingEntities = false;
+        return false;
+    }
+
+    protected override void UpdateController()
+    {
+        if (retiring)
+        {
+            Kill();
+            return;
+        }
+        if (FrameCounter == 0) return;
+        if (Owner?.Target is not { Alive: true, MarkedToRemove: false } owner)
+            X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
+        else if (countdown > 0 && --countdown == 0)
+        {
+            // $04:FD18 clears the variant and resets the body dispatcher.
+            owner.LoseArmor();
+            X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
+        }
     }
 }

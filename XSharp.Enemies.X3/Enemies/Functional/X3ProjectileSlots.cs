@@ -44,12 +44,12 @@ internal static class X3ProjectileSlots
         return true;
     }
 
-    internal static bool InDrawWindow(Vector origin)
+    internal static bool InDrawWindow(Vector origin, int margin = 32)
     {
         var engine = Entity.Engine;
         var camera = engine.Camera;
         return camera == null || X3WeaponArea.Contains(origin, engine.WorldCameraLeftTop,
-            camera.Width.Floor(), camera.Height.Floor());
+            camera.Width.Floor(), camera.Height.Floor(), margin);
     }
 
     internal static void Retire(Enemy shot, ushort slot, ref bool retiring)

@@ -50,6 +50,7 @@ public sealed class GansekiCarrier : ContentEnemy
 
     private Phase phase;
     private EntityReference<Enemy> cargo;
+    private EntityReference<GansekiCarrierAttachment> attachment;
     private Vector anchor;
     private int age, timer, animationTick;
     private bool longReload, firstPatrolShot, stationaryShot;
@@ -58,6 +59,7 @@ public sealed class GansekiCarrier : ContentEnemy
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+        Engine.CallPrecacheAction<GansekiCarrierAttachment>();
         Engine.CallPrecacheAction<GansekiCarrierShot>();
         Engine.CallPrecacheAction<GansekiCarrierRock>();
     }
@@ -73,6 +75,7 @@ public sealed class GansekiCarrier : ContentEnemy
     {
         base.OnSpawn();
         anchor = Origin;
+        attachment = null;
         cargo = null;
         age = timer = animationTick = 0;
         longReload = firstPatrolShot = true;
@@ -83,6 +86,7 @@ public sealed class GansekiCarrier : ContentEnemy
         switch (Deployment)
         {
             case GansekiCarrierDeployment.Stationary:
+                Attach(15);
                 BeginReload(1);
                 break;
             case GansekiCarrierDeployment.Dive:
@@ -94,7 +98,7 @@ public sealed class GansekiCarrier : ContentEnemy
                 Pose(0);
                 break;
             case GansekiCarrierDeployment.MinePatrol:
-                LoadMine(GansekiMineDeployment.CarriedDrop);
+                if (LoadMine(GansekiMineDeployment.CarriedDrop)) Attach(11);
                 BeginPatrol();
                 break;
             case GansekiCarrierDeployment.RockPatrol:
@@ -106,6 +110,7 @@ public sealed class GansekiCarrier : ContentEnemy
                     rock.Origin = PayloadOrigin;
                     rock.Spawn();
                     cargo = Engine.Entities.GetReferenceTo<Enemy>(rock);
+                    Attach(12);
                 }
                 BeginPatrol();
                 break;
@@ -158,6 +163,17 @@ public sealed class GansekiCarrier : ContentEnemy
     }
 
     private Vector PayloadOrigin => new(Origin.X.Floor(), Origin.Y.Floor() + 16);
+
+    // $3C:AFE6 allocates projectile 18 variant 1 even for a stationary gun.
+    private bool Attach(int frame)
+    {
+        if (!X3ProjectileSlots.TryCreate(Origin, out GansekiCarrierAttachment mount)) return false;
+        mount.Owner = Engine.Entities.GetReferenceTo(this);
+        mount.FirstFrame = frame;
+        mount.Spawn();
+        attachment = Engine.Entities.GetReferenceTo(mount);
+        return true;
+    }
 
     private bool LoadMine(GansekiMineDeployment mode)
     {
@@ -214,7 +230,7 @@ public sealed class GansekiCarrier : ContentEnemy
                 break;
             case Phase.LoadDive:
                 if (LoadMine(Direction == Direction.RIGHT
-                    ? GansekiMineDeployment.CarriedRight : GansekiMineDeployment.CarriedLeft))
+                    ? GansekiMineDeployment.CarriedRight : GansekiMineDeployment.CarriedLeft) && Attach(11))
                     phase = Phase.Descend;
                 else
                     Kill();
@@ -248,6 +264,13 @@ public sealed class GansekiCarrier : ContentEnemy
                 }
                 Kill();
                 break;
+        }
+
+        // $3C:B160 runs after body movement, including the turning update.
+        if (!MarkedToRemove && attachment?.Target is { MarkedToRemove: false } mount)
+        {
+            mount.Origin = Origin.RoundToFloor() + (mount.Origin - mount.Origin.RoundToFloor());
+            mount.Direction = Direction;
         }
     }
 
@@ -287,6 +310,7 @@ public sealed class GansekiCarrier : ContentEnemy
 
     private void ReleasePayload()
     {
+        attachment?.Target?.Retract();
         switch (cargo?.Target)
         {
             case GansekiMine { MarkedToRemove: false } mine:
@@ -321,13 +345,9 @@ public sealed class GansekiCarrier : ContentEnemy
 
     private void Shoot()
     {
-        if (Engine.Entities.Count < Consts.MAX_ENTITIES - 8)
+        if (X3ProjectileSlots.TryCreate(Origin.RoundToFloor() - (0, 17), out GansekiCarrierShot shot))
         {
-            var shot = Engine.Entities.Create<GansekiCarrierShot>(new
-            {
-                Origin = new Vector(Origin.X.Floor(), Origin.Y.Floor() - 17),
-                Facing = Direction
-            }).Target;
+            shot.Facing = Direction;
             shot.Spawn();
             PlayNativeSound(0x13, "Ganseki Carrier cannon");
         }
