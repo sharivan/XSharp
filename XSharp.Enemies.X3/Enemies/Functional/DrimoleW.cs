@@ -123,7 +123,7 @@ public sealed class DrimoleW : ContentEnemy, IX3WeaponTarget
                 break;
         }
         if (Visible && OwnsWeaponCollisionPass)
-            CheckOriginalWeapons();
+            CheckFirstX3Weapon();
         if (pendingDeath || MarkedToRemove) return;
         if (Visible) X3EnemyContact.CheckPlayer(this, Hitbox);
         // $07:A63B advances the newly selected animation on this update.
@@ -389,7 +389,7 @@ public sealed class DrimoleWShot : ContentEnemy, INativeProjectileContact, IX3We
                 DrimoleWDrillingEffect.Emit(this, chip: false);
             }
         }
-        if (OwnsWeaponCollisionPass) CheckOriginalWeapons();
+        if (OwnsWeaponCollisionPass) CheckFirstX3Weapon();
         ShowPose();
     }
 

@@ -100,7 +100,7 @@ public sealed class WindTurbine : OriginalAnimatedEnemy
         }
         Visible = X3ProjectileSlots.InDrawWindow(Origin);
         if (Visible && OwnsWeaponCollisionPass)
-            CheckOriginalWeapons();
+            CheckFirstX3Weapon();
         if (pendingDeath || player is not { Alive: true }) return;
 
         // $07:E2D4..E308 directly subtracts six integer Y pixels. It leaves

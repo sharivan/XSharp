@@ -111,7 +111,7 @@ public sealed class HeadGunnerShot : ContentEnemy, INativeProjectileContact
             if (FlightTicks % 5 == 0)
                 X3MovementTrail.Emit(this, Direction == Direction.RIGHT ? -11 : 10, 0, riseSpeed: 0x50);
         }
-        if (OwnsWeaponCollisionPass) CheckOriginalWeapons();
+        if (OwnsWeaponCollisionPass) CheckFirstX3Weapon();
         if (retiring || MarkedToRemove) return;
         ShowPose();
         if (FlightTicks >= 48) Retire();

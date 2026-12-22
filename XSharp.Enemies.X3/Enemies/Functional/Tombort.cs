@@ -121,7 +121,7 @@ public sealed class Tombort : ContentEnemy, IPlayerSolidContactSource
         AdvanceAction();
         if (rider != null) rider.Origin += Origin.RoundToFloor() - start;
         if (Visible && OwnsWeaponCollisionPass)
-            CheckOriginalWeapons();
+            CheckFirstX3Weapon();
         if (phase == Phase.Defeat || MarkedToRemove) return;
         animationAge++;
         ShowPose();

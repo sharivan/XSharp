@@ -298,7 +298,7 @@ public sealed class GansekiCarrier : ContentEnemy, IX3WeaponTarget
         }
 
         if (MarkedToRemove) return;
-        if (Visible && OwnsWeaponCollisionPass) CheckOriginalWeapons();
+        if (Visible && OwnsWeaponCollisionPass) CheckFirstX3Weapon();
         if (Defeated || MarkedToRemove) return;
         // $3C:B160 runs after body movement, including the turning update.
         if (attachment?.Target is { MarkedToRemove: false } mount)

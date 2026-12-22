@@ -72,6 +72,7 @@ class StudioResearch(unittest.TestCase):
             ("X2", "mmx2-wheel-gator", 255),
             ("X3", "mmx3-room-doors", 27),
             ("X3", "mmx3-neon-tiger", 106),
+            ("X3", "mmx3-weapon-scan", 39),
         ]:
             catalog = json.loads((mirror.ROOT / f"MegaEDXCore/Research/{name}.json").read_bytes())
             self.assertEqual(expected, len(catalog["symbols"]))
@@ -88,6 +89,8 @@ class StudioResearch(unittest.TestCase):
                 start = (bank & 127) * 32768 + (address & 32767)
                 span = data[start:start + entry["bytes"]]
                 self.assertEqual(entry["bytes"], len(span))
+                if name == "mmx3-weapon-scan" and entry["bytes"] == 4:
+                    self.assertEqual(bytes.fromhex("22 74 cb 04"), span, entry["name"])
                 self.assertEqual(entry["sha256"].upper(), hashlib.sha256(span).hexdigest().upper(), entry["name"])
 
 

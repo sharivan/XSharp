@@ -106,7 +106,7 @@ public sealed class Hangerter : ContentEnemy
         // updates it. Lethal damage skips both submission and script advance.
         if (submitted && OwnsWeaponCollisionPass)
         {
-            CheckOriginalWeapons(stopAfterContact: true);
+            CheckFirstX3Weapon();
             if (PendingDestruction || MarkedToRemove) return;
         }
         submitted = Visible = X3ProjectileSlots.InDrawWindow(Origin);

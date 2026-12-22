@@ -165,7 +165,7 @@ public sealed class WildTankShell : ContentEnemy, INativeProjectileContact, IX3W
         }
 
         if (retiring || MarkedToRemove) return;
-        if (OwnsWeaponCollisionPass) CheckOriginalWeapons();
+        if (OwnsWeaponCollisionPass) CheckFirstX3Weapon();
         if (!retiring && !MarkedToRemove && phase != Phase.Activate)
             X3EnemyContact.CheckPlayer(this, PlayerContact());
     }

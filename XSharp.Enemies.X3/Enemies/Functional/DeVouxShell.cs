@@ -126,7 +126,7 @@ public sealed class DeVouxShell : Enemy, INativeProjectileContact
         if (Visible)
         {
             X3EnemyContact.CheckPlayer(this, Hitbox);
-            if (OwnsWeaponCollisionPass) CheckOriginalWeapons(stopAfterContact: true);
+            if (OwnsWeaponCollisionPass) CheckFirstX3Weapon();
             if (broken) return;
         }
         SetCurrentAnimationByName("Original", AdvancePose(ref poseTicks));

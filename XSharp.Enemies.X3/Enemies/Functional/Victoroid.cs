@@ -223,7 +223,7 @@ public abstract class VictoroidBase : ContentEnemy
         if (Visible)
         {
             if (OwnsWeaponCollisionPass && !IgnoreShots)
-                CheckOriginalWeapons();
+                CheckFirstX3Weapon();
             if (Exiting || MarkedToRemove) return;
             // $06:C129 contains the player box, followed by the taller weapon receiver.
             X3EnemyContact.CheckPlayer(this, new Box(-19, -34, 38, 50) + Origin);

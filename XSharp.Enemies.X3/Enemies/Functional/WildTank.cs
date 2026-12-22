@@ -137,7 +137,7 @@ public sealed class WildTank : ContentEnemy, IX3WeaponTarget
             Health -= 3;
         }
         if (Visible && OwnsWeaponCollisionPass && phase != Phase.Buried)
-            CheckOriginalWeapons();
+            CheckFirstX3Weapon();
     }
 
     internal void ReceiveShell(bool activated) => burning = activated;

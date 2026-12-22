@@ -196,7 +196,7 @@ public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget
                 break;
         }
         if (submitted && !IgnoreShots && OwnsWeaponCollisionPass)
-            CheckOriginalWeapons();
+            CheckFirstX3Weapon();
     }
 
     private void BeginWalk()
@@ -377,7 +377,7 @@ public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileCon
         {
             Origin = Owner.Target.Origin;
             // $04:F15F checks the discharge independently after tracking the parent.
-            if (OwnsWeaponCollisionPass) CheckOriginalWeapons();
+            if (OwnsWeaponCollisionPass) CheckFirstX3Weapon();
             if (MarkedToRemove) return;
         }
         else

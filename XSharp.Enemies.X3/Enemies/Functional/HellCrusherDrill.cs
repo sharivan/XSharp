@@ -114,7 +114,7 @@ public sealed class HellCrusherDrill : Enemy, INativeProjectileContact
             if (body.PixelOrigin.X - PixelOrigin.X >= 88) hold = 60;
         }
         if (!Visible) return;
-        CheckOriginalWeapons();
+        CheckFirstX3Weapon();
         X3EnemyContact.CheckPlayer(this, Hitbox);
     }
 }

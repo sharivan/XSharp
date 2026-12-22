@@ -157,7 +157,7 @@ public sealed class WalkBlaster : ContentEnemy
         else if (pose == Sequence.Length - 1)
             Attack();
 
-        if (submitted && OwnsWeaponCollisionPass) CheckOriginalWeapons();
+        if (submitted && OwnsWeaponCollisionPass) CheckFirstX3Weapon();
     }
 
     // $0A0D is the player shot counter. Mirror the engine's switch-blocking weapon policy.

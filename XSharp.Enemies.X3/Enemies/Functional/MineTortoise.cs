@@ -139,7 +139,7 @@ public sealed class MineTortoise : ContentEnemy
         }
         if (!Visible || IgnoreShots) return;
         X3EnemyContact.CheckPlayer(this, Hitbox);
-        if (OwnsWeaponCollisionPass) CheckOriginalWeapons(stopAfterContact: true);
+        if (OwnsWeaponCollisionPass) CheckFirstX3Weapon();
     }
 
     // $07:CBD2..CC5F and $07:CEC7. The native window includes both edges

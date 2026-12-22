@@ -178,7 +178,7 @@ public sealed class VictoroidGrenade : ContentEnemy, INativeProjectileContact
         if (!Visible) return;
         X3EnemyContact.CheckPlayer(this, Hitbox);
         if (!retiring && !MarkedToRemove && OwnsWeaponCollisionPass)
-            CheckOriginalWeapons();
+            CheckFirstX3Weapon();
     }
 
     protected override void DoPhysics()
@@ -305,7 +305,7 @@ public sealed class VictoroidArmor : ContentEnemy, INativeProjectileContact
         if (countdown == 0)
         {
             if (OwnsWeaponCollisionPass && X3ProjectileSlots.InDrawWindow(Origin))
-                CheckOriginalWeapons();
+                CheckFirstX3Weapon();
             return;
         }
 

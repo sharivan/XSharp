@@ -500,26 +500,51 @@ public abstract partial class Enemy : Sprite
     /// <summary>X3 $04:CB74 visits player records in address order. The first
     /// overlap transfers control directly to damage. An active Gravity Well
     /// exits the scan even when its origin is away from the receiver.</summary>
-    protected void CheckFirstX3Weapon()
+    protected bool CheckFirstX3Weapon()
     {
-        var shots = Engine.Entities.OfType<Weapon>().Where(w =>
-            w.Alive && !w.MarkedToRemove && w.Shooter == Engine.Player).ToArray();
-        if (shots.Length == 0) return;
-
-        // Only resolve the pool for competing shots. Preserve the host order
-        // for attacks without a native record, after the numbered slots.
-        System.Collections.Generic.IEnumerable<Weapon> ordered = shots;
-        if (shots.Length > 1 && Engine.X3WeaponPool() is { } slots)
-            ordered = shots.OrderBy(w => slots.Pool.TryGetOwnedSlot(w.Index, out var slot)
-                ? slot.Address : int.MaxValue);
-
-        foreach (var shot in ordered)
+        var entities = Engine.Entities;
+        var slots = Engine.UseOriginalObjectSlots ? SnesObjectPoolController.FindX3PlayerWeapons(Engine) : null;
+        if (slots != null)
         {
-            if (shot is IGravityWellField { FieldActive: true }) return;
+            // Nine records at $10D8..$1317. Look up the live owners without
+            // allocating a pool, sorting entities or imposing a cap on custom shots.
+            Span<int> owners = stackalloc int[9];
+            owners.Fill(-1);
+            bool unnumbered = false;
+            for (var e = entities.FirstEntity; e != null; e = e.next)
+            {
+                if (e is not Weapon shot || !Eligible(shot)) continue;
+                if (slots.Pool.TryGetOwnedSlot(shot.Index, out var slot))
+                    owners[(slot.Address - slots.StartAddress) / slots.SlotSize] = shot.Index;
+                else
+                    unnumbered = true;
+            }
+            foreach (int index in owners)
+            {
+                if (index < 0) continue;
+                var shot = (Weapon)entities[index];
+                if (shot is IGravityWellField { FieldActive: true }) return false;
+                if (!shot.CanHit(this)) continue;
+                shot.Hit(this);
+                return true;
+            }
+            if (!unnumbered) return false;
+        }
+
+        // Without records, or for extra weapons after the numbered ones,
+        // preserve the engine's linked entity order. Hit always ends the pass.
+        for (var e = entities.FirstEntity; e != null; e = e.next)
+        {
+            if (e is not Weapon shot || !Eligible(shot) ||
+                slots != null && slots.Pool.TryGetOwnedSlot(shot.Index, out _)) continue;
+            if (shot is IGravityWellField { FieldActive: true }) return false;
             if (!shot.CanHit(this)) continue;
             shot.Hit(this);
-            return;
+            return true;
         }
+        return false;
+
+        static bool Eligible(Weapon shot) => shot.Alive && !shot.MarkedToRemove && shot.Shooter == Engine.Player;
     }
 
     // Multi-region receivers must test the same snapshot in each pass.

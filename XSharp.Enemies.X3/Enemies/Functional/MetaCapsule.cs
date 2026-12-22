@@ -158,7 +158,7 @@ public sealed class MetaCapsule : ContentEnemy
 
         // $07:C0ED selects the receiver after the state change. A lethal
         // weapon contact skips both the animation advance and player pass.
-        if (Visible && OwnsWeaponCollisionPass) CheckOriginalWeapons();
+        if (Visible && OwnsWeaponCollisionPass) CheckFirstX3Weapon();
         if (Retiring || MarkedToRemove) return;
         elapsed++;
         ShowPose();

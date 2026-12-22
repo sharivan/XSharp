@@ -1,0 +1,364 @@
+{
+  "schema": "mmx3-weapon-scan-research-v1",
+  "rom_sha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "rom_sha256": "65B03268AFAC296330E8FF8D60DD0825879E13ED658B37713C034A3BD074F1D7",
+  "scope": "X3 USA player weapon contact routine and selected enemy callers. This subset covers 36 calls in 29 controllers. Each hash covers the listed span of the headerless LoROM.",
+  "evidence": [
+    "docs/enemies/native/x3-weapon-scan.md",
+    "XSharp/Engine/Entities/Enemies/Enemy.cs",
+    "XSharp.Tests/X3WeaponScanTests.cs"
+  ],
+  "symbols": [
+    {
+      "name": "WeaponScan.Dispatch",
+      "address": "04:CB74",
+      "kind": "Code",
+      "bytes": 80,
+      "encoding": "65816",
+      "description": "Check the receiver and scan nine player weapon records in ascending address order. The first overlap jumps to damage.",
+      "sha256": "51E601405280B1461F0E87B5D9AA154B9FE2157D4F8DFEDCA67DCE5D92795E02"
+    },
+    {
+      "name": "WeaponScan.Damage",
+      "address": "04:CEDC",
+      "kind": "Code",
+      "bytes": 264,
+      "encoding": "65816",
+      "description": "Contact resolution entered from the weapon scan, including the weapon response and receiver damage paths.",
+      "sha256": "071433DA235A3DCD9012FEDAE2ECBAE1D25EA6C8F208A8EF9997E6413E7DC3E4"
+    },
+    {
+      "name": "WeaponScan.TrackBoxes",
+      "address": "06:C48C",
+      "kind": "Data",
+      "bytes": 30,
+      "encoding": "hitbox",
+      "description": "Hell Crusher front, support and rear descriptors. Only the outer descriptors are passed to the weapon scan.",
+      "sha256": "5FE3D156DFB1664BB71905B96A7187166DB7FFF16AF3B44B6FEA31171B9956F4"
+    },
+    {
+      "name": "WeaponScan.Crablaster.Body",
+      "address": "07:B72D",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Crablaster body calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.Crablaster.Shot",
+      "address": "04:F166",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Crablaster shot calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.DeVoux",
+      "address": "07:EAB1",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "DeVoux calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.DeVouxShell",
+      "address": "08:C174",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "DeVouxShell calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.DrillWaying",
+      "address": "08:C385",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "DrillWaying calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.DrimoleW.Body",
+      "address": "07:A62B",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "DrimoleW body calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.DrimoleW.Shot",
+      "address": "08:BF28",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "DrimoleW shot calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.GansekiCarrier",
+      "address": "3C:AC8D",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "GansekiCarrier calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.GansekiMine",
+      "address": "07:C866",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "GansekiMine calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.Hangerter",
+      "address": "05:C65D",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Hangerter calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.HangingRock",
+      "address": "3C:AA7C",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "HangingRock calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.HeadGunner.Upper",
+      "address": "07:C51F",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "HeadGunner upper calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.HeadGunner.Lower",
+      "address": "07:C530",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "HeadGunner lower calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.HeadGunnerShot",
+      "address": "04:F739",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "HeadGunnerShot calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.HellCrusher",
+      "address": "3C:A204",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "HellCrusher calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.HellCrusherDrill",
+      "address": "39:B41F",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "HellCrusherDrill calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.HellCrusherPart.Front",
+      "address": "3C:A500",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "HellCrusherPart front calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.HellCrusherPart.Rear",
+      "address": "3C:A511",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "HellCrusherPart rear calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.Hotareeca",
+      "address": "3D:F9CB",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Hotareeca calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.HotareecaProjectile.Ballistic",
+      "address": "3D:FDE7",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "HotareecaProjectile ballistic calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.HotareecaProjectile.Guided",
+      "address": "3D:FE10",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "HotareecaProjectile guided calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.MetaCapsule",
+      "address": "07:C0FF",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "MetaCapsule calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.MineTortoise",
+      "address": "07:CEF0",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "MineTortoise calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.NotorBanger.Body",
+      "address": "07:8813",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "NotorBanger body calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.NotorBanger.Shot",
+      "address": "04:EAFA",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "NotorBanger shot calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.RollingRock",
+      "address": "02:E32B",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "RollingRock calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.Tombort",
+      "address": "07:D90F",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Tombort calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.Trapper",
+      "address": "05:BE52",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Trapper calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.Victoroid",
+      "address": "07:D4D5",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Victoroid calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.VictoroidCustomer.Grenade",
+      "address": "04:FC7D",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "VictoroidCustomer grenade calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.VictoroidCustomer.Armor",
+      "address": "04:FCC8",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "VictoroidCustomer armor calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.WalkBlaster",
+      "address": "07:E6E1",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "WalkBlaster calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.WallCancer",
+      "address": "07:AD4C",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "WallCancer calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.WildTank",
+      "address": "07:D0CC",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "WildTank calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.WildTankShell",
+      "address": "04:F9BE",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "WildTankShell calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.WindTurbine",
+      "address": "07:E22C",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "WindTurbine calls the player weapon scan at $04:CB74.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    }
+  ]
+}

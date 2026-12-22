@@ -230,7 +230,7 @@ public sealed partial class HellCrusher : Enemy, IX3WeaponTarget, IPlayerControl
         if (Visible)
         {
             var before = Health;
-            CheckOriginalWeapons();
+            CheckFirstX3Weapon();
             if (Health != before || Action == Phase.Defeat) return;
             X3EnemyContact.CheckPlayer(this, Hitbox);
         }

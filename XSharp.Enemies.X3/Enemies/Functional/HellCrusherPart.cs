@@ -51,14 +51,18 @@ public sealed class HellCrusherPart : Enemy, IX3WeaponTarget, IPlayerSolidContac
     // $06:C496 is the platform. The separate left and right points at
     // $06:C48C and $06:C4A0 deal contact damage and block projectiles.
     protected override Box GetCollisionBox() => IsArm ? Box.EMPTY_BOX : new(-20, -16, 40, 32);
-    protected override Box GetHitbox() => IsArm ? Box.EMPTY_BOX : new(-52, -28, 94, 32);
-    public override int HitboxPartCount => IsArm ? 0 : 2;
-    public override Box GetHitboxPart(int index) => index switch
+    [XSharp.Serialization.NotSerializable] private int receiverPass;
+    private static Box TrackEnd(int index) => index switch
     {
-        0 => new Box(-52, -28, 40, 32) + Origin,
-        1 => new Box(30, -6, 12, 8) + Origin,
+        0 => new Box(-52, -28, 40, 32),
+        1 => new Box(30, -6, 12, 8),
         _ => throw new ArgumentOutOfRangeException(nameof(index))
     };
+    protected override Box GetHitbox() => IsArm ? Box.EMPTY_BOX :
+        receiverPass == 0 ? new(-52, -28, 94, 32) : TrackEnd(receiverPass - 1);
+    public override int HitboxPartCount => IsArm ? 0 : receiverPass == 0 ? 2 : 1;
+    public override Box GetHitboxPart(int index) =>
+        receiverPass == 0 ? TrackEnd(index) + Origin : base.GetHitboxPart(index);
     protected override void DoPhysics() { }
 
     protected override void OnThink()
@@ -97,9 +101,20 @@ public sealed class HellCrusherPart : Enemy, IX3WeaponTarget, IPlayerSolidContac
         CurrentAnimation.CurrentFrame = body.TreadPose;
         if (!Visible || !body.AcceptShots) return;
         HitResponse = HitResponse.ACCEPT;
-        CheckOriginalWeapons();
-        for (int i = 0; i < 2; i++)
-            X3EnemyContact.CheckPlayer(this, GetHitboxPart(i));
+        // $3C:A4FC and $3C:A50D each test player then weapons with
+        // a separate descriptor. The platform between them is not a target.
+        try
+        {
+            for (receiverPass = 1; receiverPass <= 2; receiverPass++)
+            {
+                X3EnemyContact.CheckPlayer(this, Hitbox);
+                CheckFirstX3Weapon();
+            }
+        }
+        finally
+        {
+            receiverPass = 0;
+        }
     }
 
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)

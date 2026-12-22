@@ -22,7 +22,7 @@ X3 USA, SHA-1 `B226F7EC59283B05C1E276E2F433893F45027CAC`. Static review of the r
 
 At $3C:A4D9 the track slot writes $80 to +2C and calls $04:BFAE with the old position and $06:C496 (center 0,0, radii 20,16). This is the same crush-suppressed resolver used by Tombort. Support moves the player up by at most two pixels. A vertical overlap depth of eight or more instead selects a side push of at most six pixels. The depth includes the touching pixel.
 
-After the track state runs, $3C:A4E9 tests bit 0 of +2C. Only a rider receives the integer position difference via $04:C07F. An attached rush at -2.5 can therefore move the rider by -3 then -2 without changing the player's fractional position. A lateral or underside contact never carries X. The damaging ends at $06:C48C and $06:C4A0 are tested at the new position. The central support does not inflict contact damage. The separate ordering of simultaneous weapon and player hits on opposite ends still needs validation.
+After the track state runs, $3C:A4E9 tests bit 0 of +2C. Only a rider receives the integer position difference via $04:C07F. An attached rush at -2.5 can therefore move the rider by -3 then -2 without changing the player's fractional position. A lateral or underside contact never carries X. The damaging ends at $06:C48C and $06:C4A0 are tested at the new position. The central support does not inflict contact damage. The [X3 weapon scan](../x3-weapon-scan.md) checks player then weapons at each end in descriptor order. The two weapon passes are independent. A simultaneous player hit and reflection on opposite ends still needs a movie comparison.
 
 ## Impact wait and camera timing
 

@@ -1,4 +1,3 @@
-using System.Linq;
 using XSharp.Enemies.Common;
 using XSharp.Engine;
 using XSharp.Engine.Content;
@@ -271,14 +270,13 @@ public abstract class HeadGunnerBase : ContentEnemy, IX3WeaponTarget
         {
             // $07:C51F tries all shots against the upper region before
             // exposing the base. Keep the matching box for impact placement.
-            var shots = Engine.Entities.OfType<Weapon>().ToArray();
             try
             {
                 receiverPass = 1;
-                if (!ResolveOriginalWeapons(shots, stopAfterContact: true))
+                if (!CheckFirstX3Weapon())
                 {
                     receiverPass = 2;
-                    ResolveOriginalWeapons(shots, stopAfterContact: true);
+                    CheckFirstX3Weapon();
                 }
             }
             finally

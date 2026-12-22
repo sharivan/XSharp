@@ -195,7 +195,7 @@ public sealed class NotorBanger : OriginalAnimatedEnemy, IX3LegacyPlacement
                 Jump();
                 break;
         }
-        if (Visible && OwnsWeaponCollisionPass) CheckOriginalWeapons();
+        if (Visible && OwnsWeaponCollisionPass) CheckFirstX3Weapon();
         if (exit != Exit.None || MarkedToRemove) return;
         if (Visible) X3EnemyContact.CheckPlayer(this, Hitbox);
         AdvanceOriginalAnimation();
@@ -422,7 +422,7 @@ internal sealed class NotorBangerShot : OriginalAnimatedEnemy, INativeProjectile
         // routines. $02:D636 only writes the new draw flag after both passes.
         if (submitted)
         {
-            if (OwnsWeaponCollisionPass) CheckOriginalWeapons();
+            if (OwnsWeaponCollisionPass) CheckFirstX3Weapon();
             if (pendingExplosion || MarkedToRemove) return;
             X3EnemyContact.CheckPlayer(this, Hitbox);
             if (pendingExplosion || MarkedToRemove) return;

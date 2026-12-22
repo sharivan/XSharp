@@ -130,7 +130,7 @@ public sealed class HotareecaProjectile : ContentEnemy, INativeProjectileContact
                 X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
             return;
         }
-        if (OwnsWeaponCollisionPass) CheckOriginalWeapons();
+        if (OwnsWeaponCollisionPass) CheckFirstX3Weapon();
         if (!retiring && !MarkedToRemove) X3EnemyContact.CheckPlayer(this, Hitbox);
     }
 

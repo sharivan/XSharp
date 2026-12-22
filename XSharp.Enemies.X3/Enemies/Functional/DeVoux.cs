@@ -215,7 +215,7 @@ public abstract class DeVoux : ContentEnemy
         if (Visible)
         {
             X3EnemyContact.CheckPlayer(this, Hitbox);
-            if (OwnsWeaponCollisionPass) CheckOriginalWeapons(stopAfterContact: true);
+            if (OwnsWeaponCollisionPass) CheckFirstX3Weapon();
         }
         if (Retiring || MarkedToRemove) return;
 

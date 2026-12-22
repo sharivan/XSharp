@@ -157,7 +157,7 @@ public sealed class WallCancer : WallCancerSprite
         }
         AdvancePose();
         AdvanceAttack();
-        if (submitted && OwnsWeaponCollisionPass) CheckOriginalWeapons();
+        if (submitted && OwnsWeaponCollisionPass) CheckFirstX3Weapon();
     }
 
     private void AdvanceAttack()

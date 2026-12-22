@@ -173,7 +173,7 @@ public sealed class Hotareeca : ContentEnemy
         StoreVelocity();
         UpdateVolley();
         bool alreadyHurt = hurtTimer > 0;
-        if (Visible && OwnsWeaponCollisionPass) CheckOriginalWeapons();
+        if (Visible && OwnsWeaponCollisionPass) CheckFirstX3Weapon();
         if (defeatTick != 0 || MarkedToRemove) return;
         if (alreadyHurt)
         {

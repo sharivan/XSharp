@@ -179,7 +179,7 @@ public sealed class Trapper : OriginalAnimatedEnemy, IX3LegacyPlacement, IX3Weap
         // $05:BE52 follows the scan action. The detection branch above
         // goes straight to $05:BE74, skipping both contact and animation.
         if (submitted && OwnsWeaponCollisionPass)
-            CheckOriginalWeapons();
+            CheckFirstX3Weapon();
         if (!MarkedToRemove) AdvanceOriginalAnimation();
     }
 

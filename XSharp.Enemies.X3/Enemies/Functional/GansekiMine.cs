@@ -177,7 +177,7 @@ public sealed class GansekiMine : ContentEnemy, IX3WeaponTarget
                 CheckRolling();
         }
         UpdateVelocity();
-        if (Visible && OwnsWeaponCollisionPass) CheckOriginalWeapons();
+        if (Visible && OwnsWeaponCollisionPass) CheckFirstX3Weapon();
         if (pendingDeath || MarkedToRemove || phase == Phase.Replace) return;
         animationAge++;
         ShowPose();

@@ -85,7 +85,7 @@ public sealed class HangingRock : Enemy, IX3WeaponTarget
         }
         if (remaining == 0)
         {
-            if (X3ProjectileSlots.InDrawWindow(Origin)) CheckOriginalWeapons();
+            if (X3ProjectileSlots.InDrawWindow(Origin)) CheckFirstX3Weapon();
             return;
         }
 

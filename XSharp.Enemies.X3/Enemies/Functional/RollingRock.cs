@@ -122,7 +122,7 @@ public sealed class RollingRock : Enemy, IX3WeaponTarget
         if (hasSpinFrames)
             CurrentAnimation.CurrentFrame = RockFrame - 1;
         if (!submitted || phase == Phase.Blinking) return;
-        CheckOriginalWeapons();
+        CheckFirstX3Weapon();
         if (!pendingDeath) X3EnemyContact.CheckPlayer(this, Hitbox);
     }
 

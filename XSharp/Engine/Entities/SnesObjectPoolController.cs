@@ -134,6 +134,16 @@ public sealed class SnesObjectPoolController : Entity
     public static SnesObjectPoolController X2PlayerWeapons(BaseEngine engine) =>
         engine.UseOriginalObjectSlots ? GetOrCreate(engine, 0x10D8, 64, 9, OriginalGame.X2) : null;
 
+    // A collision query must not create an entity for an empty weapon pool.
+    internal static SnesObjectPoolController FindX3PlayerWeapons(BaseEngine engine)
+    {
+        for (var e = engine.Entities.FirstEntity; e != null; e = e.next)
+            if (e is SnesObjectPoolController { addressSpace: OriginalGame.X3,
+                StartAddress: 0x10D8, SlotSize: 64, Capacity: 9 } slots)
+                return slots;
+        return null;
+    }
+
     // $02:D8DE scans eight X3 enemy projectiles, separately from the
     // player weapons at $10D8 and the identically addressed X2 pool.
     public static SnesObjectPoolController X3EnemyProjectiles(BaseEngine engine) =>
