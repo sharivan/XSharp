@@ -164,7 +164,12 @@ public abstract partial class BaseEngine
         {
             var batch = specialWeapons.Values.Where(w => preparedWeapons.Add(w.Definition.Id)).ToArray();
             foreach (var weapon in batch)
+            {
+                var definition = weapon.Definition;
+                if (definition.PlayerPaletteAsset is { } asset)
+                    PrecacheNativeWeaponPlayerPalette(asset, definition.PlayerPaletteName, definition.Id);
                 weapon.Precache?.Invoke(this);
+            }
         }
         PrecacheWeaponHudIcons();
         PrecacheNativeSoundContext(CurrentGame);

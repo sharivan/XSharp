@@ -130,8 +130,35 @@ TriadThunderSpriteTests.cs checks the raw packet, source instructions
 and four pixel digests from an independent decode on actor-centered
 canvases. This covers shape, pivot, tile flips, overlap and colors
 before the runtime mirror and flip applied by individual actors.
-The player palette for weapon selection is separate ($106 at $06:85BE,
-colors at $0C:A4C0) and still needs binding in the weapon profile.
+
+## Player palette selection
+
+$04:B6D6 uses $100 plus the even selection byte to index the palette
+directory at $06:8180. $01:805B loads 16 colors starting at CGRAM $90.
+This is separate from the projectile palette at $B0. The ordinary Buster
+and Hyper Charge retain the existing gold armor override. Weapon selection
+uses the weapon colors, including when armor is equipped.
+
+| Weapon | Selection | Resource | Descriptor | Colors |
+| --- | --- | --- | --- | --- |
+| Triad Thunder | $06 | $106 | $06:85BE | $0C:A4C0 |
+| Gravity Well | $0C | $10C | $06:85CD | $0C:A520 |
+| Frost Shield | $0E | $10E | $06:85D2 | $0C:A540 |
+| Tornado Fang | $10 | $110 | $06:85D7 | $0C:A560 |
+
+~~~powershell
+dotnet run --project EnemyExtractor -- --rom <X3-USA.sfc> --player-weapon x3-player-palettes --output <new-directory>
+~~~
+
+Copy PlayerPalettesX3.json into XSharp.Assets.X3/Weapons. The exporter
+includes all eight recolors independently of weapon availability.
+The optional playerPaletteAsset field selects a packet. Its row role
+matches the profile ID. The engine prepares playerPaletteName during
+level precache. Tornado Fang continues using the equivalent row in its
+existing atlas. X3PlayerWeaponPaletteTests checks all rows and the two
+white slots exchanged in the indexed player sheet. The Triad Thunder
+smoke selects each of the four weapons in turn and returns to the
+original Buster palette before the first input tick.
 
 ## Runtime and regression checks
 

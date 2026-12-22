@@ -23,7 +23,25 @@ internal static class TriadThunderSmoke
 
         engine.PlayerGodMode = true;
         Require(engine.LevelAssetsPrecached && engine.Player.Landed, "Expected grounded startup.");
-        Require(engine.TryUnlockWeapon(id) && engine.TrySelectWeapon(id), "Missing X3 Triad Thunder.");
+        // $04:B6D6 selects $100 + weapon. Check the first armor color
+        // and the binding itself before running another gameplay update.
+        var buster = engine.Player.Palette;
+        foreach (var (weapon, color) in new (string Id, int Color)[]
+        {
+            ("triad_thunder", 0x4F9A), ("gravity_well", 0x531C),
+            ("frost_shield", 0x7E3A), ("tornado_fang", 0x1EDE)
+        })
+        {
+            Require(engine.TryUnlockWeapon(weapon) && engine.TrySelectWeapon(weapon), $"Missing X3 weapon {weapon}.");
+            var palette = engine.Player.Palette;
+            var name = engine.SelectedSpecialWeapon?.PlayerPaletteName;
+            Require(name != null && palette != null && palette != buster && palette == engine.GetPaletteByName(name),
+                $"Player palette missing for {weapon}.");
+            Require(palette!.GetColor(4) == new XSharp.Graphics.Color((color & 31) * 8,
+                (color >> 5 & 31) * 8, (color >> 10 & 31) * 8, 255), $"Incorrect player color for {weapon}.");
+        }
+        Require(engine.TrySelectWeapon(null!) && engine.Player.Palette == buster, "Buster palette was not restored.");
+        Require(engine.TrySelectWeapon(id), "Missing X3 Triad Thunder.");
         foreach (var enemy in engine.Entities.OfType<Enemy>().Where(e => e.Alive).ToArray()) enemy.Kill();
         Tick(Keys.RIGHT);
         Tick();

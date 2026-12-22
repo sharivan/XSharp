@@ -10,5 +10,7 @@
   "chargedShotCost": 256,
   "nativeEnergyCosts": true,
   "minimumShotEnergy": 256,
-  "chargeGame": "X3"
+  "chargeGame": "X3",
+  "playerPaletteName": "X3 Gravity Well Player",
+  "playerPaletteAsset": "Weapons/X3/PlayerPalettesX3.json"
 }

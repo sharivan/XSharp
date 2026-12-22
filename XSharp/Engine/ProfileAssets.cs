@@ -322,6 +322,7 @@ public abstract partial class BaseEngine
             ChargeGame = root.TryGetProperty("chargeGame",out var chargeGame)?Enum.Parse<OriginalGame>(chargeGame.GetString(),true):null,
             MinimumShotEnergy = root.TryGetProperty("minimumShotEnergy",out var minimum)?minimum.GetInt32():null,
             PlayerPaletteName = root.TryGetProperty("playerPaletteName",out var playerPalette)?playerPalette.GetString():null,
+            PlayerPaletteAsset = root.TryGetProperty("playerPaletteAsset", out var paletteAsset) ? paletteAsset.GetString() : null,
             HudIconAsset = root.TryGetProperty("hudIconAsset",out var hudIcon)?hudIcon.GetString():null
         };
         definition.Validate();

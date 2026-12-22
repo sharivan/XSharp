@@ -10,5 +10,7 @@
   "chargedShotCost": 768,
   "nativeEnergyCosts": true,
   "minimumShotEnergy": 1,
-  "chargeGame": "X3"
+  "chargeGame": "X3",
+  "playerPaletteName": "X3 Triad Thunder Player",
+  "playerPaletteAsset": "Weapons/X3/PlayerPalettesX3.json"
 }

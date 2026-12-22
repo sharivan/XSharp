@@ -1,0 +1,75 @@
+{
+  "Schema": 1,
+  "Game": "X3",
+  "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "Source": {
+    "SelectorAddress": 308950,
+    "SelectorHex": "E220C210AD0B0A8D0400AD8E0AF009A0D000225B8001802CC220AD040029FF0018690001A8225B8001E220AD0400F004C912D010ADD71F29F0C9F0D007A0B801225B8001E2309CA100EEA20060",
+    "Palettes": [
+      {
+        "Role": "acid_burst",
+        "Resource": 258,
+        "Descriptor": 8816052,
+        "Address": 828544,
+        "CgramColorIndex": 144,
+        "Hex": "D035DE7B9D231E091E1FF8113201F743AC1B8916DF42972510119C73734E630C"
+      },
+      {
+        "Role": "parasitic_bomb",
+        "Resource": 260,
+        "Descriptor": 8816057,
+        "Address": 828576,
+        "CgramColorIndex": 144,
+        "Hex": "D035DE7B9D231E0976674E424725FF03D7028D01DF42972510119C73734E630C"
+      },
+      {
+        "Role": "triad_thunder",
+        "Resource": 262,
+        "Descriptor": 8816062,
+        "Address": 828608,
+        "CgramColorIndex": 144,
+        "Hex": "D035DE7B9D231E099A4F4F272C22147E0E5D8C3CDF42972510119C73734E630C"
+      },
+      {
+        "Role": "spinning_blade",
+        "Resource": 264,
+        "Descriptor": 8816067,
+        "Address": 828640,
+        "CgramColorIndex": 144,
+        "Hex": "D035DE7B9D231E091863104208215F1998001000DF42972510119C73734E630C"
+      },
+      {
+        "Role": "ray_splasher",
+        "Resource": 266,
+        "Descriptor": 8816072,
+        "Address": 828672,
+        "CgramColorIndex": 144,
+        "Hex": "D035DE7B9D231E09FF03D7028D01DE1EB811F200DF42972510119C73734E630C"
+      },
+      {
+        "Role": "gravity_well",
+        "Resource": 268,
+        "Descriptor": 8816077,
+        "Address": 828704,
+        "CgramColorIndex": 144,
+        "Hex": "D035DE7B9D231E091C5314320C11FE7D18659350DF42972510119C73734E630C"
+      },
+      {
+        "Role": "frost_shield",
+        "Resource": 270,
+        "Descriptor": 8816082,
+        "Address": 828736,
+        "CgramColorIndex": 144,
+        "Hex": "D035DE7B9D231E093A7E7471EF58AF7B296B6452DF42972510119C73734E630C"
+      },
+      {
+        "Role": "tornado_fang",
+        "Resource": 272,
+        "Descriptor": 8816087,
+        "Address": 828768,
+        "CgramColorIndex": 144,
+        "Hex": "D035DE7B9D231E09DE1E76095000D073085B003ADF42972510119C73734E630C"
+      }
+    ]
+  }
+}
