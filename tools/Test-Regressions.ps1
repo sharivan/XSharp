@@ -390,6 +390,8 @@ try {
                 'X3/00 2 ganseki-carrier'
                 'X3/10 0 ganseki-mine'
                 'X3/11 0 mine-tortoise'
+                'X3/11 0 escanail'
+                'X3/14 0 escanail'
                 'X2/00 0 slidame-encounter'
                 'X2/09 0 slidame-encounter'
                 'X3/05 0 trapper-native-audio'
@@ -398,13 +400,13 @@ try {
                 $stage, $checkpoint, $option = $case.Split(' ')
                 $env:XSHARP_BUSTER = $stage.Split('/')[0].ToLowerInvariant()
                 $level = Join-Path $repo "XSharp.LevelSandbox/Assets/Levels/$stage.xlevel"
-                if ($option -in 'drill-waying','hell-crusher','rolling-rocks','rhino-rocks','room-doors','disk-boy','hanged-reploid','hanged-head','current-field','terrain-blocks','de-voux','helit','earth-commander','blady','caterkiller','atareeter','mine-tortoise','mud-pourer','drimole-w','ganseki-carrier','ganseki-mine','wild-tank','wind-turbine','ride-armor-module','chimera','ride-armor-station') {
+                if ($option -in 'drill-waying','hell-crusher','rolling-rocks','rhino-rocks','room-doors','disk-boy','hanged-reploid','hanged-head','current-field','terrain-blocks','de-voux','helit','earth-commander','blady','caterkiller','atareeter','escanail','mine-tortoise','mud-pourer','drimole-w','ganseki-carrier','ganseki-mine','wild-tank','wind-turbine','ride-armor-module','chimera','ride-armor-station') {
                     $options = @($level, $checkpoint, "--$option") + $enemyAssets
                     $name = "enemy-$($stage.Replace('/','-'))-$option"
                     $actorSettings = @{ XSHARP_PLAYER = $env:XSHARP_BUSTER }
                     if ($option -eq 'rhino-rocks') { $actorSettings.XSHARP_WEAPONS = 'x3' }
                     Invoke-PlayerStartupTest $name $options $actorSettings
-                    if ($option -in 'drill-waying','hell-crusher','rolling-rocks','rhino-rocks','terrain-blocks','de-voux','helit','earth-commander','blady','caterkiller','atareeter','mine-tortoise','mud-pourer','drimole-w','ganseki-carrier','ganseki-mine','wild-tank','wind-turbine','current-field','ride-armor-module','chimera','ride-armor-station') {
+                    if ($option -in 'drill-waying','hell-crusher','rolling-rocks','rhino-rocks','terrain-blocks','de-voux','helit','earth-commander','blady','caterkiller','atareeter','escanail','mine-tortoise','mud-pourer','drimole-w','ganseki-carrier','ganseki-mine','wild-tank','wind-turbine','current-field','ride-armor-module','chimera','ride-armor-station') {
                         Invoke-PlayerStartupTest "$name-slots" ($options + '--original-object-slots') $actorSettings
                     }
                     if ($stage -eq 'X2/00') {

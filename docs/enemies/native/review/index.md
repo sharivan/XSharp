@@ -113,7 +113,7 @@ See [placement and Tubamail routing](X2-SemanticPlacement.md) for the import rul
 | [DrillWaying](X3-DrillWaying.md) | Hub contact and weapon priority, shaft support, drilling, vibration, effects and no-drop collapse. | Nine verified shaft boxes. Other weapon reactions, draw priority and replay remain open. |
 | [DrimoleW](X3-DrimoleW.md) | Patrol, separate drill bounds, lob impact, slots, debris, drops, wall impact and flying chips in X3/07. | PPU timing and full-scene comparison. |
 | [EarthCommander](X3-EarthCommander.md) | Flight, rotor loss, ground pursuit, independent receiver 03 checks, spark boxes and staged defeat. | Terrain, attack linkage and failed rotor allocation. |
-| [Escanail](X3-Escanail.md) | Shell loss, hit delays, wall orientation and shatter pieces. | Special weapon stun and rider transfer. |
+| [Escanail](X3-Escanail.md) | Shell loss, stun, fragments, rider transfer in X3/11 and X3/14 and direct release. | X3/14 reachability, linked weapons and rendering. |
 | [GansekiCarrier](X3-GansekiCarrier.md) | Patrol, gun, cargo, exhaust, damage, fragments, drops and X3/00 dive through replacement. | Reused slot order, terrain and PPU comparison. |
 | [HellCrusher](X3-HellCrusher.md) | X3/07 room entry, wall, drills, mobile base, damage and defeat. | Arm links, track graphics, simultaneous hits and movie validation. |
 | [RollingRock](X3-RollingRock.md) | X3/07 release, terrain, resistance, effects, rolling, ledge falls and expiration. | Missing spin images, slot reuse and original movie validation. |

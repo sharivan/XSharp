@@ -7,8 +7,28 @@ The signed branch after the compare at `$05:B96A` therefore keeps the shell
 at 56 HP (tagged B8) and sheds it at 55 (B7). The former engine comparison
 reversed those outcomes. Shell loss selects the phase-specific script,
 switches the collision record from `$06:BCF7` to `$06:BD01` and selects
-receiver 01. The signed countdown at `$02:DE16` consumes 17 updates for
-ordinary 16-count hits and two for the one-count shell transition.
+receiver 01. The intact receiver at `$06:E55D` takes three HP from column
+00 and two from 08. The following row is a different receiver.
+
+## Contact and movement
+
+`$05:B7BE` initializes without consuming the first wait tick. `$05:B837`
+submits the old position at the 32-pixel margin before the separate
+64-pixel lifetime check. `$05:B841` resolves support on the exposed
+platform before patrol. `$04:C07F` transfers the change in integer
+coordinates to the rider, retaining the player's own subpixels.
+`$05:B85C` checks contact damage only with the shell intact. The first
+weapon scan follows at `$05:B864`. A lethal hit selects mode 04 for the
+next update. `$05:B889` releases directly without an explosion or drop.
+
+`$04:CF77` branches to `$04:CF9F` for ordinary shots. They can hit on
+consecutive updates while the shell remains. Columns 04, 0E and 17 enter
+mode 0A. Losing the shell writes 1 to +30, which blocks further scans
+at `$04:CB7E`. In ordinary mode 02 that byte is not counted down.
+In mode 0A the platform remains solid. The shared handler at `$02:DDF6`
+ends a one-count stun in one update with Tornado Fang selected and two
+with the buster. If it requests defeat, `$05:B80B` restores mode 02 and
+one HP. After the timer clears, receiver 01 reflects column 04.
 
 `$05:B98A` requests two small effects through `$02:D9C0`. Selectors 10
 and 11 in the existing `$3F:8655` table hold frames 16 and 17. The effect
@@ -20,8 +40,28 @@ The lower wait preserves the stored descent speed. The upper wait clears
 it. Placement decodes the wall side once and the engine mirrors the local
 hitbox once for both weapon contacts and the platform.
 
-`X3EscanailReviewTests.cs` exercises the 56/55 boundary, native attack
-columns, ordinary hit delay, wall orientation, shell pieces and both
-120-update waits with missing wall support. Static review only. Special
-weapon stun and sustained contact, rider transfer on real maps, occupied
-effect slots, rendering and complete frame parity remain unverified.
+The probes at `$05:B914` check Y + 26 during descent and Y - 41 during
+ascent. The first tests for an obstruction eight pixels toward the open
+side. The second requires wall support five pixels in the other direction.
+
+## Regression coverage
+
+`X3EscanailReviewTests.cs` checks the threshold, attack columns, consecutive
+hits, drill stun, directional boxes, limited effect slots, rider movement,
+submission and release. The `escanail` level smoke test runs both slot
+orders with three buster shots, shell pieces 16 and 17, and a rider through
+the lower turn. In X3/11 the right-facing placement at (3888, 736) travels
+70 pixels down and rises two pixels over eight updates. X3/14 exports the
+same coordinates inside solid terrain. The left-facing placement at
+(4048, 864) there lacks wall support, stopping after one step on each leg.
+
+The event table at `$3C:CE4B` points to separate streams at `$3C:F5BE`
+and `$3C:FBD2`. All five event 09 records in each stream match their
+exported coordinates and orientations. The groups begin at `$3C:F78E`
+and `$3C:F7F5` in stage 11, and at `$3C:FD8E` and `$3C:FDEE` in stage 14.
+The latter export has map 41 (collision 3B) at (3888, 736) and map 00
+(collision 00) at (4048, 864).
+
+The map tests position the camera, player and shots programmatically.
+The original reachability of the X3/14 placements, linked weapon states,
+pixel rendering and full replay parity remain open.

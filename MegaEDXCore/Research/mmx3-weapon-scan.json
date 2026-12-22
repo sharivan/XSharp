@@ -2,7 +2,7 @@
   "schema": "mmx3-weapon-scan-research-v1",
   "rom_sha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
   "rom_sha256": "65B03268AFAC296330E8FF8D60DD0825879E13ED658B37713C034A3BD074F1D7",
-  "scope": "X3 USA player weapon contact routine, 44 calls in 37 enemy controllers, eight boss body calls, ten boss projectile calls, Triad Thunder receiver flags, Gravity Well inhibition, Helit, Earth Commander, Blady, Caterkiller and Atareeter contact timing. Each hash covers the listed span of the headerless LoROM.",
+  "scope": "X3 USA player weapon contact routine, 45 calls in 38 enemy controllers, eight boss body calls, ten boss projectile calls, Triad Thunder receiver flags, Gravity Well inhibition, Helit, Earth Commander, Blady, Caterkiller, Atareeter and Escanail contact timing. Each hash covers the listed span of the headerless LoROM.",
   "evidence": [
     "docs/enemies/native/x3-weapon-scan.md",
     "XSharp/Engine/Entities/Enemies/Enemy.cs",
@@ -31,7 +31,10 @@
     "XSharp.Tests/X3CaterkillerReviewTests.cs",
     "docs/enemies/native/review/X3-Atareeter.md",
     "XSharp.Enemies.X3/Enemies/Functional/Atareeter.cs",
-    "XSharp.Tests/X3AtareeterReviewTests.cs"
+    "XSharp.Tests/X3AtareeterReviewTests.cs",
+    "docs/enemies/native/review/X3-Escanail.md",
+    "XSharp.Enemies.X3/Enemies/Functional/Escanail.cs",
+    "XSharp.Tests/X3EscanailReviewTests.cs"
   ],
   "symbols": [
     {
@@ -1608,6 +1611,132 @@
       "encoding": "65816",
       "description": "Request effect 10 with a signed horizontal offset, Y plus four and upward velocity 0040.",
       "sha256": "352C712F1414D6ECBE2DFBA46D8B48F9A0D6E8EA3A11672557664F9F368196D1"
+    },
+    {
+      "name": "WeaponScan.Escanail.BodyContact",
+      "address": "05:B864",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Scan after motion and player contact. A lethal hit schedules direct release.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.Escanail.Parameters",
+      "address": "06:E2B6",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "enemy parameters",
+      "description": "Event 09 uses assembly 0A, contact 1, HP 63 and receiver 02.",
+      "sha256": "A65A1C332344115EFAED1BBC36F934004824F6C3374FB6441DB7ECE3E4A2C2C7"
+    },
+    {
+      "name": "WeaponScan.Escanail.Boxes",
+      "address": "06:BCF7",
+      "kind": "Data",
+      "bytes": 20,
+      "encoding": "collision boxes",
+      "description": "Paired weapon and player boxes before and after the shell breaks.",
+      "sha256": "9AA7C24A77B1CE34FCF000FE35D5CBEBBD9B8606A26218C5A129AF03CA8134F8"
+    },
+    {
+      "name": "WeaponScan.Escanail.Receiver02",
+      "address": "06:E55D",
+      "kind": "Data",
+      "bytes": 38,
+      "encoding": "weapon responses",
+      "description": "Intact shell responses including three HP for column 00 and two for column 08.",
+      "sha256": "17FB7754EFDFD158E51849EB51AA82B5D40DBF5CF810FB5C46F10A05717AE2FD"
+    },
+    {
+      "name": "WeaponScan.Escanail.HitDispatch",
+      "address": "04:CF6A",
+      "kind": "Code",
+      "bytes": 57,
+      "encoding": "65816",
+      "description": "Only columns 04, 0E and 17 write mode 0A here. Tag HP before the local threshold check.",
+      "sha256": "A7F93E1EDBD574D92FA2583890D11467CAAB2C0473B806CF1BEE1901894191D4"
+    },
+    {
+      "name": "WeaponScan.Escanail.SolidStun",
+      "address": "05:B80B",
+      "kind": "Code",
+      "bytes": 40,
+      "encoding": "65816",
+      "description": "Retain solid support during mode 0A and convert a shared defeat into active mode with one HP.",
+      "sha256": "5C5960E3E25632C5C1AD61D163016E71C19DF116FC74FCF3BABA14AA5F04B7C6"
+    },
+    {
+      "name": "WeaponScan.Escanail.Motion",
+      "address": "05:B833",
+      "kind": "Code",
+      "bytes": 49,
+      "encoding": "65816",
+      "description": "Submit before moving. Resolve uncovered platform contact, move, transfer the delta and skip contact damage without the shell.",
+      "sha256": "0729CC49DEB750480526978C512A1A6AB716DF80A38E832BAF9160DFAA5EA33F"
+    },
+    {
+      "name": "WeaponScan.Escanail.Transfer",
+      "address": "04:C07F",
+      "kind": "Code",
+      "bytes": 31,
+      "encoding": "65816",
+      "description": "Add the differences of integer coordinates to the player without replacing fractions.",
+      "sha256": "8D3761DB4F6B778865AAA23DA7285D88C0244C0742BCCD72BFF248D0BEB7C7E1"
+    },
+    {
+      "name": "WeaponScan.Escanail.Release",
+      "address": "05:B889",
+      "kind": "Code",
+      "bytes": 5,
+      "encoding": "65816",
+      "description": "Release directly in mode 04 without a drop or explosion.",
+      "sha256": "D5CAE83F3950724B06D62732D0A0E691FB312F5385F0E4832FF45DDD9239F6B4"
+    },
+    {
+      "name": "WeaponScan.Escanail.Patrol",
+      "address": "05:B88E",
+      "kind": "Code",
+      "bytes": 91,
+      "encoding": "65816",
+      "description": "Alternate 120-tick waits, one-pixel descent and quarter-pixel ascent. Clear speed only at the upper turn.",
+      "sha256": "32968ABAC857B868A89D482D56F16FAFE9D5CE0D52753971F18464F92264A623"
+    },
+    {
+      "name": "WeaponScan.Escanail.Probes",
+      "address": "05:B914",
+      "kind": "Code",
+      "bytes": 86,
+      "encoding": "65816",
+      "description": "Check the opposing sides at Y plus 26 or minus 41. The high placement nibble chooses the wall.",
+      "sha256": "A444EAB48FE9FE959BC1973F5E2A3E730D3D16D37B615D2984535C98618002ED"
+    },
+    {
+      "name": "WeaponScan.Escanail.ShellLoss",
+      "address": "05:B96A",
+      "kind": "Code",
+      "bytes": 32,
+      "encoding": "65816",
+      "description": "Use the signed result of tagged HP minus 38. Switch boxes, inhibit weapons and select receiver 01.",
+      "sha256": "B5D389BD20F33200F60572F977D69A4306E3FC0CF404EC9BF313C9E808B1F99A"
+    },
+    {
+      "name": "WeaponScan.Escanail.Pieces",
+      "address": "05:B98A",
+      "kind": "Code",
+      "bytes": 23,
+      "encoding": "65816",
+      "description": "Request selectors 0A and 0B for effect 2B.",
+      "sha256": "86B508BFE4CAED180EA6F21DD6FDFCF38C54E95B02B5C0474C0F9315961588D6"
+    },
+    {
+      "name": "WeaponScan.Escanail.ShellAnimation",
+      "address": "05:B9A1",
+      "kind": "Code",
+      "bytes": 39,
+      "encoding": "65816",
+      "description": "Select script 6, 7, 2 or 3 according to the current patrol phase.",
+      "sha256": "1B729D77400CFD17B821229E3A7EF44DBD83E58C818940BE6B77EE208D9065E9"
     }
   ]
 }

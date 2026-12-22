@@ -1045,6 +1045,12 @@ public partial class CommonEnemyIntegrationTests : IDisposable
             Assert.DoesNotContain(engine.Entities.OfType<XSharp.Enemies.X1.ArmorSoldierPilot>(), actor => actor != enemy);
             return;
         }
+        if (enemy is XSharp.Enemies.X3.Escanail)
+        {
+            // $05:B889 releases the actor without starting an explosion.
+            Assert.Empty(engine.Entities.OfType<ExplosionEffect>());
+            return;
+        }
         if (enemy is XSharp.Enemies.X3.MetaCapsule)
         {
             Assert.IsType<X3SmallExplosionEffect>(Assert.Single(engine.Entities.OfType<ExplosionEffect>()));

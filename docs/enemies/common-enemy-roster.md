@@ -149,7 +149,7 @@ entity factory; they are not additional original object-event IDs.
 | DrillWaying | `2B` | Extend / None; native composite drill mechanism pending |
 | DrimoleW | `0C` | Charge / Horizontal |
 | EarthCommander | `06` | Flight, rotor 03, electrical arcs 04, ground pursuit, receiver 03 and staged defeat |
-| Escanail | `09` | Patrol / Horizontal |
+| Escanail | `09` | Wall patrol, shell loss, weapon inhibition, rider transfer and direct release |
 | GansekiCarrier | `35` | Fly / Spawn |
 | GansekiMine | `1B` | Hop / None |
 | HammaHamma | `2D` | Patrol / Returning |

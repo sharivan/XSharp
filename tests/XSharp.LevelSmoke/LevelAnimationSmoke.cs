@@ -1198,6 +1198,80 @@ internal static class LevelAnimationSmoke
         return CheckTwoLemonDefeat<XSharp.Enemies.X3.HelitFragment>(engine, body, [10, 11, 12]);
     }
 
+    internal static int RunEscanail(BaseEngine engine)
+    {
+        Require(engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && engine.CurrentStage is 11 or 14,
+            "Use X3/11 or X3/14 at checkpoint 0.");
+        for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
+        var player = engine.Player;
+        player.GodMode = player.NoClip = true;
+        engine.Camera.FocusOn = null!;
+        engine.NoCameraConstraints = true;
+        // The X3/11 shaft is solid terrain in the X3/14 package. Use its
+        // opposite-wall event with open space for a rider instead.
+        bool shaft = engine.CurrentStage == 11;
+        var (x, y0, bottom) = shaft ? (3888, 736, 806) : (4048, 864, 865);
+        for (int cx = x - 272; cx <= x - 48; cx += 8)
+        {
+            engine.Camera.SetOrigin((cx, y0 + 32), false);
+            player.Origin = (cx, y0 - 6);
+            BaseEngine.RunSingleFrame();
+        }
+        var body = engine.Entities.OfType<XSharp.Enemies.X3.Escanail>()
+            .Single(e => e.Alive && e.PixelOrigin == new Vector(x, y0));
+        Require(body.Direction == (shaft ? Direction.RIGHT : Direction.LEFT) && body.Health == 63, $"Unexpected wall at {body.Origin}.");
+        foreach (int hp in new[] { 60, 57, 54 })
+        {
+            NativeX3Buster shot = engine.Entities.Create<NativeX3Buster>(new
+            {
+                PlayerOwner = player, WeaponId = (byte)0, OverrideProfile = XSharp.Engine.Players.BusterProfile.X3,
+                InitialDirection = Direction.RIGHT, Origin = body.Hitbox.Center
+            });
+            shot.Spawn();
+            for (int i = 0; i < 12 && body.Health != hp; i++) BaseEngine.RunSingleFrame();
+            Require(body.Health == hp, $"Expected {hp} HP, got {body.Health} at {body.Origin}.");
+        }
+        Require(engine.Entities.OfType<XSharp.Enemies.X3.EscanailShellPiece>().Where(e => e.Alive)
+            .Select(e => e.CurrentAnimation.CurrentFrame).Order().SequenceEqual(new[] { 16, 17 }),
+            "Expected both shell pieces.");
+        player.NoClip = false;
+        player.Velocity = Vector.NULL_VECTOR;
+        player.Origin = (body.Hitbox.Center.X, body.Hitbox.Top - (player.Hitbox.Bottom - player.Origin.Y));
+        void CheckRider()
+        {
+            Require(body.GetPlayerSolidContact(player).BlockingSides == Direction.DOWN &&
+                player.Hitbox.Bottom.Floor() == body.Hitbox.Top.Floor(),
+                $"Rider at {player.Origin}, bottom {player.Hitbox.Bottom}, platform {body.Origin} top {body.Hitbox.Top}, contact {body.GetPlayerSolidContact(player)}.");
+        }
+        for (int i = 0; i < 130 && body.PixelOrigin.Y == y0; i++) BaseEngine.RunSingleFrame();
+        Require(body.PixelOrigin.Y == y0 + 1, $"No descent at {body.Origin}.");
+        CheckRider();
+        for (int y = y0 + 2; y <= bottom; y++)
+        {
+            BaseEngine.RunSingleFrame();
+            Require(body.PixelOrigin.Y == y, $"Expected descent to {y}, got {body.Origin}.");
+            CheckRider();
+        }
+        var low = body.Origin;
+        for (int i = 0; i < 120; i++)
+        {
+            BaseEngine.RunSingleFrame();
+            Require(body.Origin == low, $"Moved during lower wait at {i}.");
+            CheckRider();
+        }
+        for (int i = 1; i <= 8; i++)
+        {
+            BaseEngine.RunSingleFrame();
+            // Both leading probes see air at the unsupported X3/14 position.
+            int movingTicks = shaft ? i : 1;
+            Require(body.Origin == low - (0, FixedSingle.FromSubpixels(64 * movingTicks)), $"Incorrect ascent on tick {i} at {body.Origin}.");
+            if (!shaft) Require(body.Velocity == Vector.NULL_VECTOR, "Unsupported ascent did not stop.");
+            CheckRider();
+        }
+        Console.WriteLine($"PASS X3/{engine.CurrentStage} Escanail shell, rider, {bottom - y0}-pixel descent, lower wait and ascent, slots={engine.UseOriginalObjectSlots}");
+        return 0;
+    }
+
     internal static int RunAtareeter(BaseEngine engine)
     {
         Require(engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && engine.CurrentStage == 8,
