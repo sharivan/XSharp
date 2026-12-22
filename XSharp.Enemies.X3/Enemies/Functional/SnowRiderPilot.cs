@@ -163,6 +163,11 @@ public sealed class SnowRiderPilot : ContentEnemy
     protected override Box GetHitbox() => new(-14, -16, 32, 32);
     protected override Box GetCollisionBox() => new(-20, -17, 44, 34);
 
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
+    {
+        return X3EnemyDamage.TryReceiver02(attacker, damage, out var value) ? value : base.GetWeaponDamage(attacker, damage);
+    }
+
     protected override void OnBroke()
     {
         SnowRiderFragment.Emit(this);
@@ -174,6 +179,9 @@ public sealed class SnowRiderPilot : ContentEnemy
         int sign = Direction.GetHorizontalSignal();
         Emit(new Vector(Origin.X.Floor() + 22 * sign, Origin.Y.Floor() - 4), (3 * sign, 0), 0);
     }
+
+    // $08:BCC9 points to $06:D109. Frame 14 is narrower than its damage box.
+    protected override Box GetProjectileHitbox(EnemyFrame frame) => new(-6, -4, 12, 8);
 
     protected override void OnProjectileCreated(EnemyShot projectile)
     {

@@ -72,6 +72,10 @@ public partial class CommonEnemyIntegrationTests
 
         shot.NotifySpawn();
         shot.PostSpawn();
+        Assert.Equal(shot.Origin.X - 6, shot.Hitbox.Left);
+        Assert.Equal(shot.Origin.X + 6, shot.Hitbox.Right);
+        Assert.Equal(shot.Origin.Y - 4, shot.Hitbox.Top);
+        Assert.Equal(shot.Origin.Y + 4, shot.Hitbox.Bottom);
         shot.KillOnOffscreen = false;
         StepSnowRiderPilot(shot, 65);
         Assert.False(shot.MarkedToRemove);

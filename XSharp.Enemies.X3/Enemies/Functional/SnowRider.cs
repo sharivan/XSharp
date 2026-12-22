@@ -168,6 +168,11 @@ public sealed class SnowRider : ContentEnemy
         pellet.Spawn();
     }
 
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
+    {
+        return X3EnemyDamage.TryReceiver02(attacker, damage, out var value) ? value : base.GetWeaponDamage(attacker, damage);
+    }
+
     protected override void OnBroke()
     {
         if (SpawnChild(typeof(SnowRiderPilot), Origin) is SnowRiderPilot pilot)

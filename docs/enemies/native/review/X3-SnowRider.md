@@ -24,6 +24,21 @@ This review covers the mounted branch of $07:DE81. The foot branch has a separat
 turn and acceleration boundaries, pellet timing, motion, retirement and ejection.
 The previous idle controller skipped movement, fire and pilot creation.
 
+## Weapon damage
+
+Both branches call $02:E15C at $07:DE93. The event record at $06:E338
+loads 3 contact, 9 HP and receiver 02. $04:CEDE uses weapon +0A to index
+$06:E55D, including 3 for a normal buster, 5 for a dash lemon or half
+charge and 9 for a full charge. The full charge therefore ejects a fresh
+rider in one hit. The separate pilot starts with 9 HP again. State 06
+bypasses $04:CB74 while rising. At $07:E043 the transition into state 08
+re-enables damage on the first descending update.
+
+The X3 table is shared with other confirmed receiver 02 actors. Foreign
+profiles, custom damage and unknown columns retain the engine fallback.
+The tests cover the dispatch, actual HP changes and both sides of the
+apex. These checks do not establish all secondary weapon effects.
+
 ## Rear pellet contact
 
 - $08:BD45..BD74 checks player health and immunity before the overlap test

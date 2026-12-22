@@ -63,7 +63,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.False(player.InUpdraft);
     }
 
-    private sealed class TurbineShot(OriginalGame game, byte column, bool native) : Sprite, INativeWeaponAttack
+    private sealed class Receiver02Shot(OriginalGame game, byte column, bool native) : Sprite, INativeWeaponAttack
     {
         public OriginalGame WeaponGame => game;
         public byte NativeWeaponIndex => column;
@@ -87,7 +87,7 @@ public partial class CommonEnemyIntegrationTests
         var turbine = (WindTurbine) Spawn(typeof(WindTurbine));
         player.Origin = turbine.Origin + (48, 0);
         UpdateWindTurbine(turbine);
-        var shot = new TurbineShot(game, column, native);
+        var shot = new Receiver02Shot(game, column, native);
         Assert.Equal((FixedSingle) damage, turbine.ResolvePersistentWeaponDamage(shot, 7));
         Assert.Equal((FixedSingle) 0, turbine.ResolvePersistentWeaponDamage(shot, 0));
         typeof(Entity).GetProperty(nameof(Entity.Alive))!.SetValue(shot, true);
@@ -110,7 +110,7 @@ public partial class CommonEnemyIntegrationTests
         UpdateWindTurbine(turbine);
         UpdateWindTurbine(turbine);
         Assert.True(player.InUpdraft);
-        var shot = new TurbineShot(OriginalGame.X3, 37, true);
+        var shot = new Receiver02Shot(OriginalGame.X3, 37, true);
         typeof(Entity).GetProperty(nameof(Entity.Alive))!.SetValue(shot, true);
         shot.Hurt(turbine, 1);
         Assert.Equal((FixedSingle) 0, turbine.Health);

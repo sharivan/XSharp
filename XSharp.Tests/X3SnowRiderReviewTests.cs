@@ -1,7 +1,9 @@
 using XSharp.Enemies.X3;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -17,6 +19,59 @@ public partial class CommonEnemyIntegrationTests
         Floor();
         Target().Origin = (playerX, 100);
         return (SnowRider) Spawn(typeof(SnowRider));
+    }
+
+    [Theory]
+    [InlineData(OriginalGame.X3, 0, true, 3)]
+    [InlineData(OriginalGame.X3, 1, true, 5)]
+    [InlineData(OriginalGame.X3, 3, true, 9)]
+    [InlineData(OriginalGame.X3, 6, true, 5)]
+    [InlineData(OriginalGame.X3, 8, true, 2)]
+    [InlineData(OriginalGame.X3, 12, true, 0)]
+    [InlineData(OriginalGame.X3, 31, true, 18)]
+    [InlineData(OriginalGame.X3, 38, true, 7)]
+    [InlineData(OriginalGame.X3, 3, false, 7)]
+    [InlineData(OriginalGame.X2, 3, true, 7)]
+    public void SnowRiderBothFormsUseTheSameWeaponRow(OriginalGame game, byte column, bool native, int damage)
+    {
+        var rider = StartSnowRider();
+        Prepare(typeof(SnowRiderPilot));
+        var pilot = Spawn(typeof(SnowRiderPilot));
+        var shot = new Receiver02Shot(game, column, native);
+        typeof(Entity).GetProperty(nameof(Entity.Alive))!.SetValue(shot, true);
+        foreach (var actor in new Enemy[] { rider, pilot })
+        {
+            Assert.Equal((FixedSingle) damage, actor.ResolvePersistentWeaponDamage(shot, 7));
+            Assert.Equal((FixedSingle) 0, actor.ResolvePersistentWeaponDamage(shot, 0));
+            if (damage >= 9) continue;
+            shot.Hurt(actor, 7);
+            Assert.Equal((FixedSingle) (9 - damage), actor.Health);
+        }
+    }
+
+    [Fact]
+    public void SnowRiderChargedShotEjectsPilotWhoAcceptsTheNextShotOnlyOnDescent()
+    {
+        Prepare(typeof(SnowRiderPilot));
+        var rider = StartSnowRider();
+        PrepareEnemyExplosion();
+        rider.SmallHealthDropOdd = rider.SmallAmmoDropOdd = 0;
+        rider.NothingDropOdd = 100;
+        var charged = new Receiver02Shot(OriginalGame.X3, 3, true);
+        var normal = new Receiver02Shot(OriginalGame.X3, 0, true);
+        typeof(Entity).GetProperty(nameof(Entity.Alive))!.SetValue(charged, true);
+        typeof(Entity).GetProperty(nameof(Entity.Alive))!.SetValue(normal, true);
+        charged.Hurt(rider, 8);
+        var pilot = Assert.Single(engine.Entities.OfType<SnowRiderPilot>());
+        pilot.CreateResources();
+        pilot.NotifySpawn();
+        pilot.PostSpawn();
+        StepSnowRiderPilot(pilot, 21);
+        normal.Hurt(pilot, 1);
+        Assert.Equal((FixedSingle) 9, pilot.Health);
+        StepSnowRiderPilot(pilot, 1);
+        normal.Hurt(pilot, 1);
+        Assert.Equal((FixedSingle) 6, pilot.Health);
     }
 
     private SnowRiderPellet StartRiderPellet()
@@ -479,6 +534,22 @@ public partial class CommonEnemyIntegrationTests
 
 public partial class LadderGapPhysicsTests
 {
+    [ContactSourceFact]
+    public void SnowRiderFormsShareTheEventReceiverAndPilotBulletBounds()
+    {
+        var rom = XSharp.Tools.Enemies.RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        var record = rom.Read(0x06E338, 5);
+        foreach (var profile in new[] { SnowRider.Data.Profile, SnowRiderPilot.Data.Profile })
+        {
+            Assert.Equal((int) record[2], (int) profile.Damage);
+            Assert.Equal((int) record[3], (int) profile.Health);
+        }
+        Assert.Equal(2, record[4]);
+        var row = 0x06E4A5 + BitConverter.ToUInt16(rom.Read(0x06E4A5 + 2 * record[4], 2));
+        Assert.Equal(0x06E55D, row);
+        Assert.Equal(new byte[] { 0, 0, 6, 4, 0 }, rom.Read(0x06D109, 5).ToArray());
+    }
+
     [ContactSourceFact]
     public void SnowRiderIceUsesSeparateStartupButSharesTheBeamEscapeWindow()
     {

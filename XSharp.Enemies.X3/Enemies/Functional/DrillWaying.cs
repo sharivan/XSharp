@@ -313,11 +313,7 @@ public sealed class DrillWayingPart : ContentEnemy, INativeProjectileContact
 
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
     {
-        if (Role == Kind.Hub && damage > 0 &&
-            attacker is INativeWeaponAttack { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X3, NativeWeaponIndex: var column } &&
-            column < X3EnemyDamageData.Receiver02.Length)
-            return X3EnemyDamageData.Receiver02[column];
-        return base.GetWeaponDamage(attacker, damage);
+        return Role == Kind.Hub && X3EnemyDamage.TryReceiver02(attacker, damage, out var value) ? value : base.GetWeaponDamage(attacker, damage);
     }
 
     protected override bool OnBreak()

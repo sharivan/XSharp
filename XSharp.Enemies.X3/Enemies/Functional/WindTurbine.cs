@@ -95,11 +95,7 @@ public sealed class WindTurbine : OriginalAnimatedEnemy
 
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
     {
-        if (damage > 0 && attacker is INativeWeaponAttack
-            { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X3, NativeWeaponIndex: var column } &&
-            column < X3EnemyDamageData.Receiver02.Length)
-            return X3EnemyDamageData.Receiver02[column];
-        return base.GetWeaponDamage(attacker, damage);
+        return X3EnemyDamage.TryReceiver02(attacker, damage, out var value) ? value : base.GetWeaponDamage(attacker, damage);
     }
 
     protected override void OnTakeDamagePost(Sprite attacker, FixedSingle damage)

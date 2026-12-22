@@ -309,21 +309,7 @@ public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget
 
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
     {
-        return TryReceiverDamage(attacker, damage, out var value) ? value : base.GetWeaponDamage(attacker, damage);
-    }
-
-    // $04:CEDE uses the receiver's +28 and the attack's +0A, regardless of the active player profile.
-    internal static bool TryReceiverDamage(Sprite attacker, FixedSingle damage, out byte value)
-    {
-        if (damage > 0 && attacker is INativeWeaponAttack
-            { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X3, NativeWeaponIndex: var column } &&
-            column < X3EnemyDamageData.Receiver02.Length)
-        {
-            value = X3EnemyDamageData.Receiver02[column];
-            return true;
-        }
-        value = 0;
-        return false;
+        return X3EnemyDamage.TryReceiver02(attacker, damage, out var value) ? value : base.GetWeaponDamage(attacker, damage);
     }
 }
 
@@ -435,7 +421,7 @@ public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileCon
 
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
     {
-        if (Side == 0 && Crablaster.TryReceiverDamage(attacker, damage, out var value))
+        if (Side == 0 && X3EnemyDamage.TryReceiver02(attacker, damage, out var value))
             return value;
         return base.GetWeaponDamage(attacker, damage);
     }
