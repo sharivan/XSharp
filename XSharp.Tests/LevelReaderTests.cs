@@ -172,6 +172,11 @@ public class LevelReaderTests : IDisposable
             if (!alternative)
                 foreach (string weapon in new[] { "homing_torpedo", "shotgun_ice", "storm_tornado", "gravity_well", "triad_thunder", "parasitic_bomb" })
                     manager.Context.WeaponEnergy[weapon] = 0;
+            if (game == "X1" && stage == 4)
+            {
+                Assert.Equal(!alternative, host.StageObjectEnabled(0x47));
+                Assert.True(host.StageObjectEnabled(0x4C));
+            }
             if (game == "X3")
             {
                 if (stage == 1) Assert.Equal(!alternative, host.StageObjectEnabled(0x0F));

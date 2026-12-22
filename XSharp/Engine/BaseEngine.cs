@@ -2404,7 +2404,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             }
 
             if (!paused && (Player == null || !Player.Freezed))
+            {
                 headImpactShake.Advance();
+                pillarShake.Advance();
+            }
 
             if (paused || Player != null && Player.Freezed && (!FreezingSprites || freezingSpriteExceptions.Contains(Player)))
             {

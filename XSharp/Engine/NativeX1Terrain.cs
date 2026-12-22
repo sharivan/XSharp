@@ -2,6 +2,7 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Players;
+using XSharp.Engine.Levels;
 using XSharp.Gameplay.X1;
 using XSharp.Math.Fixed.Geometry;
 
@@ -10,12 +11,13 @@ namespace XSharp.Engine;
 public abstract partial class BaseEngine
 {
     private readonly X1HeadImpactShakeControl headImpactShake = new();
+    private readonly SteppedShakeControl pillarShake = new();
     private bool renderingShakenWorld;
     private Vector entityCameraShakeOffset;
     private Vector entityBackgroundShakeOffset;
     internal Vector BackgroundShakeOffset => HeadImpactShakeOffset + entityBackgroundShakeOffset;
     internal Vector BackgroundShakeCorrection => renderingShakenWorld ? WorldShakeOffset - BackgroundShakeOffset : Vector.NULL_VECTOR;
-    internal Vector HeadImpactShakeOffset => new(0, headImpactShake.OffsetY);
+    internal Vector HeadImpactShakeOffset => new(pillarShake.Offset, headImpactShake.OffsetY);
     internal Vector WorldShakeOffset => HeadImpactShakeOffset + entityCameraShakeOffset;
     /// <summary>Foreground view origin including the shake sampled for the current draw.</summary>
     public Vector WorldCameraLeftTop => Editing ? Camera.LeftTop : Camera.LeftTop + WorldShakeOffset;
@@ -63,8 +65,16 @@ public abstract partial class BaseEngine
         headImpactShake.Advance();
     }
 
+    // X1 $84:A31A restarts the horizontal channel independently of vertical impacts.
+    public void BeginPillarImpactShake()
+    {
+        pillarShake.Begin(32, 6, 1);
+        pillarShake.Advance();
+    }
+
     internal void ResetHeadImpactShake()
     {
+        pillarShake.Begin(0, 6, 1);
         headImpactShake.Restore(default);
     }
 

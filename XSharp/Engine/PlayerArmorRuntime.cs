@@ -21,17 +21,17 @@ public abstract partial class BaseEngine
         X3BodyBarrierControl.State Body = default, X3HelmetRecoveryControl.State Helmet = default,
         X1ArmorTerrainControl.State Terrain = default, X1HeadImpactShakeControl.State HeadShake = default,
         X2GigaCrushControl.State Giga = default, bool GigaFreeze = false, X2GigaWindowControl.State GigaWindow = null,
-        Player.CommandDashState CommandDash = default);
+        Player.CommandDashState CommandDash = default, byte PillarShakeRemaining = 0);
 
     private string CapturePlayerArmorRuntime()
     {
-        if (Player == null || Player.CommandDashSnapshot == default && Player.ArmorAirDashState == default && Player.BodyBarrierState == default && Player.HelmetRecoveryState == default && Player.ArmorTerrainState == default && headImpactShake.Snapshot == default && Player.GigaCrushState == default)
+        if (Player == null || Player.CommandDashSnapshot == default && Player.ArmorAirDashState == default && Player.BodyBarrierState == default && Player.HelmetRecoveryState == default && Player.ArmorTerrainState == default && headImpactShake.Snapshot == default && !pillarShake.Active && Player.GigaCrushState == default)
             return null;
         var state = Player.ArmorAirDashState;
         return JsonSerializer.Serialize(new ArmorRuntimeState(state.Phase, state.Right, state.Initialized,
             state.Timer, state.RecoveryRemaining, state.Velocity.X.RawValue, state.Velocity.Y.RawValue,
             state.Motion.X.RawValue, state.Motion.Y.RawValue, state.Game, state.Upward,
-            state.AnimationEntry, state.AnimationRemaining, state.BudgetInitialized, state.ExtraReady, state.SoundRequested, Player.BodyBarrierState, Player.HelmetRecoveryState, Player.ArmorTerrainState, headImpactShake.Snapshot, Player.GigaCrushState, Player.GigaOwnsFreeze, Player.GigaCrushing ? Player.GigaWindow?.Snapshot : null, Player.CommandDashSnapshot));
+            state.AnimationEntry, state.AnimationRemaining, state.BudgetInitialized, state.ExtraReady, state.SoundRequested, Player.BodyBarrierState, Player.HelmetRecoveryState, Player.ArmorTerrainState, headImpactShake.Snapshot, Player.GigaCrushState, Player.GigaOwnsFreeze, Player.GigaCrushing ? Player.GigaWindow?.Snapshot : null, Player.CommandDashSnapshot, (byte)pillarShake.Remaining));
     }
 
     private void RestorePlayerArmorRuntime(string json)
@@ -62,6 +62,7 @@ public abstract partial class BaseEngine
             new X3HelmetRecoveryControl().Restore(state.Helmet);
             new X1ArmorTerrainControl().Restore(state.Terrain);
             new X1HeadImpactShakeControl().Restore(state.HeadShake);
+            if (state.PillarShakeRemaining > 32) throw new ArgumentException("Invalid X1 pillar shake duration.");
             new X2GigaCrushControl().Restore(state.Giga);
             new CommandDashControl().Restore(state.CommandDash.Parser);
             if (state.CommandDash.WallRemaining > 10 || state.CommandDash.Upward && !state.CommandDash.Active || state.CommandDash.Started && !state.CommandDash.Active)
@@ -82,6 +83,7 @@ public abstract partial class BaseEngine
             Player.RestoreHelmetRecovery(state.Helmet);
             Player.RestoreArmorTerrain(state.Terrain);
             headImpactShake.Restore(state.HeadShake);
+            pillarShake.Restore(state.PillarShakeRemaining, 6, 1, 1, (state.PillarShakeRemaining & 1) != 0);
             Player.RestoreGigaCrush(state.Giga, state.GigaFreeze);
             Player.RestoreGigaWindow(window);
         }

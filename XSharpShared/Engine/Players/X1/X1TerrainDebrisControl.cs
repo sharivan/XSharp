@@ -78,6 +78,23 @@ public sealed class X1TerrainDebrisControl
             X1TerrainDebrisData.CartVx[(random() & 6) >> 1], X1TerrainDebrisData.CartVy[(random() & 6) >> 1]);
     }
 
+    // $87:BFE5 supplies actor $2B with a different assembly and gravity from
+    // ordinary stage-four armor fragments. Only call after securing the slot.
+    public static X1TerrainDebrisEmission EmitPillar(int index, Vector pillar, Func<ushort> random)
+    {
+        ArgumentNullException.ThrowIfNull(random);
+        if ((uint)index >= 5) throw new ArgumentOutOfRangeException(nameof(index));
+        return new(4, X1TerrainDebrisData.PillarVariants[4 - index], pillar.RoundToFloor() + (0, -37),
+            X1TerrainDebrisData.PillarVx[(random() & 6) >> 1], X1TerrainDebrisData.PillarVy[(random() & 6) >> 1]);
+    }
+
+    public void InitializePillar(byte variant, int slot, Vector origin, short velocityX, short velocityY)
+    {
+        if (variant is < 0x36 or > 0x38) throw new ArgumentOutOfRangeException(nameof(variant));
+        if (slot < 0) throw new ArgumentOutOfRangeException(nameof(slot));
+        InitializeCore(4, variant, slot, origin, velocityX, velocityY);
+    }
+
     public void InitializeMineCart(byte variant, int slot, Vector origin, short velocityX, short velocityY)
     {
         if (variant > 3) throw new ArgumentOutOfRangeException(nameof(variant));
@@ -112,8 +129,8 @@ public sealed class X1TerrainDebrisControl
             Alive = false;
             return;
         }
-        // $87:E225 and $88:9B35 supply $40. Armor fragments use $30.
-        bool heavy = Variant is >= 0x48 and <= 0x4B || stage == 3 && Variant <= 3;
+        // $87:E225, $87:BFE5 and $88:9B35 supply $40. Armor fragments use $30.
+        bool heavy = Variant is >= 0x36 and <= 0x38 or >= 0x48 and <= 0x4B || stage == 3 && Variant <= 3;
         vy = unchecked((short) (vy - (heavy ? 0x40 : 0x30)));
         x = Wrap(x + vx);
         y = Wrap(y - vy);

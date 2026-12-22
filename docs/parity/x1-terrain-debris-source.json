@@ -23,6 +23,25 @@
     384,
     512
   ],
+  "pillarVariants": [
+    54,
+    56,
+    55,
+    56,
+    54
+  ],
+  "pillarVx": [
+    256,
+    768,
+    -256,
+    -512
+  ],
+  "pillarVy": [
+    768,
+    1280,
+    384,
+    512
+  ],
   "variants": [
     0,
     0,
@@ -163,6 +182,27 @@
       "layer": 0
     },
     {
+      "variant": 54,
+      "gfx": 116,
+      "sheet": 125,
+      "selector": 1,
+      "layer": 4
+    },
+    {
+      "variant": 55,
+      "gfx": 116,
+      "sheet": 125,
+      "selector": 2,
+      "layer": 4
+    },
+    {
+      "variant": 56,
+      "gfx": 116,
+      "sheet": 125,
+      "selector": 3,
+      "layer": 4
+    },
+    {
       "variant": 72,
       "gfx": 133,
       "sheet": 139,
@@ -287,6 +327,30 @@
       "duration": 8,
       "flags": 128,
       "image": 12
+    },
+    {
+      "sheet": 125,
+      "selector": 1,
+      "address": 11524294,
+      "duration": 4,
+      "flags": 128,
+      "image": 3
+    },
+    {
+      "sheet": 125,
+      "selector": 2,
+      "address": 11524299,
+      "duration": 4,
+      "flags": 128,
+      "image": 4
+    },
+    {
+      "sheet": 125,
+      "selector": 3,
+      "address": 11524304,
+      "duration": 4,
+      "flags": 128,
+      "image": 5
     }
   ],
   "vx": [
@@ -302,6 +366,56 @@
     0
   ],
   "source": [
+    {
+      "address": "87BD6F",
+      "bytes": "60A601FCABBD2C961F702C22039B84C220A5088536A5388508E22022B48082226E80829007228783824CAABDC220A5368508E2204CAABD229883826B",
+      "interpretation": "Pillar dispatch and retirement on Penguin completion."
+    },
+    {
+      "address": "87BDEF",
+      "bytes": "60C633D020A9048501A93F22A28880C220A90001851CE220A980851EA90022078F844C36BEA533C912F00FC910F00BC907F007C913F00D4C36BEA902853A2017BF4C36BE2042C060",
+      "interpretation": "Pillar warning timers and emergence."
+    },
+    {
+      "address": "87BE81",
+      "bytes": "C220A50538E920008D2C00A50838E925008D2E00E220A50B22118084A50BD00AA920A206A001221AA384E60B20E5BF",
+      "interpretation": "Terrain patch, first horizontal pulse and fragment burst."
+    },
+    {
+      "address": "87BF17",
+      "bytes": "C21022D38282F0034CD5BFFE0000A9359D0A009E1F00A9209D1E00A5189D1800A53AC901F015A5119D1100C220A900008D00008D0200E2204C69BFA51109409D1100C220A9F4FF8D0000A9F0FF8D0200E220A5169D1600C220A50538ED02009D0500A9D90338ED00009D0800A53329FF00C91200D0069E1A004CACBFA53A29FF00C90200D009A900019D1A004CACBFA900FF9D1A00A900029D1C00E220A533C912D008A9069D0B004CD5BFA533C910D008A9049D0B004CD5BFA9079D0B00A205008E0000C63AF0034C17BFE21060C210A0040022D38282D04FFE0000A92B9D0A00B987D29D0B009E1F00A9409D1E00C220A9800C9D0C00A5059D0500A50838E925009D08005A22869084290600A8B98CD29D1A0022869084290600A8B994D29D1C007AE2208810ABE21060C21022D38282D02DFE0000A9369D0A00A9009D0B00A9009D0200A51109109D1100A98C9D0300C220A5059D0500A9DE039D0800863DE23060",
+      "interpretation": "Pillar spark pair, terrain burst and surface animation allocation."
+    },
+    {
+      "address": "86D287",
+      "bytes": "36383738360001000300FF00FE0003000580010002",
+      "interpretation": "Pillar fragment selectors and signed speed tables."
+    },
+    {
+      "address": "86E39C",
+      "bytes": "747D0802A501D008E601A50B22078F84A50BC904D010C220A51C101FA9050022078F844CD7E3E220A50BC906D00DC220A51C1007A9070022078F84E2202274818222B48082A50ED0045C988382",
+      "interpretation": "Surface graphics and accelerating sparks."
+    },
+    {
+      "address": "87F42A",
+      "bytes": "A501D02EE601A50B0A0AA8B99CE3AABF00827F8518A51129701F00837F8511B99FE3290F8512B99DE38516B99EE35C078F84A6027C61F463F4C603F00B22EA8E8422B480824C76F4229883826B",
+      "interpretation": "Timed surface overlay."
+    },
+    {
+      "address": "AFD8A9",
+      "bytes": "12001D00220027002C00310036003B004000060002060001068000F7FF048003FDFF048004FDFF048005FDFF048006FDFF048007FDFF048008FDFF048009FDFF04000A04000B04800CF7FF",
+      "interpretation": "Assembly 7D animation directory and scripts."
+    },
+    {
+      "address": "84A31A",
+      "bytes": "08E2308D791E8E821E8C7E1E8C801E9C841EA9010C781E286B",
+      "interpretation": "Horizontal shake initialization."
+    },
+    {
+      "address": "80E169",
+      "bytes": "E220C631F024C638D00AA53C4980853CA5368538A53C3016A53A8D00009C0100C221A5056D0000850560A9011430C22060",
+      "interpretation": "Horizontal shake clock."
+    },
     {
       "address": "889B12",
       "bytes": "C210A0070022D38282D050FE0000A92B9D0A00B961CE9D0B00A5119D11009E1F00A9409D1E00C220A9800C9D0C00A5059D0500A5089D08005A22869084290600A8B969CE9D1A0022869084290600A8B971CE9D1C007AE2208810AAE21060",

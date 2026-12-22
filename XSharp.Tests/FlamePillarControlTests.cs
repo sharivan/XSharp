@@ -1,5 +1,6 @@
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
+using XSharp.Gameplay.X1;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
@@ -21,6 +22,52 @@ public sealed class FlamePillarControlTests
         Assert.Equal("00000E3D", Convert.ToHexString(Read(0x86D282, 4)));
         Assert.Equal("0188000000000900008601870188018901", Convert.ToHexString(Read(0x84C0AE, 17)));
         Assert.Equal("0188000000000900008201830184018501", Convert.ToHexString(Read(0x84C0BF, 17)));
+    }
+
+    [Fact]
+    public void WarningsPrecedeBothEmergencesAtTheSameRemainingTimes()
+    {
+        var control = Ready();
+        for (int cycle = 0; cycle < 2; cycle++)
+        {
+            int wait = cycle == 0 ? 48 : 90;
+            for (int left = wait - 1; left >= 0; left--)
+            {
+                var step = control.Step(_ => 0);
+                int selector = left switch { 19 => 8, 18 => 6, 16 => 4, 7 => 7, _ => 0 };
+                Assert.Equal(selector, control.WarningSelector);
+                Assert.Equal(left == 0, step.SoundCommand.HasValue);
+            }
+            for (int i = 0; i < 150 && control.Phase != FlamePillarPhase.Waiting; i++)
+            {
+                control.Step(_ => 0);
+                Assert.Equal(0, control.WarningSelector);
+            }
+            Assert.Equal(90, control.Wait);
+        }
+    }
+
+    [Fact]
+    public void FloorBurstUsesTwoRandomDrawsPerFragmentAndThePillarAssembly()
+    {
+        var rng = new Queue<ushort>([0, 2, 2, 4, 4, 6, 6, 0, 1, 3]);
+        int[] dx = [256, 768, -256, -512, 256], up = [1280, 384, 512, 768, 1280];
+        byte[] images = [3, 5, 4, 5, 3];
+        for (int i = 0; i < 5; i++)
+        {
+            var emission = X1TerrainDebrisControl.EmitPillar(i, (2640, (FixedSingle)981.5), rng.Dequeue);
+            Assert.Equal(new Vector(2640, 944), emission.Origin);
+            var debris = new X1TerrainDebrisControl();
+            debris.InitializePillar(emission.Variant, i, emission.Origin, emission.Vx, emission.Vy);
+            Assert.Equal(0x7D, debris.Sheet);
+            Assert.Equal(images[i], debris.Image);
+            Assert.False(debris.Visible);
+            debris.Advance(2448, 837);
+            Assert.Equal(new Vector(FixedSingle.FromSubpixels(dx[i]), FixedSingle.FromSubpixels(64 - up[i])), debris.Velocity);
+            Assert.Equal(emission.Origin + debris.Velocity, debris.Origin);
+            Assert.Equal(i % 2 == 0, debris.Visible);
+        }
+        Assert.Empty(rng);
     }
 
     private static FlamePillarControl Ready()

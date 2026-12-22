@@ -57,6 +57,16 @@ public sealed class FlamePillarControl
         TerrainPause = NextTerrainPatch = 0;
     }
 
+    // $87:BE14 checks the remaining wait after decrement, also on repeat cycles.
+    public byte WarningSelector => Phase == FlamePillarPhase.Waiting ? (byte)(Wait switch
+    {
+        19 => 8,
+        18 => 6,
+        16 => 4,
+        7 => 7,
+        _ => 0
+    }) : (byte)0;
+
     public FlamePillarStep Step(Func<Vector, byte> collisionAt)
     {
         ArgumentNullException.ThrowIfNull(collisionAt);

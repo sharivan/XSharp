@@ -88,6 +88,7 @@ internal static class SandboxSelectionSmoke
             themes.Clear();
         }
 
+        int PillarCount() => engine.Entities.OfType<XSharp.Enemies.X1.FlamePillar>().Count();
         bool HasLava()
         {
             var layout = engine.World.ForegroundLayout;
@@ -98,6 +99,7 @@ internal static class SandboxSelectionSmoke
         var weapons = originalSession.WeaponEnergy.ToArray();
         SelectStage(owner, OriginalGame.X1, 4, 0, StageVariant.PenguinDefeated);
         Require(engine.CurrentStageVariant == StageVariant.PenguinDefeated && !HasLava(), "Mammoth lava did not freeze.");
+        Require(PillarCount() == 0, "The frozen stage still contains Flame Pillars.");
         UseDialog(owner, false, dialog =>
         {
             Require(Control<ComboBox>(dialog, "levelBox").SelectedItem is SandboxLevel { Variant: StageVariant.PenguinDefeated },
@@ -105,6 +107,7 @@ internal static class SandboxSelectionSmoke
             dialog.DialogResult = DialogResult.Cancel;
         });
         SelectStage(owner, OriginalGame.X1, 4, 0, StageVariant.Original);
+        Require(PillarCount() == 8, "The normal stage did not restore all eight Flame Pillars.");
         Require(engine.CurrentStageVariant == StageVariant.Original && HasLava() &&
             originalSession.WeaponEnergy.SequenceEqual(weapons), "Switching variants mutated weapons or retained frozen lava.");
         foreach (var level in catalog.Levels.Where(l => l.Game == OriginalGame.X3 &&

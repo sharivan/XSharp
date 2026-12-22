@@ -5,7 +5,17 @@ import json
 from pathlib import Path
 
 SHA1 = "449A00631208FBCC8D58209E66D0D488674B7FB1"
-SPANS = [(0x889B12,0x889B70,"Mine cart breakup allocates up to eight fragments with two RNG draws per slot."),
+SPANS = [(0x87BD6F,0x87BDAB,"Pillar dispatch and retirement on Penguin completion."),
+ (0x87BDEF,0x87BE37,"Pillar warning timers and emergence."),
+ (0x87BE81,0x87BEB0,"Terrain patch, first horizontal pulse and fragment burst."),
+ (0x87BF17,0x87C07A,"Pillar spark pair, terrain burst and surface animation allocation."),
+ (0x86D287,0x86D29C,"Pillar fragment selectors and signed speed tables."),
+ (0x86E39C,0x86E3E9,"Surface graphics and accelerating sparks."),
+ (0x87F42A,0x87F477,"Timed surface overlay."),
+ (0xAFD8A9,0xAFD8F4,"Assembly 7D animation directory and scripts."),
+ (0x84A31A,0x84A333,"Horizontal shake initialization."),
+ (0x80E169,0x80E19A,"Horizontal shake clock."),
+ (0x889B12,0x889B70,"Mine cart breakup allocates up to eight fragments with two RNG draws per slot."),
  (0x86CE61,0x86CE79,"Mine cart fragment selectors and signed speed tables."),
  (0x819F08,0x819FAF,"Five allocation attempts; three RNG calls for each successful slot."),
  (0x83F945,0x83F9F4,"Terrain actor2B: initialize without draw, integer camera retirement before motion, accelerate then move, slot-parity flicker."),
@@ -26,17 +36,18 @@ def extract(rom):
         return b
     def num(a,n):return int.from_bytes(rd(a,n),"little")
     params=[]; animations=[]
-    for variant in [*range(4),*range(0x2E,0x36),*range(0x48,0x4C)]:
+    for variant in [*range(4),*range(0x2E,0x39),*range(0x48,0x4C)]:
         gfx,sheet,selector,layer=rd(0x86E025+variant*4,4)
         params.append(dict(variant=variant,gfx=gfx,sheet=sheet,selector=selector,layer=layer))
-    for sheet,selector in [*[(67,i) for i in range(4,8)],*[(127,i) for i in range(4)],*[(139,i) for i in range(3,7)]]:
+    for sheet,selector in [*[(67,i) for i in range(4,8)],*[(127,i) for i in range(4)],*[(139,i) for i in range(3,7)],*[(125,i) for i in range(1,4)]]:
         t=num(0xAFA000+sheet*3,3); a=(t&0xFF0000)|((t+num(t+selector*2,2))&65535)
         duration,flags,image=rd(a,3)
         if not flags&128 or int.from_bytes(rd(a+3,2),"little",signed=True)!=-3: raise ValueError("Expected a self-looping debris image")
         animations.append(dict(sheet=sheet,selector=selector,address=a,duration=duration,flags=flags,image=image))
     def speeds(address):
         return [int.from_bytes(rd(address+i,2),"little",signed=True) for i in range(0,8,2)]
-    return dict(schema=1,romSha1=SHA1,cartVariants=list(rd(0x86CE61,8)),cartVx=speeds(0x86CE69),cartVy=speeds(0x86CE71),variants=list(rd(0x86BADA,52)),parameters=params,animations=animations,
+    return dict(schema=1,romSha1=SHA1,cartVariants=list(rd(0x86CE61,8)),cartVx=speeds(0x86CE69),cartVy=speeds(0x86CE71),
+        pillarVariants=list(rd(0x86D287,5)),pillarVx=speeds(0x86D28C),pillarVy=speeds(0x86D294),variants=list(rd(0x86BADA,52)),parameters=params,animations=animations,
         vx=[int.from_bytes(rd(0x86CE69+i,2),"little",signed=True) for i in (0,4,8,12)],
         vy=[int.from_bytes(rd(0x86CE71+i,2),"little",signed=True) for i in (0,4,8,12)],
         source=[dict(address=f"{a:06X}",bytes=rd(a,b-a).hex().upper(),interpretation=note) for a,b,note in SPANS])
@@ -53,7 +64,7 @@ def render(d):
         "    internal static Animation Script(byte sheet, byte selector) => (sheet, selector) switch","    {"]
     for a in d['animations']:lines.append(f"        ({a['sheet']}, {a['selector']}) => new(0x{a['address']&65535:04X}, {a['duration']}, {a['flags']}, {a['image']}),")
     lines += ["        _ => throw new System.ArgumentOutOfRangeException(nameof(sheet))","    };"]
-    for name,key,kind in [('CartVariants','cartVariants','byte'),('CartVx','cartVx','short'),('CartVy','cartVy','short'),('Variants','variants','byte'),('Vx','vx','short'),('Vy','vy','short')]:
+    for name,key,kind in [('CartVariants','cartVariants','byte'),('CartVx','cartVx','short'),('CartVy','cartVy','short'),('PillarVariants','pillarVariants','byte'),('PillarVx','pillarVx','short'),('PillarVy','pillarVy','short'),('Variants','variants','byte'),('Vx','vx','short'),('Vy','vy','short')]:
         lines.append(f"    internal static readonly {kind}[] {name} = [{', '.join(map(str,d[key]))}];")
     return '\n'.join(lines+['}',''])
 

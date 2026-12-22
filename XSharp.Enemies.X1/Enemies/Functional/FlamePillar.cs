@@ -9,7 +9,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X1;
 
 /// <summary>X1 Flame Pillar emergence/return and audio adapted from $87:BDB5..BEF2.
-/// Warning/debris effects and complete native terrain/RNG services remain separate.</summary>
+/// Warnings and floor fragments use the shared X1 small-effect slots.</summary>
 public sealed class FlamePillar : OriginalAnimatedEnemy
 {
     public static EnemyDefinition Data { get; } = new(typeof(FlamePillar), new(EnemyMotion.Stationary, EnemyAttack.None, EnemyDefense.Armored, Health: 12, Damage: 2, Speed: 0, Range: 160, Period: 120, Active: 64, JumpSpeed: 4, ShotSpeed: 3), nativeAnimation: true);
@@ -18,6 +18,9 @@ public sealed class FlamePillar : OriginalAnimatedEnemy
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+        Engine.PrecacheEntityAssets<FlamePillarSurface>();
+        Engine.PrecacheEntityAssets<FlamePillarSpark>();
+        Engine.PrecacheEntityAssets<FlamePillarFragment>();
     }
 
     private FlamePillarControl control = new();
@@ -42,6 +45,8 @@ public sealed class FlamePillar : OriginalAnimatedEnemy
         Origin = control.Origin;
         // The script retains return velocity during the wait without integrating it.
         Velocity = (0, -FixedSingle.FromSubpixels(control.UpwardSpeed));
+        if (control.WarningSelector != 0)
+            FlamePillarEffect.Warn(eventOrigin, control.WarningSelector);
         if (step.SoundCommand is { } sound)
             PlayNativeSound(sound, "Flame Pillar emergence");
         if (step.TerrainPatch is { } patch)
@@ -68,6 +73,9 @@ public sealed class FlamePillar : OriginalAnimatedEnemy
             if (layout.GetSceneFrom(position) != null)
                 layout.SetMapLocal(position, Engine.ResolveLevelMap("ForegroundTilemap", firstMap + col));
         }
+        if (patch == 0)
+            Engine.BeginPillarImpactShake();
+        FlamePillarEffect.BreakFloor(Origin);
     }
 
     // Native lifetime checks temporarily substitute the event Y ($87:BD7E..BDA3).

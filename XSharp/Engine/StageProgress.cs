@@ -37,6 +37,7 @@ public abstract partial class BaseEngine
 
     internal bool StageObjectEnabled(ushort id) => (CurrentGame, CurrentStage, id) switch
     {
+        (OriginalGame.X1, 4, 0x47) => !HasStageWeapon("shotgun_ice"),
         (OriginalGame.X3, 1, 0x0F) => !HasStageWeapon("gravity_well"),
         (OriginalGame.X3, 10, 0x45) => !BitAndByteDestroyed,
         (OriginalGame.X3, 10, 0x5A) => BitAndByteDestroyed,
