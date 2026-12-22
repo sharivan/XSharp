@@ -39,5 +39,16 @@ ports, the special shot latch, recovery, the first flight update, apex
 and terrain contact. They are source-derived tests without a movie comparison.
 Player +2F at `$0A07` is approximated from the engine's jump, ascent,
 fall and hurt states (`$04:A702`, `$04:9D92`, `$04:D081`). Uncommon player states,
-exact collision order, receiver 0D damage, armor debris, palette transitions
-and death effect timing remain open.
+exact projectile collision order, palette changes, fragment trajectories
+and full-scene parity remain open.
+
+$04:FC67 uses receiver 0D ($06:E667). Columns 8, 12, 21 and 30 decimal
+do nothing. The other 34 return 80 hex and reflect the shot. No native
+entry debits grenade HP. `X3VictoroidCombatTests` checks all 38 responses.
+
+$04:FCDE requests a burst every eight global updates at offsets
+(-8, -16) plus independent draws masked with 11 hex. A separate sound
+draw occurs every 16 updates. Before decrement, remaining counts 80, 48
+and 16 request selector 1B, frame 30 of the existing sheet ($3F:94CD).
+`X3CarrierVictoroidSlotTests` checks the fragment counts on all three
+boundaries, twelve bursts in 96 updates and the delayed slot release.

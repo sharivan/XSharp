@@ -12,13 +12,13 @@ overlapping file offsets once per game. Results include code and data.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | X1 | 1,075 | 1,064 | 558 | 114,920 | 1,572,864 | 7.306% |
 | X2 | 1,280 | 1,208 | 573 | 102,115 | 1,572,864 | 6.492% |
-| X3 | 703 | 703 | 294 | 69,336 | 2,097,152 | 3.306% |
-| Total | 3,058 | 2,975 | 1,425 | 286,371 | 5,242,880 | 5.462% |
+| X3 | 724 | 724 | 294 | 70,518 | 2,097,152 | 3.363% |
+| Total | 3,079 | 2,996 | 1,425 | 287,553 | 5,242,880 | 5.485% |
 
 The earlier 222,378-byte result used a smaller set of receipt formats.
 Reading previously recorded data accounts for 63,338 additional unique bytes.
-The Buffalo turbine catalog contributes another 655 unique bytes after
-overlap removal.
+After overlap removal the Buffalo turbine catalog adds 655 unique bytes
+and the Victoroid review adds 1,182 more across 21 new symbols.
 
 The Studio input covers top-level `symbols` arrays in the three games'
 Research JSON directories. Only entries with SHA-256 contribute bytes.

@@ -311,6 +311,19 @@ public abstract partial class Enemy : Sprite
 
     protected virtual void OnExplode() => EmitDeathExplosion(ExplosionOrigin);
 
+    // X3 $04:D6FB. Sound and visual requests use independent masks. Consume
+    // both coordinates before attempting to reserve a small-effect slot.
+    protected void EmitX3DestructionBurst(int left, int spreadMask, int intervalMask)
+    {
+        byte clock = Engine.Player?.X3LogicCounter ?? unchecked((byte) Engine.FrameCounter);
+        if ((clock & 15) == 0)
+            PlayNativeSound((byte) ((Engine.RNG.NextValue() & 1) == 0 ? 0x23 : 0x26), "Destruction burst");
+        if ((clock & intervalMask) != 0) return;
+        int x = left + (Engine.RNG.NextValue() & spreadMask);
+        int y = -16 + (Engine.RNG.NextValue() & spreadMask);
+        Engine.CreateX3SmallEffect<Effects.X3SmallExplosionEffect>(Origin.RoundToFloor() + (x, y))?.Spawn();
+    }
+
     protected void EmitDeathExplosion(XSharp.Math.Fixed.Geometry.Vector position)
     {
         // X1 $84:A4AB, X2 $08:E0F0 and X3 $04:D6E0 queue 23 before

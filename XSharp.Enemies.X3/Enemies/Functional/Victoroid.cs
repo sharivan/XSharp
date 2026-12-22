@@ -33,6 +33,13 @@ public abstract class VictoroidBase : ContentEnemy
     private int age, arm, step, pose, poseAge;
     private bool volleyStarted;
     private int jumpPhase;
+    private enum Exit { None, Offscreen, Defeating, Dropped }
+    private Exit exit;
+    private byte dropRow;
+    internal bool Exiting => exit != Exit.None;
+    protected override bool AutomaticallyRetireOffscreen => false;
+    public override bool OwnsPlayerCollisionPass => true;
+    public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
 
     public override bool UsesGenericController => false;
     public override int ControllerAge => age;
@@ -85,6 +92,8 @@ public abstract class VictoroidBase : ContentEnemy
     protected void InitializeBody()
     {
         age = arm = step = jumpPhase = 0;
+        exit = Exit.None;
+        dropRow = 4;
         Velocity = Vector.NULL_VECTOR;
         FaceTarget();
         WaitAfterAttack();
@@ -106,7 +115,7 @@ public abstract class VictoroidBase : ContentEnemy
     private void FaceTarget()
     {
         if (Engine.Player is { } player)
-            Direction = player.Origin.X < Origin.X ? Direction.LEFT : Direction.RIGHT;
+            Direction = player.Origin.X.Floor() < Origin.X.Floor() ? Direction.LEFT : Direction.RIGHT;
     }
 
     protected override void UpdateController()
@@ -115,6 +124,33 @@ public abstract class VictoroidBase : ContentEnemy
             InitializeBody();
 
         age++;
+        switch (exit)
+        {
+            case Exit.Offscreen:
+                RetireForProximity();
+                return;
+            case Exit.Defeating:
+                UpdateDefeat();
+                return;
+            case Exit.Dropped:
+                Break();
+                return;
+        }
+        if (SpawnOnCameraColumn && age == 1)
+        {
+            Visible = false;
+            return;
+        }
+
+        // $07:D4A9 submits the pose before the action and keeps the record
+        // for another 32 pixels outside the draw window.
+        Visible = X3ProjectileSlots.InDrawWindow(Origin);
+        if (!Visible && KillOnOffscreen && !X3ProjectileSlots.InDrawWindow(Origin, 64))
+        {
+            exit = Exit.Offscreen;
+            CheckTouchingEntities = false;
+            return;
+        }
         FaceTarget();
         switch (action)
         {
@@ -182,6 +218,15 @@ public abstract class VictoroidBase : ContentEnemy
             case Action.Special:
                 UpdateSpecialAttack();
                 break;
+        }
+
+        if (Visible)
+        {
+            if (OwnsWeaponCollisionPass && !IgnoreShots)
+                CheckOriginalWeapons();
+            if (Exiting || MarkedToRemove) return;
+            // $06:C129 contains the player box, followed by the taller weapon receiver.
+            X3EnemyContact.CheckPlayer(this, new Box(-19, -34, 38, 50) + Origin);
         }
 
         if (++poseAge == Poses[pose].Duration)
@@ -272,7 +317,50 @@ public abstract class VictoroidBase : ContentEnemy
         PlayNativeSound(0x2E, "Victoroid horizontal shot");
     }
 
-    protected override Box GetHitbox() => new(-19, -34, 38, 50); // $06:C129
+    protected override Box GetHitbox() => new(-19, -39, 38, 60); // $06:C12E
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        X3EnemyDamage.TryReceiver02(attacker, damage, out var value) ? value : base.GetWeaponDamage(attacker, damage);
+
+    protected override void OnDamaged(Sprite attacker, FixedSingle damage)
+    {
+        base.OnDamaged(attacker, damage);
+        if (damage <= 0 || Health > 0) return;
+        dropRow = X3WeaponDrops.SelectRow(attacker, 4);
+        exit = Exit.Defeating;
+        Timer = 64;
+        ContactDamage = 0;
+        CheckTouchingEntities = false;
+    }
+
+    protected override bool OnBreak() => exit != Exit.Defeating && base.OnBreak();
+
+    // $07:D504 runs the burst helper even on the final drop update.
+    private void UpdateDefeat()
+    {
+        EmitX3DestructionBurst(-16, 0x23, 15);
+        if (Timer == 0)
+        {
+            Visible = false;
+            exit = Exit.Dropped;
+            X3WeaponDrops.Roll(Engine, Origin, dropRow);
+            return;
+        }
+        int mask = Timer >= 32 ? 1 : Timer >= 16 ? 3 : 7;
+        Visible = (Timer & mask) == 0 && X3ProjectileSlots.InDrawWindow(Origin);
+        Timer--;
+    }
+
+    protected override void OnExplode()
+    {
+        if (!Exiting) base.OnExplode();
+    }
+
+    protected override void DropItems()
+    {
+        if (!Exiting) base.DropItems();
+    }
+
     public override FixedSingle GetGravity() => 0;
     protected override void DoPhysics() { }
 }

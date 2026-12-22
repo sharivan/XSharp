@@ -35,7 +35,27 @@ the Customer blink sequence in both directions.
 The focused integration cases check both facings, the first release boundary,
 recovery, muzzle changes, bullet poses, velocity, lifetime and charged versus
 normal shot gating. The Customer tests cover the additional sequence.
-Shared engine adapters still handle terrain, death and weapon
-damage. Native damage flash cadence, death
-effects and full-scene timing have not been verified. No live capture or
-runtime parity is claimed.
+
+## Body and destruction
+
+* $02:E13F compares integer X positions and faces right on equality.
+  $07:D4A9 submits at a 32-pixel margin and queues silent release outside
+  64 pixels. The camera-column spawn update only initializes the actor.
+  $06:C129 has two centered rectangles at Y minus 9. Their radii are
+  (19,25) for X and the vehicle and (19,30) for weapons. $06:E31F gives
+  30 HP, 8 contact damage and receiver 02. The weapon pass comes first.
+* $07:D4F1 selects a 64-count defeat on a lethal hit. $07:D504 freezes
+  the pose and submits every second tick from 64 to 32, every fourth
+  from 31 to 16 and every eighth from 15 to 1. $04:D6FB still runs at
+  zero. Every 16 global ticks the helper rolls cue 23 or 26, then masks
+  two independent draws with 23 hex and offsets each axis by minus 16.
+* At zero $06:BC26 selects row 4, 7 or 8 and $04:D5E5 rolls once.
+  Row 4 at $06:B493 gives nothing below 128, small HP below 216 and
+  large HP otherwise. The next update releases the body. XSharp selects
+  the override from the lethal attack. Changes to shared $1F2F during
+  the countdown are not modeled.
+
+`X3VictoroidCombatTests` checks facing, contact boundaries, visibility,
+the frozen frame, clock, cues, item thresholds and release. Terrain,
+special weapon modes, native damage flash and complete movie parity remain
+open. This review used static ROM evidence without a new live capture.

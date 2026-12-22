@@ -255,10 +255,19 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(body.IgnoreShots);
         body.Hurt(receiver, 10);
         Assert.False(receiver.MarkedToRemove);
-        StepVictoroid(receiver, 95);
+        PrepareVictoroidEffects();
+        for (int tick = 1; tick <= 95; tick++)
+        {
+            engine.Player.AlignX3LogicClock((byte) tick);
+            StepVictoroid(receiver, 1);
+            int pieces = tick < 17 ? 0 : tick < 49 ? 1 : tick < 81 ? 2 : 3;
+            Assert.Equal(pieces, engine.Entities.OfType<VictoroidArmorFragment>().Count());
+        }
+        engine.Player.AlignX3LogicClock(96);
         Assert.True(body.IgnoreShots);
         Assert.False(pool.HasFree);
         StepVictoroid(receiver, 1);
+        Assert.Equal(12, engine.Entities.OfType<XSharp.Engine.Entities.Effects.X3SmallExplosionEffect>().Count());
         Assert.True(body.AcceptShots);
         Assert.Equal(0, body.Script);
         Assert.Equal(0, body.CurrentAnimation.CurrentFrame);

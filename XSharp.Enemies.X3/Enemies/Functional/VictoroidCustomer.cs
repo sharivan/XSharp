@@ -3,6 +3,7 @@ using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -26,6 +27,7 @@ public sealed class VictoroidCustomer : VictoroidBase
         Engine.CallPrecacheAction<VictoroidBullet>();
         Engine.CallPrecacheAction<VictoroidGrenade>();
         Engine.CallPrecacheAction<VictoroidArmor>();
+        Engine.CallPrecacheAction<VictoroidArmorFragment>();
     }
 
     protected override void OnSpawn()
@@ -173,6 +175,22 @@ public sealed class VictoroidGrenade : ContentEnemy, INativeProjectileContact
     protected override Box GetHitbox() => new(-5, -5, 10, 10);
     protected override Box GetCollisionBox() => GetHitbox();
 
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        X3EnemyDamage.TryReceiver0D(attacker, damage, out _) ? 0 : base.GetWeaponDamage(attacker, damage);
+
+    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
+    {
+        if (!X3EnemyDamage.TryReceiver0D(attacker, damage, out bool reflect))
+            return base.OnTakeDamage(attacker, ref damage);
+        if (reflect && attacker is Weapon weapon)
+        {
+            weapon.ReflectionSoundGame = OriginalGame.X3;
+            weapon.Reflect();
+        }
+        damage = 0;
+        return false;
+    }
+
     protected override void OnContactDamage(Player player)
     {
         base.OnContactDamage(player);
@@ -192,6 +210,14 @@ public sealed class VictoroidGrenade : ContentEnemy, INativeProjectileContact
     }
 }
 
+public sealed class VictoroidArmorFragment : X3ShatterPiece
+{
+    [Precache]
+    internal static void Precache() { }
+
+    internal static void Emit(VictoroidCustomer owner) => EmitPieces<VictoroidArmorFragment>(owner, [30]);
+}
+
 /// <summary>Projectile 0E, variant 4. The Customer body handles touch damage.
 /// The invisible receiver occupies its own record through armor destruction.</summary>
 public sealed class VictoroidArmor : ContentEnemy, INativeProjectileContact
@@ -201,6 +227,7 @@ public sealed class VictoroidArmor : ContentEnemy, INativeProjectileContact
     public OriginalGame ProjectileGame => OriginalGame.X3;
     public byte NativeProjectileId => 0x0E;
     public bool ExcludeFromShieldScan => true;
+    public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
     public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
     public EntityReference<VictoroidCustomer> Owner { get; set; }
     private int countdown;
@@ -235,7 +262,7 @@ public sealed class VictoroidArmor : ContentEnemy, INativeProjectileContact
     protected override bool OnBreak()
     {
         // $04:FCD5 enters the destruction phase without freeing the record.
-        countdown = 96;
+        if (countdown == 0) countdown = 96;
         CheckTouchingEntities = false;
         return false;
     }
@@ -248,9 +275,23 @@ public sealed class VictoroidArmor : ContentEnemy, INativeProjectileContact
             return;
         }
         if (FrameCounter == 0) return;
-        if (Owner?.Target is not { Alive: true, MarkedToRemove: false } owner)
+        if (Owner?.Target is not { Alive: true, MarkedToRemove: false, Exiting: false } owner)
+        {
             X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
-        else if (countdown > 0 && --countdown == 0)
+            return;
+        }
+        if (countdown == 0)
+        {
+            if (OwnsWeaponCollisionPass && X3ProjectileSlots.InDrawWindow(Origin))
+                CheckOriginalWeapons();
+            return;
+        }
+
+        // $04:FCDE samples the countdown before decrementing it.
+        EmitX3DestructionBurst(-8, 0x11, 7);
+        if ((countdown & 31) == 16)
+            VictoroidArmorFragment.Emit(owner);
+        if (--countdown == 0)
         {
             // $04:FD18 clears the variant and resets the body dispatcher.
             owner.LoseArmor();
