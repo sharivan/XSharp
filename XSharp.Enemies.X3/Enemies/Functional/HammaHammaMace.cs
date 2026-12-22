@@ -3,6 +3,7 @@ using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -21,13 +22,18 @@ public sealed class HammaHammaMace : ContentEnemy, INativeProjectileContact
     public EntityReference<HammaHamma> Owner { get; set; }
     public Direction Facing { get; set; }
     public bool RearArm { get; set; }
+    public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
     public bool Extended => phase == Flight.Hold;
+    internal bool Returning => phase == Flight.Return;
+    internal bool Falling => phase == Flight.Fall;
+    internal bool Retiring => retiring;
+    internal bool OwnerDefeated { get; set; }
 
     private enum Flight { Aim, Extend, Hold, Return, Fall }
     private Flight phase;
     private Vector anchor;
     private int age, steps;
-    private bool recalled;
+    private bool recalled, retiring;
 
     [Precache]
     internal static void Precache()
@@ -52,7 +58,8 @@ public sealed class HammaHammaMace : ContentEnemy, INativeProjectileContact
         Invincible = true;
         phase = Flight.Aim;
         age = steps = 0;
-        recalled = false;
+        recalled = retiring = OwnerDefeated = false;
+        if (CameraEventSlotAddress != 0) Visible = CheckTouchingEntities = false;
         anchor = Origin;
         Velocity = Vector.NULL_VECTOR;
         SetCurrentAnimationByName("Original", RearArm ? 23 : 22);
@@ -68,35 +75,51 @@ public sealed class HammaHammaMace : ContentEnemy, INativeProjectileContact
 
     internal void Recall() => recalled = true;
 
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        X3EnemyDamage.TryReceiver0D(attacker, damage, out _) ? 0 : base.GetWeaponDamage(attacker, damage);
+
+    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
+    {
+        if (!X3EnemyDamage.TryReceiver0D(attacker, damage, out bool reflect))
+            return base.OnTakeDamage(attacker, ref damage);
+        if (!Falling && !retiring && reflect && attacker is Weapon weapon)
+        {
+            weapon.ReflectionSoundGame = OriginalGame.X3;
+            weapon.Reflect();
+        }
+        damage = 0;
+        return false;
+    }
+
     protected override void UpdateController()
     {
+        if (!X3ProjectileSlots.BeginPass(this, CameraEventSlotAddress, retiring)) return;
         age++;
-        if (phase != Flight.Fall)
+        if (!Falling)
         {
             var body = Owner?.Target;
-            if (body == null || (!body.Alive && !body.MarkedToRemove))
+            if (OwnerDefeated || body is { MarkedToRemove: true, Health: var hp } && hp <= 0)
             {
-                Kill();
-                return;
-            }
-            if (body.MarkedToRemove)
-            {
-                if (body.Health > 0)
-                {
-                    Kill();
-                    return;
-                }
                 phase = Flight.Fall;
-                KillOnOffscreen = true;
                 ContactDamage = 0;
+                CheckTouchingEntities = false;
+            }
+            else if (body is not { Alive: true, MarkedToRemove: false })
+            {
+                X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
+                return;
             }
         }
 
+        // $08:C7F4 submits before integration. A tethered mace can return
+        // from outside the draw window. A falling mace retires there.
+        Visible = X3ProjectileSlots.InDrawWindow(Origin);
+        CheckTouchingEntities = Visible && !Falling;
         switch (phase)
         {
             case Flight.Aim:
                 Aim();
-                phase = Flight.Extend;
+                phase = HammaHammaLink.EmitChain(this, steps) ? Flight.Extend : Flight.Hold;
                 break;
             case Flight.Extend:
                 Origin += Velocity;
@@ -111,9 +134,23 @@ public sealed class HammaHammaMace : ContentEnemy, INativeProjectileContact
                 Origin += Velocity;
                 if (System.Math.Abs(Origin.X.Floor() - anchor.X.Floor()) < 3 &&
                     System.Math.Abs(Origin.Y.Floor() - anchor.Y.Floor()) < 3)
-                    Kill();
+                {
+                    if (CameraEventSlotAddress == 0) Kill();
+                    else
+                    {
+                        // The guard can recall the next arm before $08:C81F
+                        // releases this record. Keep this last submission.
+                        retiring = true;
+                        CheckTouchingEntities = false;
+                    }
+                }
                 break;
             case Flight.Fall:
+                if (!Visible)
+                {
+                    X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
+                    return;
+                }
                 Velocity += (0, FixedSingle.FromSubpixels(0x40));
                 Origin += Velocity;
                 break;

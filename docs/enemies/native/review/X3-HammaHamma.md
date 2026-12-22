@@ -18,6 +18,39 @@ The supplied stage 6 package (XSharp.LevelSandbox/Assets/Levels/X3/06.xlevel, na
 
 X3HammaHammaReviewTests.cs also covers both facings, strict range boundaries, pose edges, delayed extension, launch origins, stored velocities, diagonal aim, short reach, ordered recall and owner removal. The existing reflected Fire test covers generic shot art. The new tests drive the controller and separate mace entities.
 
+## Projectile and effect records
+
+$07:F4F2 takes a single projectile record at each arm launch. The first
+rejection lets the one-tick final pose loop back through the windup.
+$07:F595 retries a refused second launch after one count. Successful
+launches alone request sound 30. At $07:F5CF, a delayed second extension
+instead leaves the expired counter at zero. The next decrement wraps
+to FF. $07:F3EE and $07:F415 recognize mode 4 before the projectile
+record has been released.
+
+With original slots enabled, the guard checks both integer player
+distances against 256 at $07:F553 before attempting an attack. The
+scripted entrance instead uses foreground top at $07:F581. Each mace
+retains its own fractions, initializes before aiming, and releases its
+slot on the dispatch after retirement. $08:C7CF distinguishes despawn
+from lethal owner loss. A detached mace falls with acceleration 64/256
+until the 32-pixel submission test fails. Receiver 0D reflects eligible
+native weapons and ignores the remaining columns.
+
+$08:C824 calls $08:C8FD for links 2, 1, 0, 3 in that order. Each needs
+a separate small effect record from $02:D859. A failed request ends the
+throw in hold. Already requested links see this state at $01:F9E7 and
+release immediately. $08:C94D computes three quarters as the sum of two
+signed shifts, followed by half, quarter and zero. Speeds are expressed
+in native 8.8 coordinates with positive Y upward. The link stores its
+own fractions. Reversal at $01:FA6E negates before the arithmetic shift.
+
+The effect 24 entry at $00:F56F points to the $00:F65E trampoline for
+$01:F9DB. Assembly 66 selectors 13 and 14 use existing frames 24 and 25
+respectively. No new art was added. Tests cover fragmented allocations,
+zero through four available effect records, both diagonal directions,
+contact and visibility, recall order, owner cleanup and both timer paths.
+
 ## Limits
 
-The controller reads the camera without writing stage camera locks or forcing player movement. It suppresses combat through the entrance using engine invincibility and touch flags. Exact weapon response during the fall, camera shake, debris, chain links, the alternate defeat sequence at $07:F4C4, slot exhaustion, secondary damage regions and native pool ordering remain outstanding. The flat-floor adapter covers the supplied entrance geometry. The mace uses an invincible contact body, with a falling release on observed owner defeat and cleanup on despawn. This is a static translation with focused test cases, without a replay or whole-scene parity claim.
+The controller reads the camera without writing stage camera locks or forcing player movement. It suppresses combat through the entrance using engine invincibility and touch flags. Exact weapon response during the fall, camera shake, debris, the alternate defeat sequence at $07:F4C4 and secondary damage regions remain outstanding. The original reuses the link owner pointer for gravity on detachment. The managed effect uses a separate falling state. Its trajectory after detachment and the final displayed pixels need live verification. The flat-floor adapter covers the supplied entrance geometry. The mace uses an invincible contact body, with a falling release on observed owner defeat and cleanup on despawn. This is a static translation with focused test cases, without a replay or whole-scene parity claim.

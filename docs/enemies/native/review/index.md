@@ -116,7 +116,7 @@ See [placement and Tubamail routing](X2-SemanticPlacement.md) for the import rul
 | [Escanail](X3-Escanail.md) | Shell loss, hit delays, wall orientation and shatter pieces. | Special weapon stun and rider transfer. |
 | [GansekiCarrier](X3-GansekiCarrier.md) | Mine patrol, gun fire, dive and stage 07 rock drop. | Independent rocks and riders need separate controllers. Unknown placements stay idle. |
 | [GansekiMine](X3-GansekiMine.md) | Thrown, held and dropped mines, rebounds and rolling. | Carrier order, debris and screen shake. Unknown placements stay idle. |
-| [HammaHamma](X3-HammaHamma.md) | Guard wake, paired mace throws, ordered recalls and stage 06 entrance. | Flat entrance terrain, chain visuals and alternate defeat. |
+| [HammaHamma](X3-HammaHamma.md) | Guard wake, paired throws, chain movement, projectile and effect slots, ordered recalls and stage 06 entrance. | Flat entrance terrain, detached links and alternate defeat. |
 | [Hangerter](X3-Hangerter.md) | Suspension, Chimera release and unlock, linked health and explosion. | The host supplies the link. Chimera supports punches, recoil and ejection. Graphics and slot parity remain open. |
 | [HeadGunner](X3-HeadGunner.md) | Alternating shot heights, release markers and projectile lifetime. | Collision order, muzzle effect and drops. |
 | [HeadGunnerCustomer](X3-HeadGunnerCustomer.md) | Steering shots, three-round mortar volley and ballistic aiming. | Slot reuse and collision order. |

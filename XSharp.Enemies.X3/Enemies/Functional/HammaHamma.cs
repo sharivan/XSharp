@@ -23,6 +23,7 @@ public sealed class HammaHamma : ContentEnemy
     public bool ScriptedEntrance { get; set; }
     public override bool UsesGenericController => false;
     public override int ControllerAge => age;
+    protected override bool AutomaticallyRetireOffscreen => !Engine.UseOriginalObjectSlots || Engine.Player == null;
 
     private enum Phase
     {
@@ -38,6 +39,7 @@ public sealed class HammaHamma : ContentEnemy
     {
         EnemyDefinition.Precache(Data);
         Engine.CallPrecacheAction<HammaHammaMace>();
+        Engine.CallPrecacheAction<HammaHammaLink>();
     }
 
     protected override void OnCreate()
@@ -82,19 +84,26 @@ public sealed class HammaHamma : ContentEnemy
     }
 
     private static bool Gone(EntityReference<HammaHammaMace> mace) =>
-        mace?.Target is not { MarkedToRemove: false } shot || (!shot.Alive && !shot.Spawning);
+        mace?.Target is not { MarkedToRemove: false, Retiring: false } shot || (!shot.Alive && !shot.Spawning);
 
     protected override void UpdateController()
     {
         age++;
         // $07:F581 retains this placement below the camera during the descent.
-        if (ScriptedEntrance && Engine.Camera.Top.Floor() >= Origin.Y.Floor())
+        if (ScriptedEntrance && Engine.WorldCameraLeftTop.Y.Floor() >= Origin.Y.Floor())
         {
             Kill();
             return;
         }
         var player = Engine.Player;
         int distance = player == null ? int.MaxValue : System.Math.Abs(player.Origin.X.Floor() - Origin.X.Floor());
+        // $07:F553 tests both integer separations before executing the guard AI.
+        if (!ScriptedEntrance && Engine.UseOriginalObjectSlots && KillOnOffscreen && player != null &&
+            (distance >= 256 || System.Math.Abs(player.Origin.Y.Floor() - Origin.Y.Floor()) >= 256))
+        {
+            RetireForProximity();
+            return;
+        }
         switch (phase)
         {
             case Phase.AwaitDrop:
@@ -137,7 +146,13 @@ public sealed class HammaHamma : ContentEnemy
                 if (Launch(false))
                     Enter(Phase.LaunchFirst, 48);
                 else
+                {
+                    // $07:F3C7 does not reselect the windup on failure.
+                    // $04:B94A wraps its last single-tick pose to tick zero.
                     poseTicks = 0;
+                    DrawPose();
+                    return;
+                }
                 break;
             case Phase.LaunchFirst when poseTicks >= 4:
                 if (Gone(first))
@@ -160,7 +175,11 @@ public sealed class HammaHamma : ContentEnemy
                         Enter(Phase.RecallFirst);
                     }
                     else
-                        wait = 1;
+                    {
+                        // $07:F5CF leaves the expired byte at zero when the
+                        // second arm is delayed. DEC reaches zero again in 256 ticks.
+                        wait = 256;
+                    }
                 }
                 break;
             case Phase.RecallFirst:
@@ -242,24 +261,29 @@ public sealed class HammaHamma : ContentEnemy
 
     private bool Launch(bool rearArm)
     {
-        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
-            return false;
         int sign = Direction.GetHorizontalSignal();
         // $06:C3CD..C3DC has separate pivots for the two throws and both facings.
-        var shot = Engine.Entities.Create<HammaHammaMace>(new
-        {
-            Origin = Origin + (rearArm ? 19 * sign : -sign, -26),
-            Owner = Engine.Entities.GetReferenceTo(this),
-            Facing = Direction,
-            RearArm = rearArm
-        });
+        var pivot = Origin + (rearArm ? 19 * sign : -sign, -26);
+        if (!X3ProjectileSlots.TryCreate(pivot, out HammaHammaMace shot)) return false;
+        shot.Owner = Engine.Entities.GetReferenceTo(this);
+        shot.Facing = Direction;
+        shot.RearArm = rearArm;
         if (rearArm)
-            second = shot;
+            second = Engine.Entities.GetReferenceTo(shot);
         else
-            first = shot;
-        shot.Target.Spawn();
+            first = Engine.Entities.GetReferenceTo(shot);
+        shot.Spawn();
         PlayNativeSound(0x30, "Hamma Hamma mace");
         return true;
+    }
+
+    protected override void OnBroke()
+    {
+        // $08:C7CF distinguishes the owner's lethal mode 4/0 from despawn.
+        // The owner reference may already be gone by the next projectile pass.
+        if (first?.Target is { } front && front.Owner?.Target == this) front.OwnerDefeated = true;
+        if (second?.Target is { } rear && rear.Owner?.Target == this) rear.OwnerDefeated = true;
+        base.OnBroke();
     }
 
     // $3F:9EF0. The controller samples the end flag before advancing the

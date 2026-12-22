@@ -17,7 +17,282 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
-    private static void AdvanceHammaHamma(ContentEnemy actor, int updates)
+    private HammaHamma PrepareThrow(int free)
+    {
+        Prepare(typeof(HammaHamma));
+        engine.Camera.SetOrigin((128, 112), false);
+        Target().Origin = (200, 74);
+        EnableX3ProjectileSlots(free);
+        var body = (HammaHamma) Spawn(typeof(HammaHamma));
+        AdvanceHammaHamma(body, 107);
+        return body;
+    }
+
+    private HammaHammaLink[] HammaLinks() => engine.Entities.OfType<HammaHammaLink>().OrderBy(s => s.Index).ToArray();
+
+    [Fact]
+    public void HammaHammaRetriesTheWindupThenTheSecondLaunchOnlyWhenThereIsSpace()
+    {
+        var body = PrepareThrow(0);
+        var pool = SnesObjectPoolController.X3EnemyProjectiles(engine).Pool;
+        var sounds = new List<XSharp.Engine.Sound.NativeSoundRequest>();
+        engine.NativeSoundRequested += sounds.Add;
+        AdvanceHammaHamma(body, 1);
+        Assert.Empty(engine.Entities.OfType<HammaHammaMace>());
+        Assert.Empty(sounds);
+        Assert.Equal(30, body.CurrentAnimation.CurrentFrame);
+        pool.Release(2000, (0.25, 0.75));
+        AdvanceHammaHamma(body, 7);
+        Assert.Equal(9, body.CurrentAnimation.CurrentFrame);
+        Assert.Empty(sounds);
+        AdvanceHammaHamma(body, 1);
+        Assert.Equal(0x30, Assert.Single(sounds).Command);
+        CompleteSpawns();
+        var first = Assert.Single(engine.Entities.OfType<HammaHammaMace>());
+        Assert.Equal(-100, first.ControllerPriority);
+        Assert.Equal(new Vector(99.25, 74.75), first.Origin);
+        AdvanceHammaHamma(first, 26);
+        Assert.True(first.Extended);
+        AdvanceHammaHamma(body, 51);
+        Assert.Single(engine.Entities.OfType<HammaHammaMace>());
+        Assert.Single(sounds);
+        Assert.Equal(12, body.CurrentAnimation.CurrentFrame);
+        pool.Release(2001, (0.875, 0.125));
+        AdvanceHammaHamma(body, 1);
+        CompleteSpawns();
+        var second = Assert.Single(engine.Entities.OfType<HammaHammaMace>(), m => m.RearArm);
+        Assert.Equal(-99, second.ControllerPriority);
+        Assert.Equal(new Vector(119.875, 74.125), second.Origin);
+        Assert.Equal(23, second.CurrentAnimation.CurrentFrame);
+        Assert.Equal(2, sounds.Count);
+        Assert.False(pool.HasFree);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    public void HammaHammaRequestsFourLinksInOrderAndStopsOnTheFirstRejection(int available)
+    {
+        var body = PrepareThrow(1);
+        var effects = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        for (int i = 0; i < 40 - available; i++) Assert.True(effects.TryAllocate(1000 + i, out _));
+        AdvanceHammaHamma(body, 1);
+        CompleteSpawns();
+        var mace = Assert.Single(engine.Entities.OfType<HammaHammaMace>());
+        AdvanceHammaHamma(mace, 1);
+        Assert.False(mace.Visible);
+        Assert.False(mace.CheckTouchingEntities);
+        Assert.Equal(Vector.NULL_VECTOR, mace.Velocity);
+        Assert.Empty(HammaLinks());
+        AdvanceHammaHamma(mace, 1);
+        Assert.True(mace.Visible);
+        Assert.Equal(new Vector(4, 0), mace.Velocity);
+        Assert.Equal(available < 4, mace.Extended);
+        Assert.False(effects.HasFree);
+        var links = HammaLinks();
+        Assert.Equal(available, links.Length);
+        CompleteSpawns();
+        // $01:F9E7 discards partial chains on seeing a mace already in hold.
+        if (available < 4)
+        {
+            Assert.All(links, link => Assert.True(link.MarkedToRemove));
+            Assert.Equal(available, effects.FreeCount);
+        }
+        else
+            Assert.All(links, link => Assert.False(link.MarkedToRemove));
+        int[] speeds = [3, 2, 1, 0];
+        for (int i = 0; i < links.Length; i++)
+        {
+            var link = links[i];
+            if (link.MarkedToRemove) continue;
+            Assert.Equal(24, link.CurrentAnimation.CurrentFrame);
+            Assert.Equal(new Vector(99, 74), link.Origin);
+            Assert.Equal(new Vector(speeds[i], 0), link.Velocity);
+            Assert.False(link.CheckTouchingEntities);
+        }
+        AdvanceHammaHamma(mace, 24);
+        Assert.Equal(new Vector(available == 4 ? 195.25 : 99.25, 74.75), mace.Origin);
+        Assert.True(mace.Extended);
+        body.Kill();
+        AdvanceHammaHamma(mace, 1);
+        Assert.False(mace.Visible);
+        Assert.False(mace.MarkedToRemove);
+        AdvanceHammaHamma(mace, 1);
+        Assert.True(mace.MarkedToRemove);
+        Assert.Equal(1, SnesObjectPoolController.X3EnemyProjectiles(engine).Pool.FreeCount);
+    }
+
+    [Fact]
+    public void HammaHammaReportsReturnToTheOwnerBeforeFreeingTheFirstMace()
+    {
+        var body = PrepareThrow(2);
+        var pool = SnesObjectPoolController.X3EnemyProjectiles(engine).Pool;
+        AdvanceHammaHamma(body, 1);
+        CompleteSpawns();
+        var first = Assert.Single(engine.Entities.OfType<HammaHammaMace>());
+        AdvanceHammaHamma(first, 26);
+        AdvanceHammaHamma(body, 51);
+        CompleteSpawns();
+        var second = Assert.Single(engine.Entities.OfType<HammaHammaMace>(), m => m.RearArm);
+        AdvanceHammaHamma(second, 2);
+        CompleteSpawns();
+        AdvanceHammaHamma(second, 24);
+        Assert.Equal(4, HammaLinks().Count(s => s.CurrentAnimation.CurrentFrame == 25));
+        AdvanceHammaHamma(body, 51);
+        AdvanceHammaHamma(first, 48);
+        Assert.False(first.MarkedToRemove);
+        Assert.Equal(new Vector(101.25, 74.75), first.Origin);
+        AdvanceHammaHamma(body, 1);
+        Assert.Equal(16, body.CurrentAnimation.CurrentFrame);
+        AdvanceHammaHamma(second, 1);
+        Assert.Equal(new Vector(-2, 0), second.Velocity);
+        Assert.False(pool.HasFree);
+        AdvanceHammaHamma(first, 1);
+        Assert.True(first.MarkedToRemove);
+        Assert.Equal(1, pool.FreeCount);
+    }
+
+    [Fact]
+    public void HammaHammaDefeatDropsTheMaceEvenAfterTheOwnerReferenceIsGone()
+    {
+        var body = PrepareThrow(1);
+        PrepareEnemyExplosion();
+        body.SmallHealthDropOdd = body.SmallAmmoDropOdd = 0;
+        body.NothingDropOdd = 100;
+        AdvanceHammaHamma(body, 1);
+        CompleteSpawns();
+        var mace = Assert.Single(engine.Entities.OfType<HammaHammaMace>());
+        AdvanceHammaHamma(mace, 3);
+        body.Break();
+        mace.Owner = null;
+        var start = mace.Origin;
+        AdvanceHammaHamma(mace, 1);
+        Assert.False(mace.MarkedToRemove);
+        Assert.Equal(new Vector(4, 0.25), mace.Velocity);
+        Assert.Equal(start + mace.Velocity, mace.Origin);
+        Assert.False(mace.CheckTouchingEntities);
+        mace.Origin = (288, 100);
+        AdvanceHammaHamma(mace, 1);
+        Assert.False(mace.Visible);
+        Assert.False(mace.MarkedToRemove);
+        Assert.Equal(new Vector(288, 100), mace.Origin);
+        AdvanceHammaHamma(mace, 1);
+        Assert.True(mace.MarkedToRemove);
+    }
+
+    [Theory]
+    [InlineData(1, 541, 361, 180, -271, -181, -90)]
+    [InlineData(-1, -542, -361, -181, 271, 180, 90)]
+    public void HammaHammaLinksUseSignedShiftsAndReleaseOnThePassAfterReturn(int sign,
+        int outer, int middle, int inner, int backOuter, int backMiddle, int backInner)
+    {
+        Prepare(typeof(HammaHamma));
+        engine.Camera.SetOrigin((128, 112), false);
+        Target().Origin = (100 + sign * 49, 24);
+        EnableX3ProjectileSlots(2);
+        var effects = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        for (int i = 0; i < 4; i++) Assert.True(effects.TryAllocate(1000 + i, out _));
+        for (int i = 0; i < 4; i++) effects.Release(1000 + i, (0.125, 0.875));
+        var body = (HammaHamma) Spawn(typeof(HammaHamma));
+        AdvanceHammaHamma(body, 108);
+        CompleteSpawns();
+        var mace = Assert.Single(engine.Entities.OfType<HammaHammaMace>());
+        AdvanceHammaHamma(mace, 2);
+        CompleteSpawns();
+        var links = HammaLinks();
+        Assert.Equal(4, links.Length);
+        int[] dx = [outer, middle, inner, 0], dy = [-541, -361, -180, 0];
+        int[] rx = [backOuter, backMiddle, backInner, 0], ry = [271, 181, 90, 0];
+        var pivot = new Vector(100 - sign + 0.125, 74.875);
+        for (int i = 0; i < 4; i++)
+        {
+            Assert.Equal(pivot, links[i].Origin);
+            Assert.Equal(new Vector(FixedSingle.FromSubpixels(dx[i]), FixedSingle.FromSubpixels(dy[i])), links[i].Velocity);
+            Assert.Equal(body.Direction, links[i].Direction);
+        }
+        void TickChain()
+        {
+            AdvanceHammaHamma(mace, 1);
+            foreach (var link in links) AdvanceHammaHamma(link, 1);
+        }
+        for (int t = 0; t < 25; t++) TickChain();
+        for (int i = 0; i < 4; i++)
+            Assert.Equal(pivot + links[i].Velocity * 24, links[i].Origin);
+        AdvanceHammaHamma(body, 51);
+        CompleteSpawns();
+        var rear = Assert.Single(engine.Entities.OfType<HammaHammaMace>(), m => m.RearArm);
+        AdvanceHammaHamma(rear, 2);
+        CompleteSpawns();
+        AdvanceHammaHamma(rear, 24);
+        AdvanceHammaHamma(body, 51);
+        var ends = links.Select(s => s.Origin).ToArray();
+        TickChain();
+        for (int i = 0; i < 4; i++)
+        {
+            Assert.Equal(ends[i], links[i].Origin);
+            Assert.Equal(new Vector(FixedSingle.FromSubpixels(rx[i]), FixedSingle.FromSubpixels(ry[i])), links[i].Velocity);
+        }
+        TickChain();
+        for (int i = 0; i < 4; i++) Assert.Equal(ends[i] + links[i].Velocity, links[i].Origin);
+        for (int t = 0; t < 50 && links[0].Visible; t++) TickChain();
+        Assert.All(links, s => Assert.False(s.Visible));
+        Assert.Equal(32, effects.FreeCount);
+        TickChain();
+        Assert.All(links, s => Assert.True(s.MarkedToRemove));
+        Assert.Equal(36, effects.FreeCount);
+    }
+
+    [Theory]
+    [InlineData(255.75, 0, false)]
+    [InlineData(256, 0, true)]
+    [InlineData(-255, 0, false)]
+    [InlineData(-255.25, 0, true)]
+    [InlineData(0, 255.75, false)]
+    [InlineData(0, 256, true)]
+    [InlineData(0, -255, false)]
+    [InlineData(0, -255.25, true)]
+    public void HammaHammaOrdinaryGuardRetiresAt256IntegerPixelsFromPlayer(double dx, double dy, bool retire)
+    {
+        var body = PrepareThrow(1);
+        engine.Player.Origin = body.Origin + new Vector(dx, dy);
+        AdvanceHammaHamma(body, 1);
+        Assert.Equal(retire, body.MarkedToRemove);
+        Assert.Equal(retire, body.KilledOnOffscreen);
+        Assert.Equal(retire ? 0 : 1, engine.Entities.OfType<HammaHammaMace>().Count());
+    }
+
+    [Fact]
+    public void HammaHammaWaitsForTheNextCounterWrapIfTheSecondMaceIsStillExtending()
+    {
+        var body = PrepareThrow(2);
+        AdvanceHammaHamma(body, 1);
+        CompleteSpawns();
+        var first = Assert.Single(engine.Entities.OfType<HammaHammaMace>());
+        AdvanceHammaHamma(first, 2);
+        CompleteSpawns();
+        AdvanceHammaHamma(first, 24);
+        AdvanceHammaHamma(body, 51);
+        CompleteSpawns();
+        var second = Assert.Single(engine.Entities.OfType<HammaHammaMace>(), m => m.RearArm);
+        AdvanceHammaHamma(second, 2);
+        CompleteSpawns();
+        AdvanceHammaHamma(second, 23);
+        AdvanceHammaHamma(body, 51);
+        Assert.False(second.Extended);
+        AdvanceHammaHamma(second, 1);
+        Assert.True(second.Extended);
+        AdvanceHammaHamma(body, 255);
+        AdvanceHammaHamma(first, 1);
+        Assert.True(first.Extended);
+        AdvanceHammaHamma(body, 1);
+        AdvanceHammaHamma(first, 1);
+        Assert.Equal(new Vector(-2, 0), first.Velocity);
+    }
+
+    private static void AdvanceHammaHamma(Sprite actor, int updates)
     {
         for (int i = 0; i < updates; i++)
         {
