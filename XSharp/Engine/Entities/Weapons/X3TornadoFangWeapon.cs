@@ -59,7 +59,7 @@ public sealed class X3TornadoFangWeapon : X3SpecialWeapon, INativeWeaponAttack, 
         }
         else
         {
-            Origin = PlayerOwner.X3WeaponLaunchOrigin(Origin, Direction);
+            (Origin, Direction) = PlayerOwner.X3WeaponLaunch(Origin, Direction);
             var layout=Engine.World.ForegroundLayout;var point=Origin+Consts.WORLD_OFFSET;
             var material=point.X<0 || point.Y<0 || point.X>=layout.Width || point.Y>=layout.Height ? CollisionData.NONE :
                 layout.GetMapFrom(point)?.CollisionData??CollisionData.NONE;
@@ -70,7 +70,7 @@ public sealed class X3TornadoFangWeapon : X3SpecialWeapon, INativeWeaponAttack, 
     protected override void OnPostSpawn() { base.OnPostSpawn();Sync(); }
     private void Attachment(out Vector gun,out byte image)
     {
-        byte pose = PlayerOwner.X3ArmGunPose;
+        byte pose = PlayerOwner.X3DrillGunPose;
         Direction = PlayerOwner.X3ArmFacing;
         bool right=Direction==Direction.RIGHT;
         sampledPlayerOrigin = PlayerOwner.ArmAttachmentOrigin;

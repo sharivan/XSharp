@@ -50,7 +50,7 @@ public sealed class X3GravityWellWeapon : X3SpecialWeapon, INativeWeaponAttack, 
         // $04:A255, selectors $23 (ground) and $24 (air), up to the first bit-6 marker.
         castTicks = Charged && PlayerOwner.Landed ? 36 : 25;
         if (!Charged)
-            Origin = PlayerOwner.X3WeaponLaunchOrigin(Origin, Direction);
+            (Origin, Direction) = PlayerOwner.X3WeaponLaunch(Origin, Direction);
         control.Begin(Origin, Direction == Direction.RIGHT, Charged, Sample(PlayerOwner));
         Sync();
     }

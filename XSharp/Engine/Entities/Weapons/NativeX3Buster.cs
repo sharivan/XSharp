@@ -88,7 +88,8 @@ public sealed class NativeX3Buster : X3BusterWeapon
         base.OnSpawn();
         OverrideProfile ??= Engine.PlayerBuster;
         ReflectionSoundGame = OriginalGame.X3;
-        Direction = InitialDirection ?? (IsStoredArmShot ? PlayerOwner.NativeArmShotDirection : PlayerOwner.WallSliding ? Shooter.Direction.Oposite() : Shooter.Direction);
+        Direction = InitialDirection ?? (IsStoredArmShot ? PlayerOwner.NativeArmShotDirection :
+            PlayerOwner.X3ContactShot?.Facing ?? (PlayerOwner.WallSliding ? Shooter.Direction.Oposite() : Shooter.Direction));
         DefaultDirection = Direction.RIGHT;
         CheckCollisionWithWorld = false;
         CheckCollisionWithSolidSprites = false;
@@ -132,7 +133,7 @@ public sealed class NativeX3Buster : X3BusterWeapon
     // These are source gun-bearing images for each host state. The current host's
     // legacy animation clock is not an X3 OAM clock; walking/jump subframe pose
     // projection remains separate from the verified projectile controller.
-    private byte PlayerImage => (byte) (PlayerOwner.NativeChargeGame == OriginalGame.X3 && PlayerOwner.NativeArmGunImage is { } image ? image : PlayerOwner.State switch
+    private byte PlayerImage => PlayerOwner.X3ContactShot?.Image ?? (byte) (PlayerOwner.NativeChargeGame == OriginalGame.X3 && PlayerOwner.NativeArmGunImage is { } image ? image : PlayerOwner.State switch
     {
         PlayerState.WALK or PlayerState.PRE_WALK => 13,
         PlayerState.JUMP or PlayerState.GOING_UP or PlayerState.WALL_JUMP => 32,

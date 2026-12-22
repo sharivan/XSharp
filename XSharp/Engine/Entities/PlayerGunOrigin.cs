@@ -11,12 +11,39 @@ public partial class Player
         ? (byte)(dash.Image < 57 ? dash.Image + 3 : dash.Image)
         : null;
 
+    // $04:9F51, $04:8958 and $04:8837 select the ladder, slide and kick
+    // firing rows. $01:8BA0 samples the image and facing after player motion.
+    internal (byte Image, Direction Facing)? X3ContactShot
+    {
+        get
+        {
+            if (Physics is not MegaManX3PhysicsProfile || !Engine.PlayerProfile.UsesLegacyVisualProjection ||
+                nativeArmFiring?.Active == true)
+                return null;
+            if (OnLadderOnly)
+                return (74, PressingLeft ? Direction.LEFT : PressingRight ? Direction.RIGHT : Direction);
+            if (WallJumping && WallJumpAge >= 2)
+                return WallJumpAge > Physics.WallJumpDuration ? null : ((byte)(WallJumpAge < 5 ? 47 : 48), Direction);
+            if (!WallSliding && !(wallKickFromSlide && WallJumpAge == 1))
+                return null;
+            // $04:89A7 uses the retained wall side, even if the previous
+            // facing was different when contact was made.
+            var wall = WallSliding ? WallSlideDirection : Direction;
+            return wallSlideFrameCounter switch
+            {
+                <= 5 => (44, wall),
+                <= 11 => (45, wall.Oposite()),
+                _ => (46, wall.Oposite())
+            };
+        }
+    }
+
     internal bool TryGetMotionGunOrigin(Direction direction, out Vector gun)
     {
         gun = default;
         if (!Engine.PlayerProfile.UsesLegacyVisualProjection) return false;
-        if (X3DashGunImage is byte dash)
-            return Players.X3BusterControl.TryGunOrigin(ArmAttachmentOrigin, dash, direction == Direction.RIGHT, out gun);
+        if ((X3ContactShot?.Image ?? X3DashGunImage) is byte pose)
+            return Players.X3BusterControl.TryGunOrigin(ArmAttachmentOrigin, pose, direction == Direction.RIGHT, out gun);
         if (ArmorAirDashUsesDashPose) return false;
         // $01:8BA0 uses the firing image at the end of the player update.
         if (Physics is MegaManX3PhysicsProfile && AirPresentation is { } air)
@@ -39,17 +66,19 @@ public partial class Player
     }
     // X3 $01:8BA0 reads the player image and coordinates in the weapon pass.
     // Only the integer bytes are written. The slot keeps both subpixels.
-    internal Vector X3WeaponLaunchOrigin(Vector reserved, Direction direction)
+    internal (Vector Origin, Direction Facing) X3WeaponLaunch(Vector reserved, Direction direction)
     {
         if (!armMotionIntegrated || !Engine.UpdatePlayerPhysicsBeforeActors ||
             Engine.PlayerProfile.SourceGame != OriginalGame.X3)
-            return reserved;
+            return (reserved, direction);
 
-        byte image = X3DashGunImage ?? (Shooting && Physics is MegaManX3PhysicsProfile && AirPresentation is { } air
+        var contact = X3ContactShot;
+        direction = contact?.Facing ?? direction;
+        byte image = contact?.Image ?? X3DashGunImage ?? (Shooting && Physics is MegaManX3PhysicsProfile && AirPresentation is { } air
             ? air.Image : X3ArmGunPose);
         return Players.X3BusterControl.TryGunOrigin(ArmAttachmentOrigin, image, direction == Direction.RIGHT, out var gun)
-            ? gun + (reserved - reserved.RoundToFloor())
-            : reserved;
+            ? (gun + (reserved - reserved.RoundToFloor()), direction)
+            : (reserved, direction);
     }
 
     [XSharp.Serialization.NotSerializable]
@@ -181,7 +210,7 @@ public partial class Player
                 return X2BusterControl.GunOrigin(Origin, contact.Pose, contact.Facing == Direction.RIGHT);
             if ((X2DashGunPose ?? X2GroundGunPose) is byte pose)
                 return X2BusterControl.GunOrigin(Origin, pose, Direction == Direction.RIGHT);
-            var direction=WallSliding?Direction.Oposite():Direction;
+            var direction = X3ContactShot?.Facing ?? (WallSliding ? Direction.Oposite() : Direction);
             if (TryGetMotionGunOrigin(direction, out var gun)) return gun;
             var offset=GetShotOrigin()+new Vector(Consts.LEMON_HITBOX.Width*.5,Consts.LEMON_HITBOX.Height*.5);
             return direction==Direction.RIGHT?Hitbox.RightTop+offset:Hitbox.LeftTop+new Vector(-offset.X,offset.Y);

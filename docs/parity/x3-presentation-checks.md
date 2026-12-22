@@ -140,6 +140,36 @@ pose (34) in place of 59 moves the shot 11 pixels inward and 10 upward.
 slot fractions. The other profile fallback for the held Frost Shield
 remains available when X3 boots are equipped separately.
 
+### X3 weapon attachment on ladders and walls
+
+In the X3 USA image, $01:8B6B reads the facing and $01:8BA0 indexes
+$39:9000 / $39:9064 with the player image ($09EF & 0x7F). The following
+offsets are in pixels for a shot facing right. Mirror only X for left.
+The launch writes integer coordinates while retaining slot fractions.
+
+| Action | Selector and row | Update | Image (decimal) | Offset | Facing |
+| --- | --- | --- | --- | --- | --- |
+| Ladder | $29 at $3F:CE82 | firing | 74 | +14, -9 | left input, then right, otherwise current |
+| Slide | $1F at $3F:D033 | 1–5 | 44 | +23, -7 | toward wall |
+| Slide | same | 6–11 | 45 | +20, -4 | away |
+| Slide | same | 12 onward | 46 | +18, -2 | away |
+| Wall kick | $22 at $3F:D02B | 2–4 | 47 | +20, -6 | toward wall |
+| Wall kick | same | 5–13 | 48 | +23, -9 | toward wall |
+
+$04:9F51 calls $04:A62A for ladder facing. $04:8958 and $04:89A7
+use the stored wall side and the slide marker. Count kick updates from
+the request ($04:8837), which still shows the outgoing slide image.
+The attached drill changes 45/46 to 40/41 at $01:BEC8 before using
+$01:BF62 and its separate table. Both replacements have zero entries
+in the regular gun table.
+
+In the retained Tornado Fang memory capture, frames 855–859 use 44
+facing right, 860–865 use 40 facing left, and 866–869 use 41 facing
+left. The kick returns to right with 47 on 870–872 and 48 on 873–881.
+Catfish Stage (heart tank) repeats the kick on 265–267 and 268–276.
+These are player image and direction checks, with separate launch
+regressions in X3WeaponLaunchTests. Whole-scene parity remains open.
+
 ### Damage and atlas boundaries
 
 The damage row in X[small].png uses X2 coordinates. X.png has different

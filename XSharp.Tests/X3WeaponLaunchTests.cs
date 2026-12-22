@@ -1,5 +1,6 @@
 using System.Reflection;
 using XSharp.Engine;
+using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Entities;
@@ -12,6 +13,127 @@ namespace XSharp.Tests;
 
 public sealed partial class LadderGapPhysicsTests
 {
+    private sealed class ContactSourceFactAttribute : FactAttribute
+    {
+        public ContactSourceFactAttribute()
+        {
+            if (!File.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")))
+                Skip = "Set XSHARP_TEST_ROM_X3 to the X3 USA image.";
+        }
+    }
+
+    [ContactSourceFact]
+    public void X3ContactFiringScriptsUseSeparateSlideAndKickImages()
+    {
+        var rom = XSharp.Tools.Enemies.RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        const int table = 0x3FCB64;
+        void CheckRow(int selector, byte[] row)
+        {
+            var offset = rom.Read(table + 2 * selector, 2);
+            Assert.Equal(row, rom.Read(table + offset[0] + 256 * offset[1], row.Length));
+        }
+        CheckRow(0x29, [8, 0, 74, 0xFF, 0x80, 74]);
+        CheckRow(0x1F, [6, 0, 44, 6, 0x41, 45, 6, 0xC2, 46, 0xFD, 0xFF]);
+        CheckRow(0x22, [4, 0, 47, 0xFF, 0x81, 48, 0xFD, 0xFF]);
+    }
+
+    private Probe PrepareX3WeaponLaunch(string id)
+    {
+        engine.PlayerProfile = PlayerProfile.X3;
+        engine.UpdatePlayerPhysicsBeforeActors = true;
+        var player = id switch
+        {
+            BaseEngine.TornadoFangWeaponId => PrepareTornadoFang(),
+            BaseEngine.FrostShieldWeaponId => PrepareFrostShield(),
+            BaseEngine.GravityWellWeaponId => PrepareGravityHost(),
+            _ => PrepareNativeChargeHost()
+        };
+        if (id == "buster")
+        {
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var sheets = (List<SpriteSheet>)typeof(BaseEngine).GetField("spriteSheets", flags)!.GetValue(engine)!;
+            var names = (Dictionary<string, int>)typeof(BaseEngine).GetField("spriteSheetsByName", flags)!.GetValue(engine)!;
+            var weapons = new Sheet();
+            Weapon.AddSequences(weapons);
+            names["X Weapons"] = sheets.Count;
+            sheets.Add(weapons);
+        }
+        ImportX3WeaponSlots([[0, 0, 0, 0, 0, 0, 128, 64]]);
+        player.ApplyConsolePhysics(engine.PlayerPhysics);
+        engine.Camera.Size = (256, 224);
+        engine.Camera.LeftTop = (0, 0);
+        return player;
+    }
+
+    [Theory]
+    [InlineData("buster", Direction.LEFT)]
+    [InlineData("buster", Direction.RIGHT)]
+    [InlineData(BaseEngine.TornadoFangWeaponId, Direction.LEFT)]
+    [InlineData(BaseEngine.FrostShieldWeaponId, Direction.RIGHT)]
+    public void X3ContactLadderUsesTheFiringDirectionAndImage(string id, Direction direction)
+    {
+        var player = PrepareX3WeaponLaunch(id);
+        for (int y = 64; y < 288; y += 16)
+            engine.World.ForegroundLayout.AddMap((64, y), CollisionData.LADDER);
+        player.Origin = (72, 160);
+        player.ClearFloorContact();
+        player.ClingToLadder();
+        player.Direction = direction.Oposite();
+        var toward = direction == Direction.RIGHT ? Keys.RIGHT : Keys.LEFT;
+        player.PushKeys(toward);
+        player.Tick(toward | Keys.SHOT);
+        Assert.True(player.OnLadderOnly);
+        Assert.Equal(direction, player.Direction);
+        CheckContactShot(player, direction, 74, 14, -9);
+    }
+
+    [Theory]
+    [InlineData("buster", true, 5, 0, 44, 23, -7)]
+    [InlineData("buster", false, 5, 0, 44, 23, -7)]
+    [InlineData("buster", true, 6, 0, 45, 20, -4)]
+    [InlineData(BaseEngine.FrostShieldWeaponId, false, 6, 0, 45, 20, -4)]
+    [InlineData(BaseEngine.TornadoFangWeaponId, true, 11, 0, 45, 20, -4)]
+    [InlineData(BaseEngine.TornadoFangWeaponId, false, 12, 0, 46, 18, -2)]
+    [InlineData(BaseEngine.TornadoFangWeaponId, true, 12, 1, 46, 18, -2)]
+    [InlineData("buster", false, 7, 2, 47, 20, -6)]
+    [InlineData("buster", true, 7, 4, 47, 20, -6)]
+    [InlineData("buster", false, 7, 5, 48, 23, -9)]
+    [InlineData(BaseEngine.TornadoFangWeaponId, true, 7, 8, 48, 23, -9)]
+    [InlineData(BaseEngine.TornadoFangWeaponId, false, 7, 13, 48, 23, -9)]
+    public void X3ContactWallShotTracksSlideTurnAndKick(string id, bool left, int slide, int kick,
+        byte image, int dx, int dy)
+    {
+        var player = PrepareX3WeaponLaunch(id);
+        engine.Camera.LeftTop = (80, 128);
+        for (int y = 128; y <= 320; y += 16)
+            engine.World.ForegroundLayout.AddMap((left ? 192 : 240, y), CollisionData.SOLID);
+        var wall = left ? Direction.LEFT : Direction.RIGHT;
+        var toward = left ? Keys.LEFT : Keys.RIGHT;
+        player.Origin = (left ? 214 : 233, 250);
+        player.Slide(wall);
+        player.ClearFloorContact();
+        player.ResolvedWallContact = wall;
+        player.PushKeys(toward);
+        player.PushKeys(toward);
+        for (int i = 1; i <= slide + kick; i++)
+            player.Tick(toward | (i > slide ? Keys.JUMP : Keys.NONE) | (i == slide + kick ? Keys.SHOT : Keys.NONE));
+        Assert.Equal(kick, player.WallJumpAge);
+        if (kick == 0) Assert.True(player.WallSliding);
+        CheckContactShot(player, image is 45 or 46 ? wall.Oposite() : wall, image, dx, dy);
+    }
+
+    private void CheckContactShot(Probe player, Direction direction, byte image, int dx, int dy)
+    {
+        var shot = Assert.Single(engine.Entities.OfType<Weapon>().Where(w => w.Spawning));
+        shot.CreateResources();
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        Assert.Equal(image, player.X3ArmGunPose);
+        Assert.Equal(direction, shot.Direction);
+        Assert.Equal(player.RequestedPhysicsOrigin.RoundToFloor()
+            + new Vector(direction == Direction.RIGHT ? dx : -dx, dy) + new Vector(0.5, 0.25), shot.Origin);
+    }
+
     // $01:8BA0 reads the image after the movement script advances, including
     // the last active image on a release request. The weapon slot keeps +04/+07.
     [Theory]
@@ -40,29 +162,7 @@ public sealed partial class LadderGapPhysicsTests
     public void X3DashMuzzleTracksTheFiringImageAtDispatch(string id, bool airborne, Direction direction,
         int tick, byte image, bool charged = false)
     {
-        engine.PlayerProfile = PlayerProfile.X3;
-        engine.UpdatePlayerPhysicsBeforeActors = true;
-        var player = id switch
-        {
-            BaseEngine.TornadoFangWeaponId => PrepareTornadoFang(),
-            BaseEngine.FrostShieldWeaponId => PrepareFrostShield(),
-            BaseEngine.GravityWellWeaponId => PrepareGravityHost(),
-            _ => PrepareNativeChargeHost()
-        };
-        if (id == "buster")
-        {
-            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-            var sheets = (List<SpriteSheet>)typeof(BaseEngine).GetField("spriteSheets", flags)!.GetValue(engine)!;
-            var names = (Dictionary<string, int>)typeof(BaseEngine).GetField("spriteSheetsByName", flags)!.GetValue(engine)!;
-            var weapons = new Sheet();
-            Weapon.AddSequences(weapons);
-            names["X Weapons"] = sheets.Count;
-            sheets.Add(weapons);
-        }
-        ImportX3WeaponSlots([[0, 0, 0, 0, 0, 0, 128, 64]]);
-        player.ApplyConsolePhysics(engine.PlayerPhysics);
-        engine.Camera.Size = (256, 224);
-        engine.Camera.LeftTop = (0, 0);
+        var player = PrepareX3WeaponLaunch(id);
         if (airborne)
         {
             player.Origin = (128.875, 100.75);

@@ -740,6 +740,7 @@ public sealed partial class LadderGapPhysicsTests
         }
         var effects = new Sheet();
         effects.AddFrameSquence("WallSlideEffect").AddFrame(new Box(0,0,8,8), Box.EMPTY_BOX, 1, false);
+        effects.AddFrameSquence("WallKickEffect").AddFrame(new Box(0,0,8,8), Box.EMPTY_BOX, 1, false);
         names["X Effects"] = sheets.Count;
         sheets.Add(effects);
         var actions=(Dictionary<string,PrecacheAction>)typeof(BaseEngine).GetField("precacheActions",flags)!.GetValue(engine)!;
@@ -878,7 +879,7 @@ public sealed partial class LadderGapPhysicsTests
             think.Invoke(shot, null);
             Assert.Equal(i <= 5 ? 12 : i <= 11 ? 13 : 15, shot.ChargedState.Image);
             Assert.True(X3ChargedTornadoFangControl.TryAttachment(player.RequestedPhysicsOrigin,
-                player.X3ArmGunPose, player.X3ArmFacing == Direction.RIGHT, out var expectedGun, out _));
+                (byte)(i <= 5 ? 44 : i <= 11 ? 40 : 41), i <= 5, out var expectedGun, out _));
             Assert.Equal(expectedGun, shot.Origin);
             Assert.Equal(start + System.Math.Clamp(i - 8, 0, 4) * player.Physics.WallSlideSpeed, player.Origin.Y);
         }

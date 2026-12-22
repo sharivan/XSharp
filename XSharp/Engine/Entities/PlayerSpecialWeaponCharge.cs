@@ -12,11 +12,19 @@ public partial class Player
     internal XSharp.Math.Fixed.Geometry.Vector ArmAttachmentOrigin =>
         armMotionIntegrated ? RequestedPhysicsOrigin : Origin;
 
-    // X3 $01:BF62 indexes the actual wall transition image before the sustained slide.
-    internal byte X3ArmGunPose => X3DashGunImage ?? (WallSliding
+    internal byte X3ArmGunPose => X3ContactShot?.Image ?? X3DashGunImage ?? (WallSliding
         ? wallSlideFrameCounter switch { <= 5 => (byte)44, <= 11 => (byte)40, _ => (byte)41 }
         : Players.X3WeaponAnimation.GunPose(State, CurrentAnimation?.CurrentFrame ?? 0));
-    internal Direction X3ArmFacing => WallSliding && wallSlideFrameCounter > 5 ? Direction.Oposite() : Direction;
+    internal Direction X3ArmFacing => X3ContactShot?.Facing ??
+        (WallSliding && wallSlideFrameCounter > 5 ? Direction.Oposite() : Direction);
+
+    // Only the attached drill remaps the last two slide images ($01:BEC8).
+    internal byte X3DrillGunPose => X3ContactShot?.Image switch
+    {
+        45 => 40,
+        46 => 41,
+        _ => X3ArmGunPose
+    };
 
     internal byte FrostShieldGunPose(ref bool previousAirDash)
     {
