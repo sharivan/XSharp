@@ -62,4 +62,4 @@ checks all 12 support and 9 landing cells, motion, fragments and retirement
 in both allocation modes. The second projectile inherits Y fraction $C0
 with original slots. These are XSharp regressions based on static code
 and the extracted map. Full-scene parity, display order on the impact
-update and the independent rolling rocks ($33) remain open.
+update remain open. See [rolling rocks](X3-RollingRock.md) for event $33.

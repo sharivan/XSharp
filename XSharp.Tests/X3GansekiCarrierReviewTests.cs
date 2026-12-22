@@ -291,6 +291,11 @@ public partial class CommonEnemyIntegrationTests
     {
         const string sheet = nameof(GansekiCarrierRock);
         PrepareFacingSprite<GansekiCarrierRock>(sheet, "Rock", 1);
+        var pieces = Get<List<SpriteSheet>>("spriteSheets").Last().AddFrameSquence("Original");
+        for (int frame = 0; frame < 4; frame++)
+            pieces.AddFrame(new Box(0, 0, 8, 8), Box.EMPTY_BOX);
+        var fragment = typeof(RockFragment);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[fragment.AssemblyQualifiedName!] = new(fragment) { Called = true };
         Get<Dictionary<string, int>>("precachedPalettesByName")[sheet] = 0;
         var carrier = PrepareGansekiCarrier(1, targetX, targetY);
         CompleteSpawns();
@@ -350,6 +355,7 @@ public partial class CommonEnemyIntegrationTests
             StepGansekiCarrier(rock);
             Assert.False(rock.MarkedToRemove);
             Assert.Equal(landing, rock.Origin);
+            Assert.Equal(remaining > 32 ? 8 : 16, engine.Entities.OfType<RockFragment>().Count());
             int period = remaining >= 32 ? 2 : remaining >= 16 ? 4 : 8;
             Assert.Equal(remaining % period == 0, rock.Visible);
         }

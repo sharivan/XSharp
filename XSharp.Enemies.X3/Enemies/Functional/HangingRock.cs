@@ -30,7 +30,6 @@ public sealed class HangingRock : Enemy, IX3WeaponTarget
     {
         Engine.CallPrecacheAction<GansekiCarrierRock>();
         Engine.CallPrecacheAction<FallingRock>();
-        Engine.CallPrecacheAction<RockFragment>();
     }
 
     protected override void OnCreate()
@@ -189,7 +188,16 @@ public sealed class RockFragment : X3ShatterPiece
     [Precache]
     internal static void Precache() { }
 
-    internal static void Emit(Sprite source) => EmitPieces<RockFragment>(source, [0, 1, 2, 3, 0, 1, 2, 3]);
+    // $02:E514 is shared by the carried rock and the three independent placements.
+    internal static bool Blink(Sprite rock, int remaining)
+    {
+        if ((remaining & 31) == 0) Emit(rock, randomOrientation: true);
+        int period = remaining >= 32 ? 2 : remaining >= 16 ? 4 : 8;
+        return remaining % period == 0 && X3ProjectileSlots.InDrawWindow(rock.Origin);
+    }
+
+    internal static void Emit(Sprite source, bool randomOrientation = false) =>
+        EmitPieces<RockFragment>(source, [0, 1, 2, 3, 0, 1, 2, 3], randomOrientation);
 
     protected override void OnSpawn()
     {
@@ -198,7 +206,7 @@ public sealed class RockFragment : X3ShatterPiece
         if (CurrentAnimation?.CurrentFrame < 2)
         {
             Direction = Direction.Oposite();
-            UpsideDown = true;
+            UpsideDown = !UpsideDown;
         }
     }
 }

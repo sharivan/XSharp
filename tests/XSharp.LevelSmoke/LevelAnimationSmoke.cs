@@ -471,6 +471,76 @@ internal static class LevelAnimationSmoke
         return 0;
     }
 
+    internal static int RunRollingRocks(BaseEngine engine)
+    {
+        for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
+        engine.Camera.FocusOn = null!;
+        engine.NoCameraConstraints = true;
+        var player = engine.Player;
+        player.NoClip = player.GodMode = true;
+        var layout = engine.World.ForegroundLayout;
+        foreach (var (x, y) in new[] { (3480, 1160), (3480, 1320), (3752, 1128), (4056, 1000) })
+        {
+            int Cell(int dx, int dy) => layout.GetMapFrom(new Vector(x + dx, y + dy) + Consts.WORLD_OFFSET)?.ID ?? -1;
+            // Cross the entering camera strip. The two rocks at X=3480 are only 160 pixels apart.
+            int cy = y + (y == 1160 ? -40 : y == 1320 ? 40 : 0);
+            int release = x == 3752 ? 8 : 6;
+            int sign = y == 1160 ? 1 : x == 4056 ? -1 : 0;
+            var rock = engine.Entities.OfType<XSharp.Enemies.X3.RollingRock>().Single(r =>
+                r.Origin.X.Floor() == x && r.Origin.Y.Floor() == y);
+            var start = new Vector(x, y);
+            if (engine.UseOriginalObjectSlots && x == 3752) start += (0.046875, 0.375);
+            for (int i = -24; i <= 155; i++)
+            {
+                int cx = x + System.Math.Min(i, 0) * 8;
+                engine.Camera.SetOrigin((cx, cy), false);
+                player.Origin = (cx - 54, cy);
+                BaseEngine.RunSingleFrame();
+                for (int k = 0; k < 9; k++)
+                {
+                    int expected = i < release ? 0x0D + k : k < 3 ? 0x2C : 0x2D;
+                    Require(Cell(16 * (k % 3 - 1), 16 * (k / 3 - 1)) == expected, $"Rock {x},{y}, tile {k} at {i}.");
+                }
+                int age = i - release;
+                if (age is >= -21 and <= 0)
+                {
+                    Require(rock.Alive && !rock.Visible && rock.Origin == start, $"Embedded rock at {x},{y}, tick {i}.");
+                    if (age == 0)
+                    {
+                        var chips = engine.Entities.OfType<XSharp.Enemies.X3.RockChip>().Where(p => p.Alive).ToArray();
+                        Require(chips.Length == 6 && chips.All(p => p.Velocity.X != 0 &&
+                            p.UpsideDown == (p.CurrentAnimation.CurrentFrame < 2)), $"Warning chips at {x},{y}.");
+                    }
+                }
+                if (age is >= 0 and <= 24)
+                {
+                    int speed = 16 + 5 * age;
+                    int dx = sign * (16 * age + 5 * age * (age + 1) / 2);
+                    int dy = sign == 0 ? 16 * age * (age + 1) : 0;
+                    Require(rock.Origin == start + (FixedSingle.FromSubpixels(dx), FixedSingle.FromSubpixels(dy)) &&
+                        rock.Velocity == new Vector(FixedSingle.FromSubpixels(sign * speed),
+                            FixedSingle.FromSubpixels(sign == 0 ? 32 * age : 0)), $"Release {x},{y}, tick {i}.");
+                    Require(rock.Visible == (age > 0) && rock.RockFrame == 1 + ((sign * (age / 12)) & 7),
+                        $"Rock pose at {x},{y}, tick {i}.");
+                }
+                if (sign != 0 && i == 112)
+                    Require(rock.Velocity == new Vector(0, 0.875) && !rock.Landed, $"Ledge at {x},{y}.");
+                if (x == 3752 && i == 112)
+                    Require(rock.Velocity == new Vector(-0.78125, 0) && rock.Landed, "Slope landing.");
+                if (y == 1320 && i is >= 52 and <= 115)
+                {
+                    int count = 116 - i;
+                    int period = count >= 32 ? 2 : count >= 16 ? 4 : 8;
+                    Require(rock.Alive && rock.Visible == (count % period == 0) && rock.ContactDamage == 0 &&
+                        rock.Origin == new Vector(x, 1448.375), $"Hazard blink at {i}.");
+                }
+                if (y == 1320 && i == 116) Require(!rock.Alive, "Rock survived hazard expiration.");
+            }
+        }
+        Console.WriteLine("Tunnel Rhino rolling rocks passed.");
+        return 0;
+    }
+
     internal static int RunRhinoRocks(BaseEngine engine, Action<XSharp.Engine.Keys> input)
     {
         for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();

@@ -23,6 +23,7 @@ public sealed class GansekiCarrierRock : Enemy
     [Precache]
     internal static void Precache()
     {
+        Engine.CallPrecacheAction<RockFragment>();
         const string path = "Sprites.Enemies.X3.enemies1.png";
         const string key = nameof(GansekiCarrierRock);
         var assembly = typeof(GansekiCarrierRock).Assembly;
@@ -119,8 +120,7 @@ public sealed class GansekiCarrierRock : Enemy
                     Kill();
                     break;
                 }
-                int period = remaining >= 32 ? 2 : remaining >= 16 ? 4 : 8;
-                Visible = remaining % period == 0;
+                Visible = RockFragment.Blink(this, remaining);
                 remaining--;
                 break;
         }
@@ -131,5 +131,6 @@ public sealed class GansekiCarrierRock : Enemy
         return X3EnemyDamage.TryReceiver02(attacker, damage, out var value) ? value : base.GetWeaponDamage(attacker, damage);
     }
 
+    protected override void OnExplode() => RockFragment.Emit(this, randomOrientation: true);
     protected override void DropItems() { }
 }
