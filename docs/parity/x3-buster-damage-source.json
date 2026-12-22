@@ -6,6 +6,8 @@
   "commonRowHex": "03050A0830040580100F19040005801E03003032010005010F10200F010A001E1E0A1E01077F",
   "receiver02Address": "06E55D",
   "receiver02Hex": "03051E0912040509020F0905000F020909050F1E09000F060505090505090F1209091E09067F",
+  "receiver0DAddress": "06E667",
+  "receiver0DHex": "8080808080808080008080800080808080808080800080808080808080800080808080808080",
   "receiver04Address": "06E5A9",
   "receiver04Hex": "03051E0912040509840F0905000F020909050F1E09000F060505090505090F1209091E09067F",
   "weapons": {
@@ -26,7 +28,7 @@
     "crossCore": 30,
     "crossRay": 30
   },
-  "scope": "Default common receiver, receiver02 and receiver04. Boss/special receiver rows and high-bit handler entries are not universal outgoing damage.",
+  "scope": "Default common receiver, receiver02, receiver04 and receiver0D. Boss/special receiver rows and high-bit handler entries are not universal outgoing damage.",
   "source": [
     {
       "address": "04CEDE",
@@ -47,6 +49,21 @@
       "address": "06E55D",
       "bytes": "03051E0912040509020F0905000F020909050F1E09000F060505090505090F1209091E09067F",
       "interpretation": "Receiver02 shared by Crablaster and its attached discharge."
+    },
+    {
+      "address": "06E4BF",
+      "bytes": "C201",
+      "interpretation": "Receiver 0D offset, relative to 06E4A5."
+    },
+    {
+      "address": "06E667",
+      "bytes": "8080808080808080008080800080808080808080800080808080808080800080808080808080",
+      "interpretation": "Drimole-W drill responses. 80 reflects and 00 ignores."
+    },
+    {
+      "address": "04CFE4",
+      "bytes": "ECCF0ED00ED00ED0AE0000A9049D01009E0200BD0A00C912F009FE3000A92A220080019C0400EE050060",
+      "interpretation": "Negative entry dispatch and response 80. Attack 12 skips the reflection sound."
     },
     {
       "address": "06E5A9",

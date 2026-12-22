@@ -4,6 +4,7 @@ using XSharp.Enemies.X3;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Sound;
 using XSharp.Math.Fixed;
@@ -14,6 +15,144 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void DrimoleWDeathReservesUpperThenLowerBeforeExplosion(int free)
+    {
+        var body = SpawnDrimole(50, 100);
+        PrepareEnemyExplosion();
+        body.SmallHealthDropOdd = body.SmallAmmoDropOdd = 0;
+        body.NothingDropOdd = 100;
+        var pool = EnableX3ProjectileSlots(free);
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
+        body.Break();
+        var shots = engine.Entities.OfType<DrimoleWShot>().OrderBy(s => s.CameraEventSlotAddress).ToArray();
+        Assert.Equal(free, shots.Length);
+        Assert.Equal(0, pool.FreeCount);
+        Assert.Equal(Enumerable.Repeat((byte) 0x13, free).Append((byte) 0x23), cues.Select(c => c.Command));
+        if (free >= 1) Assert.Equal(new Vector(89.25, 89.75), shots[0].Origin);
+        if (free == 2) Assert.Equal(new Vector(87.25, 98.75), shots[1].Origin);
+    }
+
+    [Fact]
+    public void DrimoleWMissedUpperShotStillReloadsAndLowerShotMovesBeforeCulling()
+    {
+        var body = SpawnDrimole(200, 100);
+        var pool = EnableX3ProjectileSlots(0);
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
+        AdvanceDrimole(body, 2);
+        Assert.Equal(5, body.CurrentAnimation.CurrentFrame);
+        Assert.Empty(cues);
+        Assert.Empty(engine.Entities.OfType<DrimoleWShot>());
+        pool.Release(2000, (0.25, 0.75));
+        AdvanceDrimole(body, 87);
+        Assert.Equal(8, body.CurrentAnimation.CurrentFrame);
+        Assert.Equal(0x13, Assert.Single(cues).Command);
+        CompleteSpawns();
+        var shot = Assert.Single(engine.Entities.OfType<DrimoleWShot>());
+        Assert.Equal(-100, shot.ControllerPriority);
+        AdvanceDrimole(shot);
+        Assert.False(shot.Visible);
+        Assert.Equal(0, shot.ControllerAge);
+        Assert.Equal(new Vector(113.25, 98.75), shot.Origin);
+        AdvanceDrimole(shot);
+        Assert.True(shot.Visible);
+        Assert.Equal(11, shot.CurrentAnimation.CurrentFrame);
+        Assert.Equal(new Vector(113.5625, 98.75), shot.Origin);
+        shot.Origin = engine.WorldCameraLeftTop + (287.75, 100);
+        AdvanceDrimole(shot);
+        Assert.Equal(engine.WorldCameraLeftTop + (288.0625, 100), shot.Origin);
+        Assert.False(shot.Visible);
+        Assert.False(shot.MarkedToRemove);
+        Assert.Equal(0, pool.FreeCount);
+        AdvanceDrimole(shot);
+        Assert.True(shot.MarkedToRemove);
+        Assert.Equal(1, pool.FreeCount);
+        Assert.Single(cues);
+    }
+
+    [Fact]
+    public void DrimoleWLobKeepsItsRecordThroughTerrainContact()
+    {
+        Floor();
+        engine.World.ForegroundLayout.AddMap((96, 80), XSharp.Engine.Collision.CollisionData.SOLID);
+        var body = SpawnDrimole(210, 100, 1);
+        PrepareEnemyExplosion();
+        var pool = EnableX3ProjectileSlots(1);
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
+        AdvanceDrimole(body, 2);
+        CompleteSpawns();
+        var shot = Assert.Single(engine.Entities.OfType<DrimoleWShot>());
+        AdvanceDrimole(shot);
+        Assert.False(shot.Visible);
+        Assert.Equal(new Vector(94.25, 89.75), shot.Origin);
+        AdvanceDrimole(shot);
+        Assert.Equal(new Vector(96.71875, 85), shot.Origin);
+        Assert.Equal(17, shot.CurrentAnimation.CurrentFrame);
+        Assert.Equal((FixedSingle) 0, shot.ContactDamage);
+        Assert.Equal(0, pool.FreeCount);
+        Assert.Equal(0x42, Assert.Single(cues).Command);
+        AdvanceDrimole(shot);
+        Assert.Equal(1, pool.FreeCount);
+        Assert.True(shot.MarkedToRemove);
+        Assert.Equal(new byte[] { 0x42, 0x23 }, cues.Select(c => c.Command).ToArray());
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void DrimoleWLobOnlyDetonatesAfterAcceptedPlayerDamage(int damage)
+    {
+        var body = SpawnDrimole(210, 100, 1);
+        PrepareEnemyExplosion();
+        var pool = EnableX3ProjectileSlots(1);
+        AdvanceDrimole(body, 2);
+        CompleteSpawns();
+        var shot = Assert.Single(engine.Entities.OfType<DrimoleWShot>());
+        AdvanceDrimole(shot, 2);
+        typeof(DrimoleWShot).GetMethod("OnHurt", BindingFlags.NonPublic | BindingFlags.Instance)!
+            .Invoke(shot, [engine.Player, (FixedSingle) damage]);
+        Assert.Equal(0, pool.FreeCount);
+        AdvanceDrimole(shot);
+        Assert.Equal(damage == 1, shot.MarkedToRemove);
+        Assert.Equal(damage, pool.FreeCount);
+    }
+
+    private sealed class DrimoleAttack(byte column) : Weapon, INativeWeaponAttack
+    {
+        public OriginalGame WeaponGame => OriginalGame.X3;
+        public byte NativeWeaponIndex => column;
+        public bool UsesOriginalWeaponDamage => true;
+        public bool Reflected { get; private set; }
+        public override void Reflect() => Reflected = true;
+    }
+
+    [Fact]
+    public void DrimoleWUsesReceiver02ForBodyAnd0DForDrills()
+    {
+        var body = SpawnDrimole(200, 100);
+        AdvanceDrimole(body, 2);
+        CompleteSpawns();
+        var drill = Assert.Single(engine.Entities.OfType<DrimoleWShot>());
+        Assert.Equal((FixedSingle) 32, body.Hitbox.Width);
+        Assert.Equal((FixedSingle) 32, body.Hitbox.Height);
+        Assert.Equal((FixedSingle) 9, body.ResolvePersistentWeaponDamage(new DrimoleAttack(3), 1));
+        for (byte col = 0; col < 38; col++)
+        {
+            var attack = new DrimoleAttack(col);
+            typeof(Entity).GetProperty(nameof(Entity.Alive))!.SetValue(attack, true);
+            Assert.Equal((FixedSingle) 0, drill.ResolvePersistentWeaponDamage(attack, 1));
+            attack.Hurt(drill, 1);
+            Assert.Equal(col is not (8 or 12 or 21 or 30), attack.Reflected);
+            Assert.Equal((FixedSingle) 8, drill.Health);
+        }
+    }
+
     private DrimoleW SpawnDrimole(int playerX, int playerY, ushort seed = 2)
     {
         Prepare(typeof(DrimoleW));
@@ -179,19 +318,22 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(Direction.RIGHT, body.Direction);
     }
 
-    [Fact]
-    public void DrimoleWDrillSlowsOnImpactThenExpiresAfterFortyEightUpdates()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DrimoleWDrillSlowsOnImpactThenExpiresAfterFortyEightUpdates(bool nativeSlots)
     {
         Floor();
         engine.World.ForegroundLayout.AddMap((128, 80), XSharp.Engine.Collision.CollisionData.SOLID);
         var body = SpawnDrimole(200, 100);
+        var pool = nativeSlots ? EnableX3ProjectileSlots(1) : null;
         AdvanceDrimole(body, 2);
         var drill = Assert.Single(engine.Entities.OfType<DrimoleWShot>());
         drill.NotifySpawn();
         drill.PostSpawn();
         var requests = new List<NativeSoundRequest>();
         engine.NativeSoundRequested += requests.Add;
-        AdvanceDrimole(drill, 17);
+        AdvanceDrimole(drill, nativeSlots ? 18 : 17);
         Assert.Equal((FixedSingle) 2, drill.Velocity.X);
         AdvanceDrimole(drill);
         Assert.Equal(FixedSingle.FromSubpixels(80), drill.Velocity.X);
@@ -202,6 +344,16 @@ public partial class CommonEnemyIntegrationTests
         Assert.False(drill.MarkedToRemove);
         AdvanceDrimole(drill);
         Assert.Equal(47, requests.Count);
+        if (nativeSlots)
+        {
+            Assert.Equal(0, pool.FreeCount);
+            Assert.False(drill.MarkedToRemove);
+            Assert.True(drill.Visible);
+            Assert.False(drill.CheckTouchingEntities);
+            AdvanceDrimole(drill);
+            Assert.Equal(1, pool.FreeCount);
+            Assert.Equal(47, requests.Count);
+        }
         Assert.True(drill.MarkedToRemove);
     }
 
