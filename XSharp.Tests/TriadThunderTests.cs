@@ -31,6 +31,7 @@ public class TriadThunderTests
             Assert.Equal(i < 8 ? 0 : i < 38 ? 2 : 4, node.Phase);
             Assert.Equal(i == 38 ? index : (int?)null, node.ArcRequested);
             if (i == 8) Assert.Equal(3, node.Image);
+            Assert.Equal(i >= 12 && i < 38 ? 0xC0 : 0x80, node.SlotFlags);
         }
         Assert.Equal(38, node.Timer);
         Assert.Equal(RNG.INITIAL_SEED, rng.Value);
@@ -88,6 +89,7 @@ public class TriadThunderTests
             node.Step(Start with { HoldingShot = i > 76 - held }, rng, () => { charges++; return ammo; });
         Assert.Equal(calls, charges);
         Assert.Equal(restart, node.Restarted);
+        Assert.Equal(restart ? 0xC0 : 0x80, node.SlotFlags);
     }
 
     [Fact]
@@ -100,6 +102,7 @@ public class TriadThunderTests
         for (int i = 0; i < 8; i++) Step(Start);
         Step(Start with { Linked = false });
         Assert.Equal(16, node.ArcRequested);
+        Assert.Equal(0, node.SlotFlags);
         Assert.False(node.CanDamage);
         while (node.Timer > 0) Step(Start);
         for (int i = 1; i <= 34; i++)

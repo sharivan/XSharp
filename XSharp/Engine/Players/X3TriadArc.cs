@@ -28,8 +28,8 @@ internal sealed class X3TriadArc
     public bool ScatterRequested { get; private set; }
     private static byte Data(int address) => ArcData[address - 0xB93C];
     private static int Word(int address) => unchecked((short)(Data(address) | Data(address + 1) << 8));
-    public Box Hitbox => new(((sbyte)Data(contact) * (Mirror ? -1 : 1), (sbyte)Data(contact + 1) * (Flip ? -1 : 1)),
-        (-Data(contact + 2), -Data(contact + 3)), (Data(contact + 2), Data(contact + 3)));
+    internal ushort HitboxAddress => (ushort)contact;
+    public Box Hitbox => X3WeaponHitboxes.At(HitboxAddress, Mirror, Flip);
 
     private void Select(int address)
     {
@@ -38,7 +38,8 @@ internal sealed class X3TriadArc
         animation.Set(11, (byte)(selector & 127));
     }
 
-    public void Begin(int node, bool outgoing, bool flipped, X3TriadNode.Input input, SnesObjectSlot allocation = default)
+    public void Begin(int node, bool outgoing, bool flipped, X3TriadNode.Input input, SnesObjectSlot allocation = default,
+        ushort? previousBox = null)
     {
         if ((uint)node > 2) throw new System.ArgumentOutOfRangeException(nameof(node));
         index = node;
@@ -57,7 +58,9 @@ internal sealed class X3TriadArc
             int i = Data(0xB980 + index) * 2;
             Velocity = new(FixedSingle.FromSubpixels(4 * Speeds[i]),
                 FixedSingle.FromSubpixels((Flip ? 4 : -4) * Speeds[i + 1]));
-            UpdateContact();
+            // $01:9D48 jumps to $9E4E. Only the next update calls $9E8A.
+            if (previousBox.HasValue) contact = previousBox.Value;
+            else UpdateContact();
         }
         else contact = index == 0 ? 0xB940 : 0xB944;
         Follow(input.Player);

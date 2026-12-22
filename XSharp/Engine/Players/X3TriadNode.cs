@@ -17,6 +17,10 @@ internal sealed class X3TriadNode
     private Vector previousPlayer;
     private int held;
     private bool repeat;
+    private bool linkLost;
+    // $01:9B7E clears the entire byte on link loss. Normal expiry
+    // branches two bytes further to $01:9B80, leaving bit 7 intact.
+    internal byte SlotFlags => linkLost ? (byte)0 : repeat ? (byte)0xC0 : (byte)0x80;
     public int Index { get; private set; }
     public int Repeats { get; private set; }
     public int Phase { get; private set; }
@@ -39,7 +43,7 @@ internal sealed class X3TriadNode
         previousPlayer = input.Player.RoundToFloor();
         Origin = slot.ApplyFractions(previousPlayer + (0, -8));
         Repeats = held = 0;
-        Flipped = Restarted = repeat = false;
+        Flipped = Restarted = repeat = linkLost = false;
         ArcRequested = null;
         Sound = index == 0 ? (byte)0x3C : null;
         Routine = 2;
@@ -124,7 +128,7 @@ internal sealed class X3TriadNode
             case 4:
                 CheckShot(input);
                 Follow(input.Player);
-                if (!input.Linked) { Discharge(rng); break; }
+                if (!input.Linked) { linkLost = true; Discharge(rng); break; }
                 animation.Advance();
                 if (--Timer != 0) break;
                 if (Phase == 2)
@@ -139,7 +143,12 @@ internal sealed class X3TriadNode
                 bool restart = Index == 0
                     ? input.Eligible && Repeats < 3 && repeat && debitRepeat()
                     : input.LeaderRestarted;
-                if (!restart) { Discharge(rng); break; }
+                if (!restart)
+                {
+                    if (Index == 0) repeat = false; // $01:9C4E
+                    Discharge(rng);
+                    break;
+                }
                 Repeats++;
                 held = Repeats == 3 ? 128 : 0;
                 Launch(true);

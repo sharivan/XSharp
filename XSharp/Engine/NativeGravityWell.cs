@@ -34,13 +34,7 @@ public abstract partial class BaseEngine
             PlayerOwner = player, Charged = charged, InitialDirection = direction,
             Origin = origin, InventoryFamily = GravityWellWeaponId
         });
-        if (pool != null)
-        {
-            if (!pool.TryReserveUntilDeath(field, out var slot))
-                throw new System.InvalidOperationException("Gravity Well slot changed during allocation.");
-            field.Origin = slot.ApplyFractions(origin);
-        }
-        field.Spawn();
+        field.SpawnInSlot(pool);
         return true;
     }
 

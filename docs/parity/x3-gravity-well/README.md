@@ -44,6 +44,19 @@ the mounted X3 package. The second checks the absence of X3 dependencies.
 GravityWellIntegrationTests exercises interrupted and completed aerial casts
 with an isolated receiver.
 
+## Shared weapon records
+
+Ordinary actor $0C writes the bank $06 collision pointer at +20 on
+launch ($01:A437, $B9E0), expansion ($01:A4D6, $B9E5) and return
+($01:A540, $B9E0). The two boxes both have radii 8 and 8. Expansion
+sets +3A to 180. $01:A4E8 skips the decrement if the field was already
+offscreen, leaving the remaining count for the next occupant. Closing
+keeps the expanded box until the return starts. Charged actor $15 stores
+its 300-tick timer at +37 and leaves +20 and +3A alone. The X3 weapon
+pool retains the pointer and byte across retirement for reuse by the
+Kangaroo drill and Frog torpedo respectively. X3SpecialWeaponSlotTests
+checks both launch paths and follows the ordinary shot through return.
+
 ## Charged particles
 
 $01:B9EA increments the field clock. Every fourth scan $02:D859 searches

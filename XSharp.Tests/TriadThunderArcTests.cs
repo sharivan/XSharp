@@ -68,6 +68,23 @@ public class TriadThunderArcTests
         }
     }
 
+    [Theory]
+    [InlineData(0, 0xB968, 18, -8)]
+    [InlineData(1, 0xB948, 16, -88)]
+    [InlineData(2, 0xB948, 16, -88)]
+    public void OutgoingArcKeepsPreviousBoxUntilFirstUpdate(int index, int address, int width, int dy)
+    {
+        var arc = new X3TriadArc();
+        arc.Begin(index, true, false, Start, previousBox: 0xBA08);
+        Assert.Equal(0xBA08, arc.HitboxAddress);
+        Assert.Equal(30, arc.Hitbox.Width.Floor());
+        arc.Step(Start);
+        Assert.Equal(address, arc.HitboxAddress);
+        Assert.Equal(width, arc.Hitbox.Width.Floor());
+        Assert.Equal(dy, arc.Hitbox.Center.Y.Floor());
+        Assert.Equal(index == 0 ? 0 : index == 1 ? 88 : -88, arc.Hitbox.Center.X.Floor());
+    }
+
     [Fact]
     public void ScatterRunsCoverEveryArcFrameAndMirrorBothCoordinatesAndSpeed()
     {

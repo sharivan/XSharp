@@ -10,7 +10,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Engine.Entities.Weapons;
 
 [NativeSoundGame(OriginalGame.X3)]
-public sealed class X3GravityWellWeapon : Weapon, INativeWeaponAttack, IGravityWellField, IPlayerFiringPoseSource
+public sealed class X3GravityWellWeapon : X3SpecialWeapon, INativeWeaponAttack, IGravityWellField, IPlayerFiringPoseSource
 {
     [Precache] internal new static void Precache() => Engine.PrecacheGravityWellArt();
 
@@ -98,6 +98,11 @@ public sealed class X3GravityWellWeapon : Weapon, INativeWeaponAttack, IGravityW
 
     private void Sync()
     {
+        // $01:A4D6 swaps the pointer on expansion. $01:A540 restores it
+        // when the vortex finishes closing. The charged actor owns neither field.
+        if (!Charged)
+            PublishWeaponRecord(Phase is 4 or 6 ? (ushort)0xB9E5 : (ushort)0xB9E0,
+                Phase is 4 or 6 ? (byte)Timer : null);
         Origin = control.Origin;
         Velocity = control.Velocity;
         Visible = control.Visible;

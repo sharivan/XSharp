@@ -30,15 +30,15 @@ public abstract partial class BaseEngine
         if (charged && player.InUpdraft) return false;
         foreach (var part in ActivePlayerWeapons(player).OfType<X3TriadThunderWeapon>())
             if (!charged || part.Charged) return false;
-        var pool = X3WeaponPool();
-        if (Entities.Count + 3 > Consts.MAX_ENTITIES || (UseOriginalObjectSlots &&
-            (ActivePlayerWeapons(player).Count() > 6 || pool?.Pool.FreeCount < 3))) return false;
+        // $04:A44A reserves the leader. $01:9AA1 and $01:B201 allocate
+        // each child separately, without rolling back the preceding records.
+        if (!UseOriginalObjectSlots && Entities.Count + 3 > Consts.MAX_ENTITIES) return false;
         var leader = SpawnTriadPart(player, charged ? (byte)0x12 : (byte)9, 0, null);
         if (leader == null) return false;
         for (int i = 1; i <= 2; i++)
         {
             var child = SpawnTriadPart(player, charged ? (byte)0x0F : (byte)9, i, leader);
-            if (!charged) leader.AttachSatellite(child);
+            if (!charged && child != null) leader.AttachSatellite(child);
         }
         if (charged) player.BeginTriadCast(leader);
         return true;
@@ -55,13 +55,7 @@ public abstract partial class BaseEngine
             Origin = player.Origin, InventoryFamily = TriadThunderWeaponId
         });
         if (leader != null) part.Leader = leader;
-        if (pool != null)
-        {
-            if (!pool.TryReserveUntilDeath(part, out var slot))
-                throw new System.InvalidOperationException("Triad Thunder slot changed during allocation.");
-            part.NativeSlot = slot;
-        }
-        part.Spawn();
+        part.SpawnInSlot(pool);
         return part;
     }
 

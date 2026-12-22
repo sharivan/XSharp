@@ -88,8 +88,38 @@ The optional X3 profile registers `triad_thunder`. The player waits for
 landing, then the field drives the cast clock. The host uses ticks 24, 84
 and 210 as the start of the three animation flags above. Its camera clock
 toggles on the request tick. The first displacement occurs on tick 26.
-With native slots enabled, initial admission requires three free records.
 The normal leader alone debits each repeat. Each arc has a separate slot.
+
+## Shared weapon records
+
+$04:A44A calls $02:D8C4 for one record before the debit. The calls at
+$01:9AA1 (nodes) and $01:B201 (ground actors) independently request the
+two children. A partial allocation does not cancel the leader or refund
+its energy. XSharp checks this with zero through three free native records.
+Unbounded custom layouts keep their entity-capacity preflight.
+
+* Ordinary nodes set +20 to $B93C and +3A to $80. Four held ticks set
+  bit 6. The transition to phase 4 clears that request. A failed link
+  jumps to $01:9B7E and clears +3A. Normal expiry jumps directly to
+  $01:9B80 and retains bit 7 while the nodes fall. Losing a satellite
+  and releasing the button consequently give different results.
+* Connecting arcs initialize +20 to $B940 or $B944. Outgoing arcs jump
+  from $01:9DA1 to $01:9E4E without assigning +20. In native slot mode,
+  the previous box survives until $01:9E39 calls $01:9E8A. Both arc
+  types clear +3A. Diagonal flags $11, $23 and $34 can address $B98C,
+  $B9D4 and $BA18 respectively. Those offsets are part of the verified
+  $06:B93C..BA1B span. The Kangaroo drill can reuse these same records.
+* The charged field and ground actors clear both position fractions
+  and write $BA72 and $BA76 respectively, preserving +3A. During windup
+  $01:B2B1 writes the player's integer X and Y+16. At release $01:B2E0
+  calls $04:C0F7 to resolve the probe immediately. The XSharp adapter
+  sweeps down to the requested point from the player to avoid starting
+  inside the floor.
+
+The tests exercise controller state, live pool contents, reallocation
+and the two ground actors separating after release. The three linked
+actors model the fixed WRAM checks. Unrelated occupants at those exact
+addresses during a fragmented allocation remain unverified.
 
 ~~~powershell
 dotnet build XSharp.Assets.X3

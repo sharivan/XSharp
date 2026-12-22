@@ -1,3 +1,5 @@
+using XSharp.Engine.Parity;
+
 namespace XSharp.Engine.Entities.Weapons;
 
 /// <summary>Special weapons sharing the X3 weapon records at $10D8.</summary>
@@ -18,6 +20,9 @@ public abstract class X3SpecialWeapon : Weapon
     }
 
     protected bool HasWeaponSlot => weaponPool?.Target != null;
+    protected SnesObjectSlot NativeSlot => weaponPool?.Target is { } slots &&
+        slots.Pool.TryGetOwnedSlot(Index, out var slot) ? slot : default;
+    protected ushort? RetainedHitbox => weaponPool?.Target?.Pool.ReadRetainedWord(Index, 0x20);
 
     // $02:D933 leaves both fields intact. Only replace what this state writes.
     protected void PublishWeaponRecord(ushort? hitbox, byte? counter)

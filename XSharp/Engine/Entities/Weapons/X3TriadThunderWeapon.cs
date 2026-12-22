@@ -3,7 +3,6 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Levels;
-using XSharp.Engine.Parity;
 using XSharp.Engine.Players;
 using XSharp.Engine.Sound;
 using XSharp.Gameplay.X2;
@@ -13,7 +12,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Engine.Entities.Weapons;
 
 [NativeSoundGame(OriginalGame.X3)]
-public sealed class X3TriadThunderWeapon : Weapon, INativeWeaponAttack, ICameraShakeSource
+public sealed class X3TriadThunderWeapon : X3SpecialWeapon, INativeWeaponAttack, ICameraShakeSource
 {
     [Precache] internal new static void Precache() => Engine.PrecacheTriadThunderArt();
 
@@ -36,7 +35,6 @@ public sealed class X3TriadThunderWeapon : Weapon, INativeWeaponAttack, ICameraS
     public bool Casting => Actor == 0x12 && this.field?.Routine == 2 && castTicks < 210 && !MarkedToRemove;
     public bool CameraShakeActive => shake?.Active == true;
     public Vector CameraShakeOffset => shake?.Offset is > 0 ? new(0, 3) : Vector.NULL_VECTOR;
-    internal SnesObjectSlot NativeSlot { get; set; }
     public OriginalGame WeaponGame => OriginalGame.X3;
     public byte NativeWeaponIndex => Actor;
     public override string ImpactPart => Actor switch { 0x0F => "ground", 0x1B => "arc", _ => "" };
@@ -59,7 +57,7 @@ public sealed class X3TriadThunderWeapon : Weapon, INativeWeaponAttack, ICameraS
     // $01:9C8B tests bit 7 of all three nodes. Spent nodes retain it
     // during their randomized delay, even after disabling damage.
     private static bool Linked(X3TriadThunderWeapon part) =>
-        part is { Actor: 9, Alive: true, MarkedToRemove: false } && part.node?.Routine == 2;
+        part is { Actor: 9, Alive: true, MarkedToRemove: false } && part.node is { Routine: 2, SlotFlags: >= 0x80 };
 
     private X3TriadNode.Input Sample()
     {
@@ -92,7 +90,7 @@ public sealed class X3TriadThunderWeapon : Weapon, INativeWeaponAttack, ICameraS
                 break;
             case 0x1B:
                 arc = new();
-                arc.Begin(PartIndex & 3, PartIndex >= 16, FlippedShot, Sample(), NativeSlot);
+                arc.Begin(PartIndex & 3, PartIndex >= 16, FlippedShot, Sample(), NativeSlot, RetainedHitbox);
                 Play(arc.Sound);
                 break;
             case 0x12:
@@ -151,7 +149,11 @@ public sealed class X3TriadThunderWeapon : Weapon, INativeWeaponAttack, ICameraS
                 break;
             case 0x0F:
                 var parent = Leader;
-                ground.Step(new(player.Origin, parent?.Casting == true, parent?.castTicks >= 84,
+                bool release = parent?.castTicks >= 84;
+                // $01:B2E0 resolves the 4x4 probe immediately. Sweep down from
+                // X to the requested Y+16 so Move starts outside solid terrain.
+                if (ground.Phase == 2 && release) Origin = player.PixelOrigin;
+                ground.Step(new(player.Origin, parent?.Casting == true, release,
                     camera.Left.Floor(), camera.Top.Floor(), camera.Width.Floor(), camera.Height.Floor()), Resolve, Material);
                 if (ground.Routine == 0) { Kill(); return; }
                 break;
@@ -163,14 +165,18 @@ public sealed class X3TriadThunderWeapon : Weapon, INativeWeaponAttack, ICameraS
     {
         if (field != null)
         {
-            Origin = field.Released && field.CanDamage ? field.Origin : PlayerOwner.Origin;
+            PublishWeaponRecord(0xBA72, null);
+            Origin = field.Released && field.CanDamage ? field.Origin : PlayerOwner.PixelOrigin;
             Damage = field.CanDamage ? BaseDamage : 0;
             Visible = false;
             return;
         }
+        if (ground != null) PublishWeaponRecord(0xBA76, null);
+        else if (node != null) PublishWeaponRecord(0xB93C, node.SlotFlags);
+        else if (arc != null) PublishWeaponRecord(arc.HitboxAddress, 0);
         if (ground is { Phase: < 4 })
         {
-            Origin = PlayerOwner.Origin;
+            Origin = ground.Phase == 2 ? ground.Origin : PlayerOwner.PixelOrigin;
             Damage = 0;
             Visible = false;
             return;
