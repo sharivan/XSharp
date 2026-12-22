@@ -14,6 +14,63 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(1)]
+    public void VictoroidBulletChecksTheMovedBoxEvenOnTheLastTick(int side)
+    {
+        var body = SpawnVictoroidCustomer(side * 50);
+        StepVictoroid(body, 64);
+        var shot = Assert.Single(engine.Entities.OfType<VictoroidBullet>());
+        shot.CreateResources();
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        var player = CreateX3ContactTarget();
+        shot.KillOnOffscreen = false;
+        player.Origin = shot.Origin + (17 * side, 0);
+        StepVictoroid(shot, 1);
+        Assert.Equal(4, Assert.Single(player.Contacts));
+        player.Origin = (500, 500);
+        StepVictoroid(shot, 78);
+        Assert.False(shot.MarkedToRemove);
+        shot.Origin = (100, 80);
+        player.Origin = shot.Origin + (17 * side, 0);
+        StepVictoroid(shot, 1);
+        Assert.True(shot.MarkedToRemove);
+        Assert.Equal(new[] { 4, 4 }, player.Contacts);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void VictoroidGrenadeOnlyQueuesAnImpactForAcceptedContact(bool accept)
+    {
+        var pool = EnableX3ProjectileSlots(5); // Armor, three bullets and the first grenade.
+        var body = SpawnVictoroidCustomer(50);
+        StepVictoroid(body, 253);
+        var grenade = Assert.Single(engine.Entities.OfType<VictoroidGrenade>());
+        grenade.CreateResources();
+        grenade.NotifySpawn();
+        grenade.PostSpawn();
+        PrepareVictoroidEffects();
+        var player = CreateX3ContactTarget();
+        player.AcceptContact = accept;
+        player.Origin = grenade.Origin + (12, 0);
+        StepVictoroid(grenade, 1);
+        Assert.Empty(player.Contacts);
+        StepVictoroid(grenade, 1);
+        Assert.Equal(6, Assert.Single(player.Contacts));
+        Assert.Equal(accept ? 26 : 32, player.Health.Floor());
+        Assert.False(grenade.MarkedToRemove);
+        Assert.False(pool.HasFree);
+        Assert.Empty(engine.Entities.OfType<X3SmallExplosionEffect>());
+        player.Origin = (250, 100);
+        StepVictoroid(grenade, 1);
+        Assert.Equal(accept, grenade.MarkedToRemove);
+        Assert.Equal(accept, pool.HasFree);
+        Assert.Equal(accept ? 1 : 0, engine.Entities.OfType<X3SmallExplosionEffect>().Count());
+    }
+
     private void PrepareVictoroidEffects()
     {
         PrepareEnemyExplosion();

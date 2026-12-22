@@ -15,7 +15,10 @@ the existing Victoroid sheet are the sources for this controller.
 * $07:D784..D7D9 reads the horizontal muzzles at $06:C143 and issues command
   2E after allocation. $04:FB81..FBE3 sets the velocity to 3 or 4 pixels per
   update and the lifetime to 96 or 80. $04:FC91 and $04:FD2F advance the
-  projectile before decrementing its lifetime.
+  projectile before decrementing its lifetime. $04:FC95 checks the moved
+  box against X or his vehicle before the blink and lifetime dispatch.
+  `X3VictoroidCombatTests` exercises both directions on the first movement
+  and the last movement before removal.
 * Assembly 28 script table $3F:9336 controls the existing body poses.
   Customer selectors 15 through 23 (decimal) share the normal duration and
   event pattern. Script $19 alternates bullet frames 27 and 28 every two

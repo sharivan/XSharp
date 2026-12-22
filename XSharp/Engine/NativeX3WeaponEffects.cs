@@ -26,7 +26,8 @@ public abstract partial class BaseEngine
         return effect;
     }
 
-    internal void EmitX3SmallExplosion(Vector point, string owner)
+    /// <summary>Request an X3 impact and its cue, including when no visual slot is free.</summary>
+    public void EmitX3SmallExplosion(Vector point, string owner)
     {
         var effect = CreateX3SmallEffect<X3SmallExplosionEffect>(point);
         effect?.Spawn();

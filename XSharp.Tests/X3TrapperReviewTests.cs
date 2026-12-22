@@ -173,11 +173,12 @@ public partial class CommonEnemyIntegrationTests
     private sealed class X3ContactTarget : Player
     {
         public List<int> Contacts { get; } = [];
+        public bool AcceptContact { get; set; }
 
         protected override bool OnTakeDamage(Sprite attacker, ref XSharp.Math.Fixed.FixedSingle damage)
         {
             Contacts.Add((int)damage);
-            return false;
+            return AcceptContact;
         }
     }
 

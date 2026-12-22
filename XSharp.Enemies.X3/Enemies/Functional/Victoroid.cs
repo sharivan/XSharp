@@ -373,6 +373,7 @@ public sealed class VictoroidBullet : Enemy, INativeProjectileContact
     public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
     protected override bool AutomaticallyRetireOffscreen => CameraEventSlotAddress == 0;
     private bool retiring;
+    public override bool OwnsPlayerCollisionPass => true;
     private bool customer;
     private Direction facing;
     private int lifetime, age;
@@ -422,6 +423,10 @@ public sealed class VictoroidBullet : Enemy, INativeProjectileContact
         base.OnThink();
         if (!X3ProjectileSlots.BeginPass(this, CameraEventSlotAddress, retiring)) return;
         Origin += Velocity;
+        // $04:FC91 checks contact before decrementing the lifetime, including
+        // the last movement. The later blink decision only affects drawing.
+        if (X3ProjectileSlots.InDrawWindow(Origin))
+            X3EnemyContact.CheckPlayer(this, Hitbox);
         age++;
         SetCurrentAnimationByName("Original", 27 + (age / 2 & 1));
         Animating = false;

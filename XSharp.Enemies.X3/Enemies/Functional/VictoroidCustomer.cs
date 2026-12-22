@@ -107,7 +107,9 @@ public sealed class VictoroidGrenade : ContentEnemy, INativeProjectileContact
     public byte NativeProjectileId => 0x0E;
     public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
     protected override bool AutomaticallyRetireOffscreen => CameraEventSlotAddress == 0;
-    private bool retiring;
+    public override bool OwnsPlayerCollisionPass => true;
+    public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
+    private bool retiring, pendingImpact;
     public Direction Facing { get; set; }
 
     [Precache]
@@ -126,6 +128,7 @@ public sealed class VictoroidGrenade : ContentEnemy, INativeProjectileContact
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        retiring = pendingImpact = false;
         Health = 9;
         ContactDamage = 6;
         Direction = Facing;
@@ -145,6 +148,13 @@ public sealed class VictoroidGrenade : ContentEnemy, INativeProjectileContact
 
     protected override void UpdateController()
     {
+        // $04:FC45 distinguishes an impact from a silent offscreen release.
+        if (pendingImpact)
+        {
+            Engine.EmitX3SmallExplosion(Origin, GetType().FullName);
+            Kill();
+            return;
+        }
         if (!X3ProjectileSlots.BeginPass(this, CameraEventSlotAddress, retiring)) return;
         // $04:FC22 submits the previous position, then checks the wider live area.
         if (CameraEventSlotAddress != 0)
@@ -160,7 +170,15 @@ public sealed class VictoroidGrenade : ContentEnemy, INativeProjectileContact
         Velocity += new Vector(0, FixedSingle.FromSubpixels(0x40));
         base.DoPhysics();
         if (Landed || BlockedUp || BlockedLeft || BlockedRight)
+        {
             Detonate();
+            return;
+        }
+        // $04:FC67 checks the moved box against the pilot or vehicle first.
+        if (!Visible) return;
+        X3EnemyContact.CheckPlayer(this, Hitbox);
+        if (!retiring && !MarkedToRemove && OwnsWeaponCollisionPass)
+            CheckOriginalWeapons();
     }
 
     protected override void DoPhysics()
@@ -191,16 +209,20 @@ public sealed class VictoroidGrenade : ContentEnemy, INativeProjectileContact
         return false;
     }
 
-    protected override void OnContactDamage(Player player)
+    protected override void OnHurt(Sprite victim, FixedSingle damage)
     {
-        base.OnContactDamage(player);
-        Detonate();
+        base.OnHurt(victim, damage);
+        if (damage > 0 && (victim is Player || victim == Engine.Player?.MountedVehicle))
+            Detonate();
     }
 
     private void Detonate()
     {
         if (MarkedToRemove || retiring) return;
-        OnExplode();
+        if (CameraEventSlotAddress == 0)
+            OnExplode();
+        else
+            pendingImpact = true;
         X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
     }
 

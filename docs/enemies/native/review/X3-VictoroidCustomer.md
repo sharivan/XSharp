@@ -18,6 +18,15 @@ owns the first three volleys, facing, horizontal projectile and recovery.
   and the bounds at `$06:D295`. It launches four pixels up per update.
   `$04:FC67` calls `$02:D7C2` before terrain and contact tests, so the
   first displacement is 3.75 pixels up. The grenade has no item drop.
+* $04:FC67 checks terrain before $04:CB31 and only reaches the weapon
+  pass after both checks return zero. Player damage at $04:CD6A and
+  vehicle damage at $04:CE8F return one for accepted contact. The engine
+  uses the attacker's successful damage callback. A refused hit leaves
+  the grenade active. With original slots, $04:FC45 requests the small
+  explosion and releases the record on the next update. $04:D6E0 requests
+  cue 23 even if the effect cannot allocate. The unlimited host keeps
+  immediate impact removal. `X3VictoroidCombatTests` checks a boundary
+  reached only after movement, both contact outcomes and effect timing.
 
 $07:D7DA allocates projectile 0E variant 4. The receiver protects the body
 in both modes, using one of eight records with `--original-object-slots`.
@@ -39,7 +48,7 @@ ports, the special shot latch, recovery, the first flight update, apex
 and terrain contact. They are source-derived tests without a movie comparison.
 Player +2F at `$0A07` is approximated from the engine's jump, ascent,
 fall and hurt states (`$04:A702`, `$04:9D92`, `$04:D081`). Uncommon player states,
-exact projectile collision order, palette changes, fragment trajectories
+simultaneous contacts, palette changes, fragment trajectories
 and full-scene parity remain open.
 
 $04:FC67 uses receiver 0D ($06:E667). Columns 8, 12, 21 and 30 decimal
