@@ -137,5 +137,5 @@ See [placement and Tubamail routing](X2-SemanticPlacement.md) for the import rul
 | [WalkBlaster](X3-WalkBlaster.md) | Gait, crouch receivers, dust, projectile slots, blinking, retirement and drops. | Inferred player shot count, special weapons and rendered pixels. |
 | [WallCancer](X3-WallCancer.md) | Wall crawl, raw charge, volleys, first ricochet, damage, drops and exit timing. | Special weapon links, slope impacts and visual synchronization. |
 | [WallShock](X3-WallShock.md) | Aim, patrol, pose loop, draw window, post-motion contact on foot or in Chimera and proximity retirement. | Simultaneous attackers, rendered output and live synchronization. |
-| [WildTank](X3-WildTank.md) | Emergence, patrol, volley, shell resistance, repeated damage and retirement. | Slopes, special response 84 and palette timing. |
+| [WildTank](X3-WildTank.md) | Emergence, patrol, volley, two-axis shell contact, slopes, planting, repeated damage and retirement on 08. | Conveyors, slope bases, response 84 and palette timing. |
 | [WindTurbine](X3-WindTurbine.md) | Buffalo housing, gust timing, lift, receiver 02, fragments, slot limits, terrain and snow shutdown. | Pixel parity and competing effects in full scenes. |

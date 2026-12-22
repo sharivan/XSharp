@@ -234,16 +234,9 @@ public sealed class NotorBanger : OriginalAnimatedEnemy, IX3LegacyPlacement
     {
         var box = GetCollisionBox();
         int inset = Definition.Art.OriginalAnimation.Read(0x06BCE6, true);
-        var result = X3ProjectileTerrain.Probe(Engine.World.ForegroundLayout, Origin, Origin + delta,
-            box, inset, risingOnEqualY: delta.Y < 0);
+        var result = X3ProjectileTerrain.ProbeBothAxes(Engine.World.ForegroundLayout, Origin, delta,
+            box, inset);
         byte flags = result.Flags;
-        if ((flags & 3) != 0)
-        {
-            // $04:C0F7 runs the vertical probe even after correcting X.
-            result = X3ProjectileTerrain.Probe(Engine.World.ForegroundLayout,
-                new Vector(result.Position.X, Origin.Y), result.Position, box, inset, risingOnEqualY: delta.Y < 0);
-            flags |= result.Flags;
-        }
         Origin = result.Position;
         supported = (flags & 4) != 0;
         return flags;

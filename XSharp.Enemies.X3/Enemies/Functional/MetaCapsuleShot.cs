@@ -193,18 +193,9 @@ public sealed class MetaCapsuleShot : ContentEnemy, INativeProjectileContact
         var incoming = Velocity;
         var layout = Engine.World.ForegroundLayout;
         var box = GetCollisionBox();
-        var terrain = X3ProjectileTerrain.Probe(layout, Origin, Origin + incoming, box, 4,
-            risingOnEqualY: incoming.Y < 0);
+        var terrain = X3ProjectileTerrain.ProbeBothAxes(layout, Origin, incoming, box, 4);
         int flags = terrain.Flags;
         bool wall = (flags & 3) != 0;
-        if (wall)
-        {
-            // Probe returns on a side hit. Complete the vertical pass at the
-            // corrected X so a corner can report both surfaces.
-            terrain = X3ProjectileTerrain.Probe(layout, new Vector(terrain.Position.X, Origin.Y),
-                terrain.Position, box, 4, risingOnEqualY: incoming.Y < 0);
-            flags |= terrain.Flags;
-        }
         Origin = terrain.Position;
         bool horizontal = (flags & 12) != 0;
         var side = (flags & 2) != 0 ? Motion.AlongLeftWall : Motion.AlongRightWall;

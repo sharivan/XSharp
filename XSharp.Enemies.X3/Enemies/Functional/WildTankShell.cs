@@ -1,5 +1,6 @@
 using XSharp.Enemies.Common;
 using XSharp.Engine;
+using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
@@ -55,7 +56,7 @@ public sealed class WildTankShell : ContentEnemy, INativeProjectileContact, IX3W
         ContactDamage = 2;
         Direction = Facing;
         CheckCollisionWithSolidSprites = false;
-        CheckCollisionWithWorld = true;
+        CheckCollisionWithWorld = false;
         phase = Phase.Flight;
         age = activatedTicks = 0;
         reversed = activated = retiring = detonate = false;
@@ -193,23 +194,30 @@ public sealed class WildTankShell : ContentEnemy, INativeProjectileContact, IX3W
     {
         // $02:D7C2 updates the stored velocity before moving, Y inverted here.
         Velocity += (0, FixedSingle.FromSubpixels(64));
-        base.DoPhysics();
-        if (CameraEventSlotAddress != 0 && !X3ProjectileSlots.InDrawWindow(Origin))
+        // $04:F9AD tests the moved origin before terrain correction.
+        var next = Origin + Velocity;
+        if (CameraEventSlotAddress != 0 && !X3ProjectileSlots.InDrawWindow(next))
         {
+            Origin = next;
             X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
             return;
         }
-        if (Landed && Velocity.Y >= 0)
+
+        // $04:F927 sets +2F. Use the five-pixel terrain radii without the
+        // usual four-pixel lookahead. $04:FA0E gives a floor hit priority.
+        var hit = X3ProjectileTerrain.ProbeBothAxes(Engine.World.ForegroundLayout, Origin, Velocity,
+            GetCollisionBox(), 0, floorLookahead: 0);
+        Origin = hit.Position;
+        if ((hit.Flags & 4) != 0)
         {
             Velocity = Vector.NULL_VECTOR;
             Origin += (0, 8);
-            CheckCollisionWithWorld = false;
             phase = Phase.Planted;
             shape = Shape.Landing;
             Pose(23);
             return;
         }
-        if (BlockedUp || (Velocity.X < 0 ? BlockedLeft : BlockedRight))
+        if (hit.Flags != 0)
         {
             Detonate();
             return;

@@ -1,6 +1,7 @@
 using XSharp.Enemies.Common;
 using XSharp.Enemies.X3;
 using XSharp.Engine;
+using XSharp.Engine.Collision;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities.Effects;
@@ -29,18 +30,133 @@ public partial class CommonEnemyIntegrationTests
         return tank;
     }
 
-    private (WildTank tank, WildTankShell shell) PlantWildTankShell()
+    private (WildTank tank, WildTankShell shell) LaunchWildTankShell(bool slotted = false)
     {
         var tank = SpawnReviewWildTank(150);
         PrepareEnemyExplosion();
+        if (slotted) EnableX3ProjectileSlots(1);
         StepReviewWildTank(tank, 95);
         var shell = Assert.Single(engine.Entities.OfType<WildTankShell>());
         shell.NotifySpawn();
         shell.PostSpawn();
+        if (slotted) StepReviewWildTank(shell, 1);
+        return (tank, shell);
+    }
+
+    private (WildTank tank, WildTankShell shell) PlantWildTankShell()
+    {
+        var (tank, shell) = LaunchWildTankShell();
         for (int i = 0; i < 60 && shell.CurrentAnimation.CurrentFrame != 23; i++)
             StepReviewWildTank(shell, 1);
         Assert.Equal(23, shell.CurrentAnimation.CurrentFrame);
         return (tank, shell);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void WildTankShellChecksBothAxesBeforePlanting(bool slotted)
+    {
+        var (_, shell) = LaunchWildTankShell(slotted);
+        // EnableX3ProjectileSlots leaves fractions in the released record.
+        Vector fraction = slotted ? new Vector(0.25, 0.75) : Vector.NULL_VECTOR;
+        Assert.Equal(new Vector(96, 141) + fraction, shell.Origin);
+        StepReviewWildTank(shell, 46);
+        Assert.Equal(new Vector(216.75, 181.25) + fraction, shell.Origin);
+        Assert.Equal(new Vector(2.625, 6.5), shell.Velocity);
+        Assert.Equal(14, shell.CurrentAnimation.CurrentFrame);
+        // On tick 47 the right corner samples (224, 193). X corrects
+        // first, then the bottom hits Y=192 and the shell plants eight pixels lower.
+        StepReviewWildTank(shell, 1);
+        var planted = new Vector(218.375, 194) + fraction;
+        Assert.Equal(planted, shell.Origin);
+        Assert.Equal(Vector.NULL_VECTOR, shell.Velocity);
+        Assert.Equal(23, shell.CurrentAnimation.CurrentFrame);
+        Assert.Equal(12, shell.Hitbox.Width.Floor());
+        StepReviewWildTank(shell, 1);
+        Assert.Equal(planted, shell.Origin);
+        Assert.Equal(10, shell.Hitbox.Width.Floor());
+        Assert.Empty(engine.Entities.OfType<ExplosionEffect>());
+    }
+
+    [Fact]
+    public void WildTankShellWithZeroVerticalVelocityStillChecksTheFloor()
+    {
+        var (_, shell) = LaunchWildTankShell();
+        shell.Origin = (100, 187.5);
+        shell.Velocity = (0, -0.25);
+        StepReviewWildTank(shell, 1);
+        Assert.Equal(new Vector(100, 194.5), shell.Origin);
+        Assert.Equal(23, shell.CurrentAnimation.CurrentFrame);
+    }
+
+    [Fact]
+    public void WildTankShellOutsideTheDrawWindowRetiresBeforeHittingTheFloor()
+    {
+        var (_, shell) = LaunchWildTankShell(true);
+        shell.Origin = (287.75, 186.5);
+        shell.Velocity = (1, 1);
+        StepReviewWildTank(shell, 1);
+        Assert.Equal(new Vector(288.75, 187.75), shell.Origin);
+        Assert.False(shell.Visible);
+        Assert.False(shell.MarkedToRemove);
+        StepReviewWildTank(shell, 1);
+        Assert.True(shell.MarkedToRemove);
+        Assert.Empty(engine.Entities.OfType<ExplosionEffect>());
+    }
+
+    [Theory]
+    [InlineData(1, 12)]
+    [InlineData(2, 4)]
+    [InlineData(3, 12)]
+    [InlineData(4, 4)]
+    [InlineData(5, 14)]
+    [InlineData(6, 10)]
+    [InlineData(7, 6)]
+    [InlineData(8, 2)]
+    [InlineData(9, 14)]
+    [InlineData(10, 10)]
+    [InlineData(11, 6)]
+    [InlineData(12, 2)]
+    public void WildTankShellSamplesOnlyTheCenterOfSlopesWithoutLookahead(int material, int height)
+    {
+        var (_, shell) = LaunchWildTankShell();
+        engine.World.ForegroundLayout.AddMap((96, 144), (CollisionData)material);
+        int surface = 144 + height;
+        // X=103 samples pixel seven in the tile. Neither leading corner can stop the shell.
+        shell.Origin = (103, surface - 7.5);
+        shell.Velocity = (0.25, 0.75);
+        StepReviewWildTank(shell, 1);
+        Assert.Equal(new Vector(103.25, surface - 6.5), shell.Origin);
+        Assert.Equal(13, shell.CurrentAnimation.CurrentFrame);
+        StepReviewWildTank(shell, 1);
+        Assert.Equal(new Vector(103.5, surface - 5.25), shell.Origin);
+        Assert.Equal(13, shell.CurrentAnimation.CurrentFrame);
+        StepReviewWildTank(shell, 1);
+        Assert.Equal(new Vector(103.75, surface + 2.25), shell.Origin);
+        Assert.Equal(23, shell.CurrentAnimation.CurrentFrame);
+        Assert.Equal(Vector.NULL_VECTOR, shell.Velocity);
+    }
+
+    [Theory]
+    [InlineData(105.75, 150.25, 2, 0, 112, 144, 106.75, 150.5)]
+    [InlineData(102.25, 150.25, -2, 0, 80, 144, 101.25, 150.5)]
+    [InlineData(103.5, 166.5, 0, -3, 96, 144, 103.5, 165.75)]
+    public void WildTankShellCorrectsWallOrCeilingBeforeDelayedDetonation(double x, double y,
+        int vx, int vy, int tileX, int tileY, double expectedX, double expectedY)
+    {
+        var (_, shell) = LaunchWildTankShell(true);
+        engine.World.ForegroundLayout.AddMap((tileX, tileY), CollisionData.SOLID);
+        shell.Origin = (x, y);
+        shell.Velocity = (vx, vy);
+        StepReviewWildTank(shell, 1);
+        Assert.Equal(new Vector(expectedX, expectedY), shell.Origin);
+        Assert.False(shell.Visible);
+        Assert.False(shell.MarkedToRemove);
+        Assert.Empty(engine.Entities.OfType<ExplosionEffect>());
+        StepReviewWildTank(shell, 1);
+        Assert.True(shell.MarkedToRemove);
+        Assert.Single(engine.Entities.OfType<ExplosionEffect>());
     }
 
     [Fact]

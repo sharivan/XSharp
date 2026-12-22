@@ -257,12 +257,8 @@ public abstract class DeVoux : ContentEnemy
         int lookahead = first ? 0 : 4;
         var layout = Engine.World.ForegroundLayout;
         var box = GetCollisionBox();
-        var hit = X3ProjectileTerrain.Probe(layout, Origin, Origin + Velocity, box, 0,
-            risingOnEqualY: Velocity.Y < 0, floorLookahead: lookahead);
+        var hit = X3ProjectileTerrain.ProbeBothAxes(layout, Origin, Velocity, box, 0, lookahead);
         bool wall = (hit.Flags & 3) != 0;
-        if (wall)
-            hit = X3ProjectileTerrain.Probe(layout, new Vector(hit.Position.X, Origin.Y), hit.Position,
-                box, 0, risingOnEqualY: Velocity.Y < 0, floorLookahead: lookahead);
         Origin = hit.Position;
         FollowShell();
         if ((hit.Flags & 4) != 0)

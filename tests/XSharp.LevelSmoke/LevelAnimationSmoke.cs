@@ -471,6 +471,63 @@ internal static class LevelAnimationSmoke
         return 0;
     }
 
+    internal static int RunWildTank(BaseEngine engine)
+    {
+        for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
+        engine.Camera.FocusOn = null!;
+        engine.NoCameraConstraints = true;
+        var player = engine.Player;
+        player.GodMode = player.NoClip = true;
+        for (int cx = 1536; cx <= 1904; cx += 8)
+        {
+            engine.Camera.SetOrigin((cx, 928), false);
+            player.Origin = (1880, 928);
+            BaseEngine.RunSingleFrame();
+        }
+        var tank = engine.Entities.OfType<XSharp.Enemies.X3.WildTank>().Single(e => e.Alive && e.PixelOrigin.X == 1840);
+        Require(!tank.StartsBuried, $"Unexpected ambush at {tank.Origin}.");
+        XSharp.Enemies.X3.WildTankShell WaitForShell()
+        {
+            for (int i = 0; i < 125; i++)
+            {
+                BaseEngine.RunSingleFrame();
+                var shot = engine.Entities.OfType<XSharp.Enemies.X3.WildTankShell>()
+                    .SingleOrDefault(s => s.Alive && s.Tank.Target == tank && s.ControllerAge == 1);
+                if (shot != null) return shot;
+            }
+            throw new InvalidOperationException($"Missing shot from tank at {tank.Origin}, age {tank.ControllerAge}.");
+        }
+
+        var first = WaitForShell();
+        Require(first.Origin == new Vector(1838.625, 890.25) && first.Velocity == new Vector(2.625, -4.75),
+            $"Unexpected first launch at {first.Origin} with velocity {first.Velocity}.");
+        for (int i = 1; i < 48; i++) BaseEngine.RunSingleFrame();
+        Require(first.Origin == new Vector(1962, 949) && first.CurrentAnimation.CurrentFrame == 14,
+            $"Wrong approach to the pit wall at {first.Origin}.");
+        BaseEngine.RunSingleFrame();
+        if (engine.UseOriginalObjectSlots)
+        {
+            Require(!first.Visible && first.Origin == new Vector(1962.625, 956.25),
+                $"Wrong wall correction at {first.Origin}.");
+            BaseEngine.RunSingleFrame();
+        }
+        Require(!first.Alive || first.MarkedToRemove, "First shell survived the wall.");
+
+        var second = WaitForShell();
+        Vector expected = engine.UseOriginalObjectSlots ? new Vector(1946.5625, 978.75) : new Vector(1946.9375, 978.5);
+        Require(second.Velocity == new Vector(2.3125, -4.75), $"Wrong second launch speed {second.Velocity}.");
+        for (int i = 1; i < 50; i++) BaseEngine.RunSingleFrame();
+        Require(second.CurrentAnimation.CurrentFrame == 14 && second.Velocity.Y == 7.5,
+            $"Second shell stopped early at {second.Origin}.");
+        BaseEngine.RunSingleFrame();
+        Require(second.ControllerAge == 51 && second.Origin == expected && second.Velocity == Vector.NULL_VECTOR &&
+            second.CurrentAnimation.CurrentFrame == 23 && second.Hitbox.Width == 12, $"Wrong landing at {second.Origin}.");
+        BaseEngine.RunSingleFrame();
+        Require(second.Alive && second.Origin == expected && second.Hitbox.Width == 10, "Wrong planted shell state.");
+        Console.WriteLine($"Wild Tank first shell hit the wall at 49. Second planted at {expected} on update 51.");
+        return 0;
+    }
+
     internal static int RunMudPourer(BaseEngine engine)
     {
         for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();

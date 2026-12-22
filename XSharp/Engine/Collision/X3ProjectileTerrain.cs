@@ -12,7 +12,17 @@ public readonly record struct X3ProjectileTerrain(Vector Position, byte Flags, b
         Probe(layout, previous, requested, box, inset, risingOnEqualY, floorLookahead: 4);
 
     public static X3ProjectileTerrain Probe(Layout layout, Vector previous, Vector requested,
-        Box box, int inset, bool risingOnEqualY, int floorLookahead)
+        Box box, int inset, bool risingOnEqualY, int floorLookahead) =>
+        ProbeCore(layout, previous, requested, box, inset, risingOnEqualY, floorLookahead, bothAxes: false);
+
+    /// <summary>$04:C0F7 checks the vertical axis at the corrected X even after a wall hit.
+    /// At rest $04:C117 branches to the floor check because the dispatcher cleared $14.</summary>
+    public static X3ProjectileTerrain ProbeBothAxes(Layout layout, Vector previous, Vector delta,
+        Box box, int inset, int floorLookahead = 4) =>
+        ProbeCore(layout, previous, previous + delta, box, inset, delta.Y < 0, floorLookahead, bothAxes: true);
+
+    private static X3ProjectileTerrain ProbeCore(Layout layout, Vector previous, Vector requested,
+        Box box, int inset, bool risingOnEqualY, int floorLookahead, bool bothAxes)
     {
         bool needsCollider = false;
         int floorHeight = 0;
@@ -45,12 +55,18 @@ public readonly record struct X3ProjectileTerrain(Vector Position, byte Flags, b
         int x = requested.X.Floor(), y = requested.Y.Floor();
         int left = x + box.Left.Floor(), right = x + box.Right.Floor();
         int top = y + box.Top.Floor(), bottom = y + box.Bottom.Floor();
+        byte flags = 0;
         bool west = x < previous.X.Floor();
         int side = west ? left : right;
         if (x != previous.X.Floor() && (Solid(side, y) || Solid(side, top + inset) || Solid(side, bottom - inset)))
         {
             int dx = west ? 16 - (side & 15) : -1 - (side & 15);
-            return new(requested + (dx, 0), (byte)(west ? 2 : 1), needsCollider);
+            flags = (byte)(west ? 2 : 1);
+            requested += (dx, 0);
+            if (!bothAxes) return new(requested, flags, needsCollider);
+            x += dx;
+            left += dx;
+            right += dx;
         }
 
         // $04:C126 branches back to $04:C11E for equal integer words.
@@ -62,8 +78,8 @@ public readonly record struct X3ProjectileTerrain(Vector Position, byte Flags, b
         if (Solid(x, edge, !rising, center: true) || Solid(left, edge, !rising) || Solid(right, edge, !rising))
         {
             int dy = (rising ? 16 : floorLookahead - 1 + floorHeight) - (edge & 15);
-            return new(requested + (0, dy), (byte)(rising ? 8 : 4), needsCollider);
+            return new(requested + (0, dy), (byte)(flags | (rising ? 8 : 4)), needsCollider);
         }
-        return new(requested, 0, needsCollider);
+        return new(requested, flags, needsCollider);
     }
 }
