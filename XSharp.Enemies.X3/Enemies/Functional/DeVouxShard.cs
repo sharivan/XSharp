@@ -14,7 +14,10 @@ public sealed class DeVouxShard : Enemy, INativeProjectileContact
     private EntityReference<DeVoux> owner;
     private Vector launch;
     private int settle;
-    private bool detached;
+    private bool detached, retiring;
+
+    public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
+    protected override bool AutomaticallyRetireOffscreen => CameraEventSlotAddress == 0;
 
     public override OriginalGame SoundGame => OriginalGame.X3;
     public OriginalGame ProjectileGame => OriginalGame.X3;
@@ -28,13 +31,12 @@ public sealed class DeVouxShard : Enemy, INativeProjectileContact
         // $06:C2F5, $06:C305. Diagonal components use 3 * $0169.
         for (int i = 0; i < 4; i++)
         {
-            if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
-                return;
             int x = (i & 1) == 0 ? 1 : -1;
             int y = (i & 2) == 0 ? 1 : -1;
-            DeVouxShard shard = Engine.Entities.Create<DeVouxShard>();
+            var origin = body.Origin + (288 * x, 288 * y);
+            if (!X3ProjectileSlots.TryCreate(origin, out DeVouxShard shard))
+                return;
             shard.owner = Engine.Entities.GetReferenceTo(body);
-            shard.Origin = body.Origin + (288 * x, 288 * y);
             shard.launch = (FixedSingle.FromSubpixels(-1083 * x), FixedSingle.FromSubpixels(-1083 * y));
             shard.SpriteSheetName = body.Definition.Key;
             shard.PaletteName = body.Definition.Key;
@@ -46,8 +48,8 @@ public sealed class DeVouxShard : Enemy, INativeProjectileContact
     {
         base.OnCreate();
         SpawnFacedToPlayer = false;
-        SetAnimationNames("Shot");
-        InitialAnimationName = "Shot";
+        SetAnimationNames("Original");
+        InitialAnimationName = "Original";
     }
 
     protected override void OnSpawn()
@@ -57,7 +59,9 @@ public sealed class DeVouxShard : Enemy, INativeProjectileContact
         HitResponse = HitResponse.IGNORE;
         Health = ContactDamage = 2;
         settle = 0;
-        detached = false;
+        detached = retiring = false;
+        SetCurrentAnimationByName("Original", 5);
+        Animating = false;
         Velocity = launch;
     }
 
@@ -73,14 +77,27 @@ public sealed class DeVouxShard : Enemy, INativeProjectileContact
     protected override void OnThink()
     {
         base.OnThink();
+        if (!X3ProjectileSlots.BeginPass(this, CameraEventSlotAddress, retiring)) return;
+        // $08:C1FF submits before moving. Incoming pieces deliberately start
+        // outside the window. Only the detached state culls on a missed draw.
+        if (CameraEventSlotAddress != 0)
+            Visible = X3ProjectileSlots.InDrawWindow(Origin);
         if (settle != 0)
         {
             if (--settle == 0)
-                Kill();
+            {
+                if (CameraEventSlotAddress == 0) Kill();
+                else retiring = true;
+            }
             return;
         }
         if (detached)
         {
+            if (CameraEventSlotAddress != 0 && !Visible)
+            {
+                X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
+                return;
+            }
             Velocity += (0, FixedSingle.FromSubpixels(64));
             Origin += Velocity;
             return;

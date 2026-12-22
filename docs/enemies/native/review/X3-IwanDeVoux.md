@@ -16,6 +16,7 @@ The shared dispatch has no stage check in the reviewed body paths.
 
 `X3IwanDeVouxReviewTests.cs` exercises stage 6 creation, both sides of
 the trigger, shake timing and both initial falls. The former generic idle
-path remained stationary for both placements. These are controller
-regressions. Animation timing, dependent actor lifetimes and complete
+path remained stationary for both placements. The shared [shell and shard tests](X3-IceDeVoux.md#original-projectile-slots)
+also exercise Iwan's hanging shell, shake ordering, animation cycle and
+release after owner removal. These are controller regressions. Animation timing, dependent actor lifetimes and complete
 stage parity have no capture-based verification here.

@@ -17,7 +17,7 @@ public abstract class DeVoux : ContentEnemy
 {
     protected static EnemyDefinition CreateDefinition(Type actor)
     {
-        var definition = new EnemyDefinition(actor, new(EnemyMotion.Drop, Health: 10, Damage: 2))
+        var definition = new EnemyDefinition(actor, new(EnemyMotion.Drop, Health: 10, Damage: 2), nativeAnimation: true)
         {
             PlacementParameters = (variant, origin) => new { Origin = origin, StartFalling = (variant & 0x80) != 0 }
         };
@@ -35,6 +35,26 @@ public abstract class DeVoux : ContentEnemy
     private int age, acceleration, rebuildPhase;
     private FixedSingle hangingY, coreHealth;
     private bool shellActive;
+    private bool nativeShell, failedShell;
+    private EntityReference<DeVouxShell> shell;
+    private int corePoseTicks;
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        SetAnimationNames("Idle", "Move", "Attack", "Original");
+    }
+
+    private bool TryCreateShell()
+    {
+        // $07:ECFE reserves projectile 13 even before the hanging trigger.
+        if (!DeVouxShell.TryAttach(this, out shell)) return false;
+        ContactDamage = 0;
+        HitResponse = HitResponse.IGNORE;
+        SetCurrentAnimationByName("Original", 2);
+        Animating = false;
+        return true;
+    }
 
     protected override void OnSpawn()
     {
@@ -46,6 +66,15 @@ public abstract class DeVoux : ContentEnemy
         shellActive = false;
         ContactDamage = 0;
         HitResponse = HitResponse.IGNORE;
+        shell = null;
+        nativeShell = Engine.UseOriginalObjectSlots;
+        corePoseTicks = 0;
+        failedShell = nativeShell && !TryCreateShell();
+        if (failedShell)
+        {
+            Visible = false;
+            return;
+        }
         if (StartFalling)
         {
             AttachShell(DeVouxState.Falling);
@@ -61,13 +90,13 @@ public abstract class DeVoux : ContentEnemy
         Velocity = velocity;
     }
 
-    // $08:C098 and $08:C149. Only the attached shell receives hits, and
-    // only once released. Keep the core's separate HP across each rebuild.
+    // Without native records the same actor still multiplexes both HP values.
     private void AttachShell(DeVouxState state)
     {
+        State = state;
+        if (nativeShell) return;
         coreHealth = Health;
         shellActive = true;
-        State = state;
         Health = 9;
         ContactDamage = 6;
         HitResponse = HitResponse.ACCEPT;
@@ -84,9 +113,17 @@ public abstract class DeVoux : ContentEnemy
     protected override void UpdateController()
     {
         age++;
+        if (failedShell)
+        {
+            // $07:EA40 selects silent removal, $07:ECCD selects destruction.
+            if (State == DeVouxState.Shattering) Break();
+            else RetireForProximity();
+            return;
+        }
         switch (State)
         {
             case DeVouxState.Hanging:
+                FollowShell();
                 if (Engine.Player is { } player && System.Math.Abs(player.Origin.X.Floor() - Origin.X.Floor()) < 128)
                 {
                     hangingY = Origin.Y;
@@ -96,6 +133,7 @@ public abstract class DeVoux : ContentEnemy
                 break;
 
             case DeVouxState.Shaking:
+                FollowShell();
                 if (--Timer != 0)
                 {
                     // $07:EB49 toggles bit 1 of the integer Y byte, preserving the fraction.
@@ -137,10 +175,26 @@ public abstract class DeVoux : ContentEnemy
                 break;
 
             case DeVouxState.Shattering:
-                if (--Timer == 0)
+                if (Timer != 0 && --Timer == 0)
                     Rebuild();
+                if (nativeShell && rebuildPhase != 0 && State == DeVouxState.Shattering && !failedShell)
+                {
+                    // $3F:9ECE selector 02 advances once on the selection pass.
+                    int pose = (++corePoseTicks & 3) switch { 1 => 3, 3 => 4, _ => 2 };
+                    SetCurrentAnimationByName("Original", pose);
+                    Animating = false;
+                }
                 break;
         }
+    }
+
+    // $07:ED53 writes the integer words before shaking, but after movement
+    // in falling and bouncing states. The shell retains its own fractions.
+    private void FollowShell()
+    {
+        if (shell?.Target is not { MarkedToRemove: false } attached) return;
+        attached.Origin = PixelOrigin + (attached.Origin - attached.PixelOrigin);
+        attached.Direction = Direction;
     }
 
     private void AdvanceBall()
@@ -154,6 +208,7 @@ public abstract class DeVoux : ContentEnemy
         }
         Velocity += (0, FixedSingle.FromSubpixels(acceleration));
         base.DoPhysics();
+        FollowShell();
         if (Landed)
         {
             bool first = State == DeVouxState.Falling;
@@ -203,11 +258,26 @@ public abstract class DeVoux : ContentEnemy
         // belongs to the shell and cannot carry through to the body.
         shellActive = false;
         Health = coreHealth;
+        ExposeCore();
+    }
+
+    internal void ExposeCore()
+    {
+        shell = null;
+        HitResponse = HitResponse.ACCEPT;
         ContactDamage = Definition.Profile.Damage;
         State = DeVouxState.Shattering;
         Velocity = Vector.NULL_VECTOR;
-        Timer = 48;
-        rebuildPhase = 0;
+        // $08:C19B clears the protection immediately. $08:C12D starts
+        // the full countdown when the broken shell releases its slot.
+        Timer = nativeShell ? 0 : 48;
+        corePoseTicks = rebuildPhase = 0;
+    }
+
+    internal void StartRebuild()
+    {
+        if (State == DeVouxState.Shattering && Timer == 0)
+            Timer = 48;
     }
 
     private void Rebuild()
@@ -216,7 +286,7 @@ public abstract class DeVoux : ContentEnemy
         switch (rebuildPhase++)
         {
             case 0:
-                CurrentAnimationName = "Attack";
+                if (!nativeShell) CurrentAnimationName = "Attack";
                 Timer = 32;
                 break;
             case 1:
@@ -224,6 +294,13 @@ public abstract class DeVoux : ContentEnemy
                 Timer = 80;
                 break;
             default:
+                if (nativeShell && !TryCreateShell())
+                {
+                    failedShell = true;
+                    ContactDamage = 0;
+                    HitResponse = HitResponse.IGNORE;
+                    break;
+                }
                 AttachShell(DeVouxState.ChoosingDirection);
                 break;
         }

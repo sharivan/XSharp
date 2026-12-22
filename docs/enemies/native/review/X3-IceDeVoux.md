@@ -14,7 +14,7 @@ selects Ice in stages 1 and 2 and Iwan elsewhere. Both use the same actions.
   map at Y + 19. Tile 3F selects the 120-count retirement path at `$07:EC62`.
 - `$07:EAA8`, `$08:C098..C1D4` and `$06:E356` distinguish the 9 HP shell
   with contact damage 6 from the 10 HP core with damage 2. Both use damage row 02.
-  The active receiver occupies one managed actor. Breaking the shell exposes
+  Without original slots the two HP values share one managed actor. Breaking the shell exposes
   the saved core HP. The next shell cannot heal the core.
 - `$07:ECAB`, `$07:ED6E`, `$06:C2F5`, `$06:C305`, `$08:C0C0` and
   `$08:C1FF..C26E` drive the 48, 32 and 80 counts, four diagonal pieces
@@ -27,8 +27,32 @@ and returning pieces. The Iwan tests cover the other stage selection and
 initial speed overshoot. The previous generic controller held both variants idle.
 
 This is a functional translation. Engine collision sweeps, damage callbacks,
-offscreen lifetime and core destruction remain adapters. Native pool timing,
-attached-shell slot exhaustion, concurrent hits, hanging decoration and impact
-debris, exact drop behavior, and independent shell flicker are unverified.
-The existing Idle, Move and Attack sequences and small piece frame 5 are
-presentation approximations. No scene replay or visual parity is claimed.
+offscreen lifetime and core destruction remain adapters. Concurrent hits, hanging decoration, impact debris, and exact drop behavior
+remain open. No scene replay or visual parity is claimed.
+
+## Original projectile slots
+
+With original slots enabled, both variants use the same separate receiver.
+$07:ECFE requests projectile 13 before the hanging trigger. Initial failure
+selects silent removal, while $07:ECCD destroys the exposed core if the
+replacement cannot be allocated. $07:ED53 copies the integer position
+before each shake but after movement during the fall and rebounds.
+
+$08:C098 sets bit 40 to exclude the shell from shield scans. $08:C149
+waits through hanging and shaking before allowing contact and weapon hits.
+The 9 HP shell protects the 10 HP core. At zero HP the shell exposes the
+core, enters its debris phase and releases the occupied record on the next
+dispatch. $08:C12D restarts the full 48-count wait. On spikes the shell has
+its own 32-count blink while the body counts down from 120.
+
+$07:ED6E requests the corners in table order. Only available slots are used.
+$08:C1FF submits each incoming shard before moving it. The 16-count settle
+keeps records occupied even when the 80-count replacement timer expires.
+Detached pieces fall without contact damage until outside the draw margin.
+
+The existing indexed frames follow the selectors at $3F:9E9B in original
+slot mode. Selector 00 alternates poses 0 and 1 over 52 ticks. Selector 01
+holds core pose 2, selector 02 cycles 2, 3, 2, 4 during rebuilding and
+selector 03 holds returning pose 5. Focused tests exercise these boundaries,
+partial allocation, owner loss and spike retirement. The two-actor pose
+composition still needs an original video comparison.

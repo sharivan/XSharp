@@ -3,6 +3,7 @@ using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -12,6 +13,214 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    private Enemy DeVouxShellActor() => Assert.Single(engine.Entities.OfType<Enemy>(),
+        s => !s.MarkedToRemove && s is INativeProjectileContact { NativeProjectileId: 0x13, ExcludeFromShieldScan: true });
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DeVouxFullPoolPreventsInitialShellAndSilentlyRetiresBody(bool falling)
+    {
+        var pool = EnableX3ProjectileSlots(0);
+        var body = SpawnIceDeVoux((ushort) (falling ? 0x80 : 0));
+        Assert.False(body.Visible);
+        Assert.True(body.IgnoreShots);
+        TickIceDeVoux(body);
+        Assert.True(body.MarkedToRemove);
+        Assert.True(body.KilledOnOffscreen);
+        Assert.Equal(0, pool.FreeCount);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DeVouxHangingShellOccupiesARecordAndTracksTheIntegerShake(bool iwan)
+    {
+        var pool = EnableX3ProjectileSlots(1);
+        DeVoux body = iwan ? PlaceIwanDeVoux(0) : SpawnIceDeVoux();
+        var player = engine.Player ?? Target();
+        player.Origin = body.Origin + (50, 0);
+        CompleteSpawns();
+        var shell = DeVouxShellActor();
+        Assert.Equal(0, pool.FreeCount);
+        Assert.Equal(-93, shell.ControllerPriority);
+        Assert.Equal((FixedSingle) 10, body.Health);
+        Assert.Equal((FixedSingle) 9, shell.Health);
+        Assert.Equal(2, body.CurrentAnimation.CurrentFrame);
+        TickIceDeVoux(shell);
+        Assert.False(shell.Visible);
+        for (int i = 0; i <= 30; i++)
+        {
+            var beforeShake = body.PixelOrigin;
+            TickIceDeVoux(body);
+            TickIceDeVoux(shell);
+            Assert.True(shell.Visible);
+            Assert.Equal(beforeShake + (0.25, 0.75), shell.Origin);
+            Assert.Equal(i < 30 ? 0 : 6, shell.ContactDamage.Floor());
+            Assert.Equal(0, shell.CurrentAnimation.CurrentFrame);
+            Assert.True(body.IgnoreShots);
+            if (i == 3) body.Hurt(shell, 9);
+            Assert.Equal((FixedSingle) 9, shell.Health);
+        }
+        TickIceDeVoux(shell, 5);
+        Assert.Equal(1, shell.CurrentAnimation.CurrentFrame);
+        TickIceDeVoux(shell, 42);
+        Assert.Equal(0, shell.CurrentAnimation.CurrentFrame);
+        TickIceDeVoux(shell, 2);
+        Assert.Equal(1, shell.CurrentAnimation.CurrentFrame);
+        TickIceDeVoux(shell, 2);
+        Assert.Equal(0, shell.CurrentAnimation.CurrentFrame);
+        body.Kill();
+        TickIceDeVoux(shell);
+        Assert.False(shell.MarkedToRemove);
+        Assert.Equal(0, pool.FreeCount);
+        TickIceDeVoux(shell);
+        Assert.True(shell.MarkedToRemove);
+        Assert.Equal(1, pool.FreeCount);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(5)]
+    public void DeVouxShardsCompeteWithReplacementShellAndHoldTheirSlotsWhileSettling(int free)
+    {
+        var pool = EnableX3ProjectileSlots(free);
+        var body = SpawnIceDeVoux(0x80);
+        PrepareEnemyExplosion();
+        body.NothingDropOdd = 100;
+        body.SmallHealthDropOdd = body.SmallAmmoDropOdd = 0;
+        CompleteSpawns();
+        var shell = DeVouxShellActor();
+        TickIceDeVoux(shell, 2);
+        body.Hurt(shell, 12);
+        Assert.Equal(DeVouxState.Shattering, body.State);
+        Assert.Equal(10, body.Health.Floor());
+        Assert.Equal(free - 1, pool.FreeCount);
+        TickIceDeVoux(shell);
+        Assert.False(shell.MarkedToRemove);
+        TickIceDeVoux(shell);
+        Assert.True(shell.MarkedToRemove);
+        Assert.Equal(free, pool.FreeCount);
+        Assert.Equal(48, body.Timer);
+        body.Hurt(body, 2);
+        TickIceDeVoux(body, 48);
+        Assert.Equal(3, body.CurrentAnimation.CurrentFrame);
+        TickIceDeVoux(body, 2);
+        Assert.Equal(4, body.CurrentAnimation.CurrentFrame);
+        TickIceDeVoux(body, 30);
+        CompleteSpawns();
+        var pieces = engine.Entities.OfType<DeVouxShard>().OrderBy(x => x.ControllerPriority).ToArray();
+        Assert.Equal(System.Math.Min(4, free), pieces.Length);
+        for (int i = 0; i < pieces.Length; i++)
+        {
+            var piece = pieces[i];
+            var origin = new Vector((i % 2 == 0 ? 388 : -188) + 0.25, (i < 2 ? 388 : -188) + 0.75);
+            TickIceDeVoux(piece);
+            Assert.False(piece.Visible);
+            Assert.Equal(origin, piece.Origin);
+            TickIceDeVoux(piece);
+            Assert.False(piece.Visible);
+            Assert.Equal(origin + piece.Velocity, piece.Origin);
+            TickIceDeVoux(piece, 65);
+            Assert.True(piece.Visible);
+            Assert.Equal(0, piece.ContactDamage.Floor());
+            Assert.Equal(5, piece.CurrentAnimation.CurrentFrame);
+            TickIceDeVoux(piece, 14);
+        }
+        TickIceDeVoux(body, 80);
+        Assert.Equal(0, pool.FreeCount);
+        if (free == 5)
+        {
+            Assert.Equal(DeVouxState.ChoosingDirection, body.State);
+            Assert.Equal(8, body.Health.Floor());
+            Assert.True(body.IgnoreShots);
+            CompleteSpawns();
+            Assert.Equal(9, DeVouxShellActor().Health.Floor());
+        }
+        else
+        {
+            Assert.False(body.MarkedToRemove);
+            TickIceDeVoux(body);
+            Assert.True(body.MarkedToRemove);
+            Assert.False(body.KilledOnOffscreen);
+        }
+        foreach (var piece in pieces)
+        {
+            TickIceDeVoux(piece, 2);
+            Assert.False(piece.MarkedToRemove);
+            TickIceDeVoux(piece);
+            Assert.True(piece.MarkedToRemove);
+        }
+        Assert.Equal(pieces.Length, pool.FreeCount);
+    }
+
+    [Fact]
+    public void DeVouxShellFadesOnSpikesAndReleasesBeforeTheCore()
+    {
+        Floor();
+        engine.World.ForegroundLayout.AddMap((96, 160), CollisionData.LETHAL_SPIKE);
+        var pool = EnableX3ProjectileSlots(1);
+        var body = SpawnIceDeVoux(0x80);
+        CompleteSpawns();
+        var shell = DeVouxShellActor();
+        TickIceDeVoux(shell);
+        for (int i = 0; i < 30 && body.State == DeVouxState.Falling; i++)
+        {
+            TickIceDeVoux(body);
+            TickIceDeVoux(shell);
+            Assert.Equal(body.PixelOrigin + (0.25, 0.75), shell.Origin);
+        }
+        Assert.Equal(DeVouxState.OnSpikes, body.State);
+        Assert.Equal(0, shell.ContactDamage.Floor());
+        Assert.True(shell.IgnoreShots);
+        for (int i = 32; i > 0; i--)
+        {
+            TickIceDeVoux(shell);
+            TickIceDeVoux(body);
+            Assert.Equal(i is 32 or 28 or 24 or 20 or 16 or 8, shell.Visible);
+            Assert.Equal((i & 1) == 0, body.Visible);
+        }
+        TickIceDeVoux(shell);
+        Assert.Equal(0, pool.FreeCount);
+        TickIceDeVoux(shell);
+        Assert.Equal(1, pool.FreeCount);
+        Assert.False(body.MarkedToRemove);
+        Assert.Equal(88, body.Timer);
+    }
+
+    [Fact]
+    public void DeVouxDetachedShardFallsOnlyIfSubmittedAndReleasesOnTheNextPass()
+    {
+        var pool = EnableX3ProjectileSlots(1);
+        var body = SpawnIceDeVoux(0x80);
+        CompleteSpawns();
+        var shell = DeVouxShellActor();
+        TickIceDeVoux(shell, 2);
+        body.Hurt(shell, 9);
+        TickIceDeVoux(shell, 2);
+        TickIceDeVoux(body, 80);
+        CompleteSpawns();
+        var shard = Assert.Single(engine.Entities.OfType<DeVouxShard>());
+        TickIceDeVoux(shard);
+        shard.Origin = engine.WorldCameraLeftTop + (150, 100);
+        body.Kill();
+        TickIceDeVoux(shard);
+        Assert.Equal(Vector.NULL_VECTOR, shard.Velocity);
+        Assert.Equal(0, shard.ContactDamage.Floor());
+        TickIceDeVoux(shard);
+        Assert.Equal(FixedSingle.FromSubpixels(64), shard.Velocity.Y);
+        var outside = engine.WorldCameraLeftTop + (100, 256);
+        shard.Origin = outside;
+        TickIceDeVoux(shard);
+        Assert.False(shard.Visible);
+        Assert.Equal(outside, shard.Origin);
+        Assert.Equal(0, pool.FreeCount);
+        TickIceDeVoux(shard);
+        Assert.Equal(1, pool.FreeCount);
+    }
+
     private IceDeVoux SpawnIceDeVoux(ushort placement = 0)
     {
         Prepare(typeof(IceDeVoux));

@@ -13,6 +13,7 @@ public sealed class IceDeVoux : DeVoux
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+        Engine.CallPrecacheAction<DeVouxShell>();
         Engine.CallPrecacheAction<DeVouxShard>();
     }
 }
