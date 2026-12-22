@@ -8,7 +8,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Engine.Entities.Weapons;
 
 [NativeSoundGame(OriginalGame.X2)]
-public sealed class X2CrystalHunterWeapon : Weapon,INativeWeaponAttack,IX2CrystalHunterTerrain,IPlayerUpdateObserver,IPlayerSolidContactSource
+public sealed class X2CrystalHunterWeapon : X2SpecialWeapon,INativeWeaponAttack,IX2CrystalHunterTerrain,IPlayerUpdateObserver,IPlayerSolidContactSource
 {
     [Graphics.Precache] internal new static void Precache()=>Engine.PrecacheCrystalHunterArt();
     private X2CrystalHunterControl control=new();
@@ -16,9 +16,6 @@ public sealed class X2CrystalHunterWeapon : Weapon,INativeWeaponAttack,IX2Crysta
     private long initializedFrame;
     private Direction contact;
     private FixedSingle playerStartX,requestedPlayerSpeed;
-    public Player PlayerOwner {get=>(Player)Shooter;set=>Shooter=value;}
-    [field: XSharp.Serialization.NotSerializable]
-    internal bool StartingDash { get; set; }
     public bool Upward {get;set;}
     public bool LimitedCrystalLifetime {get;set;}
     public Direction InitialDirection {get;set;}
@@ -35,7 +32,7 @@ public sealed class X2CrystalHunterWeapon : Weapon,INativeWeaponAttack,IX2Crysta
     {
         base.OnSpawn();initializedFrame=Engine.FrameCounter;DefaultDirection=Direction.LEFT;Direction=InitialDirection;Layer=PlayerOwner.Layer;
         KillOnOffscreen=false;CheckCollisionWithWorld=true;CheckCollisionWithSolidSprites=false;AutoAdjustOnTheFloor=false;
-        Origin = PlayerOwner.X2DashGunOrigin(Origin, Direction, StartingDash);
+        Origin = LaunchOrigin(Direction);
         ReflectionSoundGame=OriginalGame.X2;captured=null;control.Begin(Origin,Direction==Direction.RIGHT,Upward);Sync();
     }
     protected override void OnPostSpawn(){base.OnPostSpawn();Sync();}

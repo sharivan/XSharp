@@ -88,14 +88,8 @@ public abstract partial class BaseEngine
         X2CrystalHunterWeapon shot=Entities.Create<X2CrystalHunterWeapon>(new{PlayerOwner=player,
             Origin=player.SpecialWeaponGunOrigin,Upward=player.Keys.HasFlag(Keys.UP),
             InitialDirection=player.WallSliding?player.Direction.Oposite():player.Direction});
-        if (pool != null)
-        {
-            if (!pool.TryReserveUntilDeath(shot, out var slot))
-                throw new System.InvalidOperationException("Crystal Hunter slot changed during allocation.");
-            shot.Origin = slot.ApplyFractions(shot.Origin);
-        }
-        shot.StartingDash = player.State == PlayerState.PRE_DASH;
-        shot.Spawn();return true;
+        shot.SpawnInSlot(pool);
+        return true;
     }
     private bool AdmitCrystalHunterGameplay()
     {

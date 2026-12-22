@@ -13,7 +13,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Engine.Entities.Weapons;
 
 [NativeSoundGame(OriginalGame.X2)]
-public sealed class X2StrikeChainWeapon : Weapon, INativeWeaponAttack, IX2StrikeChainWorld, IPlayerUpdateObserver,IPlayerFiringPoseSource
+public sealed class X2StrikeChainWeapon : X2SpecialWeapon, INativeWeaponAttack, IX2StrikeChainWorld, IPlayerUpdateObserver,IPlayerFiringPoseSource
 {
     [Precache] internal new static void Precache()
     {
@@ -24,7 +24,6 @@ public sealed class X2StrikeChainWeapon : Weapon, INativeWeaponAttack, IX2Strike
     private EntityReference<Item> carriedItem;
     private int playerPreviousX;
     private long initializedFrame;
-    public Player PlayerOwner { get => (Player)Shooter; set => Shooter = value; }
     public bool Charged { get; set; }
     public Direction InitialDirection { get; set; }
     public OriginalGame WeaponGame => OriginalGame.X2;
@@ -44,7 +43,7 @@ public sealed class X2StrikeChainWeapon : Weapon, INativeWeaponAttack, IX2Strike
         KillOnOffscreen = false; CheckCollisionWithWorld = true; CheckCollisionWithSolidSprites = false; AutoAdjustOnTheFloor = false;
         ReflectionSoundGame = OriginalGame.X2;
         playerPreviousX = PlayerOwner.Origin.X.Floor();
-        control.Begin(Origin, Direction == Direction.RIGHT, Charged);
+        control.Begin(LaunchOrigin(Direction), Direction == Direction.RIGHT, Charged, WeaponSlot.FractionX, WeaponSlot.FractionY);
         if (control.SoundRequested is { } cue) PlayCue(cue);
         Sync();
     }

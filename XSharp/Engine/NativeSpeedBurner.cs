@@ -27,6 +27,7 @@ public abstract partial class BaseEngine
         PrecacheNativeWeaponPlayerPalette("Weapons/X2/SpeedBurnerX2.json","X2 Speed Burner Player");
         PrecacheNativeWeaponPlayerPalette("Weapons/X2/SpeedBurnerX2.json","X2 Speed Burner Charge1","Charge1");
         PrecacheNativeWeaponPlayerPalette("Weapons/X2/SpeedBurnerX2.json","X2 Speed Burner Charge2","Charge2");
+        PrecacheEntityAssets<SnesObjectPoolController>();
         PrecacheEntityAssets<X2SpeedBurnerTrailEffect>();
         PrecacheEntityAssets<X2SpeedBurnerPlumeEffect>();
         PrecacheEntityAssets<X2WaterVaporEffect>();
@@ -40,15 +41,25 @@ public abstract partial class BaseEngine
     {
         if(player==null||player.Dying||player.NoClip||player.IsCaptured||player.MountedVehicle!=null||!CanAllocateSpinPart(player) ||
             Entities.OfType<X2SpeedBurnerWeapon>().Any(w=>w.PlayerOwner==player&&!w.MarkedToRemove&&(w.Alive||w.Spawning)&&!w.GroundFlame))return false;
+        var slots = X2WeaponPool();
+        if (slots is { Pool.HasFree: false } || Entities.Count >= Consts.MAX_ENTITIES) return false;
         X2SpeedBurnerWeapon weapon=Entities.Create<X2SpeedBurnerWeapon>(new{PlayerOwner=player,Charged=charged,
             Origin=charged?player.Origin:player.SpecialWeaponGunOrigin,InitialDirection=player.WallSliding?player.Direction.Oposite():player.Direction});
-        weapon.Spawn();return true;
+        weapon.SpawnInSlot(slots);
+        return true;
     }
     internal void EmitSpeedBurnerGroundFlame(X2SpeedBurnerWeapon parent,Vector origin)
     {
         if(!CanAllocateSpinPart(parent.PlayerOwner))return;
-        X2SpeedBurnerWeapon child=Entities.Create<X2SpeedBurnerWeapon>(new{PlayerOwner=parent.PlayerOwner,GroundFlame=true,
-            Origin=origin,InitialDirection=parent.Direction});child.Spawn();
+        // $02:AF8E allocates another weapon. $02:B00D copies integer XY only.
+        var slots = X2WeaponPool();
+        if (slots is { Pool.HasFree: false } || Entities.Count >= Consts.MAX_ENTITIES) return;
+        X2SpeedBurnerWeapon child = Entities.Create<X2SpeedBurnerWeapon>(new
+        {
+            PlayerOwner = parent.PlayerOwner, GroundFlame = true,
+            Origin = origin.RoundToFloor(), InitialDirection = parent.Direction
+        });
+        child.SpawnInSlot(slots);
     }
     internal void EmitSpeedBurnerTrail(X2SpeedBurnerWeapon parent, Vector origin)
     {

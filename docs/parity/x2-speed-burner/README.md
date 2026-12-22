@@ -175,10 +175,23 @@ counts remain unchanged across all dry/wet checks.
   every native terrain probe/player gun pose. Native global waterline/0A48
   conditions are not represented by the material0D/0E adapter alone.
 - Charged exit currently maps native recovery onto existing POST_DASH/FALL
-  states. The source's complete action56 recovery, airborne jump dust, exact
-  source slot/fraction reuse and controller-only original-game comparisons remain
-  open. The optional source-slot smoke verifies admission, not total scheduling
-  or allocation equivalence with the original.
+  states. The complete action56 recovery, airborne jump dust, weapon scheduling
+  and controller-only original-game comparisons remain open.
+
+## Weapon records
+
+In original-slot mode the fireball, ground flames and charged aura compete
+with Strike Chain, Spin Wheel and Crystal Hunter for nine X2 weapon records.
+`$08:B711` calls the first-free allocator at `$00:DB02` before spending energy.
+Fireball placement at `$02:AE1A` uses `$01:892B`. During a dash, the player
+finishes motion before this placement, and the requested firing pose selects
+the startup or running offset. Each ground flame requests a separate weapon
+record at `$02:AF8E` and copies only integer coordinates at `$02:B00D`. If the
+table is full the parent keeps moving and the missed flame is discarded.
+The charged aura follows the player's integer coordinates at `$02:B10C`
+while retaining its own two fractional bytes through the final hidden update.
+`X2SpecialWeaponSlotTests` covers exhaustion, independent child lifetime,
+dash muzzle positions, aura tracking and reuse across weapon families.
 
 ## Moth recovery
 

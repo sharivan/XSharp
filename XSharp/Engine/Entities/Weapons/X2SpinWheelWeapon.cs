@@ -14,7 +14,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Engine.Entities.Weapons;
 
 [NativeSoundGame(OriginalGame.X2)]
-public sealed class X2SpinWheelWeapon : Weapon, INativeWeaponAttack, IX2SpinWheelTerrain
+public sealed class X2SpinWheelWeapon : X2SpecialWeapon, INativeWeaponAttack, IX2SpinWheelTerrain
 {
     [Precache]
     internal new static void Precache()
@@ -25,23 +25,10 @@ public sealed class X2SpinWheelWeapon : Weapon, INativeWeaponAttack, IX2SpinWhee
     private X2SpinWheelControl wheel = new();
     private X2ChargedSpinWheelControl charge = new();
     private EntityReference<X2SpinWheelDust> dust;
-    private SnesObjectSlot weaponSlot;
     private SnesObjectSlot dustSlot;
     private long initializedFrame;
 
-    internal void SpawnInSlot(SnesObjectPoolController slots)
-    {
-        if (slots != null)
-        {
-            if (!slots.TryReserveUntilDeath(this, out weaponSlot))
-                throw new InvalidOperationException("Spin Wheel slot changed during allocation.");
-            Origin = weaponSlot.ApplyFractions(Origin);
-        }
-        Spawn();
-    }
-
     private byte floorMaterial;
-    public Player PlayerOwner { get => (Player)Shooter; set => Shooter = value; }
     public bool Charged { get; set; }
     public Direction? InitialDirection { get; set; }
     public int FragmentNumber { get; set; }
@@ -67,11 +54,11 @@ public sealed class X2SpinWheelWeapon : Weapon, INativeWeaponAttack, IX2SpinWhee
         ReflectionSoundGame = OriginalGame.X2;
         if (Charged)
         {
-            if (FragmentNumber == 0) charge.Begin(Origin, weaponSlot.FractionX, weaponSlot.FractionY);
-            else charge.BeginFragment(FragmentNumber, Origin, weaponSlot.FractionX, weaponSlot.FractionY);
+            if (FragmentNumber == 0) charge.Begin(LaunchOrigin(InitialDirection ?? PlayerOwner.Direction), WeaponSlot.FractionX, WeaponSlot.FractionY);
+            else charge.BeginFragment(FragmentNumber, Origin, WeaponSlot.FractionX, WeaponSlot.FractionY);
             if (charge.SoundRequested is { } cue) PlayCue(cue);
         }
-        else wheel.Begin(Origin, Direction == Direction.RIGHT, weaponSlot.FractionX, weaponSlot.FractionY);
+        else wheel.Begin(LaunchOrigin(Direction), Direction == Direction.RIGHT, WeaponSlot.FractionX, WeaponSlot.FractionY);
         Sync();
     }
     protected override void OnPostSpawn() { base.OnPostSpawn(); Sync(); }

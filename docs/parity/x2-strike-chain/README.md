@@ -70,9 +70,21 @@ The full engine suite passes6,556 cases with34 existing skips; the latest
 42 focused controller/energy cases pass. Extractor88, audio extractor60 and
 12 source/audio Python cases pass. Core, Demo and Sandbox build without warnings.
 
+## Weapon and rope allocation
+
+With native object limits, the hook occupies one of the nine X2 weapon records
+at `$10D8`. The allocation at `$08:B711` precedes the cost check. If no record
+is available, neither the hook nor an energy debit is produced. Both hook
+initializers (`$01:9877` and `$01:A6F9`) call `$01:892B`, which preserves the
+allocated record's subpixels. The shot uses the dash startup or running dash
+offset from `$06:B61E` or `$06:B622` after player movement. The hook can occupy
+the last weapon record and still create links in the independent small-object
+list. `X2SpecialWeaponSlotTests` exercises partial rope allocation, the two dash
+poses in both directions and reuse of the hook's released record by Spin Wheel.
+
 Remaining fidelity work includes reproducing all08:CD5E terrain probes and
-reference correction, connecting every native gun-bearing player pose, all
-root-weapon slot/fraction reuse, and controller-only BizHawk comparisons across
+reference correction, connecting every native gun-bearing player pose and
+controller-only BizHawk comparisons across
 walls, slopes and receiver resistance rows. The host currently uses the authored
 player muzzle and shared world collider. Source-based controller delivery,
 XSharp save/movie consistency and original-game frame parity are distinct claims.

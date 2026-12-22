@@ -9,14 +9,13 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Engine.Entities.Weapons;
 
 [NativeSoundGame(OriginalGame.X2)]
-public sealed class X2SpeedBurnerWeapon : Weapon,INativeWeaponAttack,IX2SpeedBurnerTerrain,IPlayerControlSource,IPlayerPaletteEffect
+public sealed class X2SpeedBurnerWeapon : X2SpecialWeapon,INativeWeaponAttack,IX2SpeedBurnerTerrain,IPlayerControlSource,IPlayerPaletteEffect
 {
     [Precache] internal new static void Precache()=>Engine.PrecacheSpeedBurnerArt();
     private X2SpeedBurnerControl fire=new();
     private X2SpeedBurnerDashControl dash=new();
     private X2SpeedBurnerAuraControl aura=new();
     private long initializedFrame;private bool motionStarted;
-    public Player PlayerOwner {get=>(Player)Shooter;set=>Shooter=value;}
     public bool Charged {get;set;}
     public bool GroundFlame {get;set;}
     public Direction InitialDirection {get;set;}
@@ -47,6 +46,7 @@ public sealed class X2SpeedBurnerWeapon : Weapon,INativeWeaponAttack,IX2SpeedBur
         }
         else
         {
+            if (!GroundFlame) Origin = LaunchOrigin(Direction);
             fire.Begin(Origin,Direction==Direction.RIGHT,GroundFlame,Water(Origin));
             if(fire.SoundRequested is {} cue)PlayCue(cue);
         }
@@ -84,7 +84,8 @@ public sealed class X2SpeedBurnerWeapon : Weapon,INativeWeaponAttack,IX2SpeedBur
     }
     private void Sync()
     {
-        Origin=Charged?PlayerOwner.Origin.RoundToFloor():fire.Origin;
+        // $02:B10C follows the player's integer position without copying subpixels.
+        Origin = Charged ? WeaponSlot.ApplyFractions(PlayerOwner.Origin) : fire.Origin;
         Velocity=Charged?dash.Velocity:fire.Velocity;
         Damage=(Charged?aura.CanDamage:fire.CanDamage)?BaseDamage:0;
         Visible=Charged?aura.Visible:fire.Visible;

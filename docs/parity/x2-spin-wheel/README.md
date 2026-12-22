@@ -177,7 +177,7 @@ This is XSharp recording/playback equivalence, not BizHawk movie equivalence.
 ## Optional native object limits
 
 The X2 allocator at `$00:DB02` scans nine 64-byte records from `$10D8` to
-`$1318` (exclusive). Spin Wheel and Crystal Hunter share these records.
+`$1318` (exclusive). Spin Wheel, Crystal Hunter, Strike Chain and Speed Burner share these records.
 `$00:DB67` leaves the fractional bytes at +04/+07 intact, and gun placement
 at `$01:892B` writes the integer coordinates. A full table rejects a new
 root before energy is spent. The charged burst at `$07:8A13` assigns free
@@ -188,7 +188,7 @@ Landing at `$07:85C1` requests a separate record from `$00:DAB1` (twelve
 32-byte entries starting at `$0B48`). Failure leaves the wheel running without
 dust. The effect keeps its own fractions across the integer position updates
 at `$07:88D3`. The wheel releases the effect when it retires (`$07:8832`).
-`X2SpinWheelSlotTests` covers allocation, exhaustion, fractional reuse and
+`X2SpecialWeaponSlotTests` covers allocation, exhaustion, fractional reuse and
 cleanup. Unrestricted mode uses neither pool for the wheel.
 
 ## Remaining checks
