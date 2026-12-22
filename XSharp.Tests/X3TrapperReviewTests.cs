@@ -170,7 +170,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(25, sensor.AnimationTicks);
     }
 
-    private sealed class TrapperTarget : Player
+    private sealed class X3ContactTarget : Player
     {
         public List<int> Contacts { get; } = [];
 
@@ -181,17 +181,23 @@ public partial class CommonEnemyIntegrationTests
         }
     }
 
+    private X3ContactTarget CreateX3ContactTarget()
+    {
+        var type = typeof(X3ContactTarget);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        var player = engine.Entities.Create<X3ContactTarget>().Target;
+        player.Health = 32;
+        player.Alive = player.CheckTouchingEntities = true;
+        Set("player", engine.Entities.GetReferenceTo<Player>(player));
+        return player;
+    }
+
     [Fact]
     public void TrapperChecksBeamReachAndTargetAngleOnlyDuringTheDischarge()
     {
         Prepare(typeof(Trapper));
         Floor();
-        var type = typeof(TrapperTarget);
-        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
-        var player = engine.Entities.Create<TrapperTarget>().Target;
-        player.Health = 32;
-        player.Alive = player.CheckTouchingEntities = true;
-        Set("player", engine.Entities.GetReferenceTo<Player>(player));
+        var player = CreateX3ContactTarget();
         var sensor = (Trapper)Spawn(typeof(Trapper));
         player.Origin = sensor.Origin + (0, 48);
         AdvanceX3Trapper(sensor, 3);

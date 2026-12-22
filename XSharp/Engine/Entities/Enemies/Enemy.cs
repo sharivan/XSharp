@@ -223,6 +223,9 @@ public abstract partial class Enemy : Sprite
         return base.OnPreThink();
     }
 
+    /// <summary>The controller checks the player or mounted vehicle at its own update phase.</summary>
+    public virtual bool OwnsPlayerCollisionPass => false;
+
     protected virtual void OnContactDamage(Player player)
     {
         Hurt(player, ContactDamage);
@@ -230,7 +233,7 @@ public abstract partial class Enemy : Sprite
 
     protected override void OnTouching(Entity entity)
     {
-        if (ContactDamage > 0 && entity is Player player)
+        if (ContactDamage > 0 && entity is Player player && !OwnsPlayerCollisionPass)
             OnContactDamage(player);
 
         base.OnTouching(entity);

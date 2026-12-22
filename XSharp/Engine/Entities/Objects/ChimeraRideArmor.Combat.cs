@@ -178,7 +178,8 @@ public sealed partial class ChimeraRideArmor : INativeWeaponAttack, IWeaponAttac
                     continue;
                 }
             }
-            if (DamageCooldown == 0 && !Overheating && enemy.ContactDamage > 0 && ContactPart(body, enemy) >= 0)
+            if (DamageCooldown == 0 && !Overheating && enemy.ContactDamage > 0 &&
+                !enemy.OwnsPlayerCollisionPass && ContactPart(body, enemy) >= 0)
                 enemy.Hurt(this, enemy.ContactDamage);
             if (!attacking && (DamageCooldown > 0 || Overheating)) break;
         }

@@ -1,7 +1,10 @@
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X3;
 
@@ -11,6 +14,12 @@ public sealed class WallShock : OriginalAnimatedEnemy
 {
     public static EnemyDefinition Data { get; } = new(typeof(WallShock), new(EnemyMotion.Fly, Defense: EnemyDefense.Armored, Health: 5, Damage: 2, Speed: 1.125), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
+    // $05:BB46 calls only the player pass. The weapon half of $06:C536 is empty.
+    public override bool OwnsWeaponCollisionPass => true;
+    protected override Box GetHitbox() => new((0, -1), (-12, -11), (12, 11));
+
+    public override bool OwnsPlayerCollisionPass => true;
+
     private enum Phase { Aim, Patrol, Remove }
     private ushort top, bottom;
     private short velocityY;
@@ -38,6 +47,7 @@ public sealed class WallShock : OriginalAnimatedEnemy
         phase = Phase.Aim;
         velocityY = 0;
         Invincible = true;
+        HitResponse = HitResponse.IGNORE;
         KillOnOffscreen = false;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         SetOriginalAnimation(0);
@@ -47,10 +57,18 @@ public sealed class WallShock : OriginalAnimatedEnemy
     {
         if (phase == Phase.Remove)
         {
-            Kill();
+            RetireForProximity();
+            return;
+        }
+        if (SpawnOnCameraColumn && ControllerAge == 1)
+        {
+            Visible = false;
             return;
         }
 
+        // $05:BB46 submits before motion. Only the separate player-distance
+        // check can retire the body, even while outside the camera window.
+        Visible = X3ProjectileSlots.InDrawWindow(Origin);
         var target = Engine.Player?.Origin ?? Origin;
         int x = Origin.X.Floor(), y = Origin.Y.Floor();
         int playerX = target.X.Floor(), playerY = target.Y.Floor();
@@ -74,6 +92,18 @@ public sealed class WallShock : OriginalAnimatedEnemy
             if ((short) (y - top) < 0 || (short) (y - bottom) >= 0)
                 velocityY = (short) -velocityY;
             MoveOriginal(0, velocityY);
+        }
+        // $04:CB31 uses the earlier submission flag and the updated position.
+        // $04:CC5C accepts equality with the summed radii on both axes.
+        if (Visible && ContactDamage > 0 && CheckTouchingEntities &&
+            Engine.Player is { Alive: true, Dying: false, MarkedToRemove: false } player)
+        {
+            // Mounting disables the pilot's automatic contacts. The armor
+            // receives the hit through $04:CE8F and owns its damage cooldown.
+            var targetBody = player.MountedVehicle ?? player;
+            if (targetBody.Alive && !targetBody.MarkedToRemove && (targetBody != player || player.CheckTouchingEntities) &&
+                X3BusterControl.Intersects(Hitbox, targetBody.Hitbox))
+                Hurt(targetBody, ContactDamage);
         }
         AdvanceOriginalAnimation();
     }
