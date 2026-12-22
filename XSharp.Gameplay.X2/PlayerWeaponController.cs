@@ -9,7 +9,9 @@ namespace XSharp.Gameplay.X2;
 /// <summary>Owns the X2 player weapon pool and firing pose clock; independent of enemy assemblies.</summary>
 public sealed class PlayerWeaponController : Entity, IPlayerUpdateObserver, IX2LogicClockReceiver
 {
-    private ContentObjectSlotPool pool = null!;
+    private ContentObjectSlotPool? unrestrictedPool;
+    private ContentObjectSlotPool Pool => SnesObjectPoolController.X2PlayerWeapons(Engine)?.Pool ??
+        (unrestrictedPool ??= new(0x10D8, 64, 9, false));
     private X2GunPoseClock poseClock = new();
     private Vector beforePlayerOrigin;
     private X2WallSlideDustControl dust = new();
@@ -32,7 +34,6 @@ public sealed class PlayerWeaponController : Entity, IPlayerUpdateObserver, IX2L
         base.OnSpawn();
         KillOnOffscreen = false;
         CheckTouchingEntities = false;
-        pool = new(0x10D8, 64, 8, Engine.UseOriginalObjectSlots);
         initialFrame = Engine.FrameCounter;
         if (EnableNativeDust)
             SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40);
@@ -108,7 +109,7 @@ public sealed class PlayerWeaponController : Entity, IPlayerUpdateObserver, IX2L
     }
     public void ImportInitialState(ReadOnlySpan<byte> lowWram)
     {
-        pool.ImportInitialState(lowWram);
+        Pool.ImportInitialState(lowWram);
         AlignLogicClock(lowWram[0x9CC]);
     }
     public void AlignLogicClock(byte counter)
@@ -118,7 +119,9 @@ public sealed class PlayerWeaponController : Entity, IPlayerUpdateObserver, IX2L
     }
     internal Weapon Create(Player player, PlayerWeaponKind kind, bool dash)
     {
-        if (!pool.HasFree)
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES) return null!;
+        var pool = Pool;
+        if (!pool.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES)
             return null!;
         NativeBuster weapon = Engine.Entities.Create<NativeBuster>(new
         {
@@ -135,7 +138,7 @@ public sealed class PlayerWeaponController : Entity, IPlayerUpdateObserver, IX2L
     }
     internal void Release(NativeBuster weapon)
     {
-        pool.Release(weapon.Index, weapon.Origin);
+        Pool.Release(weapon.Index, weapon.Origin);
     }
 
     internal void SpawnImpact(NativeBuster weapon, Vector contact)

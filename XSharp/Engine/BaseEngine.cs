@@ -4941,6 +4941,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 shooter.NotifyShotEnded(false);
             return Entities.GetReferenceTo<Weapon>(custom);
         }
+        if (PlayerBuster is XSharp.Engine.Players.MegaManX2BusterProfile && !HasX2ShotCapacity) return null;
         BusterLemon lemon = Entities.Create<BusterLemon>(new
         {
             Shooter = shooter,
@@ -4950,7 +4951,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             InitialDirection = originalX1GunPose.HasValue ? (Direction?)shooter.NativeArmShotDirection : null
         });
 
-        lemon.Spawn();
+        lemon.SpawnBasicShot();
         return Entities.GetReferenceTo<Weapon>(lemon);
     }
 
@@ -4969,6 +4970,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 shooter.NotifyShotEnded(true);
             return Entities.GetReferenceTo<Weapon>(custom);
         }
+        if (PlayerBuster is XSharp.Engine.Players.MegaManX2BusterProfile && !HasX2ShotCapacity) return null;
         BusterSemiCharged semiCharged = Entities.Create<BusterSemiCharged>(new
         {
             Shooter = shooter,
@@ -4976,7 +4978,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             Origin = origin
         });
 
-        semiCharged.Spawn();
+        semiCharged.SpawnBasicShot();
         return Entities.GetReferenceTo<Weapon>(semiCharged);
     }
 
@@ -4995,6 +4997,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 shooter.NotifyShotEnded(true);
             return Entities.GetReferenceTo<Weapon>(custom);
         }
+        if (PlayerBuster is XSharp.Engine.Players.MegaManX2BusterProfile && !HasX2ShotCapacity) return null;
         BusterCharged charged = originalX1GunPose is byte pose && PlayerBuster is XSharp.Engine.Players.MegaManXBusterProfile
             ? Entities.Create<X1FullCharge>(new
             {
@@ -5005,7 +5008,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             })
             : Entities.Create<BusterCharged>(new { Shooter = shooter, Origin = origin });
 
-        charged.Spawn();
+        charged.SpawnBasicShot();
         return Entities.GetReferenceTo<Weapon>(charged);
     }
 

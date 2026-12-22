@@ -222,5 +222,9 @@ All velocities below are signed screen units of 1/256 pixel per update.
 
 The capture does not establish complete visual or scene parity.
 
+The normal projectile uses the [shared X2 launch calculation](../x2-strike-chain/README.md#airborne-shot-placement-and-the-shared-x2-buster-records)
+for jump and fall as well as dash. The charged rush has its own movement
+controller and does not use the normal projectile's muzzle offsets.
+
 Testing commands and startup environment options are in
 [player-weapon-testing.md](../../player-weapon-testing.md).

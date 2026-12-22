@@ -11,8 +11,7 @@ public abstract class X2SpecialWeapon : Weapon
     protected SnesObjectSlot WeaponSlot => weaponSlot;
     public Player PlayerOwner { get => (Player)Shooter; set => Shooter = value; }
 
-    [XSharp.Serialization.NotSerializable]
-    private bool startingDash;
+    private byte? launchPose;
 
     internal void SpawnInSlot(SnesObjectPoolController slots)
     {
@@ -23,12 +22,12 @@ public abstract class X2SpecialWeapon : Weapon
                 throw new InvalidOperationException("X2 weapon slot changed during allocation.");
             Origin = weaponSlot.ApplyFractions(Origin);
         }
-        startingDash = PlayerOwner.State == PlayerState.PRE_DASH;
+        launchPose = PlayerOwner.CaptureX2GunPose();
         Spawn();
     }
 
     // $01:892B writes integer muzzle coordinates in the weapon pass.
     // Children and attached effects have their own placement routines.
     protected Vector LaunchOrigin(Direction facing) =>
-        PlayerOwner.X2DashGunOrigin(Origin, facing, startingDash);
+        PlayerOwner.X2WeaponLaunchOrigin(Origin, facing, launchPose);
 }

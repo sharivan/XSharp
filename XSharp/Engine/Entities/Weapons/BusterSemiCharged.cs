@@ -73,7 +73,7 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
     {
         base.OnSpawn();
 
-        Direction = Shooter.WallSliding ? Shooter.Direction.Oposite() : Shooter.Direction;
+        Direction = InitialDirection ?? (Shooter.WallSliding ? Shooter.Direction.Oposite() : Shooter.Direction);
         CheckCollisionWithWorld = false;
         Velocity = Vector.NULL_VECTOR;
 

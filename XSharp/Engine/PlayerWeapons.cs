@@ -31,8 +31,9 @@ public abstract partial class BaseEngine
     }
 
     // X2 $00:DB02 uses the same addresses as X3 in its own address space.
-    internal SnesObjectPoolController X2WeaponPool() => UseOriginalObjectSlots
-        ? SnesObjectPoolController.GetOrCreate(this, 0x10D8, 64, 9, OriginalGame.X2) : null;
+    internal SnesObjectPoolController X2WeaponPool() => SnesObjectPoolController.X2PlayerWeapons(this);
+    internal bool HasX2ShotCapacity => Entities.Count < Consts.MAX_ENTITIES &&
+        X2WeaponPool() is not { Pool.HasFree: false } && Entities.Count < Consts.MAX_ENTITIES;
 
     // $02:D8C6 scans nine 64-byte records. X1 uses part of this range for enemies.
     internal SnesObjectPoolController X3WeaponPool() => UseOriginalObjectSlots

@@ -68,9 +68,30 @@ public abstract class BusterWeapon : Weapon, INativeWeaponAttack
         (this is X1FullCharge || this is BusterSemiCharged { InitialX1GunPose: not null } ||
          this is BusterLemon { InitialX1GunPose: not null } && Profile is MegaManXBusterProfile);
 
+    private byte? x2LaunchPose;
+    private XSharp.Engine.Parity.SnesObjectSlot x2Slot;
+
+    internal void SpawnBasicShot()
+    {
+        if (Profile is MegaManX2BusterProfile && Shooter is Player player)
+        {
+            x2LaunchPose = player.CaptureX2GunPose();
+            InitialDirection = player.WallSliding ? player.Direction.Oposite() : player.Direction;
+            if (Engine.X2WeaponPool() is { } pool && !pool.TryReserveUntilDeath(this, out x2Slot))
+                throw new System.InvalidOperationException("X2 buster slot changed during allocation.");
+        }
+        Spawn();
+    }
+
     protected override void OnPostSpawn()
     {
         base.OnPostSpawn();
+        if (!MarkedToRemove && Shooter is Player player && (x2LaunchPose.HasValue || x2Slot.Address != 0))
+        {
+            var reserved = x2Slot.Address != 0 ? x2Slot.ApplyFractions(Origin) : Origin;
+            Origin = player.X2WeaponLaunchOrigin(reserved, Direction, x2LaunchPose);
+            return;
+        }
         if (!UsesX1ShotSlot || MarkedToRemove)
             return;
         var shots = SnesObjectPoolController.GetOrCreate(Engine, 0x1228, 64, 8);

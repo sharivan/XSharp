@@ -1987,6 +1987,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         else if (!CrossingBossDoor && !Dying && !teleporting && !VictoryPosing)
         {
             var controllerGunPose = GetX1ControllerGunPose();
+            var x2AirPose = X2AirGunPose();
             frameCounter++;
             // X2 $08:96FB decrements $4F only in idle control.
             if (Physics.UseOriginalWalkingResumeTiming && Standing && WalkingResumeUpdatesRemaining > 0)
@@ -2821,7 +2822,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             }
 
             x1ControllerGunPose = controllerGunPose;
+            x2ControllerGunPose = x2AirPose;
             UpdateWeaponInput();
+            x2ControllerGunPose = null;
             x1ControllerGunPose = null;
             AdvanceX1GunClock();
             AdvanceX1StandPresentation();
@@ -3075,8 +3078,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             shootingCharged = false;
     }
 
-    private bool CanAllocateBasicBuster => Engine.PlayerBuster is not XSharp.Engine.Players.MegaManX3BusterProfile ||
-        Engine.HasX3ShotCapacity;
+    private bool CanAllocateBasicBuster => Engine.PlayerBuster switch
+    {
+        XSharp.Engine.Players.MegaManX2BusterProfile => Engine.HasX2ShotCapacity,
+        XSharp.Engine.Players.MegaManX3BusterProfile => Engine.HasX3ShotCapacity,
+        _ => true
+    };
 
     public void ShootLemon()
     {

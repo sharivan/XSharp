@@ -46,18 +46,44 @@ public partial class Player
             : reserved;
     }
 
-    internal Vector X2DashGunOrigin(Vector reserved, Direction direction, bool startingDash)
+    [XSharp.Serialization.NotSerializable]
+    private byte? x2ControllerGunPose;
+
+    // $08:B781 stores twice the sum of the controller base and the animation
+    // flag in +3C. The player may change actions before the weapon is dispatched.
+    private byte? X2AirGunPose()
     {
-        if (!armMotionIntegrated || !Engine.UpdatePlayerPhysicsBeforeActors ||
-            Physics is not MegaManX2PhysicsProfile || !Engine.PlayerProfile.UsesLegacyVisualProjection)
+        if (Physics is not MegaManX2PhysicsProfile || ArmorAirDashUsesDashPose) return null;
+        // $2F:A517/A5C8 and $2F:A52A/A5D3 hold flags 0,1,2 for four updates
+        // each. Fall flag 1 has its own muzzle despite the two-cell atlas.
+        if (Falling) return (byte)(8 + 2 * (x1FallGunAge / 4));
+        if (jumping && !WallJumping && (NormalJumping || GoingUp))
+            return (byte)(2 + 2 * System.Math.Clamp(JumpScriptAge / 4, 0, 2));
+        return state switch
+        {
+            PlayerState.JUMP => 2,
+            PlayerState.GOING_UP => 6,
+            _ => null
+        };
+    }
+
+    internal byte? CaptureX2GunPose()
+    {
+        if (Physics is not MegaManX2PhysicsProfile || !Engine.PlayerProfile.UsesLegacyVisualProjection)
+            return null;
+        if (ArmorAirDashUsesDashPose) return 44;
+        if (state == PlayerState.PRE_DASH) return 40;
+        if (state == PlayerState.DASH) return 44;
+        return x2ControllerGunPose ?? X2AirGunPose();
+    }
+
+    internal Vector X2WeaponLaunchOrigin(Vector reserved, Direction direction, byte? pose)
+    {
+        if (!armMotionIntegrated || !Engine.UpdatePlayerPhysicsBeforeActors || pose == null)
             return reserved;
 
-        // $01:8D47 calls $892B after movement. +3C selects the firing
-        // image's pair at $06:B5F6, including the distinct dash startup.
-        int pose = ArmorAirDashUsesDashPose ? 44 : startingDash || state == PlayerState.PRE_DASH ? 40 :
-            state == PlayerState.DASH ? 44 : -1;
-        if (pose < 0) return reserved;
-        var origin = X2BusterControl.GunOrigin(ArmAttachmentOrigin, (byte)pose, direction == Direction.RIGHT);
+        // $01:892B reads the integrated X/Y but writes only the integer words.
+        var origin = X2BusterControl.GunOrigin(ArmAttachmentOrigin, pose.Value, direction == Direction.RIGHT);
         return Engine.UseOriginalObjectSlots ? origin + (reserved - reserved.RoundToFloor()) : origin;
     }
 

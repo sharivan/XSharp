@@ -82,7 +82,34 @@ the last weapon record and still create links in the independent small-object
 list. `X2SpecialWeaponSlotTests` exercises partial rope allocation, the two dash
 poses in both directions and reuse of the hook's released record by Spin Wheel.
 
-Remaining fidelity work includes reproducing all08:CD5E terrain probes and
+### Airborne shot placement and the shared X2 buster records
+
+In the USA ROM, `$08:B781` stores the doubled sum of the controller base
+and the low nibble of the animation flag in weapon byte +3C. The later
+`$01:892B` pass uses it as a byte offset into `$06:B5F6`. The lookup reads
+the integrated player coordinates (`$09DD` and `$09E0`), mirrors the horizontal
+offset for left-facing shots and writes just the integer words at +05 and
++08. A change of player action before dispatch must not replace the saved pose.
+
+| Controller | Animation scripts (normal / shooting) | Byte offsets | Muzzle offsets to the right |
+| --- | --- | --- | --- |
+| Jump | `$2F:A517` / `$2F:A5C8` | `$02`, `$04`, `$06` | (25, -6), (25, -8), (25, -8) |
+| Fall | `$2F:A52A` / `$2F:A5D3` | `$08`, `$0A`, `$0C` | (25, -8), (25, -7), (25, -6) |
+
+Flags 0, 1 and 2 last four logical updates each, then the terminal
+flag repeats. In particular the middle fall offset exists even if the
+presentation only has two distinct images.
+
+`$08:B711` calls `$00:DB02`. The nine records start at `$10D8`, stride `$40`,
+through `$12D8` inclusive. Clearing a record at `$00:DB67` leaves +04 and
++07 intact. With original slots enabled the basic buster, including
+the optional native controller, competes with the special weapons for
+these records. X2WeaponLaunchTests checks launch offsets in both
+directions, allocation, imported occupancy and reuse. These are focused
+controller checks. Complete movie parity, including wall and ladder poses,
+remains unverified.
+
+Remaining fidelity work includes reproducing all `$08:CD5E` terrain probes and
 reference correction, connecting every native gun-bearing player pose and
 controller-only BizHawk comparisons across
 walls, slopes and receiver resistance rows. The host currently uses the authored

@@ -117,6 +117,11 @@ public sealed class SnesObjectPoolController : Entity
         KillOnOffscreen = false;
     }
 
+    // $00:DB02 scans $10D8..$1317. Both X2 buster adapters and special
+    // weapons must see the same owners, including imported WRAM occupants.
+    public static SnesObjectPoolController X2PlayerWeapons(BaseEngine engine) =>
+        engine.UseOriginalObjectSlots ? GetOrCreate(engine, 0x10D8, 64, 9, OriginalGame.X2) : null;
+
     // $02:D8DE scans eight X3 enemy projectiles, separately from the
     // player weapons at $10D8 and the identically addressed X2 pool.
     public static SnesObjectPoolController X3EnemyProjectiles(BaseEngine engine) =>
