@@ -70,7 +70,9 @@ public abstract partial class BaseEngine
     {
         if (!CanAllocateX3ArmPart(owner)) return false;
         X3SaberWeapon sword = Entities.Create<X3SaberWeapon>(new { PlayerOwner = owner, Wave = wave, Origin = origin, InitialDirection = direction });
-        owner.shots++; sword.Spawn(); return true;
+        owner.shots++;
+        sword.SpawnInSlot(X3WeaponPool());
+        return true;
     }
     internal void SpawnSaberImpact(XSharp.Math.Fixed.Geometry.Vector origin, Direction direction)
     {

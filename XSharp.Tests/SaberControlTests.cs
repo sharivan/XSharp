@@ -101,17 +101,23 @@ public sealed class SaberControlTests
         Assert.Equal(10,X3SaberData.MeleeDamage);Assert.Equal(48,X3SaberData.BeamDamage);
     }
 
-    [Fact]
-    public void SurvivingBeamAttachesAfterFourteenUpdatesAndPulsesOnlyTheFirstThreeTerminalCycles()
+    [Theory]
+    [InlineData(true, 0, 0)]
+    [InlineData(false, 128, 16)]
+    public void SurvivingBeamAttachesAfterFourteenUpdatesAndPulsesOnlyTheFirstThreeTerminalCycles(bool right, byte fx, byte fy)
     {
-        var beam=new X3SaberBeamControl();beam.Initialize(new(128,128),true);beam.Hit(false);
+        var beam = new X3SaberBeamControl();
+        beam.Initialize(new(128.75, 128.5), right, new(0x1118, fx, fy));
+        var fractions = new Vector(fx / 256.0, fy / 256.0);
+        Assert.Equal(new Vector(right ? 160 : 96, 128) + fractions, beam.Origin);
+        beam.Hit(false);
         var impact=beam.Origin;var pulses=new List<int>();
         for(int tick=1;tick<=73;tick++)
         {
-            beam.Step(false,new(200+tick,100));
+            beam.Step(false,new(200.25+tick,100.75));
             Assert.False(beam.CanDamage);
             if(tick<=14)Assert.Equal(impact,beam.Origin);
-            else Assert.Equal(new Vector(200+tick,100),beam.Origin);
+            else Assert.Equal(new Vector(200+tick,100) + fractions,beam.Origin);
             if(beam.DamagePulse)pulses.Add(tick);
             Assert.Equal(tick>=43,beam.UpsideDown);
             using var bytes=new MemoryStream();using var binary=new BinarySerializer(bytes);

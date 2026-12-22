@@ -162,6 +162,37 @@ tiles; frames16..21 use the shared contact upload24 rather than neighboring
 flight pixels. The port uses the stored buster controller rather than a generic
 selectable weapon that bypasses those gates.
 
+## X3 Z-Saber weapon records
+
+The X3 US image (SHA-1 `B226F7EC59283B05C1E276E2F433893F45027CAC`)
+uses the shared nine-entry weapon pool at `$10D8` with a stride of 64 bytes.
+`$02:D8C4` finds the first free record. Clearing it at `$02:D933` leaves
+the fractional coordinates, hitbox pointer and byte at `+3A` available for reuse.
+
+- The blade clears its counter and previous flags at `$01:8CD3`. On a change
+  to a flag byte with bit 6 set, `$01:8D54` checks the arm upgrade and calls
+  `$01:8E07`. Even if no second slot is available, the caller increments
+  `+3A` and has consumed the marker. No delayed wave is queued.
+- The wave reads the blade's previous integer position and offsets X by 32
+  pixels in the facing direction before the blade follows its owner again.
+  Both actors keep their own slot fractions. A disabled contact at
+  `$01:8DC2` leaves the last active ground or air rectangle in `+20`.
+- `$01:8E4B` clears the wave counter and installs `$B85F`. Flight checks
+  the previous submission at `$01:8E9B`. The bounds in `$02:D636` include
+  -32 and exclude 288 horizontally and 256 vertically at native resolution.
+  The engine extends these margins with the configured viewport.
+- On attachment, `$01:8F44` changes the weapon index in place. After the
+  fourteen-update delay, `$01:8F07` copies only the target's integer position.
+  Reflection and termination retain the slot until the following dispatch.
+  Exact target submission during attachment (`$01:8EC3`) remains open for
+  actors without native submission tracking. The engine checks target
+  lifetime and health.
+
+`X3SaberSlotTests`, `SaberControlTests` and `X3RideArmorSlotTests` cover
+allocation pressure, trigger timing, motion, hitbox reuse, reflection and
+continuation from saved state. These are controller and integration checks.
+Full-scene replay parity has not been established.
+
 ## Z-Saber testing
 
 ### Saber Neon: dash classification and held-Jump window

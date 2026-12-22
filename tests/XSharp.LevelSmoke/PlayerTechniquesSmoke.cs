@@ -39,7 +39,11 @@ internal static class PlayerTechniquesSmoke
         ValidateProjectile("right");
         for(int i=0;i<150;i++)Tick(Keys.NONE);
         // Establish the opposite facing before starting the relative-direction command.
-        Tick(Keys.LEFT); Tick(Keys.NONE);
+        // The second Left edge in Down+Left would otherwise request a command dash.
+        Tick(Keys.LEFT);
+        Wait(XSharp.Engine.Players.CommandDashControl.Window);
+        Require(engine.Player.Direction == Direction.LEFT && engine.Player.Landed,
+            $"Left command requires grounded facing left, got {engine.Player.State}/{engine.Player.Direction}.");
         Tick(Keys.DOWN);Tick(Keys.DOWN|Keys.LEFT);Tick(Keys.LEFT);Tick(Keys.SHOT);
         for(int i=2;i<=18;i++)Tick(Keys.NONE);
         ValidateProjectile("left");
@@ -47,7 +51,8 @@ internal static class PlayerTechniquesSmoke
 
         Console.Error.WriteLine("Technique smoke: Hadouken/save continuation passed.");
         Require(engine.Player.Landed,"Player did not return to ground after Hadouken.");
-        Tick(Keys.RIGHT); Tick(Keys.NONE);
+        Tick(Keys.RIGHT);
+        Wait(XSharp.Engine.Players.CommandDashControl.Window);
         Tick(Keys.RIGHT);Tick(Keys.DOWN);Tick(Keys.DOWN|Keys.RIGHT);Tick(Keys.SHOT);
         Require(engine.Player.Shoryukening,"The Shoryuken command did not start.");
         var ground=engine.Player.Origin;
@@ -109,7 +114,9 @@ internal static class PlayerTechniquesSmoke
         void ValidateProjectile(string direction)
         {
             for (int i = 0; i < 5; i++) Tick(Keys.NONE);
-            var projectile = engine.Entities.OfType<X1HadoukenWeapon>().Single(w => w.Alive && !w.MarkedToRemove);
+            var projectile = engine.Entities.OfType<X1HadoukenWeapon>().SingleOrDefault(w => w.Alive && !w.MarkedToRemove)
+                ?? throw new InvalidOperationException($"Missing {direction} Hadouken at {engine.Player.Origin}, " +
+                    $"state={engine.Player.State}, facing={engine.Player.Direction}, HP={engine.Player.Health}, owned={engine.PlayerHasHadouken}.");
             Require(projectile.Visible && projectile.CurrentAnimation is { Visible: true } &&
                 projectile.SpriteSheetName == "Hadouken Projectile X1" && projectile.CurrentAnimationName == "Original",
                 "The admitted Hadouken projectile has no active prepared presentation.");

@@ -7,7 +7,7 @@ using XSharp.Gameplay.X2;
 
 namespace XSharp.Engine.Entities.Weapons;
 
-public sealed class X3SaberWeapon : Weapon, INativeWeaponAttack
+public sealed class X3SaberWeapon : X3SpecialWeapon, INativeWeaponAttack
 {
     [Graphics.Precache] internal new static void Precache() { }
     private X3SaberMeleeControl melee;
@@ -15,6 +15,8 @@ public sealed class X3SaberWeapon : Weapon, INativeWeaponAttack
     private EntityReference<Enemy> attachedTarget;
     private FixedSingle attachedDamage;
     private long initializedFrame;
+    private bool retiring;
+    private bool? beamInArea;
     public Player PlayerOwner { get => (Player)Shooter; set => Shooter = value; }
     public bool Wave { get; set; }
     [field: XSharp.Serialization.NotSerializable]
@@ -36,10 +38,11 @@ public sealed class X3SaberWeapon : Weapon, INativeWeaponAttack
         Direction = InitialDirection ?? PlayerOwner.Direction; DefaultDirection = Direction.RIGHT; PaletteName = BaseEngine.SaberWeaponSheet;
         ReflectionSoundGame = OriginalGame.X3;
         initializedFrame = Engine.FrameCounter; CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false; KillOnOffscreen = false;
-        if (Wave) { beam = new(); beam.Initialize(origin, Direction == Direction.RIGHT); }
+        retiring = false;
+        if (Wave) { beam = new(); beam.Initialize(origin, Direction == Direction.RIGHT, NativeSlot); }
         else
         {
-            melee = new(); melee.Initialize(PlayerOwner.Origin, Direction == Direction.RIGHT, PlayerOwner.SaberPresentationAir);
+            melee = new(); melee.Initialize(PlayerOwner.Origin, Direction == Direction.RIGHT, PlayerOwner.SaberPresentationAir, NativeSlot);
             Engine.PlayNativeSound(OriginalGame.X3, 0x46, "Z-Saber slash", GetType().FullName, channelIndex: 1);
         }
         Sync();
@@ -54,10 +57,11 @@ public sealed class X3SaberWeapon : Weapon, INativeWeaponAttack
     protected override void OnThink()
     {
         base.OnThink(); if (Engine.Paused || Engine.FrameCounter == initializedFrame) return;
+        if (retiring) { Kill(); return; }
         if (Wave)
         {
             Enemy target = attachedTarget;
-            beam.Step(Origin.X >= Engine.Camera.Left - 32 && Origin.X < Engine.Camera.Right + 32 && Origin.Y >= Engine.Camera.Top - 16 && Origin.Y < Engine.Camera.Bottom + 16,
+            beam.Step(beamInArea ?? InBeamArea(),
                 target?.Origin ?? default, target?.Alive == true && !target.MarkedToRemove && target.Health > 0);
             if (beam.DamagePulse && target != null) HurtAfterAcceptedContact(target, attachedDamage);
             Direction = beam.FacingRight ? Direction.RIGHT : Direction.LEFT;
@@ -69,13 +73,35 @@ public sealed class X3SaberWeapon : Weapon, INativeWeaponAttack
             Direction = melee.FacingRight ? Direction.RIGHT : Direction.LEFT;
             if (melee.EmitBeam) Engine.SpawnSaberWeapon(PlayerOwner, true, Origin, Direction);
         }
-        Sync(); if (Wave ? !beam.Alive : !melee.Alive) Kill();
+        Sync();
+        if (Wave ? !beam.Alive : !melee.Alive) Retire();
+    }
+    private void Retire()
+    {
+        // $01:8DB4 / $01:8F98 release the record on the next dispatch.
+        if (!HasWeaponSlot) { Kill(); return; }
+        retiring = true;
+        Visible = false;
+        Damage = 0;
+    }
+    private bool InBeamArea()
+    {
+        // $02:D636 produces +0E for the next update of $01:8E9B.
+        var camera = Engine.Camera;
+        return PixelOrigin.X >= camera.Left.Floor() - 32 && PixelOrigin.X < camera.Right.Floor() + 32 &&
+            PixelOrigin.Y >= camera.Top.Floor() - 32 && PixelOrigin.Y < camera.Bottom.Floor() + 32;
     }
     private void Sync()
     {
         Origin = Wave ? beam.Origin : melee.Origin; Animating = false;
         Damage = (Wave ? beam.CanDamage : melee.CanDamage) ? BaseDamage : 0;
         Visible = Wave ? beam.Visible : melee.Alive;
+        if (Wave)
+        {
+            beamInArea = InBeamArea();
+            PublishWeaponRecord(X3SaberBeamControl.HitboxAddress, 0);
+        }
+        else PublishWeaponRecord(melee.HitboxAddress, melee.BeamAttempts);
         UpsideDown = Wave && beam.UpsideDown;
         SetCurrentAnimationByName("Original", Wave ? beam.Image : melee.Image);
     }
@@ -99,7 +125,7 @@ public sealed class X3SaberWeapon : Weapon, INativeWeaponAttack
     }
     public override void Reflect()
     {
-        PlayReflectionSound(); if (Wave) { Engine.SpawnSaberImpact(Origin, Direction); Kill(); }
+        PlayReflectionSound(); if (Wave) { Engine.SpawnSaberImpact(Origin, Direction); Retire(); }
     }
     protected override void DoPhysics() { }
     protected override void OnDeath() { PlayerOwner?.NotifyShotEnded(false); base.OnDeath(); }

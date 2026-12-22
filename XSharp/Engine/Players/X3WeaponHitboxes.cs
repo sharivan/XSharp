@@ -18,6 +18,11 @@ internal static class X3WeaponHitboxes
         {
             >= 0xB7FF and <= 0xB813 when (address - 0xB7FF) % 4 == 0 =>
                 (X3BusterAnimationData.SemiHitboxes, address - 0xB7FF),
+            >= 0xB817 and <= 0xB823 when (address - 0xB817) % 4 == 0 =>
+                (X3SaberData.GroundHitboxes, address - 0xB817),
+            >= 0xB827 and <= 0xB833 when (address - 0xB827) % 4 == 0 =>
+                (X3SaberData.AirHitboxes, address - 0xB827),
+            X3SaberBeamControl.HitboxAddress => (X3SaberData.BeamHitbox, 0),
             0xB867 or 0xB86B => (X3BusterAnimationData.ChargedHitboxes, address - 0xB867),
             0xBB1A or 0xBB1E => (X3BusterAnimationData.ArmOrbHitboxes, address - 0xBB1A),
             0xBB98 or 0xBB9C => (X3BusterAnimationData.ArmCrossHitboxes, address - 0xBB98),
