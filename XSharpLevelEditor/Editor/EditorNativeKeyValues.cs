@@ -43,7 +43,10 @@ internal static class EditorNativeKeyValues
             Flag("upside_down", 2, "Ceiling mounting.");
         }
         if (actor.Name == "NotorBanger")
+        {
             Flag("jump_after_burst", 1, "After its firing burst, enter the original jumping phase.");
+            Flag("wait_offscreen_in_same_object_set", 0x80, "Suspend offscreen until the object graphics set changes or the enemy returns to view.");
+        }
         if (actor.Name == "Trapper")
             values.Add(new()
             {

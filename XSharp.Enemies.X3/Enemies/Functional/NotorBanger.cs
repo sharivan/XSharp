@@ -1,6 +1,7 @@
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
+using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
@@ -22,8 +23,12 @@ public sealed class NotorBanger : OriginalAnimatedEnemy, IX3LegacyPlacement
     public static EnemyDefinition Data { get; } = new(typeof(NotorBanger),
         new(EnemyMotion.Hop, EnemyAttack.Lob, Health: 9, Damage: 2), nativeAnimation: true)
     {
-        // $07:88CB tests bit zero when the recoil script finishes.
-        PlacementParameters = (source, origin) => new { Origin = origin, JumpsAfterVolley = (source & 1) != 0 }
+        PlacementParameters = (source, origin) => new
+        {
+            Origin = origin,
+            JumpsAfterVolley = (source & 1) != 0,
+            WaitOffscreenInSameObjectSet = (source & 0x80) != 0
+        }
     };
 
     public bool JumpsAfterVolley
@@ -32,21 +37,41 @@ public sealed class NotorBanger : OriginalAnimatedEnemy, IX3LegacyPlacement
         set => SetConfigurationValue(nameof(JumpsAfterVolley), value);
     }
 
+    public bool WaitOffscreenInSameObjectSet
+    {
+        get => GetConfigurationValue(nameof(WaitOffscreenInSameObjectSet), false);
+        set => SetConfigurationValue(nameof(WaitOffscreenInSameObjectSet), value);
+    }
+
     public override EnemyDefinition Definition => Data;
     [Precache]
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
         Engine.CallPrecacheAction<NotorBangerShot>();
+        Engine.CallPrecacheAction<NotorBangerFragment>();
         Engine.CallPrecacheAction<X3MovementTrail>();
     }
 
+    public override bool OwnsPlayerCollisionPass => true;
+    public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
+    protected override bool AutomaticallyRetireOffscreen => false;
+    private enum Exit { None, Offscreen, Defeated, Effects }
+    private Exit exit;
+    private byte dropRow;
+    private int spawnObjectSet;
+    private bool supported, waitingOffscreen;
+    public override bool Landed => supported && !NoClip;
     private byte mode, jumpPhase, timer, shots, distanceKind, muzzleIndex;
     private bool fired;
     private short vx, vy;
     protected override void InitializeOriginalControl()
     {
         mode = jumpPhase = distanceKind = shots = muzzleIndex = 0;
+        spawnObjectSet = Engine.ObjectTile;
+        supported = waitingOffscreen = false;
+        exit = Exit.None;
+        dropRow = 2;
         timer = 30;
         fired = false;
         vx = vy = 0;
@@ -65,6 +90,48 @@ public sealed class NotorBanger : OriginalAnimatedEnemy, IX3LegacyPlacement
 
     protected override void ThinkOriginalControl()
     {
+        // $07:8802 submits the old position before action, weapon and player checks.
+        switch (exit)
+        {
+            case Exit.Offscreen:
+                RetireForProximity();
+                return;
+            case Exit.Defeated:
+                exit = Exit.Effects;
+                Visible = false;
+                X3WeaponDrops.Roll(Engine, Origin, dropRow);
+                NotorBangerFragment.Emit(this);
+                Engine.EmitX3SmallExplosion(Origin, GetType().FullName);
+                return;
+            case Exit.Effects:
+                Break();
+                return;
+        }
+        if (SpawnOnCameraColumn && FrameCounter == 0)
+        {
+            Visible = false;
+            return;
+        }
+        Visible = X3ProjectileSlots.InDrawWindow(Origin);
+        if (!Visible && KillOnOffscreen)
+        {
+            // $07:882E suspends bit-7 placements while $1F18 matches the
+            // object graphics set captured at spawn. No timers advance.
+            if (!waitingOffscreen)
+            {
+                waitingOffscreen = CheckTouchingEntities;
+                CheckTouchingEntities = false;
+            }
+            if (!WaitOffscreenInSameObjectSet || spawnObjectSet != Engine.ObjectTile)
+                exit = Exit.Offscreen;
+            return;
+        }
+        if (waitingOffscreen)
+        {
+            CheckTouchingEntities = true;
+            waitingOffscreen = false;
+        }
+
         switch (mode)
         {
             case 0:
@@ -128,13 +195,66 @@ public sealed class NotorBanger : OriginalAnimatedEnemy, IX3LegacyPlacement
                 Jump();
                 break;
         }
+        if (Visible && OwnsWeaponCollisionPass) CheckOriginalWeapons();
+        if (exit != Exit.None || MarkedToRemove) return;
+        if (Visible) X3EnemyContact.CheckPlayer(this, Hitbox);
         AdvanceOriginalAnimation();
     }
+
+    // Event 08 loads receiver 03 from $06:E2B5 through $02:E15C.
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        X3EnemyDamage.TryReceiver03(attacker, damage, out var value) ? value : base.GetWeaponDamage(attacker, damage);
+
+    protected override void OnDamaged(Sprite attacker, FixedSingle damage)
+    {
+        base.OnDamaged(attacker, damage);
+        if (Health > 0 || damage <= 0) return;
+        exit = Exit.Defeated;
+        CheckTouchingEntities = false;
+        dropRow = X3WeaponDrops.SelectRow(attacker, 2);
+    }
+
+    protected override bool OnBreak() => exit != Exit.Defeated && base.OnBreak();
+
+    protected override void OnExplode()
+    {
+        if (exit != Exit.Effects) base.OnExplode();
+    }
+
+    protected override void DropItems()
+    {
+        if (exit != Exit.Effects) base.DropItems();
+    }
+
+    // $06:BCDD has a second box for terrain. Its eight-pixel inset keeps
+    // the side samples clear of the floor and ceiling on approach.
+    protected override Box GetCollisionBox() => Shape(Definition, 0x06BCE2);
+
+    private byte ProbeTerrain(Vector delta)
+    {
+        var box = GetCollisionBox();
+        int inset = Definition.Art.OriginalAnimation.Read(0x06BCE6, true);
+        var result = X3ProjectileTerrain.Probe(Engine.World.ForegroundLayout, Origin, Origin + delta,
+            box, inset, risingOnEqualY: delta.Y < 0);
+        byte flags = result.Flags;
+        if ((flags & 3) != 0)
+        {
+            // $04:C0F7 runs the vertical probe even after correcting X.
+            result = X3ProjectileTerrain.Probe(Engine.World.ForegroundLayout,
+                new Vector(result.Position.X, Origin.Y), result.Position, box, inset, risingOnEqualY: delta.Y < 0);
+            flags |= result.Flags;
+        }
+        Origin = result.Position;
+        supported = (flags & 4) != 0;
+        return flags;
+    }
+
     private void HoldGround()
     {
-        // $07:89D4 switches to descent when the floor disappears.
-        MoveOriginal(0, -0x40);
-        if (!Landed)
+        // $07:89D4 probes at rest. Losing support changes state without
+        // applying gravity until the next update.
+        ProbeTerrain(Vector.NULL_VECTOR);
+        if (!supported)
         {
             vx = 0;
             vy = 0;
@@ -151,6 +271,8 @@ public sealed class NotorBanger : OriginalAnimatedEnemy, IX3LegacyPlacement
                 FaceAndMeasurePlayer();
                 vx = (short) (Direction.GetHorizontalSignal() * 0x200);
                 vy = 0x400;
+                supported = false;
+                Velocity = (FixedSingle.FromSubpixels(vx), -4);
                 jumpPhase = 2;
                 SetOriginalAnimation(5);
                 return;
@@ -168,20 +290,18 @@ public sealed class NotorBanger : OriginalAnimatedEnemy, IX3LegacyPlacement
                 return;
         }
         vy -= 0x40;
-        MoveOriginal(vx, vy);
-        if (Landed)
+        byte flags = ProbeTerrain((FixedSingle.FromSubpixels(vx), FixedSingle.FromSubpixels(-vy)));
+        if (supported)
         {
             vx = vy = 0;
             jumpPhase = 6;
             SetOriginalAnimation(7);
         }
-        else
-        {
-            if (BlockedUp)
-                vy = 0;
-            if (BlockedLeft || BlockedRight)
-                vx = 0;
-        }
+        else if ((flags & 8) != 0)
+            vy = 0;
+        else if ((flags & 3) != 0)
+            vx = 0;
+        Velocity = (FixedSingle.FromSubpixels(vx), FixedSingle.FromSubpixels(-vy));
     }
     private void ResetIdle(byte delay)
     {
@@ -221,6 +341,15 @@ public sealed class NotorBanger : OriginalAnimatedEnemy, IX3LegacyPlacement
     }
 }
 
+// $07:898A requests selectors 0C..0F directly. Assembly 04 maps them to frames 13..16.
+public sealed class NotorBangerFragment : X3ShatterPiece
+{
+    [Precache]
+    internal static void Precache() { }
+
+    internal static void Emit(NotorBanger body) => EmitPieces<NotorBangerFragment>(body, [13, 14, 15, 16]);
+}
+
 /// <summary>Native enemy-projectile 02 ($04:EA85..EB25), using the four original launch vectors.</summary>
 internal sealed class NotorBangerShot : OriginalAnimatedEnemy, INativeProjectileContact
 {
@@ -244,7 +373,9 @@ internal sealed class NotorBangerShot : OriginalAnimatedEnemy, INativeProjectile
         get; set;
     }
     private short vy;
-    private bool retiring, pendingExplosion;
+    public override bool OwnsPlayerCollisionPass => true;
+    public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
+    private bool retiring, pendingExplosion, submitted;
     [Precache]
     internal static void Precache()
     {
@@ -254,12 +385,12 @@ internal sealed class NotorBangerShot : OriginalAnimatedEnemy, INativeProjectile
         Health = 1;
         ContactDamage = 2;
         vy = LaunchY;
-        retiring = pendingExplosion = false;
+        retiring = pendingExplosion = submitted = false;
         if (CameraEventSlotAddress != 0)
             Velocity = (FixedSingle.FromSubpixels(LaunchX), FixedSingle.FromSubpixels(-LaunchY));
         KillOnOffscreen = false;
         Direction = Facing;
-        CheckCollisionWithWorld = true;
+        CheckCollisionWithWorld = false;
         CheckCollisionWithSolidSprites = false;
         SetOriginalAnimation(11);
     }
@@ -271,7 +402,7 @@ internal sealed class NotorBangerShot : OriginalAnimatedEnemy, INativeProjectile
         if (pendingExplosion)
         {
             // $04:EB17 queues the blast on the first death pass and frees on the second.
-            OnExplode();
+            Engine.EmitX3SmallExplosion(Origin, GetType().FullName);
             retiring = true;
             return;
         }
@@ -284,11 +415,26 @@ internal sealed class NotorBangerShot : OriginalAnimatedEnemy, INativeProjectile
             return;
         }
         vy -= 0x40;
-        MoveOriginal(LaunchX, vy);
-        if (Landed || BlockedUp || BlockedLeft || BlockedRight)
+        Velocity = (FixedSingle.FromSubpixels(LaunchX), FixedSingle.FromSubpixels(-vy));
+        var terrain = X3ProjectileTerrain.Probe(Engine.World.ForegroundLayout, Origin, Origin + Velocity,
+            GetCollisionBox(), 0, risingOnEqualY: vy > 0);
+        Origin = terrain.Position;
+        if (terrain.Flags != 0)
+        {
             Impact();
-        else if (native)
-            Visible = X3ProjectileSlots.InDrawWindow(Origin);
+            return;
+        }
+
+        // $04:EAE6 checks +0E from the previous submission in both contact
+        // routines. $02:D636 only writes the new draw flag after both passes.
+        if (submitted)
+        {
+            if (OwnsWeaponCollisionPass) CheckOriginalWeapons();
+            if (pendingExplosion || MarkedToRemove) return;
+            X3EnemyContact.CheckPlayer(this, Hitbox);
+            if (pendingExplosion || MarkedToRemove) return;
+        }
+        submitted = Visible = X3ProjectileSlots.InDrawWindow(Origin);
     }
     protected override Box GetHitbox()
     {
@@ -306,7 +452,7 @@ internal sealed class NotorBangerShot : OriginalAnimatedEnemy, INativeProjectile
     protected override void OnHurt(Sprite victim, FixedSingle damage)
     {
         base.OnHurt(victim, damage);
-        if (victim is Player && damage > 0) Impact();
+        if (damage > 0 && (victim is Player || victim == Engine.Player?.MountedVehicle)) Impact();
     }
 
     protected override bool OnBreak()

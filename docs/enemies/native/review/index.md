@@ -127,7 +127,7 @@ See [placement and Tubamail routing](X2-SemanticPlacement.md) for the import rul
 | [MetaCapsule](X3-MetaCapsule.md) | Reusable and single-use mounts, firing markers and retraction. | Mount effects, event flags and special weapon responses. |
 | [MineTortoise](X3-MineTortoise.md) | Steering, drift, bubbles and conversion into a floating mine. | Waterline variants, splash and weapon damage. |
 | [MudPourer](X3-MudPourer.md) | Warning drops, growth, descent, spreading and contact. | Ride armor contact, immunity and concurrent owners. |
-| [NotorBanger](X3-NotorBanger.md) | Aim limits, support check after firing and delayed projectile removal. | Muzzle effects, weapon interaction and collision timing. |
+| [NotorBanger](X3-NotorBanger.md) | Object-set retention, aim, jump, terrain, cannon, smoke, ordered collisions, damage, debris and drops. | Special weapon links, retained muzzle index across slots and live timing. |
 | [SnowRider](X3-SnowRider.md) | Mounted patrol, trail, damage, slot transfer, projectile limits, terrain, freeze and fragments. | Playable Zero anchor and special terrain. |
 | [SnowRiderPilot](X3-SnowRiderPilot.md) | Ejection, shared slot, damage, landing, tracking, firing under slot pressure, contact, retirement and fragments. | Terrain edges and full-scene timing remain unverified. |
 | [Tombort](X3-Tombort.md) | Hover, flight, linked wings, rider transfer, volley, weapon reactions, falling parts and drops. | Shared shot count, special terrain, effect ordering and whole-scene replay. |

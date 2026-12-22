@@ -228,6 +228,20 @@ public partial class LevelEditorForm
         EditorCatalog.ResolveImportedClasses(penguin, form.catalog);
         if (!penguin.Entities.Select(e => e.ClassName).SequenceEqual(new[] { "enemy_axe_max", "enemy_bomb_been", "enemy_raybit", "enemy_snow_shooter" }) || penguin.Entities.Any(e => form.entitySprites.Get(e, penguin) == null))
             throw new InvalidOperationException("Legacy Chill Penguin actors were not resolved to named sprite previews.");
+        var cannon = new LevelProject
+        {
+            Metadata = new() { ["game"] = "X3" },
+            Entities = [new() { ClassName = "original_object", Properties = new() { ["id"] = 8, ["subid"] = 0x81 } }]
+        };
+        EditorCatalog.ResolveImportedClasses(cannon, form.catalog);
+        var banger = cannon.Entities.Single();
+        var adapter = cannon.EntityClasses.Single(d => d.Name == "enemy_notor_banger");
+        const string preserve = "wait_offscreen_in_same_object_set";
+        if (EntityClassKeyValues.Value(banger, adapter, adapter.KeyValues.Single(k => k.Name == preserve)) is not true)
+            throw new InvalidOperationException("Notor Banger lost its offscreen wait flag on import.");
+        banger.Properties[preserve] = false;
+        if (EntityClassKeyValues.RuntimeProperties(banger, adapter)["subid"]!.GetValue<int>() != 1)
+            throw new InvalidOperationException("Changing Notor Banger retention affected its jump flag.");
         var soldier = new ProjectEntity { ClassName = "enemy_armor_soldier" };
         var armoredSoldier = new ProjectEntity { ClassName = soldier.ClassName, Properties = new() { ["starts_armored"] = true } };
         if (form.entitySprites.Get(soldier, project)?.Bitmap.Height >= form.entitySprites.Get(armoredSoldier, project)?.Bitmap.Height)

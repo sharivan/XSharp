@@ -50,6 +50,6 @@ public partial class CommonEnemyIntegrationTests
         Assert.False(shot.CanHit(victim));
         victim.Origin = edge;
         shot.Hit(victim);
-        Assert.Equal(56, victim.Health.Floor());
+        Assert.Equal(55, victim.Health.Floor()); // Notor Banger receives 9 through row 03.
     }
 }

@@ -118,6 +118,9 @@ public partial class CommonEnemyIntegrationTests
         }
         Assert.Equal((FixedSingle) damage, shot.Damage);
         shot.Hit(victim);
-        Assert.Equal((FixedSingle) (64 - (crablasterDamage ?? damage)), victim.Health);
+        // The projectile carries the common value. Notor Banger selects
+        // receiver 03, which differs for full charge and the arm upgrade.
+        int notorDamage = id switch { 3 or 29 or 32 => 9, 31 => 18, _ => damage };
+        Assert.Equal((FixedSingle) (64 - (crablasterDamage ?? notorDamage)), victim.Health);
     }
 }

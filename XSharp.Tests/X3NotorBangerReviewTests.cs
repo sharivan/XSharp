@@ -92,7 +92,7 @@ public partial class CommonEnemyIntegrationTests
     {
         var body = PrepareNotorBangerLaunch(100);
         var pool = EnableX3ProjectileSlots(1);
-        PrepareEnemyExplosion();
+        PrepareVictoroidEffects();
         TickNotorBanger(body);
         CompleteSpawns();
         var shot = Assert.Single(engine.Entities.OfType<ContentEnemy>(), e => e != body);

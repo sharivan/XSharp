@@ -57,6 +57,7 @@ public partial class CommonEnemyIntegrationTests
         var body = Assert.IsType<NotorBanger>(placed);
         Assert.Equal((ushort) 0, body.Subtype);
         Assert.Equal(jumps, body.JumpsAfterVolley);
+        Assert.Equal((source & 128) != 0, body.WaitOffscreenInSameObjectSet);
         body.Spawn();
         body.NotifySpawn();
         body.PostSpawn();
@@ -107,11 +108,14 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal((ushort) 0, restored.Subtype);
         Assert.Equal(4, ReadX3PlacementSnapshot(restored, named).AlarmDuration);
 
-        var hopper = ReadX3PlacementSnapshot(new NotorBanger { Subtype = 1 }, named);
+        var hopper = ReadX3PlacementSnapshot(new NotorBanger { Subtype = 0x81 }, named);
+        Assert.True(hopper.WaitOffscreenInSameObjectSet);
         Assert.True(hopper.JumpsAfterVolley);
         Assert.Equal((ushort) 0, hopper.Subtype);
         hopper.ResetFromInitParams();
-        Assert.True(ReadX3PlacementSnapshot(hopper, named).JumpsAfterVolley);
+        var again = ReadX3PlacementSnapshot(hopper, named);
+        Assert.True(again.JumpsAfterVolley);
+        Assert.True(again.WaitOffscreenInSameObjectSet);
     }
 
     [Theory]

@@ -16,9 +16,8 @@ clears the slot through `$04:EB17` and `$02:D933` on the next update.
 `X3NotorBangerReviewTests.cs` follows the real windup to the first shot,
 checks both launch scripts, facing, muzzle, velocity and position, removes
 support on the shot update and exercises both edges of each camera axis.
-These are static-source and engine regressions. Stage-preservation behavior,
-weapon-specific reactions, collision service order and live timing
-remain outside this review.
+These are static-source and engine regressions. Live timing and whole-scene
+parity remain open.
 
 ## Smoke, allocation and impact
 
@@ -39,6 +38,49 @@ releases the slot on the following dispatch. The new regressions exercise
 both pools independently, retained coordinate fractions, smoke duration,
 the two margins and the explosion cue. Original video alignment remains open.
 
-The level importer converts bit zero into `JumpsAfterVolley`. The body
-reads this option at the end of a volley. The legacy placement reader
-recovers the setting from saved placement data without moving the body.
+## Placement and support
+
+The importer converts bit zero into `JumpsAfterVolley` and bit seven into
+`WaitOffscreenInSameObjectSet`. The legacy placement reader restores both
+settings without moving the body. The editor exposes `jump_after_burst` and
+`wait_offscreen_in_same_object_set` and preserves the unrelated bits on edits.
+
+- `$07:87B0` saves `$1F18`. The stage object loader at `$00:B20C` uses
+  this byte to index the object graphics directory. XSharp uses `ObjectTile`.
+- `$07:8802` submits the old position. Outside the 32-pixel margin,
+  `$07:882E` holds the actor without advancing actions or animation when bit
+  seven is set and the object set still matches. Other placements retire
+  silently on the next dispatch. Re-entry resumes the suspended action.
+- `$06:BCDD` contains two rectangles with radii 12 and 16. The second
+  rectangle uses an eight-pixel side inset. `$07:89D4` checks support
+  without gravity. `$04:C17B` probes four pixels below the bottom edge.
+  Loss of support selects descent, with gravity starting on the next tick.
+  The jump at `$07:88FD` stores horizontal speed 2 and upward speed 4.
+  `$07:893C` checks floor, ceiling, then sides after acceleration.
+
+## Ordered contact and defeat
+
+`$02:E15C` indexes five-byte records at `$06:E28E` using event ID minus
+one. Entry 08 at `$06:E2B1` loads assembly 04, contact damage 2, HP 9 and
+receiver 03. The latter maps the ordinary charged shot to 9 damage, enough
+to defeat the body in one hit. The default weapon value is still 8.
+`$07:8813` checks weapons before touching the player. Lethal damage skips
+player contact and animation. A nonlethal hit still permits contact.
+
+`$07:898A` rolls row 2 (or the weapon override) before requesting four
+effects through `$02:D9C0`. Selectors 0C through 0F map to existing assembly
+04 frames 13 through 16 with the original facing. The small explosion follows.
+The next dispatch releases the body. The managed drop override tracks the
+lethal attacker locally instead of every writer of shared `$1F2F`.
+
+The shell at `$04:EAE6` integrates before testing terrain, weapons and
+the player or mounted vehicle in that order. Both contact routines test
+the previous draw flag at +0E, cleared by `$02:D933`. The new submission
+comes last. A rejected player hit permits continued flight.
+
+`X3NotorBangerCombatTests` covers competing contacts, floor reach, draw
+flags, suspension, damage and drop thresholds including a full effect pool.
+The explicit weapon pass follows the engine's player-first scheduling.
+The special response 82 suppresses HP damage. Its complete attack link,
+mixed-profile ordering, special surfaces, shared slot residue and rendered
+frame timing still need independent verification.
