@@ -18,10 +18,12 @@
         using (var data = new MemoryStream())
         {
             Func<int,int> word = a => BitConverter.ToUInt16(rom, offset(a));
-            if (Game == "X1")
+            if (Game == "X1" || Game == "ThunderSlimer")
             {
                 // $86:B30D and $86:B320 bind gfx $73 to palette $014E.
-                int record = 0x86B30D;
+                // Object tile set 2 replaces the corridor bank with gfx $5C.
+                bool slimer = Game == "ThunderSlimer";
+                int record = slimer ? 0x86B327 : 0x86B30D;
                 int program = 0x860000 | word(0x868133 + word(record + 3));
                 data.Write(rom, offset(0x850000 | word(program + 1)), 32);
                 int gfx = rom[offset(record)];
@@ -34,12 +36,18 @@
                     for (int bit = 7; bit >= 0; bit--)
                         tiles[pos++] = (mask & (1 << bit)) == 0 ? repeat : rom[cursor++];
                 }
-                data.Write(tiles, 0, 4 * 32);
-                data.Write(tiles, 16 * 32, 2 * 32);
-                int table = pointer(0x8D8000 + 3 * 0x7C);
-                for (int i = 0; i < 3; i++)
+                if (slimer)
+                    data.Write(tiles, 0, tiles.Length);
+                else
                 {
-                    int at = offset(pointer(table + 3 * i));
+                    data.Write(tiles, 0, 4 * 32);
+                    data.Write(tiles, 16 * 32, 2 * 32);
+                }
+                int body = pointer(0x8D8000 + 3 * (slimer ? 0x61 : 0x7C));
+                int shots = slimer ? pointer(0x8D8000 + 3 * 0x65) : 0;
+                for (int i = 0; i < (slimer ? 56 : 3); i++)
+                {
+                    int at = offset(pointer(i < 32 ? body + 3 * i : shots + 3 * (i - 32)));
                     int count = rom[at++];
                     data.WriteByte((byte)count);
                     // Normalize X1 x/y/tile/flags to the shared flags/x/y/tile order.
@@ -48,6 +56,11 @@
                         data.WriteByte(rom[at + 3]);
                         data.Write(rom, at, 3);
                     }
+                }
+                if (slimer)
+                {
+                    data.Write(rom, offset(0xAFCB8C), 0xCCB8 - 0xCB8C);
+                    data.Write(rom, offset(0xAFCEE8), 0xCF96 - 0xCEE8);
                 }
             }
             else
@@ -90,6 +103,7 @@
             }
             var payload = data.ToArray();
             string expected = Game == "X1" ? "A64CA825E11E554DDFA4FC334F835FD16A9FBD4A3FBA0BE53DF19723218EF78E"
+                : Game == "ThunderSlimer" ? "C4D3E2C79C8D39530CD3E79200F547407D6115C75E3FED31F0D3D8D0AC962838"
                 : Game == "VileLift" ? "7911E6C83E00B06885176F2553E6CBF4BE2FB1ED04BFEB880D66CE67066FCA91"
                 : Game == "X3"
                 ? "619A0BE73E2270FD246E8DE1A16F56C9849F25A554A190F1DE20301016A21F9C"
@@ -104,6 +118,7 @@
     </Task>
   </UsingTask>
   <ItemGroup>
+    <StageEffectGame Update="ThunderSlimer" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx" Object="ThunderSlimer" Package="X1" />
     <StageEffectGame Update="X1" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx" Object="ElectricDischarge" Package="X1" />
     <StageEffectGame Update="VileLift" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="VileLift" />
     <StageEffectGame Update="X2" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="MagneticScrap" />

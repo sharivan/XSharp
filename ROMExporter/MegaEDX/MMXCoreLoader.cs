@@ -916,6 +916,11 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
                             ExportBeeBlader(new Vector(info.xpos, info.ypos), info.eventSubId);
                             break;
                         }
+                        if (Type == 0 && Level == 6 && info.eventId == 3)
+                        {
+                            writer.AddEntity("miniboss_thunder_slimer", props);
+                            break;
+                        }
                         if (Type == 0 && info.eventId == 0x29)
                         {
                             props.KillOnOffscreen = (info.eventSubId & 0x80) == 0;

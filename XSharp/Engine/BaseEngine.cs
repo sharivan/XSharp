@@ -5210,7 +5210,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             Origin = origin
         });
 
-        entity.Place();
+        entity.Place(respawnable: false);
         return Entities.GetReferenceTo(entity);
     }
 

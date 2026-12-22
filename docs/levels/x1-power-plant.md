@@ -67,5 +67,7 @@ to compare the generated package, catalog and editable project. The
 managed tests cover the two route definitions, controller timing, slot
 failure, subpixels, reference bytes and image composition. The selector
 smoke uses actual map entities and advances the game with a controlled
-camera. This is a regional check. Complete PPU window behavior, the
-Thunder Slimer branch at $84:B110 and full movie parity remain unverified.
+camera. [Thunder Slimer](../bosses/encounters/X1-ThunderSlimer.md)
+covers the power-dependent branch at $84:B110, the bolt offset and
+the two room seals. Complete PPU window behavior and full movie parity
+remain unverified.

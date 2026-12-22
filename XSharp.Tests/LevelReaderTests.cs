@@ -177,6 +177,11 @@ public class LevelReaderTests : IDisposable
                 var sources = package.Entries["entities/entities.json"].EnumerateArray()
                     .Where(e => e.GetProperty("ClassName").GetString() == "env_electric_discharge").ToArray();
                 Assert.Equal(9, sources.Length);
+                var slimer = Assert.Single(package.Entries["entities/entities.json"].EnumerateArray(),
+                    e => e.GetProperty("ClassName").GetString() == "miniboss_thunder_slimer").GetProperty("Properties");
+                Assert.False(slimer.TryGetProperty("subid", out _));
+                Assert.Equal("3126", slimer.GetProperty("origin").GetProperty("x").GetString());
+                Assert.Equal("929", slimer.GetProperty("origin").GetProperty("y").GetString());
                 var lights = package.Entries["entities/entities.json"].EnumerateArray()
                     .Where(e => e.GetProperty("ClassName").GetString() == "env_power_plant_light")
                     .Select(e => e.GetProperty("Properties")).OrderBy(p => p.GetProperty("ActivationLeft").GetInt32()).ToArray();

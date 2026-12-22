@@ -707,6 +707,8 @@ internal static class Program
                 return CheckPauseEquipment((ScriptedLevelEngine) engine, capturePath, packagedEquipment);
             if (args.Contains("--buster-profile"))
                 return BusterProfileSmoke.Run(engine);
+            if (args.Contains("--thunder-slimer"))
+                return ThunderSlimerSmoke.Run(engine);
             if (args.Contains("--flame-pillar-native-audio"))
                 return FlamePillarAudioSmoke.Run(engine);
             if (args.Contains("--slidame-encounter"))

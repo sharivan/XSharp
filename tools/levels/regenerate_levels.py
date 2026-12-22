@@ -225,6 +225,10 @@ def validate_identity(entries, game, stage):
         if expected != actual:
             raise ValueError("Palette animation placements disagree with native events")
         if game == "X1" and stage == 6:
+            expected_room = sorted((e["x"], e["y"]) for e in native if e["type"] == 3 and e["id"] == 3)
+            rooms = [e["Properties"]["origin"] for e in entities if e["ClassName"] == "miniboss_thunder_slimer"]
+            if sorted((int(o["x"]), int(o["y"])) for o in rooms) != expected_room:
+                raise ValueError("X1/06 Thunder Slimer placement differs from the native event")
             expected_lights = sorted((e["x"], e["y"]) for e in native if e["type"] == 2 and e["id"] == 0x21)
             lights = [e["Properties"] for e in entities if e["ClassName"] == "env_power_plant_light"]
             actual_lights = sorted((int(p["origin"]["x"]), int(p["origin"]["y"])) for p in lights
@@ -283,7 +287,7 @@ def validate_identity(entries, game, stage):
                 if sum(e["ClassName"] == name for e in entities) != 1:
                     raise ValueError("Gator stage is missing its unique presentation controller: " + name)
     for entity in entities:
-        if entity["ClassName"] in ("enemy_gunvolt", "enemy_raybit", "enemy_axe_max", "enemy_aclanda", "enemy_scriver", "func_capsule_x1", "func_capsule_x3") or (
+        if entity["ClassName"] in ("miniboss_thunder_slimer", "enemy_gunvolt", "enemy_raybit", "enemy_axe_max", "enemy_aclanda", "enemy_scriver", "func_capsule_x1", "func_capsule_x3") or (
                 entity["ClassName"] == "func_capsule" and "Game" in entity["Properties"]):
             if any(k.lower() in ("id", "subid", "subtype") for k in entity["Properties"]):
                 raise ValueError("Reviewed placement leaked packed native fields")

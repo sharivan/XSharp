@@ -18,7 +18,7 @@
     <XSharpNativeAudioEmbedResources>true</XSharpNativeAudioEmbedResources>
   </PropertyGroup>
   <ItemGroup>
-    <StageEffectGame Include="X1" />
+    <StageEffectGame Include="X1;ThunderSlimer" />
   </ItemGroup>
   <Import Project="../build/StageEffectResources.targets" />
   <Import Project="../build/NativeAudioAssets.targets" />
