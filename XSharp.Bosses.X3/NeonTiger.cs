@@ -78,7 +78,7 @@ public sealed class NeonTiger : Boss
         if (player is not { Alive: true, Dying: false } || player.Health <= 0) return;
 
         var previous = Control.Phase;
-        var output = Control.Advance(new(player.Origin, Engine.Camera.LeftTop)
+        var output = Control.Advance(new(player.Origin, Engine.WorldCameraLeftTop)
         {
             AlreadyCleared = previous == Phase.Waiting && Engine.GameManager?.Context is CampaignContext campaign &&
                 (campaign.DefeatedMavericks.TryGetValue(SoundGame, out var stages) && stages.Contains(8) ||
@@ -120,12 +120,13 @@ public sealed class NeonTiger : Boss
 
         SyncPosition();
         if (output.Projectile is { } shot) NeonTigerShot.Launch(this, shot);
-        if (output.CheckPlayerContact)
+        if (Visible && output.CheckPlayerContact)
         {
             var victim = player.MountedVehicle ?? player;
             if (Contact.Overlaps(Origin, victim.Hitbox)) Hurt(victim, ContactDamage);
         }
-        Visible = Control.Phase >= Phase.Falling;
+        Visible = Control.Phase >= Phase.Falling &&
+            X3ProjectileWindow.Contains(Origin, Engine.WorldCameraLeftTop);
         if (Visible) SetCurrentAnimationByName("Body", Control.Pose);
         PaletteName = NeonTigerPalette.Body(Control, Engine.FrameCounter);
         Animating = false;
@@ -155,6 +156,7 @@ public sealed class NeonTiger : Boss
     {
         SyncPosition();
         column = byte.MaxValue;
+        if (!Visible) return (column, 0);
         X3BossProjectiles.OfferFirstShot(this, skipColumn12: Control.Flight);
         return (column, Control.Health - Health.Floor());
     }

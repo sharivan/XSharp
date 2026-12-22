@@ -94,7 +94,7 @@ public sealed class TunnelRhino : Boss, ICameraShakeSource
         bool held = player.EncounterHeld;
         var output = Control.Tick(new()
         {
-            Camera = Engine.Camera.LeftTop,
+            Camera = Engine.WorldCameraLeftTop,
             Player = player.Origin,
             RequestMusic = Consts.ENABLE_OST,
             AlreadyDefeated = previous == Phase.Room && Engine.GameManager?.Context is CampaignContext campaign &&
@@ -149,7 +149,8 @@ public sealed class TunnelRhino : Boss, ICameraShakeSource
             dust.Target.Spawn();
         }
         foreach (var drill in output.Drills) TunnelRhinoDrill.Launch(this, drill);
-        Visible = Control.State is not (Phase.Room or Phase.WaitForPlayer);
+        Visible = Control.State is not (Phase.Room or Phase.WaitForPlayer) &&
+            X3ProjectileWindow.Contains(Origin, Engine.WorldCameraLeftTop);
         if (Visible) SetCurrentAnimationByName("Body", Control.Frame);
         Animating = false;
         HitResponse = Control.State >= Phase.ChargeStart ? HitResponse.ACCEPT : HitResponse.IGNORE;
@@ -183,6 +184,7 @@ public sealed class TunnelRhino : Boss, ICameraShakeSource
     {
         SyncPosition();
         column = byte.MaxValue;
+        if (!Visible) return (column, 0);
         X3BossProjectiles.OfferFirstShot(this);
         int debit = Control.Health - Health.Floor();
         var player = Engine.Player;

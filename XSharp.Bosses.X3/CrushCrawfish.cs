@@ -88,7 +88,7 @@ public sealed class CrushCrawfish : Boss
 
         bool entering = Control.Mode == 0;
         bool holding = player.CaptureOwner == this;
-        var input = new CrushCrawfishInput(Engine.Camera.LeftTop, player.Origin)
+        var input = new CrushCrawfishInput(Engine.WorldCameraLeftTop, player.Origin)
         {
             RequestMusic = Consts.ENABLE_OST,
             AlreadyCleared = entering && Control.State == 0 &&
@@ -139,7 +139,8 @@ public sealed class CrushCrawfish : Boss
             dust.Target.Spawn();
         }
         if (Control.ProjectileCreated) CrushCrawfishShot.Launch(this);
-        Visible = Control.Mode == 2 || Control.State == 4;
+        Visible = (Control.Mode == 2 || Control.State == 4) &&
+            X3ProjectileWindow.Contains(Origin, Engine.WorldCameraLeftTop);
         if (Visible) SetCurrentAnimationByName("Body", Control.Pose);
         Animating = false;
         HitResponse = Control.Mode == 2 ? HitResponse.ACCEPT : HitResponse.IGNORE;
@@ -192,6 +193,7 @@ public sealed class CrushCrawfish : Boss
         SyncPosition();
         reflected = false;
         column = byte.MaxValue;
+        if (!Visible) return null;
         X3BossProjectiles.OfferFirstShot(this);
         int debit = Control.Health - Health.Floor();
         Contact.ResolvedHit? hit = reflected || debit > 0 ? new(column, (byte)debit, reflected) : null;

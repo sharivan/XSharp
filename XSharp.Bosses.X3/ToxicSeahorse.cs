@@ -80,7 +80,7 @@ public sealed class ToxicSeahorse : Boss
             Engine.GameManager?.Context is CampaignContext campaign &&
             (campaign.DefeatedMavericks.TryGetValue(SoundGame, out var stages) && stages.Contains(4) ||
              Engine.HasNativeStageExitWeapon(SoundGame, 4));
-        var input = new Body.Input(player.Origin.X.Floor(), Engine.Camera.LeftTop, Cleared: cleared,
+        var input = new Body.Input(player.Origin.X.Floor(), Engine.WorldCameraLeftTop, Cleared: cleared,
             EntryReady: player.Landed, FreeProjectiles: X3BossProjectiles.FreeSlots(),
             PaletteComplete: palette.Tick(Control), Terrain: Terrain);
         var result = Control.Step(input, NextRandom, ResolveWeapons);
@@ -114,9 +114,8 @@ public sealed class ToxicSeahorse : Boss
         SyncPosition();
         ToxicSeahorseProjectile.Launch(this, result.FirstShot);
         ToxicSeahorseProjectile.Launch(this, result.SecondShot);
-        var offset = Origin - Engine.Camera.LeftTop;
         Visible = (Control.Mode != 0 || Control.Action == 4) &&
-            offset.X.Floor() is >= -32 and < 288 && offset.Y.Floor() is >= -32 and < 256;
+            X3ProjectileWindow.Contains(Origin, Engine.WorldCameraLeftTop);
         if (Visible) SetCurrentAnimationByName("Body", Control.Pose);
         Animating = false;
         HitResponse = Control.Mode == 2 && Visible ? HitResponse.ACCEPT : HitResponse.IGNORE;

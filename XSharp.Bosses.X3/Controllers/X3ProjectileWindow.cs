@@ -2,7 +2,7 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Bosses.X3;
 
-/// <summary>X3 $02:D636. Each caller decides when to sample the window
+/// <summary>X3 $02:D636, shared by boss bodies and projectiles. Each caller decides when to sample the window
 /// and whether the current or preceding result enables contact.</summary>
 public static class X3ProjectileWindow
 {

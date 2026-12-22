@@ -4,6 +4,7 @@ using XSharp.Bosses.X3;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Players;
@@ -59,7 +60,28 @@ internal static class ToxicSeahorseSmoke
             !boss.Control.FacingRight && boss.Control.Velocity == new Vector(0, 3) &&
             boss.Control.Animation == 4 && boss.Control.Pose == 8 && boss.Control.FrameTime == 224,
             "Wrong entry origin, animation or speed.");
-        Advance(61);
+        // $13:E59A submits against the previous foreground scroll. Exercise
+        // the upper boundary while the body continues its descent offscreen.
+        var pulse = engine.Entities.Create<ScreenShake>(new
+        {
+            StartOnSpawn = true, Duration = (byte)6, Amplitude = new Vector(0, 16)
+        }).Target;
+        pulse.Spawn();
+        int visibleUpdates = 0, hiddenUpdates = 0;
+        for (int i = 1; i <= 8; i++)
+        {
+            int top = engine.WorldCameraLeftTop.Y.Floor();
+            Tick();
+            bool expected = boss.Origin.Y.Floor() >= top - 32;
+            Require(boss.Origin.Y == 992 + 3 * i && boss.Control.Animation == 4 &&
+                boss.Control.FrameTime == 224 - i && boss.Visible == expected && camera.LeftTop.Y == 1024,
+                $"Descent visibility mismatch at foreground Y={top}, visible={boss.Visible}.");
+            if (expected) visibleUpdates++;
+            else hiddenUpdates++;
+        }
+        Require(visibleUpdates > 0 && hiddenUpdates > 0, "Shake did not cross the top submission boundary.");
+        pulse.Kill();
+        Advance(53);
         Require(boss.Origin == new Vector(6344, 1175) && boss.Control.Substep == 2,
             "The entry probed solid terrain before passing camera Y + 152.");
         Until(() => boss.Control.Substep == 4, 8, "Seahorse missed the floor.");

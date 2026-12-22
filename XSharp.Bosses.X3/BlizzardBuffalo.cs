@@ -90,7 +90,7 @@ public sealed class BlizzardBuffalo : Boss, ICameraShakeSource
             return;
         }
 
-        var input = new Body.Input(Engine.Camera.LeftTop, player.Origin,
+        var input = new Body.Input(Engine.WorldCameraLeftTop, player.Origin,
             AlreadyCleared: Control.State == Phase.Waiting && Engine.GameManager?.Context is CampaignContext campaign &&
                 (campaign.DefeatedMavericks.TryGetValue(SoundGame, out var cleared) && cleared.Contains(2) ||
                  Engine.HasNativeStageExitWeapon(SoundGame, 2)),
@@ -129,11 +129,12 @@ public sealed class BlizzardBuffalo : Boss, ICameraShakeSource
         if (result.Shake) shake.Begin(40, 2, 1);
         shake.Advance();
         SyncPosition();
+        bool wasVisible = Visible;
         Visible = Control.Visible;
         SetCurrentAnimationByName("Body", Control.Frame);
         Animating = false;
         HitResponse = Visible && Control.State >= Phase.WaitingForAction ? HitResponse.ACCEPT : HitResponse.IGNORE;
-        if (Visible && Control.State is >= Phase.WaitingForAction and not (Phase.Carrying or Phase.ReleasedRun) &&
+        if (wasVisible && Control.State is >= Phase.WaitingForAction and not (Phase.Carrying or Phase.ReleasedRun) &&
             !result.UnlockPlayer && !acceptedHit && ContactDamage > 0 && Contact.Overlaps(Origin, player.Hitbox))
             Hurt(player, ContactDamage);
     }

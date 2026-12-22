@@ -159,9 +159,7 @@ public sealed class BlizzardBuffaloControl
         }
 
         // $02:D636 and $04:B94A run after state dispatch, even when the selector changed.
-        int x = Origin.X.Floor() - input.Camera.X.Floor();
-        int y = Origin.Y.Floor() - input.Camera.Y.Floor();
-        Visible = x is >= -32 and < 288 && y is >= -32 and < 256;
+        Visible = X3ProjectileWindow.Contains(Origin, input.Camera);
         TickPose();
         return result;
     }

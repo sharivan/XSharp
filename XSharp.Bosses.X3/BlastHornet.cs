@@ -103,7 +103,7 @@ public sealed class BlastHornet : Boss
             player.StopMoving();
         }
 
-        var input = new Body.Input(Engine.Camera.LeftTop, player.Origin, clock, Level: Engine.CurrentStage,
+        var input = new Body.Input(Engine.WorldCameraLeftTop, player.Origin, clock, Level: Engine.CurrentStage,
             AlreadyCleared: Control.State == Phase.Waiting && Engine.GameManager?.Context is CampaignContext campaign &&
                 (campaign.DefeatedMavericks.TryGetValue(SoundGame, out var cleared) && cleared.Contains(1) ||
                  Engine.HasNativeStageExitWeapon(SoundGame, 1)),
@@ -172,9 +172,10 @@ public sealed class BlastHornet : Boss
     {
         SyncPosition();
         // $39:9D28 and $02:E77A initialize the two scripts without drawing them.
-        Visible = !initializing && Control.State >= Phase.Delay;
+        Visible = !initializing && Control.State >= Phase.Delay &&
+            X3ProjectileWindow.Contains(Origin, Engine.WorldCameraLeftTop);
         HitResponse = InCombat && !Control.Gravity.Active ? HitResponse.ACCEPT : HitResponse.IGNORE;
-        if (!Visible) return;
+        if (initializing || Control.State < Phase.Delay) return;
         SetCurrentAnimationByName("Body", BlastHornetPose.BodyFrame(Control.Animation, Control.AnimationAge));
         Animating = false;
         if (wings)
@@ -242,6 +243,7 @@ public sealed class BlastHornet : Boss
     private void ResolveContacts()
     {
         SyncPosition();
+        if (!Visible) return;
         HitResponse = HitResponse.ACCEPT;
         var player = Engine.Player;
         var before = Health;

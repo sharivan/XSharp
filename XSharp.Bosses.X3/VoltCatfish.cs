@@ -85,7 +85,7 @@ public sealed class VoltCatfish : Boss, ICameraShakeSource
         var player = Engine.Player;
         if (player is not { Alive: true, Dying: false } || player.Health <= 0) return;
         var previous = Control.Phase;
-        var input = new VoltCatfishInput(Engine.Camera.LeftTop, player.Origin.X.Floor())
+        var input = new VoltCatfishInput(Engine.WorldCameraLeftTop, player.Origin.X.Floor())
         {
             AlreadyCleared = previous == Phase.WaitForRoom &&
                 Engine.GameManager?.Context is CampaignContext campaign &&
@@ -137,7 +137,8 @@ public sealed class VoltCatfish : Boss, ICameraShakeSource
         for (int i = 0; i < Control.ProjectileCount; i++)
             if (!VoltCatfishShot.Launch(this, Control.Projectile, Control.ProjectileIndex(i))) break;
 
-        Visible = Control.Phase is >= Phase.Drop and < Phase.Defeated;
+        Visible = Control.Phase is >= Phase.Drop and < Phase.Defeated &&
+            X3ProjectileWindow.Contains(Origin, Engine.WorldCameraLeftTop);
         if (Visible) SetCurrentAnimationByName("Body", Control.Pose);
         Animating = false;
         HitResponse = InCombat ? HitResponse.ACCEPT : HitResponse.IGNORE;
@@ -175,6 +176,7 @@ public sealed class VoltCatfish : Boss, ICameraShakeSource
         SyncPosition();
         reflected = false;
         column = byte.MaxValue;
+        if (!Visible) return null;
         X3BossProjectiles.OfferFirstShot(this, Control.Airborne);
         int debit = Control.Health - Health.Floor();
         if (reflected || debit > 0)

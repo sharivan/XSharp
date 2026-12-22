@@ -95,7 +95,7 @@ public sealed class GravityBeetle : Boss, ICameraShakeSource
         }
 
         var phase = Control.State;
-        var input = new Body.Input(player.Origin, Engine.Camera.LeftTop, PlayerGrounded: player.Landed,
+        var input = new Body.Input(player.Origin, Engine.WorldCameraLeftTop, PlayerGrounded: player.Landed,
             PaletteRestored: dashPalette.Tick(phase), FrameCounter: (byte)Engine.FrameCounter,
             Draw: NextRandom, Terrain: Terrain, DashProbe: CanCapture);
         var result = Control.Tick(Projectiles.Prepare(input), ResolveWeapons);
@@ -124,12 +124,14 @@ public sealed class GravityBeetle : Boss, ICameraShakeSource
         shake.Advance();
         bool captured = Projectiles.Launch(this, result.Shot) && result.Shot?.Kind == Body.ShotKind.DashContact;
         SyncPosition();
+        bool wasVisible = Visible;
         int frame = GravityBeetlePose.BodyFrame(Control);
-        Visible = frame >= 0;
+        Visible = frame >= 0 &&
+            X3ProjectileWindow.Contains(Origin, Engine.WorldCameraLeftTop);
         if (Visible) SetCurrentAnimationByName("Body", frame);
         Animating = false;
         HitResponse = InCombat ? HitResponse.ACCEPT : HitResponse.IGNORE;
-        if (result.CheckPlayerContact && !captured &&
+        if (wasVisible && result.CheckPlayerContact && !captured &&
             !player.IsCaptured && Contact.Overlaps(Origin, Control.DashShape, player.Hitbox))
             Hurt(player, ContactDamage);
     }
@@ -167,6 +169,7 @@ public sealed class GravityBeetle : Boss, ICameraShakeSource
     private void ResolveWeapons()
     {
         SyncPosition();
+        if (!Visible) return;
         HitResponse = HitResponse.ACCEPT;
         foreach (var actor in Engine.Entities)
         {
