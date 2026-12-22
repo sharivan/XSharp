@@ -373,9 +373,9 @@ public sealed class GansekiMine : ContentEnemy, IX3WeaponTarget
 
     private void Replace()
     {
-        if (Engine.Entities.Count < Consts.MAX_ENTITIES)
+        if (CameraEventSpawner.TryCreateX3Enemy(placement, out GansekiMine next))
         {
-            GansekiMine next = Engine.Entities.Create<GansekiMine>(new { Origin = placement, Deployment });
+            next.Deployment = Deployment;
             // Transfer the placement so that the old slot cannot also proximity-respawn.
             if (SpawnOnNear)
             {

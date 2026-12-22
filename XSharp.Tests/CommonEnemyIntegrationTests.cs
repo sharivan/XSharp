@@ -808,7 +808,7 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         // Require the actual bullet or payload even if an attachment or
         // muzzle puff was allocated first.
         bool IsAttack(Sprite candidate) => candidate != enemy &&
-            candidate is not (Player or XSharp.Enemies.X3.GansekiCarrierAttachment or
+            candidate is not (Player or XSharp.Enemies.X3.GansekiCarrierAttachment or XSharp.Enemies.X3.GansekiCarrierExhaust or
                 XSharp.Enemies.X3.MetaCapsuleMount or XSharp.Enemies.X3.VictoroidArmor or
                 XSharp.Enemies.X3.HelitRotor or XSharp.Enemies.X3.X3MovementTrail);
         for (int i = 0; i < 360 && !engine.Entities.OfType<Sprite>().Any(IsAttack); i++)

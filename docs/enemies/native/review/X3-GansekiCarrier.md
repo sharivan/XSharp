@@ -31,6 +31,57 @@ The moving variant competes with that attachment. $08:CA72 submits before the
 timer test. A missed draw does not cancel a shot. $08:CB04 releases the record
 on the following dispatch. `X3CarrierVictoroidSlotTests` checks the two variants,
 zero through two available records, failed launches, retraction and cleanup.
-These are controller tests. Original video and the trailing effects remain open.
 
-The focused GansekiCarrier regressions cover the placement branches, mine and rock tracking, the 71/72 release boundary, impact, all rock blink counts, turn and firing boundaries, recoil poses, reloads, projectile expiry and wall contact, descent, ascent and replacement. Terrain uses engine point probes. Cargo slot pressure, contact and weapon responses, exact attachment alignment, exhaust, debris, drops and full-scene parity remain unverified.
+## Carried actors, exhaust and defeat
+
+- $3C:AF1B, $3C:AF4D and $3C:AF75 request a fresh enemy record via
+  $02:D8A7. In original-slot mode, the rock, mine and next dive compete
+  with map actors for 15 records. $3C:B178 writes only the integer X and Y
+  of the cargo. The allocated record retains its own subpixels.
+- A patrol that cannot load the cargo uses the empty branch. A dive needs
+  the mine, the projectile-pool mount and the small effect in that order.
+  A failed request aborts the dive. $07:CA07 checks for both the owner and
+  its +3E link. The rock instead checks the owner's mode at $02:E549.
+- $3C:B027 requests small effect 1E. $02:F730 checks the owner link and
+  uses selector 0D ($3F:A3C7). The existing assembly cycles through frames
+  16 through 21 every two ticks per pose. $02:F78C follows the carrier
+  until +3E changes to 1 at the start of the hover. That pass sets upward
+  speed to 3. The following pass moves the exhaust. Loss of the owner
+  suppresses display and the next dispatch releases the effect.
+- $06:E392 selects contact damage 4, HP 12 and receiver 02. A lethal hit
+  sets owner mode 04 before the next body dispatch. The payload can read
+  the signal before the explosion. $3C:ACBF calls $02:D96D four times.
+  Each request consumes a random orientation, even for the skipped FF
+  entries at $06:A773. Only selectors 11 and 12 emit parts (frames 25
+  and 26). Row 4 supplies the default drop, with overrides 7/8 from
+  $06:BC26. In a silent retirement no drop or shatter is requested.
+
+## Existing atlas checks
+
+The X3/00 load set 4 records at $08:88C8 and $08:88D4 bind graphics
+31 (mine, palette 92) and 8A (carrier, palette 16E). $08:8D04 binds
+the same carrier resources on X3/07 set 0. $08:8F44 binds the same
+mine resources on X3/10 set 7. GansekiArtTests compares the 27 carrier
+and 14 mine poses with the local USA ROM in each corresponding context.
+The checks use the existing PNGs, frame rectangles, origins and palettes,
+including the exhaust, smoke and destruction fragments. They sample the
+original part list with flips and transparent indices at every pixel.
+They do not render a new atlas or measure the PPU submission order.
+
+## Regression coverage and limits
+
+The focused cases exercise patrol and gun branches, the 71/72 rock boundary,
+rock blinking, turns, reloads, shot lifetime and impact, exhaust animation
+and detachment, allocation failures, subpixel retention, release, damage,
+fragment poses and drop selection. The muted X3/00 smoke test uses checkpoint
+2 and approaches (5760,584) through the camera event scanner. It checks
+carrier position, velocity, poses and exhaust through ascent, mine tracking
+and release, and the successor. The first pass reaches the target row on
+update 49, signals release on 50 and shows the first free movement on 51.
+Both normal and original-slot modes are exercised.
+
+These counts are regression expectations in XSharp. A synchronized original
+movie including invisible entities, reused low-slot scheduling, rendered
+attachment alignment and exhaust timing has yet to be compared. Patrol
+terrain still uses engine point probes. The rock sheet has not been
+pixel-checked against the original.

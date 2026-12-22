@@ -252,6 +252,8 @@ internal static class Program
             if (args.Contains("--ride-armor-station"))
                 return LevelAnimationSmoke.RunStation(engine, keys => ((ScriptedLevelEngine)engine).Input = keys,
                     callback => ((ScriptedLevelEngine)engine).BeforePresent = callback, capturePath);
+            if (args.Contains("--ganseki-carrier"))
+                return LevelAnimationSmoke.RunGansekiCarrier(engine);
             if (args.Contains("--ganseki-mine"))
                 return LevelAnimationSmoke.RunGansekiMine(engine);
             if (args.Contains("--drimole-w"))

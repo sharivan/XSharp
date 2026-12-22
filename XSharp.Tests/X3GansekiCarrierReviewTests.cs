@@ -2,6 +2,8 @@ using XSharp.Enemies.Common;
 using XSharp.Enemies.X3;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
@@ -37,6 +39,177 @@ public partial class CommonEnemyIntegrationTests
             sprite.DoFrame();
             sprite.PostThink();
         }
+    }
+
+    private XSharp.Engine.Parity.ContentObjectSlotPool ReserveCarrierRecords(int free, bool effects = false)
+    {
+        var pool = effects ? SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool
+            : CameraEventSpawner.X3EnemySlots.Pool;
+        int count = pool.FreeCount;
+        for (int i = 0; i < count; i++) Assert.True(pool.TryAllocate(3000 + i, out _));
+        for (int i = count - free; i < count; i++) pool.Release(3000 + i, (0.25, 0.75));
+        return pool;
+    }
+
+    [Theory]
+    [InlineData(0, 1, 1)]
+    [InlineData(1, 0, 1)]
+    [InlineData(1, 1, 0)]
+    public void GansekiCarrierDiveNeedsCargoMountAndExhaust(int actors, int mounts, int effects)
+    {
+        var shots = EnableX3ProjectileSlots(mounts);
+        var enemies = ReserveCarrierRecords(actors);
+        var particles = ReserveCarrierRecords(effects, true);
+        var carrier = PrepareGansekiCarrier(4);
+        StepGansekiCarrier(carrier);
+        Assert.True(carrier.MarkedToRemove);
+        Assert.Equal(actors, enemies.FreeCount);
+        Assert.Equal(effects, particles.FreeCount);
+        Assert.DoesNotContain(engine.Entities.OfType<GansekiMine>(), m => !m.MarkedToRemove);
+        if (actors == 0) Assert.Equal(mounts, shots.FreeCount);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void GansekiCarrierMissingCargoUsesEmptyPatrolWithoutMount(int mode)
+    {
+        var shots = EnableX3ProjectileSlots(1);
+        ReserveCarrierRecords(0);
+        var carrier = mode == 0 ? PrepareGansekiCarrier(0) : PrepareLoadedRockCarrier(targetY: 110);
+        Assert.Empty(engine.Entities.OfType<GansekiMine>());
+        Assert.Empty(engine.Entities.OfType<GansekiCarrierRock>());
+        Assert.Equal(1, shots.FreeCount);
+        Assert.Equal(4, carrier.CurrentAnimation.CurrentFrame);
+        StepGansekiCarrier(carrier, 2);
+        Assert.Equal((FixedSingle)129, carrier.Origin.X);
+        Assert.False(carrier.MarkedToRemove);
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(1)]
+    public void GansekiCarrierTracksTheMineWithItsOwnFractionsUntilRelease(int direction)
+    {
+        EnableX3ProjectileSlots(1);
+        var enemies = ReserveCarrierRecords(1);
+        var carrier = PrepareGansekiCarrier(4, direction < 0 ? 64 : 200);
+        StepGansekiCarrier(carrier);
+        CompleteSpawns();
+        var mine = Assert.Single(engine.Entities.OfType<GansekiMine>());
+        Assert.False(enemies.HasFree);
+        for (int i = 0; i <= 48; i++)
+        {
+            if (i != 0) StepGansekiCarrier(carrier);
+            StepGansekiCarrier(mine);
+            Assert.Equal(carrier.Origin.RoundToFloor() + new Vector(0.25, 16.75), mine.Origin);
+            Assert.Equal(Vector.NULL_VECTOR, mine.Velocity);
+            Assert.Equal(0, mine.CurrentAnimation.CurrentFrame);
+        }
+        var release = mine.Origin;
+        StepGansekiCarrier(carrier);
+        StepGansekiCarrier(mine);
+        Assert.Equal(release, mine.Origin);
+        Assert.Equal(new Vector(direction * 2.5, -0.5), mine.Velocity);
+        carrier.Kill();
+        StepGansekiCarrier(mine);
+        Assert.Equal(release + new Vector(direction * 2.5, -0.25), mine.Origin);
+        Assert.False(enemies.HasFree);
+        mine.Kill();
+        Assert.Equal(1, enemies.FreeCount);
+    }
+
+    [Fact]
+    public void GansekiCarrierDiveCannotReuseItsCargoSlotForTheNextPass()
+    {
+        EnableX3ProjectileSlots();
+        var enemies = ReserveCarrierRecords(1);
+        var carrier = PrepareGansekiCarrier(4);
+        StepGansekiCarrier(carrier);
+        CompleteSpawns();
+        StepGansekiCarrier(carrier, 161);
+        Assert.True(carrier.MarkedToRemove);
+        Assert.Single(engine.Entities.OfType<GansekiCarrier>());
+        Assert.False(enemies.HasFree);
+    }
+
+    [Fact]
+    public void GansekiCarrierExhaustLoopsTracksAndDetachesOnHover()
+    {
+        EnableX3ProjectileSlots();
+        var particles = ReserveCarrierRecords(1, true);
+        var carrier = PrepareGansekiCarrier(0);
+        CompleteSpawns();
+        var jet = Assert.Single(engine.Entities.OfType<GansekiCarrierExhaust>());
+        Assert.False(particles.HasFree);
+        Assert.False(jet.CheckTouchingEntities);
+        for (int i = 0; i < 25; i++)
+        {
+            Assert.Equal(16 + i % 12 / 2, jet.CurrentAnimation.CurrentFrame);
+            Assert.Equal(carrier.Origin.RoundToFloor() + new Vector(0.25, 0.75), jet.Origin);
+            Assert.Equal(carrier.Direction, jet.Direction);
+            StepGansekiCarrier(carrier);
+            StepGansekiCarrier(jet);
+        }
+        Assert.Single(engine.Entities.OfType<GansekiMine>()).Kill();
+        for (int i = 0; i < 25; i++)
+        {
+            StepGansekiCarrier(carrier);
+            StepGansekiCarrier(jet);
+            Assert.Equal(Vector.NULL_VECTOR, jet.Velocity);
+        }
+        Vector last = jet.Origin;
+        StepGansekiCarrier(carrier);
+        StepGansekiCarrier(jet);
+        Assert.Equal(last, jet.Origin);
+        Assert.Equal(new Vector(0, -3), jet.Velocity);
+        StepGansekiCarrier(jet);
+        Assert.Equal(last - (0, 3), jet.Origin);
+        carrier.Kill();
+        StepGansekiCarrier(jet);
+        Assert.False(jet.Visible);
+        Assert.False(particles.HasFree);
+        StepGansekiCarrier(jet);
+        Assert.Equal(1, particles.FreeCount);
+    }
+
+    [Theory]
+    [InlineData(2, typeof(SmallHealthRecover))]
+    [InlineData(13, typeof(BigHealthRecover))]
+    [InlineData(7, typeof(BigAmmoRecover))]
+    public void GansekiCarrierLethalShotReleasesMineBeforeDestruction(int column, Type item)
+    {
+        var carrier = PrepareGansekiCarrier(0);
+        PrepareEnemyExplosion();
+        PrepareDropSheet(item);
+        CompleteSpawns();
+        var mine = Assert.Single(engine.Entities.OfType<GansekiMine>());
+        var hit = new GansekiMineAttack(OriginalGame.X3, (byte)column) { Alive = true };
+        var normal = new GansekiMineAttack(OriginalGame.X3, 0);
+        Assert.Equal((FixedSingle)3, carrier.ResolvePersistentWeaponDamage(normal, 1));
+        Assert.Equal((FixedSingle)0, carrier.ResolvePersistentWeaponDamage(normal, 0));
+        if (column == 7) carrier.Health = 9;
+        hit.Hurt(carrier, 1);
+        Assert.False(carrier.MarkedToRemove);
+        Assert.Equal((FixedSingle)0, carrier.ContactDamage);
+        StepGansekiCarrier(mine);
+        Assert.True(mine.CheckCollisionWithWorld);
+        Assert.Equal(Vector.NULL_VECTOR, mine.Velocity);
+        Assert.Empty(engine.Entities.OfType<X3ShatterPiece>());
+        engine.RNG.UpdateSeed(303);
+        StepGansekiCarrier(carrier);
+        Assert.True(carrier.MarkedToRemove);
+        Assert.False(mine.MarkedToRemove);
+        Assert.Equal(159, engine.RNG.Value & 255);
+        var parts = engine.Entities.OfType<X3ShatterPiece>().OrderBy(x => x.Index).ToArray();
+        Assert.Equal(2, parts.Length);
+        foreach (var part in parts)
+        {
+            part.NotifySpawn();
+            part.PostSpawn();
+        }
+        Assert.Equal(new[] { 25, 26 }, parts.Select(p => p.CurrentAnimation.CurrentFrame).ToArray());
+        Assert.IsType(item, Assert.Single(engine.Entities.OfType<Item>()));
     }
 
     [Fact]

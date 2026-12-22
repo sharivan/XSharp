@@ -134,7 +134,7 @@ public sealed class GansekiCarrierAttachment : ContentEnemy, INativeProjectileCo
     protected override void UpdateController()
     {
         if (!X3ProjectileSlots.BeginPass(this, CameraEventSlotAddress, retiring)) return;
-        if (Owner?.Target is not { Alive: true, MarkedToRemove: false })
+        if (Owner?.Target is not { Alive: true, MarkedToRemove: false, Defeated: false })
         {
             X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
             return;

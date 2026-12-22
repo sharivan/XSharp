@@ -471,6 +471,64 @@ internal static class LevelAnimationSmoke
         return 0;
     }
 
+    internal static int RunGansekiCarrier(BaseEngine engine)
+    {
+        for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
+        engine.Camera.FocusOn = null!;
+        engine.NoCameraConstraints = true;
+        var player = engine.Player;
+        player.NoClip = player.GodMode = true;
+        // Checkpoint 2 avoids the intro's scripted camera. Cross the
+        // placement at (5760,584), then stay put through one complete dive.
+        for (int i = 0; i <= 185; i++)
+        {
+            int cx = System.Math.Min(5760, 5456 + 8 * i);
+            engine.Camera.SetOrigin((cx, 536), false);
+            player.Origin = (cx - 48, 536);
+            BaseEngine.RunSingleFrame();
+            var body = engine.Entities.OfType<XSharp.Enemies.X3.GansekiCarrier>().SingleOrDefault(e => e.Alive);
+            if (i < 23 || i == 184)
+            {
+                Require(body is null, $"Unexpected active carrier on tick {i}.");
+                continue;
+            }
+            if (i == 185)
+            {
+                // A reused slot can retain fractional coordinates.
+                Require(body is { ControllerAge: 1 } && body.Origin.RoundToFloor() == new Vector(5810, 440),
+                    "Missing second pass at the original anchor.");
+                continue;
+            }
+            int age = i - 22;
+            Require(body?.ControllerAge == age, $"Missing carrier update {age}.");
+            var jet = engine.Entities.OfType<XSharp.Enemies.X3.GansekiCarrierExhaust>().Single(e => e.Alive);
+            int frame = System.Math.Clamp((age - 50) / 6, 0, 4);
+            Require(body!.CurrentAnimation.CurrentFrame == frame &&
+                jet.CurrentAnimation.CurrentFrame == 16 + (age - 1) % 12 / 2 &&
+                jet.Origin == body.Origin.RoundToFloor(), $"Unexpected carrier or exhaust pose on update {age}.");
+            int descent = System.Math.Min(48, age - 1);
+            int ascent = System.Math.Max(0, age - 75);
+            var expected = new Vector(5810 - (descent + ascent) * 0.5, 440 + descent * 3 - ascent * (767.0 / 256));
+            Require(body.Origin == expected && body.Velocity == new Vector(-0.5, age < 50 ? 3 : -767.0 / 256),
+                $"Carrier update {age} at {body.Origin} with {body.Velocity}, expected {expected}.");
+            if (age is < 2 or > 74) continue;
+            var mine = engine.Entities.OfType<XSharp.Enemies.X3.GansekiMine>().Single(e =>
+                e.Alive && e.Deployment == XSharp.Enemies.X3.GansekiMineDeployment.CarriedLeft);
+            int flight = System.Math.Max(0, age - 50);
+            Require(mine.CurrentAnimation.CurrentFrame == (age < 50 ? 0 : ((flight + 1) / 4) % 4),
+                $"Unexpected mine spin on carrier update {age}.");
+            if (age <= 50)
+                Require(mine.Origin == expected.RoundToFloor() + (0, 16) &&
+                    mine.Velocity == (age < 50 ? Vector.NULL_VECTOR : new Vector(-2.5, -0.5)),
+                    $"Incorrect attachment or release at update {age}, mine {mine.Origin} with {mine.Velocity}.");
+            else if (age == 51)
+                Require(mine.Origin == new Vector(5783.5, 599.75) && mine.Velocity == new Vector(-2.5, -0.25),
+                    $"Unexpected first free flight at {mine.Origin} with {mine.Velocity}.");
+        }
+        Console.WriteLine("Ganseki Carrier: dive, payload, exhaust, release, ascent and replacement verified.");
+        return 0;
+    }
+
     internal static int RunGansekiMine(BaseEngine engine)
     {
         for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();

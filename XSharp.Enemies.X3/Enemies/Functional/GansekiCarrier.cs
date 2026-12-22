@@ -4,6 +4,7 @@ using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -16,7 +17,7 @@ public enum GansekiCarrierDeployment
 }
 
 /// <summary>X3 event $35, $3C:AB43. The patrol and the diving pass carry different mines.</summary>
-public sealed class GansekiCarrier : ContentEnemy
+public sealed class GansekiCarrier : ContentEnemy, IX3WeaponTarget
 {
     public static EnemyDefinition Data { get; } = new(typeof(GansekiCarrier),
         new(EnemyMotion.Fly, EnemyAttack.Spawn, Health: 12, Damage: 4,
@@ -52,14 +53,24 @@ public sealed class GansekiCarrier : ContentEnemy
     private EntityReference<Enemy> cargo;
     private EntityReference<GansekiCarrierAttachment> attachment;
     private Vector anchor;
+    internal bool ExhaustDetached { get; private set; }
     private int age, timer, animationTick;
     private bool longReload, firstPatrolShot, stationaryShot;
+    private byte dropRow;
+    internal bool Defeated { get; private set; }
+
+    public override bool OwnsPlayerCollisionPass => true;
+    public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
+    bool IX3WeaponTarget.Submitted => Visible;
+    bool IX3WeaponTarget.ActiveForTargeting => Visible && !Defeated && !MarkedToRemove;
 
     [Precache]
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
         Engine.CallPrecacheAction<GansekiCarrierAttachment>();
+        Engine.CallPrecacheAction<GansekiCarrierExhaust>();
+        Engine.CallPrecacheAction<GansekiCarrierFragment>();
         Engine.CallPrecacheAction<GansekiCarrierShot>();
         Engine.CallPrecacheAction<GansekiCarrierRock>();
     }
@@ -75,6 +86,8 @@ public sealed class GansekiCarrier : ContentEnemy
     {
         base.OnSpawn();
         anchor = Origin;
+        Defeated = ExhaustDetached = false;
+        dropRow = 4;
         attachment = null;
         cargo = null;
         age = timer = animationTick = 0;
@@ -98,19 +111,16 @@ public sealed class GansekiCarrier : ContentEnemy
                 Pose(0);
                 break;
             case GansekiCarrierDeployment.MinePatrol:
-                if (LoadMine(GansekiMineDeployment.CarriedDrop)) Attach(11);
+                LoadMine(GansekiMineDeployment.CarriedDrop);
                 BeginPatrol();
                 break;
             case GansekiCarrierDeployment.RockPatrol:
                 // $3C:ABB9 branches to the empty patrol if the rock slot is unavailable.
                 if (Engine.GetSpriteSheetByName(nameof(GansekiCarrierRock)) != null &&
-                    Engine.Entities.Count < Consts.MAX_ENTITIES - 8)
+                    CameraEventSpawner.TryCreateX3Enemy(PayloadOrigin, out GansekiCarrierRock rock))
                 {
-                    var rock = Engine.Entities.Create<GansekiCarrierRock>().Target;
-                    rock.Origin = PayloadOrigin;
                     rock.Spawn();
                     cargo = Engine.Entities.GetReferenceTo<Enemy>(rock);
-                    Attach(12);
                 }
                 BeginPatrol();
                 break;
@@ -149,6 +159,10 @@ public sealed class GansekiCarrier : ContentEnemy
 
     private void BeginPatrol()
     {
+        // $07:CA07 requires the owner's +3E link even before release.
+        // The rock checks the owner mode instead ($02:E549).
+        if (!GansekiCarrierExhaust.Start(this) && cargo?.Target is GansekiMine mine) mine.Kill();
+        if (cargo is not null) Attach(Deployment == GansekiCarrierDeployment.RockPatrol ? 12 : 11);
         phase = Phase.Patrol;
         Velocity = (HalfSpeed(), 0);
         timer = 256; // Empty patrol decrements an initially zero byte.
@@ -177,9 +191,10 @@ public sealed class GansekiCarrier : ContentEnemy
 
     private bool LoadMine(GansekiMineDeployment mode)
     {
-        if (SpawnChild(typeof(GansekiMine), PayloadOrigin) is not GansekiMine mine)
+        if (!CameraEventSpawner.TryCreateX3Enemy(PayloadOrigin, out GansekiMine mine))
             return false;
         mine.Deployment = mode;
+        mine.Spawn();
         cargo = Engine.Entities.GetReferenceTo<Enemy>(mine);
         return true;
     }
@@ -189,13 +204,28 @@ public sealed class GansekiCarrier : ContentEnemy
         Origin += Velocity;
         if (cargo?.Target is not { MarkedToRemove: false } child || !(child.Alive || child.Spawning))
             return false;
-        child.Origin = PayloadOrigin;
+        // $3C:B178 copies only +05 and +08. Fractions belong to the cargo slot.
+        child.Origin = PayloadOrigin + (child.Origin - child.Origin.RoundToFloor());
         return true;
     }
 
     protected override void UpdateController()
     {
         age++;
+        if (Defeated)
+        {
+            Defeated = false;
+            Break();
+            return;
+        }
+        // $3C:AC70 submits before movement. The dive can start and end
+        // beyond the draw window, whereas patrols and guns retire there.
+        Visible = X3ProjectileSlots.InDrawWindow(Origin);
+        if (!Visible && KillOnOffscreen && Deployment != GansekiCarrierDeployment.Dive)
+        {
+            RetireForProximity();
+            return;
+        }
         switch (phase)
         {
             case Phase.Patrol:
@@ -213,6 +243,8 @@ public sealed class GansekiCarrier : ContentEnemy
                 else
                 {
                     Velocity = Vector.NULL_VECTOR;
+                    // Owner +3E changes from the exhaust record address to 1.
+                    ExhaustDetached = true;
                     phase = Phase.Hover;
                     timer = 48;
                 }
@@ -230,7 +262,8 @@ public sealed class GansekiCarrier : ContentEnemy
                 break;
             case Phase.LoadDive:
                 if (LoadMine(Direction == Direction.RIGHT
-                    ? GansekiMineDeployment.CarriedRight : GansekiMineDeployment.CarriedLeft) && Attach(11))
+                    ? GansekiMineDeployment.CarriedRight : GansekiMineDeployment.CarriedLeft) && Attach(11)
+                    && GansekiCarrierExhaust.Start(this))
                     phase = Phase.Descend;
                 else
                     Kill();
@@ -254,24 +287,26 @@ public sealed class GansekiCarrier : ContentEnemy
                     phase = Phase.Replace;
                 break;
             case Phase.Replace:
-                if (Engine.Entities.Count < Consts.MAX_ENTITIES - 8)
+                // $3C:AF4D requests a fresh record before freeing this one.
+                if (CameraEventSpawner.TryCreateX3Enemy(anchor, out GansekiCarrier successor))
                 {
-                    var successor = Engine.Entities.Create<GansekiCarrier>(new
-                    {
-                        Origin = anchor, Deployment = GansekiCarrierDeployment.Dive
-                    }).Target;
+                    successor.Deployment = GansekiCarrierDeployment.Dive;
                     successor.Spawn();
                 }
                 Kill();
                 break;
         }
 
+        if (MarkedToRemove) return;
+        if (Visible && OwnsWeaponCollisionPass) CheckOriginalWeapons();
+        if (Defeated || MarkedToRemove) return;
         // $3C:B160 runs after body movement, including the turning update.
-        if (!MarkedToRemove && attachment?.Target is { MarkedToRemove: false } mount)
+        if (attachment?.Target is { MarkedToRemove: false } mount)
         {
             mount.Origin = Origin.RoundToFloor() + (mount.Origin - mount.Origin.RoundToFloor());
             mount.Direction = Direction;
         }
+        if (Visible) X3EnemyContact.CheckPlayer(this, Hitbox);
     }
 
     private void Patrol()
@@ -366,6 +401,7 @@ public sealed class GansekiCarrier : ContentEnemy
         // $3F:A312 selectors 5, 6, 7, four ticks per frame.
         if (stationaryShot)
             return recoil == 0 ? 4 : 8 + recoil;
+        if (cargo is null) return recoil == 0 ? 4 : 8 + recoil;
         return Deployment switch
         {
             GansekiCarrierDeployment.MinePatrol => recoil == 0 ? 0 : 4 + recoil,
@@ -412,6 +448,32 @@ public sealed class GansekiCarrier : ContentEnemy
         Origin += Velocity;
     }
 
+    // $06:E392 selects receiver 02. $3C:ACA9 sets mode 04 now,
+    // so a child running later this frame sees the owner's defeat.
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        X3EnemyDamage.TryReceiver02(attacker, damage, out var value) ? value : base.GetWeaponDamage(attacker, damage);
+
+    protected override void OnTakeDamagePost(Sprite attacker, FixedSingle damage)
+    {
+        base.OnTakeDamagePost(attacker, damage);
+        if (damage <= 0 || Health > 0) return;
+        Defeated = true;
+        HitResponse = HitResponse.IGNORE;
+        ContactDamage = 0;
+        dropRow = X3WeaponDrops.SelectRow(attacker, 4);
+        ReleasePayload();
+    }
+
+    protected override bool OnBreak() => !Defeated && base.OnBreak();
+
+    protected override void OnExplode()
+    {
+        GansekiCarrierFragment.Emit(this);
+        base.OnExplode();
+    }
+
+    protected override void DropItems() => X3WeaponDrops.Roll(Engine, Origin, dropRow);
+
     protected override void OnBroke()
     {
         // Both carried actors see a dying owner before the carrier's slot is cleared.
@@ -424,5 +486,20 @@ public sealed class GansekiCarrier : ContentEnemy
         cargo?.Target?.Kill();
         cargo = null;
         base.OnDeath();
+    }
+}
+
+public sealed class GansekiCarrierFragment : X3ShatterPiece
+{
+    [Precache]
+    internal static void Precache() { }
+
+    internal static void Emit(GansekiCarrier carrier)
+    {
+        // $02:D96D consumes the orientation before testing the selector.
+        // $06:A773 = FF FF 11 12. The first two requests have no sprite.
+        Engine.RNG.NextValue();
+        Engine.RNG.NextValue();
+        EmitPieces<GansekiCarrierFragment>(carrier, [25, 26], randomOrientation: true);
     }
 }

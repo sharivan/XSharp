@@ -103,6 +103,28 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
         return true;
     }
 
+    /// <summary>Allocate a separate X3 enemy record as $02:D8A7 does for cargo
+    /// and replacements. The caller sets the deployment and starts the actor.</summary>
+    public static bool TryCreateX3Enemy<T>(Vector position, out T actor) where T : Enemies.Enemy, new()
+    {
+        actor = null;
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES) return false;
+        var slots = Engine.UseOriginalObjectSlots ? X3EnemySlots : null;
+        if (slots is { Pool.HasFree: false } || !Engine.Entities.TryCreate<T>(out var reference))
+            return false;
+
+        actor = reference.Target;
+        actor.Origin = position.RoundToFloor();
+        if (slots != null)
+        {
+            if (!slots.TryReserveUntilDeath(actor, out var slot))
+                throw new System.InvalidOperationException("X3 enemy slot changed during allocation.");
+            actor.CameraEventSlotAddress = slot.Address;
+            actor.Origin = slot.ApplyFractions(position);
+        }
+        return true;
+    }
+
     /// <summary>An X3 enemy that changes form in its own slot retains its
     /// camera allocation until the successor leaves play.</summary>
     public static void TransferX3EnemySlot(Entity source, Entity successor)
