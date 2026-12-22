@@ -128,7 +128,7 @@ See [placement and Tubamail routing](X2-SemanticPlacement.md) for the import rul
 | [MineTortoise](X3-MineTortoise.md) | Steering, drift, bubbles and conversion into a floating mine. | Waterline variants, splash and weapon damage. |
 | [MudPourer](X3-MudPourer.md) | Warning drops, growth, descent, spreading and contact. | Ride armor contact, immunity and concurrent owners. |
 | [NotorBanger](X3-NotorBanger.md) | Aim limits, support check after firing and delayed projectile removal. | Muzzle effects, weapon interaction and collision timing. |
-| [SnowRider](X3-SnowRider.md) | Mounted patrol, movement trail, damage, pellets, freeze ownership, escape and shatter effects. | Alternate ice offset, slot reuse and terrain. |
+| [SnowRider](X3-SnowRider.md) | Mounted patrol, trail, damage, pellet terrain, freeze ownership, escape and fragments. | Playable Zero anchor, slot reuse and special terrain. |
 | [SnowRiderPilot](X3-SnowRiderPilot.md) | Ejection, damage, landing, tracking, projectile bounds, lifetime and fragments. | The pilot uses a separate actor. Slot reuse and terrain edges are unverified. |
 | [Tombort](X3-Tombort.md) | Hover, travel, shot-triggered opening and three simultaneous releases. | Visual helpers and falling death. Unknown routes use the longest flight. |
 | [Trapper](X3-Trapper.md) | Body, scanner, beam contacts and flash timing in Catfish. | Shared effect slot order, final pixels and additional player damage cases. |

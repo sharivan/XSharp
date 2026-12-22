@@ -84,6 +84,83 @@ public partial class CommonEnemyIntegrationTests
         return pellet;
     }
 
+    [Theory]
+    [InlineData(104, 1, CollisionData.SOLID, true)]  // center + 3 + 4 reaches 112
+    [InlineData(103, 1, CollisionData.SOLID, false)]
+    [InlineData(104, 0, CollisionData.SOLID, false)]
+    [InlineData(105, 0, CollisionData.SOLID, true)] // fractional descent still samples the floor
+    [InlineData(109, -1, CollisionData.SOLID, false)] // moving away
+    [InlineData(104, 1, CollisionData.TOP_LADDER, true)]
+    [InlineData(104, 1, CollisionData.WATER, false)]
+    [InlineData(105, 1, CollisionData.SLOPE_0_8, false)] // X=100 samples height 2
+    [InlineData(106, 1, CollisionData.SLOPE_0_8, true)]
+    [InlineData(106, 1, CollisionData.SLIPPERY_FLOOR, true)]
+    public void SnowRiderPelletUsesThePreviousIntegerStepForFloorContact(
+        int start, int speed, CollisionData material, bool hit)
+    {
+        var pellet = StartRiderPellet();
+        engine.World.ForegroundLayout.AddMap((96, 112), material);
+        pellet.Origin = (100, start);
+        pellet.Velocity = (0, speed);
+        StepSnowRider(pellet);
+        Assert.False(pellet.MarkedToRemove);
+        Assert.Equal(new Vector(100, start + speed + 0.25), pellet.Origin);
+        StepSnowRider(pellet);
+        Assert.Equal(hit, pellet.MarkedToRemove);
+    }
+
+    [Theory]
+    [InlineData(110, CollisionData.SLOPE_0_8, false)] // only the right corner overlaps the slope
+    [InlineData(110, CollisionData.SOLID, true)]
+    [InlineData(113, CollisionData.SLOPE_0_8, true)]
+    public void SnowRiderPelletOnlySamplesSlopesAtTheCenter(int x, CollisionData material, bool hit)
+    {
+        var pellet = StartRiderPellet();
+        engine.World.ForegroundLayout.AddMap((112, 112), material);
+        pellet.Origin = (x, 106);
+        pellet.Velocity = (0, 1);
+        StepSnowRider(pellet, 2);
+        Assert.Equal(hit, pellet.MarkedToRemove);
+    }
+
+    [Theory]
+    [InlineData(80, CollisionData.SOLID, true)] // top edge reaches 95
+    [InlineData(80, CollisionData.SLOPE_0_8, false)]
+    [InlineData(80, CollisionData.TOP_LADDER, false)]
+    [InlineData(96, CollisionData.SOLID, false)] // ignore floor while rising
+    public void SnowRiderPelletUsesUpwardSpeedWhenTheIntegerHeightRepeats(int tileY, CollisionData material, bool hit)
+    {
+        var pellet = StartRiderPellet();
+        engine.World.ForegroundLayout.AddMap((96, tileY), material);
+        pellet.Origin = (100, 98.75);
+        pellet.Velocity = (0, -0.5);
+        StepSnowRider(pellet);
+        Assert.Equal(new Vector(100, 98.5), pellet.Origin);
+        StepSnowRider(pellet);
+        Assert.Equal(hit, pellet.MarkedToRemove);
+    }
+
+    [Theory]
+    [InlineData(2, 107, 112)]
+    [InlineData(-2, 100, 80)]
+    public void SnowRiderPelletChecksLeadingCornerBeforeFreezingThePlayer(int speed, int start, int tile)
+    {
+        var pellet = StartRiderPellet();
+        engine.World.ForegroundLayout.AddMap((tile, 112), CollisionData.SOLID);
+        pellet.Origin = (start, 109);
+        pellet.Velocity = (speed, -0.25);
+        StepSnowRider(pellet);
+        Assert.False(pellet.MarkedToRemove);
+        Assert.Equal(new Vector(start + speed, 109), pellet.Origin);
+        var player = engine.Player;
+        player.CheckTouchingEntities = true;
+        player.Origin = pellet.Origin;
+        player.UpdatePartition(true);
+        StepSnowRider(pellet);
+        Assert.True(pellet.MarkedToRemove);
+        Assert.False(player.EncounterHeld);
+    }
+
     private void TouchRiderPellet(SnowRiderPellet pellet, string callback = "OnStartTouch")
     {
         pellet.Origin = engine.Player.Origin;
@@ -557,6 +634,12 @@ public partial class LadderGapPhysicsTests
         void Check(int address, int length, string hash) =>
             Assert.Equal(hash, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(rom.Read(address, length))));
 
+        Check(0x04C0F7, 37, "792887F9C4423A186D3138362EEEF8817AF51A895E2607D130968259D62B7EAF");
+        Check(0x04C126, 184, "0574E30916AAF2D417AE37D62EF83297B0977C331BCED542F1A9B61A5D317343");
+        Check(0x04C1E5, 92, "02559049A5BA8AE8764C4733A26F5B66BBCAC4818F9BFA2488EC1B34E9F4450E");
+        Check(0x04C4F7, 92, "D6DCE784F000B40A8475E60B712F25BA8540DFF2BCE73A83D519007D661BD464");
+        Check(0x08BD1F, 47, "829A4785114DB76019544DDC26D108689FBE0E70E41B9528B46D7276F6813993");
+        Check(0x06D0FF, 10, "BD3DCF97AFF1C6FE36D10DB5C835D4A6CB117A24F20FC8EEAF9920E3424FB4F5");
         Check(0x08BD45, 48, "1B90FF02049EFF303FB6FC8FB90E5865221B2EFA11E8B2752EADE76D73ECB9ED");
         Check(0x08BD75, 71, "0B55E64D75FD5B3BE3B4460B3280A401E0CDBD5AEE51385BBDB59CE9E58628FE");
         Check(0x07DFD4, 111, "9884A4400AE71B7AECE612A64C7017307BCA88C0D4503DB4E0CD0F574211AAA0");

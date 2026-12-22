@@ -1,5 +1,6 @@
 using XSharp.Enemies.Common;
 using XSharp.Engine;
+using XSharp.Engine.Collision;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
@@ -233,8 +234,7 @@ public sealed class SnowRiderPellet : ContentEnemy, IEnemyProjectile
         base.OnSpawn();
         age = IceTimer = IcePresses = 0;
         Direction = LaunchVelocity.X < 0 ? Direction.LEFT : Direction.RIGHT;
-        CheckCollisionWithWorld = true;
-        CheckCollisionWithSolidSprites = KillOnOffscreen = false;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = KillOnOffscreen = false;
         Invincible = true;
         HitResponse = HitResponse.IGNORE;
         SetCurrentAnimationByName("Original", 2);
@@ -251,21 +251,32 @@ public sealed class SnowRiderPellet : ContentEnemy, IEnemyProjectile
             Kill();
             return;
         }
-        if (IceTimer != 0)
-        {
-            AdvanceIce();
-            return;
-        }
+        if (IceTimer != 0) AdvanceIce();
+    }
+
+    // $08:BD1F checks the preceding movement before gravity and before player
+    // overlap. Keep the flight step ahead of Entity.OnFrame's contact pass.
+    protected override bool OnPreThink()
+    {
+        if (!base.OnPreThink()) return false;
+        if (IceTimer != 0 || Engine.Paused || MarkedToRemove) return true;
+
         var camera = Engine.Camera;
         int x = Origin.X.Floor() - camera.Left.Floor(), y = Origin.Y.Floor() - camera.Top.Floor();
-        if (x is < -32 or >= 288 || y is < -32 or >= 256 || Landed || BlockedUp || BlockedLeft || BlockedRight)
+        if (x is < -32 or >= 288 || y is < -32 or >= 256 ||
+            age > 0 && X3ProjectileTerrain.Probe(Engine.World.ForegroundLayout, LastOrigin, Origin,
+                GetCollisionBox(), 0, risingOnEqualY: Velocity.Y < 0).Flags != 0)
         {
             Kill();
-            return;
+            return false;
         }
-        // $08:BD32 calls $02:D6F8, applying gravity before integrating both axes.
+
         Velocity += (0, FixedSingle.FromSubpixels(0x40));
+        PlaceWithoutCollision(Origin + Velocity);
+        return true;
     }
+
+    protected override void DoPhysics() { }
 
     protected override void OnStartTouch(Entity entity)
     {

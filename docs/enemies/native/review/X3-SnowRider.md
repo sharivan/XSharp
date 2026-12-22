@@ -39,6 +39,31 @@ profiles, custom damage and unknown columns retain the engine fallback.
 The tests cover the dispatch, actual HP changes and both sides of the
 apex. These checks do not establish all secondary weapon effects.
 
+## Pellet terrain and update order
+
+$08:BD1F checks camera admission and the preceding displacement with
+$04:C0F7 before the next $02:D6F8 motion and $04:CB31 player check.
+The 12 by 12 contact area and the centered 6 by 6 terrain box are
+distinct records at $06:D0FF. The pellet uses the latter and an inset
+of zero for the horizontal samples. A hit retires it before it can
+freeze a player occupying the same location.
+
+The shared projectile probe also serves the detached Frost Shield
+($01:BCB0). $04:C1E5 tests the moving side at its middle and corners.
+$04:C126 compares integer Y and branches to $04:C11E on a tie.
+For the pellet, upward velocity still selects the ceiling on that tie.
+$04:C4F7 samples four pixels below the bottom. Only the center sample
+can land on slopes because $04:C1B0 clears the enabling bit for corners.
+The probe reads live 16-pixel cells and preserves the fractional position
+on correction. The shield retains its tested floor sampling on equal Y.
+
+The tests cover flat and slippery floors, the top of a ladder, water,
+center versus corner slope samples, fractional movement near the apex,
+and both leading corners against a simultaneous player contact.
+Special material responses such as mud and slope bases, the exact
+retirement tick of the native slot, and the shield's upward equal-Y
+case still need separate reference checks.
+
 ## Rear pellet contact
 
 - $08:BD45..BD74 checks player health and immunity before the overlap test
@@ -81,8 +106,24 @@ in original-slot mode. Failed requests do not postpone escape or ejection.
 
 The packaged test also checks the setup tick, alternating fragment visibility
 and retirement. Unit tests cover 0, 1 and 2 remaining slots and retained
-fractional coordinates. The extra offset for $0A8E, reuse of the actual
-rider slot, exact terrain and weapon response and full-scene timing remain open.
+fractional coordinates. Reuse of the actual rider slot, special terrain
+and weapon effects and full-scene timing remain open.
+
+## Character-specific ice anchor
+
+$08:BD85 reads $0A8E and adds eight pixels to the ice Y when nonzero.
+This is the character selector, independent of X's equipped armor.
+The player record starts at $09D8, so its direct-page +B6 is $0A8E.
+$04:80C3 initializes it to zero. The character change at $00:CA65 toggles
+bit 1 of $1FFF and requests player action $76. $04:8DC3 clears that bit
+in +B6 and copies the requested bit from $1FFF. It loads graphics index
+$5A or $5C and switches between the saved HP and a 28 HP character.
+The intro also sets both selectors at $03:AC74 and clears them at
+$03:B2F1. The ordinary gun reads this same selector at $01:8BA9.
+
+Keep the X-only hold at integer Y minus one for every armor combination.
+The Y plus seven branch belongs with playable Zero support. It does not
+apply to a Zero NPC or to an X player carrying the Z-Saber.
 
 ## Movement trail
 
