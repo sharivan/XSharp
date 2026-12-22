@@ -76,7 +76,7 @@ public abstract class BusterWeapon : Weapon, INativeWeaponAttack
         if (Profile is MegaManX2BusterProfile && Shooter is Player player)
         {
             x2LaunchPose = player.CaptureX2GunPose();
-            InitialDirection = player.WallSliding ? player.Direction.Oposite() : player.Direction;
+            InitialDirection = player.X2ShotDirection;
             if (Engine.X2WeaponPool() is { } pool && !pool.TryReserveUntilDeath(this, out x2Slot))
                 throw new System.InvalidOperationException("X2 buster slot changed during allocation.");
         }

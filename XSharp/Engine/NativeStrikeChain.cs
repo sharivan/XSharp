@@ -37,7 +37,7 @@ public abstract partial class BaseEngine
         var slots = X2WeaponPool();
         if (slots is { Pool.HasFree: false } || Entities.Count >= Consts.MAX_ENTITIES) return false;
         var chain = Entities.Create<X2StrikeChainWeapon>(new { PlayerOwner = player, Charged = charged,
-            Origin = player.SpecialWeaponGunOrigin, InitialDirection = player.WallSliding ? player.Direction.Oposite() : player.Direction });
+            Origin = player.SpecialWeaponGunOrigin, InitialDirection = player.X2ShotDirection });
         chain.Target.SpawnInSlot(slots);
         return true;
     }

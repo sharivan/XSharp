@@ -42,7 +42,7 @@ public sealed class X2GunPoseClock
             Mode.Falling => 4,
             Mode.Dash => 19,
             Mode.Wall => 24,
-            Mode.Ladder => 31,
+            Mode.Ladder => state == PlayerState.LADDER ? 34 : 31,
             _ => 0
         };
         shooting = 16;

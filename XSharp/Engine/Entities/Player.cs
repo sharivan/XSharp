@@ -1988,6 +1988,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         {
             var controllerGunPose = GetX1ControllerGunPose();
             var x2AirPose = X2AirGunPose();
+            var x2Contact = ReadX2ContactShot();
             frameCounter++;
             // X2 $08:96FB decrements $4F only in idle control.
             if (Physics.UseOriginalWalkingResumeTiming && Standing && WalkingResumeUpdatesRemaining > 0)
@@ -2823,7 +2824,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
             x1ControllerGunPose = controllerGunPose;
             x2ControllerGunPose = x2AirPose;
+            x2ControllerContact = x2Contact;
             UpdateWeaponInput();
+            x2ControllerContact = null;
             x2ControllerGunPose = null;
             x1ControllerGunPose = null;
             AdvanceX1GunClock();

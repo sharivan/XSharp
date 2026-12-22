@@ -109,6 +109,23 @@ directions, allocation, imported occupancy and reuse. These are focused
 controller checks. Complete movie parity, including wall and ladder poses,
 remains unverified.
 
+### Wall and ladder launches
+
+The wall slide requests selector `$18` at `$08:9BE5` before the animation
+advances. The low nibble of the flags in `$2F:A5F6` and `$2F:A609` goes
+from 0 to 1 to 2 every six updates. This selects (18, -9), (15, -5)
+and (19, -2) in the player's firing direction. `$08:9BED` uses bit `$40`
+**after** the animation update to flip the direction. The sixth update
+therefore launches away from the wall using the first offset.
+
+Wall kicks start with fixed selector `$1B` at `$08:9ADC` and later call the
+phase-aware path at `$08:9B23`. The resulting offsets are (15, -5) and
+(18, -9). Ladder shots take their facing from `$08:B96A` and the fixed
+selector `$22` from `$08:B321`, giving (16, -6). The mount selector `$1F`
+has the same coordinates but is a different animation command.
+`X2WeaponLaunchTests` checks the controller boundaries on both sides
+with the basic buster, optional buster controller and normal Speed Burner.
+
 Remaining fidelity work includes reproducing all `$08:CD5E` terrain probes and
 reference correction, connecting every native gun-bearing player pose and
 controller-only BizHawk comparisons across

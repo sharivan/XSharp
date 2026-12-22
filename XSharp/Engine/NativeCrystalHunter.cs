@@ -87,7 +87,7 @@ public abstract partial class BaseEngine
         if (pool is { Pool.HasFree: false } || Entities.Count >= Consts.MAX_ENTITIES) return false;
         X2CrystalHunterWeapon shot=Entities.Create<X2CrystalHunterWeapon>(new{PlayerOwner=player,
             Origin=player.SpecialWeaponGunOrigin,Upward=player.Keys.HasFlag(Keys.UP),
-            InitialDirection=player.WallSliding?player.Direction.Oposite():player.Direction});
+            InitialDirection=player.X2ShotDirection});
         shot.SpawnInSlot(pool);
         return true;
     }

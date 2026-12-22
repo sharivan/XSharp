@@ -67,10 +67,40 @@ public partial class Player
         };
     }
 
+    // The slide tests the firing request before advancing its animation, but
+    // $08:9BED publishes the new facing afterwards. On the sixth update these
+    // deliberately refer to different entries of the same animation.
+    [XSharp.Serialization.NotSerializable]
+    private (byte Pose, Direction Facing)? x2ControllerContact;
+
+    public (byte Pose, Direction Facing)? X2ContactShot => x2ControllerContact ?? ReadX2ContactShot();
+
+    private (byte Pose, Direction Facing)? ReadX2ContactShot()
+    {
+        if (Physics is not MegaManX2PhysicsProfile || !Engine.PlayerProfile.UsesLegacyVisualProjection)
+            return null;
+        // $08:9ADC uses the fixed $1B selector during preparation. Once
+        // launched, $08:9B23 adds the terminal flag of the kick script.
+        if (WallJumping || state == PlayerState.WALL_JUMP)
+            return WallJumpAge > Physics.WallJumpDuration ? null : ((byte)(WallJumpAge < 5 ? 54 : 56), Direction);
+        if (WallSliding)
+        {
+            byte pose = wallSlideFrameCounter switch { < 6 => 48, < 12 => 50, _ => 52 };
+            return (pose, wallSlideFrameCounter < 5 ? WallSlideDirection : WallSlideDirection.Oposite());
+        }
+        // $08:B31C chooses the direction from input before allocating $22.
+        if (OnLadderOnly)
+            return (68, PressingLeft ? Direction.LEFT : PressingRight ? Direction.RIGHT : Direction);
+        return null;
+    }
+
+    internal Direction X2ShotDirection => X2ContactShot?.Facing ?? (WallSliding ? Direction.Oposite() : Direction);
+
     internal byte? CaptureX2GunPose()
     {
         if (Physics is not MegaManX2PhysicsProfile || !Engine.PlayerProfile.UsesLegacyVisualProjection)
             return null;
+        if (X2ContactShot is { } contact) return contact.Pose;
         if (ArmorAirDashUsesDashPose) return 44;
         if (state == PlayerState.PRE_DASH) return 40;
         if (state == PlayerState.DASH) return 44;
@@ -91,6 +121,8 @@ public partial class Player
     {
         get
         {
+            if (X2ContactShot is { } contact)
+                return X2BusterControl.GunOrigin(Origin, contact.Pose, contact.Facing == Direction.RIGHT);
             var direction=WallSliding?Direction.Oposite():Direction;
             if(TryGetAirborneGunOrigin(direction,out var gun))return gun;
             var offset=GetShotOrigin()+new Vector(Consts.LEMON_HITBOX.Width*.5,Consts.LEMON_HITBOX.Height*.5);

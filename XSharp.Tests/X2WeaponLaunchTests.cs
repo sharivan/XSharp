@@ -122,6 +122,65 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(0, slots.FreeCount);
     }
 
+    [Theory]
+    [InlineData(PlayerState.WALL_SLIDE, 0, 48, false, 18, -9)]
+    [InlineData(PlayerState.WALL_SLIDE, 4, 48, false, 18, -9)]
+    [InlineData(PlayerState.WALL_SLIDE, 5, 48, true, 18, -9)]
+    [InlineData(PlayerState.WALL_SLIDE, 6, 50, true, 15, -5)]
+    [InlineData(PlayerState.WALL_SLIDE, 11, 50, true, 15, -5)]
+    [InlineData(PlayerState.WALL_SLIDE, 12, 52, true, 19, -2)]
+    [InlineData(PlayerState.WALL_JUMP, 4, 54, false, 15, -5)]
+    [InlineData(PlayerState.WALL_JUMP, 6, 56, false, 18, -9)]
+    [InlineData(PlayerState.LADDER, 0, 68, false, 16, -6)]
+    public void X2WeaponLaunchUsesContactPoseBeforeAdvanceAndFacingAfterAdvance(
+        PlayerState state, int age, byte pose, bool reverse, int dx, int dy)
+    {
+        var player = PrepareX2Launch(BaseEngine.SpeedBurnerWeaponId);
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        PlayerWeaponController controller = engine.Entities.Create<PlayerWeaponController>();
+        controller.Spawn();
+        controller.NotifySpawn();
+        controller.PostSpawn();
+        var create = typeof(PlayerWeaponController).GetMethod("Create", flags)!;
+        foreach (var side in new[] { Direction.RIGHT, Direction.LEFT })
+        {
+            void Prepare()
+            {
+                player.SetFiringPose(state, side, 0);
+                typeof(Player).GetField("wallSlideFrameCounter", flags)!.SetValue(player, age);
+                typeof(Player).GetField("wallJumpFrameCounter", flags)!.SetValue(player, age);
+                typeof(Player).GetProperty(nameof(Player.WallJumping))!.SetValue(player, state == PlayerState.WALL_JUMP);
+            }
+            var facing = reverse ? side.Oposite() : side;
+            var expected = new Vector(112 + (facing == Direction.RIGHT ? dx : -dx), 103 + dy);
+            Prepare();
+            Assert.True(engine.TrySelectWeapon(BaseEngine.SpeedBurnerWeaponId));
+            Assert.Equal(player.Origin.RoundToFloor() + (facing == Direction.RIGHT ? dx : -dx, dy), player.SpecialWeaponGunOrigin);
+            Assert.True(engine.TryFireSelectedWeapon(player, false));
+            var special = Assert.Single(engine.Entities.OfType<X2SpeedBurnerWeapon>(), w => !w.MarkedToRemove);
+            CompleteX2LaunchMotion(player, special);
+            Assert.Equal(facing, special.Direction);
+            Assert.Equal(expected, special.Origin);
+            special.Kill();
+
+            Prepare();
+            engine.TrySelectWeapon(null!);
+            player.ShootLemon();
+            var lemon = Assert.Single(engine.Entities.OfType<BusterLemon>(), w => !w.MarkedToRemove);
+            CompleteX2LaunchMotion(player, lemon);
+            Assert.Equal(facing, lemon.Direction);
+            Assert.Equal(expected, lemon.Origin);
+            lemon.Kill();
+
+            Prepare();
+            var native = Assert.IsType<NativeBuster>(create.Invoke(controller, [player, PlayerWeaponKind.Lemon, false]));
+            Assert.Equal(pose, native.PoseIndex);
+            Assert.Equal(facing == Direction.RIGHT, native.FacingRight);
+            native.Spawn();
+            native.Kill();
+        }
+    }
+
     [Fact]
     public void X2WeaponLaunchNativeBusterImportsAndReusesNinthSharedSlot()
     {

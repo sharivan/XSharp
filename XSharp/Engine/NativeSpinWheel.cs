@@ -67,7 +67,7 @@ public abstract partial class BaseEngine
             PlayerOwner = player,
             Charged = charged,
             Origin = player.SpecialWeaponGunOrigin,
-            InitialDirection = player.WallSliding ? player.Direction.Oposite() : player.Direction
+            InitialDirection = player.X2ShotDirection
         });
         wheel.Target.SpawnInSlot(slots);
         return true;

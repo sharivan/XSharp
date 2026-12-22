@@ -44,7 +44,8 @@ public abstract partial class BaseEngine
         var slots = X2WeaponPool();
         if (slots is { Pool.HasFree: false } || Entities.Count >= Consts.MAX_ENTITIES) return false;
         X2SpeedBurnerWeapon weapon=Entities.Create<X2SpeedBurnerWeapon>(new{PlayerOwner=player,Charged=charged,
-            Origin=charged?player.Origin:player.SpecialWeaponGunOrigin,InitialDirection=player.WallSliding?player.Direction.Oposite():player.Direction});
+            Origin = charged ? player.Origin : player.SpecialWeaponGunOrigin,
+            InitialDirection = charged && player.WallSliding ? player.Direction.Oposite() : player.X2ShotDirection });
         weapon.SpawnInSlot(slots);
         return true;
     }

@@ -123,12 +123,14 @@ public sealed class PlayerWeaponController : Entity, IPlayerUpdateObserver, IX2L
         var pool = Pool;
         if (!pool.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES)
             return null!;
+        var contact = player.X2ContactShot;
+        byte clockPose = poseClock.Capture(player.State);
         NativeBuster weapon = Engine.Entities.Create<NativeBuster>(new
         {
             PlayerOwner = player,
             WeaponId = kind == PlayerWeaponKind.Charged ? (byte) 3 : kind == PlayerWeaponKind.SemiCharged ? (byte) 1 : dash ? (byte) 6 : (byte) 0,
-            PoseIndex = poseClock.Capture(player.State),
-            FacingRight = (player.WallSliding ? player.Direction.Oposite() : player.Direction) == XSharp.Engine.Direction.RIGHT
+            PoseIndex = contact?.Pose ?? clockPose,
+            FacingRight = (contact?.Facing ?? (player.WallSliding ? player.Direction.Oposite() : player.Direction)) == XSharp.Engine.Direction.RIGHT
         });
         if (!pool.TryAllocate(weapon.Index, out var slot))
             throw new InvalidOperationException("Player weapon allocation changed during creation.");
