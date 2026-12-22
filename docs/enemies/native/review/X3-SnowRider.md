@@ -46,7 +46,26 @@ a snapshot one input before release. The packaged level check
 the normal input and collision loop for two full windows. It checks that X
 stays still without firing or losing HP, then regains control.
 
-The adapter does not reproduce the native rider-slot latch, the extra Y offset
-when $0A8E is set, or the three release fragments at $08:BDBC..BDDE.
-Original slot reuse, debris, dust, exact terrain and weapon-response behavior
-and full-scene timing remain open.
+## Capture ownership and shattering
+
+$07:E15C records the firing slot at +3C. $08:BD3B reads its +3B latch
+and $08:BE04 toggles the latch on capture and release. The engine keeps an
+owner reference instead of a raw slot address. A second pellet cannot steal
+the hold. Removing an older pellet cannot release a newer capture. The
+references survive the named snapshot test. Cleanup and cheats release X
+without creating fragments. Loss of the player action and normal escape
+both select state 04, which emits the fragments on the next dispatch.
+
+$08:BDBC requests selector 3 three times. $07:DF91 and $07:E0B6 request
+selectors 4..7 for the vehicle and 13..16 for the pilot. Reading the pointers
+relative to $3F:917F gives pose 7 for ice, 15..18 for the vehicle and 19..22
+for the pilot. All are already in the supplied assembly. The common effect
+$2B at $02:FD2B uses the same speed tables and gravity as the Escanail pieces.
+Each request competes independently for a 32-byte slot starting at $1818
+in original-slot mode. Failed requests do not postpone escape or ejection.
+
+The packaged test also checks the setup tick, alternating fragment visibility
+and retirement. Unit tests cover 0, 1 and 2 remaining slots and retained
+fractional coordinates. The extra offset for $0A8E, reuse of the actual
+rider slot, dust, exact terrain and weapon response and full-scene timing
+remain open.

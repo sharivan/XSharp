@@ -37,6 +37,7 @@ public sealed class SnowRiderPilot : ContentEnemy
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+        Engine.CallPrecacheAction<SnowRiderFragment>();
     }
 
     protected override void OnCreate()
@@ -161,6 +162,12 @@ public sealed class SnowRiderPilot : ContentEnemy
     // The two $06:C1AA records are mirrored by the engine on right-facing updates.
     protected override Box GetHitbox() => new(-14, -16, 32, 32);
     protected override Box GetCollisionBox() => new(-20, -17, 44, 34);
+
+    protected override void OnBroke()
+    {
+        SnowRiderFragment.Emit(this);
+        base.OnBroke();
+    }
 
     protected override void Fire(Vector target)
     {

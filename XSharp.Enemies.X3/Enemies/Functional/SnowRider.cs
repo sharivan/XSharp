@@ -23,6 +23,14 @@ public sealed class SnowRider : ContentEnemy
     public override bool UsesGenericController => false;
     public override int ControllerAge => age;
 
+    // The mounted slot owns the +3B latch. Keep references in the existing
+    // snapshot dictionary so older in-flight pellets can still be loaded.
+    public EntityReference<SnowRiderPellet>? ActiveIce
+    {
+        get => GetConfigurationValue<EntityReference<SnowRiderPellet>?>(nameof(ActiveIce), null);
+        internal set => SetConfigurationValue(nameof(ActiveIce), value);
+    }
+
     private enum Phase { Ride, Stop, Accelerate }
     private Phase phase;
     private int age, turnDelay, shotDelay;
@@ -32,6 +40,7 @@ public sealed class SnowRider : ContentEnemy
     {
         EnemyDefinition.Precache(Data);
         Engine.CallPrecacheAction<SnowRiderPellet>();
+        Engine.CallPrecacheAction<SnowRiderFragment>();
     }
 
     protected override void OnCreate()
@@ -56,6 +65,7 @@ public sealed class SnowRider : ContentEnemy
         if (Engine.Player is { } player)
             Direction = player.Origin.X.Floor() < Origin.X.Floor() ? Direction.LEFT : Direction.RIGHT;
         age = turnDelay = 0;
+        ActiveIce = null;
         shotDelay = 48;
         phase = Phase.Ride;
         Velocity = (FixedSingle.FromSubpixels(Direction.GetHorizontalSignal() * 0x280), 0);
@@ -138,6 +148,7 @@ public sealed class SnowRider : ContentEnemy
         SnowRiderPellet pellet = Engine.Entities.Create<SnowRiderPellet>();
         pellet.Origin = (Origin.X.Floor() + sign * 32, Origin.Y.Floor() - 8);
         pellet.LaunchVelocity = (sign * 2, -4);
+        pellet.Launcher = this;
         pellet.Spawn();
     }
 
@@ -145,6 +156,7 @@ public sealed class SnowRider : ContentEnemy
     {
         if (SpawnChild(typeof(SnowRiderPilot), Origin) is SnowRiderPilot pilot)
             pilot.Ejected = true;
+        SnowRiderFragment.Emit(this);
         base.OnBroke();
     }
 
@@ -161,8 +173,14 @@ public sealed class SnowRiderPellet : ContentEnemy, IEnemyProjectile
     public override bool UsesGenericController => false;
     public override int ControllerAge => age;
     private int age;
-    // Store the hold in the existing snapshot dictionary so old in-flight
-    // pellets still load. -1 arms the window on the contact update.
+    public EntityReference<SnowRider>? Launcher
+    {
+        get => GetConfigurationValue<EntityReference<SnowRider>?>(nameof(Launcher), null);
+        internal set => SetConfigurationValue(nameof(Launcher), value);
+    }
+
+    private const int Impact = -1;
+    private const int Shatter = -2;
     public int IceTimer
     {
         get => GetConfigurationValue(nameof(IceTimer), 0);
@@ -179,7 +197,7 @@ public sealed class SnowRiderPellet : ContentEnemy, IEnemyProjectile
     protected override EnemyProfile SelectProfile() => PelletProfile;
 
     [Precache]
-    internal static void Precache() { }
+    internal static void Precache() => Engine.CallPrecacheAction<SnowRiderFragment>();
 
     protected override void OnCreate()
     {
@@ -205,6 +223,13 @@ public sealed class SnowRiderPellet : ContentEnemy, IEnemyProjectile
     protected override void UpdateController()
     {
         age++;
+        if (IceTimer == Shatter)
+        {
+            // $08:BD19 dispatches state 04 on the update after release.
+            SnowRiderFragment.Emit(this);
+            Kill();
+            return;
+        }
         if (IceTimer != 0)
         {
             AdvanceIce();
@@ -241,9 +266,14 @@ public sealed class SnowRiderPellet : ContentEnemy, IEnemyProjectile
             player.IsDamageImmune || player.TakingDamage || player.Freezed || !player.CanBeCapturedBy(this))
             return;
 
+        // $08:BD3B copies the firing actor's latch before contact. $08:BE04
+        // sets it only on capture. Another pellet cannot steal this hold.
+        var rider = Launcher?.Target;
+        if (rider?.ActiveIce?.Target is { Alive: true, MarkedToRemove: false }) return;
         player.BeginEncounterHold(this);
         if (!player.IsEncounterHeldBy(this)) return;
-        IceTimer = -1;
+        if (rider is { Alive: true, MarkedToRemove: false }) rider.ActiveIce = this;
+        IceTimer = Impact;
         Velocity = Vector.NULL_VECTOR;
         CheckCollisionWithWorld = CheckTouchingEntities = false;
         CurrentAnimation.CurrentFrame = 3;
@@ -252,14 +282,19 @@ public sealed class SnowRiderPellet : ContentEnemy, IEnemyProjectile
     private void AdvanceIce()
     {
         var player = Engine.Player;
-        if (player == null || !player.IsEncounterHeldBy(this) || !player.Alive || player.MarkedToRemove ||
-            player.Dying || player.Health <= 0 || player.TakingDamage || player.IsCaptured || player.GodMode || player.NoClip)
+        if (player == null || !player.Alive || player.MarkedToRemove || player.Dying ||
+            player.Health <= 0 || player.GodMode || player.NoClip)
         {
             Kill();
             return;
         }
+        if (!player.IsEncounterHeldBy(this) || player.TakingDamage || player.IsCaptured)
+        {
+            ReleaseIce();
+            return;
+        }
 
-        if (IceTimer < 0)
+        if (IceTimer == Impact)
         {
             IceTimer = X3IceEscape.Window;
             return;
@@ -274,12 +309,20 @@ public sealed class SnowRiderPellet : ContentEnemy, IEnemyProjectile
             CurrentAnimation.CurrentFrame = elapsed < 2 ? 3 : elapsed < 5 ? 4 : elapsed < 9 ? 5 : 6;
         }
         (IceTimer, IcePresses) = X3IceEscape.Advance(IceTimer, IcePresses, (player.Keys & ~player.LastKeys) != 0);
-        if (IceTimer == 0) Kill();
+        if (IceTimer == 0) ReleaseIce();
+    }
+
+    private void ReleaseIce()
+    {
+        Engine.Player?.EndEncounterHold(this);
+        if (Launcher?.Target is { } rider && rider.ActiveIce?.Target == this)
+            rider.ActiveIce = null;
+        IceTimer = Shatter;
     }
 
     protected override void OnDeath()
     {
-        Engine.Player?.EndEncounterHold(this);
+        if (IceTimer != 0 && IceTimer != Shatter) ReleaseIce();
         base.OnDeath();
     }
 

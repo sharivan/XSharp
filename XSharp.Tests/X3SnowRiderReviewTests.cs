@@ -61,7 +61,20 @@ public partial class CommonEnemyIntegrationTests
             Assert.Equal(i < 2 ? 3 : i < 5 ? 4 : i < 9 ? 5 : 6, pellet.CurrentAnimation.CurrentFrame);
         }
         Assert.False(player.EncounterHeld);
+        Assert.Null(pellet.Launcher.Target.ActiveIce);
+        Assert.False(pellet.MarkedToRemove);
+        Assert.Empty(engine.Entities.OfType<SnowRiderFragment>());
+        StepSnowRider(pellet);
         Assert.True(pellet.MarkedToRemove);
+        var fragments = engine.Entities.OfType<SnowRiderFragment>().ToArray();
+        Assert.Equal(3, fragments.Length);
+        foreach (var piece in fragments)
+        {
+            piece.NotifySpawn();
+            piece.PostSpawn();
+            Assert.Equal(7, piece.CurrentAnimation.CurrentFrame);
+            Assert.Equal(new Vector(147, 99), piece.Origin);
+        }
         Assert.Equal(32, player.Health.Floor());
     }
 
@@ -83,7 +96,11 @@ public partial class CommonEnemyIntegrationTests
         var other = engine.Entities.OfType<SnowRider>().Single();
         player.BeginEncounterHold(other);
         StepSnowRider(pellet);
+        Assert.Null(other.ActiveIce);
+        Assert.False(pellet.MarkedToRemove);
+        StepSnowRider(pellet);
         Assert.True(pellet.MarkedToRemove);
+        Assert.Equal(3, engine.Entities.OfType<SnowRiderFragment>().Count());
         Assert.True(player.EncounterHeld);
         player.EndEncounterHold(other);
         Assert.False(player.InputLocked);
@@ -123,6 +140,31 @@ public partial class CommonEnemyIntegrationTests
         pellet.Kill();
         Assert.False(player.EncounterHeld);
         Assert.True(player.InputLocked);
+        Assert.Null(pellet.Launcher.Target.ActiveIce);
+        Assert.Empty(engine.Entities.OfType<SnowRiderFragment>());
+    }
+
+    [Fact]
+    public void SnowRiderLauncherLatchPreventsASecondCaptureUntilTheFirstPelletReleases()
+    {
+        var first = StartRiderPellet();
+        var rider = first.Launcher.Target;
+        TouchRiderPellet(first);
+        Assert.Same(first, rider.ActiveIce.Target);
+        StepSnowRider(rider, 48);
+        var second = engine.Entities.OfType<SnowRiderPellet>().Single(p => p != first);
+        second.NotifySpawn();
+        second.PostSpawn();
+        engine.Player.EndEncounterHold(first);
+        TouchRiderPellet(second);
+        Assert.False(engine.Player.EncounterHeld);
+        StepSnowRider(first);
+        TouchRiderPellet(second, "OnTouching");
+        Assert.True(engine.Player.IsEncounterHeldBy(second));
+        StepSnowRider(first);
+        Assert.True(first.MarkedToRemove);
+        Assert.Same(second, rider.ActiveIce.Target);
+        Assert.True(engine.Player.IsEncounterHeldBy(second));
     }
 
     [Fact]
@@ -172,12 +214,16 @@ public partial class CommonEnemyIntegrationTests
         var player = engine.Entities.OfType<Player>().Single();
         Set("player", engine.Entities.GetReferenceTo(player));
         Assert.True(player.IsEncounterHeldBy(restored));
+        Assert.Same(restored, restored.Launcher.Target.ActiveIce.Target);
         Assert.Equal(6, restored.CurrentAnimation.CurrentFrame);
         Assert.Equal((1, 7), (restored.IceTimer, restored.IcePresses));
         player.PushKeys(Keys.RIGHT);
         StepSnowRider(restored);
         Assert.False(player.EncounterHeld);
+        Assert.Null(restored.Launcher.Target.ActiveIce);
+        StepSnowRider(restored);
         Assert.True(restored.MarkedToRemove);
+        Assert.Equal(3, engine.Entities.OfType<SnowRiderFragment>().Count());
     }
 
     private static void StepSnowRider(Sprite sprite, int count = 1)
@@ -273,6 +319,7 @@ public partial class CommonEnemyIntegrationTests
         StepSnowRider(rider);
         Assert.Equal(retired, rider.MarkedToRemove);
         Assert.Empty(engine.Entities.OfType<SnowRiderPilot>());
+        Assert.Empty(engine.Entities.OfType<SnowRiderFragment>());
     }
 
     [Theory]
@@ -289,6 +336,64 @@ public partial class CommonEnemyIntegrationTests
         StepSnowRider(pellet);
         Assert.Equal(retired, pellet.MarkedToRemove);
         Assert.Equal(0, pellet.ContactDamage.Floor());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SnowRiderBreakUsesSeparateVehicleAndPilotFragments(bool pilot)
+    {
+        Prepare(typeof(SnowRiderPilot));
+        PrepareEnemyExplosion();
+        var body = pilot ? Spawn(typeof(SnowRiderPilot)) : StartSnowRider();
+        body.SmallHealthDropOdd = body.SmallAmmoDropOdd = 0;
+        body.NothingDropOdd = 100;
+        body.Origin = (111.5, 98.75);
+        body.Break();
+        var pieces = engine.Entities.OfType<SnowRiderFragment>().ToArray();
+        Assert.Equal(4, pieces.Length);
+        foreach (var piece in pieces)
+        {
+            Assert.Equal(body.SpriteSheetName, piece.SpriteSheetName);
+            piece.NotifySpawn();
+            piece.PostSpawn();
+            Assert.Equal(new Vector(111, 98), piece.Origin);
+            Assert.Equal(body.Direction, piece.Direction);
+            Assert.False(piece.Visible);
+            Assert.False(piece.Animating);
+        }
+        Assert.Equal(pilot ? new[] { 19, 20, 21, 22 } : new[] { 15, 16, 17, 18 },
+            pieces.Select(p => p.CurrentAnimation.CurrentFrame).Order().ToArray());
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void SnowRiderIceShatterRespectsRemainingEffectSlotsAndRetainsTheirSubpixels(int available)
+    {
+        var pellet = StartRiderPellet();
+        TouchRiderPellet(pellet);
+        engine.UseOriginalObjectSlots = true;
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        for (int i = 0; i < 40; i++) Assert.True(pool.TryAllocate(1000 + i, out _));
+        for (int i = 0; i < available; i++) pool.Release(1000 + i, (0.5, 0.75));
+
+        engine.Player.EndEncounterHold(pellet);
+        StepSnowRider(pellet, 2);
+        Assert.False(engine.Player.InputLocked);
+        Assert.True(pellet.MarkedToRemove);
+        Assert.Equal(0, pool.FreeCount);
+        var pieces = engine.Entities.OfType<SnowRiderFragment>().ToArray();
+        Assert.Equal(available, pieces.Length);
+        foreach (var piece in pieces)
+        {
+            piece.NotifySpawn();
+            piece.PostSpawn();
+            Assert.Equal(pellet.Origin.RoundToFloor() + new Vector(0.5, 0.75), piece.Origin);
+            piece.Kill();
+        }
+        Assert.Equal(available, pool.FreeCount);
     }
 
     [Fact]
@@ -320,6 +425,13 @@ public partial class LadderGapPhysicsTests
 
         Check(0x08BD45, 48, "1B90FF02049EFF303FB6FC8FB90E5865221B2EFA11E8B2752EADE76D73ECB9ED");
         Check(0x08BD75, 71, "0B55E64D75FD5B3BE3B4460B3280A401E0CDBD5AEE51385BBDB59CE9E58628FE");
+        Check(0x07DF91, 67, "F0A35BDDC47B66AA9F2C2F657BEAAC8EDFE202098E17E158ECADEC92C5E46367");
+        Check(0x07E0B6, 38, "7C6D04FE33397823B57C46F95D700CC48997BBCFD01BE4B01EF888C7A3FACC77");
+        Check(0x08BDBC, 35, "254C6D2C2FB297C6DD9EBFFA939D40425B80B26A470EF56E4BC47AF582A4AB71");
+        Check(0x08BE04, 15, "F59447CFDFF43C2854AF69B2AEF9CAA28AC04E59CC93862A567AD2B388DC5DA8");
+        Check(0x3F917F, 158, "1B6E56CD81532BAF6C9969BC27C55C0B09682DB2D0329BA9B934B45C2DE37B20");
+        Check(0x02FD2B, 200, "45063428623A5ACD28D07C1B212687B083C4B4DA2159B7CFB7FB95E6FB8B6EA2");
+        Check(0x06DAE6, 32, "9EF262759E3406DC29CBC3FE1827094E9FE601358DF4567C57BF9551C94C767C");
         Check(0x08BE57, 31, "490F5E7DB6BD2747029910C61224F28EE1B11D0FCE64F972FC86AE2C6929BE38");
         Check(0x3F91AE, 14, "003AC60E96252E24C875A827307A3D28B032AE4CA260568D61FE9D5FEFB32333");
         Assert.Equal(X3IceEscape.Window, rom.Read(0x08BD63, 1)[0]);

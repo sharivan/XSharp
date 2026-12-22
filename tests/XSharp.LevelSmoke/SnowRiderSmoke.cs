@@ -35,11 +35,26 @@ internal static class SnowRiderSmoke
                 throw new InvalidOperationException("A held chord must restart the escape window without restarting the animation.");
         }
 
+        if (player.InputLocked || !pellet.Alive || engine.Entities.OfType<SnowRiderFragment>().Any())
+            throw new InvalidOperationException("Release should precede the fragment update.");
         input(Keys.NONE);
         BaseEngine.RunSingleFrame();
-        if (player.InputLocked || pellet.Alive)
-            throw new InvalidOperationException("The eighth press on the last turn did not release X.");
-        Console.WriteLine("Snow Rider pellet froze X without damage, ignored held input and released on the eighth press.");
+        var pieces = engine.Entities.OfType<SnowRiderFragment>().ToArray();
+        if (player.InputLocked || pellet.Alive || pieces.Length != 3 ||
+            pieces.Any(p => !p.Alive || p.Visible || p.CurrentAnimation.CurrentFrame != 7))
+            throw new InvalidOperationException("The release did not initialize three ice fragments.");
+        for (int tick = 1; tick <= 2; tick++)
+        {
+            BaseEngine.RunSingleFrame();
+            if (pieces.Count(p => p.Visible) != (tick == 1 ? 2 : 1) ||
+                pieces.Any(p => p.CurrentAnimation.CurrentFrame != 7))
+                throw new InvalidOperationException($"Unexpected shatter display on tick {tick}.");
+        }
+        for (int tick = 0; tick < 120 && pieces.Any(p => p.Alive); tick++)
+            BaseEngine.RunSingleFrame();
+        if (pieces.Any(p => p.Alive))
+            throw new InvalidOperationException("Snow Rider fragments outlived their camera range.");
+        Console.WriteLine("Snow Rider pellet froze X, released on the eighth press and retired all three fragments.");
         return 0;
     }
 }
