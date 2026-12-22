@@ -1,6 +1,10 @@
 using XSharp.Enemies.X3;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Items;
+using XSharp.Engine.Content;
+using XSharp.Engine.Players;
+using XSharp.Math.Fixed;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Sound;
 using XSharp.Math.Fixed.Geometry;
@@ -37,6 +41,154 @@ public partial class CommonEnemyIntegrationTests
             orb.PostSpawn();
         }
         return pair;
+    }
+
+    [Theory]
+    [InlineData(true, 0, 2, 0)]
+    [InlineData(false, 1, 2, 6)]
+    [InlineData(false, 19, 0, 6)]
+    public void WallCancerReadsTheX3ChargeCounterIncludingTheReleaseUpdate(bool pressed, byte counter, byte phase, int action)
+    {
+        engine.PlayerBuster = BusterProfile.X3;
+        var player = Target();
+        player.PushKeys(pressed ? Keys.SHOT : Keys.NONE);
+        player.RestoreNativeBusterCharge(new(counter, phase, 0, 0, 0));
+        var body = PrepareWallCancer();
+        StepWallCancer(body, 35);
+        Assert.Equal(action, body.ActionCode);
+        if (action == 6)
+        {
+            player.PushKeys(Keys.SHOT);
+            player.RestoreNativeBusterCharge(default);
+            StepWallCancer(body);
+            Assert.Equal(3, body.AttackStage);
+            Assert.Equal(48, body.AttackTicks);
+        }
+    }
+
+    [Fact]
+    public void WallCancerSelectsReceiverFiveForNativeAttacks()
+    {
+        var body = PrepareWallCancer();
+        byte[] hp = [3, 5, 30, 9, 18, 4, 5, 9, 0, 15, 9, 5, 2, 15, 2, 9, 9, 15, 15,
+            30, 9, 4, 15, 6, 5, 5, 9, 5, 5, 9, 15, 18, 9, 9, 30, 9, 6, 127];
+        for (byte i = 0; i < hp.Length; i++)
+        {
+            var shot = new Receiver02Shot(OriginalGame.X3, i, true);
+            Assert.Equal((FixedSingle)hp[i], body.ResolvePersistentWeaponDamage(shot, 99));
+            Assert.Equal((FixedSingle)0, body.ResolvePersistentWeaponDamage(shot, 0));
+        }
+        Assert.Equal((FixedSingle)7, body.ResolvePersistentWeaponDamage(new Receiver02Shot(OriginalGame.X2, 1, true), 7));
+    }
+
+    [Theory]
+    [InlineData(187, 189, null)]
+    [InlineData(188, 190, typeof(SmallHealthRecover))]
+    [InlineData(220, 222, typeof(SmallHealthRecover))]
+    [InlineData(221, 223, typeof(SmallAmmoRecover))]
+    [InlineData(253, 255, typeof(SmallAmmoRecover))]
+    public void WallCancerDefeatRollsBeforeDebrisAndReleasesOneUpdateLater(ushort seed, int roll, Type expected)
+    {
+        var body = PrepareWallCancer();
+        var player = Target();
+        PrepareEnemyExplosion();
+        if (expected != null) PrepareDropSheet(expected);
+        EnableX3ProjectileSlots();
+        StepWallCancer(body, 141);
+        var waiting = StartWallCancerShots();
+        engine.RNG.UpdateSeed(seed);
+        var draws = new List<int>();
+        engine.RNG.Advanced += (_, value) => draws.Add(value & 255);
+        var cues = new List<byte>();
+        engine.NativeSoundRequested += request => cues.Add(request.Command);
+        player.Hurt(body, body.Health);
+        Assert.False(body.MarkedToRemove);
+        Assert.Empty(draws);
+        Assert.Equal(0, body.ContactDamage.Floor());
+        StepWallCancer(body);
+        Assert.False(body.MarkedToRemove);
+        Assert.False(body.Visible);
+        Assert.Equal(5, draws.Count);
+        Assert.Equal(roll, draws[0]);
+        Assert.Equal(new byte[] { 0x23, 0x23 }, cues);
+        if (expected == null) Assert.Empty(engine.Entities.OfType<Item>());
+        else Assert.IsType(expected, Assert.Single(engine.Entities.OfType<Item>()));
+        foreach (var orb in waiting)
+        {
+            StepWallCancer(orb, 2);
+            Assert.False(orb.Visible);
+        }
+        StepWallCancer(body);
+        Assert.True(body.MarkedToRemove);
+        Assert.Equal(5, draws.Count);
+        int[] images = [18, 22, 25, 21];
+        var pieces = engine.Entities.OfType<X3ShatterPiece>().OrderBy(s => s.Index).ToArray();
+        Assert.Equal(4, pieces.Length);
+        for (int i = 0; i < 4; i++)
+        {
+            pieces[i].NotifySpawn();
+            pieces[i].PostSpawn();
+            Assert.Equal(images[i], pieces[i].CurrentAnimation.CurrentFrame);
+        }
+    }
+
+    [Fact]
+    public void WallCancerRetiresBeforeTheVolleyWithoutDefeatOrDrops()
+    {
+        var body = PrepareWallCancer();
+        body.KillOnOffscreen = true;
+        engine.Camera.SetOrigin((128, 112), false);
+        StepWallCancer(body, 140);
+        ushort seed = engine.RNG.Value;
+        engine.Camera.SetOrigin((body.Origin.X + 161, 112), false);
+        StepWallCancer(body);
+        Assert.False(body.Visible);
+        Assert.False(body.MarkedToRemove);
+        Assert.Empty(engine.Entities.OfType<WallCancerShot>());
+        StepWallCancer(body);
+        Assert.True(body.MarkedToRemove);
+        Assert.True(body.KilledOnOffscreen);
+        Assert.Equal(seed, engine.RNG.Value);
+        Assert.Empty(engine.Entities.OfType<X3ShatterPiece>());
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void WallCancerFirstWallImpactPreservesFractionAndSplitsThePair(bool right, bool powered)
+    {
+        var player = Target();
+        var body = PrepareWallCancer();
+        body.Direction = right ? Direction.RIGHT : Direction.LEFT;
+        if (powered) player.PushKeys(Keys.SHOT);
+        StepWallCancer(body, powered ? 83 : 378);
+        var shots = engine.Entities.OfType<WallCancerShot>().Where(s => s.Attack != WallCancerShot.Pattern.Vertical)
+            .OrderBy(s => s.Second).ToArray();
+        Assert.Equal(2, shots.Length);
+        foreach (var shot in shots)
+        {
+            shot.NotifySpawn();
+            shot.PostSpawn();
+        }
+        for (int i = 0; i < (powered ? 138 : 49); i++)
+        {
+            StepWallCancer(body);
+            foreach (var shot in shots) StepWallCancer(shot);
+        }
+        engine.World.ForegroundLayout.AddMap((right ? 128 : 64, 96), CollisionData.SOLID);
+        foreach (var shot in shots)
+        {
+            Assert.Equal((powered ? 5 : 3) * (right ? 1 : -1), shot.Velocity.X.Floor());
+            shot.Origin = new Vector(right ? 119.25 : 88.25, 104.75);
+            StepWallCancer(shot);
+            Assert.Equal(new Vector(right ? 120.25 : 87.25, 104.75), shot.Origin);
+            int vx = right ? (powered ? -1143 : -686) : (powered ? 1142 : 685);
+            int vy = (shot.Second ? 1 : -1) * (powered ? 570 : 342);
+            Assert.Equal(new Vector(FixedSingle.FromSubpixels(vx), FixedSingle.FromSubpixels(vy)), shot.Velocity);
+            Assert.Equal(powered ? 8 : 6, shot.AnimationSelector);
+        }
     }
 
     [Fact]

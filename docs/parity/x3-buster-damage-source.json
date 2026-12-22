@@ -10,6 +10,8 @@
   "receiver03Hex": "03051E0912040509820F0905020F020909050F1E09040F060505090505090F1209091E09067F",
   "receiver0DAddress": "06E667",
   "receiver0DHex": "8080808080808080008080800080808080808080800080808080808080800080808080808080",
+  "receiver05Address": "06E5CF",
+  "receiver05Hex": "03051E0912040509840F0905020F0209090F0F1E09040F060505090505090F1209091E09067F",
   "receiver04Address": "06E5A9",
   "receiver04Hex": "03051E0912040509840F0905000F020909050F1E09000F060505090505090F1209091E09067F",
   "weapons": {
@@ -30,7 +32,7 @@
     "crossCore": 30,
     "crossRay": 30
   },
-  "scope": "Default common receiver, receiver02, receiver03, receiver04 and receiver0D. Boss/special receiver rows and high-bit handler entries are not universal outgoing damage.",
+  "scope": "Default common receiver, receiver02, receiver03, receiver04, receiver05 and receiver0D. Boss/special receiver rows and high-bit handler entries are not universal outgoing damage.",
   "source": [
     {
       "address": "04CEDE",
@@ -81,6 +83,11 @@
       "address": "06E5A9",
       "bytes": "03051E0912040509840F0905000F020909050F1E09000F060505090505090F1209091E09067F",
       "interpretation": "Receiver04 for both Head Gunner types. Column 08 is a special handler."
+    },
+    {
+      "address": "06E5CF",
+      "bytes": "03051E0912040509840F0905020F0209090F0F1E09040F060505090505090F1209091E09067F",
+      "interpretation": "Receiver05 for Wall Cancer. Column 08 dispatches response 84."
     }
   ]
 }

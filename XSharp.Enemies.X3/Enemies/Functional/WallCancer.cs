@@ -104,18 +104,25 @@ public sealed class WallCancer : WallCancerSprite
     public int ActionCode => (int)phase * 2;
     private int stepsToAttack, stepsToTurn;
     private bool moved, nextHorizontal;
+    private enum Exit { None, Offscreen, Defeated, Effects }
+    private Exit exit;
+    internal bool Exiting => exit != Exit.None;
+    protected override bool AutomaticallyRetireOffscreen => false;
+    public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
 
     [Precache]
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
         Engine.CallPrecacheAction<WallCancerShot>();
+        Engine.CallPrecacheAction<WallCancerFragment>();
     }
 
     protected override void OnSpawn()
     {
         base.OnSpawn();
         Direction = WallOnLeft ? Direction.RIGHT : Direction.LEFT;
+        exit = Exit.None;
         phase = Phase.Crawl;
         AttackStage = AttackTicks = 0;
         moved = nextHorizontal = false;
@@ -127,9 +134,37 @@ public sealed class WallCancer : WallCancerSprite
 
     protected override void UpdateController()
     {
+        // $07:AD6F gives defeat its own dispatch before releasing the body.
+        switch (exit)
+        {
+            case Exit.Offscreen:
+                RetireForProximity();
+                return;
+            case Exit.Defeated:
+                Visible = CheckTouchingEntities = false;
+                EmitDefeat();
+                exit = Exit.Effects;
+                return;
+            case Exit.Effects:
+                Break();
+                return;
+        }
+        if (SpawnOnCameraColumn && FrameCounter == 0) return;
+        if (X3EnemyVisibility.BeginRetirement(this, Engine.Camera, 32, out bool submitted))
+        {
+            exit = Exit.Offscreen;
+            return;
+        }
         AdvancePose();
-        // $0A2F is the charge counter. The public player API exposes held input only.
-        bool charging = Engine.Player?.PressingShot == true;
+        AdvanceAttack();
+        if (submitted && OwnsWeaponCollisionPass) CheckOriginalWeapons();
+    }
+
+    private void AdvanceAttack()
+    {
+        // $07:AD95 and $07:AE4F read $0A2F (+57), not the held button or phase.
+        bool charging = Engine.Player is { } player &&
+            (player.NativeWeaponChargeCounter is byte counter ? counter != 0 : player.PressingShot);
         if (phase == Phase.Crawl)
         {
             Crawl(charging);
@@ -213,6 +248,47 @@ public sealed class WallCancer : WallCancerSprite
         PlayPose(0);
     }
 
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
+    {
+        if (damage > 0 && attacker is INativeWeaponAttack
+            { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X3, NativeWeaponIndex: var column } &&
+            column < X3EnemyDamageData.Receiver05.Length)
+        {
+            byte response = X3EnemyDamageData.Receiver05[column];
+            return response == 0x84 ? 0 : response;
+        }
+        return base.GetWeaponDamage(attacker, damage);
+    }
+
+    protected override void OnDamaged(Sprite attacker, FixedSingle damage)
+    {
+        base.OnDamaged(attacker, damage);
+        if (Health <= 0 && damage > 0)
+        {
+            exit = Exit.Defeated;
+            ContactDamage = 0;
+        }
+    }
+
+    protected override bool OnBreak() => exit != Exit.Defeated && base.OnBreak();
+
+    private void EmitDefeat()
+    {
+        // $07:AFE1 rolls before the explosion, explicitly requests 23 again,
+        // then $07:AFBA draws the four orientations.
+        X3WeaponDrops.Roll(Engine, Origin, 10);
+        base.OnExplode();
+        PlayNativeSound(0x23, "Wall Cancer defeat");
+        WallCancerFragment.Emit(this);
+    }
+
+    protected override void OnExplode()
+    {
+        if (exit == Exit.None) EmitDefeat();
+    }
+
+    protected override void DropItems() { }
+
     // $06:BD5B, local center (-7, 0) and 16px radii.
     protected override Box GetHitbox() => new(-23, -16, 32, 32);
 
@@ -238,6 +314,16 @@ public sealed class WallCancer : WallCancerSprite
     }
 }
 
+public sealed class WallCancerFragment : X3ShatterPiece
+{
+    [Precache]
+    internal static void Precache() { }
+
+    // $06:A6D7 selects 09, 0D, 10 and 0C in assembly 24.
+    internal static void Emit(WallCancer body) =>
+        EmitPieces<WallCancerFragment>(body, [18, 22, 25, 21], randomOrientation: true);
+}
+
 /// <summary>X3 projectile 06, $13:D2AC..D587. The parent only controls waiting
 /// orbs. A released shot survives the body and uses its own collision budget.</summary>
 public sealed class WallCancerShot : WallCancerSprite, INativeProjectileContact
@@ -251,6 +337,7 @@ public sealed class WallCancerShot : WallCancerSprite, INativeProjectileContact
     public byte NativeProjectileId => 6;
     public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
     private bool retiring;
+    protected override bool AutomaticallyRetireOffscreen => CameraEventSlotAddress == 0;
 
     private enum State { Waiting, Armed, Flying, Fading }
     private State state;
@@ -270,6 +357,7 @@ public sealed class WallCancerShot : WallCancerSprite, INativeProjectileContact
         ContactDamage = 4;
         HitResponse = HitResponse.IGNORE;
         CheckCollisionWithWorld = Attack != Pattern.Vertical;
+        retiring = false;
         state = State.Waiting;
         bounces = 4;
         powered = false;
@@ -289,7 +377,7 @@ public sealed class WallCancerShot : WallCancerSprite, INativeProjectileContact
         switch (state)
         {
             case State.Waiting:
-                if (Owner?.Target is not { Alive: true, MarkedToRemove: false } owner)
+                if (Owner?.Target is not { Alive: true, MarkedToRemove: false, Exiting: false } owner)
                 {
                     X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
                     return;
@@ -309,7 +397,8 @@ public sealed class WallCancerShot : WallCancerSprite, INativeProjectileContact
                     X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
                     return;
                 }
-                Visible = timer % (timer >= 32 ? 2 : timer >= 16 ? 4 : 8) == 0;
+                Visible = timer % (timer >= 32 ? 2 : timer >= 16 ? 4 : 8) == 0 &&
+                    X3ProjectileSlots.InDrawWindow(Origin);
                 timer--;
                 break;
         }

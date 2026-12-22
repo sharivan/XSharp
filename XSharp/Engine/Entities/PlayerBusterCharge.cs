@@ -23,6 +23,9 @@ public partial class Player
     internal bool HasNativeArmUpgrade => HasX2ArmUpgrade || HasX3ArmUpgrade;
     internal OriginalGame NativeChargeGame => Engine.SelectedSpecialWeapon?.ChargeGame ?? (HasX2ArmUpgrade ? OriginalGame.X2 : OriginalGame.X3);
     internal bool UsesNativeCharge => !UsesX1Charge && (Engine.SelectedSpecialWeapon?.ChargeGame != null || Engine.PlayerBuster is MegaManX3BusterProfile || HasNativeArmUpgrade);
+    /// <summary>Raw X2/X3 charge clock for actors that sample the counter independently of input and charge phase.</summary>
+    public byte? NativeWeaponChargeCounter => UsesNativeCharge ? NativeBusterChargeState.Counter : null;
+
     internal SnesBusterChargeControl.State NativeBusterChargeState => nativeChargeControl?.Snapshot ?? default;
     internal void RestoreNativeBusterCharge(SnesBusterChargeControl.State state)
     {

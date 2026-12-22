@@ -135,7 +135,7 @@ See [placement and Tubamail routing](X2-SemanticPlacement.md) for the import rul
 | [Victoroid](X3-Victoroid.md) | Facing, alternating arms, volleys and recovery. | Terrain, damage and death use engine services. |
 | [VictoroidCustomer](X3-VictoroidCustomer.md) | Extra grenade sequence and conditional upward shots. | Airborne detection is approximate. Melee and weapon damage remain open. |
 | [WalkBlaster](X3-WalkBlaster.md) | Gait, crouch receivers, dust, projectile slots, blinking, retirement and drops. | Inferred player shot count, special weapons and rendered pixels. |
-| [WallCancer](X3-WallCancer.md) | Wall crawl, volley timing, charge release and cancellation. | Ricochets and visual synchronization. |
+| [WallCancer](X3-WallCancer.md) | Wall crawl, raw charge, volleys, first ricochet, damage, drops and exit timing. | Special weapon links, slope impacts and visual synchronization. |
 | [WallShock](X3-WallShock.md) | Initial direction and speed, player-relative distance and delayed removal. | Collision scheduling and rendering. |
 | [WildTank](X3-WildTank.md) | Buried emergence, patrol, volley limits and charge. | Planted resistance, slopes and repeated damage. |
 | [WindTurbine](X3-WindTurbine.md) | Buffalo event and housing, lift, receiver 02, deferred destruction, local terrain, snow shutdown and re-entry. | Cosmetic helper, debris and slot pressure. |
