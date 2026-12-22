@@ -83,6 +83,27 @@ public sealed class X3TornadoFangTests
         Assert.False(X3ChargedTornadoFangControl.TryAttachment((0,0),0,true,out _,out _));
         Assert.False(X3ChargedTornadoFangControl.TryAttachment((0,0),127,true,out _,out _));
     }
+    [Theory]
+    [InlineData(false, 63, 0)]
+    [InlineData(true, 64, 768)]
+    public void X3DrillLifetimeChecksReleaseBeforeDebitAndMissingGunAfterDebit(bool held, int age, int cost)
+    {
+        var drill = new X3ChargedTornadoFangControl();
+        drill.Begin((100, 90), true);
+        for (int i = 0; i < 63; i++)
+            drill.Step((100, 90), true, 12, true);
+        var before = drill.Snapshot;
+        drill.Step(default, true, 0, held);
+        Assert.Equal(age, drill.Snapshot.Age);
+        Assert.Equal(cost, drill.EnergyDebit);
+        Assert.False(drill.Alive);
+        Assert.False(drill.Visible);
+        Assert.Equal(before.GraphicsClock, drill.GraphicsClock);
+        Assert.Equal(before.Image, drill.Image);
+        Assert.Equal(new Vector(100, 90), drill.Origin);
+        Assert.Equal(Box.EMPTY_BOX, drill.Hitbox);
+    }
+
     [Fact]
     public void ChargedHoldFollowsGunChangesGraphicsEveryOtherUpdateAndRequestsTheFullChargedPrice()
     {

@@ -41,7 +41,9 @@ public sealed class X3TornadoFangWeapon : X3SpecialWeapon, INativeWeaponAttack, 
     public override bool InitializeInCurrentUpdate=>true;
     public bool HoldsFiringPose(Player player)=>Charged && player==PlayerOwner && charge.Attached &&
         Engine.SelectedSpecialWeapon?.Id==BaseEngine.TornadoFangWeaponId && !player.Dying && !player.TakingDamage &&
-        !player.Teleporting && !player.CrossingBossDoor && !player.NoClip && !player.IsCaptured;
+        !player.Teleporting && !player.CrossingBossDoor && !player.NoClip && !player.IsCaptured &&
+        !player.InputLocked && player.MountedVehicle == null &&
+        player.ArmorAirDashState is not { Upward: true, Phase: ArmorAirDashPhase.Dash or ArmorAirDashPhase.Recovery };
     protected override FixedSingle GetBaseDamage()=>Charged?1:2;
     protected override void OnCreate() { base.OnCreate();SpriteSheetName=BaseEngine.TornadoFangSheet;SetAnimationNames("Original"); }
     protected override void OnSpawn()
@@ -51,7 +53,13 @@ public sealed class X3TornadoFangWeapon : X3SpecialWeapon, INativeWeaponAttack, 
         ReflectionSoundGame=OriginalGame.X3;victims.Clear();victimDeadlines.Clear();reflectionDeadline=0;
         if(Charged)
         {
-            Attachment(out var gun,out byte image);
+            if (!TryAttachment(out var gun, out byte image))
+            {
+                // The pose can change after the weapon slot is reserved.
+                Visible = false;
+                Damage = 0;
+                return;
+            }
             charge.Begin(gun,Direction==Direction.RIGHT,image);
             // The first recorded held frame already has age 1.
             charge.Step(gun,Direction==Direction.RIGHT,image,true,PlayerOwner.WallSliding);
@@ -67,23 +75,31 @@ public sealed class X3TornadoFangWeapon : X3SpecialWeapon, INativeWeaponAttack, 
         }
         Sync();
     }
-    protected override void OnPostSpawn() { base.OnPostSpawn();Sync(); }
-    private void Attachment(out Vector gun,out byte image)
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();
+        if (!Charged || charge.Alive) Sync();
+    }
+
+    private bool TryAttachment(out Vector gun, out byte image)
     {
         byte pose = PlayerOwner.X3DrillGunPose;
         Direction = PlayerOwner.X3ArmFacing;
         bool right=Direction==Direction.RIGHT;
         sampledPlayerOrigin = PlayerOwner.ArmAttachmentOrigin;
-        X3ChargedTornadoFangControl.TryAttachment(sampledPlayerOrigin.Value,pose,right,out gun,out image);
+        if (!X3ChargedTornadoFangControl.TryAttachment(sampledPlayerOrigin.Value, pose, right, out gun, out image))
+            return false;
         // $01:BF62 updates the two integer words, leaving +04 and +07 intact.
         if (HasWeaponSlot) gun += Origin - PixelOrigin;
+        return true;
     }
     protected override void OnThink()
     {
         base.OnThink();
-        // $01:AB43 stops motion and requests routine 0A. The actor still
-        // owns its slot until $01:AC79 on the next dispatch.
-        if (PlayerOwner == null || !PlayerOwner.Alive || PlayerOwner.Dying || !Charged && !normal.Alive)
+        // Both $01:AB43 and $01:BEEE request routine 0A. The actor owns
+        // its slot until $01:AC79 or $01:BF52 on the next dispatch.
+        if (PlayerOwner == null || !PlayerOwner.Alive || PlayerOwner.Dying ||
+            (Charged ? !charge.Alive : !normal.Alive))
         {
             Kill();
             return;
@@ -92,15 +108,20 @@ public sealed class X3TornadoFangWeapon : X3SpecialWeapon, INativeWeaponAttack, 
         {
             if(Charged)
             {
-                Attachment(out var gun,out byte image);
-                bool held=PlayerOwner.Keys.HasFlag(Keys.SHOT) && HoldsFiringPose(PlayerOwner) && Engine.GetWeaponEnergy(BaseEngine.TornadoFangWeaponId)>0;
-                charge.Step(gun,Direction==Direction.RIGHT,image,held,PlayerOwner.WallSliding);
+                // $01:AF4A runs before the sustain debit and gun lookup.
+                bool held = PlayerOwner.PressingShot && HoldsFiringPose(PlayerOwner) &&
+                    Engine.GetWeaponEnergy(BaseEngine.TornadoFangWeaponId) > 0;
+                Vector gun = charge.Origin;
+                byte image = charge.Image;
+                if (held && !TryAttachment(out gun, out image))
+                    image = 0;
+                charge.Step(gun, Direction == Direction.RIGHT, image, held, PlayerOwner.WallSliding);
                 if (charge.DebrisRequested)
                     EmitDebris(charge.Origin + (Direction == Direction.RIGHT ? -4 : 4, -4));
                 if(charge.EnergyDebit!=0)Engine.DebitTornadoFang();
                 bool drawn=charge.Origin.X>=Engine.Camera.Left-32 && charge.Origin.X<Engine.Camera.Right+32 &&
                     charge.Origin.Y>=Engine.Camera.Top-32 && charge.Origin.Y<Engine.Camera.Bottom+32;
-                charge.SetVisible(drawn);
+                charge.SetVisible(charge.Alive && drawn);
             }
             else
             {
@@ -113,8 +134,6 @@ public sealed class X3TornadoFangWeapon : X3SpecialWeapon, INativeWeaponAttack, 
             }
         }
         Sync();
-        if (Charged && !charge.Alive)
-            Kill();
     }
     private void EmitDebris(Vector origin)
     {

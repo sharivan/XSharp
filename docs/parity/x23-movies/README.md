@@ -128,6 +128,43 @@ of the attached drill. See the attachment sampling rules below.
   consumes the remaining energy. Frame 1884 retires the actor with Shot
   still held. Neither interval enters the separate $01:BF1B arc.
 
+### Charged drill cancellation and slot lifetime
+
+Two different dispatches control vertical dash interactions in X3 USA.
+$04:8051 calls $04:B7C5 before the player action handler. A new drill
+request during $68 or $6A calls $04:A75B to enter $08. Ordinary fall
+entry $04:84DA reads zero velocities and gravity $40 from $06:B28A.
+The first firing image is 34. In the opposite order, an already
+attached drill checks $01:AF4A during weapon dispatch and stops if X
+has entered either vertical dash state. Horizontal dash $54/$56
+does not take this branch.
+
+$01:AF5D checks energy, actions $2C and $1E, and held Shot before
+$01:BEB4 increments the drill age. The ladder handler $04:9F51
+belongs to $2A. Its firing image 74 has a valid drill offset
+(+15, -6 for right). The ladder transition rows at $3F:CE50,
+$3F:CE58 and $3F:CE63 contain images 67, 72 or 73 with zero entries
+in $39:90A0. That failure path goes through $01:BF62 **after** the
+64-update sustain check. The previous gun coordinates and graphics
+clock survive both paths.
+
+The original memory samples for slot $10D8 show the following sequence.
+The first triplet covers release and the second covers depleted energy.
+
+| Frames | Slot +00 | Routine +01 | Draw flags +0E | Player $0A55 |
+| --- | --- | --- | --- | --- |
+| 1201, 1883 | 01 | 02 | 81 | 01 |
+| 1202, 1884 | 01 | 0A | 01 | 01 |
+| 1203, 1885 | 00 | 00 | 00 | 00 |
+
+$01:BEEE requests cleanup. $01:BF52 releases the slot on the next
+dispatch. XSharp disables contact and drawing at the request and keeps
+the entity until cleanup. X3MovieProjectileTests checks both triplets
+when XSHARP_TEST_X3_CAPTURES is provided. TornadoFangIntegrationTests
+and LevelSmoke check the engine separately. The dash and ladder cases
+are source-based regressions. These clips do not exercise those cases
+or prove parity of the full stage.
+
 ## Frost Shield launches and fragments
 
 `frost-launches.csv` covers ten regular and five charged launches.

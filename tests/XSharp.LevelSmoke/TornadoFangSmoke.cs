@@ -77,19 +77,27 @@ internal static class TornadoFangSmoke
         Save();expected=Trace(40,Keys.SHOT);Restore();
         Require(expected.SequenceEqual(Trace(40,Keys.SHOT)),"Held drill full-state continuation diverged.");
         Tick();
-        Require(!Shots().Any(w=>w.Charged),"Releasing Shot launched a projectile instead of retiring the drill.");
+        CheckRetirement(Keys.NONE);
         Restore();
         engine.TrySetWeaponEnergy("tornado_fang",512);
         int remaining=128-Shots().Single(w=>w.Charged).ChargedState.Age;
         for(int i=0;i<remaining;i++)Tick(Keys.SHOT);
         Require(engine.GetWeaponEnergy("tornado_fang")==0 && Shots().Any(w=>w.Charged),"Final debit should clamp energy before removal.");
         Tick(Keys.SHOT);
-        Require(!Shots().Any(w=>w.Charged),"Empty drill stayed attached while holding Shot.");
+        CheckRetirement(Keys.SHOT);
         Require(cues.Any(c=>c.Game==XSharp.Engine.Content.OriginalGame.X3&&c.Command==0x44),"Native deployment cue was not requested.");
         Require(Cached("precachedSounds")==sounds&&Cached("spriteSheets")==sheets,"Weapon loaded an asset after level precache.");
         Console.WriteLine(JsonSerializer.Serialize(new{tornadoFang=true,ordinary=true,splitVolley=true,charged=true,
             sourceGraphicsPhases=4,saveUpdates=40,bk2Updates=40,noLateAssets=true,muted=true,originalSlots=engine.UseOriginalObjectSlots}));
         return 0;
+        void CheckRetirement(Keys keys)
+        {
+            var retiring = Shots().Single(w => w.Charged);
+            Require(!retiring.ChargedState.Attached && !retiring.Visible && retiring.Damage == 0,
+                "Routine 0A retained a visible or damaging drill.");
+            Tick(keys);
+            Require(!Shots().Any(w => w.Charged), "Drill did not release its slot on the following dispatch.");
+        }
         string[] Trace(int count,Keys keys=Keys.NONE)
         {
             var rows=new List<string>();

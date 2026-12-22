@@ -809,6 +809,108 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(6656,engine.GetWeaponEnergy("tornado_fang"));
         Assert.False(engine.TryFireSelectedWeapon(player,false));Assert.Equal(6656,engine.GetWeaponEnergy("tornado_fang"));
     }
+    [Theory]
+    [InlineData("release")]
+    [InlineData("empty")]
+    [InlineData("upward")]
+    [InlineData("recovery")]
+    [InlineData("lock")]
+    [InlineData("ladder-mount")]
+    public void X3DrillLifetimeStopsContactBeforeReleasingTheSlot(string reason)
+    {
+        var player = PrepareX3WeaponLaunch(BaseEngine.TornadoFangWeaponId);
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x10D8, 64, 9, OriginalGame.X3).Pool;
+        player.PushKeys(Keys.SHOT);
+        Assert.True(engine.TryFireSelectedWeapon(player, true));
+        var shot = Assert.Single(FangShots());
+        shot.CreateResources();
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        var before = shot.ChargedState;
+        var origin = shot.Origin;
+        Assert.True(before.Attached);
+        if (reason == "empty") engine.TrySetWeaponEnergy(BaseEngine.TornadoFangWeaponId, 0);
+        if (reason == "release") player.PushKeys(Keys.NONE);
+        if (reason == "lock") player.InputLocked = true;
+        if (reason == "ladder-mount") player.StartLadderMount();
+        if (reason is "upward" or "recovery")
+            player.RestoreArmorAirDash(new(reason == "upward" ? ArmorAirDashPhase.Dash : ArmorAirDashPhase.Recovery,
+                true, false, 8, 0, default, default, OriginalGame.X3, Upward: true));
+        player.Origin += new Vector(3, -4);
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        typeof(X3TornadoFangWeapon).GetField("initializedFrame", flags)!.SetValue(shot, -1L);
+        var think = typeof(X3TornadoFangWeapon).GetMethod("OnThink", flags)!;
+        think.Invoke(shot, null);
+        Assert.False(shot.ChargedState.Attached);
+        Assert.False(shot.Visible);
+        Assert.False(shot.HoldsFiringPose(player));
+        Assert.Equal(0, shot.Damage.Floor());
+        Assert.Equal(origin, shot.Origin);
+        Assert.Equal(before.GraphicsClock, shot.ChargedState.GraphicsClock);
+        Assert.True(pool.TryGetOwnedSlot(shot.Index, out _));
+        Assert.False(engine.TryFireSelectedWeapon(player, false));
+        think.Invoke(shot, null);
+        Assert.True(shot.MarkedToRemove);
+        Assert.False(pool.TryGetOwnedSlot(shot.Index, out _));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X3DrillLifetimeDeployingDuringVerticalDashRequestsFall(bool recovery)
+    {
+        var player = PrepareX3WeaponLaunch(BaseEngine.TornadoFangWeaponId);
+        engine.EquipArmor(ArmorParts.Arms, new(OriginalGame.X3));
+        engine.EquipArmor(ArmorParts.Legs, new(OriginalGame.X3));
+        player.ClearFloorContact();
+        player.Fall();
+        player.SetAirSpeed(ArmorAirDashControl.Speed);
+        player.RestoreArmorAirDash(new(recovery ? ArmorAirDashPhase.Recovery : ArmorAirDashPhase.Dash,
+            true, false, 8, 0, default, default, OriginalGame.X3, Upward: true));
+        player.Velocity = (0, -5);
+        var origin = player.Origin;
+        player.RestoreNativeBusterCharge(new(141, 8, 1, 1, 4, 0, 0));
+        player.PushKeys(Keys.SHOT | Keys.UP | Keys.DASH);
+        player.Tick(Keys.SHOT | Keys.UP | Keys.DASH);
+        var shot = Assert.Single(FangShots());
+        Assert.True(shot.Charged);
+        Assert.Equal(ArmorAirDashPhase.Inactive, player.ArmorAirDashState.Phase);
+        Assert.True(player.Falling);
+        Assert.True(player.Shooting);
+        Assert.Equal(new Vector(0, player.Physics.Gravity), player.Velocity);
+        Assert.Equal(origin + player.Velocity, player.Origin);
+        Assert.Equal(34, player.X3DrillGunPose);
+        shot.CreateResources();
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        Assert.True(shot.ChargedState.Attached);
+        Assert.Equal(1, shot.ChargedState.Age);
+        Assert.Equal(player.Origin.RoundToFloor() + new Vector(23.5, -7.75), shot.Origin);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X3DrillLifetimeChecksTheLadderImageAtDispatch(bool mounting)
+    {
+        var player = PrepareX3WeaponLaunch(BaseEngine.TornadoFangWeaponId);
+        player.PushKeys(Keys.SHOT);
+        Assert.True(engine.TryFireSelectedWeapon(player, true));
+        var shot = Assert.Single(FangShots());
+        if (mounting) player.StartLadderMount();
+        else player.ClingToLadder();
+        player.Direction = Direction.RIGHT;
+        shot.CreateResources();
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        Assert.Equal(!mounting, shot.ChargedState.Attached);
+        Assert.Equal(!mounting, shot.Visible);
+        if (mounting)
+            Assert.Equal(0, shot.Damage.Floor());
+        else
+            Assert.Equal(player.Origin.RoundToFloor() + new Vector(15.5, -5.75), shot.Origin);
+    }
+
     [Fact]
     public void ChargedFangInitializesWithoutDevicesRetainsFiringPoseAndKeepsItsSourceIdentity()
     {

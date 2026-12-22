@@ -72,6 +72,30 @@ public class X3MovieProjectileTests
     }
 
     [Theory]
+    [InlineData(1202)]
+    [InlineData(1884)]
+    public void X3DrillLifetimeCapturedRemovalKeepsTheSlotForOneUpdate(int stop)
+    {
+        string? root = Environment.GetEnvironmentVariable("XSHARP_TEST_X3_CAPTURES");
+        if (string.IsNullOrWhiteSpace(root)) return;
+        using var file = File.OpenRead(Path.Combine(root, "Tornado Fang", "scene-memory.bin"));
+        Span<byte> frame = stackalloc byte[8192];
+        file.Position = (stop - 1) * frame.Length;
+        byte[] previous = [];
+        for (int i = -1; i <= 1; i++)
+        {
+            file.ReadExactly(frame);
+            var slot = frame.Slice(0x10D8, 64);
+            Assert.Equal(i == 1 ? 0 : 1, slot[0]);
+            Assert.Equal(i switch { -1 => 2, 0 => 10, _ => 0 }, slot[1]);
+            Assert.Equal(i == -1 ? 0x81 : i == 0 ? 1 : 0, slot[0x0E]);
+            Assert.Equal(i == 1 ? 0 : 1, frame[0xA55]);
+            if (i == -1) previous = slot[4..10].ToArray();
+            else Assert.True(slot[4..10].SequenceEqual(previous));
+        }
+    }
+
+    [Theory]
     [InlineData(784, 1202, 6144)]
     [InlineData(1820, 1884, 512)]
     public void HeldDrillMatchesDeploymentThroughRemoval(int first, int last, int energy)
@@ -110,7 +134,7 @@ public class X3MovieProjectileTests
             Assert.Equal(row[10], energy);
             Assert.Equal(0xBAEE + 4 * (row[6] - 12), drill.HitboxAddress);
             Assert.Equal(row[8], drill.GraphicsClock);
-            if (state.Attached) Assert.Equal(new Vector(row[13], row[14]) + fraction, drill.Origin);
+            Assert.Equal(new Vector(row[13], row[14]) + fraction, drill.Origin);
         }
     }
 

@@ -19,12 +19,22 @@ public partial class Player
         (WallSliding && wallSlideFrameCounter > 5 ? Direction.Oposite() : Direction);
 
     // Only the attached drill remaps the last two slide images ($01:BEC8).
-    internal byte X3DrillGunPose => X3ContactShot?.Image switch
+    internal byte X3DrillGunPose
     {
-        45 => 40,
-        46 => 41,
-        _ => X3ArmGunPose
-    };
+        get
+        {
+            if (X3ContactShot is { } contact)
+                return contact.Image is 45 or 46 ? (byte)(contact.Image - 5) : contact.Image;
+            // $3F:CE50/CE58/CE63 have no drill attachment. The firing row
+            // on the ladder itself ($2A, image 74) is valid.
+            if (PreLadderClimbing) return 67;
+            if (TopLadderClimbing) return 72;
+            if (TopLadderDescending) return 73;
+            if (Physics is MegaManX3PhysicsProfile && Shooting && AirPresentation is { } air)
+                return air.Image;
+            return X3ArmGunPose;
+        }
+    }
 
     internal byte FrostShieldGunPose(ref bool previousAirDash)
     {
@@ -64,6 +74,16 @@ public partial class Player
             CancelBusterCharge();
             Shooting = true;
             shotFrameCounter = 0;
+            // $04:B7C5 dispatches $08 instead of the vertical dash when
+            // deploying a new drill. Discard the prepared dash displacement.
+            if (armorAirDashMotionPrepared && armorAirDashEntryUpward)
+            {
+                ArmorAirDash.Cancel();
+                armorAirDashMotionPrepared = false;
+                commandDashActive = false;
+                Velocity = new(PressingLeft ? -baseHSpeed : PressingRight ? baseHSpeed : 0, 0);
+                AdvanceOriginalGunClock();
+            }
             if (Standing || PreWalking) RefreshStandingShotAnimation(); else RefreshAnimation();
             AdvanceWeaponFiringPoseClock();
             return;

@@ -204,6 +204,9 @@ public sealed class X3ChargedTornadoFangControl
         }
         if(!held) { Retire();return; }
         age++;if((age&63)==0)EnergyDebit=X3TornadoFangData.BaseCost+X3TornadoFangData.ChargedExtraCost;
+        // $01:BF62 returns carry for a missing entry after the age/debit
+        // check. Leave the previous coordinates and collision record intact.
+        if (pose == 0) { Retire(); return; }
         right=facingRight;x=gun.X.RawValue>>8;y=gun.Y.RawValue>>8;image=pose;
         if(image==14 && wallContact)
         {
