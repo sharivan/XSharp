@@ -21,7 +21,9 @@ public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraSh
     private EntityReference<OverdriveRocketNose> nose;
     private SteppedShakeControl shake = new();
     private bool attached, wasInvincible, wasStatic, fixedLeft;
-    public Vector CameraShakeOffset => new(shake.Offset, 0);
+    // $01:CB86, CBF8 and CC26 call $08:DFA9, which sets bit 1 of $1E88.
+    public bool CameraShakeActive => shake.Active;
+    public Vector CameraShakeOffset => new(0, shake.Offset);
     public bool ControlsBackground => Control.Mode is >= Phase.Preparing and <= Phase.Whitening;
     public bool BackgroundVisible => Control.Visible;
     public bool RepeatHorizontally => false;
@@ -58,8 +60,10 @@ public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraSh
         bool pad = attached || (wasVisible && !player.NoClip && !player.InputLocked && player.Velocity.Y >= 0 &&
             feet.Right >= Origin.X - 32 && feet.Left <= Origin.X + 32 &&
             feet.Bottom >= top - 1 && feet.Bottom < top + 7);
+        int tick = Control.Mode is Phase.Accelerating or Phase.Braking or Phase.Whitening
+            ? (int)ILogicClockSource.GetTick(this) : 0;
         var output = Control.Advance(new(player.Origin.X.Floor(), player.Origin.Y.Floor(),
-            camera.Left.Floor(), (int)Engine.FrameCounter, pad));
+            camera.Left.Floor(), tick, pad));
 
         if (output.Activate)
             SetLaunchBounds(7424, 4864);

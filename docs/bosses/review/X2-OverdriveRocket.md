@@ -22,6 +22,22 @@ The control needs one Advance call per admitted actor update. Origin includes th
 * $08:DFA9 renews shake for 32 updates when (LogicCounter & 31) == 0 during ascent. $01:CD10 / $08:E10B request effects during braking and on the transfer update. For ExplosionSound draw once to select $23 or $26 by bit zero. For Explosion draw twice more for offsets (random & 63) - 32 and (random & 127) - 64 about the integer rocket origin. The host owns those draws, in that order. Warnings and ignition use Output.Sound directly.
 * At full white the source sets $1FB4 to 1. Group $6E via $01:8011 reloads the stage base palette. $00:B1A8 uses $1F1A = 2 to select the dynamic palette via $06:9DD1. Both layers in the stage 07 package have palette state 2. The host keeps object and background tiles unchanged and selects the palette during transfer when the package includes it.
 
+## Camera pulse and replay phase
+
+The three calls at $01:CB86, $01:CBF8 and $01:CC26 all go to $08:DFA9.
+It writes duration to $1E8A, amplitude 3 to $1E93, period and countdown 1
+to $1E8F/$1E91 and clears $1E95. Bit 1 of $1E88 selects the vertical clock.
+With direct page $1E58, $00:DDF3 calls $00:E135, which decrements duration
+before toggling the phase and adding amplitude to Y. On boarding the first
+visible pulse is on update 2, the last on 118. Update 120 is inactive.
+During ascent, $09CC modulo 32 determines renewal. The adapter reads the
+same layout clock as env_shake so an available imported phase is preserved.
+
+The muted X2/07 checkpoint 2 regression failed on pulse 2 with (+3, 0).
+It now checks (0, +3) on both the actor and world camera, including every
+zero-offset phase, renewals, and expiry during whitening. The X2/12
+rematch test keeps the rocket absent. Both routes continue through combat.
+
 ## Evidence boundary
 
 Static review of the supplied X2 USA source image. X2OverdriveRocketControlTests pins the revision and reviewed slices via the optional XSHARP_TEST_ROM_X2 fixture, tests boundary updates and uses BossSnapshot for positional and named serialization. See the [encounter regression](X2-OverdriveOstrich.md) for the host checks. The host currently attaches the player to the launch pad through transfer, compensating for the one-pixel gap of the engine contact convention. The other solid protects the nose. BG3 motion and the scripted launch animation still require integration.

@@ -32,6 +32,7 @@ internal static class OverdriveRocketSmoke
         Require(player.Alive && !player.PlayerSpawning && !player.NoClip && !player.InputLocked,
             "Expected control of the live player after teleporting.");
         int boarded = 0, transferred = 0;
+        int pulse = 0, renewals = 0;
         Require(!boss.Alive && !boss.Spawning && boss.SpawnOnCameraColumn && boss.Rematch == rematch,
             "Expected the dormant stage-specific encounter.");
         if (rematch)
@@ -91,12 +92,22 @@ internal static class OverdriveRocketSmoke
             input(Keys.NONE);
             Until(() => control.Mode == RocketState.Countdown, 90, "Shoulder contact did not start the countdown.");
             boarded = frame;
+            for (int tick = 1; tick <= 120; tick++)
+            {
+                var offset = new Vector(0, tick < 120 && (tick & 1) == 0 ? 3 : 0);
+                Require(rocket.CameraShakeActive == (tick < 120) && rocket.CameraShakeOffset == offset &&
+                    engine.WorldCameraLeftTop == camera.LeftTop + offset,
+                    $"Boarding pulse {tick}: expected {offset}, received {rocket.CameraShakeOffset}.");
+                int next = frame + 1;
+                Until(() => frame == next, 1, "Countdown stopped.");
+            }
             Until(() => control.Mode == RocketState.Accelerating, 180, "Countdown did not ignite the rocket.");
             Until(() => control.Mode == RocketState.Braking, 210, "Ascent never reached braking.");
             Require(player.Origin.Y < 4400 && camera.Top < 4608, "Player or camera stayed in the launch room.");
             Until(() => control.Mode == RocketState.Whitening, 450, "Ascent did not reach the transfer effect.");
             Require(player.Origin.Y < 2752 && !boss.Alive && !boss.Spawning, "Player lost the rocket or boss spawned before transfer.");
             Until(() => control.Mode == RocketState.Falling, 96, "Rocket never released the player.");
+            Require(renewals is 15 or 16 && pulse == 0, "Wrong ascent renewal count or pulse still active on transfer.");
             transferred = frame;
             Require(transferred - boarded == 695 && !player.Static && !player.InputLocked, "Transfer did not release the player on schedule.");
             Require(engine.Palette == 2, "The transfer did not switch to the arena palette.");
@@ -223,8 +234,25 @@ internal static class OverdriveRocketSmoke
         {
             while (!condition() && budget-- > 0)
             {
+                var phase = rocket?.Control.Mode;
                 BaseEngine.RunSingleFrame();
                 frame++;
+                if (rocket != null && phase is RocketState.Accelerating or RocketState.Braking or RocketState.Whitening)
+                {
+                    // $09CC is an eight-bit source clock. Only the two moving phases can refresh it.
+                    var clock = engine.Entities.OfType<ILogicClockSource>().FirstOrDefault(c =>
+                        c is Entity { Alive: true, MarkedToRemove: false });
+                    long tick = clock?.LogicCounter ?? engine.FrameCounter;
+                    if (phase != RocketState.Whitening && (tick & 31) == 0)
+                    {
+                        pulse = 32;
+                        renewals++;
+                    }
+                    if (pulse > 0) pulse--;
+                    var offset = new Vector(0, pulse > 0 && (pulse & 1) == 0 ? 3 : 0);
+                    Require(rocket.CameraShakeActive == (pulse > 0) && rocket.CameraShakeOffset == offset &&
+                        engine.WorldCameraLeftTop == camera.LeftTop + offset, $"Unexpected ascent shake at tick {tick}.");
+                }
                 Require(player.Alive && !player.Dying && ReferenceEquals(player, engine.Player),
                     "Player died or restarted during the rocket transition.");
             }

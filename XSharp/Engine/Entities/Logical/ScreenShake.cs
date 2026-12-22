@@ -53,16 +53,6 @@ public sealed class ScreenShake : LogicalEntity, ICameraShakeSource
         if (StartOnSpawn) StartShake();
         base.FireSpawnOutput();
     }
-    private long SourceTick()
-    {
-        var layout = Engine.EntityLayout(this);
-        foreach (var candidate in Engine.Entities)
-            if (candidate is ILogicClockSource clockSource && candidate.Alive && !candidate.MarkedToRemove &&
-                ReferenceEquals(layout, Engine.EntityLayout(candidate)))
-                return clockSource.LogicCounter;
-        return SimulationFrame;
-    }
-
     protected override void OnThink()
     {
         base.OnThink();
@@ -70,7 +60,7 @@ public sealed class ScreenShake : LogicalEntity, ICameraShakeSource
         if (RepeatInterval > 0 && Engine.Player is { Alive: true, MarkedToRemove: false } player &&
             player.Origin.X < MaximumPlayerX && ReferenceEquals(Engine.EntityLayout(this), Engine.EntityLayout(player)))
         {
-            long tick = UseSourceLogicClock ? SourceTick() : SimulationFrame;
+            long tick = UseSourceLogicClock ? ILogicClockSource.GetTick(this) : SimulationFrame;
             if ((tick + ClockOffset) % RepeatInterval == 0) StartShake();
         }
         // The stage actor requests first; the following camera pass consumes

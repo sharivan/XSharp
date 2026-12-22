@@ -1,4 +1,35 @@
-# Reverse engineering coverage assessment, 2026-12-12
+# Reverse engineering coverage
+
+## Reproducible evidence inventory, 2026-12-22
+
+Run `python -B tools/parity/audit_research_symbols.py --studio ../HunterBaseStudio`
+with the headerless USA images specified by `XSHARP_TEST_ROM_X1`,
+`XSHARP_TEST_ROM_X2` and `XSHARP_TEST_ROM_X3`. The audit checks image
+revisions and every selected byte range. It folds LoROM mirrors and counts
+overlapping file offsets once per game. Results include code and data.
+
+| Game | Studio symbol entries | With range digest | XSharp spans | Unique bytes in union | Image bytes | Image share |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| X1 | 1,075 | 1,064 | 277 | 94,837 | 1,572,864 | 6.030% |
+| X2 | 1,280 | 1,208 | 277 | 78,543 | 1,572,864 | 4.994% |
+| X3 | 133 | 133 | 15 | 20,143 | 2,097,152 | 0.960% |
+
+The Studio input covers top-level `symbols` arrays in the three games'
+Research JSON directories. Only entries with SHA-256 contribute bytes.
+The XSharp input covers top-level `spans` and `sourceSpans` in tracked
+documentation JSON with matching revision information or explicit game
+on a comparison row. Each range needs a digest or recorded byte sequence.
+Other revision rows, prose, inline tests, source packets in other formats,
+and unstructured findings are outside this measurement. The ordinary
+[actor index](enemies/native/review/index.md) separately lists 32 X1, 34 X2
+and 34 X3 reviews. A review can be partial.
+
+The percentages describe only these reproducible byte references. A range
+may include unused data and unreviewed branches. Equally, code understood
+through other evidence may be absent. The [whole-movie registry](parity/verified-movies.json)
+is still empty. No percentage of all understood behavior is inferred.
+
+## Historical assessment, 2026-12-12
 
 There is no audited percentage of understood original-game logic for X1,
 X2 or X3 in XSharp or in the union of the public projects surveyed here.
