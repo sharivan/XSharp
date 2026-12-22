@@ -1,9 +1,16 @@
 param(
     [string]$OutputDirectory = (Join-Path ([IO.Path]::GetTempPath()) ("XSharp-regressions/" + [DateTime]::UtcNow.ToString('yyyyMMdd-HHmmss-fff'))),
-    [switch]$NoRestore
+    [switch]$NoRestore,
+    [ValidateNotNullOrEmpty()][string]$TestFilter,
+    [ValidatePattern('^[a-zA-Z0-9_.-]+[.]Tests$')][string]$TestProject = 'XSharp.Tests'
 )
 
 $ErrorActionPreference = 'Stop'
+$focused = $PSBoundParameters.ContainsKey('TestFilter')
+if ($PSBoundParameters.ContainsKey('TestProject') -and -not $focused) {
+    throw 'Use -TestFilter with -TestProject. Omit both for the full run.'
+}
+if ($focused -and [string]::IsNullOrWhiteSpace($TestFilter)) { throw 'Specify a non-empty test filter.' }
 $repo = Split-Path $PSScriptRoot -Parent
 $output = [IO.Path]::GetFullPath($OutputDirectory)
 if (Test-Path -LiteralPath $output) { throw 'Choose a new regression output directory.' }
@@ -45,11 +52,31 @@ try {
     function Invoke-RegressionPhase([string]$Name, [string]$Program, [string[]]$CommandArguments) {
         $log = Join-Path $output "$Name.log"
         Write-Host "Running $Name..."
+        $timer = [Diagnostics.Stopwatch]::StartNew()
         & $Program @CommandArguments > $log 2>&1
         $code = $LASTEXITCODE
-        $results.Add([pscustomobject]@{ name = $Name; exitCode = $code; log = $log })
+        $timer.Stop()
+        $results.Add([pscustomobject]@{ name = $Name; exitCode = $code; log = $log; elapsedMs = $timer.ElapsedMilliseconds })
         if ($code -ne 0) { Get-Content -LiteralPath $log -Tail 35; throw "$Name failed ($code). See $log" }
         Get-Content -LiteralPath $log -Tail 3
+    }
+    function Invoke-ManagedTests([IO.FileInfo]$Project) {
+        $name = 'dotnet-' + $Project.BaseName
+        if ($focused) { $name = 'focused-' + $name }
+        $arguments = @('test', $Project.FullName, '--verbosity', 'quiet', '--logger', 'trx;LogFileName=regressions.trx', '--results-directory', (Join-Path $output $name))
+        if ($NoRestore) { $arguments += '--no-restore' }
+        if ($focused) {
+            $arguments += @('-c', 'Release', '--filter', $TestFilter, '--', 'RunConfiguration.TreatNoTestsAsError=true')
+        }
+        Invoke-RegressionPhase $name 'dotnet' $arguments
+    }
+    if ($focused) {
+        Write-Host "Focused run only ($TestProject): $TestFilter"
+        $saved['XSHARP_MUTE_AUDIO'] = $env:XSHARP_MUTE_AUDIO
+        $env:XSHARP_MUTE_AUDIO = '1'
+        Set-Content -LiteralPath (Join-Path $output 'filter.txt') -Value $TestFilter -Encoding utf8
+        Invoke-ManagedTests (Get-Item -LiteralPath (Join-Path $repo "$TestProject/$TestProject.csproj"))
+        return
     }
     function Invoke-PlayerStartupTest([string]$Name, [string[]]$Options, [hashtable]$Settings) {
         # Isolate launch overrides without changing the caller's environment.
@@ -438,12 +465,7 @@ try {
             @($definition.SelectNodes("//*[local-name()='IsTestProject']") | Where-Object { $_.InnerText -eq 'true' }).Count -gt 0
         } | Sort-Object FullName
     if (-not $projects) { throw 'No managed test projects were discovered.' }
-    foreach ($project in $projects) {
-        $name = 'dotnet-' + $project.BaseName
-        $arguments = @('test', $project.FullName, '--verbosity', 'quiet', '--logger', 'trx;LogFileName=regressions.trx', '--results-directory', (Join-Path $output $name))
-        if ($NoRestore) { $arguments += '--no-restore' }
-        Invoke-RegressionPhase $name 'dotnet' $arguments
-    }
+    foreach ($project in $projects) { Invoke-ManagedTests $project }
     foreach ($suite in @(
         @{ name = 'tools'; directory = 'tools/tests' },
         @{ name = 'parity'; directory = 'tools/parity' },
@@ -547,7 +569,7 @@ try {
 }
 finally {
     foreach ($key in $saved.Keys) { [Environment]::SetEnvironmentVariable($key, $saved[$key], 'Process') }
-    $results | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $output 'phases.json') -Encoding utf8
+    ConvertTo-Json -InputObject $results.ToArray() -Depth 5 | Set-Content -LiteralPath (Join-Path $output 'phases.json') -Encoding utf8
     Pop-Location
     Write-Host "Regression evidence: $output"
 }

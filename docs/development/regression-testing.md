@@ -6,6 +6,29 @@ manual playthrough, passing unrelated test, or generated inventory is not proof
 that the behavior has automated protection. Gaps remain explicitly open until
 an assertion exercises the actual behavior.
 
+## Choose a validation scope
+
+1. During an edit, use `-TestFilter` to reproduce the discrepancy and verify the fix.
+   This runs one managed project in Release with incremental dependency checks and
+   muted playback. The default project is `XSharp.Tests`. A filter matching zero
+   tests fails. The output directory keeps `filter.txt`, a focused phase name,
+   TRX results and per-phase wall time in milliseconds (`elapsedMs`).
+2. At a feature boundary, widen the filter to the whole affected subsystem and
+   its dependencies. Include the applicable level smoke tests and movie checks.
+   Use the same reviewed captures across runs. Run independent checks in parallel
+   when their build directories, devices and output paths do not conflict.
+3. Before merging a batch into `master`, run the full checks below. Leave both
+   selection parameters out. The full run discovers all test projects and
+   includes the verified movie registry. Record any unavailable fixtures.
+
+For example, these commands check a single physics class, then a wider group
+of related stage effect tests. Each is a partial run.
+
+```powershell
+./tools/Test-Regressions.ps1 -NoRestore -TestProject XSharp.Physics.Tests -TestFilter 'FullyQualifiedName~ObliqueLaunchTests'
+./tools/Test-Regressions.ps1 -NoRestore -TestFilter 'FullyQualifiedName~StageEffectArt|FullyQualifiedName~Lift|FullyQualifiedName~CurrentParticle|FullyQualifiedName~Magnetic'
+```
+
 ## Run the repository checks
 
 From the repository root on Windows, with .NET 9, Python and restored packages:
