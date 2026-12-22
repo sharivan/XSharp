@@ -133,7 +133,15 @@ bytes and the palette colors used by the image. The animation scripts start
 at `2F:AFCE`, `2F:C829` and `3F:AB1C`. X3 `01:F658` and `01:F6DD` supply
 the rise rates and removal probe used here. PlayerWaterEffectTests exercises
 the marker latch, separate exit, burst and breath with device-free animation
-sequences. These checks do not establish PPU parity, stage-specific water
+sequences. WaterGraphicsSourceTests compares every pixel and the three
+scripts against each USA ROM. The size field for X2 and X3 is at descriptor
++5. The shipped foreground layouts with water markers are X1/01, 02 and 11,
+X2/03 and 10, and X3/04 and 11. The player uses the same contact path on
+all seven. LevelSmoke `--player-water` moves the player above an exposed
+surface in each packaged map, then checks for visible entry pose 2 at
+the surface and rising spray in the normal frame loop. The smoke checks
+actor presentation state, without reading back the framebuffer.
+These checks do not establish PPU parity, stage-specific water
 color math or exact effect slot ordering in a movie.
 
 ## Player terrain motion

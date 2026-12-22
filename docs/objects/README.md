@@ -73,8 +73,8 @@ modules. This smoke does not validate movement, carrying or native frame parity.
 ## Mine Cart, X1 object 2B
 
 The optional X1 object module replaces the empty core `MineCart` class for this
-event. The cart starts when boarded and carries the player through engine solid
-support. Original slope-category remapping/acceleration tables are embedded from
+event. The cart starts when boarded and carries the player by the resolved cart displacement
+while the rider is on its deck. Original slope-category remapping/acceleration tables are embedded from
 `$86:BB9A` and `$86:CE55`; speed is capped at five pixels/tick. The air path uses
 the original 13/256 gravity, three-pixel downward cap, eight-position launch
 history and quarter-speed landing rebound. Ordinary walls reverse movement,
@@ -86,12 +86,29 @@ Original control entry is X1 USA `$88:97BA`. The pinned packet is
 padding. The actual body-shape pointer is `$86:CE43`, not CE46 from the historical
 disassembly. Walking body frames 0/1 use the original three-tick timing.
 
-Mine-cart terrain/slope sweeps, rider momentum/animation flags, native crash
-debris/RNG, rail helper object 1B and camera integration still need work and
-behavioral verification. This is usable vehicle control implemented from the
-original state flow with explicit engine adapters, not a complete native replay.
-The demo build and device-free metadata smoke passed for all three object types;
-movement/carrying and crash behavior were not executed in a gameplay test.
+The two rectangles at `$86:CE43` have different uses. The deck has half
+extents 24 by 11. The terrain probes use half extents 15 by 12 around
+(0,+4), with a 12-pixel inset on the leading side. See `$84:92AC` and
+`$84:9242`. The center resolves slopes before lateral block probes. The
+former shared rectangle stopped the first cart at X=301. The second cart
+uses the integer word history at `$88:9A97` and the advanced cursor plus
+one word at `$88:98E7` to clear the gap without hitting the ceiling.
+
+At the third shaft, `$88:9A67` allows real wall rebounds. The adapter
+requires a newly crossed exposed top for lateral landings so the shaft wall
+cannot teleport the cart back onto a ledge. This guard is an engine-side
+collision adaptation. `$88:982C` adds cart motion to a continuing rider.
+A separate sweep of the player against the low exit ceiling previously
+stranded the rider behind the cart. Object 1B allocated at `$88:9BC5`
+dispatches through `$80:F768` to `$81:A751`, copying the parent's position,
+speed and flags. It is a separate combat helper.
+
+`MineCartRailTests` covers the first incline, a real wall, a shaft and
+jump detachment. LevelSmoke `--mine-cart` boards all three X1/03 events
+with repositioned camera and verifies rider contact, rolling pose, direction
+outside the shaft and capped velocity through the tested track sections.
+Camera automation, exact timing against a movie, the combat helper,
+jump momentum and end-of-track crash debris remain separate work.
 
 ## Standard Ride Armor, X1 event 2F/01
 

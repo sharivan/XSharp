@@ -88,7 +88,7 @@ internal static class Program
             Action<BaseEngine> configure = host =>
             {
                 host.ConsoleAutoConfig = false;
-                if (args.Contains("--kuwanger") || args.Contains("--mandrill") || args.Contains("--armadillo") || args.Contains("--mammoth") || args.Contains("--octopus") || args.Contains("--chameleon") || args.Contains("--eagle") || args.Contains("--penguin-rematch") || args.Contains("--rangda") || args.Contains("--boss-handoff"))
+                if (args.Contains("--mine-cart") || args.Contains("--kuwanger") || args.Contains("--mandrill") || args.Contains("--armadillo") || args.Contains("--mammoth") || args.Contains("--octopus") || args.Contains("--chameleon") || args.Contains("--eagle") || args.Contains("--penguin-rematch") || args.Contains("--rangda") || args.Contains("--boss-handoff"))
                     host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X1Strict;
                 if (args.Contains("--shotgun-ice") || args.Contains("--boomerang-cutter"))
                 {
@@ -272,6 +272,8 @@ internal static class Program
                 return LevelAnimationSmoke.RunMudPourer(engine);
             if (args.Contains("--mine-tortoise"))
                 return LevelAnimationSmoke.RunMineTortoise(engine);
+            if (args.Contains("--player-water")) return LevelAnimationSmoke.RunPlayerWater(engine);
+            if (args.Contains("--mine-cart")) return LevelAnimationSmoke.RunMineCart(engine);
             if (args.Contains("--escanail"))
                 return LevelAnimationSmoke.RunEscanail(engine);
             if (args.Contains("--atareeter"))

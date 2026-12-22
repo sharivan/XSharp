@@ -1198,6 +1198,91 @@ internal static class LevelAnimationSmoke
         return CheckTwoLemonDefeat<XSharp.Enemies.X3.HelitFragment>(engine, body, [10, 11, 12]);
     }
 
+    internal static int RunPlayerWater(BaseEngine engine)
+    {
+        // Pick an exposed surface in each of the packaged foreground layouts.
+        var (x, y) = (engine.CurrentGame, engine.CurrentStage) switch
+        {
+            (XSharp.Engine.Content.OriginalGame.X1, 1) => (920, 416),
+            (XSharp.Engine.Content.OriginalGame.X1, 2) => (344, 1360),
+            (XSharp.Engine.Content.OriginalGame.X1, 11) => (2712, 768),
+            (XSharp.Engine.Content.OriginalGame.X2, 3) => (488, 624),
+            (XSharp.Engine.Content.OriginalGame.X2, 10) => (184, 736),
+            (XSharp.Engine.Content.OriginalGame.X3, 4) => (2616, 960),
+            (XSharp.Engine.Content.OriginalGame.X3, 11) => (4392, 512),
+            _ => throw new ArgumentException("Use a stage with water.")
+        };
+        for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
+        var player = engine.Player;
+        player.GodMode = true;
+        engine.NoCameraConstraints = true;
+        engine.Camera.FocusOn = null!;
+        engine.Camera.SetOrigin((x, y), false);
+        player.Origin = (x, y - 24);
+        player.Velocity = (0, 2);
+        bool splash = false, spray = false;
+        for (int tick = 0; tick < 32; tick++)
+        {
+            BaseEngine.RunSingleFrame();
+            foreach (var effect in engine.Entities.OfType<SpriteEffect>().Where(e =>
+                e.Alive && e.Visible && e.SpriteSheetName == "X3 Water Splash"))
+            {
+                splash |= effect.CurrentAnimationName == "Original" && effect.Origin.Y.Floor() == y &&
+                    effect.CurrentAnimation.CurrentFrame == 2;
+                spray |= effect.CurrentAnimationName == "Bubble" && effect.Velocity.Y == -2;
+            }
+        }
+        Require(splash && spray, $"Water at {x},{y} splash={splash} spray={spray} player={player.Origin}");
+        Console.WriteLine($"PASS {engine.CurrentGame}/{engine.CurrentStage} player splash and entry bubbles");
+        return 0;
+    }
+
+    internal static int RunMineCart(BaseEngine engine)
+    {
+        Require(engine.CurrentStage == 3, "Use X1/03 at checkpoint 0.");
+        for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
+        var player = engine.Player;
+        player.GodMode = true;
+        engine.NoCameraConstraints = true;
+        engine.Camera.FocusOn = null!;
+        foreach (var (x, y, end) in new[] { (282, 366, 1800), (1774, 2394, 4288), (5847, 1104, 7800) })
+        {
+            player.NoClip = true;
+            for (int cx = x - 240; cx <= x; cx += 8)
+            {
+                engine.Camera.SetOrigin((cx, y), false);
+                player.Origin = (cx, y - 38);
+                BaseEngine.RunSingleFrame();
+            }
+            var cart = engine.Entities.OfType<XSharp.Objects.X1.MineCart>().SingleOrDefault(c => c.Alive && c.Origin.X == x);
+            Require(cart != null, $"Missing mine cart at {x},{y}.");
+            player.NoClip = false;
+            player.Velocity = Vector.NULL_VECTOR;
+            player.Origin = (x, cart!.Hitbox.Top - (player.Hitbox.Bottom - player.Origin.Y));
+            bool reachedSpeedCap = false;
+            for (int i = 0; i < 800 && cart.Origin.X < end; i++)
+            {
+                var prev = cart.Origin;
+                engine.Camera.SetOrigin(prev, false);
+                BaseEngine.RunSingleFrame();
+                reachedSpeedCap |= cart.Velocity.X == 5;
+                // The third route has real walls on both sides of its drop.
+                bool shaft = prev.X >= 6175 && prev.X <= 6288 && prev.Y < 1450;
+                Require(cart.Alive && (i < 6 || cart.Origin.X > prev.X || shaft),
+                    $"Cart stopped or reversed at {prev} -> {cart.Origin}.");
+                Require((player.Origin.X - cart.Origin.X).Abs <= 1 && (cart.Hitbox.Top - player.Hitbox.Bottom).Abs <= 1,
+                    $"Cart lost rider at {cart.Origin}, player {player.Origin}.");
+                Require(cart.CurrentAnimation.CurrentFrame is 0 or 1 && cart.Velocity.X.Abs <= 5,
+                    $"Invalid rolling pose or speed at {cart.Origin}.");
+            }
+            Require(reachedSpeedCap, $"Cart from {x} never reached full speed.");
+            Require(cart.Origin.X >= end, $"Cart did not reach {end}.");
+            Console.WriteLine($"Cart from {x} reached {cart.Origin} with rider {player.Origin}.");
+        }
+        Console.WriteLine("PASS X1/03 mine cart tracks and rider transport");
+        return 0;
+    }
+
     internal static int RunEscanail(BaseEngine engine)
     {
         Require(engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && engine.CurrentStage is 11 or 14,
