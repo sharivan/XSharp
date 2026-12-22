@@ -46,8 +46,9 @@ with SHA-1 `B226F7EC59283B05C1E276E2F433893F45027CAC`.
 - `AcceptedDamage` and `WeaponColumn` represent an already resolved weapon
   contact. `$13:E64E..E6AD` and `$13:E95A..E990` distinguish ordinary flash,
   stagger columns 13, 22 and 33, and defeat. The airborne stagger handler
-  moves and probes again without decrementing the grounded timer. Its
-  external release conditions remain unresolved. Mode 4 emits a defeat
+  clears velocity on entry and waits for floor correction. The next
+  update starts the 50-update grounded countdown before a single jump.
+  Mode 4 emits a defeat
   handoff once and leaves the shared defeat sequence to the host.
 
 ## Validation boundaries

@@ -35,13 +35,16 @@ fixture start. They are local observations, unsuitable as ROM timing targets.
 
 | Event | Observed update |
 | --- | ---: |
-| Admission and first descent | 296 and 297 |
-| Health fill and combat handoff | 412 and 478 |
-| Single and paired attacks | 566 and 3027 |
-| Dissolve, hidden placement, return and palette restoration start | 3156, 3322, 3442 and 3480 |
-| Lethal hit and single victory notification | 5257 and 5860 |
+| Admission and first descent | 295 and 296 |
+| Health fill and combat handoff | 411 and 477 |
+| Single and paired attacks | 565 and 3026 |
+| Dissolve, hidden placement, return and palette restoration start | 3155, 3321, 3441 and 3479 |
+| Lethal hit and single victory notification | 5256 and 5859 |
 
-The run recorded 21 interceptions. This test checks the consequences of
+The current fixture records 21 interceptions with ordinary allocation and
+17 with original slots. Both routes report a single victory on update 5859.
+The [slot and contact study](Projectile.md#slot-order-and-fractional-contact)
+explains the four differences. This test checks the consequences of
 each interception independently of the total. It also checks both palette
 transitions over 116 updates each.
 

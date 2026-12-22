@@ -20,6 +20,11 @@ public sealed class ToxicSeahorseProjectile : Enemy, INativeProjectileContact
     private EntityReference<ToxicSeahorse> owner;
     private int? weaponColumn;
     private bool touched;
+    private bool initializedOnSplit;
+
+    // $00:DC59 scans upwards. Only droplets placed ahead of the cursor
+    // receive their $39:A5B8 initialization during the parent's update.
+    public override bool InitializeInCurrentUpdate => initializedOnSplit;
 
     public ToxicSeahorse? Owner => owner?.Target;
     public Acid Control { get; private set; }
@@ -37,11 +42,12 @@ public sealed class ToxicSeahorseProjectile : Enemy, INativeProjectileContact
     public static bool Launch(ToxicSeahorse body, Body.Shot? request) =>
         request is { } shot && Admit(body, new Acid(shot));
 
-    private static bool Admit(ToxicSeahorse body, Acid control)
+    private static bool Admit(ToxicSeahorse body, Acid control, ushort parentSlot = 0)
     {
         if (!X3BossProjectiles.TryCreate(control.Origin, out ToxicSeahorseProjectile actor)) return false;
         actor.owner = Engine.Entities.GetReferenceTo(body);
         actor.Control = control;
+        actor.initializedOnSplit = parentSlot != 0 && actor.CameraEventSlotAddress > parentSlot;
         control.Origin = actor.Origin;
         actor.Spawn();
         return true;
@@ -102,7 +108,7 @@ public sealed class ToxicSeahorseProjectile : Enemy, INativeProjectileContact
         }
 
         // Initialization ($39:A590/A5B8/A5F0) returns before motion and collision.
-        if (FrameCounter == 0) return;
+        if (FrameCounter == 0 && !initializedOnSplit) return;
         var input = new Acid.Input(Engine.WorldCameraLeftTop, Engine.Player?.Origin.X.Floor() ?? 0,
             body.Exploding ? (byte)4 : body.Control.Mode, body.Control.CurrentMove,
             body.Control.Substep, X3BossProjectiles.FreeSlots());
@@ -113,7 +119,7 @@ public sealed class ToxicSeahorseProjectile : Enemy, INativeProjectileContact
             return;
         }
         for (int i = 0; i < result.Count; i++)
-            if (!Admit(body, new Acid(result.DropletAt(i)))) break;
+            if (!Admit(body, new Acid(result.DropletAt(i)), CameraEventSlotAddress)) break;
 
         // The nonlethal $20 has already been requested by Weapon.NotifyHit.
         PlaceWithoutCollision(Control.Origin);

@@ -28,7 +28,8 @@ internal static class ToxicSeahorseSmoke
         var camera = engine.Camera;
         var boss = engine.Entities.OfType<ToxicSeahorse>().Single();
         var door = engine.Entities.OfType<BossDoor>().Single(d => d.StartBossBattle);
-        int frame = 0;
+        int frame = 0, advanced = 0, delayed = 0;
+        var newborns = new List<(ToxicSeahorseProjectile Shot, Vector Origin, Vector Velocity, bool Later)>();
         var music = new List<byte>();
         var sounds = new List<byte>();
         engine.NativeMusicRequested += (game, command) => { if (game == OriginalGame.X3) music.Add(command); };
@@ -187,6 +188,8 @@ internal static class ToxicSeahorseSmoke
         ShootDownTo(31);
         Require(sounds.Contains(0x21), "Expected a damage cue.");
         ShootDownTo(15);
+        if (engine.UseOriginalObjectSlots)
+            Require(advanced > 0 && delayed > 0, "Expected acid splits on both sides of the dispatcher cursor.");
         Until(() => At(Move.Pair, 0), 480, "The next attack below 16 HP was not the pair.");
         int priorPairs = sounds.Count(c => c == 0x74);
         Advance(13);
@@ -311,12 +314,42 @@ internal static class ToxicSeahorseSmoke
             Require(condition(), message);
         }
 
+        // $00:DC59 visits each physical record once in ascending order. On a
+        // wall split the parent survives, and the droplets share its integer XY.
+        void CheckDropletDispatch()
+        {
+            foreach (var (shot, origin, velocity, later) in newborns)
+            {
+                Require(shot.Alive && shot.Control.Age == (later ? 1 : 0) &&
+                    shot.Origin == (later ? origin + velocity + new Vector(0, 0.25) : origin),
+                    $"Wrong first droplet motion for priority {shot.ControllerPriority}, later={later}.");
+                if (later) advanced++;
+                else delayed++;
+            }
+            newborns.Clear();
+            if (advanced != 0 && delayed != 0) return;
+            var shots = engine.Entities.OfType<ToxicSeahorseProjectile>()
+                .Where(s => s.Owner == boss && (s.Spawning || s.Alive) && !s.MarkedToRemove).ToArray();
+            foreach (var shot in shots.Where(s => s.Control.IsDroplet && s.FrameCounter == 0))
+            {
+                var parent = shots.FirstOrDefault(p => p.Control.State == ToxicSeahorseProjectileControl.Phase.Launched &&
+                    p.Origin.RoundToFloor() == shot.Origin.RoundToFloor());
+                if (parent == null) continue;
+                bool later = shot.ControllerPriority > parent.ControllerPriority;
+                Require(shot.Alive == later && shot.Control.Age == 0 && (!shot.Alive || !shot.Visible), "A new droplet moved or drew on its creation tick.");
+                if (later ? advanced == 0 : delayed == 0)
+                    newborns.Add((shot, shot.Origin, shot.Control.Velocity, later));
+            }
+        }
+
         void Tick()
         {
             int previous = boss.Control.FlashTime;
             BaseEngine.RunSingleFrame();
             X3BossFlashCheck.Verify(boss, previous, boss.Control.FlashTime, player.X3LogicCounter);
             frame++;
+            if (engine.UseOriginalObjectSlots && (advanced == 0 || delayed == 0))
+                CheckDropletDispatch();
             Require(ReferenceEquals(engine.Player, player) && player.Alive && !player.Dying, "X died or restarted.");
         }
 

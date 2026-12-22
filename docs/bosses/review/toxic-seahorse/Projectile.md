@@ -67,6 +67,27 @@ allocation to set upward velocity to 256 plus the low random byte.
 Splash requests at `$39:A9AD` use script 4, with attribute `$3B` at
 Y−4 on ceiling or `$BB` at Y+5 on floor.
 
+## Slot order and fractional contact
+
+`$00:DC59..DC7A` visits the eight projectile records from `$1318` through
+`$14D8` in ascending steps of `$40`. The loop reads each active flag on
+arrival. A droplet allocated by `$39:A9F8` ahead of its parent therefore
+runs `$39:A5B8` during the split update and first moves at `$39:A6FD` on
+the next update. A record behind the cursor starts a tick later. The
+stage regression covers both cases with original object slots enabled.
+The first failing case placed a child at `$1358` from `$1318` on local
+update 620 and detected the missing motion on 621.
+
+`$02:D933` and `$02:D8DE` preserve fractions at +04 and +07. Paired
+allocation at `$13:EA21` writes integer XY. Three horizontal steps add
+11 + 208/256 pixels to a rightward orb. A reused X fraction of `$30`
+carries into the next integer pixel, while `$2F` does not. The inclusive
+integer test at `$04:CC5C` compares the buster half width 4 (`$06:B7FB`)
+and pair half width 9 (`$06:EF64`). With vertical overlap, horizontal
+separation 13 hits and 14 misses. The controller test covers both sides
+of the carry. In the packaged test this explains four misses with
+original slots at local updates 3779, 4219, 4439 and 4879.
+
 The source test checks the dispatcher, descriptors, velocity table,
 script table, allocation path and receiver bytes. Component tests
 provide terrain and callbacks explicitly. The host still owns slot

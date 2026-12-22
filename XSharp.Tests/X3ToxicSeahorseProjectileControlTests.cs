@@ -1,4 +1,6 @@
 using System.Security.Cryptography;
+using XSharp.Engine.Parity;
+using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Tools.Enemies;
@@ -34,6 +36,11 @@ public sealed class X3ToxicSeahorseProjectileControlTests
         var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
         Assert.Equal("B226F7EC59283B05C1E276E2F433893F45027CAC", rom.Sha1);
         Assert.Equal(0x39A559, rom.Number(0x80F9E9, 3));
+        Assert.Equal(0x1318, rom.Number(0x00DC5C, 2));
+        Assert.Equal(0x40, rom.Number(0x00DC71, 2));
+        Assert.Equal(0x1518, rom.Number(0x00DC74, 2));
+        Assert.Equal(4, rom.Number(0x06B7FD));
+        Assert.Equal(9, rom.Number(0x06EF66));
         Assert.Equal(0x3FB8A0, rom.Number(0x3F8000 + Orb.Group * 3, 3));
         string Hash(int address, int count) => Convert.ToHexString(SHA256.HashData(rom.Read(address, count)));
         Assert.Equal("73798EA825CC79A02DE41F72155852E3207A5E9F259B53B428E188228CB4E90A", Hash(0x39A559, 1323));
@@ -43,6 +50,31 @@ public sealed class X3ToxicSeahorseProjectileControlTests
         Assert.Equal("028BBA20D2D12960360682E7D5EA15A82638F92B3EFAB9024106985726013779", Hash(0x13E9DC, 139));
         for (int column = 0; column < 38; column++)
             Assert.Equal(rom.Number(0x06E55D + column), Orb.DamageFor(column));
+    }
+
+    [Theory]
+    [InlineData(0x00, true)]
+    [InlineData(0x2F, true)]
+    [InlineData(0x30, false)]
+    [InlineData(0x80, false)]
+    public void ReusedFractionCanCarryThePairedOrbPastTheLastLemonPixel(byte fraction, bool intercept)
+    {
+        // $13:EA21 replaces the integer position. Three horizontal updates
+        // add 11 + 208/256 pixels. The next carry changes the $04:CC5C result.
+        var slot = new SnesObjectSlot(0x1358, fraction, 0);
+        var orb = new Orb(new Body.Shot(slot.ApplyFractions(Center), true, true, true));
+        var lemon = X3WeaponHitboxes.At(0xB7FB, true) + (Center - (2, 0));
+        orb.Advance(Room, Unexpected);
+        orb.Advance(Room, Clear);
+        orb.Advance(Room, Clear);
+        orb.Advance(Room, Clear, p =>
+        {
+            int r = p.Radius;
+            var box = new Box(-r, -r, 2 * r, 2 * r) + p.Origin;
+            return X3BusterControl.Intersects(lemon, box) ? 0 : null;
+        });
+        Assert.Equal(Center.X + FixedSingle.FromSubpixels(11 * 256 + 208 + fraction), orb.Origin.X);
+        Assert.Equal(intercept ? 13 : 16, orb.Health);
     }
 
     private static Orb Waiting(bool right)
