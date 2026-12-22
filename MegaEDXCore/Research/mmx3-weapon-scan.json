@@ -2,7 +2,7 @@
   "schema": "mmx3-weapon-scan-research-v1",
   "rom_sha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
   "rom_sha256": "65B03268AFAC296330E8FF8D60DD0825879E13ED658B37713C034A3BD074F1D7",
-  "scope": "X3 USA player weapon contact routine, 45 calls in 38 enemy controllers, eight boss body calls, ten boss projectile calls, Triad Thunder receiver flags, Gravity Well inhibition, Helit, Earth Commander, Blady, Caterkiller, Atareeter and Escanail contact timing. Each hash covers the listed span of the headerless LoROM.",
+  "scope": "X3 USA player weapon contact routine, 45 calls in 38 enemy controllers, eight boss body calls, ten boss projectile calls, Triad Thunder receiver flags, Gravity Well inhibition, Helit, Earth Commander, Blady, Caterkiller, Atareeter, Escanail and Crablaster contact timing. Each hash covers the listed span of the headerless LoROM.",
   "evidence": [
     "docs/enemies/native/x3-weapon-scan.md",
     "XSharp/Engine/Entities/Enemies/Enemy.cs",
@@ -34,7 +34,10 @@
     "XSharp.Tests/X3AtareeterReviewTests.cs",
     "docs/enemies/native/review/X3-Escanail.md",
     "XSharp.Enemies.X3/Enemies/Functional/Escanail.cs",
-    "XSharp.Tests/X3EscanailReviewTests.cs"
+    "XSharp.Tests/X3EscanailReviewTests.cs",
+    "docs/enemies/native/review/X3-Crablaster.md",
+    "XSharp.Enemies.X3/Enemies/Functional/Crablaster.cs",
+    "XSharp.Tests/X3CrablasterReviewTests.cs"
   ],
   "symbols": [
     {
@@ -1737,6 +1740,78 @@
       "encoding": "65816",
       "description": "Select script 6, 7, 2 or 3 according to the current patrol phase.",
       "sha256": "1B729D77400CFD17B821229E3A7EF44DBD83E58C818940BE6B77EE208D9065E9"
+    },
+    {
+      "name": "WeaponScan.Crablaster.ContactGate",
+      "address": "07:B729",
+      "kind": "Code",
+      "bytes": 8,
+      "encoding": "65816",
+      "description": "Skip both body scans while the discharge flag is set.",
+      "sha256": "C047F62A06C415A774099CCB34DAE6366699182F8730B4AC3CAA408280DBC654"
+    },
+    {
+      "name": "WeaponScan.Crablaster.Volley",
+      "address": "07:B817",
+      "kind": "Code",
+      "bytes": 34,
+      "encoding": "65816",
+      "description": "Request the two spark slots in order and keep the timer even if no slots are free.",
+      "sha256": "B0A2A7E9322BDBF7B087B68E0BA57B21140C24EB9C469C71B3613A6E2B9911A7"
+    },
+    {
+      "name": "WeaponScan.Crablaster.RequestSpark",
+      "address": "07:B930",
+      "kind": "Code",
+      "bytes": 89,
+      "encoding": "65816",
+      "description": "A failed reservation skips the 38 sound. A successful one writes integer positions only.",
+      "sha256": "9C95DBF61B374D4BF3945289BE5A818E593B988750BFA00867AFE7DB56AC1819"
+    },
+    {
+      "name": "WeaponScan.Crablaster.Muzzles",
+      "address": "06:BDCD",
+      "kind": "Data",
+      "bytes": 16,
+      "encoding": "projectile offsets",
+      "description": "Signed XY offsets in floor then ceiling order, left first.",
+      "sha256": "812A553E1642DF4EAB349A7C754A03C97CC8D9D8C67CAB59F0A93D5D2C60FD79"
+    },
+    {
+      "name": "WeaponScan.Crablaster.Discharge",
+      "address": "07:B85A",
+      "kind": "Code",
+      "bytes": 16,
+      "encoding": "65816",
+      "description": "Set the contact gate and stage 4 even if no projectile was allocated.",
+      "sha256": "3C6FA651EB0F72CAD15255F012637AA052CF19434E9233F74C33D26ED75367E2"
+    },
+    {
+      "name": "WeaponScan.Crablaster.RequestRing",
+      "address": "07:B989",
+      "kind": "Code",
+      "bytes": 60,
+      "encoding": "65816",
+      "description": "Try to allocate once. Track the parent using integer coordinates and the parent slot.",
+      "sha256": "4363498BAD6656814E5F83EA875C58E59360EC24BD80836D141B16C15A06C6D9"
+    },
+    {
+      "name": "WeaponScan.Crablaster.Follow",
+      "address": "04:F154",
+      "kind": "Code",
+      "bytes": 18,
+      "encoding": "65816",
+      "description": "Track only integer parent coordinates before player and weapon checks.",
+      "sha256": "F426882C7E53431BAFC3509058FF8963FF891F3723962510436CF71CDEC77CF6"
+    },
+    {
+      "name": "WeaponScan.Crablaster.Release",
+      "address": "04:F1E3",
+      "kind": "Code",
+      "bytes": 41,
+      "encoding": "65816",
+      "description": "Reset parent stage, wait, stride count and contact flag on release after the ring countdown.",
+      "sha256": "D127F79E288A403C0DAF8F8C1021AD4A4353C54CB3FF56BF9F5CC7663D348242"
     }
   ]
 }

@@ -22,8 +22,27 @@ respectively, with two ticks per image.
 at an unsupported edge and after six strides, on floor and ceiling. It
 checks timer boundaries, the same attached receiver, tracking, velocity,
 script changes and the return to rest. The old controller would load 29
-instead of 144 on the first update after the turn. No new capture,
-projectile-pool exhaustion or whole-scene parity is asserted.
+instead of 144 on the first update after the turn.
+
+## Limited projectile slots
+
+$07:B817 requests two sparks independently, left before right. Each call
+to $07:B930 attempts allocation before reading the muzzle offsets at
+$06:BDCD or emitting sound 38. A single free slot therefore gives one
+left shot and one cue, including on a ceiling. Coordinates are written
+as integers, preserving each reused slot's own fractions.
+
+$07:B85A always sets +3B, the 29-count timer and stage 4 on return from
+$07:B989, even if the projectile pool was full. $07:B729 then bypasses
+the body weapon and player checks. Freeing a slot later does not repeat
+the request on the next turn. When present, the ring copies the integer
+Y and X words at $04:F154, retaining its own fractions. After the release
+countdown, $04:F1E3 clears the parent flag and resets patrol counters.
+
+The additional tests in `X3CrablasterReviewTests.cs` exercise zero, one
+and two free slots, retained fractions and the failed discharge through
+the next turn. The allocation cases use controlled slot contents.
+Independent capture of the failure path and whole-scene parity remain open.
 
 ## Leaving the viewport during a drill response
 

@@ -23,6 +23,12 @@ image and checks the destination of each four-byte call.
   A reflected shot also ends this scan. A second overlapping shot cannot
   damage the same box on that pass.
 
+## Crablaster contact timing
+
+$07:B729 skips the body weapon and player checks after a discharge
+request, even with no free slot. The ring has its own scan at $04:F166.
+See [Crablaster](review/X3-Crablaster.md) for allocation and slot reuse.
+
 ## Escanail contact timing
 
 $05:B864 checks weapons after patrol and player contact. Ordinary buster

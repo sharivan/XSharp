@@ -7,6 +7,78 @@ using Xunit;
 
 namespace XSharp.Tests;
 
+public partial class CommonEnemyIntegrationTests
+{
+    [Theory]
+    [InlineData(false, 0)]
+    [InlineData(true, 1)]
+    [InlineData(false, 2)]
+    public void CrablasterReservesSparksFromLeftToRightAndOnlySoundsAllocatedShots(bool ceiling, int free)
+    {
+        Prepare(typeof(Crablaster));
+        var body = (Crablaster)Spawn(typeof(Crablaster));
+        body.Origin = (100.75, 96.25);
+        body.UpsideDown = ceiling;
+        var pool = EnableX3ProjectileSlots(free);
+        var cues = new List<XSharp.Engine.Sound.NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
+        AdvanceCrablaster(body, 48);
+        Assert.Equal(free, cues.Count);
+        Assert.All(cues, cue => Assert.Equal(0x38, cue.Command));
+        Assert.False(pool.HasFree);
+        var sparks = engine.Entities.OfType<CrablasterShot>().OrderBy(s => s.Side).ToArray();
+        Assert.Equal(free, sparks.Length);
+        for (int i = 0; i < free; i++)
+        {
+            int sign = i == 0 ? -1 : 1;
+            Assert.Equal(sign, sparks[i].Side);
+            Assert.Equal(new Vector(100.25 + sign * 16, 96.75 + (ceiling ? 10 : -10)), sparks[i].Origin);
+        }
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void CrablasterDisablesBodyContactsEvenWhenTheDischargePoolIsFull(int free)
+    {
+        Prepare(typeof(Crablaster));
+        Target();
+        var body = (Crablaster)Spawn(typeof(Crablaster));
+        body.Origin = (100.75, 96.25);
+        var pool = EnableX3ProjectileSlots(free);
+        PrepareVictoroidEffects();
+        body.Health = 6;
+        ArmNotorProbe(body.Origin).Hurt(body, 3);
+        Assert.Equal(3, body.Health.Floor());
+        AdvanceCrablaster(body, 33);
+        Assert.True(body.ShellBroken);
+        Assert.True(body.AcceptShots);
+        Assert.Equal(2, body.ContactDamage.Floor());
+        AdvanceCrablaster(body, 1);
+        Assert.True(body.IgnoreShots);
+        Assert.Equal(0, body.ContactDamage.Floor());
+        Assert.False(pool.HasFree);
+        if (free == 0)
+        {
+            pool.Release(2000, (0, 0));
+            AdvanceCrablaster(body, 45);
+            Assert.Empty(engine.Entities.OfType<CrablasterShot>());
+            Assert.True(body.IgnoreShots);
+            Assert.True(pool.HasFree);
+            return;
+        }
+        var ring = Assert.Single(engine.Entities.OfType<CrablasterShot>());
+        Assert.Equal(0, ring.Side);
+        ring.CreateResources();
+        ring.NotifySpawn();
+        ring.PostSpawn();
+        Assert.Equal(new Vector(100.25, 96.75), ring.Origin);
+        body.Origin += (3, 2);
+        AdvanceCrablaster(ring, 2);
+        Assert.Equal(new Vector(103.25, 98.75), ring.Origin);
+    }
+}
+
 public sealed partial class LadderGapPhysicsTests
 {
     [Theory]

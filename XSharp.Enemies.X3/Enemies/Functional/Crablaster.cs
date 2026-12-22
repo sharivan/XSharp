@@ -136,11 +136,11 @@ public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget
                 }
                 else if (stage == 1)
                 {
-                    if (SpawnShot(0))
-                    {
-                        HitResponse = HitResponse.IGNORE;
-                        ContactDamage = 0;
-                    }
+                    // $07:B85A sets +3B after the request even if $07:B989
+                    // found no free slot. $07:B729 then skips both contacts.
+                    SpawnShot(0);
+                    HitResponse = HitResponse.IGNORE;
+                    ContactDamage = 0;
                     stage = 4;
                     timer = 29;
                 }
@@ -227,11 +227,11 @@ public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget
         SpawnShot(1);
     }
 
-    private bool SpawnShot(int side)
+    private void SpawnShot(int side)
     {
-        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8) return false;
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8) return;
         var pool = SnesObjectPoolController.X3EnemyProjectiles(Engine);
-        if (pool is { Pool.HasFree: false }) return false;
+        if (pool is { Pool.HasFree: false }) return;
         CrablasterShot shot = Engine.Entities.Create<CrablasterShot>();
         shot.Owner = Engine.Entities.GetReferenceTo(this);
         shot.Side = side;
@@ -245,7 +245,6 @@ public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget
         }
         shot.Spawn();
         if (side != 0) PlayNativeSound(0x38, "Crablaster spark shot");
-        return true;
     }
 
     protected override void OnContactDamage(Player player)
@@ -375,8 +374,9 @@ public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileCon
         }
         if (Side == 0)
         {
-            Origin = Owner.Target.Origin;
-            // $04:F15F checks the discharge independently after tracking the parent.
+            // $04:F154 copies +08 and +05 only, retaining the slot fractions.
+            Origin = Owner.Target.PixelOrigin + (Origin - PixelOrigin);
+            // $04:F166 checks the discharge independently after tracking the parent.
             if (OwnsWeaponCollisionPass) CheckFirstX3Weapon();
             if (MarkedToRemove) return;
         }
