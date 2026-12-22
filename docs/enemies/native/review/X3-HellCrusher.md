@@ -18,12 +18,18 @@ X3 USA, SHA-1 `B226F7EC59283B05C1E276E2F433893F45027CAC`. Static review of the r
 - Terrain probes use the four-pixel lateral inset from the collision tables around $06:C487, $06:C49B and $06:F366. With zero inset the floor at Y 1472 was mistaken for a side wall. Arm and tracks have separate lifetimes linked to the body. An unavailable drill slot signals retraction to avoid locking the room. That fallback and the missing-ceiling guard are engine safeguards.
 - $06:E379 selects assembly $B5, graphics $A9, contact 2, HP 32 and receiver $19. All 38 damage columns from $06:E855 were checked. $02:DF64 supplies the 96-count hit response. The delayed room defeat sequence at $3F:E1C9 is shared with Hotareeca.
 
+## Platform contact
+
+At $3C:A4D9 the track slot writes $80 to +2C and calls $04:BFAE with the old position and $06:C496 (center 0,0, radii 20,16). This is the same crush-suppressed resolver used by Tombort. Support moves the player up by at most two pixels. A vertical overlap depth of eight or more instead selects a side push of at most six pixels. The depth includes the touching pixel.
+
+After the track state runs, $3C:A4E9 tests bit 0 of +2C. Only a rider receives the integer position difference via $04:C07F. An attached rush at -2.5 can therefore move the rider by -3 then -2 without changing the player's fractional position. A lateral or underside contact never carries X. The damaging ends at $06:C48C and $06:C4A0 are tested at the new position. The central support does not inflict contact damage. The separate ordering of simultaneous weapon and player hits on opposite ends still needs validation.
+
 ## Graphics and remaining validation
 
 A read-only comparison used the existing `hell-crusher.png`, assembly $B5, graphics $A9, palette $1D8 and stage 07 set 9. The first 19 torso components matched 2,111 opaque pixels at pivot (46,90). Drill images 19 and 20 each matched 670 opaque pixels, with pivots (254,70) and (175,71). These are manual checks of specific poses. No new artwork was generated.
 
-The arm links, angled transitions, overlap order and tread strip ($3C:A763) still need consecutive visual comparisons. The tracks use engine solid support in place of the native support routine at $04:BFAE. Check the interaction of shake and scroll locks at $3C:A884 and compare the complete encounter with an original recording before certifying frame parity.
+The arm links, angled transitions, overlap order and tread strip ($3C:A763) still need consecutive visual comparisons. Check the interaction of shake and scroll locks at $3C:A884 and compare the complete encounter with an original recording before certifying frame parity.
 
 ## Regression coverage
 
-`X3HellCrusherTests` covers entry, attack boundaries, projectile exhaustion, damage and defeat, plus source receipts when the ROM is available. The `--hell-crusher` level smoke enters through the real door, checks the six wall changes, camera, both drill cycles and defeat with standard and slot scheduling. It positions the player for attack selection and injects lethal damage. This is a controlled scenario, not a verified movie.
+`X3HellCrusherTests` covers entry, attack boundaries, projectile exhaustion, platform contact edges, rider movement, NoClip, damage and defeat, plus source receipts when the ROM is available. The `--hell-crusher` level smoke enters through the real door, checks the six wall changes, camera, both drill cycles, six consecutive updates riding the detached tracks and defeat with standard and slot scheduling. It positions the player for attack selection and injects lethal damage. This is a controlled scenario, not a verified movie.

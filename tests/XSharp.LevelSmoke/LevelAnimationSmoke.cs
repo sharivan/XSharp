@@ -538,7 +538,21 @@ internal static class LevelAnimationSmoke
         player.Origin = (4200, 1344);
         Until(() => engine.Entities.OfType<XSharp.Enemies.X3.HellCrusherDrill>().Any(d => d.Alive && d.Vertical), 40);
         Require(boss.BodyPose is 9 or 10, $"Vertical pose {boss.BodyPose}.");
-        Until(() => boss.BasePosition.X < 4160, 300);
+        Until(() => boss.BasePosition.X < 4200, 300);
+        player.NoClip = false;
+        player.Origin = chassis.Origin + (0.25, -28.75);
+        player.Velocity = Vector.NULL_VECTOR;
+        for (int i = 0; i < 6; i++)
+        {
+            var before = chassis.Origin;
+            BaseEngine.RunSingleFrame();
+            Require(chassis.Origin == before - (3, 0) && player.Origin.X == chassis.Origin.X + 0.25 &&
+                chassis.GetPlayerSolidContact(player).BlockingSides == Direction.DOWN && (i == 0 || player.Landed),
+                $"Lost rider on track update {i}: player {player.Origin}, tracks {before} to {chassis.Origin}, contact {chassis.GetPlayerSolidContact(player)}, landed {player.Landed}.");
+        }
+        player.NoClip = true;
+        player.Origin = (4200, 1344);
+        Until(() => boss.BasePosition.X < 4160, 30);
         Require(chassis.Origin == boss.BasePosition && chassis.Origin.Y == 1456 && boss.PixelOrigin.Y == 1360,
             $"Treads {chassis.Origin} should separate from the raised body {boss.Origin}.");
         Until(() => boss.Action == XSharp.Enemies.X3.HellCrusher.Phase.Idle, 510);
@@ -549,7 +563,7 @@ internal static class LevelAnimationSmoke
             "Encounter left input locked or drills active.");
         player.Origin = (4300, 1424);
         Until(() => engine.Camera.Left > 4096, 100);
-        Console.WriteLine("Hell Crusher passed the room door, six wall impacts, both drill cycles and defeat.");
+        Console.WriteLine("Hell Crusher passed the room door, six wall impacts, both drill cycles, rider transport and defeat.");
         return 0;
     }
 

@@ -1,5 +1,4 @@
 using XSharp.Engine;
-using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
@@ -12,8 +11,12 @@ namespace XSharp.Enemies.X3;
 
 // $3C:A674 allocates two ordinary enemy records. The arm is decorative.
 // The tracks keep their own floor position when the body rises.
-public sealed class HellCrusherPart : Enemy, IX3WeaponTarget
+public sealed class HellCrusherPart : Enemy, IX3WeaponTarget, IPlayerSolidContactSource
 {
+    private Direction contact;
+    public PlayerSolidContact GetPlayerSolidContact(Player player) =>
+        player == Engine.Player ? new(contact) : default;
+
     internal EntityReference<HellCrusher> Owner { get; set; }
     public bool IsArm { get; set; }
     public override OriginalGame SoundGame => OriginalGame.X3;
@@ -41,7 +44,7 @@ public sealed class HellCrusherPart : Enemy, IX3WeaponTarget
         Visible = Animating = KillOnOffscreen = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         ContactDamage = IsArm ? 0 : 2;
         HitResponse = HitResponse.IGNORE;
-        if (!IsArm) CollisionData = CollisionData.SOLID;
+        contact = Direction.NONE;
         SetCurrentAnimationByName(IsArm ? "Arm" : "Tracks", 0);
     }
 
@@ -85,7 +88,12 @@ public sealed class HellCrusherPart : Enemy, IX3WeaponTarget
             return;
         }
 
+        // $3C:A4D9 resolves $06:C496 at the previous track position.
+        // $04:C07F carries the rider before either damaging end is tested.
+        var start = Origin.RoundToFloor();
+        var rider = X3EnemyContact.ResolvePlatform(this, new(0, 0, 20, 16), out contact);
         Origin = body.BasePosition;
+        if (rider != null) rider.Origin += Origin.RoundToFloor() - start;
         CurrentAnimation.CurrentFrame = body.TreadPose;
         if (!Visible || !body.AcceptShots) return;
         HitResponse = HitResponse.ACCEPT;

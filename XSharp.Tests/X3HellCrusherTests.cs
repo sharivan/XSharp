@@ -1,6 +1,7 @@
 using XSharp.Enemies.X3;
 using XSharp.Engine;
 using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.IO;
 using XSharp.Math.Fixed;
@@ -77,6 +78,79 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(phase, body.Action);
     }
 
+    private (HellCrusher Body, HellCrusherPart Tracks, X3ContactTarget Player) PrepareTrackRush()
+    {
+        var body = PrepareHellCrusher();
+        var player = CreateX3ContactTarget();
+        typeof(Sprite).GetField("spriteCollider", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+            .SetValue(player, new XSharp.Engine.Collision.SpriteCollider(player, player.Hitbox) { CheckCollisionWithSolidSprites = true });
+        player.Origin = (30, 144);
+        StepGansekiCarrier(body, 60);
+        Assert.Equal(HellCrusher.Phase.Recover, body.Action);
+        var tracks = engine.Entities.OfType<HellCrusherPart>().Single(p => !p.IsArm);
+        tracks.NotifySpawn();
+        tracks.PostSpawn();
+        StepGansekiCarrier(tracks);
+        // Step the body while X is clear of the torso. The base still
+        // holds its old position until the separate track slot runs.
+        StepGansekiCarrier(body);
+        return (body, tracks, player);
+    }
+
+    [Theory]
+    [InlineData(19, -22, 6, 0, Direction.LEFT, false)]
+    [InlineData(-19, -22, -6, 0, Direction.RIGHT, true)]
+    [InlineData(0, 30, 0, 2, Direction.UP, false)]
+    [InlineData(0, 31, 0, 1, Direction.UP, false)]
+    [InlineData(0, 32, 0, 0, Direction.NONE, false)]
+    [InlineData(26, 0, 0, 0, Direction.LEFT, true)]
+    [InlineData(27, 0, 0, 0, Direction.NONE, true)]
+    [InlineData(-60, 0, 0, 0, Direction.NONE, true)]  // front moves into range
+    [InlineData(46, 0, 0, 0, Direction.NONE, false)] // rear moves out of range
+    public void HellCrusherTracksPushBeforeTestingTheMovingEnds(int x, int y, int dx, int dy, Direction side, bool hit)
+    {
+        var (_, tracks, player) = PrepareTrackRush();
+        var start = tracks.Origin + (x + 0.25, y + 0.75);
+        player.Origin = start;
+        StepGansekiCarrier(tracks);
+        Assert.Equal(start + (dx, dy), player.Origin);
+        Assert.Equal(new PlayerSolidContact(side), tracks.GetPlayerSolidContact(player));
+        if (hit) Assert.Equal(2, Assert.Single(player.Contacts));
+        else Assert.Empty(player.Contacts);
+    }
+
+    [Theory]
+    [InlineData(-30, 0, false)] // one pixel clear
+    [InlineData(-29, 0, true)]  // exact support
+    [InlineData(-28, -1, true)]
+    [InlineData(-23, -2, true)] // capped vertical push
+    public void HellCrusherTracksSampleBeforeTravelAndPreserveRiderFractions(int y, int correction, bool supported)
+    {
+        var (body, tracks, player) = PrepareTrackRush();
+        var start = tracks.Origin;
+        player.Origin = start + (0.25, y + 0.75);
+        StepGansekiCarrier(tracks);
+        Assert.Equal(start - (3, 0), tracks.Origin);
+        Assert.Equal(start + (supported ? -2.75 : 0.25, y + 0.75 + correction), player.Origin);
+        IPlayerSolidContactSource platform = tracks;
+        Assert.Equal(new PlayerSolidContact(supported ? Direction.DOWN : Direction.NONE), platform.GetPlayerSolidContact(player));
+        Assert.Empty(player.Contacts);
+        if (supported)
+        {
+            player.Origin = tracks.Origin + (0.25, -28.25);
+            StepGansekiCarrier(body);
+            StepGansekiCarrier(tracks);
+            Assert.Equal(start - (5, 0), tracks.Origin);
+            Assert.Equal(tracks.Origin + (0.25, -28.25), player.Origin);
+        }
+        player.NoClip = true;
+        var previous = player.Origin;
+        StepGansekiCarrier(body);
+        StepGansekiCarrier(tracks);
+        Assert.Equal(previous, player.Origin);
+        Assert.Equal(default, platform.GetPlayerSolidContact(player));
+    }
+
     [Fact]
     public void HellCrusherCanRetractWhenTheProjectilePoolIsFull()
     {
@@ -137,6 +211,9 @@ public partial class CommonEnemyIntegrationTests
             for (int i = 0; i < expected.Length; i++) Assert.Equal((int)expected[i], rom.Number(address + i, 1));
         }
         Check(0x06E379, 0xB5, 0xA9, 2, 32, 0x19);
+        Check(0x06C496, 0, 0, 20, 16, 0);
+        Check(0x3CA4D9, 0xA9, 0x80, 0x85, 0x2C, 0x22, 0xAE, 0xBF, 4);
+        Check(0x3CA4E9, 0xA5, 0x2C, 0x89, 1, 0xF0, 4, 0x22, 0x7F, 0xC0, 4);
         Check(0x06C4AA, 184, 0, 104, 0, 168, 0, 120, 0, 152, 0, 136, 0, 6, 7, 6, 12, 6, 6);
         Check(0x3CA026, 0xAD, 0x18, 0x1F, 0xC9, 10);
         Check(0x3CA05A, 0xA9, 9, 0x8D, 0x18, 0x1F);

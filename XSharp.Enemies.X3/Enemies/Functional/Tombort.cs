@@ -5,7 +5,6 @@ using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
-using XSharp.Engine.Players;
 using XSharp.Engine.Collision;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -116,7 +115,9 @@ public sealed class Tombort : ContentEnemy, IPlayerSolidContactSource
         // $07:D8F9 resolves X at the old position. Only riders receive the
         // difference of the two integer position words via $04:C07F.
         Vector start = Origin.RoundToFloor();
-        var rider = ResolvePlatform();
+        // $06:C15B uses the same dimensions for player and weapon hits.
+        var rider = X3EnemyContact.ResolvePlatform(this,
+            new((short)(-2 * Direction.GetHorizontalSignal()), 1, 22, 8), out contact);
         AdvanceAction();
         if (rider != null) rider.Origin += Origin.RoundToFloor() - start;
         if (Visible && OwnsWeaponCollisionPass)
@@ -130,31 +131,6 @@ public sealed class Tombort : ContentEnemy, IPlayerSolidContactSource
     {
         phase = Phase.Retire;
         Visible = CheckTouchingEntities = false;
-    }
-
-    private Player ResolvePlatform()
-    {
-        if (!Visible || Engine.Player is not { Alive: true, Dying: false, IsCaptured: false, NoClip: false,
-            CheckCollisionWithSolidSprites: true, MountedVehicle: null, PlayerSpawning: false, MarkedToRemove: false } player)
-            return null;
-
-        var box = player.Hitbox;
-        var playerBox = new X3CapsuleCollisionControl.Rectangle(
-            (short) (box.Center.X.Floor() - player.Origin.X.Floor()), (short) (box.Center.Y.Floor() - player.Origin.Y.Floor()),
-            (byte) (box.Width.Floor() / 2), (byte) (box.Height.Floor() / 2));
-        // $06:C15B has identical player and weapon rectangles. Bit 80
-        // in +2C suppresses the crush request. No wall-jump probe follows.
-        var overlap = X3CapsuleCollisionControl.Intersect(unchecked((ushort) Origin.X.Floor()), unchecked((ushort) Origin.Y.Floor()),
-            new((short) (-2 * Direction.GetHorizontalSignal()), 1, 22, 8),
-            unchecked((ushort) player.Origin.X.Floor()), unchecked((ushort) player.Origin.Y.Floor()), playerBox);
-        var step = X3CapsuleCollisionControl.Resolve(overlap, suppressCrush: true);
-        contact = step.PlayerFlags switch
-        {
-            1 => Direction.RIGHT, 2 => Direction.LEFT, 4 => Direction.DOWN, 8 => Direction.UP, _ => Direction.NONE
-        };
-        if (step.DeltaX != 0 || step.DeltaY != 0)
-            player.Origin += (step.DeltaX, step.DeltaY);
-        return step.Rider ? player : null;
     }
 
     private void AdvanceAction()
