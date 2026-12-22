@@ -1,0 +1,59 @@
+<Project>
+  <!-- Embed existing tile bytes and OBJ records without generating any images. -->
+  <UsingTask TaskName="ReadHorizontalDashResources" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Game ParameterType="System.String" Required="true" />
+      <Source ParameterType="System.String" Required="true" />
+      <Destination ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Security.Cryptography" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var rom = File.ReadAllBytes(Source);
+        int header = rom.Length % 32768;
+        Func<int,int> offset = a => header + ((a >> 16) & 127) * 32768 + (a & 32767);
+        Func<int,int> pointer = a => BitConverter.ToInt32(rom, offset(a)) & 0xFFFFFF;
+        using (var data = new MemoryStream())
+        {
+            // X2 $05:9918/992A/993C and X3 $05:D17E/D190/D1A2.
+            bool x3 = Game == "X3";
+            if (x3)
+                data.Write(rom, offset(0x2EB2E0), 1248 + 1248 + 1312);
+            else
+                data.Write(rom, offset(0x2E9FA0), 1184 + 1248 + 1280);
+            for (int image = 54; image <= 59; image++)
+                foreach (int sheet in new[] { 0, 0x18, 0x5D, 0x5F, 0x5E })
+                {
+                    int table = pointer(0x0D8000 + sheet * 3);
+                    int at = offset(pointer(table + image * 3));
+                    data.Write(rom, at, 1 + rom[at] * 4);
+                }
+            var payload = data.ToArray();
+            string expected = x3
+                ? "6FEFF2302CA7D54DFB5F035C7FEB00217FBD483C8A7D3E71A7EDE3EEAAE5A636"
+                : "F14EC1932177C5A3F38C98BA4B8567454CC395C93A70F44DC7E02AFD1F3D4857";
+            using (var sha = SHA256.Create())
+                if (BitConverter.ToString(sha.ComputeHash(payload)).Replace("-", "") != expected)
+                    throw new InvalidDataException("Unexpected " + Game + " dash transfers or assemblies.");
+            Directory.CreateDirectory(Path.GetDirectoryName(Destination));
+            File.WriteAllBytes(Destination, payload);
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <ItemGroup>
+    <DashGame Update="X2" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" />
+    <DashGame Update="X3" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" />
+  </ItemGroup>
+  <Target Name="IncludeHorizontalDashResources" BeforeTargets="PrepareForBuild" DependsOnTargets="ReadHorizontalDashData">
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)%(DashGame.Identity)Dash.bin" LogicalName="Players/%(DashGame.Identity)/Dash.bin" />
+      <FileWrites Include="$(IntermediateOutputPath)%(DashGame.Identity)Dash.bin" />
+    </ItemGroup>
+  </Target>
+  <Target Name="ReadHorizontalDashData" Inputs="%(DashGame.Source);$(MSBuildThisFileFullPath)" Outputs="$(IntermediateOutputPath)%(DashGame.Identity)Dash.bin">
+    <ReadHorizontalDashResources Game="%(DashGame.Identity)" Source="%(DashGame.Source)" Destination="$(IntermediateOutputPath)%(DashGame.Identity)Dash.bin" />
+  </Target>
+</Project>

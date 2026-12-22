@@ -30,21 +30,22 @@ public partial class Player
         set => base.Palette = value;
     }
 
-    // On a jump or stop request X2 exits before advancing the script.
+    // On a jump or stop request X2 and X3 exit before advancing the script.
     // The following controller initializes its own image on the next update.
-    private byte? x2DashRequestPose;
+    private byte? horizontalDashRequestPose;
 
-    internal (byte Image, string Sequence)? X2DashPresentation
+    internal (OriginalGame Game, byte Image, string Sequence)? HorizontalDashPresentation
     {
         get
         {
-            if (Physics is not MegaManX2PhysicsProfile || !Engine.PlayerProfile.UsesLegacyVisualProjection ||
+            if (Physics is not (MegaManX2PhysicsProfile or MegaManX3PhysicsProfile) || !Engine.PlayerProfile.UsesLegacyVisualProjection ||
                 TakingDamage || Dying || CrossingBossDoor || NoClip || WallSliding || WallJumping)
                 return null;
-            var pose = x2DashRequestPose ?? ReadX2DashGunPose();
+            var pose = horizontalDashRequestPose ?? ReadHorizontalDashPose();
             if (pose == null)
                 return null;
-            // $2F:A614/A62A, plus the fixed recovery rows at A622/A638.
+            // X2 $2F:A614/A62A and X3 $3F:D03E/D06E share this timing.
+            var game = Physics is MegaManX3PhysicsProfile ? OriginalGame.X3 : OriginalGame.X2;
             int offset = pose switch { 40 or 42 => 1, 44 => 2, _ => 0 };
             string sequence = pose switch
             {
@@ -52,19 +53,19 @@ public partial class Player
                 44 => Shooting ? "ShootDashing" : "Dashing",
                 _ => Shooting ? "ShootPreDashing" : "PreDashing"
             };
-            return ((byte)((Shooting ? 57 : 54) + offset), sequence);
+            return (game, (byte)((Shooting ? 57 : 54) + offset), sequence);
         }
     }
 
     // The airborne controller keeps FALL for physics. Its own clock selects the
     // rendered row, including the tick which exits recovery. X3 $3F:D03E/D06E
-    // and $3F:D066/D096. Both startup images share the atlas's pre-dash cell.
+    // and $3F:D066/D096. The shared atlas is only a fallback.
     internal string HorizontalDashSequence
     {
         get
         {
-            if (X2DashPresentation is { } x2)
-                return x2.Sequence;
+            if (HorizontalDashPresentation is { } pose)
+                return pose.Sequence;
             if (armorAirDashControl == null || armorAirDashControl.Upward ||
                 !(armorAirDashMotionPrepared || armorAirDashControl.Active))
                 return null;
@@ -112,9 +113,9 @@ public partial class Player
                 return;
             if (X1StandPresentation is { } stand && RenderX1Cell(animation, target, stand.Sequence, stand.Index))
                 return;
-            if (X2DashPresentation is { } x2 && animation.SpriteSheet.GetFrameSequence(x2.Sequence) is { Count: > 0 } row)
+            if (HorizontalDashPresentation is { } horizontal && animation.SpriteSheet.GetFrameSequence(horizontal.Sequence) is { Count: > 0 } row)
             {
-                Engine.RenderX2Dash(animation, target, x2.Image, row[0]);
+                Engine.RenderHorizontalDash(animation, target, horizontal.Game, horizontal.Image, row[0]);
                 return;
             }
             if (HorizontalDashSequence is { } dash && RenderX1Cell(animation, target, dash, 0))

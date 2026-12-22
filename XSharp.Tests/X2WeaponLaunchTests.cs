@@ -239,7 +239,7 @@ public sealed partial class LadderGapPhysicsTests
         {
             Assert.True(player.NormalJumping);
             Assert.Equal(-player.Physics.JumpSpeed, player.Velocity.Y);
-            Assert.Equal((byte)57, player.X2DashPresentation?.Image);
+            Assert.Equal((byte)57, player.HorizontalDashPresentation?.Image);
             Assert.Equal("ShootPreDashing", player.HorizontalDashSequence);
         }
     }
@@ -263,7 +263,7 @@ public sealed partial class LadderGapPhysicsTests
             var input = Keys.DASH | (frame == 616 ? Keys.SHOT : Keys.NONE) | (frame == 618 ? Keys.JUMP : Keys.NONE);
             player.Tick(input, true);
             Assert.Equal((PlayerState)int.Parse(row[2]), player.State);
-            Assert.Equal(byte.Parse(row[15]), player.X2DashPresentation?.Image);
+            Assert.Equal(byte.Parse(row[15]), player.HorizontalDashPresentation?.Image);
             Assert.Equal(row[15] == "59" ? "ShootDashing" : "ShootPreDashing", player.HorizontalDashSequence);
             Assert.Equal(FixedSingle.FromSubpixels(int.Parse(row[4])), player.Velocity.Y);
         }

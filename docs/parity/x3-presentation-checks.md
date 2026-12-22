@@ -67,7 +67,7 @@ Selecting dash cells first kept the simulation trace unchanged and gave
 15 PreDashing and 70 Dashing samples. This checks animation selection,
 not rendered pixels. The X3 movie recorded for Frost Shield supplies a
 separate reference for the dash startup and hold ($04:8AB6, $3F:D03E,
-$3F:D06E). XSharp still shares a startup cell across the two native poses.
+$3F:D06E). The optional X3 package now provides distinct startup poses.
 
 The original X3 USA code at $04:8AC8 calls $04:A63C, which uses sheets
 00 or 18 for X and selects 4A on the separate nonzero +B6 branch.
@@ -78,8 +78,38 @@ $3F:D03E and $3F:D06E. Recovery starts at $3F:D066 and $3F:D096.
 $3F:D06C is the end marker of the ordinary recovery row. The separate
 sheet 4A table at $3F:CC74 selects $3F:D04C and $3F:D07C instead.
 The ordinary DMA table at $05:CE45 is selected through $06:B268.
-The base sheets and all three X3 overlay sheets need their own indexed
-data. See [X2 dash findings](x2-strike-chain/README.md#x2-horizontal-dash-rendering).
+Ground $04:8A30 and air $04:8AB6 both service fire requests before
+checking for interruption. The paths through $04:8AB1 and $04:8B2B
+advance the script. A stop request leaves the previous image visible
+until recovery ($04:8B30 or $04:8B7A) runs. The first successful
+update shows 54, the next two show 55, then 56 persists. Firing uses
+57, 58, 59 respectively. Recovery returns to 54 or 57.
+
+The X3 USA transfer records at $05:D17E/D190/D1A2 point to the
+following consecutive ranges. Image numbers are decimal.
+
+| Images | Source | Bytes |
+| --- | --- | ---: |
+| 54, 55, 57, 58 | $2E:B2E0 | 1248 |
+| 56 | $2E:B7C0 | 1248 |
+| 59 | $2E:BCA0 | 1312 |
+
+The build retains these bytes and the original OBJ lists for sheets
+00, 18, 5D, 5F, 5E from $0D:8000 in the X3 package (4474 bytes).
+It never needs the ROM during play. X3 swaps white indices 1 and 13
+for the shared player palette. A 64 by 64 cell with pivot (26, 16)
+includes the outermost arm pixel on image 59. With both packages
+present, each equipped piece uses the data from its own game.
+Without a matching package the shared atlas uses one cell for both
+startup poses and corrects the sustained pivot by (+5, +1)
+when facing right. See [X2 dash findings](x2-strike-chain/README.md#x2-horizontal-dash-rendering).
+
+`HorizontalDashPresentationTests.cs` checks uploaded index bytes against
+independent per-image hashes, cell selection for mixed equipment and
+the shared fallback through ground and air release. The shooting tests
+use a registered buster factory to avoid creating audio or weapon
+entities. These checks do not establish final GPU output or whole-movie
+parity.
 
 The damage row in X[small].png uses X2 coordinates. X.png has different
 horizontal gutters in the X1 and X3 panels. DamagePosesKeepConnectedPixelsWithinEveryArmorCrop

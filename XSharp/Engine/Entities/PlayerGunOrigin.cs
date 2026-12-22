@@ -55,11 +55,11 @@ public partial class Player
     // $08:9CBA/9D59 read the script before testing Jump, support or release.
     // $2F:A614 and $2F:A62A both hold flags 0, 1, 2 for 2, 1, 1 updates.
     // Stop uses fixed selector $17 from its first controller tick.
-    public byte? X2DashGunPose => x2ControllerDashPose ?? ReadX2DashGunPose();
+    public byte? X2DashGunPose => Physics is MegaManX2PhysicsProfile ? x2ControllerDashPose ?? ReadHorizontalDashPose() : null;
 
-    private byte? ReadX2DashGunPose()
+    private byte? ReadHorizontalDashPose()
     {
-        if (Physics is not MegaManX2PhysicsProfile || !Engine.PlayerProfile.UsesLegacyVisualProjection)
+        if (Physics is not (MegaManX2PhysicsProfile or MegaManX3PhysicsProfile) || !Engine.PlayerProfile.UsesLegacyVisualProjection)
             return null;
         if (armorAirDashControl is { Active: true, Upward: false })
             return RecoveringAirDash ? (byte)46 : X2DashPose(16 - ArmorAirDashState.Timer);

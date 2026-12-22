@@ -1739,7 +1739,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (!Engine.Paused)
         {
             x1RequestImage = null;
-            x2DashRequestPose = null;
+            horizontalDashRequestPose = null;
         }
         protectedDuringActorPass = startedRecoilProtection = false;
         if (X1VictoryActive)
@@ -1909,7 +1909,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             }
             if (Dashing)
             {
-                x2DashRequestPose = ReadX2DashGunPose();
+                horizontalDashRequestPose = ReadHorizontalDashPose();
                 // $08:9CD5 calls dash-effect cleanup before requesting $08/00.
                 SpriteEffect spark = dashSparkEffect;
                 spark?.KillOnNextFrame();
@@ -1998,7 +1998,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             var controllerGunPose = GetX1ControllerGunPose();
             var x2AirPose = X2AirGunPose();
             var x2GroundPose = ReadX2GroundGunPose();
-            var x2DashPose = ReadX2DashGunPose();
+            var dashPose = ReadHorizontalDashPose();
             var x2Contact = ReadX2ContactShot();
             frameCounter++;
             // X2 $08:96FB decrements $4F only in idle control.
@@ -2836,9 +2836,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             x1ControllerGunPose = controllerGunPose;
             x2ControllerGunPose = x2AirPose;
             x2ControllerGroundPose = x2GroundPose;
-            x2ControllerDashPose = x2DashPose;
+            x2ControllerDashPose = dashPose;
             if (!Dashing && (PostDashing || NormalJumping || Falling || Standing || WalkingOnly))
-                x2DashRequestPose = x2DashPose;
+                horizontalDashRequestPose = dashPose;
             // $08:97BA selects the entry row before the first fire request.
             if (Physics is MegaManX2PhysicsProfile && UsesOriginalWalkClock && WalkingOnly &&
                 !initializeWalkingAfterTransition && x1WalkGunRemaining == 0)

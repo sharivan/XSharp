@@ -34,7 +34,7 @@ public abstract partial class BaseEngine
         armor.CurrentTexture = CreateImageTextureFromAsset("Sprites.X.X2GigaCrush.png");
         BuildGigaCrushPlayerGraphics(armor);
         armor.ReleaseCurrentTexture();
-        PrecacheX2DashGraphics(armor);
+        PrecacheHorizontalDashGraphics(armor);
     }
 
     internal void BuildGigaCrushPlayerGraphics(SpriteSheet armor)

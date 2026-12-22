@@ -18,7 +18,10 @@
     <XSharpNativeMusicFormat Condition="'$(XSharpNativeMusicFormat)' == ''">mp3</XSharpNativeMusicFormat>
     <XSharpNativeAudioEmbedResources>true</XSharpNativeAudioEmbedResources>
   </PropertyGroup>
-  <Import Project="../build/X2DashResources.targets" />
+  <ItemGroup>
+    <DashGame Include="X2" />
+  </ItemGroup>
+  <Import Project="../build/HorizontalDashResources.targets" />
   <Import Project="../build/NativeAudioAssets.targets" />
   <Target Name="RequireExtractedAudio" BeforeTargets="PrepareForBuild" Condition="!Exists('../XSharp/Assets/Sounds/Native/X2/Sfx/Common/manifest.json')">
     <Error Text="Regenerate the ignored native X2 audio collection with AudioExtractor before building this optional asset package." />

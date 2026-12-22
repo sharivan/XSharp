@@ -55,7 +55,7 @@ public partial class Player
             WallJumping = false;
             baseHSpeed = ArmorAirDashControl.Speed;
         }
-        var x2DashPose = ReadX2DashGunPose();
+        var dashPose = ReadHorizontalDashPose();
         bool right = ArmorAirDash.Snapshot.Right;
         armorAirDashEntryVelocity = Velocity;
         armorAirDashEntryUpward = ArmorAirDash.Upward;
@@ -75,9 +75,9 @@ public partial class Player
         // leave recovery. Preserve that request context for this call only,
         // including entry and the last recovery update. X3 classifies68/6A too.
         nativeArmDashReleaseContext = true;
-        x2ControllerDashPose = x2DashPose;
+        x2ControllerDashPose = dashPose;
         if (!AirDashing)
-            x2DashRequestPose = x2DashPose;
+            horizontalDashRequestPose = dashPose;
         try { UpdateWeaponInput(); }
         finally
         {

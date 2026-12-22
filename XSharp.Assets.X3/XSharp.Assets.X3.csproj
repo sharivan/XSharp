@@ -21,6 +21,10 @@
     <XSharpNativeAudioEmbedResources>true</XSharpNativeAudioEmbedResources>
   </PropertyGroup>
   <Import Project="../build/NativeAudioAssets.targets" />
+  <ItemGroup>
+    <DashGame Include="X3" />
+  </ItemGroup>
+  <Import Project="../build/HorizontalDashResources.targets" />
   <Target Name="RequireExtractedAudio" BeforeTargets="PrepareForBuild" Condition="!Exists('../XSharp/Assets/Sounds/Native/X3/Sfx/Common/manifest.json')">
     <Error Text="Regenerate the ignored native X3 audio collection with AudioExtractor before building this optional asset package." />
   </Target>

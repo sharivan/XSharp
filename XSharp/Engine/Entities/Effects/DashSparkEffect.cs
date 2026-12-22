@@ -41,10 +41,10 @@ public class DashSparkEffect : SpriteEffect
 
     protected override void RenderAnimation(IRenderTarget target, Animation animation)
     {
-        // The startup spark is part of X2's OBJ list. Keep the separate
+        // The startup spark is part of the native OBJ list. Keep the separate
         // stationary spark after it detaches from the player.
-        if (State == DashingSparkEffectState.PRE_DASHING && Engine.UsesX2DashBase &&
-            Parent is Player { X2DashPresentation: not null })
+        if (State == DashingSparkEffectState.PRE_DASHING &&
+            Parent is Player { HorizontalDashPresentation: { } dash } && Engine.UsesNativeDashBase(dash.Game))
             return;
         base.RenderAnimation(target, animation);
     }
