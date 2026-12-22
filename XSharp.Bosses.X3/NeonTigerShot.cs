@@ -76,7 +76,7 @@ public sealed class NeonTigerShot : Enemy, INativeProjectileContact
             return;
         }
 
-        Control.Advance(Engine.Camera.LeftTop, body.Control);
+        Control.Advance(Engine.WorldCameraLeftTop, body.Control);
         if (Control.Removed)
         {
             Kill();

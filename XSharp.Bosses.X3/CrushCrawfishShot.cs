@@ -78,7 +78,7 @@ public sealed class CrushCrawfishShot : Enemy, INativeProjectileContact
         if (FrameCounter == 0) return;
         var player = Engine.Player;
         bool available = player.CaptureOwner == this || player.CanBeCapturedBy(this);
-        Control.Advance(Engine.Camera.LeftTop, body.Control, player.Origin, CrushCrawfish.MaterialAt,
+        Control.Advance(Engine.WorldCameraLeftTop, body.Control, player.Origin, CrushCrawfish.MaterialAt,
             available && X3BusterControl.Intersects(GetHitbox() + Control.Origin, player.Hitbox), available, ScanWeapons);
         if (Control.ClawReturned) body.ReturnClaw();
         if (Control.CapturePlayer && player.CaptureOwner != this)

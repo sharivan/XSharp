@@ -117,9 +117,7 @@ public sealed class GravityBeetleFieldControl
                 CheckPlayer: Visible);
         }
 
-        int dx = unchecked((short)(Origin.X.Floor() - input.Camera.X.Floor()));
-        int dy = unchecked((short)(Origin.Y.Floor() - input.Camera.Y.Floor()));
-        Visible = dx is >= -32 and < 288 && dy is >= -32 and < 256;
+        Visible = X3ProjectileWindow.Contains(Origin, input.Camera);
         if (--Remaining == 0)
         {
             index = (index + 1) % Images.Length;

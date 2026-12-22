@@ -127,9 +127,7 @@ public sealed class CrushCrawfishProjectileControl
         }
 
         // $02:D636 updates $0E after the motion handler. Aimed flight tests last update's value.
-        int x = Origin.X.Floor() - camera.X.Floor();
-        int y = Origin.Y.Floor() - camera.Y.Floor();
-        Visible = x is >= -32 and < 288 && y is >= -32 and < 256;
+        Visible = X3ProjectileWindow.Contains(Origin, camera);
         if (Kind == KindId.Claw && Visible && Health > 0 && weapon != null)
             Health = System.Math.Max(0, Health - weapon(this));
         Age = (Age + 1) % (Script switch { 8 or 10 => 20, 16 => 9, _ => 255 });

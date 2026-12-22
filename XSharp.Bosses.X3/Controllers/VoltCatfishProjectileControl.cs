@@ -238,8 +238,6 @@ public sealed class VoltCatfishProjectileControl
 
     private void Refresh(Vector camera)
     {
-        int x = Origin.X.Floor() - camera.X.Floor();
-        int y = Origin.Y.Floor() - camera.Y.Floor();
-        Visible = x is >= -32 and < 288 && y is >= -32 and < 256;
+        Visible = X3ProjectileWindow.Contains(Origin, camera);
     }
 }

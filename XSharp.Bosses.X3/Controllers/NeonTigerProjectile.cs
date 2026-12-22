@@ -65,8 +65,7 @@ public sealed class NeonTigerProjectile
             return;
         }
         Origin += Velocity;
-        Contact = unchecked((ushort) (Origin.X.Floor() - camera.X.Floor() + 32)) < 320 &&
-            unchecked((ushort) (Origin.Y.Floor() - camera.Y.Floor() + 32)) < 288;
+        Contact = X3ProjectileWindow.Contains(Origin, camera);
         Retiring = !Contact;
         // $08:AB60 advances the ray only on a successful $02:D636 check.
         if (Contact)

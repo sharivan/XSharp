@@ -176,9 +176,7 @@ public sealed class HornetVolleyControl
             }
         }
 
-        int dx = unchecked((short)(Origin.X.Floor() - input.Camera.X.Floor()));
-        int dy = unchecked((short)(Origin.Y.Floor() - input.Camera.Y.Floor()));
-        Visible = dx is >= -32 and < 288 && dy is >= -32 and < 256;
+        Visible = X3ProjectileWindow.Contains(Origin, input.Camera);
         if (--Remaining == 0)
         {
             pose = EndMarker ? 0 : pose + 1;

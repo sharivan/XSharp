@@ -111,7 +111,11 @@ public sealed partial class TunnelRhinoControl
                 case Step.Embedded:
                     Origin += Velocity;
                     if (input.Offscreen)
+                    {
+                        // $08:AE02 returns through the caller to $04:B94A.
+                        SelectorAge = AdvanceSelector(Selector, SelectorAge);
                         return Remove(true);
+                    }
                     // $08:ACE6/$08:ADFB emit $73 before the common weapon test.
                     PulseRequested = (pulse++ & 31) == 0;
                     break;

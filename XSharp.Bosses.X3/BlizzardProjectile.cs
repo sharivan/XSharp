@@ -133,7 +133,7 @@ public sealed class BlizzardProjectile : Enemy, INativeProjectileContact
         base.OnThink();
         var body = owner?.Target;
         var player = Engine.Player;
-        var camera = Engine.Camera.LeftTop;
+        var camera = Engine.WorldCameraLeftTop;
         bool interrupted = !Fighting(body) || player is not { Alive: true, Dying: false } || player.Health <= 0;
         if (Beam != null)
         {

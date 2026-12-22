@@ -100,9 +100,7 @@ public sealed class BlastHornetTrackerControl
         // $08:A2F3 gates both $02:D636 and $04:B94A. Contact and tracking run every turn.
         if (!updateDisplay)
             return;
-        int x = Origin.X.Floor() - camera.X.Floor();
-        int y = Origin.Y.Floor() - camera.Y.Floor();
-        Visible = x is >= -32 and < 288 && y is >= -32 and < 256;
+        Visible = X3ProjectileWindow.Contains(Origin, camera);
         if (!Visible)
             State = Phase.Retiring;
         int period = Selector switch { 0 => 9, 1 => 24, _ => 8 };

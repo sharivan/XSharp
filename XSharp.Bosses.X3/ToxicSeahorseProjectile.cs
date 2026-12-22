@@ -106,7 +106,7 @@ public sealed class ToxicSeahorseProjectile : Enemy, INativeProjectileContact
 
         // Initialization ($39:A590/A5B8/A5F0) returns before motion and collision.
         if (FrameCounter == 0) return;
-        var input = new Acid.Input(Engine.Camera.LeftTop, Engine.Player?.Origin.X.Floor() ?? 0,
+        var input = new Acid.Input(Engine.WorldCameraLeftTop, Engine.Player?.Origin.X.Floor() ?? 0,
             body.Exploding ? (byte)4 : body.Control.Mode, body.Control.CurrentMove,
             body.Control.Substep, X3BossProjectiles.FreeSlots());
         var result = Control.Advance(input, Terrain, ScanWeapons, TouchPlayer, SpawnEffect, DamageReceived);

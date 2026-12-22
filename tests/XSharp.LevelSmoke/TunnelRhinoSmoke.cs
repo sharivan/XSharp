@@ -100,11 +100,7 @@ internal static class TunnelRhinoSmoke
         camera = engine.Camera;
         boss = engine.Entities.OfType<TunnelRhino>().Single(b => b.Alive);
         Require(ReferenceEquals(engine.Boss, boss) && ReferenceEquals(boss.HealthHUD.Boss, boss), "Lost boss reference.");
-        foreach (var expected in trace)
-        {
-            Tick();
-            Require(Observe() == expected, "Projectile or body diverged after restore.");
-        }
+        CheckSpreadRetirement();
         Until(() => Shots(Kind.Line) == 3, 1300, "No full line volley.");
         int volley = frame;
         Until(() => boss.Control.State == Phase.Impact, 160, "Missing wall impact.");
@@ -147,6 +143,48 @@ internal static class TunnelRhinoSmoke
             $"{boss.Origin}/{boss.Velocity}/{boss.Health}/{player.Origin}/{player.Velocity}/{camera.LeftTop}/{engine.RNG.Value}/" +
             string.Join(",", engine.Entities.OfType<TunnelRhinoDrill>().Where(e => e.Alive).Select(e =>
                 $"{e.Owner == boss}/{e.Control.Kind}/{e.Control.Number}/{e.Origin}/{e.Velocity}/{e.Control.Pose}/{e.Visible}"));
+
+        void CheckSpreadRetirement()
+        {
+            var drills = engine.Entities.OfType<TunnelRhinoDrill>()
+                .Where(d => d.Alive && d.Owner == boss && d.Control.Kind == Kind.Spread).ToArray();
+            Require(drills.Length == 3 && boss.Control.OutstandingDrills == 3, "Incomplete spread at restore.");
+            int marginTicks = 0;
+            for (int i = 0; i < 800; i++)
+            {
+                var view = engine.WorldCameraLeftTop;
+                var previous = drills.Select(d => (d.Visible, d.Control.Removed)).ToArray();
+                bool finished = true;
+                Tick();
+                if (i < trace.Count)
+                    Require(Observe() == trace[i], "Projectile or body diverged after restore.");
+                for (int j = 0; j < drills.Length; j++)
+                {
+                    var d = drills[j];
+                    if (previous[j].Removed)
+                    {
+                        Require(!d.Alive || d.MarkedToRemove, "Retired drill kept its slot.");
+                        continue;
+                    }
+                    finished = false;
+                    Require(d.Alive && !d.MarkedToRemove && d.Control.Removed == !previous[j].Visible,
+                        $"Spread {d.Control.Number} released out of order at {d.Origin}.");
+                    int dx = d.Origin.X.Floor() - view.X.Floor();
+                    int dy = d.Origin.Y.Floor() - view.Y.Floor();
+                    bool inside = dx is >= -32 and < 288 && dy is >= -32 and < 256;
+                    Require(d.Visible == inside, $"Wrong drill visibility at ({dx}, {dy}).");
+                    if (inside && (dx is < 0 or >= 256 || dy is < 0 or >= 224)) marginTicks++;
+                }
+                Require(boss.Control.OutstandingDrills == drills.Count(d => !d.Control.Removed),
+                    "Drill reservation and slot lifetime diverged.");
+                if (finished && i + 1 >= trace.Count)
+                {
+                    Require(marginTicks > 0, "No drill crossed the submission margin.");
+                    return;
+                }
+            }
+            Require(false, "Embedded drills failed to retire.");
+        }
 
         void CheckImpact(Phase phase, int duration, int strength)
         {

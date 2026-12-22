@@ -79,7 +79,7 @@ public sealed class VoltCatfishShot : Enemy, INativeProjectileContact
             return;
         }
         if (FrameCounter == 0) return;
-        body.Signal(Control.Advance(Engine.Camera.LeftTop, body.Control, VoltCatfish.MaterialAt, TouchPlayer, ScanWeapons));
+        body.Signal(Control.Advance(Engine.WorldCameraLeftTop, body.Control, VoltCatfish.MaterialAt, TouchPlayer, ScanWeapons));
         if (Control.Retired)
         {
             Kill();

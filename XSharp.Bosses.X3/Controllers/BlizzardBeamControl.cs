@@ -137,8 +137,7 @@ public sealed class BlizzardBeamControl
 
     // $02:D636 uses a wider admission rectangle than the displayed window.
     private bool OnScreen(int x, int cameraLeft, int cameraTop) =>
-        unchecked((ushort)(x - cameraLeft + 32)) < 320 &&
-        unchecked((ushort)(Origin.Y.Floor() - cameraTop + 32)) < 288;
+        X3ProjectileWindow.Contains(x, Origin.Y.Floor(), cameraLeft, cameraTop);
 
     private void Animate()
     {

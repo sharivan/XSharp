@@ -282,9 +282,7 @@ public sealed class ToxicSeahorseProjectileControl
 
     private void Refresh(Vector camera)
     {
-        int x = unchecked((short)(Origin.X.Floor() - camera.X.Floor()));
-        int y = unchecked((short)(Origin.Y.Floor() - camera.Y.Floor()));
-        Visible = x is >= -32 and < 288 && y is >= -32 and < 256;
+        Visible = X3ProjectileWindow.Contains(Origin, camera);
     }
 
     private void Select(int script)

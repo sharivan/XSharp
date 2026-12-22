@@ -75,16 +75,24 @@ public sealed class TunnelRhinoDrill : Enemy, INativeProjectileContact
             return;
         }
 
+        // $08:ABEF and $08:AD51 check weapons and the player against
+        // the previous $0E before $02:D636 submits the new position.
+        bool submitted = Visible;
         bool initialized = Control.Initialized;
         var effect = Control.Tick(new()
         {
             ProbeTerrain = static drill => TunnelRhinoTerrain.ResolveDrill(drill, TunnelRhino.MaterialAt),
             ResolveHit = ScanWeapons,
-            Offscreen = IsOffscreen(VectorKind.ORIGIN)
+            Offscreen = !submitted
         });
         if (Control.PulseRequested) body.PlayCue(0x73);
-        if (effect == DrillEffect.Release) body.Control.NotifyDrillRemoved();
-        if (Control.Removed)
+        if (effect == DrillEffect.Release)
+        {
+            // $08:AE02 frees the body reservation now. $08:AE15 clears
+            // the projectile slot on the following dispatch.
+            body.Control.NotifyDrillRemoved();
+        }
+        else if (Control.Removed)
         {
             Kill();
             return;
@@ -99,11 +107,14 @@ public sealed class TunnelRhinoDrill : Enemy, INativeProjectileContact
         PlaceWithoutCollision(Control.Origin);
         Direction = Control.FacingRight ? Direction.RIGHT : Direction.LEFT;
         Velocity = Control.Velocity;
-        Visible = Control.Initialized && Control.Kind != DrillKind.Carry;
-        if (!Visible) return;
+        // The release handler returns to the common submission tail. A
+        // receding camera pulse can admit the last pose again for one tick.
+        if ((!Control.Initialized && effect != DrillEffect.Release) || Control.Kind == DrillKind.Carry) return;
         if (!initialized) InitializeHealth(Control.Health);
         CurrentAnimation.CurrentFrame = Control.Pose;
         ContactDamage = Control.ContactDamage;
+        Visible = X3ProjectileWindow.Contains(Origin, Engine.WorldCameraLeftTop);
+        if (!submitted || Control.Removed) return;
         var victim = player.MountedVehicle ?? player;
         if (!player.IsCaptured && X3BusterControl.Intersects(Hitbox, victim.Hitbox)) Hurt(victim, ContactDamage);
     }

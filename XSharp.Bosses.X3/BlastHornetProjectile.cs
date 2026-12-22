@@ -134,7 +134,7 @@ public sealed class BlastHornetProjectile : Enemy, INativeProjectileContact
             return;
         }
 
-        var camera = Engine.Camera.LeftTop;
+        var camera = Engine.WorldCameraLeftTop;
         switch (Kind)
         {
             case Body.ShotKind.Volley:
@@ -221,9 +221,7 @@ public sealed class BlastHornetProjectile : Enemy, INativeProjectileContact
             if (Health > 0 && Bee.ContactDamage > 0)
                 TouchPlayer(new(Bee.Origin, 6, 6, Bee.ContactDamage));
         }
-        int x = Bee.Origin.X.Floor() - camera.X.Floor();
-        int y = Bee.Origin.Y.Floor() - camera.Y.Floor();
-        bool visible = x is >= -32 and < 288 && y is >= -32 and < 256;
+        bool visible = X3ProjectileWindow.Contains(Bee.Origin, camera);
         Present(Bee.Origin, Bee.Velocity, Bee.FacingRight, Bee.Frame, visible);
         HitResponse = visible && !Bee.Retiring ? HitResponse.ACCEPT : HitResponse.IGNORE;
     }

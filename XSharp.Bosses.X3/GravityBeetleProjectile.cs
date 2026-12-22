@@ -137,7 +137,7 @@ public sealed partial class GravityBeetleProjectile : Enemy, INativeProjectileCo
         }
         else
         {
-            Orb.Advance(Engine.Camera.LeftTop, ProbeOrb, defeated);
+            Orb.Advance(Engine.WorldCameraLeftTop, ProbeOrb, defeated);
             PlayCue(Orb.Cue);
             if (Orb.Retired)
             {
@@ -159,7 +159,7 @@ public sealed partial class GravityBeetleProjectile : Enemy, INativeProjectileCo
     private void AdvanceField(GravityBeetle body, bool defeated)
     {
         bool affectsPlayer = !defeated && Field.State == GravityBeetleFieldControl.Phase.Anchored;
-        var result = Field.Advance(new(Engine.Camera.LeftTop, defeated), ProbeField);
+        var result = Field.Advance(new(Engine.WorldCameraLeftTop, defeated), ProbeField);
         PlayCue(result.Cue);
         if (!Field.Active)
         {

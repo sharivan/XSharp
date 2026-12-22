@@ -16,6 +16,31 @@ Spread allocation already adds ±4 to the low X byte in the body. Both diagonals
 
 Line 1 and 2 move vertically for 16 updates, then hold position for 96 without clearing the stored vertical speed until release. Line 3 waits 160. Selector 12 starts on the last wait update. Horizontal speed increases by 64 subpixels per update up to 1024 in magnitude.
 
+## Shared projectile visibility
+
+The projectile pass ($00:DC59) runs before the camera update. The line
+and spread handlers at $08:ABEA and $08:AD4C dispatch movement first.
+For a surviving slot their tails call $04:CB74, $04:CB31, $02:D636 and
+$04:B94A in order. Both contact checks read the old $0E. A fresh slot
+has zero there because $02:D933 clears it. A damaging role can draw
+its first pose before its first contact.
+
+$02:D636 uses integer object coordinates and the previous foreground
+scroll at $1E5D and $1E60, including any camera pulse. Add 32 to each
+relative coordinate and compare the unsigned words against 320 and 288.
+The accepted range is [−32,288) by [−32,256). X3ProjectileWindow models
+this calculation independently of the display resolution. Callers keep
+their own contact order. For example, Gravity Beetle's orb tests current
+visibility while the drills test the preceding submission.
+
+At $08:ACD3 and $08:ADEB an embedded drill moves before testing $0E.
+A clear flag skips the pulse and reaches $08:AE02. This decrements the
+owner reservation once and sets state 4. The handler returns through
+the common submission and animation tail, so a receding shake can make
+the last pose eligible again. $08:AE15 clears the slot on its next
+dispatch through $02:D933. The level smoke test tracks the three spread
+drills across a restore, including their margin, release and cleanup.
+
 ## Update order
 
 1. Pass the previous visibility result as `Offscreen`. $02:D636 refreshes it after motion and contacts. Owner defeat retires initialized slots without releasing a count.

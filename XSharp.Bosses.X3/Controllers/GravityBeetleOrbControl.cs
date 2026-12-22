@@ -70,9 +70,7 @@ public sealed class GravityBeetleOrbControl
         }
 
         // $02:D636 precedes $04:B94A, player contact, then the two retirement gates.
-        int x = Origin.X.Floor() - camera.X.Floor();
-        int y = Origin.Y.Floor() - camera.Y.Floor();
-        Visible = x is >= -32 and < 288 && y is >= -32 and < 256;
+        Visible = X3ProjectileWindow.Contains(Origin, camera);
         AnimationAge = (AnimationAge + 1) % 12;
         Retiring = !Visible || parentDefeated;
     }

@@ -19,6 +19,43 @@ public class X3TunnelRhinoControlTests
     }
 
     [SourceFact]
+    public void BothDrillHandlersSubmitAfterContactsAndBeforeAnimation()
+    {
+        var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        Assert.Equal("B226F7EC59283B05C1E276E2F433893F45027CAC", rom.Sha1);
+        foreach (int scan in new[] { 0x08ABEF, 0x08AD51 })
+        {
+            Assert.Equal(0x04CB74, rom.Number(scan + 1, 3));
+            Assert.Equal(0x04CB31, rom.Number(scan + 7, 3));
+            Assert.Equal(0x02D636, rom.Number(scan + 11, 3));
+            Assert.Equal(0x04B94A, rom.Number(scan + 15, 3));
+        }
+        Assert.Equal(0x1E5D, rom.Number(0x02D63C, 2));
+        Assert.Equal(0x1E60, rom.Number(0x02D64B, 2));
+        int padX = rom.Number(0x02D640, 2), padY = rom.Number(0x02D64F, 2);
+        int width = rom.Number(0x02D643, 2), height = rom.Number(0x02D652, 2);
+        for (int i = 0; i <= ushort.MaxValue; i++)
+        {
+            Assert.Equal(unchecked((ushort)(i + padX)) < width,
+                X3ProjectileWindow.Contains((i, 0), Vector.NULL_VECTOR));
+            Assert.Equal(unchecked((ushort)(i + padY)) < height,
+                X3ProjectileWindow.Contains((0, i), Vector.NULL_VECTOR));
+        }
+    }
+
+    [Fact]
+    public void SubmissionUsesTheLastScrollIncludingThePulseAndFloorsEachWordSeparately()
+    {
+        Vector camera = (5888.75, 256.75);
+        Assert.True(X3ProjectileWindow.Contains((5856, 224), camera));
+        Assert.False(X3ProjectileWindow.Contains((5856, 224), camera + (2, 0)));
+        Assert.False(X3ProjectileWindow.Contains((5856, 224), camera + (0, 3)));
+        Assert.False(X3ProjectileWindow.Contains((6176, 512), camera));
+        Assert.True(X3ProjectileWindow.Contains((6176, 512), camera + (2, 3)));
+        Assert.True(X3ProjectileWindow.Contains((6175.75, 511.75), camera));
+    }
+
+    [SourceFact]
     public void RushRotatesOnlyVisibleColorsAndFinishesOneTickAfterTheLastComponent()
     {
         var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
