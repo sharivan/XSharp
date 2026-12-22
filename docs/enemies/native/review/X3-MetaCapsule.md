@@ -31,6 +31,50 @@ record on the next dispatch. The [Carry Arm gate](X3-CarryArm.md#shared-projecti
 sees that last occupied record. Tests cover exhausted pools, both split
 orders, first motion and pose, expiry, fractional reuse and the arena gate.
 
+## Mount and contact order
+
+`$07:C2A7` requests effect 16, using the signed displacement at
+`$06:C083`. The independent effect uses selector 08 (pose 23) while
+the body waits, opens or closes. Its owner releases it via +3B at
+`$02:F717`. Failure to reserve a small-effect record leaves the firing
+sequence intact. TDC at the launch site transfers the direct page of the
+owner into the spark's +3E. The analogous effect field is +1E.
+`$04:F40F` checks the owner during suspension only.
+
+The player box at `$06:C079` is centered two pixels below the body
+origin on the floor and two above it on the ceiling. Sprite handles
+the vertical flip. Dormant bodies skip contact. When the body is
+active, `$07:C0DC` dispatches the state before selecting receiver 0D
+(`$06:E667`) or 04 (`$06:E5A9`). Columns 08, 0C, 15 and 1E bypass
+reflection on 0D. The tests cover all 38 columns on each side of
+the transition. A lethal hit skips the remaining contact pass.
+
+## Retirement and debris
+
+`$07:C12B` processes the exit on the next dispatch. Withdrawal and
+offscreen release are silent. A lethal exit requests seven fragments
+using selectors 09 through 0C at `$06:A6F7`, a small explosion and a
+drop. Each fragment consumes an orientation draw before allocation,
+even with all 40 slots occupied. The vertical flip combines with the
+mount orientation. Row 03 at `$06:B48B` gives 220 empty outcomes, 24
+small ammo and 12 large ammo. Weapon overrides at `$06:BC26` select
+health or ammo instead.
+
+## Spark contacts
+
+`$04:F2EB..F40E` moves the spark before checking player contact.
+The player test uses the previous submission flag. A skipped blink
+retains the flag. The first impact selects a tangent, with side contact
+taking priority. A floor approach uses four pixels of lookahead.
+A spark leaving a wall can return to diagonal flight. The original
+spark and its copy have already spent their split opportunity.
+The tests cover a floor-to-wall turn, a wall exit and a later impact.
+
 ## Limits
 
-This is a functional port. XSharp sweeps and contact flags approximate the native probes and corner corrections. The suspended-shot validity check uses a managed owner reference. The zero word written to $3E at the launch site and its relation to the later guard need runtime verification. Closed and open weapon handling uses the engine reflection and damage paths. Receiver-specific exceptions, the mount effect at $07:C2A7, event-flag clearing, debris and drops are outside this change. No original capture or complete runtime parity is claimed.
+The 84 response is treated as zero damage. The full weapon link still
+needs validation. The arena uses entity references for ownership and
+occupancy. Recycled native pointers and raw event-bit transitions have
+no direct test. Special materials, outside ceiling turns and subpixel
+corner corrections still need trace comparisons. No original capture
+or complete runtime parity is claimed.

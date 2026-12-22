@@ -1,5 +1,7 @@
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
+using XSharp.Engine;
+using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
@@ -23,7 +25,10 @@ public sealed class MetaCapsuleShot : ContentEnemy, INativeProjectileContact
     private enum Motion { Suspended, Free, AlongFloor, AlongCeiling, AlongLeftWall, AlongRightWall }
     private Motion motion, initialMotion;
     private int age, inheritedTime;
-    private bool initializeNextPass, retiring;
+    public override bool OwnsPlayerCollisionPass => true;
+    public override bool OwnsWeaponCollisionPass => true;
+    private bool initializeNextPass, retiring, submitted, splitAttempted;
+    protected override bool AutomaticallyRetireOffscreen => false;
 
     public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
 
@@ -53,7 +58,7 @@ public sealed class MetaCapsuleShot : ContentEnemy, INativeProjectileContact
     {
         SpawnFacedToPlayer = false;
         base.OnSpawn();
-        CheckCollisionWithWorld = true;
+        CheckCollisionWithWorld = false;
         CheckCollisionWithSolidSprites = false;
         UpsideDown = Owner?.Target?.CeilingMounted == true;
         Health = 3;
@@ -61,12 +66,13 @@ public sealed class MetaCapsuleShot : ContentEnemy, INativeProjectileContact
         // $04:F2B4 checks player contact but skips the regular weapon pass.
         HitResponse = HitResponse.IGNORE;
         motion = initialMotion;
+        splitAttempted = motion != Motion.Suspended;
         age = 0;
         Remaining = motion == Motion.Suspended ? 30 : inheritedTime;
         SetCurrentAnimationByName("Original", 20);
         Animating = false;
-        if (CameraEventSlotAddress != 0)
-            Visible = initialMotion != Motion.Suspended && X3ProjectileSlots.InDrawWindow(Origin);
+        submitted = initialMotion != Motion.Suspended && X3ProjectileSlots.InDrawWindow(Origin);
+        if (CameraEventSlotAddress != 0) Visible = submitted;
     }
 
     protected override void UpdateController()
@@ -87,7 +93,9 @@ public sealed class MetaCapsuleShot : ContentEnemy, INativeProjectileContact
         age++;
         if (motion == Motion.Suspended)
         {
-            if (Owner?.Target is not { Alive: true, MarkedToRemove: false })
+            // $07:C298 copies the direct page (TDC) into +3E. $04:F40F
+            // rejects an inactive or mode-4 owner only during suspension.
+            if (Owner?.Target is not { Alive: true, MarkedToRemove: false, Retiring: false })
             {
                 Retire();
                 return;
@@ -100,9 +108,16 @@ public sealed class MetaCapsuleShot : ContentEnemy, INativeProjectileContact
                 Velocity = Aim();
             }
         }
+        else if (motion != Motion.Free && !submitted && KillOnOffscreen)
+        {
+            Retire();
+            return;
+        }
         else
             Travel();
 
+        // $04:F2B4 tests player contact before F5AE submits this update.
+        if (submitted) X3EnemyContact.CheckPlayer(this, Hitbox);
         bool submit = true;
         if (motion != Motion.Suspended)
         {
@@ -126,7 +141,9 @@ public sealed class MetaCapsuleShot : ContentEnemy, INativeProjectileContact
         int frame = (age / 2 % 4) switch { 1 => 21, 3 => 22, _ => 20 };
         SetCurrentAnimationByName("Original", frame);
         Animating = false;
-        bool visible = submit && (CameraEventSlotAddress == 0 || X3ProjectileSlots.InDrawWindow(Origin));
+        // A skipped blink leaves the low bit of the last submission flag set.
+        if (submit) submitted = X3ProjectileSlots.InDrawWindow(Origin);
+        bool visible = submit && submitted;
         if (Visible != visible) Visible = visible;
         if (Remaining == 0 || KillOnOffscreen && Origin.Y.Floor() - Engine.WorldCameraLeftTop.Y.Floor() < 8)
             Retire();
@@ -173,40 +190,64 @@ public sealed class MetaCapsuleShot : ContentEnemy, INativeProjectileContact
 
     private void Travel()
     {
-        // Only the free spark can split. Both copies then stay on the contacted
-        // surface, turning at the next inside or outside corner.
         var incoming = Velocity;
-        base.DoPhysics();
-        bool wall = incoming.X < 0 ? BlockedLeft : incoming.X > 0 && BlockedRight;
-        bool horizontal = incoming.Y < 0 ? BlockedUp : incoming.Y > 0 && Landed;
+        var layout = Engine.World.ForegroundLayout;
+        var box = GetCollisionBox();
+        var terrain = X3ProjectileTerrain.Probe(layout, Origin, Origin + incoming, box, 4,
+            risingOnEqualY: incoming.Y < 0);
+        int flags = terrain.Flags;
+        bool wall = (flags & 3) != 0;
+        if (wall)
+        {
+            // Probe returns on a side hit. Complete the vertical pass at the
+            // corrected X so a corner can report both surfaces.
+            terrain = X3ProjectileTerrain.Probe(layout, new Vector(terrain.Position.X, Origin.Y),
+                terrain.Position, box, 4, risingOnEqualY: incoming.Y < 0);
+            flags |= terrain.Flags;
+        }
+        Origin = terrain.Position;
+        bool horizontal = (flags & 12) != 0;
+        var side = (flags & 2) != 0 ? Motion.AlongLeftWall : Motion.AlongRightWall;
+        var surface = (flags & 4) != 0 ? Motion.AlongFloor : Motion.AlongCeiling;
+
+        // The two outside-corner checks compare the raw map material.
+        bool SolidAt(int dx, int dy) => (byte)(layout.GetMapFrom(
+            PixelOrigin + (dx, dy) + Consts.WORLD_OFFSET)?.CollisionData ?? CollisionData.NONE) >= 0x33;
+
         switch (motion)
         {
             case Motion.Free:
                 if (wall)
-                    Follow(incoming.X < 0 ? Motion.AlongLeftWall : Motion.AlongRightWall,
-                        incoming.Y > 0 ? 2 : -2);
+                    Follow(side, incoming.Y > 0 ? 2 : -2);
                 else if (horizontal)
-                    Follow(incoming.Y < 0 ? Motion.AlongCeiling : Motion.AlongFloor,
-                        incoming.X < 0 ? -2 : 2);
+                    Follow(surface, incoming.X < 0 ? -2 : 2);
                 else
                     return;
-                Split();
+                if (!splitAttempted)
+                {
+                    splitAttempted = true;
+                    Split();
+                }
                 break;
             case Motion.AlongFloor:
             case Motion.AlongCeiling:
                 bool floor = motion == Motion.AlongFloor;
                 if (wall)
-                    Follow(incoming.X < 0 ? Motion.AlongLeftWall : Motion.AlongRightWall, floor ? -2 : 2);
-                else if (!(floor ? Landed : BlockedUp))
+                    Follow(side, floor ? -2 : 2);
+                else if (floor ? (flags & 4) == 0 : !SolidAt(8, -14) && !SolidAt(-10, -14))
                     Follow(incoming.X < 0 ? Motion.AlongRightWall : Motion.AlongLeftWall, floor ? 2 : -2);
                 break;
             case Motion.AlongLeftWall:
             case Motion.AlongRightWall:
                 bool left = motion == Motion.AlongLeftWall;
+                int dx = left ? -14 : 14;
                 if (horizontal)
-                    Follow(incoming.Y < 0 ? Motion.AlongCeiling : Motion.AlongFloor, left ? 2 : -2);
-                else if (!(left ? BlockedLeft : BlockedRight))
-                    Follow(incoming.Y < 0 ? Motion.AlongFloor : Motion.AlongCeiling, left ? -2 : 2);
+                    Follow(surface, left ? 2 : -2);
+                else if (!SolidAt(dx, 8) && !SolidAt(dx, -8))
+                {
+                    motion = Motion.Free;
+                    Velocity = new Vector(left ? -2 : 2, -incoming.Y);
+                }
                 break;
         }
     }
@@ -235,8 +276,6 @@ public sealed class MetaCapsuleShot : ContentEnemy, INativeProjectileContact
 
     // Travel performs the only sweep, after the aim delay and before timer decay.
     protected override void DoPhysics() { }
-    protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp) => Velocity;
-    protected override bool ClearHorizontalVelocityOnBlockedMotion => false;
     protected override Box GetHitbox() => new(-7, -7, 16, 16);
     protected override Box GetCollisionBox() => new(-5, -5, 12, 12);
     protected override void DropItems() { }

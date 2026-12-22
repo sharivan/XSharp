@@ -30,7 +30,8 @@ public abstract class X3ShatterPiece : SpriteEffect
     public override bool UpdateAfterCamera => true;
     public override bool InitializeInCurrentUpdate => true;
 
-    protected static void EmitPieces<T>(Sprite body, ReadOnlySpan<int> frames, bool randomOrientation = false) where T : X3ShatterPiece, new()
+    protected static void EmitPieces<T>(Sprite body, ReadOnlySpan<int> frames, bool randomOrientation = false,
+        bool upsideDown = false) where T : X3ShatterPiece, new()
     {
         var pool = Engine.UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool : null;
         for (int i = 0; i < frames.Length; i++)
@@ -47,7 +48,7 @@ public abstract class X3ShatterPiece : SpriteEffect
             piece.Origin = piece.slot.ApplyFractions(body.Origin);
             piece.Layer = body.Layer;
             piece.facing = (flip & 64) != 0 ? body.Direction.Oposite() : body.Direction;
-            piece.flipped = (flip & 128) != 0;
+            piece.flipped = upsideDown ^ ((flip & 128) != 0);
             piece.Spawn();
         }
     }

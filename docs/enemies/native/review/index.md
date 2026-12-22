@@ -124,7 +124,7 @@ See [placement and Tubamail routing](X2-SemanticPlacement.md) for the import rul
 | [Hotareeca](X3-Hotareeca.md) | Stage 04 entrance, terrain, contact order, volleys, receiver 1A and staged defeat. | Helper 1E, palette effects, room restoration and live timing. |
 | [IceDeVoux](X3-IceDeVoux.md) | Hanging, shake, fall, bounce, shell and core behavior. | Pose timing, shell flicker and simultaneous hits. |
 | [IwanDeVoux](X3-IwanDeVoux.md) | Stage-dependent variant, proximity shake and direct or delayed fall. | Animation timing and child lifetimes lack capture checks. |
-| [MetaCapsule](X3-MetaCapsule.md) | Reusable and single-use mounts, firing markers and retraction. | Mount effects, event flags and special weapon responses. |
+| [MetaCapsule](X3-MetaCapsule.md) | Mount, damage rows, spark split and wall turns, debris and drops. | Weapon link 84, event bits and special terrain. |
 | [MineTortoise](X3-MineTortoise.md) | Steering, drift, bubbles and conversion into a floating mine. | Waterline variants, splash and weapon damage. |
 | [MudPourer](X3-MudPourer.md) | Warning drops, growth, descent, spreading and contact. | Ride armor contact, immunity and concurrent owners. |
 | [NotorBanger](X3-NotorBanger.md) | Object-set retention, aim, jump, terrain, cannon, smoke, ordered collisions, damage, debris and drops. | Special weapon links, retained muzzle index across slots and live timing. |

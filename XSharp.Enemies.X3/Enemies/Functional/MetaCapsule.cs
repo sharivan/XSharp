@@ -1,5 +1,10 @@
 using XSharp.Enemies.Common;
+using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Weapons;
+using XSharp.Math.Fixed;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
@@ -27,6 +32,14 @@ public sealed class MetaCapsule : ContentEnemy
     public int Cooldown { get; private set; }
 
     private enum Phase { Dormant, Opening, Ready, Extending, Firing, Holding, Retracting, Rest, Closing }
+    private enum Exit { None, Defeated, Offscreen, Withdrawn }
+    private Exit exit;
+    private byte dropRow;
+    internal bool Retiring => exit != Exit.None;
+    internal bool ShowMount => !Retiring && phase is (Phase.Dormant or Phase.Opening or Phase.Closing);
+    protected override bool AutomaticallyRetireOffscreen => false;
+    public override bool OwnsPlayerCollisionPass => true;
+    public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
     private Phase phase;
     private int age, elapsed, hold;
 
@@ -35,6 +48,8 @@ public sealed class MetaCapsule : ContentEnemy
     {
         EnemyDefinition.Precache(Data);
         Engine.CallPrecacheAction<MetaCapsuleShot>();
+        Engine.CallPrecacheAction<MetaCapsuleMount>();
+        Engine.CallPrecacheAction<MetaCapsuleFragment>();
     }
 
     protected override void OnCreate()
@@ -51,6 +66,9 @@ public sealed class MetaCapsule : ContentEnemy
         UpsideDown = CeilingMounted;
         Velocity = Vector.NULL_VECTOR;
         age = hold = Cooldown = 0;
+        exit = Exit.None;
+        dropRow = 3;
+        MetaCapsuleMount.Emit(this);
         Enter(SingleUse ? Phase.Opening : Phase.Dormant);
         ShowPose();
     }
@@ -69,7 +87,28 @@ public sealed class MetaCapsule : ContentEnemy
 
     protected override void UpdateController()
     {
+        // $07:C12B distinguishes lethal damage from both silent exits.
+        if (Retiring)
+        {
+            if (exit == Exit.Defeated)
+            {
+                exit = Exit.None;
+                Break();
+            }
+            else if (SingleUse)
+                Kill();
+            else
+                RetireForProximity();
+            return;
+        }
+
         age++;
+        Visible = X3ProjectileSlots.InDrawWindow(Origin);
+        if (!Visible && KillOnOffscreen)
+        {
+            StartExit(Exit.Offscreen);
+            return;
+        }
         // The original reads the animation end bit before advancing the script.
         switch (phase)
         {
@@ -105,17 +144,25 @@ public sealed class MetaCapsule : ContentEnemy
                 break;
             case Phase.Rest:
                 if (SingleUse)
+                {
                     Enter(Phase.Closing);
+                    MetaCapsuleMount.Emit(this);
+                }
                 else if (--Cooldown == 0)
                     Enter(Phase.Ready);
                 break;
             case Phase.Closing when elapsed == 20:
-                Kill();
+                StartExit(Exit.Withdrawn);
                 return;
         }
 
+        // $07:C0ED selects the receiver after the state change. A lethal
+        // weapon contact skips both the animation advance and player pass.
+        if (Visible && OwnsWeaponCollisionPass) CheckOriginalWeapons();
+        if (Retiring || MarkedToRemove) return;
         elapsed++;
         ShowPose();
+        if (Visible) X3EnemyContact.CheckPlayer(this, Hitbox);
     }
 
     private void ShowPose()
@@ -147,12 +194,127 @@ public sealed class MetaCapsule : ContentEnemy
         PlayNativeSound(0x2F, "Meta Capsule shot");
     }
 
-    protected override void OnContactDamage(Player player)
+    private void StartExit(Exit reason)
     {
-        if (phase != Phase.Dormant)
-            base.OnContactDamage(player);
+        exit = reason;
+        CheckTouchingEntities = false;
+        HitResponse = HitResponse.IGNORE;
     }
 
-    protected override Box GetHitbox() => new(-12, CeilingMounted ? -11 : -7, 24, 18);
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
+    {
+        if (!AcceptShots) return 0;
+        if (damage > 0 && attacker is INativeWeaponAttack
+            { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X3, NativeWeaponIndex: var column } &&
+            column < X3EnemyDamageData.Receiver04.Length)
+        {
+            byte response = X3EnemyDamageData.Receiver04[column];
+            return response == 0x84 ? 0 : response;
+        }
+        return base.GetWeaponDamage(attacker, damage);
+    }
+
+    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
+    {
+        if (ReflectShots && X3EnemyDamage.TryReceiver0D(attacker, damage, out bool reflect) && !reflect)
+        {
+            damage = 0;
+            return false;
+        }
+        return base.OnTakeDamage(attacker, ref damage);
+    }
+
+    protected override void OnDamaged(Sprite attacker, FixedSingle damage)
+    {
+        base.OnDamaged(attacker, damage);
+        if (damage <= 0 || Health > 0) return;
+        dropRow = X3WeaponDrops.SelectRow(attacker, 3);
+        StartExit(Exit.Defeated);
+    }
+
+    protected override bool OnBreak() => !Retiring && base.OnBreak();
+
+    protected override void OnBroke()
+    {
+        MetaCapsuleFragment.Emit(this);
+        base.OnBroke();
+    }
+
+    protected override void OnExplode() => Engine.EmitX3SmallExplosion(Origin, GetType().FullName);
+    protected override void DropItems() => X3WeaponDrops.Roll(Engine, Origin, dropRow);
+
+    // $06:C079 centers at Y +2. Sprite.Hitbox applies the ceiling flip.
+    protected override Box GetHitbox() => new(-12, -7, 24, 18);
     protected override Box GetCollisionBox() => GetHitbox();
+}
+
+// $07:C2A7 requests effect 16 with selector 08. It occupies a separate
+// small-effect record until the owner sets +3B to 02 ($02:F717).
+public sealed class MetaCapsuleMount : SpriteEffect
+{
+    private EntityReference<MetaCapsule> owner;
+    public override bool UpdateAfterCamera => true;
+    public override bool InitializeInCurrentUpdate => true;
+
+    [Precache]
+    internal static void Precache() { }
+
+    internal static void Emit(MetaCapsule body)
+    {
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES) return;
+        var slots = Engine.UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40) : null;
+        if (slots is { Pool.HasFree: false } || !Engine.Entities.TryCreate<MetaCapsuleMount>(out var reference)) return;
+        var mount = reference.Target;
+        mount.owner = Engine.Entities.GetReferenceTo(body);
+        mount.Origin = body.PixelOrigin + (0, body.CeilingMounted ? -32 : 32);
+        if (slots != null)
+        {
+            if (!slots.TryReserveUntilDeath(mount, out var slot))
+                throw new InvalidOperationException("Meta Capsule mount allocation changed.");
+            mount.Origin = slot.ApplyFractions(mount.Origin);
+        }
+        mount.Layer = body.Layer;
+        mount.Spawn();
+    }
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        SpriteSheetName = PaletteName = MetaCapsule.Data.Key;
+        SetAnimationNames("Original");
+        InitialAnimationName = "Original";
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        UpsideDown = owner.Target?.CeilingMounted == true;
+        KillOnOffscreen = Visible = Animating = false;
+        SetCurrentAnimationByName("Original", 23);
+    }
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (owner.Target is not { Alive: true, MarkedToRemove: false, ShowMount: true })
+        {
+            Kill();
+            return;
+        }
+        Visible = X3ProjectileSlots.InDrawWindow(Origin);
+    }
+
+    protected override Box GetHitbox() => Box.EMPTY_BOX;
+    protected override void DoPhysics() { }
+}
+
+public sealed class MetaCapsuleFragment : X3ShatterPiece
+{
+    [Precache]
+    internal static void Precache() { }
+
+    // $06:A6F7 selects scripts 09..0C, corresponding to poses 24..27.
+    internal static void Emit(MetaCapsule body) =>
+        EmitPieces<MetaCapsuleFragment>(body, [24, 25, 26, 26, 26, 27, 27],
+            randomOrientation: true, upsideDown: body.CeilingMounted);
 }

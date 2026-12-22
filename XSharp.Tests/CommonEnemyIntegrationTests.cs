@@ -807,7 +807,8 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         // muzzle puff was allocated first.
         bool IsAttack(Sprite candidate) => candidate != enemy &&
             candidate is not (Player or XSharp.Enemies.X3.GansekiCarrierAttachment or
-                XSharp.Enemies.X3.VictoroidArmor or XSharp.Enemies.X3.HelitRotor or XSharp.Enemies.X3.X3MovementTrail);
+                XSharp.Enemies.X3.MetaCapsuleMount or XSharp.Enemies.X3.VictoroidArmor or
+                XSharp.Enemies.X3.HelitRotor or XSharp.Enemies.X3.X3MovementTrail);
         for (int i = 0; i < 360 && !engine.Entities.OfType<Sprite>().Any(IsAttack); i++)
         {
             enemy.PreThink();
@@ -815,6 +816,8 @@ public partial class CommonEnemyIntegrationTests : IDisposable
             enemy.PostThink();
         }
         var emitted = engine.Entities.OfType<Sprite>().Where(IsAttack).ToArray();
+        if (enemy is XSharp.Enemies.X3.MetaCapsule)
+            Assert.Same(enemy, Assert.IsType<XSharp.Enemies.X3.MetaCapsuleShot>(Assert.Single(emitted)).Owner.Target);
         if (enemy is XSharp.Enemies.X3.NotorBanger)
             Assert.Equal(2, Assert.IsAssignableFrom<INativeProjectileContact>(Assert.Single(emitted)).NativeProjectileId);
         Assert.True(emitted.Length != 0, $"{type.Name} did not emit: origin={enemy.Origin}, landed={enemy.Landed}, velocity={enemy.Velocity}, " +
@@ -908,12 +911,10 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         var d = Prepare(type);
         if (d.Profile.DeathChildType is { } survivor)
             Prepare(survivor);
-        var explosion = new MemorySheet();
-        var sequence = explosion.AddFrameSquence("Explosion");
-        sequence.AddFrame(new Box(0, 0, 8, 8), new Box(-4, -4, 8, 8));
-        var sheets = Get<List<SpriteSheet>>("spriteSheets");
-        Get<Dictionary<string, int>>("spriteSheetsByName")["Explosion"] = sheets.Count;
-        sheets.Add(explosion);
+        if (type == typeof(XSharp.Enemies.X3.MetaCapsule))
+            PrepareVictoroidEffects();
+        else
+            PrepareEnemyExplosion();
         var enemy = Spawn(type);
         enemy.SmallHealthDropOdd = enemy.SmallAmmoDropOdd = enemy.BigHealthDropOdd = enemy.BigAmmoDropOdd = enemy.LifeUpDropOdd = 0;
         enemy.NothingDropOdd = 100;
@@ -1037,6 +1038,12 @@ public partial class CommonEnemyIntegrationTests : IDisposable
             Assert.Single(engine.Entities.OfType<XSharp.Enemies.X1.ArmorSoldierExplosion>());
             Assert.Empty(engine.Entities.OfType<ExplosionEffect>());
             Assert.DoesNotContain(engine.Entities.OfType<XSharp.Enemies.X1.ArmorSoldierPilot>(), actor => actor != enemy);
+            return;
+        }
+        if (enemy is XSharp.Enemies.X3.MetaCapsule)
+        {
+            Assert.IsType<X3SmallExplosionEffect>(Assert.Single(engine.Entities.OfType<ExplosionEffect>()));
+            Assert.Equal(7, engine.Entities.OfType<XSharp.Enemies.X3.MetaCapsuleFragment>().Count());
             return;
         }
         if (enemy is XSharp.Enemies.X2.HangedReploid or XSharp.Enemies.X2.DiskBoy08)

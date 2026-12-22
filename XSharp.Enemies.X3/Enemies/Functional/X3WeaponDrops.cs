@@ -31,6 +31,9 @@ internal static class X3WeaponDrops
             1 => typeof(LifeUp),
             2 when roll < 190 => null,
             2 => roll < 232 ? typeof(SmallHealthRecover) : typeof(BigHealthRecover),
+            // $06:B48B: 220 empty, 24 small ammo, 12 large ammo.
+            3 when roll < 220 => null,
+            3 => roll < 244 ? typeof(SmallAmmoRecover) : typeof(BigAmmoRecover),
             4 when roll < 128 => null,
             4 => roll < 216 ? typeof(SmallHealthRecover) : typeof(BigHealthRecover),
             5 when roll < 178 => null,

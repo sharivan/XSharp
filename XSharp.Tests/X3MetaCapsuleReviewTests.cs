@@ -1,7 +1,11 @@
 using XSharp.Enemies.Common;
 using XSharp.Enemies.X3;
 using XSharp.Engine;
+using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Sound;
@@ -12,7 +16,7 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
-    private static void AdvanceMetaCapsule(ContentEnemy actor, int count = 1)
+    private static void AdvanceMetaCapsule(Sprite actor, int count = 1)
     {
         for (int i = 0; i < count; i++)
         {
@@ -35,6 +39,8 @@ public partial class CommonEnemyIntegrationTests
         Assert.Empty(cues);
         pool.Release(2000, (0, 0));
         AdvanceMetaCapsule(body, 86);
+        Assert.False(body.CheckTouchingEntities);
+        AdvanceMetaCapsule(body);
         Assert.True(body.MarkedToRemove);
         Assert.Empty(engine.Entities.OfType<MetaCapsuleShot>());
         Assert.Empty(cues);
@@ -179,6 +185,231 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(1, pool.FreeCount);
     }
 
+    [Fact]
+    public void MetaCapsuleSwitchesBetweenReceiver0DAnd04AtExtensionAndRetraction()
+    {
+        var body = PlaceMetaCapsule(2);
+        byte[] open = [3, 5, 30, 9, 18, 4, 5, 9, 0, 15, 9, 5, 0, 15, 2, 9, 9, 5, 15,
+            30, 9, 0, 15, 6, 5, 5, 9, 5, 5, 9, 15, 18, 9, 9, 30, 9, 6, 127];
+        AdvanceMetaCapsule(body, 21);
+        for (byte i = 0; i < open.Length; i++)
+        {
+            var shot = new DrimoleAttack(i) { Alive = true };
+            Assert.Equal(0, body.ResolvePersistentWeaponDamage(shot, 99).Floor());
+            shot.Hurt(body, 99);
+            Assert.Equal(i is not (8 or 12 or 21 or 30), shot.Reflected);
+            Assert.Equal(5, body.Health.Floor());
+        }
+        AdvanceMetaCapsule(body);
+        for (byte i = 0; i < open.Length; i++)
+            Assert.Equal(open[i], body.ResolvePersistentWeaponDamage(new DrimoleAttack(i), 99).Floor());
+        Assert.Equal(7, body.ResolvePersistentWeaponDamage(new Receiver02Shot(OriginalGame.X2, 0, true), 7).Floor());
+        var attack = new Receiver02Shot(OriginalGame.X3, 0, true) { Alive = true };
+        attack.Hurt(body, 1);
+        Assert.Equal(2, body.Health.Floor());
+        AdvanceMetaCapsule(body, 78);
+        Assert.Equal(3, body.ResolvePersistentWeaponDamage(attack, 1).Floor());
+        AdvanceMetaCapsule(body);
+        Assert.Equal(0, body.ResolvePersistentWeaponDamage(attack, 1).Floor());
+    }
+
+    [Theory]
+    [InlineData(0, 132)]
+    [InlineData(1, 68)]
+    public void MetaCapsuleMountUsesTheExistingPoseOnlyWhileOpening(ushort variant, int y)
+    {
+        Floor();
+        var player = Target();
+        var body = PlaceMetaCapsule(variant);
+        CompleteSpawns();
+        var mount = Assert.Single(engine.Entities.OfType<SpriteEffect>(), e => e.SpriteSheetName == body.SpriteSheetName);
+        Assert.Equal(new Vector(100, y), mount.Origin);
+        Assert.Equal(variant != 0, mount.UpsideDown);
+        // $06:C079 has center Y +2, negated once on ceiling mounts.
+        Assert.Equal(variant == 0 ? 93 : 89, body.Hitbox.Top.Floor());
+        Assert.Equal(variant == 0 ? 111 : 107, body.Hitbox.Bottom.Floor());
+        Assert.Equal(23, mount.CurrentAnimation.CurrentFrame);
+        player.Origin = (180, 100);
+        AdvanceMetaCapsule(body, 20);
+        AdvanceMetaCapsule(mount);
+        Assert.False(mount.MarkedToRemove);
+        AdvanceMetaCapsule(body);
+        AdvanceMetaCapsule(mount);
+        Assert.True(mount.MarkedToRemove);
+    }
+
+    [Fact]
+    public void MetaCapsuleOffscreenExitDoesNotReleaseASparkOrBreakTheBody()
+    {
+        Floor();
+        var body = PlaceMetaCapsule(3);
+        AdvanceMetaCapsule(body, 35);
+        body.Origin = engine.WorldCameraLeftTop + (288, 112);
+        AdvanceMetaCapsule(body);
+        Assert.Empty(engine.Entities.OfType<MetaCapsuleShot>());
+        Assert.False(body.Visible);
+        Assert.False(body.MarkedToRemove);
+        AdvanceMetaCapsule(body);
+        Assert.True(body.MarkedToRemove);
+        Assert.Empty(engine.Entities.OfType<Item>());
+        Assert.Empty(engine.Entities.OfType<X3ShatterPiece>());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void MetaCapsuleLethalHitCancelsContactAndOnlyInvalidatesSuspendedSparks(bool launched)
+    {
+        Floor();
+        var player = CreateX3ContactTarget();
+        player.Origin = (200, 108);
+        var body = PlaceMetaCapsule(3);
+        EnableX3ProjectileSlots();
+        PrepareVictoroidEffects();
+        AdvanceMetaCapsule(body, 36);
+        CompleteSpawns();
+        var spark = Assert.Single(engine.Entities.OfType<MetaCapsuleShot>());
+        AdvanceMetaCapsule(spark, launched ? 31 : 2);
+        player.Origin = body.Origin;
+        engine.UpdatePlayerPhysicsBeforeActors = true;
+        var shot = ArmNotorProbe(body.Origin, 3);
+        AdvanceMetaCapsule(body);
+        Assert.Equal(1, shot.Hits);
+        Assert.Empty(player.Contacts);
+        Assert.Equal(0, body.Health.Floor());
+        Assert.False(body.MarkedToRemove);
+        Assert.False(body.CheckTouchingEntities);
+        AdvanceMetaCapsule(spark);
+        Assert.Equal(launched, spark.CheckTouchingEntities);
+        AdvanceMetaCapsule(spark);
+        Assert.Equal(!launched, spark.MarkedToRemove);
+        Assert.Empty(engine.Entities.OfType<X3ShatterPiece>());
+        int rolls = 0;
+        engine.RNG.UpdateSeed(0);
+        engine.RNG.Advanced += (_, _) => rolls++;
+        AdvanceMetaCapsule(body);
+        Assert.True(body.MarkedToRemove);
+        Assert.Equal(8, rolls);
+        Assert.Single(engine.Entities.OfType<X3SmallExplosionEffect>());
+        CompleteSpawns();
+        Assert.All(engine.Entities.OfType<X3ShatterPiece>(), piece => Assert.True(piece.UpsideDown));
+        Assert.Equal(new[] { 24, 25, 26, 26, 26, 27, 27 },
+            engine.Entities.OfType<X3ShatterPiece>().Select(e => e.CurrentAnimation.CurrentFrame));
+    }
+
+    [Fact]
+    public void MetaCapsuleSparkTestsThePreviousSubmissionAndKeepsFlyingAfterContact()
+    {
+        Floor();
+        var player = CreateX3ContactTarget();
+        var body = PlaceMetaCapsule(3);
+        EnableX3ProjectileSlots();
+        player.Origin = (180, 100);
+        AdvanceMetaCapsule(body, 36);
+        CompleteSpawns();
+        var spark = Assert.Single(engine.Entities.OfType<MetaCapsuleShot>());
+        player.Origin = spark.Origin;
+        player.AcceptContact = true;
+        AdvanceMetaCapsule(spark, 2);
+        Assert.True(spark.Visible);
+        Assert.Empty(player.Contacts);
+        AdvanceMetaCapsule(spark);
+        Assert.Equal(2, Assert.Single(player.Contacts));
+        Assert.False(spark.MarkedToRemove);
+        Assert.Equal(28, spark.Remaining);
+    }
+
+    [Theory]
+    [InlineData(3, 347, 219, null)]
+    [InlineData(3, 348, 220, typeof(SmallAmmoRecover))]
+    [InlineData(3, 605, 243, typeof(SmallAmmoRecover))]
+    [InlineData(3, 606, 244, typeof(BigAmmoRecover))]
+    [InlineData(13, 87, 127, typeof(SmallHealthRecover))]
+    [InlineData(22, 88, 128, typeof(BigHealthRecover))]
+    [InlineData(7, 87, 127, typeof(SmallAmmoRecover))]
+    [InlineData(16, 88, 128, typeof(BigAmmoRecover))]
+    public void MetaCapsuleRollsAfterSevenDebrisAttemptsEvenWhenTheirPoolIsFull(
+        byte column, ushort seed, int roll, Type expected)
+    {
+        Floor();
+        var body = PlaceMetaCapsule(3);
+        PrepareVictoroidEffects();
+        if (expected != null) PrepareDropSheet(expected);
+        EnableX3ProjectileSlots();
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        for (int i = 0; i < 40; i++) Assert.True(pool.TryAllocate(2000 + i, out _));
+        AdvanceMetaCapsule(body, 22);
+        engine.RNG.UpdateSeed(seed);
+        new Receiver02Shot(OriginalGame.X3, column, true) { Alive = true }.Hurt(body, 1);
+        Assert.Equal(seed, engine.RNG.Value);
+        AdvanceMetaCapsule(body);
+        Assert.Equal(roll, engine.RNG.Value & 255);
+        Assert.Empty(engine.Entities.OfType<X3ShatterPiece>());
+        Assert.Empty(engine.Entities.OfType<X3SmallExplosionEffect>());
+        Assert.Equal(expected, engine.Entities.OfType<Item>().SingleOrDefault()?.GetType());
+    }
+
+    [Fact]
+    public void MetaCapsuleCanFireWithoutASpareMountSlot()
+    {
+        Floor();
+        EnableX3ProjectileSlots();
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        for (int i = 0; i < 40; i++) Assert.True(pool.TryAllocate(2000 + i, out _));
+        var body = PlaceMetaCapsule(3);
+        AdvanceMetaCapsule(body, 36);
+        Assert.Empty(engine.Entities.OfType<MetaCapsuleMount>());
+        Assert.Single(engine.Entities.OfType<MetaCapsuleShot>());
+    }
+
+    [Fact]
+    public void MetaCapsuleSplitsAtTheFourPixelFloorProbeAndClimbsAnInsideCorner()
+    {
+        Floor();
+        var player = Target();
+        var body = PlaceMetaCapsule(1);
+        for (int y = 80; y < 192; y += 16) engine.World.ForegroundLayout.AddMap((144, y), CollisionData.SOLID);
+        player.Origin = (100, 180);
+        AdvanceMetaCapsule(body, 36);
+        CompleteSpawns();
+        var spark = Assert.Single(engine.Entities.OfType<MetaCapsuleShot>());
+        AdvanceMetaCapsule(spark, 30 + 36);
+        Assert.Equal(new Vector(100, 180), spark.Origin);
+        Assert.Equal(new Vector(0, 2), spark.Velocity);
+        AdvanceMetaCapsule(spark);
+        Assert.Equal(new Vector(100, 184), spark.Origin);
+        Assert.Equal(new Vector(2, 0), spark.Velocity);
+        AdvanceMetaCapsule(spark, 19);
+        Assert.Equal(new Vector(136, 184), spark.Origin);
+        Assert.Equal(new Vector(0, -2), spark.Velocity);
+        AdvanceMetaCapsule(spark, 6);
+        Assert.Equal(new Vector(136, 172), spark.Origin);
+        Assert.Equal(2, engine.Entities.OfType<MetaCapsuleShot>().Count());
+    }
+
+    [Fact]
+    public void MetaCapsuleWallExitReturnsToFreeFlightWithoutAnotherSplit()
+    {
+        Floor();
+        var player = Target();
+        var body = PlaceMetaCapsule(0);
+        engine.World.ForegroundLayout.AddMap((144, 80), CollisionData.SOLID);
+        player.Origin = (190, 92);
+        AdvanceMetaCapsule(body, 36);
+        CompleteSpawns();
+        var spark = Assert.Single(engine.Entities.OfType<MetaCapsuleShot>());
+        AdvanceMetaCapsule(spark, 30 + 19);
+        Assert.Equal(new Vector(136, 92), spark.Origin);
+        Assert.Equal(new Vector(0, -2), spark.Velocity);
+        AdvanceMetaCapsule(spark, 11);
+        Assert.Equal(new Vector(136, 70), spark.Origin);
+        Assert.Equal(new Vector(2, 2), spark.Velocity);
+        AdvanceMetaCapsule(spark);
+        Assert.Equal(new Vector(138, 72), spark.Origin);
+        AdvanceMetaCapsule(spark, 5);
+        Assert.Equal(2, engine.Entities.OfType<MetaCapsuleShot>().Count());
+    }
+
     private MetaCapsule PlaceMetaCapsule(ushort variant)
     {
         var data = Prepare(typeof(MetaCapsule));
@@ -273,6 +504,9 @@ public partial class CommonEnemyIntegrationTests
         Assert.False(body.MarkedToRemove);
         Assert.Equal(10, body.CurrentAnimation.CurrentFrame);
         AdvanceMetaCapsule(body);
+        Assert.False(body.CheckTouchingEntities);
+        Assert.False(body.MarkedToRemove);
+        AdvanceMetaCapsule(body); // $07:C12B releases the record on the next dispatch.
         Assert.True(body.MarkedToRemove);
     }
 
