@@ -152,19 +152,25 @@ internal static class PararoidS38Smoke
                 BaseEngine.RunSingleFrame();
             Require(Body().Entrance == PararoidS38Entrance.Underground && Body().Health == 36 && engine.Player.InputLocked,
                 "The second placement did not reserve its arena while waiting for the camera.");
+            // $01:C440 adds 32 and 144 to the integer words at +05/+08.
+            // A reused record retains both fractional bytes at +04/+07.
+            Require(Body().PixelOrigin == (4000, 1888), "Unexpected underground placement.");
+            var attachment = Body().Origin + (32, 144);
             engine.Camera.NoConstraints = false;
             engine.Camera.FocusOn = engine.Player;
             for (int i = 0; i < 100 && engine.Player.InputLocked; i++)
                 BaseEngine.RunSingleFrame();
-            Require(!engine.Player.InputLocked && Body().Origin == (4032, 2032) && Body().Invincible,
-                "The second opening did not release X at its native underground attachment position.");
+            Require(!engine.Player.InputLocked && Body().Origin == attachment && Body().Invincible,
+                $"The second opening did not release X at its native underground attachment position {attachment}. " +
+                $"Locked={engine.Player.InputLocked}, player={engine.Player.Origin}, camera={engine.Camera.LeftTop}, " +
+                $"body={Body().Origin}, invincible={Body().Invincible}.");
             Require(requests.Count == previousRequests, "The second opening reused the assembly transformation sounds.");
 
             using var secondState = new MemoryStream();
             using (var writer = new BinaryWriter(secondState, Encoding.UTF8, leaveOpen: true))
                 engine.Serialize(writer);
             var positions = ObserveSecondEncounter();
-            Require(positions.Positions.Any(p => p.X != 4032 || p.Y != 2032) && Body().Invincible,
+            Require(positions.Positions.Any(p => p != attachment) && Body().Invincible,
                 "The second linked chassis did not emerge and expose the body.");
             secondState.Position = 0;
             using (var reader = new BinaryReader(secondState, Encoding.UTF8, leaveOpen: true))
