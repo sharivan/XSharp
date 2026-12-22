@@ -72,7 +72,7 @@ class StudioResearch(unittest.TestCase):
             ("X2", "mmx2-wheel-gator", 255),
             ("X3", "mmx3-room-doors", 27),
             ("X3", "mmx3-neon-tiger", 106),
-            ("X3", "mmx3-weapon-scan", 81),
+            ("X3", "mmx3-weapon-scan", 111),
         ]:
             catalog = json.loads((mirror.ROOT / f"MegaEDXCore/Research/{name}.json").read_bytes())
             self.assertEqual(expected, len(catalog["symbols"]))
@@ -92,6 +92,16 @@ class StudioResearch(unittest.TestCase):
                 if name == "mmx3-weapon-scan":
                     if entry["bytes"] == 4:
                         self.assertEqual(bytes.fromhex("22 74 cb 04"), span, entry["name"])
+                    elif entry["name"].startswith("WeaponScan.GravityWell."):
+                        op = {
+                            "Inhibit": "85 30", "Enable": "64 30", "End": "e6 30",
+                            "ChargedInhibit": "e6 30", "ChargedEnable": "64 30",
+                        }[entry["name"].split(".")[-1]]
+                        self.assertEqual(bytes.fromhex(op), span, entry["name"])
+                    elif entry["name"] == "WeaponScan.BossFieldGate.Floor":
+                        self.assertEqual(bytes.fromhex("74 2f"), span)
+                    elif entry["name"] == "WeaponScan.BossFieldGate.SeahorseFalling":
+                        self.assertEqual(bytes.fromhex("e6 2f"), span)
                     elif entry["bytes"] == 2:
                         self.assertIn(span, (bytes.fromhex("85 2f"), bytes.fromhex("64 2f")), entry["name"])
                     elif entry["name"] == "WeaponScan.FieldGate":

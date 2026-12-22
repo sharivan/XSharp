@@ -26,6 +26,7 @@ public sealed class VoltCatfish : Boss, ICameraShakeSource
     public VoltCatfishControl Control { get; private set; } = new();
     public override bool ControlsDoorIntroduction => true;
     public override bool OwnsWeaponCollisionPass => true;
+    public override bool IgnoresTriadThunderField => Control.Airborne;
     public bool CameraShakeActive => shake.Active;
     public Vector CameraShakeOffset => new(0, shake.Offset);
 
@@ -177,7 +178,7 @@ public sealed class VoltCatfish : Boss, ICameraShakeSource
         reflected = false;
         column = byte.MaxValue;
         if (!Visible) return null;
-        X3BossProjectiles.OfferFirstShot(this, Control.Airborne);
+        CheckFirstX3Weapon();
         int debit = Control.Health - Health.Floor();
         if (reflected || debit > 0)
             return new(column, (byte)debit, reflected);

@@ -194,7 +194,7 @@ public sealed class CrushCrawfish : Boss
         reflected = false;
         column = byte.MaxValue;
         if (!Visible) return null;
-        X3BossProjectiles.OfferFirstShot(this);
+        CheckFirstX3Weapon();
         int debit = Control.Health - Health.Floor();
         Contact.ResolvedHit? hit = reflected || debit > 0 ? new(column, (byte)debit, reflected) : null;
         var player = Engine.Player;

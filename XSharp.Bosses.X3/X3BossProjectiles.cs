@@ -2,7 +2,6 @@ using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
-using XSharp.Engine.Entities.Weapons;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Bosses.X3;
@@ -37,23 +36,5 @@ internal static class X3BossProjectiles
         shot.Origin = origin;
         SnesObjectPoolController.X3EnemyProjectiles(BaseEngine.Engine)?.ReserveX3Projectile(shot);
         return true;
-    }
-
-    internal static void OfferFirstShot(Enemy target, bool skipColumn12 = false)
-    {
-        var engine = BaseEngine.Engine;
-        foreach (var actor in engine.Entities)
-        {
-            if (actor is not Weapon { Alive: true, MarkedToRemove: false } shot || shot.Shooter != engine.Player)
-                continue;
-            if (shot is INativeWeaponAttack { WeaponGame: OriginalGame.X3 } native)
-            {
-                if (native.NativeWeaponIndex is 0x0C or 0x15) break;
-                if (skipColumn12 && native.NativeWeaponIndex == 0x12) continue;
-            }
-            if (!shot.CanHit(target)) continue;
-            shot.Hit(target);
-            break;
-        }
     }
 }

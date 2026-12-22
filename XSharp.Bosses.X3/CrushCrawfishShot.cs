@@ -112,7 +112,7 @@ public sealed class CrushCrawfishShot : Enemy, INativeProjectileContact
     {
         PlaceWithoutCollision(shot.Origin);
         HitResponse = HitResponse.ACCEPT;
-        try { X3BossProjectiles.OfferFirstShot(this); }
+        try { CheckFirstX3Weapon(); }
         finally { HitResponse = HitResponse.IGNORE; }
         return 0;
     }

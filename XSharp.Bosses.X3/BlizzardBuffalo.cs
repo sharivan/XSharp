@@ -173,7 +173,7 @@ public sealed class BlizzardBuffalo : Boss, ICameraShakeSource
         SyncPosition();
         if (!Control.Visible) return;
         HitResponse = HitResponse.ACCEPT;
-        X3BossProjectiles.OfferFirstShot(this);
+        CheckFirstX3Weapon();
     }
 
     private static byte? WeaponColumn(Sprite attacker) =>

@@ -24,6 +24,7 @@ public sealed class NeonTiger : Boss
     public NeonTigerControl Control { get; private set; } = new();
     public override bool ControlsDoorIntroduction => true;
     public override bool OwnsWeaponCollisionPass => true;
+    public override bool IgnoresTriadThunderField => Control.Flight;
 
     protected override int? DamageFlashTicks => Control.Invulnerability;
 
@@ -157,7 +158,7 @@ public sealed class NeonTiger : Boss
         SyncPosition();
         column = byte.MaxValue;
         if (!Visible) return (column, 0);
-        X3BossProjectiles.OfferFirstShot(this, skipColumn12: Control.Flight);
+        CheckFirstX3Weapon();
         return (column, Control.Health - Health.Floor());
     }
 

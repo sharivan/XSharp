@@ -2,14 +2,18 @@
   "schema": "mmx3-weapon-scan-research-v1",
   "rom_sha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
   "rom_sha256": "65B03268AFAC296330E8FF8D60DD0825879E13ED658B37713C034A3BD074F1D7",
-  "scope": "X3 USA player weapon contact routine and selected enemy callers and Triad Thunder receiver flags. This subset covers 36 calls in 29 enemy controllers and eight boss body calls. Each hash covers the listed span of the headerless LoROM.",
+  "scope": "X3 USA player weapon contact routine, 36 calls in 29 enemy controllers, eight boss body calls, ten boss projectile calls, Triad Thunder receiver flags and Gravity Well inhibition. Each hash covers the listed span of the headerless LoROM.",
   "evidence": [
     "docs/enemies/native/x3-weapon-scan.md",
     "XSharp/Engine/Entities/Enemies/Enemy.cs",
     "XSharp.Tests/X3WeaponScanTests.cs",
     "XSharp.Tests/X3TriadReceiverTests.cs",
     "XSharp/Engine/Entities/Weapons/X3TriadThunderWeapon.cs",
-    "tests/XSharp.LevelSmoke/LevelAnimationSmoke.cs"
+    "tests/XSharp.LevelSmoke/LevelAnimationSmoke.cs",
+    "XSharp.Tests/X3BossScanTests.cs",
+    "XSharp/Engine/Entities/Weapons/X3GravityWellWeapon.cs",
+    "docs/parity/x3-gravity-well/native/ordinary.asm",
+    "docs/parity/x3-gravity-well/native/charged.asm"
   ],
   "symbols": [
     {
@@ -740,6 +744,276 @@
       "encoding": "65816",
       "description": "GravityBeetle checks player weapons after dispatching the current action.",
       "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.Projectile.BuffaloIce",
+      "address": "08:9D9C",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Blizzard Buffalo checks the ice receiver before player contact.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.Projectile.BuffaloBeam",
+      "address": "08:9E86",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Blizzard Buffalo submits the beam with HP set to 32.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.Projectile.HornetVolley",
+      "address": "08:A202",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Blast Hornet checks the ordinary volley after the player contact call.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.Projectile.HornetBee",
+      "address": "08:A3B0",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Blast Hornet checks the bee after its motion dispatch.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.Projectile.CrawfishClaw",
+      "address": "08:A808",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Crush Crawfish checks the claw before player contact.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.Projectile.RhinoLine",
+      "address": "08:ABEF",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Tunnel Rhino scans the line drill after movement.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.Projectile.RhinoSpread",
+      "address": "08:AD51",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Tunnel Rhino scans the spread drill after movement.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.Projectile.CatfishCharge",
+      "address": "08:B13D",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Volt Catfish checks the charge pair.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.Projectile.SeahorseSingle",
+      "address": "39:A638",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Toxic Seahorse checks the single projectile before player contact.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.Projectile.SeahorsePair",
+      "address": "39:A73D",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Toxic Seahorse checks the paired orb before player contact.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.GravityWell.Inhibit",
+      "address": "01:A3F3",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Set +30 during ordinary Gravity Well setup.",
+      "sha256": "103AB286ACFEC079A2EF72655E5E065B3B0CCC4B6960C7ED279AC128FDD919CC"
+    },
+    {
+      "name": "WeaponScan.GravityWell.Enable",
+      "address": "01:A4BD",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Clear +30 for the ordinary field.",
+      "sha256": "0AD52E338662C923B15FD45A73C6E97336EFCCF28A7AEF9449443CC6DD7415FB"
+    },
+    {
+      "name": "WeaponScan.GravityWell.End",
+      "address": "01:A4EE",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Increment +30 when leaving the ordinary field.",
+      "sha256": "605E58C9A27D3EB6520743CED34A522273F4C9F50ACC24113E45B838CC108261"
+    },
+    {
+      "name": "WeaponScan.GravityWell.ChargedInhibit",
+      "address": "01:B937",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Increment +30 during charged Gravity Well setup.",
+      "sha256": "605E58C9A27D3EB6520743CED34A522273F4C9F50ACC24113E45B838CC108261"
+    },
+    {
+      "name": "WeaponScan.GravityWell.ChargedEnable",
+      "address": "01:B9BD",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Clear +30 for the charged field.",
+      "sha256": "0AD52E338662C923B15FD45A73C6E97336EFCCF28A7AEF9449443CC6DD7415FB"
+    },
+    {
+      "name": "WeaponScan.BossFieldGate.Hornet",
+      "address": "39:9CDF",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Blast Hornet sets the exclusion at initialization.",
+      "sha256": "C6DB04024CC4A23F2D757805CF5B131BD955C00293A6F294A75CE00072699620"
+    },
+    {
+      "name": "WeaponScan.BossFieldGate.Floor",
+      "address": "04:C622",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Shared floor correction clears the flag through direct-page X indexing.",
+      "sha256": "A2FE8952412BC49DE813BB82DB50D5AA497D6106B6B43C8A72CAB443AA017E32"
+    },
+    {
+      "name": "WeaponScan.BossFieldGate.HornetBee",
+      "address": "08:A179",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "The homing bee starts with the charged field excluded.",
+      "sha256": "C6DB04024CC4A23F2D757805CF5B131BD955C00293A6F294A75CE00072699620"
+    },
+    {
+      "name": "WeaponScan.BossFieldGate.HornetVolley",
+      "address": "08:A1D2",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "The ordinary volley starts with the charged field excluded.",
+      "sha256": "C6DB04024CC4A23F2D757805CF5B131BD955C00293A6F294A75CE00072699620"
+    },
+    {
+      "name": "WeaponScan.BossFieldGate.HornetVolleyClear",
+      "address": "08:A23B",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "The volley clears the exclusion on terrain contact.",
+      "sha256": "953472F7B63CD6E2C6FE59C3FFA9F66C4B8565D5B874E3103AD653B0AB3734DC"
+    },
+    {
+      "name": "WeaponScan.BossFieldGate.Tiger",
+      "address": "13:E2CE",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Neon Tiger enters flight.",
+      "sha256": "C6DB04024CC4A23F2D757805CF5B131BD955C00293A6F294A75CE00072699620"
+    },
+    {
+      "name": "WeaponScan.BossFieldGate.TigerClear",
+      "address": "13:E2FF",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Neon Tiger ends flight.",
+      "sha256": "953472F7B63CD6E2C6FE59C3FFA9F66C4B8565D5B874E3103AD653B0AB3734DC"
+    },
+    {
+      "name": "WeaponScan.BossFieldGate.Seahorse",
+      "address": "13:E70D",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Toxic Seahorse enters the airborne phase.",
+      "sha256": "C6DB04024CC4A23F2D757805CF5B131BD955C00293A6F294A75CE00072699620"
+    },
+    {
+      "name": "WeaponScan.BossFieldGate.SeahorseClear",
+      "address": "13:E730",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Toxic Seahorse clears the flag at landing.",
+      "sha256": "953472F7B63CD6E2C6FE59C3FFA9F66C4B8565D5B874E3103AD653B0AB3734DC"
+    },
+    {
+      "name": "WeaponScan.BossFieldGate.SeahorseFalling",
+      "address": "13:E749",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Toxic Seahorse increments the airborne flag to two on descent.",
+      "sha256": "688A195BF604493145A2A6A8A4908938D3C242CD3CCD07958D015A7CA056E532"
+    },
+    {
+      "name": "WeaponScan.BossFieldGate.Catfish",
+      "address": "13:ED23",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Volt Catfish sets the airborne flag during its first jump path.",
+      "sha256": "C6DB04024CC4A23F2D757805CF5B131BD955C00293A6F294A75CE00072699620"
+    },
+    {
+      "name": "WeaponScan.BossFieldGate.CatfishClear",
+      "address": "13:ED68",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Volt Catfish clears the airborne flag at landing.",
+      "sha256": "953472F7B63CD6E2C6FE59C3FFA9F66C4B8565D5B874E3103AD653B0AB3734DC"
+    },
+    {
+      "name": "WeaponScan.BossFieldGate.CatfishJump",
+      "address": "13:EF23",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Volt Catfish sets the airborne flag during its other jump path.",
+      "sha256": "C6DB04024CC4A23F2D757805CF5B131BD955C00293A6F294A75CE00072699620"
+    },
+    {
+      "name": "WeaponScan.BossFieldGate.Beetle",
+      "address": "13:F4FF",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Gravity Beetle sets its airborne flag.",
+      "sha256": "C6DB04024CC4A23F2D757805CF5B131BD955C00293A6F294A75CE00072699620"
+    },
+    {
+      "name": "WeaponScan.BossFieldGate.BeetleClear",
+      "address": "13:F540",
+      "kind": "Code",
+      "bytes": 2,
+      "encoding": "65816",
+      "description": "Gravity Beetle clears the flag at landing.",
+      "sha256": "953472F7B63CD6E2C6FE59C3FFA9F66C4B8565D5B874E3103AD653B0AB3734DC"
     }
   ]
 }

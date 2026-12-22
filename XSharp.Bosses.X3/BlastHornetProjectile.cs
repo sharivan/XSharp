@@ -45,6 +45,8 @@ public sealed class BlastHornetProjectile : Enemy, INativeProjectileContact
     }
 
     public override bool OwnsWeaponCollisionPass => true;
+    public override bool IgnoresTriadThunderField => Kind == Body.ShotKind.Bee ||
+        Kind == Body.ShotKind.Volley && Volley?.SkipColumn12 == true;
     public override int ControllerPriority => CameraEventSlotAddress == 0
         ? -1 : SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
 
@@ -213,7 +215,7 @@ public sealed class BlastHornetProjectile : Enemy, INativeProjectileContact
         {
             // $08:A3AB reverses the volley's contact order. Any accepted HP
             // loss retires the bee, but a surviving hit still permits contact.
-            int loss = OfferWeapon(Bee.Health, true);
+            int loss = OfferWeapon(Bee.Health);
             if (loss > 0)
             {
                 Bee.Hit(loss);
@@ -236,11 +238,11 @@ public sealed class BlastHornetProjectile : Enemy, INativeProjectileContact
         Visible = visible;
     }
 
-    private int OfferWeapon(int expectedHealth, bool skipColumn12)
+    private int OfferWeapon(int expectedHealth)
     {
         // An earlier physical strike may have already committed its debit.
         if (Health == expectedHealth)
-            X3BossProjectiles.OfferFirstShot(this, skipColumn12);
+            CheckFirstX3Weapon();
         return System.Math.Max(0, expectedHealth - Health.Floor());
     }
 
@@ -248,7 +250,7 @@ public sealed class BlastHornetProjectile : Enemy, INativeProjectileContact
     {
         PlaceWithoutCollision(Volley.Origin);
         Direction = Volley.Right ? Direction.RIGHT : Direction.LEFT;
-        return OfferWeapon(Volley.Health, Volley.SkipColumn12);
+        return OfferWeapon(Volley.Health);
     }
 
     private static Box ContactBox(VolleyShot.Contact contact) => contact.Origin +

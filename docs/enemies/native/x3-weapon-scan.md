@@ -5,7 +5,8 @@
 X3 USA, SHA-1 `B226F7EC59283B05C1E276E2F433893F45027CAC`. The catalog in
 `MegaEDXCore/Research/mmx3-weapon-scan.json` records the dispatch, the damage
 entry, the track descriptors, 36 calls from 29 reviewed enemy controllers,
-eight boss calls and 34 references for the charged Triad Thunder field.
+eight boss calls, ten projectile calls, five Gravity Well phase writes
+and 49 references for the charged Triad Thunder field.
 `tools/parity/test_sync_studio_research.py` checks each span against the supplied
 image and checks the destination of each four-byte call.
 
@@ -46,10 +47,42 @@ All eight Maverick bodies call the same routine after action dispatch.
 | Volt Catfish | $13:EBF9 | Crush Crawfish | $03:D1EF |
 | Neon Tiger | $13:DE4D | Gravity Beetle | $13:F3F7 |
 
-These are source references. The boss controllers currently use
-`X3BossProjectiles.OfferFirstShot` or their own loops in Blast Hornet and
-Gravity Beetle. Their iteration follows entity order. A regression with
-reused weapon slots in a different order is still needed for these paths.
+The eight controllers and the following projectile receivers delegate the
+weapon pass to `CheckFirstX3Weapon`. The caller still selects its receiver
+and determines when to check contact with the player.
+
+| Projectile | Calls to $04:CB74 |
+| --- | --- |
+| Blizzard Buffalo ice and beam | $08:9D9C and $08:9E86 |
+| Blast Hornet volley and bee | $08:A202 and $08:A3B0 |
+| Crush Crawfish claw | $08:A808 |
+| Tunnel Rhino line and spread drills | $08:ABEF and $08:AD51 |
+| Volt Catfish charge pair | $08:B13D |
+| Toxic Seahorse single and paired orbs | $39:A638 and $39:A73D |
+
+The boss-specific +2F writes below gate only column $12. The shared
+floor correction at $04:C622 clears the indexed receiver flag.
+
+| Receiver | Set | Subsequent updates |
+| --- | --- | --- |
+| Blast Hornet | $39:9CDF | Floor correction |
+| Homing bee | $08:A179 | Excluded during flight |
+| Ordinary volley | $08:A1D2 | $08:A23B clears on terrain contact |
+| Neon Tiger | $13:E2CE | $13:E2FF clears |
+| Toxic Seahorse | $13:E70D | $13:E749 increments to two on descent, $13:E730 clears on landing |
+| Volt Catfish | $13:ED23 and $13:EF23 | $13:ED68 clears |
+| Gravity Beetle | $13:F4FF | $13:F540 clears |
+
+The +30 test precedes the column check. Ordinary Gravity Well sets +30
+at $01:A3F3, clears it at $01:A4BD and increments it at $01:A4EE.
+Charged Gravity Well increments it at $01:B937 and clears it at $01:B9BD.
+The runtime uses the field controller's active window when available.
+An eligible raw $0C or $15 record stops the scan at its own slot.
+
+`XSharp.Tests/X3BossScanTests.cs` creates weapons in order 8, 0, 3 and
+checks both a hit and a miss at slot 0 for each boss. Separate tests
+cover the claw, field priority, Triad Thunder exclusions and fallback
+order with the original pool disabled.
 
 ## Runtime and limits
 

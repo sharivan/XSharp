@@ -185,7 +185,7 @@ public sealed class TunnelRhino : Boss, ICameraShakeSource
         SyncPosition();
         column = byte.MaxValue;
         if (!Visible) return (column, 0);
-        X3BossProjectiles.OfferFirstShot(this);
+        CheckFirstX3Weapon();
         int debit = Control.Health - Health.Floor();
         var player = Engine.Player;
         var victim = player.MountedVehicle ?? player;

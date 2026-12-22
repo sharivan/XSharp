@@ -124,7 +124,7 @@ public sealed class TunnelRhinoDrill : Enemy, INativeProjectileContact
     {
         PlaceWithoutCollision(drill.Origin);
         HitResponse = HitResponse.ACCEPT;
-        try { X3BossProjectiles.OfferFirstShot(this); }
+        try { CheckFirstX3Weapon(); }
         finally { HitResponse = HitResponse.IGNORE; }
         return false;
     }

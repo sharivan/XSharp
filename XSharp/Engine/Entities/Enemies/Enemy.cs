@@ -527,7 +527,7 @@ public abstract partial class Enemy : Sprite
             {
                 if (index < 0) continue;
                 var shot = (Weapon)entities[index];
-                if (shot is IGravityWellField { FieldActive: true }) return false;
+                if (StopsScan(shot)) return false;
                 if (!shot.CanHit(this)) continue;
                 shot.Hit(this);
                 return true;
@@ -541,12 +541,18 @@ public abstract partial class Enemy : Sprite
         {
             if (e is not Weapon shot || !Eligible(shot) ||
                 slots != null && slots.Pool.TryGetOwnedSlot(shot.Index, out _)) continue;
-            if (shot is IGravityWellField { FieldActive: true }) return false;
+            if (StopsScan(shot)) return false;
             if (!shot.CanHit(this)) continue;
             shot.Hit(this);
             return true;
         }
         return false;
+
+        // The field controller exposes the active window separately from
+        // its damage column. Raw X3 attacks already represent active records.
+        static bool StopsScan(Weapon shot) => shot is IGravityWellField field
+            ? field.FieldActive
+            : shot is INativeWeaponAttack { WeaponGame: OriginalGame.X3, NativeWeaponIndex: 0x0C or 0x15 };
 
         bool Eligible(Weapon shot) => shot.Alive && !shot.MarkedToRemove && shot.Shooter == Engine.Player &&
             !(shot is INativeWeaponAttack { WeaponGame: OriginalGame.X3, NativeWeaponIndex: 0x12 } && IgnoresTriadThunderField);

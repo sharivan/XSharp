@@ -37,6 +37,7 @@ public sealed class BlastHornet : Boss
     public BlastHornetProjectiles Projectiles { get; private set; } = new();
     public override bool ControlsDoorIntroduction => true;
     public override bool OwnsWeaponCollisionPass => true;
+    public override bool IgnoresTriadThunderField => !landedOnFloor;
     private bool split, landedOnFloor, wings;
     private int wingAge;
     private EntityReference<X3GravityWellWeapon>? gravityField;
@@ -247,19 +248,7 @@ public sealed class BlastHornet : Boss
         HitResponse = HitResponse.ACCEPT;
         var player = Engine.Player;
         var before = Health;
-        foreach (var actor in Engine.Entities)
-        {
-            if (actor is not Weapon { Alive: true, MarkedToRemove: false } shot || shot.Shooter != player)
-                continue;
-            if (shot is INativeWeaponAttack { WeaponGame: OriginalGame.X3 } weapon)
-            {
-                if (Contact.StopsWeaponScan(weapon.NativeWeaponIndex)) break;
-                if (!landedOnFloor && Contact.SkipsWeapon(weapon.NativeWeaponIndex)) continue;
-            }
-            if (!shot.CanHit(this)) continue;
-            shot.Hit(this);
-            break;
-        }
+        CheckFirstX3Weapon();
         if (Health != before) return;
 
         // $39:9E0F changes the descriptor only when the player pass runs.

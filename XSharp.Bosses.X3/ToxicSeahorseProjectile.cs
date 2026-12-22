@@ -147,7 +147,7 @@ public sealed class ToxicSeahorseProjectile : Enemy, INativeProjectileContact
         Direction = shot.FacingRight ? Direction.RIGHT : Direction.LEFT;
         weaponColumn = null;
         HitResponse = HitResponse.ACCEPT;
-        try { X3BossProjectiles.OfferFirstShot(this); }
+        try { CheckFirstX3Weapon(); }
         finally { HitResponse = HitResponse.IGNORE; }
         return Health < shot.Health ? weaponColumn : null;
     }

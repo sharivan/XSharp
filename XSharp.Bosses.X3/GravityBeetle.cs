@@ -36,6 +36,7 @@ public sealed class GravityBeetle : Boss, ICameraShakeSource
     public GravityBeetleProjectiles Projectiles { get; private set; } = new();
     public override bool ControlsDoorIntroduction => true;
     public override bool OwnsWeaponCollisionPass => true;
+    public override bool IgnoresTriadThunderField => Control.Airborne;
     private GravityBeetlePalette dashPalette = new();
     private SteppedShakeControl shake = new();
     public bool CameraShakeActive => shake.Active;
@@ -171,19 +172,7 @@ public sealed class GravityBeetle : Boss, ICameraShakeSource
         SyncPosition();
         if (!Visible) return;
         HitResponse = HitResponse.ACCEPT;
-        foreach (var actor in Engine.Entities)
-        {
-            if (actor is not Weapon { Alive: true, MarkedToRemove: false } shot || shot.Shooter != Engine.Player)
-                continue;
-            if (shot is INativeWeaponAttack { WeaponGame: OriginalGame.X3 } attack)
-            {
-                if (Contact.StopsWeaponScan(attack.NativeWeaponIndex)) break;
-                if (Control.Airborne && Contact.SkipsWeapon(attack.NativeWeaponIndex)) continue;
-            }
-            if (!shot.CanHit(this)) continue;
-            shot.Hit(this);
-            break;
-        }
+        CheckFirstX3Weapon();
     }
 
     private static byte? Column(Sprite attacker) =>

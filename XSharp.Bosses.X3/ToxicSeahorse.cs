@@ -34,6 +34,7 @@ public sealed class ToxicSeahorse : Boss
     public Body Control { get; private set; } = new();
     public override bool ControlsDoorIntroduction => true;
     public override bool OwnsWeaponCollisionPass => true;
+    public override bool IgnoresTriadThunderField => Control.Airborne;
     private ToxicSeahorsePalette palette = new();
     private byte lastColumn;
 
@@ -147,7 +148,7 @@ public sealed class ToxicSeahorse : Boss
     {
         SyncPosition();
         if (!Visible) return null;
-        X3BossProjectiles.OfferFirstShot(this, Control.Airborne);
+        CheckFirstX3Weapon();
         int debit = Control.Health - Health.Floor();
         if (debit > 0) return new(lastColumn, (byte)debit, false);
 

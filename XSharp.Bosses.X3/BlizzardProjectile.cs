@@ -164,7 +164,7 @@ public sealed class BlizzardProjectile : Enemy, INativeProjectileContact
                 if (probe)
                 {
                     HitResponse = HitResponse.ACCEPT;
-                    X3BossProjectiles.OfferFirstShot(this);
+                    CheckFirstX3Weapon();
                     HitResponse = HitResponse.IGNORE;
                 }
             }
@@ -214,7 +214,7 @@ public sealed class BlizzardProjectile : Enemy, INativeProjectileContact
         Direction = Ice.Right ? Direction.RIGHT : Direction.LEFT;
         // Physical attacks can have been accepted before this explicit shot scan.
         if (Health == Ice.Health)
-            X3BossProjectiles.OfferFirstShot(this);
+            CheckFirstX3Weapon();
         return Ice.Health - Health.Floor();
     }
 
