@@ -12,12 +12,16 @@ public partial class Player
     // animation events, physical contact boxes or the input timing.
     private static System.ReadOnlySpan<byte> WalkAtlasFrames => [0, 1, 3, 6, 9, 12, 14, 16, 19, 22];
 
-    public byte? X1WalkingPresentationTicks => Physics is StrictMegaManXPhysicsProfile &&
+    internal byte? WalkingPresentationTicks => UsesOriginalWalkClock &&
         WalkingOnly && !initializeWalkingAfterTransition && x1WalkGunRemaining != 0
         ? x1WalkGunRemaining : null;
 
-    public int? X1WalkingPresentationIndex =>
-        X1WalkingPresentationTicks.HasValue ? WalkAtlasFrames[x1WalkGunFrame] : null;
+    internal int? WalkingPresentationIndex =>
+        WalkingPresentationTicks.HasValue ? WalkAtlasFrames[x1WalkGunFrame] : null;
+
+    public byte? X1WalkingPresentationTicks => Physics is StrictMegaManXPhysicsProfile ? WalkingPresentationTicks : null;
+
+    public int? X1WalkingPresentationIndex => Physics is StrictMegaManXPhysicsProfile ? WalkingPresentationIndex : null;
 
     public override Palette Palette
     {
@@ -85,7 +89,7 @@ public partial class Player
             if (AirPresentation is { } air && RenderX1Cell(animation, target, air.Sequence, air.Index))
                 return;
         }
-        int? poseFrame = animation == CurrentAnimation ? X1WalkingPresentationIndex : null;
+        int? poseFrame = animation == CurrentAnimation ? WalkingPresentationIndex : null;
         if (Engine.RenderPlayerArmor(animation, target, poseFrame ?? animation.CurrentFrame))
             return;
         if (poseFrame.HasValue)

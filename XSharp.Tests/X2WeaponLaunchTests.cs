@@ -6,6 +6,7 @@ using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
 using XSharp.Gameplay.X2;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
 
@@ -13,6 +14,143 @@ namespace XSharp.Tests;
 
 public sealed partial class LadderGapPhysicsTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X2WalkingRetainsTheGunPhaseWhenChangingScripts(bool left)
+    {
+        ObserveWeaponRequestsWithoutAllocatingEntities();
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2);
+        player.Origin = (left ? 143 : 49, 303);
+        player.Walk(left ? Direction.LEFT : Direction.RIGHT);
+        var clock = new X2PlayerAnimationClock();
+        clock.Set(82);
+        int[] atlas = [0, 1, 3, 6, 9, 12, 14, 16, 19, 22];
+        for (int tick = 0; tick < 56; tick++)
+        {
+            int phase = clock.State.Flags & 15;
+            Assert.Equal((byte)(18 + 2 * phase), player.CaptureX2GunPose());
+            player.Tick((left ? Keys.LEFT : Keys.RIGHT) | (tick == 3 ? Keys.SHOT : Keys.NONE), true);
+            if (tick is 3 or 19)
+            {
+                clock.Set((byte)((tick == 3 ? 9 : 82) + phase));
+                clock.RestorePreviousCountdown();
+            }
+            clock.Advance();
+            Assert.Equal(tick is >= 3 and < 19, player.Shooting);
+            Assert.Equal(atlas[clock.State.Flags & 15], player.WalkingPresentationIndex);
+            Assert.Equal(clock.State.Remaining, player.WalkingPresentationTicks);
+        }
+    }
+
+    [Theory]
+    [InlineData(Keys.RIGHT)]
+    [InlineData(Keys.NONE)]
+    [InlineData(Keys.RIGHT | Keys.JUMP)]
+    public void X2WalkingSamplesThePreviousFlagBeforeAdvancingOrChangingState(Keys keys)
+    {
+        List<byte?> poses = [];
+        ObserveWeaponRequestsWithoutAllocatingEntities(p => poses.Add(p.CaptureX2GunPose()));
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2);
+        player.Walk(Direction.RIGHT);
+        for (int tick = 0; tick < 3; tick++)
+            player.Tick(Keys.RIGHT, true);
+        player.Tick(keys | Keys.SHOT, true);
+        // Original X2 frame 608. The bullet took flag 1, the displayed pose advanced to flag 2.
+        var row = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "buster-placement-gap.csv"))
+            .Single(line => line.StartsWith("608,")).Split(',');
+        var pose = Assert.Single(poses);
+        Assert.Equal(byte.Parse(row[3]), pose);
+        engine.UpdatePlayerPhysicsBeforeActors = true;
+        typeof(Player).GetField("armMotionIntegrated", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(player, true);
+        Vector Position(int i) => new(FixedSingle.FromSubpixels(int.Parse(row[i])), FixedSingle.FromSubpixels(int.Parse(row[i + 1])));
+        typeof(Sprite).GetProperty(nameof(Sprite.RequestedPhysicsOrigin))!.SetValue(player, Position(5));
+        engine.UseOriginalObjectSlots = false;
+        Assert.Equal(Position(7).RoundToFloor(), player.X2WeaponLaunchOrigin(default, Direction.RIGHT, pose));
+        // $01:892B overwrites only the integer words of the reused slot.
+        engine.UseOriginalObjectSlots = true;
+        Assert.Equal(Position(7), player.X2WeaponLaunchOrigin(new Vector(0.5, 0), Direction.RIGHT, pose));
+    }
+
+    [Fact]
+    public void X2WalkingSpecialWeaponUsesAllTenMuzzleHeightsInBothDirections()
+    {
+        var player = PrepareX2Launch(BaseEngine.SpeedBurnerWeaponId, bounded: false);
+        int[] y = [-5, -6, -5, -4, -4, -5, -6, -4, -4, -4];
+        foreach (var direction in new[] { Direction.LEFT, Direction.RIGHT })
+        for (byte phase = 0; phase < y.Length; phase++)
+        {
+            player.SetFiringPose(PlayerState.WALK, direction, 0);
+            typeof(Player).GetField("x1WalkGunFrame", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(player, phase);
+            Assert.True(engine.TryFireSelectedWeapon(player, false));
+            var shot = Assert.Single(engine.Entities.OfType<Weapon>(), w => !w.MarkedToRemove);
+            CompleteX2LaunchMotion(player, shot);
+            Assert.Equal(new Vector(112 + (direction == Direction.RIGHT ? 27 : -27), 103 + y[phase]), shot.Origin);
+            shot.Kill();
+        }
+    }
+
+    [Fact]
+    public void X2WalkingShotDuringPreparationDoesNotCancelTheStep()
+    {
+        var poses = new List<byte?>();
+        ObserveWeaponRequestsWithoutAllocatingEntities(p => poses.Add(p.CaptureX2GunPose()));
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2);
+        player.Tick(Keys.RIGHT, true);
+        Assert.True(player.PreWalking);
+        player.Tick(Keys.RIGHT | Keys.SHOT, true);
+        Assert.Equal((byte)58, Assert.Single(poses));
+        Assert.True(player.PreWalking);
+        Assert.True(player.Shooting);
+        Assert.True(player.Velocity.X > 0);
+        for (int i = 0; i < 5; i++)
+            player.Tick(Keys.RIGHT, true);
+        Assert.True(player.WalkingOnly);
+    }
+
+    [Fact]
+    public void X2WalkingIdleThresholdAndLandingUseTheirOwnMuzzleEntries()
+    {
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2);
+        engine.HealthCapacity = 16;
+        player.Health = 5;
+        Assert.Equal((byte)0, player.CaptureX2GunPose());
+        player.Health = 4;
+        Assert.Equal((byte)60, player.CaptureX2GunPose());
+        player.SetFiringPose(PlayerState.LAND, Direction.RIGHT, 0);
+        for (int tick = 0; tick < 4; tick++)
+        {
+            Assert.Equal((byte)(tick < 3 ? 14 : 16), player.CaptureX2GunPose());
+            player.Tick(Keys.NONE, true);
+        }
+    }
+
+    [Theory]
+    [InlineData(0, 0, false)]
+    [InlineData(2, 73, false)]
+    [InlineData(2, 0, true)]
+    public void X2WalkingImportDistinguishesTheRequestFromTheInitializedScript(byte substate, byte row, bool firing)
+    {
+        ObserveWeaponRequestsWithoutAllocatingEntities();
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2);
+        player.Walk(Direction.RIGHT);
+        byte[] slot = new byte[0x80];
+        slot[3] = substate;
+        slot[0x0F] = 0x89;
+        slot[0x13] = 2;
+        slot[0x6F] = row;
+        slot[0x50] = 1;
+        player.RestoreX2WalkingPresentation(slot);
+        Assert.Equal(firing, player.Shooting);
+        Assert.Equal((byte)(substate == 2 ? 36 : 18), player.CaptureX2GunPose());
+        player.Tick(Keys.RIGHT, true);
+        Assert.Equal(firing, player.Shooting);
+        Assert.Equal((byte)1, player.WalkingPresentationTicks);
+        player.Tick(Keys.RIGHT, true);
+        Assert.False(player.Shooting);
+        Assert.Equal(substate == 2 ? 0 : 1, player.WalkingPresentationIndex);
+    }
+
     private Probe PrepareX2Launch(string weapon, bool bounded = true)
     {
         var player = PrepareX2WeaponSlots(bounded, weapon);

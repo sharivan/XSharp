@@ -126,6 +126,33 @@ has the same coordinates but is a different animation command.
 `X2WeaponLaunchTests` checks the controller boundaries on both sides
 with the basic buster, optional buster controller and normal Speed Burner.
 
+### Ground shots and the walking cycle
+
+In the X2 USA program, the standing controller calls `$08:B79A` at
+`$08:96E9`. The tired selector is active at or below one quarter of HP
+capacity (`$08:BFAD`). The first step uses the fixed selector `$1D` at
+`$08:9772`. Landing at `$08:99A7` uses base 7 and then the current flag,
+giving (25, -5) for three updates and (25, -4) on the last update.
+
+Walking starts with selector 82 or 9 at `$08:97BA`. The ten durations in
+`$2F:A4F7` are 2,2,3,3,3,2,2,3,3,3. The firing row at `$2F:A57D` uses
+3,3,3,2,3,3,3,3,2,3. Both match X1's corresponding walking rows.
+`$08:97D8` samples the flag before jump, support and direction tests.
+`$08:B76F` and `$08:B930` preserve the remaining duration at +13 across
+the row switch. The weapon gets twice (9 + flag) at +3C and reads its
+origin later. The ten entries in `$06:B5F6` have horizontal magnitude 27
+and vertical offsets -5,-6,-5,-4,-4,-5,-6,-4,-4,-4.
+
+Frame 608 of the X2 gap captures illustrates the two observations.
+`buster-placement-gap.csv` gives pose 20 (flag 1), with half a pixel
+retained in the reused slot's X coordinate. `player-animation-graphics-events-gap.csv`
+records one tick restored before advancing to image 15 (flag 2, three
+ticks remaining). The X2Walking tests check the two directions, row
+switches, firing on release or jump, the ten Speed Burner origins and
+the initialized versus requested walking state on import. These checks
+cover pose selection and timing. They do not compare rendered pixels
+or certify the full movie.
+
 Remaining fidelity work includes reproducing all `$08:CD5E` terrain probes and
 reference correction, connecting every native gun-bearing player pose and
 controller-only BizHawk comparisons across

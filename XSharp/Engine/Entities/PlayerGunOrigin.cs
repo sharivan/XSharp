@@ -49,6 +49,29 @@ public partial class Player
     [XSharp.Serialization.NotSerializable]
     private byte? x2ControllerGunPose;
 
+    // $08:97D8 samples the walk flag before testing jump, support or direction.
+    // The weapon pass uses this phase even if the displayed pose has advanced.
+    private byte? ReadX2GroundGunPose()
+    {
+        if (Physics is not MegaManX2PhysicsProfile || !Engine.PlayerProfile.UsesLegacyVisualProjection ||
+            ArmorAirDashUsesDashPose || WallJumping)
+            return null;
+        return state switch
+        {
+            // $08:BFAD tests the inclusive threshold for the +73 selector.
+            PlayerState.STAND => Health <= Engine.HealthCapacity.Floor() / 4 ? (byte)60 : (byte)0,
+            PlayerState.PRE_WALK => 58,
+            PlayerState.WALK => (byte)(18 + 2 * x1WalkGunFrame),
+            PlayerState.LAND => landingFramesRemaining == 1 ? (byte)16 : (byte)14,
+            _ => null
+        };
+    }
+
+    [XSharp.Serialization.NotSerializable]
+    private byte? x2ControllerGroundPose;
+
+    public byte? X2GroundGunPose => x2ControllerGunPose.HasValue ? null : x2ControllerGroundPose ?? ReadX2GroundGunPose();
+
     // $08:B781 stores twice the sum of the controller base and the animation
     // flag in +3C. The player may change actions before the weapon is dispatched.
     private byte? X2AirGunPose()
@@ -104,7 +127,7 @@ public partial class Player
         if (ArmorAirDashUsesDashPose) return 44;
         if (state == PlayerState.PRE_DASH) return 40;
         if (state == PlayerState.DASH) return 44;
-        return x2ControllerGunPose ?? X2AirGunPose();
+        return x2ControllerGunPose ?? X2GroundGunPose ?? X2AirGunPose();
     }
 
     internal Vector X2WeaponLaunchOrigin(Vector reserved, Direction direction, byte? pose)
@@ -123,6 +146,8 @@ public partial class Player
         {
             if (X2ContactShot is { } contact)
                 return X2BusterControl.GunOrigin(Origin, contact.Pose, contact.Facing == Direction.RIGHT);
+            if (X2GroundGunPose is byte pose)
+                return X2BusterControl.GunOrigin(Origin, pose, Direction == Direction.RIGHT);
             var direction=WallSliding?Direction.Oposite():Direction;
             if(TryGetAirborneGunOrigin(direction,out var gun))return gun;
             var offset=GetShotOrigin()+new Vector(Consts.LEMON_HITBOX.Width*.5,Consts.LEMON_HITBOX.Height*.5);

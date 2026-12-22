@@ -47,16 +47,19 @@ public partial class Player
         return null;
     }
 
-    private void AdvanceX1GunClock()
+    // X2 $2F:A4F7/A57D use the same durations. Keep the serialized field
+    // names for existing XSharp demos.
+    private bool UsesOriginalWalkClock => Physics is StrictMegaManXPhysicsProfile ||
+        Physics is MegaManX2PhysicsProfile && Engine.PlayerProfile.UsesLegacyVisualProjection;
+
+    private void AdvanceOriginalGunClock()
     {
         if (UsesOriginalAscentExit && Falling && !initializeFallAfterTransition)
             x1FallGunAge = (byte)(x1FallGunAge == 11 ? 8 : x1FallGunAge + 1);
-        if (Physics is not StrictMegaManXPhysicsProfile)
-            return;
-        if (!WalkingOnly || initializeWalkingAfterTransition)
+        if (!UsesOriginalWalkClock || !WalkingOnly || initializeWalkingAfterTransition)
             return;
 
-        // $81:940C and $81:954F preserve +$13 across both table switches.
+        // X1 $81:940C/954F and X2 $08:B76F/B930 preserve +$13 across row switches.
         var durations = Shooting ? X1FiringWalkDurations : X1WalkingDurations;
         if (x1WalkGunRemaining == 0)
             x1WalkGunRemaining = durations[x1WalkGunFrame];

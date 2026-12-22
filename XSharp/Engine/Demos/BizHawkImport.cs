@@ -387,6 +387,20 @@ namespace XSharp.Engine.Entities
             SetState(PlayerState.SPAWN, 0);
         }
 
+        internal void RestoreX2WalkingPresentation(ReadOnlySpan<byte> slot)
+        {
+            // $04/00 has only requested a walk. Its old image still belongs to the previous state.
+            int phase = slot[0x0F] & 15;
+            if (!WalkingOnly || slot[3] != 2 || phase >= X1WalkingDurations.Length || slot[0x13] is 0 or > 3)
+                return;
+
+            x1WalkGunFrame = (byte)phase;
+            x1WalkGunRemaining = slot[0x13];
+            Shooting = slot[0x6F] == 0 && slot[0x50] <= Consts.SHOT_DURATION;
+            shotFrameCounter = Shooting ? Consts.SHOT_DURATION - slot[0x50] : 0;
+            RefreshAnimation();
+        }
+
         internal void ApplyBizHawkPlayer(BizHawkStart start, Vector position)
         {
             var ram = start.LowRam.Span;
@@ -402,6 +416,8 @@ namespace XSharp.Engine.Entities
             Origin = position;
             Velocity = (FixedSingle.FromSubpixels(BinaryPrimitives.ReadInt16LittleEndian(slot[26..])),
                 FixedSingle.FromSubpixels(-BinaryPrimitives.ReadInt16LittleEndian(slot[28..])));
+            if (start.Game == OriginalGame.X2 && Physics is MegaManX2PhysicsProfile && UsesOriginalWalkClock)
+                RestoreX2WalkingPresentation(slot);
             if (start.Game == OriginalGame.X1)
             {
                 WalkingResumeUpdatesRemaining = ram[0xBF7];

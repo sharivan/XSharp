@@ -620,9 +620,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     public bool PreWalking => state == PlayerState.PRE_WALK;
 
-    // X1 $81:834D checks the walk resume timer independently of the shot pose.
+    // X1 $81:834D and X2 $08:96FB check the resume timer independently of the shot pose.
     private bool ShouldStartPreWalk => baseHSpeed == Physics.PreWalkingSpeed &&
-        (!Shooting || Physics is StrictMegaManXPhysicsProfile);
+        (!Shooting || UsesOriginalWalkClock);
 
     // X1 $81:8453 clears +$4F on a side stop. A button release instead
     // starts a fast-resume window at $81:8466.
@@ -1988,6 +1988,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         {
             var controllerGunPose = GetX1ControllerGunPose();
             var x2AirPose = X2AirGunPose();
+            var x2GroundPose = ReadX2GroundGunPose();
             var x2Contact = ReadX2ContactShot();
             frameCounter++;
             // X2 $08:96FB decrements $4F only in idle control.
@@ -2824,12 +2825,18 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
             x1ControllerGunPose = controllerGunPose;
             x2ControllerGunPose = x2AirPose;
+            x2ControllerGroundPose = x2GroundPose;
+            // $08:97BA selects the entry row before the first fire request.
+            if (Physics is MegaManX2PhysicsProfile && UsesOriginalWalkClock && WalkingOnly &&
+                !initializeWalkingAfterTransition && x1WalkGunRemaining == 0)
+                x1WalkGunRemaining = (Shooting ? X1FiringWalkDurations : X1WalkingDurations)[x1WalkGunFrame];
             x2ControllerContact = x2Contact;
             UpdateWeaponInput();
             x2ControllerContact = null;
+            x2ControllerGroundPose = null;
             x2ControllerGunPose = null;
             x1ControllerGunPose = null;
-            AdvanceX1GunClock();
+            AdvanceOriginalGunClock();
             AdvanceX1StandPresentation();
 
             if (PressedStart)
@@ -3262,9 +3269,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private void RefreshStandingShotAnimation()
     {
-        // X1 $81:83BA fires inside the pre-walk controller. Retain its
+        // X1 $81:83BA and X2 $08:9772 fire inside the pre-walk controller. Retain its
         // animation clock and horizontal motion until walking or jumping.
-        if (PreWalking && Physics is StrictMegaManXPhysicsProfile)
+        if (PreWalking && UsesOriginalWalkClock)
             return;
         // The native idle-request update retains incoming speed even when a
         // shot changes the pose. Physics consumes the existing transition latch.

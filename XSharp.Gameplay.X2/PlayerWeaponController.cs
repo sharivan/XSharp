@@ -129,7 +129,7 @@ public sealed class PlayerWeaponController : Entity, IPlayerUpdateObserver, IX2L
         {
             PlayerOwner = player,
             WeaponId = kind == PlayerWeaponKind.Charged ? (byte) 3 : kind == PlayerWeaponKind.SemiCharged ? (byte) 1 : dash ? (byte) 6 : (byte) 0,
-            PoseIndex = contact?.Pose ?? clockPose,
+            PoseIndex = contact?.Pose ?? player.X2GroundGunPose ?? clockPose,
             FacingRight = (contact?.Facing ?? (player.WallSliding ? player.Direction.Oposite() : player.Direction)) == XSharp.Engine.Direction.RIGHT
         });
         if (!pool.TryAllocate(weapon.Index, out var slot))
