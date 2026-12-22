@@ -42,6 +42,10 @@ def extract(rom):
     row_d = read(row_d_address, 38)
     if len(row_d) != 38 or set(row_d) != {0, 0x80}:
         raise ValueError("Unexpected receiver 0D response")
+    row_e_address = table + int.from_bytes(read(table + 2 * 0x0E, 2), "little")
+    row_e = read(row_e_address, 38)
+    if len(row_e) != 38 or any(value > 0x80 for value in row_e):
+        raise ValueError("Unexpected receiver 0E special response")
     row1a_address = table + int.from_bytes(read(table + 2 * 0x1A, 2), "little")
     row1a = read(row1a_address, 38)
     if len(row1a) != 38 or [(i, v) for i, v in enumerate(row1a) if v >= 128] != [(i, 0x80) for i in (14, 23, 30)]:
@@ -58,6 +62,8 @@ def extract(rom):
              (row9_address, row9_address + 38, "Tombort. Nonlethal hits in columns 0A and 13 trigger falling."),
              (table + 26, table + 28, "Receiver 0D offset, relative to 06E4A5."),
              (row_d_address, row_d_address + 38, "Drimole-W drill responses. 80 reflects and 00 ignores."),
+             (table + 28, table + 30, "Receiver 0E offset, relative to 06E4A5."),
+             (row_e_address, row_e_address + 38, "Mine Tortoise after release. 80 reflects and 00 ignores."),
              (table + 52, table + 54, "Receiver 1A offset, relative to 06E4A5."),
              (row1a_address, row1a_address + 38, "Hotareeca body. Response 80 reflects the incoming weapon."),
              (0x04CFE4, 0x04D00E, "Negative entry dispatch and response 80. Attack 12 skips the reflection sound."),
@@ -67,6 +73,7 @@ def extract(rom):
         receiver02Address=f"{row2_address:06X}", receiver02Hex=row2.hex().upper(),
         receiver03Address=f"{row3_address:06X}", receiver03Hex=row3.hex().upper(),
         receiver0DAddress=f"{row_d_address:06X}", receiver0DHex=row_d.hex().upper(),
+        receiver0EAddress=f"{row_e_address:06X}", receiver0EHex=row_e.hex().upper(),
         receiver1AAddress=f"{row1a_address:06X}", receiver1AHex=row1a.hex().upper(),
         receiver09Address=f"{row9_address:06X}", receiver09Hex=row9.hex().upper(),
         receiver07Address=f"{row7_address:06X}", receiver07Hex=row7.hex().upper(),
@@ -75,7 +82,7 @@ def extract(rom):
         weapons={"normal": 0, "semi": 1, "charged": 3, "dashNormal": 6, "armOrb": 29, "crossCore": 31, "crossRay": 32},
         damage={"normal": row[0], "semi": row[1], "charged": row[3], "dashNormal": row[6],
                 "armOrb": row[29], "crossCore": row[31], "crossRay": row[32]},
-        scope="Default common receiver, receiver02, receiver03, receiver04, receiver05, receiver07, receiver09, receiver0D and receiver1A. Boss/special receiver rows and high-bit handler entries are not universal outgoing damage.",
+        scope="Default common receiver, receiver02, receiver03, receiver04, receiver05, receiver07, receiver09, receiver0D, receiver0E and receiver1A. Boss/special receiver rows and high-bit handler entries are not universal outgoing damage.",
         source=[dict(address=f"{a:06X}", bytes=read(a, b-a).hex().upper(), interpretation=note) for a,b,note in spans])
 
 
@@ -95,6 +102,7 @@ def main():
     row2_values = ", ".join(str(x) for x in bytes.fromhex(data["receiver02Hex"]))
     row3_values = ", ".join(str(x) for x in bytes.fromhex(data["receiver03Hex"]))
     row1a_values = ", ".join(str(x) for x in bytes.fromhex(data["receiver1AHex"]))
+    row_e_values = ", ".join(str(x) for x in bytes.fromhex(data["receiver0EHex"]))
     row_d_values = ", ".join(str(x) for x in bytes.fromhex(data["receiver0DHex"]))
     row9_values = ", ".join(str(x) for x in bytes.fromhex(data["receiver09Hex"]))
     row7_values = ", ".join(str(x) for x in bytes.fromhex(data["receiver07Hex"]))
@@ -113,6 +121,7 @@ internal static class X3EnemyDamageData
     internal static System.ReadOnlySpan<byte> Receiver07 => [{row7_values}];
     internal static System.ReadOnlySpan<byte> Receiver09 => [{row9_values}];
     internal static System.ReadOnlySpan<byte> Receiver0D => [{row_d_values}];
+    internal static System.ReadOnlySpan<byte> Receiver0E => [{row_e_values}];
     internal static System.ReadOnlySpan<byte> Receiver1A => [{row1a_values}];
 }}
 """

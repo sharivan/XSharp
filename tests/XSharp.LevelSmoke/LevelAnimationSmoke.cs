@@ -471,6 +471,62 @@ internal static class LevelAnimationSmoke
         return 0;
     }
 
+    internal static int RunMineTortoise(BaseEngine engine)
+    {
+        for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
+        var (x, y, surface) = engine.CurrentLevel switch
+        {
+            4 => (2768, 1264, 0x3C0),
+            11 => (1872, 2368, 0x830),
+            _ => throw new ArgumentException("Use X3 level 04 or 11.")
+        };
+        engine.Camera.FocusOn = null!;
+        engine.NoCameraConstraints = true;
+        var player = engine.Player;
+        player.GodMode = player.NoClip = true;
+        for (int cx = x - 304; cx <= x - 64; cx += 8)
+        {
+            engine.Camera.SetOrigin((cx, y), false);
+            player.Origin = (x - 132, y);
+            BaseEngine.RunSingleFrame();
+        }
+        var body = engine.Entities.OfType<XSharp.Enemies.X3.MineTortoise>().Single(e => e.Alive && e.PixelOrigin.X == x);
+        Require(body.Health == 9 && body.Mode == XSharp.Enemies.X3.MineTortoiseMode.Drift,
+            $"Mine Tortoise at {body.Origin} in {body.Mode} with HP {body.Health}.");
+        body.Health = 0;
+        Require(body.Health == 16 && body.Mode == XSharp.Enemies.X3.MineTortoiseMode.Release,
+            $"Mine Tortoise could not release at {body.Origin}.");
+        for (int i = 0; i < 400; i++)
+        {
+            engine.Camera.SetOrigin(body.PixelOrigin, false);
+            player.Origin = body.PixelOrigin - (100, 0);
+            BaseEngine.RunSingleFrame();
+            // The first placement in 04 is below a solid roof. In 11 the
+            // shaft is open all the way to the first water line.
+            if (engine.CurrentLevel == 4 && !body.CheckTouchingEntities)
+            {
+                Require(i == 206 && body.Alive && body.Visible && body.Origin.Y == (FixedSingle)1055.875,
+                    $"Unexpected mine impact at {body.Origin} after {i + 1} updates.");
+                BaseEngine.RunSingleFrame();
+                var frames = engine.Entities.OfType<XSharp.Enemies.X3.MineTortoiseFragment>()
+                    .Where(p => p.Alive).Select(p => p.CurrentAnimation.CurrentFrame).Order().ToArray();
+                Require(body.Alive && !body.Visible && frames.SequenceEqual(new[] { 23, 23, 24, 24 }),
+                    $"Unexpected fragments [{string.Join(",", frames)}].");
+                BaseEngine.RunSingleFrame();
+                Require(!body.Alive, "Mine survived its release tick.");
+                Console.WriteLine("Mine Tortoise reached the roof, emitted four fragments and retired.");
+                return 0;
+            }
+            Require(body.Alive && !body.MarkedToRemove, $"Mine retired at {body.Origin} after {i + 1} updates.");
+            if (body.Mode != XSharp.Enemies.X3.MineTortoiseMode.Float) continue;
+            Require(engine.CurrentLevel == 11 && i == 269 && body.Origin.Y.Floor() == surface - 5 && body.CurrentAnimation.CurrentFrame == 17 && !body.Invincible,
+                $"Unexpected mine surface transition at {body.Origin}, pose {body.CurrentAnimation.CurrentFrame}.");
+            Console.WriteLine($"Mine Tortoise floated at {body.Origin} after {i + 1} updates.");
+            return 0;
+        }
+        throw new InvalidOperationException($"Mine did not float at {body.Origin}.");
+    }
+
     internal static int RunDeVoux(BaseEngine engine)
     {
         for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();

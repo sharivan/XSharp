@@ -2,6 +2,8 @@ using XSharp.Enemies.Common;
 using XSharp.Enemies.X3;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Graphics;
@@ -160,11 +162,7 @@ public partial class CommonEnemyIntegrationTests
     {
         Prepare(typeof(MineTortoise));
         Floor();
-        var sheet = new MemorySheet();
-        sheet.AddFrameSquence("Explosion").AddFrame(new Box(0, 0, 8, 8), new Box(-4, -4, 8, 8));
-        var sheets = Get<List<SpriteSheet>>("spriteSheets");
-        Get<Dictionary<string, int>>("spriteSheetsByName")["Explosion"] = sheets.Count;
-        sheets.Add(sheet);
+        PrepareVictoroidEffects();
         var player = Target();
         var actor = (MineTortoise) Spawn(typeof(MineTortoise));
         actor.SmallHealthDropOdd = actor.SmallAmmoDropOdd = 0;
@@ -176,10 +174,10 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(MineTortoiseMode.Release, actor.Mode);
         Assert.Equal(16, actor.Health.Floor());
         Assert.Equal(11, actor.CurrentAnimation.CurrentFrame);
-        Assert.Empty(engine.Entities.OfType<ExplosionEffect>());
+        Assert.Empty(engine.Entities.OfType<X3SmallExplosionEffect>());
         AdvanceMineTortoise(actor, 1);
         Assert.Equal(MineTortoiseMode.Rise, actor.Mode);
-        Assert.Single(engine.Entities.OfType<ExplosionEffect>());
+        Assert.Single(engine.Entities.OfType<X3SmallExplosionEffect>());
         Assert.Equal(2, sounds.Count(s => s.Command == 0x23));
         Vector beforeRise = actor.Origin;
         AdvanceMineTortoise(actor, 1);
@@ -197,8 +195,15 @@ public partial class CommonEnemyIntegrationTests
         AdvanceMineTortoise(actor, 1);
         Assert.Equal(beforeRise + (0, FixedSingle.FromSubpixels(16)), actor.Origin);
         player.Hurt(actor, actor.Health);
+        Assert.False(actor.MarkedToRemove);
+        AdvanceMineTortoise(actor, 1);
+        Assert.False(actor.MarkedToRemove);
+        Assert.False(actor.Visible);
+        CompleteSpawns();
+        Assert.Equal(new[] { 23, 23, 24, 24 }, engine.Entities.OfType<X3ShatterPiece>().Select(p => p.CurrentAnimation.CurrentFrame));
+        AdvanceMineTortoise(actor, 1);
         Assert.True(actor.MarkedToRemove);
-        Assert.Equal(2, engine.Entities.OfType<ExplosionEffect>().Count());
+        Assert.Equal(2, engine.Entities.OfType<X3SmallExplosionEffect>().Count());
         Assert.Equal(4, sounds.Count(s => s.Command == 0x23));
     }
 
@@ -209,18 +214,132 @@ public partial class CommonEnemyIntegrationTests
     {
         Prepare(typeof(MineTortoise));
         Floor();
-        var sheet = new MemorySheet();
-        sheet.AddFrameSquence("Explosion").AddFrame(new Box(0, 0, 8, 8), new Box(-4, -4, 8, 8));
-        var sheets = Get<List<SpriteSheet>>("spriteSheets");
-        Get<Dictionary<string, int>>("spriteSheetsByName")["Explosion"] = sheets.Count;
-        sheets.Add(sheet);
+        PrepareVictoroidEffects();
         var actor = (MineTortoise) Spawn(typeof(MineTortoise));
         actor.SmallHealthDropOdd = actor.SmallAmmoDropOdd = 0;
         actor.NothingDropOdd = 100;
         var corner = actor.Origin + (dx, -17) + Consts.WORLD_OFFSET;
         engine.World.ForegroundLayout.AddMap((corner.X.Floor() & ~15, corner.Y.Floor() & ~15), CollisionData.SOLID);
         actor.Health = 0;
+        Assert.False(actor.MarkedToRemove);
+        AdvanceMineTortoise(actor, 1);
+        Assert.False(actor.MarkedToRemove);
+        Assert.False(actor.Visible);
+        CompleteSpawns();
+        Assert.Equal(new[] { 23, 23, 24, 24 }, engine.Entities.OfType<X3ShatterPiece>().Select(p => p.CurrentAnimation.CurrentFrame));
+        AdvanceMineTortoise(actor, 1);
         Assert.True(actor.MarkedToRemove);
-        Assert.Single(engine.Entities.OfType<ExplosionEffect>());
+        Assert.Single(engine.Entities.OfType<X3SmallExplosionEffect>());
+    }
+
+    [Fact]
+    public void X3MineTortoiseOnlyRetiresTheSwimmerBeyondTheWiderMargin()
+    {
+        Prepare(typeof(MineTortoise));
+        Floor();
+        PrepareVictoroidEffects();
+        var actor = (MineTortoise) Spawn(typeof(MineTortoise));
+        actor.KillOnOffscreen = true;
+        actor.Origin = engine.WorldCameraLeftTop + (256 + 63, 100);
+        AdvanceMineTortoise(actor, 1);
+        Assert.False(actor.Visible);
+        Assert.True(actor.CheckTouchingEntities);
+        actor.Origin += (1, 0);
+        AdvanceMineTortoise(actor, 1);
+        Assert.False(actor.CheckTouchingEntities);
+        AdvanceMineTortoise(actor, 1);
+        Assert.True(actor.MarkedToRemove);
+        Assert.Empty(engine.Entities.OfType<X3SmallExplosionEffect>());
+        var mine = (MineTortoise) Spawn(typeof(MineTortoise));
+        mine.KillOnOffscreen = true;
+        mine.Health = 0;
+        mine.Origin = actor.Origin;
+        AdvanceMineTortoise(mine, 3);
+        Assert.False(mine.Visible);
+        Assert.False(mine.MarkedToRemove);
+        Assert.Equal(MineTortoiseMode.Float, mine.Mode);
+    }
+
+    [Fact]
+    public void X3MineTortoiseSwitchesReceiverOnReleaseAndReflectsOnlyAfterProtectionEnds()
+    {
+        Prepare(typeof(MineTortoise));
+        Floor();
+        PrepareVictoroidEffects();
+        var actor = (MineTortoise) Spawn(typeof(MineTortoise));
+        int[] body = [3, 5, 30, 9, 18, 4, 5, 9, 0, 15, 9, 5, 2, 15, 2, 9, 9, 5, 15, 30, 9, 4, 15, 6, 5, 5, 9, 5, 5, 9, 15, 18, 9, 9, 30, 9, 6, 127];
+        for (byte i = 0; i < body.Length; i++)
+            Assert.Equal((FixedSingle) body[i], actor.ResolvePersistentWeaponDamage(new DrimoleAttack(i), 1));
+        new Receiver02Shot(OriginalGame.X3, 3, true) { Alive = true }.Hurt(actor, 1);
+        Assert.Equal(MineTortoiseMode.Release, actor.Mode);
+        AdvanceMineTortoise(actor, 30);
+        var early = new DrimoleAttack(0) { Alive = true };
+        early.Hurt(actor, 1);
+        Assert.False(early.Reflected);
+        Assert.Equal(16, actor.Health.Floor());
+        AdvanceMineTortoise(actor, 1);
+        for (byte i = 0; i < body.Length; i++)
+        {
+            int damage = i switch { 14 => 2, 23 => 4, 25 => 16, 26 => 32, 34 => 48, _ => 0 };
+            var shot = new DrimoleAttack(i) { Alive = true };
+            Assert.Equal((FixedSingle) damage, actor.ResolvePersistentWeaponDamage(shot, 1));
+            actor.Health = 64;
+            if (damage == 0) shot.Hurt(actor, 1);
+            else new Receiver02Shot(OriginalGame.X3, i, true) { Alive = true }.Hurt(actor, 1);
+            Assert.Equal(i is not (7 or 8 or 12 or 13 or 21) && damage == 0, shot.Reflected);
+            Assert.Equal(64 - damage, actor.Health.Floor());
+        }
+    }
+
+    [Theory]
+    [InlineData(189, null)]
+    [InlineData(190, typeof(SmallHealthRecover))]
+    [InlineData(231, typeof(SmallHealthRecover))]
+    [InlineData(232, typeof(BigHealthRecover))]
+    public void X3MineTortoiseCeilingImpactRollsHealthBeforeLimitedEffects(int roll, Type? expected)
+    {
+        Prepare(typeof(MineTortoise));
+        Floor();
+        PrepareVictoroidEffects();
+        var actor = (MineTortoise) Spawn(typeof(MineTortoise));
+        actor.Health = 0;
+        AdvanceMineTortoise(actor, 1);
+        Assert.Equal(MineTortoiseMode.Rise, actor.Mode);
+        EnableX3ProjectileSlots();
+        if (expected != null) PrepareDropSheet(expected);
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        for (int i = 0; i < 39; i++) Assert.True(pool.TryAllocate(3000 + i, out _));
+        var ceiling = actor.Origin + (0, -16) + Consts.WORLD_OFFSET;
+        engine.World.ForegroundLayout.AddMap((ceiling.X.Floor() & ~15, ceiling.Y.Floor() & ~15), CollisionData.SOLID);
+        AdvanceMineTortoise(actor, 1);
+        Assert.False(actor.CheckTouchingEntities);
+        engine.RNG.UpdateSeed((ushort)(roll - 2));
+        AdvanceMineTortoise(actor, 1);
+        Assert.Equal(roll, engine.RNG.Value & 255);
+        Assert.Empty(engine.Entities.OfType<X3ShatterPiece>());
+        Assert.Equal(2, engine.Entities.OfType<X3SmallExplosionEffect>().Count());
+        var drops = engine.Entities.OfType<Item>();
+        if (expected == null) Assert.Empty(drops);
+        else Assert.IsType(expected, Assert.Single(drops));
+    }
+
+    [Fact]
+    public void X3MineTortoiseChecksPlayerBeforeLethalWeaponAndDisablesContactsDuringRelease()
+    {
+        Prepare(typeof(MineTortoise));
+        Floor();
+        PrepareVictoroidEffects();
+        var player = CreateX3ContactTarget();
+        var actor = (MineTortoise) Spawn(typeof(MineTortoise));
+        engine.UpdatePlayerPhysicsBeforeActors = true;
+        player.Origin = actor.Origin;
+        var shot = ArmNotorProbe(actor.Origin, 3);
+        AdvanceMineTortoise(actor, 1);
+        Assert.Single(player.Contacts);
+        Assert.Equal(1, shot.Hits);
+        Assert.Equal(MineTortoiseMode.Release, actor.Mode);
+        AdvanceMineTortoise(actor, 30);
+        Assert.Single(player.Contacts);
+        Assert.Equal(1, shot.Hits);
     }
 }

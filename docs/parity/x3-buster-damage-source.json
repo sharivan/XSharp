@@ -10,6 +10,8 @@
   "receiver03Hex": "03051E0912040509820F0905020F020909050F1E09040F060505090505090F1209091E09067F",
   "receiver0DAddress": "06E667",
   "receiver0DHex": "8080808080808080008080800080808080808080800080808080808080800080808080808080",
+  "receiver0EAddress": "06E4EB",
+  "receiver0EHex": "8080808080808000008080800000028080808080800080048010208080808080808030808080",
   "receiver1AAddress": "06E87B",
   "receiver1AHex": "0101100208040101010301010003800501010101010005800102030201028003020302010100",
   "receiver09Address": "06E725",
@@ -38,7 +40,7 @@
     "crossCore": 30,
     "crossRay": 30
   },
-  "scope": "Default common receiver, receiver02, receiver03, receiver04, receiver05, receiver07, receiver09, receiver0D and receiver1A. Boss/special receiver rows and high-bit handler entries are not universal outgoing damage.",
+  "scope": "Default common receiver, receiver02, receiver03, receiver04, receiver05, receiver07, receiver09, receiver0D, receiver0E and receiver1A. Boss/special receiver rows and high-bit handler entries are not universal outgoing damage.",
   "source": [
     {
       "address": "04CEDE",
@@ -99,6 +101,16 @@
       "address": "06E667",
       "bytes": "8080808080808080008080800080808080808080800080808080808080800080808080808080",
       "interpretation": "Drimole-W drill responses. 80 reflects and 00 ignores."
+    },
+    {
+      "address": "06E4C1",
+      "bytes": "4600",
+      "interpretation": "Receiver 0E offset, relative to 06E4A5."
+    },
+    {
+      "address": "06E4EB",
+      "bytes": "8080808080808000008080800000028080808080800080048010208080808080808030808080",
+      "interpretation": "Mine Tortoise after release. 80 reflects and 00 ignores."
     },
     {
       "address": "06E4D9",

@@ -252,6 +252,8 @@ internal static class Program
             if (args.Contains("--ride-armor-station"))
                 return LevelAnimationSmoke.RunStation(engine, keys => ((ScriptedLevelEngine)engine).Input = keys,
                     callback => ((ScriptedLevelEngine)engine).BeforePresent = callback, capturePath);
+            if (args.Contains("--mine-tortoise"))
+                return LevelAnimationSmoke.RunMineTortoise(engine);
             if (args.Contains("--de-voux"))
                 return LevelAnimationSmoke.RunDeVoux(engine);
             if (args.Contains("--chimera"))
