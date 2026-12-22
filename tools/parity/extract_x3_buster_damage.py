@@ -30,6 +30,10 @@ def extract(rom):
     row5 = read(row5_address, 38)
     if len(row5) != 38 or [(i, v) for i, v in enumerate(row5) if v >= 128] != [(8, 0x84)]:
         raise ValueError("Unexpected receiver 05 special response")
+    row6_address = table + int.from_bytes(read(table + 12, 2), "little")
+    row6 = read(row6_address, 38)
+    if len(row6) != 38 or [(i, v) for i, v in enumerate(row6) if v >= 128] != [(8, 0x86)]:
+        raise ValueError("Unexpected receiver 06 special response")
     row7_address = table + int.from_bytes(read(table + 14, 2), "little")
     row7 = read(row7_address, 38)
     if len(row7) != 38 or [(i, v) for i, v in enumerate(row7) if v >= 128] != [(i, 0x80) for i in (8, 14, 17, 23, 30)]:
@@ -56,6 +60,8 @@ def extract(rom):
              (row2_address, row2_address + 38, "Receiver02 shared by Crablaster and its attached discharge."),
              (row3_address, row3_address + 38, "Earth Commander rotor. Column 08 dispatches response 82 through 04:D00E."),
              (0x04D00E, 0x04D034, "Link special attack and receiver without ordinary damage."),
+             (table + 12, table + 14, "Receiver 06 offset, relative to 06E4A5."),
+             (row6_address, row6_address + 38, "Blady. Column 08 dispatches response 86 through 04:D00E."),
              (table + 14, table + 16, "Receiver 07 offset, relative to 06E4A5."),
              (row7_address, row7_address + 38, "Wild Tank shell. 80 reflects and 00 ignores."),
              (table + 18, table + 20, "Receiver 09 offset, relative to 06E4A5."),
@@ -76,6 +82,7 @@ def extract(rom):
         receiver0EAddress=f"{row_e_address:06X}", receiver0EHex=row_e.hex().upper(),
         receiver1AAddress=f"{row1a_address:06X}", receiver1AHex=row1a.hex().upper(),
         receiver09Address=f"{row9_address:06X}", receiver09Hex=row9.hex().upper(),
+        receiver06Address=f"{row6_address:06X}", receiver06Hex=row6.hex().upper(),
         receiver07Address=f"{row7_address:06X}", receiver07Hex=row7.hex().upper(),
         receiver05Address=f"{row5_address:06X}", receiver05Hex=row5.hex().upper(),
         receiver04Address=f"{row4_address:06X}", receiver04Hex=row4.hex().upper(),
@@ -105,6 +112,7 @@ def main():
     row_e_values = ", ".join(str(x) for x in bytes.fromhex(data["receiver0EHex"]))
     row_d_values = ", ".join(str(x) for x in bytes.fromhex(data["receiver0DHex"]))
     row9_values = ", ".join(str(x) for x in bytes.fromhex(data["receiver09Hex"]))
+    row6_values = ", ".join(str(x) for x in bytes.fromhex(data["receiver06Hex"]))
     row7_values = ", ".join(str(x) for x in bytes.fromhex(data["receiver07Hex"]))
     row5_values = ", ".join(str(x) for x in bytes.fromhex(data["receiver05Hex"]))
     row4_values = ", ".join(str(x) for x in bytes.fromhex(data["receiver04Hex"]))
@@ -118,6 +126,7 @@ internal static class X3EnemyDamageData
     internal static System.ReadOnlySpan<byte> Receiver03 => [{row3_values}];
     internal static System.ReadOnlySpan<byte> Receiver04 => [{row4_values}];
     internal static System.ReadOnlySpan<byte> Receiver05 => [{row5_values}];
+    internal static System.ReadOnlySpan<byte> Receiver06 => [{row6_values}];
     internal static System.ReadOnlySpan<byte> Receiver07 => [{row7_values}];
     internal static System.ReadOnlySpan<byte> Receiver09 => [{row9_values}];
     internal static System.ReadOnlySpan<byte> Receiver0D => [{row_d_values}];

@@ -4,7 +4,7 @@
 
 X3 USA, SHA-1 `B226F7EC59283B05C1E276E2F433893F45027CAC`. The catalog in
 `MegaEDXCore/Research/mmx3-weapon-scan.json` records the dispatch, the damage
-entry, the track descriptors, 40 calls from 33 reviewed enemy controllers,
+entry, the track descriptors, 41 calls from 34 reviewed enemy controllers,
 eight boss calls, ten projectile calls, five Gravity Well phase writes
 and 49 references for the charged Triad Thunder field.
 `tools/parity/test_sync_studio_research.py` checks each span against the supplied
@@ -22,6 +22,14 @@ image and checks the destination of each four-byte call.
 - $04:CBAA calls $04:CC5C. An overlap jumps from $04:CBB0 to $04:CEDC.
   A reflected shot also ends this scan. A second overlapping shot cannot
   damage the same box on that pass.
+
+## Blady contact timing
+
+At $07:860B the body checks player weapons after animation, before
+player contact and submission. The stored attack column controls the
+next rolling update. Only 00 arms the blades. Airborne updates defer
+deployment and exclude the Triad Thunder field until landing.
+See [Blady](review/X3-Blady.md) for receiver 06 and the defeat paths.
 
 ## Earth Commander contact timing
 

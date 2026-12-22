@@ -16,6 +16,8 @@
   "receiver1AHex": "0101100208040101010301010003800501010101010005800102030201028003020302010100",
   "receiver09Address": "06E725",
   "receiver09Hex": "03051E0912040509090F0105010F0209090F0F0109040F060505090505090F1209091E09067F",
+  "receiver06Address": "06E5F5",
+  "receiver06Hex": "03051E0912040509860F0905010F020909050F1E09040F060505090505090F1209091E09067F",
   "receiver07Address": "06E6D9",
   "receiver07Hex": "0305180812060403800102020003800C04800C010500038002090F010209800C08031F090600",
   "receiver05Address": "06E5CF",
@@ -71,6 +73,16 @@
       "address": "04D00E",
       "bytes": "9BAE0000A9069D0100A9FF9D0200989D0300A90A8501C220853386337B9D3800E2209C040060",
       "interpretation": "Link special attack and receiver without ordinary damage."
+    },
+    {
+      "address": "06E4B1",
+      "bytes": "5001",
+      "interpretation": "Receiver 06 offset, relative to 06E4A5."
+    },
+    {
+      "address": "06E5F5",
+      "bytes": "03051E0912040509860F0905010F020909050F1E09040F060505090505090F1209091E09067F",
+      "interpretation": "Blady. Column 08 dispatches response 86 through 04:D00E."
     },
     {
       "address": "06E4B3",

@@ -1651,6 +1651,7 @@ public partial class CommonEnemyIntegrationTests : IDisposable
     public void BladyRetainsItsNativeFiniteWalkLifetime()
     {
         Prepare(typeof(XSharp.Enemies.X3.Blady));
+        PrepareVictoroidEffects();
         var player = Target();
         player.Origin = (500, 100);
         var actor = (XSharp.Enemies.X3.Blady) Spawn(typeof(XSharp.Enemies.X3.Blady));
@@ -1666,8 +1667,21 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         actor.PreThink();
         actor.DoFrame();
         actor.PostThink();
-        Assert.True(actor.MarkedToRemove);
+        // $07:8664 ends movement at 480, then $07:86DC requests effects
+        // and finally releases the record. Only a weapon kill rolls a drop.
         Assert.Equal((ushort) 0, actor.NativeState.RemainingWalkTicks);
+        Assert.False(actor.MarkedToRemove);
+        var end = actor.Origin;
+        var seed = engine.RNG.Value;
+        StepBladyEntity(actor);
+        Assert.Equal(end, actor.Origin);
+        Assert.False(actor.Visible);
+        Assert.Single(engine.Entities.OfType<X3SmallExplosionEffect>());
+        Assert.Equal(4, engine.Entities.OfType<XSharp.Enemies.X3.X3ShatterPiece>().Count());
+        Assert.Equal(seed, engine.RNG.Value);
+        StepBladyEntity(actor);
+        Assert.True(actor.MarkedToRemove);
+        Assert.Equal(seed, engine.RNG.Value);
     }
     [Theory]
     [InlineData(Direction.RIGHT, 100, -100, 4, 722, -722)]

@@ -106,7 +106,7 @@ See [placement and Tubamail routing](X2-SemanticPlacement.md) for the import rul
 | Actor | Behavior reviewed | Main limits |
 | --- | --- | --- |
 | [Atareeter](X3-Atareeter.md) | Jaw movement, terrain checks, stage 8 map changes and weapon damage. | Package loading, special weapon transfer and debris. |
-| [Blady](X3-Blady.md) | Dust helper at blade deployment, landing, reuse and owner removal. | Render order, pool saturation and death debris. |
+| [Blady](X3-Blady.md) | Receiver 06, grounded deployment, dust, wall probes, defeat effects and drops. | Linked attack, special surfaces and final rendering. |
 | [CarryArm](X3-CarryArm.md) | Stage 01 arena, payloads, capsule requests, camera and input release. | Other placements require explicit binding. Ride timing and effects are unverified. |
 | [Caterkiller](X3-Caterkiller.md) | Wall patrol, dive, twin charges and independent tread animation. | Drill stun, hit feedback and death timing. |
 | [Crablaster](X3-Crablaster.md) | Discharge stage persists across turns before patrol resumes. | The later turn lacks a capture. Pool exhaustion is unverified. |

@@ -142,7 +142,7 @@ entity factory; they are not additional original object-event IDs.
 | Actor | Original event | Movement / attack |
 |---|---|---|
 | Atareeter | `22` | Hop / Horizontal |
-| Blady | `03` | Native rolling, weapon-triggered blade deployment; combat/services pending |
+| Blady | `03` | Rolling, receiver 06, grounded blade deployment, dust, fragments and weapon-dependent drops |
 | CarryArm | `0F` | Fly / None |
 | Caterkiller | `0B` | Crawl / Spread |
 | Crablaster | `11` | Native volley, shell loss, linked discharge and step controller. Terrain and damage adapters pending full parity |

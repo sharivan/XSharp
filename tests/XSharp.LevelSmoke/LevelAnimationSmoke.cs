@@ -1198,6 +1198,45 @@ internal static class LevelAnimationSmoke
         return CheckReceiver03Defeat<XSharp.Enemies.X3.HelitFragment>(engine, body, [10, 11, 12]);
     }
 
+    internal static int RunBlady(BaseEngine engine)
+    {
+        Require(engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && engine.CurrentStage == 3,
+            "Use X3/03 at checkpoint 0.");
+        for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
+        var player = engine.Player;
+        player.GodMode = player.NoClip = true;
+        engine.Camera.FocusOn = null!;
+        engine.NoCameraConstraints = true;
+        // Enter placement 49 from the left. Retain both the native fall and the landing.
+        for (int cx = 2880; cx <= 3120; cx += 8)
+        {
+            engine.Camera.SetOrigin((cx, 2384), false);
+            player.Origin = (3050, 2390);
+            BaseEngine.RunSingleFrame();
+        }
+        var body = engine.Entities.OfType<XSharp.Enemies.X3.Blady>().Single(e => e.Alive);
+        Require(body.Health == 16 && ((IX3WeaponTarget)body).ActiveForTargeting,
+            $"Blady is not ready at event 49, position {body.Origin}.");
+        NativeX3Buster shot = engine.Entities.Create<NativeX3Buster>(new
+        {
+            PlayerOwner = player, WeaponId = (byte)0, OverrideProfile = XSharp.Engine.Players.BusterProfile.X3,
+            InitialDirection = Direction.RIGHT, Origin = body.Hitbox.Center
+        });
+        shot.Spawn();
+        for (int i = 0; i < 12 && body.Health == 16; i++) BaseEngine.RunSingleFrame();
+        Require(body.Health == 13 && !body.NativeState.Deploying, $"Unexpected Blady impact at {body.Origin}: {body.Health} HP.");
+        for (int i = 0; i < 60 && body.Alive && !body.NativeState.Deploying; i++) BaseEngine.RunSingleFrame();
+        Require(body.NativeState.Deploying && body.Landed, $"Blady did not start opening on the floor at {body.Origin}.");
+        var start = body.Origin;
+        var timer = body.NativeState.RemainingWalkTicks;
+        for (int i = 0; i < 60 && !body.NativeState.Deployed; i++) BaseEngine.RunSingleFrame();
+        Require(body.NativeState.Deployed && body.Origin == start - (0, 10) &&
+            body.NativeState.RemainingWalkTicks == timer && body.Hitbox.Width == 42 && body.Hitbox.Height == 44,
+            $"Unexpected blade deployment at {body.Origin}, started at {start}.");
+        Console.WriteLine("PASS X3/03 event 49, Blady HP 16/13, grounded deployment and extended hitbox");
+        return 0;
+    }
+
     internal static int RunEarthCommander(BaseEngine engine)
     {
         Require(engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && engine.CurrentStage == 4,

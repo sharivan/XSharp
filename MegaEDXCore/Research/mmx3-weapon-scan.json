@@ -2,7 +2,7 @@
   "schema": "mmx3-weapon-scan-research-v1",
   "rom_sha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
   "rom_sha256": "65B03268AFAC296330E8FF8D60DD0825879E13ED658B37713C034A3BD074F1D7",
-  "scope": "X3 USA player weapon contact routine, 40 calls in 33 enemy controllers, eight boss body calls, ten boss projectile calls, Triad Thunder receiver flags, Gravity Well inhibition, Helit and Earth Commander contact timing. Each hash covers the listed span of the headerless LoROM.",
+  "scope": "X3 USA player weapon contact routine, 41 calls in 34 enemy controllers, eight boss body calls, ten boss projectile calls, Triad Thunder receiver flags, Gravity Well inhibition, Helit, Earth Commander and Blady contact timing. Each hash covers the listed span of the headerless LoROM.",
   "evidence": [
     "docs/enemies/native/x3-weapon-scan.md",
     "XSharp/Engine/Entities/Enemies/Enemy.cs",
@@ -20,7 +20,11 @@
     "docs/enemies/native/review/X3-EarthCommander.md",
     "XSharp.Enemies.X3/Enemies/Functional/EarthCommander.cs",
     "XSharp.Enemies.X3/Enemies/Functional/EarthCommanderParts.cs",
-    "XSharp.Tests/X3EarthCommanderReviewTests.cs"
+    "XSharp.Tests/X3EarthCommanderReviewTests.cs",
+    "docs/enemies/native/review/X3-Blady.md",
+    "XSharp.Enemies.X3/Enemies/Functional/Blady.cs",
+    "XSharp.Tests/X3BladyReviewTests.cs",
+    "tools/parity/extract_x3_buster_damage.py"
   ],
   "symbols": [
     {
@@ -1219,6 +1223,132 @@
       "encoding": "animation scripts",
       "description": "Assembly 09 selectors 8 and 9 hold poses 25 and 26.",
       "sha256": "C83A046A61C693480D0F960EC81495E47A1237C6DF4CD7BD4963B561FD573EA2"
+    },
+    {
+      "name": "WeaponScan.Blady.BodyContact",
+      "address": "07:860B",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Check weapons after movement and animation using the previous submission.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.Blady.Parameters",
+      "address": "06:E298",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "enemy parameters",
+      "description": "Event 03 supplies receiver 06 and assembly 1C.",
+      "sha256": "C09EC7AD541808BDC5CFAA0F08A16CAF3A3C571B4927EE900CD50C73B37570C4"
+    },
+    {
+      "name": "WeaponScan.Blady.Health",
+      "address": "07:859A",
+      "kind": "Code",
+      "bytes": 8,
+      "encoding": "65816",
+      "description": "Override initial HP with 16 and set contact damage 2.",
+      "sha256": "E21FB115DEA96201BAA20427746458172F0343635D452C3041616BAAB675BA05"
+    },
+    {
+      "name": "WeaponScan.Blady.Receiver06",
+      "address": "06:E5F5",
+      "kind": "Data",
+      "bytes": 38,
+      "encoding": "weapon responses",
+      "description": "Damage for columns 00 through 25. Response 86 links a weapon without direct HP loss.",
+      "sha256": "3F73771062DCBD848EA888BE4518131030B3A0145D90C8543209180C6034EC89"
+    },
+    {
+      "name": "WeaponScan.Blady.Hit",
+      "address": "07:8613",
+      "kind": "Code",
+      "bytes": 15,
+      "encoding": "65816",
+      "description": "Store the nonlethal hit column with bit 7 set, then check the player.",
+      "sha256": "50D0D95875992365A0488A44A80519F27DC7F2671B66FF0F67F06BB4DF1BC35B"
+    },
+    {
+      "name": "WeaponScan.Blady.Airborne",
+      "address": "07:865A",
+      "kind": "Code",
+      "bytes": 10,
+      "encoding": "65816",
+      "description": "Set the Triad field exclusion and enable gravity.",
+      "sha256": "4566FE7E80389C2DCB6CC06B1AF8B9DC0ECADF2BBC2231FBBE2F692CDDBA362D"
+    },
+    {
+      "name": "WeaponScan.Blady.Landed",
+      "address": "07:866D",
+      "kind": "Code",
+      "bytes": 8,
+      "encoding": "65816",
+      "description": "Clear gravity, vertical velocity and the field exclusion on landing.",
+      "sha256": "0D62F3D0AE8506CD6EF1C0C55656BBF97F61097FA26500F8C38D3D04C0367233"
+    },
+    {
+      "name": "WeaponScan.Blady.Deploy",
+      "address": "07:8675",
+      "kind": "Code",
+      "bytes": 34,
+      "encoding": "65816",
+      "description": "Latch column 00, wait for ground and play sound 44 once.",
+      "sha256": "6CD82C11A858F777CA4511BF42496C8B542872674BE0B9B4E81D732620172C14"
+    },
+    {
+      "name": "WeaponScan.Blady.Open",
+      "address": "07:86B4",
+      "kind": "Code",
+      "bytes": 40,
+      "encoding": "65816",
+      "description": "Create dust, start script 04 and accelerate from rest with the expanded hitbox.",
+      "sha256": "80EE6DF6852A7F4746EB4F894AE2D9827585CA042879A53BD29ACAA011E1A3C0"
+    },
+    {
+      "name": "WeaponScan.Blady.Boxes",
+      "address": "06:BC9E",
+      "kind": "Data",
+      "bytes": 28,
+      "encoding": "boxes and 8.8 speeds",
+      "description": "Two paired hitboxes and four signed speed targets.",
+      "sha256": "DA3627A5F70B0CDB836FC7B090F9C8E0E9C3A893AF98E07F7CA4948323317617"
+    },
+    {
+      "name": "WeaponScan.Blady.Retire",
+      "address": "07:8664",
+      "kind": "Code",
+      "bytes": 9,
+      "encoding": "65816",
+      "description": "Timeout or collision queues defeat effects without enabling a drop.",
+      "sha256": "191B8CE147904FC6B4F7690725FDFDCAF925F5189B75F4EAC5E7E6F5FF44974C"
+    },
+    {
+      "name": "WeaponScan.Blady.Defeat",
+      "address": "07:86DC",
+      "kind": "Code",
+      "bytes": 48,
+      "encoding": "65816",
+      "description": "Request explosion, pieces and optional weapon-dependent drop before record release.",
+      "sha256": "8542D8BC2914E997849A9C70247EFF770F5DF187F8602EAE887E1DD824CF86DE"
+    },
+    {
+      "name": "WeaponScan.Blady.Pieces",
+      "address": "07:8717",
+      "kind": "Code",
+      "bytes": 56,
+      "encoding": "65816",
+      "description": "Armed blades add two pieces. Flip only the final two selector 8 requests.",
+      "sha256": "0AC5FF6D9FCD50ABA6A60CCF523A1642CF27C66EDEB4B5CDBD90169DD5BD184B"
+    },
+    {
+      "name": "WeaponScan.Blady.Poses",
+      "address": "3F:8FD2",
+      "kind": "Data",
+      "bytes": 20,
+      "encoding": "animation scripts",
+      "description": "Assembly 1C scripts 6 through 9 hold poses 10 through 13.",
+      "sha256": "B6E6D781FF8CA09E43A1F402762228805D96BECA135B814D8416212ADFB74A3A"
     }
   ]
 }
