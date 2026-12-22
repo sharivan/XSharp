@@ -153,6 +153,56 @@ the initialized versus requested walking state on import. These checks
 cover pose selection and timing. They do not compare rendered pixels
 or certify the full movie.
 
+### X2 dash shot and transition timing
+
+Both horizontal dash controllers select script 19 plus the shooting bias.
+The ground call at `$08:9CBA` precedes the jump, support and release tests.
+The airborne call at `$08:9D59` precedes the obstruction and release tests.
+Both use `$08:B6E7`, which preserves the current countdown when the row
+changes. In the USA revision the ordinary row at `$2F:A614` and the shooting
+row at `$2F:A62A` have identical flag and duration bytes.
+
+| Completed dash updates before firing | Flag | Weapon +3C | Forward, down (px) | Ordinary / firing image at entry |
+| --- | --- | --- | --- | --- |
+| 0 or 1 | 00 | 38 | 29, -3 | 54 / 57 |
+| 2 | 01 | 40 | 29, -3 | 55 / 58 |
+| 3 | 42 | 42 | 29, -3 | 55 / 58 |
+| 4 or more | 83 | 44 | 36, 1 | 56 / 59 |
+| Stop controller | fixed | 46 | 30, -3 | 54 / 57 |
+
+Flags are hexadecimal. The other table values are decimal. The low
+nibble selects the pose. The final entry repeats every two updates.
+The stop controllers use fixed selector `$17` via `$08:B79A` at
+`$08:9DAF` and `$08:9E03`. A stop request still displays the outgoing
+dash image. The first actual stop update uses the recovery row. This
+also applies when the air dash is represented as FALL in the engine.
+
+In the gap capture, frames 609–618 display images 57, 58, 58 and then
+59 through jump preparation. Frame 616 launches with pose 44. In the
+shorter dash starting at 665, the shot and jump at 666 use pose 38 and
+image 57. The next update starts the jump row. The X2DashLaunch tests
+exercise the player with the runtime animation definitions, including
+the request that leaves a platform. The weapon tests cover both facings,
+the two buster paths and special weapon placement after integration.
+The current shared atlas maps both startup images to one pre-dash cell.
+These are script and pose checks, with pixel equivalence still open.
+
+The graphics trace (`player-animation-graphics-events-gap.csv`, frames
+609 and 610) transfers the same bytes beginning at `$2E:9FA0` for
+images 57 and 58. The base assemblies at `$0D:B99D` and `$0D:B9C2`
+differ. Image 58 adds tile 30 at (+2,+8) over the same cell as tile
+22. Its eleven opaque samples do not intersect tile 22's opaque
+samples. The ordinary pair at `$0D:B92A` and `$0D:B94B` adds tiles
+30, 31, 15 and 14. These tile indices are decimal.
+
+A read-only comparison against the existing `Effects.png` pre-dash
+spark finds both complete 8x8 masks for tiles 14 and 15 at (23,140)
+and (28,148), respectively. With that alignment the effect alone
+contains only one of the eleven samples of tile 30 and 50 of 52 for
+tile 31. Compare the combined player, boots and effect before changing
+any crops. A separate spark already exists in the engine, and the
+shooting pair uses a different set of components.
+
 Remaining fidelity work includes reproducing all `$08:CD5E` terrain probes and
 reference correction, connecting every native gun-bearing player pose and
 controller-only BizHawk comparisons across

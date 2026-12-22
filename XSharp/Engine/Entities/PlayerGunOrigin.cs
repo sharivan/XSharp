@@ -49,6 +49,36 @@ public partial class Player
     [XSharp.Serialization.NotSerializable]
     private byte? x2ControllerGunPose;
 
+    [XSharp.Serialization.NotSerializable]
+    private byte? x2ControllerDashPose;
+
+    // $08:9CBA/9D59 read the script before testing Jump, support or release.
+    // $2F:A614 and $2F:A62A both hold flags 0, 1, 2 for 2, 1, 1 updates.
+    // Stop uses fixed selector $17 from its first controller tick.
+    public byte? X2DashGunPose => x2ControllerDashPose ?? ReadX2DashGunPose();
+
+    private byte? ReadX2DashGunPose()
+    {
+        if (Physics is not MegaManX2PhysicsProfile || !Engine.PlayerProfile.UsesLegacyVisualProjection)
+            return null;
+        if (armorAirDashControl is { Active: true, Upward: false })
+            return RecoveringAirDash ? (byte)46 : X2DashPose(16 - ArmorAirDashState.Timer);
+        if (PostDashing)
+            return 46;
+        if (!Dashing)
+            return null;
+        // Direct entry into the sustained state has no startup counter.
+        return DashingOnly && dashFrameCounter == 0 ? (byte)44 : X2DashPose(dashFrameCounter);
+    }
+
+    private static byte X2DashPose(int elapsed) => elapsed switch
+    {
+        <= 1 => 38,
+        2 => 40,
+        3 => 42,
+        _ => 44
+    };
+
     // $08:97D8 samples the walk flag before testing jump, support or direction.
     // The weapon pass uses this phase even if the displayed pose has advanced.
     private byte? ReadX2GroundGunPose()
@@ -124,10 +154,7 @@ public partial class Player
         if (Physics is not MegaManX2PhysicsProfile || !Engine.PlayerProfile.UsesLegacyVisualProjection)
             return null;
         if (X2ContactShot is { } contact) return contact.Pose;
-        if (ArmorAirDashUsesDashPose) return 44;
-        if (state == PlayerState.PRE_DASH) return 40;
-        if (state == PlayerState.DASH) return 44;
-        return x2ControllerGunPose ?? X2GroundGunPose ?? X2AirGunPose();
+        return X2DashGunPose ?? x2ControllerGunPose ?? X2GroundGunPose ?? X2AirGunPose();
     }
 
     internal Vector X2WeaponLaunchOrigin(Vector reserved, Direction direction, byte? pose)
@@ -146,7 +173,7 @@ public partial class Player
         {
             if (X2ContactShot is { } contact)
                 return X2BusterControl.GunOrigin(Origin, contact.Pose, contact.Facing == Direction.RIGHT);
-            if (X2GroundGunPose is byte pose)
+            if ((X2DashGunPose ?? X2GroundGunPose) is byte pose)
                 return X2BusterControl.GunOrigin(Origin, pose, Direction == Direction.RIGHT);
             var direction=WallSliding?Direction.Oposite():Direction;
             if(TryGetAirborneGunOrigin(direction,out var gun))return gun;

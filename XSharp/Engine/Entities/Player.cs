@@ -111,7 +111,16 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
         spriteSheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource("Sprites.X.X[small].png");
         spriteSheet.CurrentPalette = palette;
+        AddPlayerSequences(spriteSheet);
+        if (Engine.AssetExistsForPrecache("Capsules/X3/ArmorCapsulePalettesX3.json"))
+            XSharp.Engine.Players.X3CapsulePalettes.Precache(Engine);
+        Engine.PrecachePlayerArmorGraphics(spriteSheet, palette);
+        Engine.PrecachePlayerTechniquesForEntity();
+        spriteSheet.ReleaseCurrentTexture();
+    }
 
+    internal static void AddPlayerSequences(SpriteSheet spriteSheet)
+    {
         var sequence = spriteSheet.AddFrameSquence("Spawn");
         sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
         sequence.Hitbox = HITBOX;
@@ -384,12 +393,6 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         sequence.AddFrame(417, 342, 9, 9, 8, false, OriginPosition.CENTER);
         sequence.AddFrame(429, 341, 11, 11, 8, true, OriginPosition.CENTER);
         sequence.AddFrame(443, 339, 15, 15, 8, false, OriginPosition.CENTER);
-
-        if (Engine.AssetExistsForPrecache("Capsules/X3/ArmorCapsulePalettesX3.json"))
-            XSharp.Engine.Players.X3CapsulePalettes.Precache(Engine);
-        Engine.PrecachePlayerArmorGraphics(spriteSheet, palette);
-        Engine.PrecachePlayerTechniquesForEntity();
-        spriteSheet.ReleaseCurrentTexture();
     }
     #endregion
 
@@ -1734,7 +1737,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     protected override void OnThink()
     {
         if (!Engine.Paused)
+        {
             x1RequestImage = null;
+            x2DashRequestPose = null;
+        }
         protectedDuringActorPass = startedRecoilProtection = false;
         if (X1VictoryActive)
         {
@@ -1891,16 +1897,19 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 x1ControllerGunPose = null;
                 UpdateX1ChargeEffects();
             }
-            else if (Physics is MegaManX2PhysicsProfile && UsesNativeCharge && Engine.SelectedSpecialWeapon == null)
+            else if (Physics is MegaManX2PhysicsProfile && (Engine.SelectedSpecialWeapon is { } weapon
+                ? weapon.ChargeGame == Content.OriginalGame.X2
+                : UsesNativeCharge || Engine.PlayerBuster is Players.MegaManX2BusterProfile))
             {
                 // $08:9602 runs $08:BBD1 before dispatching the outgoing
-                // ground action. Losing support consumes no movement, but
-                // the charge clock still sees this update's fire input.
+                // ground action. $08:9CBA fires before $08:9CCF requests a
+                // fall, including the base buster and special weapons.
                 UpdateWeaponInput();
                 UpdateBusterChargeEffects();
             }
             if (Dashing)
             {
+                x2DashRequestPose = ReadX2DashGunPose();
                 // $08:9CD5 calls dash-effect cleanup before requesting $08/00.
                 SpriteEffect spark = dashSparkEffect;
                 spark?.KillOnNextFrame();
@@ -1989,6 +1998,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             var controllerGunPose = GetX1ControllerGunPose();
             var x2AirPose = X2AirGunPose();
             var x2GroundPose = ReadX2GroundGunPose();
+            var x2DashPose = ReadX2DashGunPose();
             var x2Contact = ReadX2ContactShot();
             frameCounter++;
             // X2 $08:96FB decrements $4F only in idle control.
@@ -2826,6 +2836,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             x1ControllerGunPose = controllerGunPose;
             x2ControllerGunPose = x2AirPose;
             x2ControllerGroundPose = x2GroundPose;
+            x2ControllerDashPose = x2DashPose;
+            if (!Dashing && (PostDashing || NormalJumping || Falling || Standing || WalkingOnly))
+                x2DashRequestPose = x2DashPose;
             // $08:97BA selects the entry row before the first fire request.
             if (Physics is MegaManX2PhysicsProfile && UsesOriginalWalkClock && WalkingOnly &&
                 !initializeWalkingAfterTransition && x1WalkGunRemaining == 0)
@@ -2833,6 +2846,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             x2ControllerContact = x2Contact;
             UpdateWeaponInput();
             x2ControllerContact = null;
+            x2ControllerDashPose = null;
             x2ControllerGroundPose = null;
             x2ControllerGunPose = null;
             x1ControllerGunPose = null;

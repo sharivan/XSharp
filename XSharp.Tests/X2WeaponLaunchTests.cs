@@ -151,6 +151,181 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(substate == 2 ? 0 : 1, player.WalkingPresentationIndex);
     }
 
+    private void UsePlayerAnimationTable()
+    {
+        var sheet = new Sheet();
+        Player.AddPlayerSequences(sheet);
+        var sheets = (List<SpriteSheet>)typeof(BaseEngine).GetField("spriteSheets",
+            BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
+        sheets[0] = sheet;
+    }
+
+    [Theory]
+    [InlineData(0, 38)]
+    [InlineData(1, 38)]
+    [InlineData(2, 40)]
+    [InlineData(3, 42)]
+    [InlineData(4, 44)]
+    [InlineData(7, 44)]
+    public void X2DashLaunchGroundUsesTheIncomingScriptFlag(int age, byte expected)
+    {
+        UsePlayerAnimationTable();
+        List<byte?> poses = [];
+        ObserveWeaponRequestsWithoutAllocatingEntities(p => poses.Add(p.CaptureX2GunPose()));
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2);
+        player.Direction = Direction.RIGHT;
+        player.Tick(Keys.NONE);
+        var start = player.Origin;
+        for (int i = 0; i <= age; i++)
+            player.Tick(Keys.DASH | (i == age ? Keys.SHOT : Keys.NONE), true);
+        Assert.True(player.Dashing && player.Shooting);
+        Assert.Equal(start.X + (age + 1) * player.Physics.DashSpeed, player.Origin.X);
+        Assert.Equal(player.Physics.DashSpeed, player.Velocity.X);
+        Assert.Equal(expected, Assert.Single(poses));
+    }
+
+    [Theory]
+    [InlineData(0, 38)]
+    [InlineData(1, 38)]
+    [InlineData(2, 40)]
+    [InlineData(3, 42)]
+    [InlineData(4, 44)]
+    [InlineData(16, 44)]
+    [InlineData(17, 46)]
+    [InlineData(24, 46)]
+    public void X2DashLaunchAirUsesDashAndStopBeforeTheFallProjection(int age, byte expected)
+    {
+        UsePlayerAnimationTable();
+        PrepareX2Boots();
+        List<byte?> poses = [];
+        ObserveWeaponRequestsWithoutAllocatingEntities(p => poses.Add(p.CaptureX2GunPose()));
+        var player = CapturePlayer();
+        player.ApplyConsolePhysics(engine.PlayerPhysics);
+        player.Origin = (128, 110);
+        player.ClearFloorContact();
+        player.Fall();
+        player.Direction = Direction.LEFT;
+        for (int i = 0; i < age; i++)
+            player.Tick(Keys.DASH, true);
+        player.Tick(Keys.DASH | Keys.SHOT, true);
+        Assert.Equal(expected, Assert.Single(poses));
+        Assert.Equal(Direction.LEFT, player.Direction);
+        Assert.Equal(age < 3 ? "ShootPreDashing" : age < 17 ? "ShootDashing" : "ShootPostDashing",
+            player.HorizontalDashSequence);
+    }
+
+    [Theory]
+    [InlineData(1, Keys.DASH | Keys.JUMP, 38)]
+    [InlineData(3, Keys.NONE, 42)]
+    [InlineData(7, Keys.NONE, 44)]
+    public void X2DashLaunchSamplesBeforeJumpOrRelease(int age, Keys next, byte expected)
+    {
+        UsePlayerAnimationTable();
+        List<byte?> poses = [];
+        ObserveWeaponRequestsWithoutAllocatingEntities(p => poses.Add(p.CaptureX2GunPose()));
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2);
+        player.Direction = Direction.RIGHT;
+        player.Tick(Keys.NONE);
+        for (int i = 0; i < age; i++)
+            player.Tick(Keys.DASH, true);
+        player.Tick(next | Keys.SHOT, true);
+        Assert.Equal(expected, Assert.Single(poses));
+        if (next == Keys.NONE)
+        {
+            Assert.True(player.PostDashing);
+            Assert.Equal((byte)46, player.CaptureX2GunPose());
+        }
+        else
+        {
+            Assert.True(player.NormalJumping);
+            Assert.Equal(-player.Physics.JumpSpeed, player.Velocity.Y);
+            Assert.Equal((byte)57, player.X2DashPresentation?.Image);
+            Assert.Equal("ShootPreDashing", player.HorizontalDashSequence);
+        }
+    }
+
+    [Fact]
+    public void X2DashLaunchTracksTheRecordedShootingRowThroughJumpPreparation()
+    {
+        UsePlayerAnimationTable();
+        List<byte?> poses = [];
+        ObserveWeaponRequestsWithoutAllocatingEntities(p => poses.Add(p.CaptureX2GunPose()));
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2);
+        player.Direction = Direction.RIGHT;
+        player.Tick(Keys.SHOT, true);
+        poses.Clear();
+        var rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "player-animation-control-gap.csv"))
+            .Skip(1).Select(line => line.Split(',')).Where(r => int.Parse(r[0]) is >= 609 and <= 618).ToArray();
+        Assert.Equal(10, rows.Length);
+        foreach (var row in rows)
+        {
+            int frame = int.Parse(row[0]);
+            var input = Keys.DASH | (frame == 616 ? Keys.SHOT : Keys.NONE) | (frame == 618 ? Keys.JUMP : Keys.NONE);
+            player.Tick(input, true);
+            Assert.Equal((PlayerState)int.Parse(row[2]), player.State);
+            Assert.Equal(byte.Parse(row[15]), player.X2DashPresentation?.Image);
+            Assert.Equal(row[15] == "59" ? "ShootDashing" : "ShootPreDashing", player.HorizontalDashSequence);
+            Assert.Equal(FixedSingle.FromSubpixels(int.Parse(row[4])), player.Velocity.Y);
+        }
+        Assert.Equal((byte)44, Assert.Single(poses));
+        player.Tick(Keys.JUMP, true);
+        Assert.Null(player.HorizontalDashSequence);
+        Assert.NotNull(player.AirPresentation);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X2DashLaunchStopRequestKeepsTheOutgoingImageForOneUpdate(bool airborne)
+    {
+        UsePlayerAnimationTable();
+        if (airborne)
+            PrepareX2Boots();
+        List<byte?> poses = [];
+        ObserveWeaponRequestsWithoutAllocatingEntities(p => poses.Add(p.CaptureX2GunPose()));
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2);
+        if (airborne)
+        {
+            player.Origin = (128, 110);
+            player.ClearFloorContact();
+            player.Fall();
+        }
+        player.Direction = Direction.RIGHT;
+        player.Tick(Keys.NONE, true);
+        for (int i = 0; i < 6; i++)
+            player.Tick(Keys.DASH, true);
+        player.Tick(Keys.SHOT, true);
+        Assert.Equal((byte)44, Assert.Single(poses));
+        Assert.Equal("ShootDashing", player.HorizontalDashSequence);
+        player.Tick(Keys.NONE, true);
+        Assert.Equal("ShootPostDashing", player.HorizontalDashSequence);
+    }
+
+    [Theory]
+    [InlineData(BaseEngine.SpeedBurnerWeaponId)]
+    [InlineData(BaseEngine.StrikeChainWeaponId)]
+    [InlineData(BaseEngine.SpinWheelWeaponId)]
+    [InlineData(null)]
+    public void X2DashLaunchConsumesWeaponBeforeSupportLoss(string? id)
+    {
+        var player = PrepareX2Launch(id ?? BaseEngine.SpeedBurnerWeaponId);
+        if (id == null) Assert.True(engine.TrySelectWeapon(null!));
+        player.Dash(Direction.RIGHT, 9);
+        player.ClearFloorContact();
+        var start = player.Origin;
+        player.Velocity = (player.Physics.DashSpeed, 0);
+        player.PushKeys(Keys.DASH);
+        Assert.False(player.Landed);
+        player.Tick(Keys.DASH | Keys.SHOT, true);
+        Assert.True(player.Falling);
+        Assert.Equal(start, player.Origin);
+        var shot = Assert.Single(engine.Entities.OfType<Weapon>(), w => !w.MarkedToRemove);
+        Assert.Equal("ShootDashing", player.HorizontalDashSequence);
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        Assert.Equal(start + (36, 1), shot.Origin);
+    }
+
     private Probe PrepareX2Launch(string weapon, bool bounded = true)
     {
         var player = PrepareX2WeaponSlots(bounded, weapon);
@@ -261,6 +436,11 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Theory]
+    [InlineData(PlayerState.PRE_DASH, 1, 38, false, 29, -3)]
+    [InlineData(PlayerState.PRE_DASH, 2, 40, false, 29, -3)]
+    [InlineData(PlayerState.DASH, 3, 42, false, 29, -3)]
+    [InlineData(PlayerState.DASH, 4, 44, false, 36, 1)]
+    [InlineData(PlayerState.POST_DASH, 0, 46, false, 30, -3)]
     [InlineData(PlayerState.WALL_SLIDE, 0, 48, false, 18, -9)]
     [InlineData(PlayerState.WALL_SLIDE, 4, 48, false, 18, -9)]
     [InlineData(PlayerState.WALL_SLIDE, 5, 48, true, 18, -9)]
@@ -285,6 +465,7 @@ public sealed partial class LadderGapPhysicsTests
             void Prepare()
             {
                 player.SetFiringPose(state, side, 0);
+                typeof(Player).GetField("dashFrameCounter", flags)!.SetValue(player, age);
                 typeof(Player).GetField("wallSlideFrameCounter", flags)!.SetValue(player, age);
                 typeof(Player).GetField("wallJumpFrameCounter", flags)!.SetValue(player, age);
                 typeof(Player).GetProperty(nameof(Player.WallJumping))!.SetValue(player, state == PlayerState.WALL_JUMP);

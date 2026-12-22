@@ -30,6 +30,32 @@ public partial class Player
         set => base.Palette = value;
     }
 
+    // On a jump or stop request X2 exits before advancing the script.
+    // The following controller initializes its own image on the next update.
+    private byte? x2DashRequestPose;
+
+    internal (byte Image, string Sequence)? X2DashPresentation
+    {
+        get
+        {
+            if (Physics is not MegaManX2PhysicsProfile || !Engine.PlayerProfile.UsesLegacyVisualProjection ||
+                TakingDamage || Dying || CrossingBossDoor || NoClip || WallSliding || WallJumping)
+                return null;
+            var pose = x2DashRequestPose ?? ReadX2DashGunPose();
+            if (pose == null)
+                return null;
+            // $2F:A614/A62A, plus the fixed recovery rows at A622/A638.
+            int offset = pose switch { 40 or 42 => 1, 44 => 2, _ => 0 };
+            string sequence = pose switch
+            {
+                46 => Shooting ? "ShootPostDashing" : "PostDashing",
+                44 => Shooting ? "ShootDashing" : "Dashing",
+                _ => Shooting ? "ShootPreDashing" : "PreDashing"
+            };
+            return ((byte)((Shooting ? 57 : 54) + offset), sequence);
+        }
+    }
+
     // The airborne controller keeps FALL for physics. Its own clock selects the
     // rendered row, including the tick which exits recovery. X3 $3F:D03E/D06C
     // and $3F:D066/D096. Both startup images share the atlas's pre-dash cell.
@@ -37,6 +63,8 @@ public partial class Player
     {
         get
         {
+            if (X2DashPresentation is { } x2)
+                return x2.Sequence;
             if (armorAirDashControl == null || armorAirDashControl.Upward ||
                 !(armorAirDashMotionPrepared || armorAirDashControl.Active))
                 return null;
