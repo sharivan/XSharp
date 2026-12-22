@@ -212,7 +212,7 @@ public class SpriteCollider
 
     public bool TouchingNonLethalSpikeRight => BlockedRight && RightMaskFlags.IsNonLethalSpike();
 
-    public bool LandedOnBlock => DownMaskFlags.IsBlock();
+    public bool LandedOnBlock => DownMaskFlags.IsBlock() || (DownMaskFlags & CollisionFlags.MUD) != 0;
 
     public bool LandedOnLethalSpike => DownMaskFlags.IsLethalSpike() && !DownMaskFlags.IsBlock() && !DownMaskFlags.IsTopLadder();
 

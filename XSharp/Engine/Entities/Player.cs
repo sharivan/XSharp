@@ -1441,6 +1441,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         pendingFrozenRecoil = null;
         CapturePhysics(Engine.PlayerPhysics);
         base.OnSpawn();
+        iceSlopeSpeed = iceFloorSpeed = 0;
 
         spawning = true;
         spawnCollisionUpdatesRemaining = SpawnCollisionDelay;
@@ -3782,7 +3783,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // X1's wait action retains the landing coordinate until movement resumes.
         capsuleFloorPosition != Origin &&
         base.AutoAdjustOnTheFloorDuringPhysics && !(Physics.UseOriginalLadderTiming && TopLadderClimbing) &&
-        !HasSlopeSupportForFloorAdjustment;
+        !HasSlopeSupportForFloorAdjustment && !SinkingInMud;
 
     protected override bool ClearHorizontalVelocityOnBlockedMotion =>
         // Wind can push an idle request against a wall without consuming
@@ -3876,6 +3877,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         base.DoPhysics();
         if (Origin == before && RequestedPhysicsOrigin == before)
             ResolveRestingSlopeSupport();
+        ApplyFloorMotion(before);
         x1GunBeforeLanding = fallingBeforeMove && RequestedPhysicsOrigin.Y > before.Y &&
             RequestedPhysicsOrigin.Y > Origin.Y;
         armMotionIntegrated = true;

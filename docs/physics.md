@@ -116,7 +116,33 @@ This native integration probe explicitly loads X1 Chill Penguin geometry/resourc
 
 User-recorded BizHawk X2 movies now supply additional original-runtime evidence. The X2 profile also prepares wall-kick speed on update 6 and preserves the original exit-substate pause. Three final-ladder clips compare 48 vertical position/speed observations in the production player/collision code without video or audio devices. Continuous `Gap Jumps` playback now runs all 4,186 inputs on the ROM-loaded Sponge stage. It exposed and corrected a stored-speed walking-transition mismatch and unwanted horizontal movement on the ground-jump preparation update. `PreserveWalkingTransitionVelocity` pauses transition displacement while retaining the old walking speed; X2 ground-jump preparation clears VX and pauses both axes. The current exact X/Y/VX/VY prefix reaches frame 103; landing/contact behavior still diverges from frame 104. See [movie calibration](physics-movies.md) for capture commands, provenance, the RUNASADMIN-free portable workflow and precise coverage limits.
 
-Remaining physics work includes horizontal start/stop and reversal timing, dash transitions, full wall-jump/contact equivalence, the intermittent ladder-gap failure, slopes, water, ladders, ice/conveyors and controlled traces for X1/X3. Each needs its own original-runtime evidence and regression coverage.
+## Player terrain motion
+
+The live collision bytes drive [surface motion](../XSharp/Engine/Entities/PlayerTerrainMotion.cs).
+No stage-name checks or exported-level overrides are required. The feet sample
+the centre, left and right in order. The original floor dispatch tables are
+X1 USA $84:961C, X2 USA $08:D1AA and X3 USA $04:C553.
+
+| Material (hex) | Behavior and original evidence |
+| --- | --- |
+| 37, 38 | After floor contact, move left or right by 128/256 pixel. See $84:98FA, $08:D557 and $04:C92A. Flame Mammoth changes the floor maps, so the boss must not apply a second push. |
+| 45..48, 49..4C | Quarter slopes move one pixel downhill. See the bit 6 checks at $84:97B1 and $84:97FA. |
+| 81..8C | Downhill drift has its own signed speed, with a four-pixel cap and 8/256 drag. See $08:D2BA, $08:C624, $04:C677 and $04:B876. B9 and BA support the upper slopes. |
+| BB | The X3 level ice handler $04:C5EB retains speed after releasing movement. $04:B8AC uses the carry of the integer position difference. The same surface behavior is available with any player preset. |
+| 11 | The mud floor adds 32/256 pixel down at $84:992C, $08:D589 and $04:C95C. X1 $84:93FF halves integer side motion, rounding toward the previous pixel and keeping fractions. |
+
+The exported levels use flat belts in X1/04 and 11 and X3/01, 03, 06 and 07.
+X1/04 also uses inclined belts. X2/06 uses icy inclines. X3/02 and 14 use
+icy inclines and level ice. X1/02 has 158 mud placements. These counts
+describe layout cells, including cells that may not be reachable.
+
+`PlayerTerrainMotionTests` runs the player against controlled terrain with
+fractional starting coordinates. It covers wall stops, jumping, signed
+displacements, ice deceleration, mud side resistance and the solid floor
+beneath mud. Mixed edges, side contacts during a dash and frame-exact
+playback on the original maps still require independent comparison.
+
+Remaining physics work includes horizontal start/stop and reversal timing, dash transitions, full wall-jump/contact equivalence, the intermittent ladder-gap failure, slopes, water, ladders, surface transitions and controlled traces for X1/X3. Each needs its own original-runtime evidence and regression coverage.
 
 The [X2 flat-floor analysis](physics-flat-floor.md) records the next contact milestone. `DeferFlatFloorContact` preserves the original collision-produced Y fraction and delays the grounded controller transition until the following update, using Sprite's existing serialized landing latch. The complete `Gap Jumps` comparison now matches through frame 121; wall contact diverges at 122/123. Original ROM write callbacks, an early/late Jump control pair, fractional-boundary tests and a 20-update pending-contact state replay validate this correction. Other contact types and complete movie parity remain open.
 

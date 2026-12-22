@@ -217,14 +217,6 @@ public sealed class Mammoth : Boss, IMammothFrame, ICameraShakeSource
             var target = player.MountedVehicle ?? player;
             if (IntersectsHitboxes(target)) Hurt(target, ContactDamage);
         }
-        if (!player.NoClip && !player.EncounterHeld && player.Landed &&
-            player.Origin.X >= roomLeft + 16 && player.Origin.X < roomLeft + 352 &&
-            player.Origin.Y >= floorY - 32 && player.Origin.Y < floorY)
-        {
-            var surface = Engine.World.ForegroundLayout.GetMapFrom(new Vector(player.Origin.X, floorY) + Consts.WORLD_OFFSET);
-            if (surface?.CollisionData is CollisionData.RIGHT_CONVEYOR or CollisionData.LEFT_CONVEYOR)
-                player.AddExternalVelocity(Offset(surface.CollisionData == CollisionData.RIGHT_CONVEYOR ? 128 : -128, 0));
-        }
     }
 
     private void ReleaseStun()

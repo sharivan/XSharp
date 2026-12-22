@@ -14,6 +14,7 @@ public enum CollisionFlags
     SHIFT1 = 32, // used to detect if spike is non lethal, ladder is top ladder, water is water surface or conveyor is left conveyor
     SHIFT2 = 64, // used to detect if a wall is unclimbable
     SHIFT3 = 128, // used to detect if a floor or wall is slippery
+    MUD = 512,
     SHIFT4 = 256, // used to detect if is conveyor
 
     LETHAL_SPIKE = SPIKE,
@@ -56,7 +57,7 @@ public static class CollisionFlagsExtensions
                 || flags.HasAll(CollisionFlags.SPIKE)
                 || flags.HasAll(CollisionFlags.CONVEYOR)
                 || ((direction & Direction.LEFT) != 0 || (direction & Direction.RIGHT) != 0) && flags.IsSlope() // TODO : Check if slopes must be really checked here too
-                || (direction & Direction.DOWN) != 0 && (flags.IsTopLadder() || flags.IsSlope())
+                || (direction & Direction.DOWN) != 0 && (flags.IsTopLadder() || flags.IsSlope() || flags.HasAll(CollisionFlags.MUD))
             );
     }
 

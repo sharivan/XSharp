@@ -98,6 +98,7 @@ public enum CollisionData
     SLIPPERY_SLOPE_8_12 = 0x8A,
     SLIPPERY_SLOPE_4_8 = 0x8B,
     SLIPPERY_SLOPE_0_4 = 0x8C,
+    SLIPPERY_UP_SLOPE_BASE = 0xB9,
     SLIPPERY_SLOPE_BASE = 0xBA,
     SLIPPERY_BORDER_FLOOR = 0xBB,
     SLIPPERY_FLOOR = 0xBE
@@ -113,6 +114,7 @@ public static class CollisionDataExtensions
             ? CollisionFlags.SLOPE
             : collisionData switch
             {
+                CollisionData.MUD or CollisionData.TOP_MUD => CollisionFlags.MUD,
                 CollisionData.WATER => CollisionFlags.WATER,
                 CollisionData.WATER_SURFACE => CollisionFlags.WATER_SURFACE,
                 CollisionData.LADDER => CollisionFlags.LADDER,
@@ -125,8 +127,7 @@ public static class CollisionDataExtensions
     {
         return collisionData switch
         {
-            CollisionData.MUD => true,
-            CollisionData.TOP_MUD => true,
+            CollisionData.SLIPPERY_UP_SLOPE_BASE => true,
             CollisionData.LAVA => true,
             CollisionData.SOLID2 => true,
             CollisionData.SOLID3 => true,
@@ -149,7 +150,7 @@ public static class CollisionDataExtensions
 
     public static bool IsSolid(this CollisionData collisionData)
     {
-        return collisionData.IsSolidBlock() || collisionData.IsSlope();
+        return collisionData.IsSolidBlock() || collisionData.IsSlope() || collisionData.IsMud();
     }
 
     public static bool IsMud(this CollisionData collisionData)
@@ -169,6 +170,7 @@ public static class CollisionDataExtensions
             CollisionData.SLIPPERY_SLOPE_BASE => true,
             CollisionData.SLIPPERY_BORDER_FLOOR => true,
             CollisionData.SLIPPERY_FLOOR => true,
+            CollisionData.SLIPPERY_UP_SLOPE_BASE => true,
             _ => false,
         };
     }

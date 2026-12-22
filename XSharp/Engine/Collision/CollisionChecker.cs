@@ -140,6 +140,11 @@ public abstract class CollisionChecker
                     break;
             }
         }
+        else if (collisionData.IsMud() && (ignore & CollisionFlags.MUD) == 0)
+        {
+            placements?.Add(new CollisionPlacement(collisionData, box));
+            result = CollisionFlags.MUD;
+        }
         else if (collisionData == CollisionData.LADDER && !ignore.IsBottomLadder())
         {
             placements?.Add(new CollisionPlacement(collisionData, box));

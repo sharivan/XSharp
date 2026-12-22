@@ -65,7 +65,7 @@ public partial class Player
             var point = new Vector((rear + dx).Floor(), collider.Box.Bottom.Floor() + reach);
             var surface = Engine.World.ForegroundLayout.GetMapFrom(point)?.CollisionData;
             var distance = GetMapBoundingBox(GetMapCellFromPos(point)).Top - collider.Box.Bottom.Floor();
-            if (surface is CollisionData.DOWN_SLOPE_BASE or CollisionData.UP_SLOPE_BASE or CollisionData.SLIPPERY_SLOPE_BASE &&
+            if (surface is CollisionData.DOWN_SLOPE_BASE or CollisionData.UP_SLOPE_BASE or CollisionData.SLIPPERY_UP_SLOPE_BASE or CollisionData.SLIPPERY_SLOPE_BASE &&
                 distance > 0 && distance <= reach)
             {
                 motion = (dx, distance);
@@ -102,7 +102,7 @@ public partial class Player
         int reach = collider.Underwater ? 6 : 4;
         var point = new Vector((collider.Box.Origin.X + dx).Floor(), collider.Box.Bottom.Floor() + reach);
         var map = Engine.World.ForegroundLayout.GetMapFrom(point);
-        if (map?.CollisionData is CollisionData.UP_SLOPE_BASE or CollisionData.DOWN_SLOPE_BASE or CollisionData.SLIPPERY_SLOPE_BASE)
+        if (map?.CollisionData is CollisionData.UP_SLOPE_BASE or CollisionData.DOWN_SLOPE_BASE or CollisionData.SLIPPERY_UP_SLOPE_BASE or CollisionData.SLIPPERY_SLOPE_BASE)
         {
             point -= (0, MAP_SIZE);
             map = Engine.World.ForegroundLayout.GetMapFrom(point);
