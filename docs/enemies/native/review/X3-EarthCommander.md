@@ -26,7 +26,36 @@ projectile-source.json entry for projectile 04.
   sound order and cadence, rotor loss, landing, timeout and owner cleanup.
   ReviewedNativeSoundTests additionally exercises rejected allocation.
 
-Engine terrain resolution, projectile allocation pressure, weapon-specific
-damage, special hit effects, debris, drop selection, and exact collision or
-draw ordering are adapters or remain unverified. Failure to allocate the
-rotor leaves flight active. No runtime or whole-scene parity claim.
+## Shared projectile slots
+
+With original slots enabled, the rotor and arcs compete for the same eight
+records at $1318 as other enemy projectiles. $07:9CB4 and $07:9D19 call
+$02:D8DE independently. A pair can therefore emit only its mirrored member.
+The first pass initializes without submitting. $07:9BE3 copies integer
+coordinates every flying tick and leaves the rotor fractions intact.
+$04:ED4F instead projects both full fixed-point coordinates for an arc.
+
+The rotor uses the 32-pixel submission boundary inside the 64-pixel
+range check. Failed submission or owner loss leads to silent release.
+Lethal damage keeps the record occupied during the first death pass
+($04:EBD2, blast and sound 23), then releases it on the second. The
+body sees mode 4 before that release and can request its rotating pair
+while the old rotor still consumes a slot. The damage extractor reads
+receiver 03 at $06:E583. Column 08 dispatches $04:D00E without direct
+damage. Its attack linkage remains outside the ordinary HP calculation.
+
+$04:ECB0 sets mode 4 on pass seven or after flight ends but returns to
+$04:EC7E for the last projection and submission. The next pass frees
+the record. $04:ECDA seeds the opposite facing, so rotating arcs flip
+horizontally on their first active update and track later turns. Only
+variant 81 also flips vertically. The tests cover zero through three
+free records, retained fractions, contact gating, opposite facing,
+expiry, damage selection and both rotor removal paths.
+
+No stale pointer is followed when the initial rotor request fails.
+The managed body keeps flying. The original leaves +3C untouched in
+this case, so the effect of earlier occupants remains unverified.
+The owner submission check for arcs uses the camera window as an
+approximation. Rotating collision geometry, special attack linkage,
+debris, terrain, drops and exact live ordering still require review.
+No whole-scene parity claim.

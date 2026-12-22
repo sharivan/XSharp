@@ -87,6 +87,9 @@ public sealed class EarthCommanderRotor : EarthCommanderSprite, INativeProjectil
 {
     public OriginalGame ProjectileGame => OriginalGame.X3;
     public byte NativeProjectileId => 3;
+    public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
+    private bool retiring, pendingExplosion;
+    internal bool Detached => retiring || pendingExplosion;
     public EntityReference<EarthCommander> Owner { get; set; }
 
     [Precache]
@@ -95,21 +98,65 @@ public sealed class EarthCommanderRotor : EarthCommanderSprite, INativeProjectil
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        retiring = pendingExplosion = false;
+        if (CameraEventSlotAddress != 0) Visible = CheckTouchingEntities = false;
+        KillOnOffscreen = CameraEventSlotAddress == 0;
         ContactDamage = 0;
         Health = 12;
         if (Owner?.Target is { } body) Direction = body.Direction;
         Pose(1);
     }
 
+    // $07:9BE3 copies only +05 and +08. The rotor retains its own +04/+07.
+    internal void FollowBody(Vector origin)
+    {
+        Origin = CameraEventSlotAddress == 0 ? origin : origin.RoundToFloor() + (Origin - Origin.RoundToFloor());
+    }
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
+    {
+        if (damage > 0 && attacker is INativeWeaponAttack
+            { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X3, NativeWeaponIndex: var column } &&
+            column < X3EnemyDamageData.Receiver03.Length)
+        {
+            // $04:D00E links the special attack to its receiver without subtracting HP.
+            byte value = X3EnemyDamageData.Receiver03[column];
+            return value == 0x82 ? 0 : value;
+        }
+        return base.GetWeaponDamage(attacker, damage);
+    }
+
+    protected override bool OnBreak()
+    {
+        if (CameraEventSlotAddress == 0) return base.OnBreak();
+        if (!Detached)
+        {
+            pendingExplosion = true;
+            HitResponse = HitResponse.IGNORE;
+            Visible = CheckTouchingEntities = false;
+        }
+        return false;
+    }
+
     protected override void UpdateController()
     {
-        if (Owner?.Target is not { Alive: true, MarkedToRemove: false } body)
+        if (!X3ProjectileSlots.BeginPass(this, CameraEventSlotAddress, retiring)) return;
+        if (pendingExplosion)
         {
-            Kill();
+            // $04:EBD2 queues the explosion one dispatch before releasing the record.
+            OnExplode();
+            retiring = true;
             return;
         }
-        Origin = body.Origin;
         AdvancePose();
+        if (Owner?.Target is not { Alive: true, MarkedToRemove: false } body ||
+            CameraEventSlotAddress != 0 && !X3ProjectileSlots.InDrawWindow(Origin))
+        {
+            X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
+            return;
+        }
+        if (CameraEventSlotAddress == 0) Origin = body.Origin;
+        else CheckTouchingEntities = true; // $04:CB74 reads the last submission flag.
     }
 
     protected override Box GetHitbox() => new(-12, -16, 24, 8);
@@ -122,6 +169,8 @@ public sealed class EarthCommanderArc : EarthCommanderSprite, INativeProjectileC
 {
     public OriginalGame ProjectileGame => OriginalGame.X3;
     public byte NativeProjectileId => 4;
+    public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
+    private bool retiring;
     public EntityReference<EarthCommander> Owner { get; set; }
     public bool Mirrored { get; set; }
     public bool Rotating { get; set; }
@@ -133,6 +182,9 @@ public sealed class EarthCommanderArc : EarthCommanderSprite, INativeProjectileC
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        retiring = false;
+        if (CameraEventSlotAddress != 0) Visible = CheckTouchingEntities = false;
+        KillOnOffscreen = CameraEventSlotAddress == 0;
         Health = 1;
         HitResponse = HitResponse.IGNORE;
         ContactDamage = 3;
@@ -144,22 +196,37 @@ public sealed class EarthCommanderArc : EarthCommanderSprite, INativeProjectileC
         Pose(Rotating ? 4 + segment : 3);
     }
 
-    private void Face(Direction facing)
+    private void Face(Direction facing, bool invert = false)
     {
-        Direction = Mirrored ? (facing == Direction.RIGHT ? Direction.LEFT : Direction.RIGHT) : facing;
+        Direction = Mirrored != invert ? (facing == Direction.RIGHT ? Direction.LEFT : Direction.RIGHT) : facing;
     }
 
     protected override void UpdateController()
     {
+        if (!X3ProjectileSlots.BeginPass(this, CameraEventSlotAddress, retiring)) return;
+        bool native = CameraEventSlotAddress != 0;
         if (Owner?.Target is not { Alive: true, MarkedToRemove: false } body ||
-            !Rotating && (!body.Flying || --remaining == 0))
+            native && !X3ProjectileSlots.InDrawWindow(body.Origin))
         {
-            Kill();
+            X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
             return;
+        }
+        // $04:ECB0 writes mode 4 but returns to $04:EC7E for one last
+        // projection, contact and submission. $04:ECD5 frees on the next pass.
+        if (!Rotating && (!body.Flying || --remaining == 0))
+        {
+            if (!native)
+            {
+                Kill();
+                return;
+            }
+            retiring = true;
         }
         if (Rotating)
         {
-            Face(body.Direction);
+            // $04:ECDA seeds +38 with the opposite facing, so $04:ECBC
+            // flips the launch orientation on the first active update.
+            Face(body.Direction, invert: native);
             if (--remaining == 0)
             {
                 remaining = 6;
@@ -169,6 +236,14 @@ public sealed class EarthCommanderArc : EarthCommanderSprite, INativeProjectileC
         }
         Origin = body.Origin + body.Velocity;
         AdvancePose();
+        if (!native) return;
+        if (!X3ProjectileSlots.InDrawWindow(Origin, 64))
+            X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
+        else
+        {
+            Visible = X3ProjectileSlots.InDrawWindow(Origin);
+            CheckTouchingEntities = Visible && !retiring;
+        }
     }
 
     protected override Box GetHitbox()

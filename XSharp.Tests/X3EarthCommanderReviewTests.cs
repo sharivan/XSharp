@@ -10,6 +10,203 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void EarthCommanderAllocatesRotorThenIndividualArcsInProjectileOrder(int free)
+    {
+        Prepare(typeof(EarthCommander));
+        engine.Camera.SetOrigin((128, 112), false);
+        var pool = EnableX3ProjectileSlots(free);
+        var body = (EarthCommander) Spawn(typeof(EarthCommander));
+        CompleteSpawns();
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
+        if (free == 0)
+            Assert.Empty(engine.Entities.OfType<EarthCommanderRotor>());
+        else
+        {
+            var rotor = Assert.Single(engine.Entities.OfType<EarthCommanderRotor>());
+            Assert.Equal(-92 - free, rotor.ControllerPriority);
+            TickEarthCommander(rotor);
+            Assert.False(rotor.Visible);
+            Assert.Equal(new Vector(100.25, 100.75), rotor.Origin);
+            TickEarthCommander(body);
+            TickEarthCommander(rotor);
+            Assert.True(rotor.Visible);
+            Assert.Equal(4, rotor.CurrentAnimation.CurrentFrame);
+            Assert.Equal(new Vector(100.25, 99.75), rotor.Origin);
+            TickEarthCommander(rotor);
+            Assert.Equal(5, rotor.CurrentAnimation.CurrentFrame);
+        }
+        TickEarthCommander(body, free == 0 ? 9 : 8);
+        Assert.Equal(2, (int) body.ContactDamage);
+        Assert.Equal(0x13, Assert.Single(cues).Command);
+        CompleteSpawns();
+        Assert.False(pool.HasFree);
+        var arcs = engine.Entities.OfType<EarthCommanderArc>().OrderBy(a => a.ControllerPriority).ToArray();
+        Assert.Equal(System.Math.Max(0, free - 1), arcs.Length);
+        for (int i = 0; i < arcs.Length; i++)
+        {
+            var arc = arcs[i];
+            Assert.Equal(-91 - free + i, arc.ControllerPriority);
+            Assert.Equal(i == 0, arc.Mirrored);
+            TickEarthCommander(arc);
+            Assert.False(arc.Visible);
+            Assert.Equal(new Vector(100.25, 92.75), arc.Origin);
+            for (int pass = 1; pass <= 7; pass++)
+            {
+                TickEarthCommander(arc);
+                Assert.Equal(body.Origin + body.Velocity, arc.Origin);
+                Assert.Equal(13 + pass / 2, arc.CurrentAnimation.CurrentFrame);
+                Assert.True(arc.Visible);
+                Assert.False(arc.MarkedToRemove);
+            }
+            TickEarthCommander(arc);
+            Assert.True(arc.MarkedToRemove);
+        }
+        Assert.Equal(arcs.Length, pool.FreeCount);
+    }
+
+    [Fact]
+    public void EarthCommanderUsesPreviousSubmissionForContactsAndReversesRotatingArcsOnFirstUpdate()
+    {
+        Prepare(typeof(EarthCommander));
+        engine.Camera.SetOrigin((128, 112), false);
+        var pool = EnableX3ProjectileSlots(5);
+        var body = (EarthCommander) Spawn(typeof(EarthCommander));
+        CompleteSpawns();
+        var rotor = Assert.Single(engine.Entities.OfType<EarthCommanderRotor>());
+        Assert.False(rotor.CheckTouchingEntities);
+        TickEarthCommander(rotor);
+        Assert.False(rotor.CheckTouchingEntities);
+        TickEarthCommander(rotor);
+        Assert.True(rotor.CheckTouchingEntities);
+        TickEarthCommander(body, 9);
+        CompleteSpawns();
+        var regular = engine.Entities.OfType<EarthCommanderArc>().ToArray();
+        Assert.Equal(2, regular.Length);
+        foreach (var arc in regular)
+        {
+            TickEarthCommander(arc, 2);
+            Assert.True(arc.CheckTouchingEntities);
+        }
+        rotor.Break();
+        TickEarthCommander(body);
+        CompleteSpawns();
+        Assert.False(pool.HasFree);
+        foreach (var arc in regular)
+        {
+            TickEarthCommander(arc);
+            Assert.True(arc.Visible);
+            Assert.False(arc.CheckTouchingEntities);
+            TickEarthCommander(arc);
+            Assert.True(arc.MarkedToRemove);
+        }
+        var sparks = engine.Entities.OfType<EarthCommanderArc>().Where(a => a.Rotating).ToArray();
+        Assert.Equal(2, sparks.Length);
+        foreach (var spark in sparks)
+        {
+            TickEarthCommander(spark);
+            Assert.False(spark.CheckTouchingEntities);
+            Assert.Equal(!spark.Mirrored, spark.Direction == body.Direction);
+            TickEarthCommander(spark);
+            Assert.True(spark.CheckTouchingEntities);
+            Assert.Equal(spark.Mirrored, spark.Direction == body.Direction);
+            Assert.Equal(!spark.Mirrored, spark.UpsideDown);
+            body.Direction = body.Direction == Direction.LEFT ? Direction.RIGHT : Direction.LEFT;
+            TickEarthCommander(spark);
+            Assert.Equal(spark.Mirrored, spark.Direction == body.Direction);
+            body.Direction = body.Direction == Direction.LEFT ? Direction.RIGHT : Direction.LEFT;
+        }
+    }
+
+    [Fact]
+    public void EarthCommanderRotorLossKeepsItsRecordThroughTheExplosionAndLimitsTheSparkPair()
+    {
+        Prepare(typeof(EarthCommander));
+        PrepareEnemyExplosion();
+        engine.Camera.SetOrigin((128, 112), false);
+        var pool = EnableX3ProjectileSlots(2);
+        var body = (EarthCommander) Spawn(typeof(EarthCommander));
+        CompleteSpawns();
+        var rotor = Assert.Single(engine.Entities.OfType<EarthCommanderRotor>());
+        TickEarthCommander(rotor, 2);
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
+        rotor.Break();
+        Assert.False(rotor.Visible);
+        Assert.Empty(cues);
+        TickEarthCommander(body);
+        Assert.Equal(3, (int) body.ContactDamage);
+        Assert.Equal(9, body.CurrentAnimation.CurrentFrame);
+        var spark = Assert.Single(engine.Entities.OfType<EarthCommanderArc>());
+        Assert.True(spark.Rotating && spark.Mirrored);
+        Assert.Equal(0x13, Assert.Single(cues).Command);
+        CompleteSpawns();
+        TickEarthCommander(rotor);
+        Assert.Equal(0x23, cues.Last().Command);
+        Assert.False(pool.HasFree);
+        TickEarthCommander(rotor);
+        Assert.Equal(1, pool.FreeCount);
+        TickEarthCommander(spark);
+        Assert.False(spark.Visible);
+        TickEarthCommander(spark, 5);
+        Assert.Equal(28, spark.CurrentAnimation.CurrentFrame);
+        body.Kill();
+        TickEarthCommander(spark);
+        Assert.False(spark.Visible);
+        Assert.Equal(1, pool.FreeCount);
+        TickEarthCommander(spark);
+        Assert.Equal(2, pool.FreeCount);
+    }
+
+    [Theory]
+    [InlineData(-32, true)]
+    [InlineData(-33, false)]
+    [InlineData(287, true)]
+    [InlineData(288, false)]
+    public void EarthCommanderRotorLeavesTheSubmissionWindowSilently(int x, bool present)
+    {
+        Prepare(typeof(EarthCommander));
+        engine.Camera.SetOrigin((384, 480), false);
+        var pool = EnableX3ProjectileSlots(1);
+        var body = (EarthCommander) Spawn(typeof(EarthCommander));
+        body.Origin = (engine.Camera.Left + x, engine.Camera.Top + 100);
+        CompleteSpawns();
+        var rotor = Assert.Single(engine.Entities.OfType<EarthCommanderRotor>());
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
+        TickEarthCommander(body);
+        TickEarthCommander(rotor, 2);
+        Assert.Equal(present, rotor.Visible);
+        Assert.False(pool.HasFree);
+        TickEarthCommander(rotor);
+        Assert.Equal(present ? 0 : 1, pool.FreeCount);
+        Assert.Empty(cues);
+    }
+
+    [Theory]
+    [InlineData(0, 3)]
+    [InlineData(3, 9)]
+    [InlineData(8, 0)]
+    [InlineData(12, 2)]
+    [InlineData(21, 4)]
+    [InlineData(38, 1)]
+    public void EarthCommanderRotorSelectsReceiver03WithoutApplyingSpecialBytesAsDamage(byte column, int damage)
+    {
+        Prepare(typeof(EarthCommander));
+        Spawn(typeof(EarthCommander));
+        CompleteSpawns();
+        var rotor = Assert.Single(engine.Entities.OfType<EarthCommanderRotor>());
+        Assert.Equal((FixedSingle) damage, rotor.ResolvePersistentWeaponDamage(
+            new Receiver02Shot(XSharp.Engine.Content.OriginalGame.X3, column, true), 1));
+        Assert.Equal((FixedSingle) 1, rotor.ResolvePersistentWeaponDamage(
+            new Receiver02Shot(XSharp.Engine.Content.OriginalGame.X2, column, true), 1));
+    }
+
     private static void TickEarthCommander(Sprite actor, int count = 1)
     {
         for (int tick = 0; tick < count; tick++)

@@ -40,9 +40,7 @@ public sealed class EarthCommander : EarthCommanderSprite
         Velocity = Speed();
         Pose(0);
         rotor = null;
-        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8) return;
-        EarthCommanderRotor propeller = Engine.Entities.Create<EarthCommanderRotor>();
-        propeller.Origin = Origin;
+        if (!X3ProjectileSlots.TryCreate(Origin, out EarthCommanderRotor propeller)) return;
         propeller.Owner = Engine.Entities.GetReferenceTo(this);
         rotor = Engine.Entities.GetReferenceTo(propeller);
         propeller.Spawn();
@@ -56,7 +54,10 @@ public sealed class EarthCommander : EarthCommanderSprite
         {
             Fly();
             if (rotor?.Target is { MarkedToRemove: false } propeller)
-                propeller.Origin = Origin;
+            {
+                propeller.FollowBody(Origin);
+                if (propeller.Detached) LoseRotor();
+            }
             else if (rotor is not null)
                 LoseRotor();
         }
@@ -207,10 +208,8 @@ public sealed class EarthCommander : EarthCommanderSprite
     {
         for (int i = 0; i < 2; i++)
         {
-            if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8) break;
-            EarthCommanderArc arc = Engine.Entities.Create<EarthCommanderArc>();
+            if (!X3ProjectileSlots.TryCreate(Origin, out EarthCommanderArc arc)) continue;
             arc.Owner = Engine.Entities.GetReferenceTo(this);
-            arc.Origin = Origin;
             arc.Rotating = rotating;
             arc.Mirrored = i == 0;
             arc.Spawn();

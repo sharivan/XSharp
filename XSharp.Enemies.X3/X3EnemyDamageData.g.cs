@@ -5,6 +5,7 @@ namespace XSharp.Enemies.X3;
 internal static class X3EnemyDamageData
 {
     internal static System.ReadOnlySpan<byte> Receiver02 => [3, 5, 30, 9, 18, 4, 5, 9, 2, 15, 9, 5, 0, 15, 2, 9, 9, 5, 15, 30, 9, 0, 15, 6, 5, 5, 9, 5, 5, 9, 15, 18, 9, 9, 30, 9, 6, 127];
+    internal static System.ReadOnlySpan<byte> Receiver03 => [3, 5, 30, 9, 18, 4, 5, 9, 130, 15, 9, 5, 2, 15, 2, 9, 9, 5, 15, 30, 9, 4, 15, 6, 5, 5, 9, 5, 5, 9, 15, 18, 9, 9, 30, 9, 6, 127];
     internal static System.ReadOnlySpan<byte> Receiver04 => [3, 5, 30, 9, 18, 4, 5, 9, 132, 15, 9, 5, 0, 15, 2, 9, 9, 5, 15, 30, 9, 0, 15, 6, 5, 5, 9, 5, 5, 9, 15, 18, 9, 9, 30, 9, 6, 127];
     internal static System.ReadOnlySpan<byte> Receiver0D => [128, 128, 128, 128, 128, 128, 128, 128, 0, 128, 128, 128, 0, 128, 128, 128, 128, 128, 128, 128, 128, 0, 128, 128, 128, 128, 128, 128, 128, 128, 0, 128, 128, 128, 128, 128, 128, 128];
 }
