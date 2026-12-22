@@ -21,5 +21,8 @@ also exercise Iwan's hanging shell, shake ordering, animation cycle and
 release after owner removal. [The shared contact and destruction paths](X3-IceDeVoux.md#contact-order-and-destruction)
 also apply to Iwan. The combined actor test checks all 52 shell updates
 and the exposed and rebuilding poses with Iwan's stage resources.
+The [ceiling and impact effects](X3-IceDeVoux.md#ceiling-and-impact-pieces)
+use that same sheet. The effect tests exercise Iwan's full hanging sequence
+and successive ordinary rebounds.
 These are controller regressions. Animation timing, dependent actor lifetimes and complete
 stage parity have no capture-based verification here.

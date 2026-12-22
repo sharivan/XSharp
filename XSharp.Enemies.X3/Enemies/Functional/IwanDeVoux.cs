@@ -17,5 +17,6 @@ public sealed class IwanDeVoux : DeVoux
         Engine.CallPrecacheAction<DeVouxShell>();
         Engine.CallPrecacheAction<DeVouxShard>();
         Engine.CallPrecacheAction<DeVouxFragment>();
+        Engine.CallPrecacheAction<DeVouxEffect>();
     }
 }

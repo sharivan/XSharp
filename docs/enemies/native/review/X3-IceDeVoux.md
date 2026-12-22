@@ -26,9 +26,8 @@ aim boundaries, bounce, spike retirement, shell damage and regeneration,
 and returning pieces. The Iwan tests cover the other stage selection and
 initial speed overshoot. The previous generic controller held both variants idle.
 
-The terrain sweep still uses the engine collider. Concurrent hits, hanging
-decoration and landing debris need further review. No scene replay or visual
-parity is claimed.
+Special terrain, concurrent hits and the combined sprite composition
+still need capture checks. No whole-scene or visual parity is claimed.
 
 ## Contact order and destruction
 
@@ -48,15 +47,71 @@ parity is claimed.
 - `$07:EC62` checks `$04:D6FB` even at zero. Every 16 logic ticks a
   sound and a small explosion use three random draws. Each axis uses
   offset -4 with mask 0x20. The next dispatch releases without a drop.
-- `$07:EDBC` and `$06:C309` describe four hanging effect requests.
-  `$07:EE2E` adds 22 to the low Y byte for two impact requests with
-  caller-supplied velocity. Both paths are catalogued only.
 
 `X3DeVouxCombatTests.cs` checks both combined variants through all 52 shell
 updates, the exposed pose and the first rebuild cycle. It also checks the
 slotted receiver, direct fragment poses, final arrival contact, offscreen
 release and both sides of all three drop thresholds under pool pressure.
 `X3IceDeVouxReviewTests.cs` checks the spike countdown and burst positions.
+
+## Ceiling and impact pieces
+
+`$07:EA47` requests four small effects before the initial shell reservation.
+A direct falling placement skips all four. The selector and offset tables
+at `$06:C309` give poses 5, 5, 6, 6 at (-7, 8), (7, 8), (-10, 0), (10, 0).
+The dispatch through `$00:F551` and `$00:F618` leads to `$02:F65B`.
+Initialization clears both speeds, including the horizontal word set by
+the spawner. The signed horizontal acceleration bytes are 8, -8, 16, -16.
+`$02:D7C2` subtracts these before moving. Downward acceleration is 64
+subpixels per update.
+
+`$02:F682` uses an owner pointer indexed by the placement group. XSharp
+keeps a direct reference to the spawning actor. Reuse of a group by
+overlapping owners remains unverified. Attached pieces toggle Y bit 1
+during the shake. Leaving the hanging states changes the piece phase
+without integrating on that update. `$02:F6D9` decrements 30 before
+movement, submits on even positive counts and releases on the dispatch
+after zero. Losing the owner also schedules release.
+
+Both `$07:EB9B` and `$07:EC06` call `$07:EE2E` on ordinary floor contact.
+Spikes skip the call. The emitter adds 22 to the low integer Y byte,
+requests two pieces and restores the coordinate. Index 03 selects script
+05 and pose 7. The high bit bypasses both default velocity draws at
+`$02:FD68`. Each request consumes an orientation draw and two accumulator
+draws, even when full. The masks are 0x80F0 and 0x83F0. Negative results
+XOR with 0x7FFF before interpreting the word as signed. `$02:FD95` checks
+retention before movement, adds 32 subpixels of gravity and alternates
+visibility by slot after movement.
+
+## Initial fall and rebound probes
+
+The body calls `$04:C0F7` after integration. `$04:C17B` uses zero floor
+lookahead while flag 2F is set. The flat correction at `$04:C5EB` clears
+that flag and adjusts the pixel word only. Subsequent probes use four
+pixels. The horizontal correction still permits a vertical probe. Floor
+contact takes priority over a side reflection. XSharp reuses the X3
+terrain probe. Special tile responses requiring additional collider work
+remain open.
+
+`X3DeVouxEffectTests.cs` covers the two hanging variants, owner loss,
+slot exhaustion, direct falls, spike exclusion, repeated impacts, the floor
+probe transition, horizontal reflection, low-byte wrap and signed velocities.
+These tests use existing indexed poses and inspect controller state.
+
+The exported event lists contain three placements in X3/02 and six in
+X3/07. The latter include three direct falls. The LevelSmoke option
+`--de-voux` checks one hanging placement per map. The test moves the
+camera through the event boundary, approaches with the player and checks
+the sheet, attached poses, shake, fall, landing and two impact poses.
+`tools/Test-Regressions.ps1` runs each case with both slot settings.
+
+| Map | Actor | Spawn X, Y | First XSharp floor contact X, Y |
+| --- | --- | --- | --- |
+| X3/02 | Ice | 3424, 1596 | 3424, 1679.25 |
+| X3/07 | Iwan | 1760, 1344 | 1760, 1423.25 |
+
+The positions are XSharp regression baselines on the exported maps.
+Independent original-game video and whole-scene comparison remain open.
 
 ## Original projectile slots
 

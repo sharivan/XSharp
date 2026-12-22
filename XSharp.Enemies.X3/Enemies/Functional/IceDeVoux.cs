@@ -16,5 +16,6 @@ public sealed class IceDeVoux : DeVoux
         Engine.CallPrecacheAction<DeVouxShell>();
         Engine.CallPrecacheAction<DeVouxShard>();
         Engine.CallPrecacheAction<DeVouxFragment>();
+        Engine.CallPrecacheAction<DeVouxEffect>();
     }
 }

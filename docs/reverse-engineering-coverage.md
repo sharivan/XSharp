@@ -12,8 +12,8 @@ overlapping file offsets once per game. Results include code and data.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | X1 | 1,075 | 1,064 | 558 | 114,920 | 1,572,864 | 7.306% |
 | X2 | 1,280 | 1,208 | 573 | 102,115 | 1,572,864 | 6.492% |
-| X3 | 850 | 850 | 298 | 76,002 | 2,097,152 | 3.624% |
-| Total | 3,205 | 3,122 | 1,429 | 293,037 | 5,242,880 | 5.589% |
+| X3 | 863 | 863 | 298 | 76,313 | 2,097,152 | 3.639% |
+| Total | 3,218 | 3,135 | 1,429 | 293,348 | 5,242,880 | 5.595% |
 
 The earlier 222,378-byte result used a smaller set of receipt formats.
 Reading previously recorded data accounts for 63,338 additional unique bytes.
@@ -29,8 +29,9 @@ and spark behavior. Only 89 bytes fall outside previously recorded ranges.
 Hangerter and the suspended Chimera add 617 unique bytes across 21 symbols,
 including the linked spawn and the separate vehicle unlock routine.
 The shared Ice and Iwan De Voux review adds 11 symbols and 346 unique bytes
-for contacts, effects and drops. The hanging and landing effects are
-catalogued for follow-up. Their inclusion measures inspected source ranges.
+for contacts, effects and drops. Following the effect dispatch and the
+first landing through the shared terrain routines adds another 13 symbols
+and 311 unique bytes.
 
 The Studio input covers top-level `symbols` arrays in the three games'
 Research JSON directories. Only entries with SHA-256 contribute bytes.

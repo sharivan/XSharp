@@ -1,5 +1,6 @@
 using XSharp.Enemies.Common;
 using XSharp.Engine;
+using XSharp.Engine.Collision;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Math.Fixed;
@@ -77,6 +78,7 @@ public abstract class DeVoux : ContentEnemy
         leaving = defeated = false;
         corePoseTicks = shellPoseTicks = 0;
         Animating = false;
+        if (!StartFalling) DeVouxEffect.Hang(this);
         failedShell = nativeShell && !TryCreateShell();
         if (failedShell)
         {
@@ -249,11 +251,22 @@ public abstract class DeVoux : ContentEnemy
             acceleration = 0;
         }
         Velocity += (0, FixedSingle.FromSubpixels(acceleration));
-        base.DoPhysics();
+        // $04:C0F7 runs both axes. +2F suppresses the four-pixel floor
+        // probe until the first landing clears the flag at $04:C622.
+        bool first = State == DeVouxState.Falling;
+        int lookahead = first ? 0 : 4;
+        var layout = Engine.World.ForegroundLayout;
+        var box = GetCollisionBox();
+        var hit = X3ProjectileTerrain.Probe(layout, Origin, Origin + Velocity, box, 0,
+            risingOnEqualY: Velocity.Y < 0, floorLookahead: lookahead);
+        bool wall = (hit.Flags & 3) != 0;
+        if (wall)
+            hit = X3ProjectileTerrain.Probe(layout, new Vector(hit.Position.X, Origin.Y), hit.Position,
+                box, 0, risingOnEqualY: Velocity.Y < 0, floorLookahead: lookahead);
+        Origin = hit.Position;
         FollowShell();
-        if (Landed)
+        if ((hit.Flags & 4) != 0)
         {
-            bool first = State == DeVouxState.Falling;
             var point = Origin + (0, 19) + Consts.WORLD_OFFSET;
             int tile = (byte)(Engine.World.ForegroundLayout.GetMapFrom(point)?.CollisionData ?? 0) & 0x7F;
             if (first || tile != 0x3F)
@@ -265,8 +278,10 @@ public abstract class DeVoux : ContentEnemy
                 HitResponse = HitResponse.IGNORE;
                 ContactDamage = 0;
                 Velocity = Vector.NULL_VECTOR;
+                return;
             }
-            else if (first)
+            DeVouxEffect.Impact(this);
+            if (first)
             {
                 State = DeVouxState.ChoosingDirection;
                 Velocity = Vector.NULL_VECTOR;
@@ -278,8 +293,7 @@ public abstract class DeVoux : ContentEnemy
                 acceleration = 32;
             }
         }
-        else if (State == DeVouxState.Bouncing &&
-                 (Velocity.X < 0 && BlockedLeft || Velocity.X > 0 && BlockedRight))
+        else if (wall && !first)
         {
             Velocity = (-Velocity.X, Velocity.Y);
             Direction = Direction.Oposite();

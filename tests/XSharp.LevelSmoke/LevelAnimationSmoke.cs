@@ -471,6 +471,55 @@ internal static class LevelAnimationSmoke
         return 0;
     }
 
+    internal static int RunDeVoux(BaseEngine engine)
+    {
+        for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
+        var (x, y, landingY, actorType) = engine.CurrentLevel switch
+        {
+            2 => (3424, 1596, 1679.25, typeof(XSharp.Enemies.X3.IceDeVoux)),
+            7 => (1760, 1344, 1423.25, typeof(XSharp.Enemies.X3.IwanDeVoux)),
+            _ => throw new ArgumentException("Use X3 level 02 or 07.")
+        };
+        engine.Camera.FocusOn = null!;
+        engine.NoCameraConstraints = true;
+        var player = engine.Player;
+        player.GodMode = player.NoClip = true;
+        for (int cx = x - 304; cx <= x - 64; cx += 8)
+        {
+            engine.Camera.SetOrigin((cx, y + 64), false);
+            player.Origin = (x - 140, y + 48);
+            BaseEngine.RunSingleFrame();
+        }
+        var body = engine.Entities.OfType<XSharp.Enemies.X3.DeVoux>().Single(e => e.Alive && e.PixelOrigin == new Vector(x, y));
+        Require(body.GetType() == actorType && body.State == XSharp.Enemies.X3.DeVouxState.Hanging,
+            $"Unexpected event 29 at {body.Origin}, {body.State}.");
+        var pieces = engine.Entities.OfType<XSharp.Enemies.X3.DeVouxEffect>()
+            .Where(p => p.Alive && p.Visible && (p.Origin.X - x).Abs <= 10).ToArray();
+        Require(pieces.Length == 4 && pieces.All(p => p.SpriteSheetName == body.SpriteSheetName) &&
+            pieces.Select(p => p.CurrentAnimation.CurrentFrame).Order().SequenceEqual(new[] { 5, 5, 6, 6 }),
+            $"Expected four attached pieces on {actorType.Name}, found {pieces.Length}.");
+
+        player.Origin = (x - 48, y + 48);
+        bool shook = false, fell = false, landed = false;
+        for (int i = 0; i < 100 && body.Alive; i++)
+        {
+            BaseEngine.RunSingleFrame();
+            shook |= body.State == XSharp.Enemies.X3.DeVouxState.Shaking;
+            fell |= body.State == XSharp.Enemies.X3.DeVouxState.Falling;
+            if (body.State != XSharp.Enemies.X3.DeVouxState.ChoosingDirection) continue;
+            landed = true;
+            break;
+        }
+        Require(shook && fell && landed && body.Origin == new Vector(x, landingY),
+            $"Expected shake, fall and landing at ({x}, {landingY}), got {body.State} at {body.Origin}.");
+        var debris = engine.Entities.OfType<XSharp.Enemies.X3.DeVouxEffect>()
+            .Where(p => p.Alive && p.CurrentAnimation.CurrentFrame == 7 && p.PixelOrigin.X == x).ToArray();
+        Require(debris.Length == 2 && debris.All(p => p.SpriteSheetName == body.SpriteSheetName),
+            $"Expected two impact pieces at {body.Origin}, found {debris.Length}.");
+        Console.WriteLine($"PASS {actorType.Name} at ({x},{y}), four ceiling pieces, contact at {body.Origin}, two impact pieces");
+        return 0;
+    }
+
     internal static int RunChimera(BaseEngine engine, Action<XSharp.Engine.Keys> input)
     {
         for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
