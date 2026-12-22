@@ -1259,6 +1259,13 @@ internal static class LevelAnimationSmoke
             player.NoClip = false;
             player.Velocity = Vector.NULL_VECTOR;
             player.Origin = (x, cart!.Hitbox.Top - (player.Hitbox.Bottom - player.Origin.Y));
+            var kills = new HashSet<Sprite>();
+            void OnCartHit(Sprite source, Sprite victim, FixedSingle damage)
+            {
+                if (damage > 0 && victim.Health == 0 && victim.Origin.X > source.Origin.X && source.Velocity.X > 0)
+                    kills.Add(victim);
+            }
+            cart.HurtEvent += OnCartHit;
             bool reachedSpeedCap = false;
             for (int i = 0; i < 800 && cart.Origin.X < end; i++)
             {
@@ -1275,6 +1282,18 @@ internal static class LevelAnimationSmoke
                 Require(cart.CurrentAnimation.CurrentFrame is 0 or 1 && cart.Velocity.X.Abs <= 5,
                     $"Invalid rolling pose or speed at {cart.Origin}.");
             }
+            cart.HurtEvent -= OnCartHit;
+            var defeated = kills.Select(e => e.GetType().Name).GroupBy(name => name)
+                .ToDictionary(group => group.Key, group => group.Count());
+            Console.WriteLine($"Cart {x} frontal kills: {string.Join(", ", defeated.Select(k => $"{k.Key}={k.Value}"))}.");
+            string[] expected = x switch
+            {
+                282 => ["Flammingle"],
+                1774 => ["DigLabour", "MetalWing"],
+                _ => ["BattonBone", "DigLabour"]
+            };
+            foreach (string target in expected)
+                Require(defeated.ContainsKey(target), $"Cart {x} did not defeat {target} on frontal contact.");
             Require(reachedSpeedCap, $"Cart from {x} never reached full speed.");
             Require(cart.Origin.X >= end, $"Cart did not reach {end}.");
             Console.WriteLine($"Cart from {x} reached {cart.Origin} with rider {player.Origin}.");
@@ -1292,6 +1311,33 @@ internal static class LevelAnimationSmoke
                 Require(speed > 0 && player.Origin.X == launch.X + 4 * speed && player.Origin.Y < launch.Y &&
                     player.Velocity.X == 0, $"Cart jump from {launch} at {speed} reached {player.Origin}, velocity {player.Velocity}.");
                 Console.WriteLine($"Cart jump from {launch} at {speed} reached {player.Origin}.");
+            }
+            if (x == 5847)
+            {
+                // Follow the last cart past the ordinary wall into the $34 strip.
+                for (int tick = 0; tick < 100 && cart.Alive && cart.CollisionData != XSharp.Engine.Collision.CollisionData.NONE; tick++)
+                {
+                    engine.Camera.SetOrigin(cart.Origin, false);
+                    BaseEngine.RunSingleFrame();
+                }
+                var impact = cart.Origin;
+                Require(cart.Alive && cart.CollisionData == XSharp.Engine.Collision.CollisionData.NONE &&
+                    engine.Entities.OfType<XSharp.Objects.X1.MineCartDust>().Count() == 8,
+                    $"Missing cart crash and dust at {impact}.");
+                int[] poses = [0, 0, 7, 7, 7, 7, 7, 8, 8];
+                foreach (int pose in poses)
+                {
+                    BaseEngine.RunSingleFrame();
+                    Require(cart.Alive && cart.Origin == impact && cart.CurrentAnimation.CurrentFrame == pose,
+                        $"Expected crash image {pose} at {impact}, got {cart.CurrentAnimation.CurrentFrame} at {cart.Origin}.");
+                }
+                var pieces = engine.Entities.OfType<XSharp.Objects.X1.MineCartFragment>().OrderBy(f => f.NativeSlot).ToArray();
+                Require(pieces.Length == 8, $"Expected eight fragments, got {pieces.Length}.");
+                BaseEngine.RunSingleFrame();
+                Require(cart.Origin == impact + new Vector(1, -3.75), $"Wreck stayed at {cart.Origin}.");
+                Require(pieces.All(f => f.Alive && f.CurrentAnimation.CurrentFrame == f.Control.Image) &&
+                    pieces.Any(f => f.Visible), "Missing cart fragment presentation.");
+                Console.WriteLine($"Cart crash at {impact}, eight fragments, wreck at {cart.Origin}.");
             }
         }
         Console.WriteLine("PASS X1/03 mine cart tracks and rider transport");

@@ -68,6 +68,23 @@ public sealed class X1TerrainDebrisControl
         if(size>3 || slot<0)throw new ArgumentOutOfRangeException(nameof(size));
         InitializeCore(7,(byte)(0x4B-size),slot,origin,velocityX,velocityY);
     }
+    // $88:9B12 walks the selector list backwards. A failed allocation
+    // ends the burst before either random value is consumed.
+    public static X1TerrainDebrisEmission EmitMineCart(int index, Vector cart, Func<ushort> random)
+    {
+        ArgumentNullException.ThrowIfNull(random);
+        if ((uint)index >= 8) throw new ArgumentOutOfRangeException(nameof(index));
+        return new(3, X1TerrainDebrisData.CartVariants[7 - index], cart.RoundToFloor(),
+            X1TerrainDebrisData.CartVx[(random() & 6) >> 1], X1TerrainDebrisData.CartVy[(random() & 6) >> 1]);
+    }
+
+    public void InitializeMineCart(byte variant, int slot, Vector origin, short velocityX, short velocityY)
+    {
+        if (variant > 3) throw new ArgumentOutOfRangeException(nameof(variant));
+        if ((uint)slot >= 31) throw new ArgumentOutOfRangeException(nameof(slot));
+        InitializeCore(3, variant, slot, origin, velocityX, velocityY);
+    }
+
     private void InitializeCore(int sourceStage, byte sub, int slot, Vector origin, short velocityX, short velocityY)
     {
         _ = X1TerrainDebrisData.Get(sub);
@@ -95,9 +112,9 @@ public sealed class X1TerrainDebrisControl
             Alive = false;
             return;
         }
-        // Snowball writes40 at87:E225. Its ordinary2B initialization retains
-        // the caller's acceleration; boot/head fragments use30 instead.
-        vy = unchecked((short) (vy - (Variant is >= 0x48 and <= 0x4B ? 0x40 : 0x30)));
+        // $87:E225 and $88:9B35 supply $40. Armor fragments use $30.
+        bool heavy = Variant is >= 0x48 and <= 0x4B || stage == 3 && Variant <= 3;
+        vy = unchecked((short) (vy - (heavy ? 0x40 : 0x30)));
         x = Wrap(x + vx);
         y = Wrap(y - vy);
         if (--Remaining == 0)

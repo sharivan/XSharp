@@ -5,7 +5,9 @@ import json
 from pathlib import Path
 
 SHA1 = "449A00631208FBCC8D58209E66D0D488674B7FB1"
-SPANS = [(0x819F08,0x819FAF,"Five allocation attempts; three RNG calls for each successful slot."),
+SPANS = [(0x889B12,0x889B70,"Mine cart breakup allocates up to eight fragments with two RNG draws per slot."),
+ (0x86CE61,0x86CE79,"Mine cart fragment selectors and signed speed tables."),
+ (0x819F08,0x819FAF,"Five allocation attempts; three RNG calls for each successful slot."),
  (0x83F945,0x83F9F4,"Terrain actor2B: initialize without draw, integer camera retirement before motion, accelerate then move, slot-parity flicker."),
  (0x8282D3,0x8282ED,"31 small slots1928..1CE8; scan zero header words in ascending order."),
  (0x848EEA,0x848F52,"Native three-byte animation clock."),
@@ -24,15 +26,17 @@ def extract(rom):
         return b
     def num(a,n):return int.from_bytes(rd(a,n),"little")
     params=[]; animations=[]
-    for variant in [0,*range(0x2E,0x36),*range(0x48,0x4C)]:
+    for variant in [*range(4),*range(0x2E,0x36),*range(0x48,0x4C)]:
         gfx,sheet,selector,layer=rd(0x86E025+variant*4,4)
         params.append(dict(variant=variant,gfx=gfx,sheet=sheet,selector=selector,layer=layer))
-    for sheet,selector in [(67,4),*[(127,i) for i in range(4)],*[(139,i) for i in range(3,7)]]:
+    for sheet,selector in [*[(67,i) for i in range(4,8)],*[(127,i) for i in range(4)],*[(139,i) for i in range(3,7)]]:
         t=num(0xAFA000+sheet*3,3); a=(t&0xFF0000)|((t+num(t+selector*2,2))&65535)
         duration,flags,image=rd(a,3)
         if not flags&128 or int.from_bytes(rd(a+3,2),"little",signed=True)!=-3: raise ValueError("Expected a self-looping debris image")
         animations.append(dict(sheet=sheet,selector=selector,address=a,duration=duration,flags=flags,image=image))
-    return dict(schema=1,romSha1=SHA1,variants=list(rd(0x86BADA,52)),parameters=params,animations=animations,
+    def speeds(address):
+        return [int.from_bytes(rd(address+i,2),"little",signed=True) for i in range(0,8,2)]
+    return dict(schema=1,romSha1=SHA1,cartVariants=list(rd(0x86CE61,8)),cartVx=speeds(0x86CE69),cartVy=speeds(0x86CE71),variants=list(rd(0x86BADA,52)),parameters=params,animations=animations,
         vx=[int.from_bytes(rd(0x86CE69+i,2),"little",signed=True) for i in (0,4,8,12)],
         vy=[int.from_bytes(rd(0x86CE71+i,2),"little",signed=True) for i in (0,4,8,12)],
         source=[dict(address=f"{a:06X}",bytes=rd(a,b-a).hex().upper(),interpretation=note) for a,b,note in SPANS])
@@ -49,7 +53,7 @@ def render(d):
         "    internal static Animation Script(byte sheet, byte selector) => (sheet, selector) switch","    {"]
     for a in d['animations']:lines.append(f"        ({a['sheet']}, {a['selector']}) => new(0x{a['address']&65535:04X}, {a['duration']}, {a['flags']}, {a['image']}),")
     lines += ["        _ => throw new System.ArgumentOutOfRangeException(nameof(sheet))","    };"]
-    for name,key,kind in [('Variants','variants','byte'),('Vx','vx','short'),('Vy','vy','short')]:
+    for name,key,kind in [('CartVariants','cartVariants','byte'),('CartVx','cartVx','short'),('CartVy','cartVy','short'),('Variants','variants','byte'),('Vx','vx','short'),('Vy','vy','short')]:
         lines.append(f"    internal static readonly {kind}[] {name} = [{', '.join(map(str,d[key]))}];")
     return '\n'.join(lines+['}',''])
 

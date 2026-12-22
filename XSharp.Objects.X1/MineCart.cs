@@ -1,7 +1,12 @@
 using System.Text.Json;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Players;
+using XSharp.Gameplay.X1;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Objects.Common;
@@ -10,8 +15,10 @@ namespace XSharp.Objects.X1;
 
 /// <summary>X1 USA common object 2B, entry $88:97BA. Rideable mine cart with original slope
 /// acceleration, five-pixel speed cap, ledge launch history and quarter-speed landing rebound.</summary>
-public sealed class MineCart : OriginalObjectSprite
+public sealed class MineCart : OriginalObjectSprite, INativeWeaponAttack
 {
+    public OriginalGame WeaponGame => OriginalGame.X1;
+    public byte NativeWeaponIndex => 0x1B;
     public static OriginalObjectDefinition Data { get; } = new(typeof(MineCart));
     public override OriginalObjectDefinition Definition => Data;
     private static readonly ControlData Control = LoadControl();
@@ -25,6 +32,8 @@ public sealed class MineCart : OriginalObjectSprite
     internal static void Precache()
     {
         OriginalObjectDefinition.Precache(Data);
+        Engine.PrecacheEntityAssets<MineCartFragment>();
+        Engine.PrecacheEntityAssets<MineCartDust>();
     }
 
     protected override void OnSpawn()
@@ -35,6 +44,7 @@ public sealed class MineCart : OriginalObjectSprite
         crashTimer = 0;
         vx = vy = 0;
         hadRider = false;
+        Visible = true;
         historyY = Enumerable.Repeat(Origin.Y, 8).ToArray();
         CollisionData = CollisionData.SOLID;
         floor = CollisionData.NONE;
@@ -48,10 +58,7 @@ public sealed class MineCart : OriginalObjectSprite
         historyIndex = (byte) ((historyIndex + 1) & 7);
         if (mode == 4)
         {
-            SetCurrentAnimationByName("Original", crashTimer > 5 ? 0 : 7);
-            Animating = false;
-            if (--crashTimer == 0)
-                Kill(); // Native crash debris/effects are a separate content helper.
+            AdvanceCrash();
             return;
         }
         if (mode == 0)
@@ -184,8 +191,9 @@ public sealed class MineCart : OriginalObjectSprite
             x = stop;
             if (wall == CollisionData.SOLID2)
             {
+                ScatterImpactDust(next, sign);
                 mode = 4;
-                crashTimer = 7;
+                crashTimer = 0;
                 CollisionData = CollisionData.NONE;
                 vx = vy = 0;
             }
@@ -222,6 +230,88 @@ public sealed class MineCart : OriginalObjectSprite
             Engine.Player.Origin += (next - old).YVector;
         hadRider = riding;
         return grounded;
+    }
+
+    // $88:9BC5 creates attack 1B only on boarding. $81:A76E mirrors the
+    // cart until retirement, even if X has jumped off. Its $86:C036 rectangle
+    // is identical to the deck, so use the cart's own contact pair.
+    private void Strike(Entity entity)
+    {
+        if (mode != 0 && entity is Enemy enemy)
+            Hurt(enemy, X1EnemyDamageData.Common[NativeWeaponIndex]);
+    }
+
+    protected override void OnStartTouch(Entity entity)
+    {
+        base.OnStartTouch(entity);
+        Strike(entity);
+    }
+
+    protected override void OnTouching(Entity entity)
+    {
+        base.OnTouching(entity);
+        Strike(entity);
+    }
+
+    // $88:9A29 chooses animation 3. Its final flag is read on the
+    // update after image 8 appears. The wreck keeps moving offscreen.
+    private void AdvanceCrash()
+    {
+        if (crashTimer == 0)
+        {
+            Engine.PlayNativeSound(OriginalGame.X1, 0x23, "Mine Cart crash", GetType().FullName);
+            Engine.SpawnX1ImpactExplosion(Origin.RoundToFloor());
+            vx = (short)(Direction.GetHorizontalSignal() * 0x100);
+            vy = 0x400;
+        }
+        if (crashTimer <= 8)
+        {
+            SetCurrentAnimationByName("Original", crashTimer < 2 ? 0 : crashTimer < 7 ? 7 : 8);
+            Animating = false;
+            if (crashTimer++ == 8)
+                ScatterFragments();
+        }
+        else
+        {
+            vy = unchecked((short)(vy - 0x40));
+            Velocity = (FixedSingle.FromSubpixels(vx), FixedSingle.FromSubpixels(-vy));
+            Origin += Velocity;
+        }
+        Visible = (Engine.FrameCounter & 1) != 0;
+    }
+
+    // $88:9B70 allocates effect 09/00 before consuming each pair of offsets.
+    private void ScatterImpactDust(Vector position, int sign)
+    {
+        var edge = position.RoundToFloor() + (22 * sign, -8);
+        for (int i = 0; i < 8; i++)
+        {
+            if (Engine.FindFreeX1SmallEffectSlot(31) is not { } slot) break;
+            MineCartDust dust = Engine.Entities.Create<MineCartDust>();
+            dust.NativeSlot = slot;
+            dust.Origin = edge + (Engine.RNG.NextValue() & 7, Engine.RNG.NextValue() & 31);
+            dust.Layer = Layer;
+            Engine.RetainX1SmallEffectPosition(dust, slot);
+            dust.Spawn();
+        }
+    }
+
+    private void ScatterFragments()
+    {
+        for (int i = 0; i < 8; i++)
+        {
+            if (Engine.FindFreeX1SmallEffectSlot(31) is not { } slot) break;
+            var piece = X1TerrainDebrisControl.EmitMineCart(i, Origin, Engine.RNG.NextValue);
+            MineCartFragment fragment = Engine.Entities.Create<MineCartFragment>();
+            fragment.NativeSlot = slot;
+            fragment.Variant = piece.Variant;
+            fragment.Origin = piece.Origin;
+            fragment.InitialVx = piece.Vx;
+            fragment.InitialVy = piece.Vy;
+            fragment.Layer = Layer;
+            Engine.RetainX1SmallEffectPosition(fragment, slot);
+            fragment.Spawn();
+        }
     }
 
     private void TickRolling()

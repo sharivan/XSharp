@@ -1,6 +1,28 @@
 {
   "schema": 1,
   "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "cartVariants": [
+    0,
+    2,
+    1,
+    2,
+    3,
+    3,
+    1,
+    1
+  ],
+  "cartVx": [
+    256,
+    768,
+    -256,
+    -512
+  ],
+  "cartVy": [
+    768,
+    1280,
+    384,
+    512
+  ],
   "variants": [
     0,
     0,
@@ -61,6 +83,27 @@
       "gfx": 70,
       "sheet": 67,
       "selector": 4,
+      "layer": 2
+    },
+    {
+      "variant": 1,
+      "gfx": 70,
+      "sheet": 67,
+      "selector": 5,
+      "layer": 2
+    },
+    {
+      "variant": 2,
+      "gfx": 70,
+      "sheet": 67,
+      "selector": 6,
+      "layer": 2
+    },
+    {
+      "variant": 3,
+      "gfx": 70,
+      "sheet": 67,
+      "selector": 7,
       "layer": 2
     },
     {
@@ -158,6 +201,30 @@
       "image": 9
     },
     {
+      "sheet": 67,
+      "selector": 5,
+      "address": 11518372,
+      "duration": 2,
+      "flags": 128,
+      "image": 10
+    },
+    {
+      "sheet": 67,
+      "selector": 6,
+      "address": 11518377,
+      "duration": 2,
+      "flags": 128,
+      "image": 11
+    },
+    {
+      "sheet": 67,
+      "selector": 7,
+      "address": 11518382,
+      "duration": 2,
+      "flags": 128,
+      "image": 12
+    },
+    {
       "sheet": 127,
       "selector": 0,
       "address": 11524401,
@@ -235,6 +302,16 @@
     0
   ],
   "source": [
+    {
+      "address": "889B12",
+      "bytes": "C210A0070022D38282D050FE0000A92B9D0A00B961CE9D0B00A5119D11009E1F00A9409D1E00C220A9800C9D0C00A5059D0500A5089D08005A22869084290600A8B969CE9D1A0022869084290600A8B971CE9D1C007AE2208810AAE21060",
+      "interpretation": "Mine cart breakup allocates up to eight fragments with two RNG draws per slot."
+    },
+    {
+      "address": "86CE61",
+      "bytes": "00020102030301010001000300FF00FE0003000580010002",
+      "interpretation": "Mine cart fragment selectors and signed speed tables."
+    },
     {
       "address": "819F08",
       "bytes": "A902047E8004A902147EC210A0040022D38282F0034CAE9FFE0000A92B9D0A00228690842903188D00005AA900EBAD7A1F0A0A6D0000A8B9DABA9D0B00A9309D1100C221A0EDFFA57E890200F003A008008C0000A5086D00009D08009E0C00A00800A57E890200F003A01000982428100449FFFF1A1865059D0500A930009D1E0022869084290C00A8B969CE9D1A0022869084290C00A8B971CE9D1C007AE2208830034C179FE2",

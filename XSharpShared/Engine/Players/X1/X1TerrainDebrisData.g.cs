@@ -8,6 +8,9 @@ internal static class X1TerrainDebrisData
     internal static Parameters Get(byte variant) => variant switch
     {
         0 => new(70, 67, 4, 2),
+        1 => new(70, 67, 5, 2),
+        2 => new(70, 67, 6, 2),
+        3 => new(70, 67, 7, 2),
         46 => new(118, 127, 0, 0),
         47 => new(118, 127, 1, 0),
         48 => new(118, 127, 2, 0),
@@ -25,6 +28,9 @@ internal static class X1TerrainDebrisData
     internal static Animation Script(byte sheet, byte selector) => (sheet, selector) switch
     {
         (67, 4) => new(0xC19F, 2, 128, 9),
+        (67, 5) => new(0xC1A4, 2, 128, 10),
+        (67, 6) => new(0xC1A9, 2, 128, 11),
+        (67, 7) => new(0xC1AE, 2, 128, 12),
         (127, 0) => new(0xD931, 8, 128, 0),
         (127, 1) => new(0xD936, 8, 128, 1),
         (127, 2) => new(0xD93B, 8, 128, 2),
@@ -35,6 +41,9 @@ internal static class X1TerrainDebrisData
         (139, 6) => new(0xDC86, 8, 128, 12),
         _ => throw new System.ArgumentOutOfRangeException(nameof(sheet))
     };
+    internal static readonly byte[] CartVariants = [0, 2, 1, 2, 3, 3, 1, 1];
+    internal static readonly short[] CartVx = [256, 768, -256, -512];
+    internal static readonly short[] CartVy = [768, 1280, 384, 512];
     internal static readonly byte[] Variants = [0, 0, 0, 0, 0, 0, 0, 0, 46, 47, 48, 49, 50, 51, 52, 53, 50, 51, 52, 53, 50, 51, 52, 53, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
     internal static readonly short[] Vx = [256, -256, 768, 384];
     internal static readonly short[] Vy = [768, 384, 1280, 0];

@@ -12,7 +12,7 @@ public partial class CommonEnemyIntegrationTests
     {
         PrepareEventSpawning();
         Floor();
-        PrepareFacingSprite<MineCart>(MineCart.Data.Key, "Original", 8);
+        PrepareFacingSprite<MineCart>(MineCart.Data.Key, "Original", MineCart.Data.Art.Frames.Length);
         var player = Target();
         var cart = engine.Entities.Create<MineCart>().Target;
         cart.Origin = (x, y);

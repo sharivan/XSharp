@@ -79,7 +79,7 @@ while the rider is on its deck. Original slope-category remapping/acceleration t
 the original 13/256 gravity, three-pixel downward cap, eight-position launch
 history and quarter-speed landing rebound. Ordinary walls reverse movement,
 breakable terrain removes the affected placed cells, and collision type 34
-starts the short crash presentation/removal phase.
+starts the crash animation and sends the wreck into free flight.
 
 Original control entry is X1 USA `$88:97BA`. The pinned packet is
 `x1/2b-mine-cart`, assembly 43/resource 46/palette E2; its tiles need no assumed
@@ -101,7 +101,28 @@ collision adaptation. `$88:982C` adds cart motion to a continuing rider.
 A separate sweep of the player against the low exit ceiling previously
 stranded the rider behind the cart. Object 1B allocated at `$88:9BC5`
 dispatches through `$80:F768` to `$81:A751`, copying the parent's position,
-speed and flags. It is a separate combat helper.
+speed and flags. The cart activates this attack on boarding and retains it
+when the rider jumps off. Its rectangle at `$86:C036` has the same 24 by
+11 half extents as the deck. XSharp reuses the cart contact callbacks for
+this physical attack. A target can reject damage or resolve column 1B of
+its own row. The common and standard rows both supply 127. This does not
+reserve a separate SNES shot slot or reproduce its allocation fallback.
+
+The leading wall handler at `$88:9A67` distinguishes type 34 from an
+ordinary rebound. It emits up to eight stationary dust effects (09/00),
+then dispatches `$88:9A29` for the explosion, sound 23 and animation 3.
+The script at `$AF:C194` holds image 0 for two updates and 7 for five.
+The routine sees the terminal flag on the update after image 8 appears.
+It then emits up to eight pieces and starts moving the wreck at one
+pixel per tick in the original direction, with upward speed 4 and
+gravity 64/256. The crash phase submits the wreck on alternating ticks.
+
+The pieces use the existing cart atlas, frames 9 through 12, through
+the shared terrain fragment controller. The [source receipt](../parity/x1-terrain-debris-source.json)
+includes the selectors and velocity tables. Run
+`python tools/parity/extract_x1_terrain.py --rom <X1-USA> --check` to
+verify them. `MineCartCombatTests` covers continued overlap, protection,
+attack identity, crash poses, slot pressure, RNG draw count and launch.
 
 `MineCartRailTests` covers the first incline, a real wall, a shaft and
 jump detachment. The player and cart tests in `MineCartMomentumTests.cs`
@@ -110,10 +131,16 @@ the source instructions for the [momentum transfer](../physics-moving-support.md
 LevelSmoke `--mine-cart` boards all three X1/03 events
 with repositioned camera and verifies rider contact, rolling pose, direction
 outside the shaft and capped velocity through the tested track sections.
+The test listens to each cart's own damage event and requires lethal
+front contacts with Flammingle (first), Dig Labour and Metal Wing (second),
+and Batton Bone and Dig Labour (third). A nearby death from another actor
+cannot satisfy this check.
 At the first endpoint it also presses jump without steering and verifies
 the airborne pose, upward movement and four ticks of inherited speed.
-Camera automation, exact timing against a movie, the combat helper,
-and end-of-track crash debris remain separate work.
+It follows the last cart to the type 34 strip at X=7872, checking the
+dust, wreck poses and movement, and the fragment images and visibility.
+Unassisted camera tracking, exact native weapon-slot ordering and
+frame-by-frame movie parity remain unverified.
 
 ## Standard Ride Armor, X1 event 2F/01
 
