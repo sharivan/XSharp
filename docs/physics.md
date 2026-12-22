@@ -125,7 +125,8 @@ or 1 from the integer vertical displacement. The respective sound IDs are
 `04:B332` each fourth tick requests three selector-2 bubbles, with separate
 random X and Y offsets. The next routine requests selector 3 every 60
 submerged updates. The shared player implementation also accepts a dynamic
-water source. That crossing uses the player probe as a surface estimate.
+water source. In Bubble Crab's room X2 compares both player origins against
+the current line after movement. See [the moving water checks](bosses/review/bubble-crab/Terrain.md).
 
 The existing AmenhopperSplash atlas supplies the common effect. All 16
 normalized group 1A assemblies match, as do the decompressed 1024 GFX 18

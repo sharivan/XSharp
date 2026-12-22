@@ -46,6 +46,20 @@ Each record in `$06:EA09` holds a target index, speed byte offset and a little-e
 
 `$07:C2A8` selects next-turn body gravity after movement. An integer position strictly below the line gets 48/256, equality and positions above it get 96/256. The player's water comparison at `$08:C01D` also checks for an inactive zero line. `$08:C029` compares previous and current Y for crossing effects. Summons compare their origins at `$04:AAA3` and copy the line at `$04:AAE5`.
 
+At `$08:9448` the tile marker and spray countdown run before player dispatch.
+The call at `$08:947E` then tests the current integer waterline against both
+the old and new player Y. Equality is dry. A stationary player does not splash
+when the water rises. A downward crossing arms 32 spray ticks even before the
+allocation at `$08:C0B2`. A successful allocation copies the line, requests
+sound $14 and uses animation 0 on entry or 1 on exit. The following updates
+at `$01:EBBE` track the line without changing the fractional Y byte.
+For rising bubbles, `$01:EBFE` probes tile water at Y minus three, while
+`$01:EBE2` tests the bubble origin against the moving line. The breath timer
+at `$08:C12D` tests tile flag $70 and clears only after allocation.
+The device-free player tests cover both crossing directions, exact equality,
+submersion without player movement and a rising bubble. They do not certify
+the room's palette or scanline composition.
+
 At the lethal hit `$07:C350` writes $FF to $7F:CD91. `$04:D9DA` tests its sign only on motion turns. Defeat during a hold leaves the actor waiting until that hold ends. Retirement leaves the last line unchanged. The positive summon-clear signal $01 has no effect on water movement.
 
 `X2BubbleCrabTerrainTests` uses the shipped rooms for entry, mirrored wall limits, the rematch ceiling strip and gravity around the waterline. `X2BubbleCrabWaterTests` covers the full first sequence, the next target, fractional position, defeat during movement and a save during the final wait before retirement. Set `XSHARP_TEST_ROM_X2` to verify the source routine, records and descriptors against the supplied image. These tests do not establish visual parity, slot availability or end-to-end replay timing.

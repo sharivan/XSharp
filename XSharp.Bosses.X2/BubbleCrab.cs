@@ -218,9 +218,11 @@ public sealed class BubbleCrab : Boss, Body.IHost, ISceneOverlayEntity, IDynamic
         }
     }
 
-    public bool IsSubmerged(Vector position) =>
-        water != null && position.Y.Floor() > Waterline && position.Y < Engine.Camera.LeftTop.Y + 256 &&
-        position.X >= Engine.Camera.LeftTop.X && position.X < Engine.Camera.LeftTop.X + 256;
+    public int? GetSurfaceY(Vector position) =>
+        water != null && Waterline != 0 && position.Y < Engine.Camera.LeftTop.Y + 256 &&
+        position.X >= Engine.Camera.LeftTop.X && position.X < Engine.Camera.LeftTop.X + 256 ? Waterline : null;
+
+    public bool IsSubmerged(Vector position) => GetSurfaceY(position) is int line && position.Y.Floor() > line;
 
     public void RenderSceneOverlay(IRenderTarget target)
     {

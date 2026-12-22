@@ -83,6 +83,16 @@ public sealed class X2BubbleCrabWaterTests
     public void MovementProgramTablesAndBodyDescriptorsMatchTheUsaRevision()
     {
         var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
+        // Player dispatch, crossing, spawn, tile-only breath and live splash/bubble follow-up.
+        foreach (var (start, length, hash) in new[]
+        {
+            (0x089445, 87, "5891EC71C7E7868D6BB61BAEE24607433C711410BD92CFE8B501E587A758FF7E"),
+            (0x08C029, 40, "26D4CFB66A772A06FB80D15E56B78DA9AA76D3CC21B3EF6A5D79E454E50CC0D6"),
+            (0x08C0B2, 45, "6169FF525E1573F0E05598744FD79AE60CA7A42DC27BBC2B1A02AADE4E0ECC89"),
+            (0x08C12D, 68, "CCA62BA3D4E1677261F35A5DCBB0CBB7243C419A063EF34C4064F0D50913FC1F"),
+            (0x01EBBE, 55, "2A055C95DCACFDAACB4EA4850BA976E59738A6BCB10CBBCAC2ED92ACB7E49AF2")
+        })
+            Assert.Equal(hash, Convert.ToHexString(SHA256.HashData(rom.Read(start, length))));
         Assert.Equal("637079014421563283CDED6AEAA0604597B2E33C", rom.Sha1);
         Assert.Equal("87CD1A6AAAA26FBB68CD366FE7A19C10ABD4FD0C6FF278B472B1E869BB766903",
             Convert.ToHexString(SHA256.HashData(rom.Read(0x04D971, 0x04DA33 - 0x04D971))));

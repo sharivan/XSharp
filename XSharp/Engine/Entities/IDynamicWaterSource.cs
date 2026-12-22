@@ -6,4 +6,7 @@ namespace XSharp.Engine.Entities;
 public interface IDynamicWaterSource
 {
     bool IsSubmerged(Vector position);
+
+    /// <summary>Integer world Y of the active surface, or null outside this source's region.</summary>
+    int? GetSurfaceY(Vector position) => null;
 }

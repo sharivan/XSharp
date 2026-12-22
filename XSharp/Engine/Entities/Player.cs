@@ -1416,7 +1416,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     {
         supportMomentumX = 0;
         carriedBySupport = false;
-        waterMarker = dynamicImmersion = false;
+        waterMarker = false;
         sprayTicks = breathTicks = 0;
         encounterHoldOwner = null;
         updraftSource = null;

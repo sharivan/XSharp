@@ -104,7 +104,7 @@ internal sealed class X3WaterSplash : SpriteEffect
             Origin += Velocity;
             var probe = Origin + (0, -3);
             if (!(Engine.World.ForegroundLayout.GetMapAtCell(probe.Y.Floor() >> 4, probe.X.Floor() >> 4)?.CollisionData
-                    is Collision.CollisionData.WATER or Collision.CollisionData.WATER_SURFACE || InDynamicWater(probe)) ||
+                    is Collision.CollisionData.WATER or Collision.CollisionData.WATER_SURFACE || InDynamicWater(Origin)) ||
                 Engine.Camera is { } view && !CurrentParticle.InView(Origin, view, 32))
             {
                 Kill();
@@ -113,6 +113,9 @@ internal sealed class X3WaterSplash : SpriteEffect
             Present(CurrentParticle.Image(++elapsed) - 7, true);
             return;
         }
+        // X2 $01:EBBE copies the current waterline on each subsequent update.
+        if (elapsed > 0 && DynamicWater?.GetSurfaceY(Origin) is int line)
+            Origin += (0, line - Origin.Y.Floor());
         int image = Image(++elapsed);
         if (image < 0 || Engine.Camera is { } camera &&
             !X3WeaponArea.Contains(Origin, Engine.EffectCameraLeftTop, camera.Width.Floor(), camera.Height.Floor(), 32))

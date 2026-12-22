@@ -7,7 +7,7 @@ namespace XSharp.Engine.Entities;
 
 public partial class Player
 {
-    private bool waterMarker, dynamicImmersion;
+    private bool waterMarker;
     private int sprayTicks, breathTicks;
 
     // X1 $81:9AC2, X2 $08:C051, X3 $04:B1A8. The marker occupies
@@ -18,20 +18,12 @@ public partial class Player
         int x = Origin.X.Floor(), y = Origin.Y.Floor();
         var layout = Engine.World.ForegroundLayout;
         bool marker = layout.GetMapAtCell((y + 8) >> 4, x >> 4)?.CollisionData == CollisionData.WATER_SURFACE;
-        bool dynamicWater = InDynamicWater((x, y + 8));
-        bool crossed = marker && !waterMarker || !marker && !waterMarker && dynamicWater != dynamicImmersion;
-        waterMarker = marker;
-        dynamicImmersion = dynamicWater;
-        if (crossed)
+        if (marker && !waterMarker)
         {
-            bool exiting = marker ? y < before.Y.Floor() : !dynamicWater;
-            if (EmitWaterEffect((x, marker ? (y + 8) & ~15 : y + 8), exiting ? 1 : 0))
-            {
-                var game = Engine.CurrentGame;
-                Engine.PlayNativeSound(game, (byte)(game == OriginalGame.X1 ? 0x2E : 0x14), "Water splash", nameof(Player));
-                if (!exiting) sprayTicks = 32;
-            }
+            bool exiting = y < before.Y.Floor();
+            if (SplashAt((y + 8) & ~15, exiting) && !exiting) sprayTicks = 32;
         }
+        waterMarker = marker;
 
         // $81:9B23 / $08:C0DF / $04:B332. Consume both random draws only
         // after reserving the slot, even when the current burst is truncated.
@@ -39,13 +31,29 @@ public partial class Player
             for (int i = 0; i < 3; i++)
                 if (!EmitWaterEffect((x, y), 2)) break;
 
-        if ((layout.GetMapAtCell(y >> 4, x >> 4)?.CollisionData == CollisionData.WATER || InDynamicWater(Origin))
-            && ++breathTicks == 60)
+        // X2 $08:C029 runs after the spray countdown. Compare BOTH player
+        // positions to the same current line. Rising water alone makes no splash.
+        if (DynamicWater?.GetSurfaceY(Origin) is int line && (y > line) != (before.Y.Floor() > line))
         {
-            breathTicks = 0;
+            if (y > line) sprayTicks = 32;
+            SplashAt(line, y <= line);
+        }
+
+        // $08:C12D tests the tile-water flag, independent of the moving line.
+        if (layout.GetMapAtCell(y >> 4, x >> 4)?.CollisionData == CollisionData.WATER && ++breathTicks >= 60)
+        {
             // ADC of the signed horizontal offset carries into the Y offset.
             int mouth = x + (Direction == Direction.RIGHT ? 7 : -7);
-            EmitWaterEffect((mouth, y - (mouth < x && mouth >= 0 ? 5 : 6)), 3);
+            if (EmitWaterEffect((mouth, y - (mouth < x && mouth >= 0 ? 5 : 6)), 3))
+                breathTicks = 0;
+        }
+
+        bool SplashAt(int surfaceY, bool exiting)
+        {
+            if (!EmitWaterEffect((x, surfaceY), exiting ? 1 : 0)) return false;
+            var game = Engine.CurrentGame;
+            Engine.PlayNativeSound(game, (byte)(game == OriginalGame.X1 ? 0x2E : 0x14), "Water splash", nameof(Player));
+            return true;
         }
     }
 
