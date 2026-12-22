@@ -88,6 +88,9 @@ public class X3MovieProjectileTests
         {
             bool right = row[4] != 0;
             Assert.True(X3ChargedTornadoFangControl.TryAttachment((row[11], row[12]), (byte)row[3], right, out var gun, out byte pose));
+            // The held drill retained +04/+07 across both recorded sequences.
+            var fraction = new Vector(FixedSingle.FromSubpixels(first == 784 ? 168 : 88), 0);
+            gun += fraction;
             if (row[1] == first) drill.Begin(gun, right, pose);
             drill.Step(gun, right, pose, row[2] != 0 && energy > 0, row[3] == 41);
             energy = System.Math.Max(0, energy - drill.EnergyDebit);
@@ -105,7 +108,9 @@ public class X3MovieProjectileTests
                 Assert.Equal(new Vector(burst[3], burst[4]), drill.Origin.RoundToFloor() + (right ? -4 : 4, -4));
             }
             Assert.Equal(row[10], energy);
-            if (state.Attached) Assert.Equal(new Vector(row[13], row[14]), drill.Origin.RoundToFloor());
+            Assert.Equal(0xBAEE + 4 * (row[6] - 12), drill.HitboxAddress);
+            Assert.Equal(row[8], drill.GraphicsClock);
+            if (state.Attached) Assert.Equal(new Vector(row[13], row[14]) + fraction, drill.Origin);
         }
     }
 

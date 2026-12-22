@@ -43,8 +43,9 @@ public sealed class X3FrostShieldControl
     public Vector Origin => new(FixedSingle.FromSubpixels(x), FixedSingle.FromSubpixels(y));
     public Vector Velocity => new(FixedSingle.FromSubpixels(vx), FixedSingle.FromSubpixels(-vy));
     public byte HitboxFlags => Data(shape + 4);
-    public Box Hitbox => new(((sbyte)Data(shape) * (right ? -1 : 1), (sbyte)Data(shape + 1)),
-        (-Data(shape + 2), -Data(shape + 3)), (Data(shape + 2), Data(shape + 3)));
+    internal ushort HitboxAddress => (ushort)(0xB9EA + shape);
+    internal byte? SlotCounter => phase is 2 or 10 or 12 ? timer : null;
+    public Box Hitbox => X3WeaponHitboxes.At(HitboxAddress, right);
 
     private static byte Data(int offset) => X3FrostShieldData.CollisionAndMotion[offset];
     private static short Word(int offset) => (short)(Data(offset) | Data(offset + 1) << 8);

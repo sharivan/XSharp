@@ -53,6 +53,36 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(28, actor.Hitbox.Height.Floor());
     }
 
+    [Theory]
+    [InlineData(false, 104, 0xBA32, 60)]
+    [InlineData(true, 168, 0xBAEE, 0)]
+    public void TornadoFangPreservesLaunchFractionsAndPublishesItsSlot(bool charged, int fraction, int address, int timer)
+    {
+        engine.PlayerProfile = PlayerProfile.X3;
+        var player = PrepareTornadoFang();
+        ImportX3WeaponSlots([[0, 0, 0, 0, 0, 0, fraction, 0]]);
+        var pool = engine.X3WeaponPool().Pool;
+        player.PushKeys(Keys.SHOT);
+        Assert.True(engine.TryFireSelectedWeapon(player, charged));
+        var shot = Assert.Single(FangShots());
+        shot.CreateResources();
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        var residual = new Vector(FixedSingle.FromSubpixels(fraction), 0);
+        Assert.Equal(residual, shot.Origin - shot.PixelOrigin);
+        Assert.Equal(address, pool.ReadRetainedWord(shot.Index, 0x20));
+        Assert.Equal(timer, pool.ReadRetainedByte(shot.Index, 0x3A));
+        if (!charged) return;
+        // Tornado Fang.bk2, 784-785. Moving the gun writes only the integer words.
+        player.Origin += new Vector(3, -1);
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        typeof(X3TornadoFangWeapon).GetField("initializedFrame", flags)!.SetValue(shot, -1L);
+        typeof(X3TornadoFangWeapon).GetMethod("OnThink", flags)!.Invoke(shot, null);
+        Assert.True(shot.ChargedState.Attached);
+        Assert.Equal(residual, shot.Origin - shot.PixelOrigin);
+        Assert.Equal(1, pool.ReadRetainedByte(shot.Index, 0x3A));
+    }
+
     private static int[][] DrillLaunches() => File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X3", "drill-launches.csv"))
         .Skip(1).Select(line => line.Split(',').Select(int.Parse).ToArray()).ToArray();
 

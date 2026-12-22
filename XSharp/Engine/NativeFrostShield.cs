@@ -49,13 +49,7 @@ public abstract partial class BaseEngine
             PlayerOwner = player, Charged = charged, Detached = detached, InitialDirection = direction,
             Origin = origin, InventoryFamily = FrostShieldWeaponId
         });
-        if (pool != null)
-        {
-            if (!pool.TryReserveUntilDeath(shot, out var slot))
-                throw new System.InvalidOperationException("Frost Shield slot changed during allocation.");
-            shot.Origin = slot.ApplyFractions(origin);
-        }
-        shot.Spawn();
+        shot.SpawnInSlot(pool);
         return true;
     }
 

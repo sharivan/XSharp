@@ -101,7 +101,7 @@ public sealed class X3KangarooDrill : Weapon, INativeWeaponAttack
         0xBB0A or 0xBB0E or 0xBB12 or 0xBB16 =>
             ChimeraRideArmor.PunchBox((boxPointer - 0xBB0A) / 4, Vector.NULL_VECTOR, Direction.LEFT),
         0xBBEA or 0xBBF2 => new(Vector.NULL_VECTOR, (-9, -5), (9, 5)),
-        _ => X3BusterControl.HitboxAt(boxPointer, right: false)
+        _ => X3WeaponHitboxes.At(boxPointer, right: false)
     };
 
     public override bool CanHit(Enemy enemy) => GetHitbox().Width > 0 && base.CanHit(enemy);

@@ -106,9 +106,16 @@ graphics and contact counters, energy, removal and the integer coordinates
 of the attached drill. See the attachment sampling rules below.
 
 * Shot starts on frame 643. Phase 8 on 783 allows deployment on 784
-  ($04:8051 calls $04:B7C5 before charging). $01:BE69 falls through into
-  the first held update. Energy stays at 6144 until frame 847. Debits
+  ($04:8051 calls $04:B7C5 before charging). The first captured frame
+  already has age 1. Initialization at $01:BE69 ends with a jump from
+  $01:BEAA to $02:D636 for visibility. The intervening dispatch order
+  has not been traced. Energy stays at 6144 until frame 847. Debits
   repeat every 64 updates through 1167. Release selects routine 10 on 1202.
+* In all 484 captured updates the slot at $10D8 retains fractional
+  coordinates (168, 0) for the first launch and (88, 0) for the second,
+  in units of 1/256 pixel. $01:BF62 copies integer words. The recorded
+  +20 word equals $BAEE + 4 times (pose minus 12) and +3A matches the
+  uploads column throughout both clips.
 * On the right wall, images 44 (855–859), 40 (860–865) and 41 (866)
   produce poses 12, 13 and 15. Facing reverses on 860. X descends two
   pixels per update on 863–866. Contact at $01:BFC4 sets player +77,

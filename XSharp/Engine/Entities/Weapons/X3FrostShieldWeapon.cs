@@ -13,7 +13,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Engine.Entities.Weapons;
 
 [NativeSoundGame(OriginalGame.X3)]
-public sealed class X3FrostShieldWeapon : Weapon, INativeWeaponAttack, IPlayerFiringPoseSource
+public sealed class X3FrostShieldWeapon : X3SpecialWeapon, INativeWeaponAttack, IPlayerFiringPoseSource
 {
     [Precache] internal new static void Precache() => Engine.PrecacheFrostShieldArt();
 
@@ -249,6 +249,8 @@ public sealed class X3FrostShieldWeapon : Weapon, INativeWeaponAttack, IPlayerFi
 
     private void Sync()
     {
+        if (Charged) PublishWeaponRecord(charge.SlotHitbox, unchecked((byte)charge.Timer));
+        else PublishWeaponRecord(normal.HitboxAddress, normal.SlotCounter);
         Origin = Charged ? charge.Origin : normal.Origin;
         Velocity = Charged ? charge.Velocity : normal.Velocity;
         if (Charged) Direction = charge.Right ? Direction.RIGHT : Direction.LEFT;

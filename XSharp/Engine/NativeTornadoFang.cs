@@ -52,13 +52,7 @@ public abstract partial class BaseEngine
                 return i > 0;
             X3TornadoFangWeapon drill=Entities.Create<X3TornadoFangWeapon>(new { PlayerOwner=player,Charged=charged,
                 SplitVolley=split,LowerDrill=i==1,InitialDirection=direction,Origin=muzzle });
-            if (pool != null)
-            {
-                if (!pool.TryReserveUntilDeath(drill, out var slot))
-                    throw new System.InvalidOperationException("Tornado Fang slot changed during allocation.");
-                if (!charged) drill.Origin = slot.ApplyFractions(muzzle);
-            }
-            drill.Spawn();
+            drill.SpawnInSlot(pool);
         }
         return true;
     }

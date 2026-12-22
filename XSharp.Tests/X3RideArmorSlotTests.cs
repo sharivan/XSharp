@@ -136,7 +136,24 @@ public sealed partial class LadderGapPhysicsTests
     [InlineData(0xBB98, 0, 16, 16)]
     [InlineData(0xBB9C, 0, 8, 9)]
     [InlineData(0xB800, 0, 0, 0)]
-    public void KangarooDrillUsesRetainedBusterBox(int address, int offset, int radiusX, int radiusY)
+    [InlineData(0xBA32, -5, 9, 7)]
+    [InlineData(0xBAEE, 0, 4, 6)]
+    [InlineData(0xBAF2, 0, 4, 6)]
+    [InlineData(0xBAF6, -4, 4, 16)]
+    [InlineData(0xBAFA, 0, 0, 0)]
+    [InlineData(0xBAFE, 0, 4, 6)]
+    [InlineData(0xBB02, 0, 4, 6)]
+    [InlineData(0xB9EA, 0, 5, 7)]
+    [InlineData(0xB9F4, -7, 14, 7)]
+    [InlineData(0xB9FE, -13, 17, 9)]
+    [InlineData(0xBA08, 0, 15, 9)]
+    [InlineData(0xBA12, 0, 23, 14)]
+    [InlineData(0xBACA, -3, 10, 17)]
+    [InlineData(0xBACE, 0, 16, 24)]
+    [InlineData(0xBAD8, 0, 11, 7)]
+    [InlineData(0xBAEF, 0, 0, 0)]
+    [InlineData(0xB9EB, 0, 0, 0)]
+    public void KangarooDrillUsesRetainedWeaponBox(int address, int offset, int radiusX, int radiusY)
     {
         PrepareFrostShield();
         PrepareRideArmorSprites();

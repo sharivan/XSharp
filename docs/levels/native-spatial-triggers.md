@@ -682,6 +682,25 @@ head uses the ordinary BB0A box. X3RideArmorSlotTests exercise capacity,
 reuse and retirement. Live comparisons of unusual slot histories, sound
 and knockback remain open.
 
+The same sharing applies to Frost Shield and Tornado Fang. The slot
+allocator at 02:D933 preserves +04/+07, +20 and +3A. These are the
+coordinate fractions, collision pointer and a byte whose purpose depends
+on the actor. Frog reads the last byte as its initial torpedo angle.
+
+* Frost Shield (01:A6D6, A78B, A864, A8F5) uses B9EA before launch
+  and during the falling spike, B9F4/B9FE in flight and BA08/BA12
+  on the floor. The launch leaves +3A intact until flight begins.
+  In Frost Shield.bk2, slot 10D8 still contains 32 at frame 168.
+  The pointer changes from B9F4 to B9EA at 291 with +3A still 4.
+* Charged Frost Shield (01:BB11) sets a 360-tick timer, low byte 104.
+  The prior BA08 remains at 2760–2769. BACA replaces it at 2770.
+  The water and child boxes are BACE and BAD8. The child starts at
+  180 ticks. A retained pointer during formation does not enable damage.
+* Normal Tornado Fang uses BA32 and initializes +3A to 60. The held
+  drill writes BAEE through BB02 in steps of four for poses 12–17.
+  Its graphics counter occupies +3A. Detachment keeps the final
+  attachment box even as the release animation changes.
+
 ### X3 Ride Armor weapon dispatch and steering
 
 Hawk and Frog use 03:A2F7 to test the live projectile count against six

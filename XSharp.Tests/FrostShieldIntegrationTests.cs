@@ -257,6 +257,43 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Throws<InvalidOperationException>(() => SnesObjectPoolController.GetOrCreate(engine, 0x1228, 64, 7));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void FrostShieldRewritesSlotFieldsOnlyWhenItsStateSetsThem(bool charged)
+    {
+        engine.PlayerProfile = PlayerProfile.X3;
+        var player = PrepareFrostShield();
+        ImportX3WeaponSlots([[0, 0, 0, 0, 0, 0, 0, 0]]);
+        var pool = engine.X3WeaponPool().Pool;
+        Assert.True(pool.TryAllocate(1000, out _));
+        // Frost Shield.bk2, before the launches at 168 and 2760.
+        pool.WriteRetainedWord(1000, 0x20, (ushort)(charged ? 0xBA08 : 0xBAEE));
+        pool.WriteRetainedByte(1000, 0x3A, (byte)(charged ? 0 : 32));
+        pool.Release(1000, charged ? new Vector(0.09375, 0.625) : new Vector(0.34375, 0));
+        Assert.True(engine.TryFireSelectedWeapon(player, charged));
+        var shot = Assert.Single(FrostShots());
+        shot.CreateResources();
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        Assert.Equal(charged ? 104 : 32, pool.ReadRetainedByte(shot.Index, 0x3A));
+        if (!charged)
+        {
+            Assert.Equal(0xB9EA, pool.ReadRetainedWord(shot.Index, 0x20));
+            return;
+        }
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        typeof(X3FrostShieldWeapon).GetField("initializedFrame", flags)!.SetValue(shot, -1L);
+        var think = typeof(X3FrostShieldWeapon).GetMethod("OnThink", flags)!;
+        for (int age = 0; age < 10; age++)
+        {
+            Assert.Equal(0xBA08, pool.ReadRetainedWord(shot.Index, 0x20));
+            think.Invoke(shot, null);
+        }
+        Assert.Equal(0xBACA, pool.ReadRetainedWord(shot.Index, 0x20));
+        Assert.Equal(104, pool.ReadRetainedByte(shot.Index, 0x3A));
+    }
+
     [Fact]
     public void DetachedFrostShieldCopiesParentPixelsButRetainsChildFractions()
     {
@@ -273,6 +310,8 @@ public sealed partial class LadderGapPhysicsTests
         child.PostSpawn();
         Assert.True(child.Detached);
         Assert.Equal(new Vector(90.25, 110.75), child.Origin);
+        Assert.Equal(0xBAD8, pool.ReadRetainedWord(child.Index, 0x20));
+        Assert.Equal(180, pool.ReadRetainedByte(child.Index, 0x3A));
         Assert.Equal(BaseEngine.FrostShieldWeaponId, child.InventoryFamily);
         child.Kill();
         Assert.True(pool.TryAllocate(1001, out var reused));

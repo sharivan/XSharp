@@ -14,7 +14,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Engine.Entities.Weapons;
 
 [NativeSoundGame(OriginalGame.X3)]
-public sealed class X3TornadoFangWeapon : Weapon, INativeWeaponAttack, IPlayerFiringPoseSource
+public sealed class X3TornadoFangWeapon : X3SpecialWeapon, INativeWeaponAttack, IPlayerFiringPoseSource
 {
     [Precache] internal new static void Precache()=>Engine.PrecacheEntityAssets<X3DrillDebris>();
     private X3TornadoFangControl normal = new();
@@ -53,7 +53,7 @@ public sealed class X3TornadoFangWeapon : Weapon, INativeWeaponAttack, IPlayerFi
         {
             Attachment(out var gun,out byte image);
             charge.Begin(gun,Direction==Direction.RIGHT,image);
-            // $01:BE69 falls through to the first held update on allocation.
+            // The first recorded held frame already has age 1.
             charge.Step(gun,Direction==Direction.RIGHT,image,true,PlayerOwner.WallSliding);
             PlayCue(0x44);
         }
@@ -75,6 +75,8 @@ public sealed class X3TornadoFangWeapon : Weapon, INativeWeaponAttack, IPlayerFi
         bool right=Direction==Direction.RIGHT;
         sampledPlayerOrigin = PlayerOwner.ArmAttachmentOrigin;
         X3ChargedTornadoFangControl.TryAttachment(sampledPlayerOrigin.Value,pose,right,out gun,out image);
+        // $01:BF62 updates the two integer words, leaving +04 and +07 intact.
+        if (HasWeaponSlot) gun += Origin - PixelOrigin;
     }
     protected override void OnThink()
     {
@@ -134,6 +136,8 @@ public sealed class X3TornadoFangWeapon : Weapon, INativeWeaponAttack, IPlayerFi
 
     private void Sync()
     {
+        if (Charged) PublishWeaponRecord(charge.HitboxAddress, charge.GraphicsClock);
+        else PublishWeaponRecord(X3TornadoFangControl.HitboxAddress, normal.Admission);
         Origin=Charged?charge.Origin:normal.Origin;Velocity=Charged?charge.Velocity:normal.Velocity;
         Damage=(Charged?charge.Alive:normal.CanDamage)?BaseDamage:0;Visible=Charged?charge.Visible:normal.Visible;
         PaletteName=BaseEngine.TornadoFangSheet;

@@ -41,15 +41,10 @@ public sealed class X3ChargedFrostShieldControl
     public byte? FragmentImage { get; private set; }
     public byte? SoundRequested => FragmentImage.HasValue ? (byte)0x2C : null;
 
-    public Box Hitbox
-    {
-        get
-        {
-            int offset = child ? 14 : wet ? 4 : 0;
-            int w = Data(offset + 2), h = Data(offset + 3);
-            return new(((sbyte)Data(offset) * (Right ? -1 : 1), (sbyte)Data(offset + 1)), (-w, -h), (w, h));
-        }
-    }
+    private ushort HitboxAddress => child ? (ushort)0xBAD8 : wet ? (ushort)0xBACE : (ushort)0xBACA;
+    // $01:BB11 starts the timer. Only $01:BBA1/$BBCB install the held box.
+    internal ushort? SlotHitbox => Phase >= 2 ? HitboxAddress : null;
+    public Box Hitbox => X3WeaponHitboxes.At(HitboxAddress, Right);
 
     public static int? WaterSurface(int stage, int cameraX, bool enabled) => X3Water.Surface(stage, cameraX, enabled);
 

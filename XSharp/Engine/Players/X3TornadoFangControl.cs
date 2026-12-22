@@ -31,7 +31,9 @@ public sealed class X3TornadoFangControl
     public byte Image => animation.Remaining==0?(byte)0:animation.Frame;
     public Vector Origin => new(FixedSingle.FromSubpixels(x),FixedSingle.FromSubpixels(y));
     public Vector Velocity => new(FixedSingle.FromSubpixels(vx),FixedSingle.FromSubpixels(-vy));
-    public Box Hitbox => new((right ? 5 : -5,0),(-9,-7),(9,7));
+    internal const ushort HitboxAddress = 0xBA32;
+    internal byte Admission => admission;
+    public Box Hitbox => X3WeaponHitboxes.At(HitboxAddress, right);
 
     public void Begin(Vector gun, bool facingRight, bool splitVolley = false, bool lowerDrill = false, bool fastSurface = false)
     {
@@ -157,18 +159,11 @@ public sealed class X3ChargedTornadoFangControl
         byte Age,byte GraphicsClock,byte GraphicsPhase,bool ChargedGraphicsReady,byte Image,byte ContactClock,ushort Animation,byte Remaining);
     public State Snapshot => new(Alive,Attached,right,x,y,vx,vy,age,graphicsClock,graphicsPhase,ChargedGraphicsReady,Image,contactClock,
         detached?animation.Address:(ushort)0,detached?animation.Remaining:(byte)0);
-    public Box Hitbox
-    {
-        get
-        {
-            if(!Alive) return Box.EMPTY_BOX;
-            // BF1B retains20 from the final attachment. Its release script
-            // changes only the OAM image, not this collision-box pointer.
-            int at=(image-12)*4;
-            byte[] b=X3TornadoFangData.Hitboxes;
-            return new(((sbyte)b[at]*(right?-1:1),(sbyte)b[at+1]),(-b[at+2],-b[at+3]),(b[at+2],b[at+3]));
-        }
-    }
+    // $01:BF1B changes the displayed image but keeps the last attached box.
+    internal ushort HitboxAddress => (ushort)(0xBAEE + (image - 12) * 4);
+    internal byte GraphicsClock => graphicsClock;
+    public Box Hitbox => Alive ? X3WeaponHitboxes.At(HitboxAddress, right) : Box.EMPTY_BOX;
+
     public static bool TryAttachment(Vector player,byte playerImage,bool facingRight,out Vector gun,out byte pose)
     {
         int key=playerImage&127;
