@@ -39,6 +39,7 @@ public partial class CommonEnemyIntegrationTests
     public void TombortPlacementSelectsTheFlightLengthAndComplementsVerticalSpeedAtHalfway(int placement, int duration)
     {
         var definition = Prepare(typeof(Tombort));
+        engine.Camera.SetOrigin((128, 112), false);
         Target();
         var body = (Tombort) ContentEnemyRegistration.Create(engine, definition, (ushort) placement, (180, 100));
         body.Spawn();
@@ -49,7 +50,13 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal((ushort) 0, body.Subtype);
         Assert.Equal(duration, body.FlightTicks);
         Assert.Equal(16, body.CurrentAnimation.CurrentFrame);
+        // Camera placements dispatch $07:D83E once before the first wait tick.
+        Assert.True(body.SpawnOnCameraColumn);
+        TickTombort(body);
+        Assert.False(body.Visible);
+        Assert.Equal(new Vector(180, 100), body.Origin);
         TickTombort(body, 95);
+        Assert.True(body.Visible);
         Assert.Equal(Direction.LEFT, body.Direction);
         Assert.Equal(new Vector(-2, 0), body.Velocity);
         Assert.Equal(new Vector(180, 100), body.Origin);

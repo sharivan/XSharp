@@ -34,6 +34,10 @@ def extract(rom):
     row7 = read(row7_address, 38)
     if len(row7) != 38 or [(i, v) for i, v in enumerate(row7) if v >= 128] != [(i, 0x80) for i in (8, 14, 17, 23, 30)]:
         raise ValueError("Unexpected receiver 07 special response")
+    row9_address = table + int.from_bytes(read(table + 18, 2), "little")
+    row9 = read(row9_address, 38)
+    if len(row9) != 38 or any(value >= 128 for value in row9):
+        raise ValueError("Receiver 09 requires a special damage handler")
     row_d_address = table + int.from_bytes(read(table + 2 * 0x0D, 2), "little")
     row_d = read(row_d_address, 38)
     if len(row_d) != 38 or set(row_d) != {0, 0x80}:
@@ -46,6 +50,8 @@ def extract(rom):
              (0x04D00E, 0x04D034, "Link special attack and receiver without ordinary damage."),
              (table + 14, table + 16, "Receiver 07 offset, relative to 06E4A5."),
              (row7_address, row7_address + 38, "Wild Tank shell. 80 reflects and 00 ignores."),
+             (table + 18, table + 20, "Receiver 09 offset, relative to 06E4A5."),
+             (row9_address, row9_address + 38, "Tombort. Nonlethal hits in columns 0A and 13 trigger falling."),
              (table + 26, table + 28, "Receiver 0D offset, relative to 06E4A5."),
              (row_d_address, row_d_address + 38, "Drimole-W drill responses. 80 reflects and 00 ignores."),
              (0x04CFE4, 0x04D00E, "Negative entry dispatch and response 80. Attack 12 skips the reflection sound."),
@@ -55,13 +61,14 @@ def extract(rom):
         receiver02Address=f"{row2_address:06X}", receiver02Hex=row2.hex().upper(),
         receiver03Address=f"{row3_address:06X}", receiver03Hex=row3.hex().upper(),
         receiver0DAddress=f"{row_d_address:06X}", receiver0DHex=row_d.hex().upper(),
+        receiver09Address=f"{row9_address:06X}", receiver09Hex=row9.hex().upper(),
         receiver07Address=f"{row7_address:06X}", receiver07Hex=row7.hex().upper(),
         receiver05Address=f"{row5_address:06X}", receiver05Hex=row5.hex().upper(),
         receiver04Address=f"{row4_address:06X}", receiver04Hex=row4.hex().upper(),
         weapons={"normal": 0, "semi": 1, "charged": 3, "dashNormal": 6, "armOrb": 29, "crossCore": 31, "crossRay": 32},
         damage={"normal": row[0], "semi": row[1], "charged": row[3], "dashNormal": row[6],
                 "armOrb": row[29], "crossCore": row[31], "crossRay": row[32]},
-        scope="Default common receiver, receiver02, receiver03, receiver04, receiver05, receiver07 and receiver0D. Boss/special receiver rows and high-bit handler entries are not universal outgoing damage.",
+        scope="Default common receiver, receiver02, receiver03, receiver04, receiver05, receiver07, receiver09 and receiver0D. Boss/special receiver rows and high-bit handler entries are not universal outgoing damage.",
         source=[dict(address=f"{a:06X}", bytes=read(a, b-a).hex().upper(), interpretation=note) for a,b,note in spans])
 
 
@@ -81,6 +88,7 @@ def main():
     row2_values = ", ".join(str(x) for x in bytes.fromhex(data["receiver02Hex"]))
     row3_values = ", ".join(str(x) for x in bytes.fromhex(data["receiver03Hex"]))
     row_d_values = ", ".join(str(x) for x in bytes.fromhex(data["receiver0DHex"]))
+    row9_values = ", ".join(str(x) for x in bytes.fromhex(data["receiver09Hex"]))
     row7_values = ", ".join(str(x) for x in bytes.fromhex(data["receiver07Hex"]))
     row5_values = ", ".join(str(x) for x in bytes.fromhex(data["receiver05Hex"]))
     row4_values = ", ".join(str(x) for x in bytes.fromhex(data["receiver04Hex"]))
@@ -95,6 +103,7 @@ internal static class X3EnemyDamageData
     internal static System.ReadOnlySpan<byte> Receiver04 => [{row4_values}];
     internal static System.ReadOnlySpan<byte> Receiver05 => [{row5_values}];
     internal static System.ReadOnlySpan<byte> Receiver07 => [{row7_values}];
+    internal static System.ReadOnlySpan<byte> Receiver09 => [{row9_values}];
     internal static System.ReadOnlySpan<byte> Receiver0D => [{row_d_values}];
 }}
 """

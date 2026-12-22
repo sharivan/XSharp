@@ -10,6 +10,8 @@
   "receiver03Hex": "03051E0912040509820F0905020F020909050F1E09040F060505090505090F1209091E09067F",
   "receiver0DAddress": "06E667",
   "receiver0DHex": "8080808080808080008080800080808080808080800080808080808080800080808080808080",
+  "receiver09Address": "06E725",
+  "receiver09Hex": "03051E0912040509090F0105010F0209090F0F0109040F060505090505090F1209091E09067F",
   "receiver07Address": "06E6D9",
   "receiver07Hex": "0305180812060403800102020003800C04800C010500038002090F010209800C08031F090600",
   "receiver05Address": "06E5CF",
@@ -34,7 +36,7 @@
     "crossCore": 30,
     "crossRay": 30
   },
-  "scope": "Default common receiver, receiver02, receiver03, receiver04, receiver05, receiver07 and receiver0D. Boss/special receiver rows and high-bit handler entries are not universal outgoing damage.",
+  "scope": "Default common receiver, receiver02, receiver03, receiver04, receiver05, receiver07, receiver09 and receiver0D. Boss/special receiver rows and high-bit handler entries are not universal outgoing damage.",
   "source": [
     {
       "address": "04CEDE",
@@ -75,6 +77,16 @@
       "address": "06E6D9",
       "bytes": "0305180812060403800102020003800C04800C010500038002090F010209800C08031F090600",
       "interpretation": "Wild Tank shell. 80 reflects and 00 ignores."
+    },
+    {
+      "address": "06E4B7",
+      "bytes": "8002",
+      "interpretation": "Receiver 09 offset, relative to 06E4A5."
+    },
+    {
+      "address": "06E725",
+      "bytes": "03051E0912040509090F0105010F0209090F0F0109040F060505090505090F1209091E09067F",
+      "interpretation": "Tombort. Nonlethal hits in columns 0A and 13 trigger falling."
     },
     {
       "address": "06E4BF",

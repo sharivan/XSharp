@@ -130,7 +130,7 @@ See [placement and Tubamail routing](X2-SemanticPlacement.md) for the import rul
 | [NotorBanger](X3-NotorBanger.md) | Aim limits, support check after firing and delayed projectile removal. | Muzzle effects, weapon interaction and collision timing. |
 | [SnowRider](X3-SnowRider.md) | Mounted patrol, trail, damage, slot transfer, projectile limits, terrain, freeze and fragments. | Playable Zero anchor and special terrain. |
 | [SnowRiderPilot](X3-SnowRiderPilot.md) | Ejection, shared slot, damage, landing, tracking, firing under slot pressure, contact, retirement and fragments. | Terrain edges and full-scene timing remain unverified. |
-| [Tombort](X3-Tombort.md) | Hover, travel, shot-triggered opening and three simultaneous releases. | Visual helpers and falling death. Unknown routes use the longest flight. |
+| [Tombort](X3-Tombort.md) | Hover, flight, linked wings, rider transfer, volley, weapon reactions, falling parts and drops. | Shared shot count, special terrain, effect ordering and whole-scene replay. |
 | [Trapper](X3-Trapper.md) | Body, scanner, beam contacts and flash timing in Catfish. | Shared effect slot order, final pixels and additional player damage cases. |
 | [Victoroid](X3-Victoroid.md) | Facing, alternating arms, contact and weapon boxes, defeat and drops. | Terrain, special weapon modes and live timing remain open. |
 | [VictoroidCustomer](X3-VictoroidCustomer.md) | Grenade sequence, receiver 0D, upper shots and timed armor destruction. | Airborne detection is approximate. Palette changes and melee timing remain open. |

@@ -27,6 +27,8 @@ internal static class X3WeaponDrops
             2 => roll < 232 ? typeof(SmallHealthRecover) : typeof(BigHealthRecover),
             4 when roll < 128 => null,
             4 => roll < 216 ? typeof(SmallHealthRecover) : typeof(BigHealthRecover),
+            5 when roll < 178 => null,
+            5 => roll < 226 ? typeof(SmallAmmoRecover) : typeof(BigAmmoRecover),
             // Wall Cancer uses row 0A at $06:B4C3 independent of the lethal weapon.
             10 when roll < 190 => null,
             10 => roll < 223 ? typeof(SmallHealthRecover) : typeof(SmallAmmoRecover),

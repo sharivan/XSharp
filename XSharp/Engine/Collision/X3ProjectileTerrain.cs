@@ -8,7 +8,11 @@ namespace XSharp.Engine.Collision;
 public readonly record struct X3ProjectileTerrain(Vector Position, byte Flags, bool NeedsCollider)
 {
     public static X3ProjectileTerrain Probe(Layout layout, Vector previous, Vector requested,
-        Box box, int inset, bool risingOnEqualY = false)
+        Box box, int inset, bool risingOnEqualY = false) =>
+        Probe(layout, previous, requested, box, inset, risingOnEqualY, floorLookahead: 4);
+
+    public static X3ProjectileTerrain Probe(Layout layout, Vector previous, Vector requested,
+        Box box, int inset, bool risingOnEqualY, int floorLookahead)
     {
         bool needsCollider = false;
         int floorHeight = 0;
@@ -50,13 +54,14 @@ public readonly record struct X3ProjectileTerrain(Vector Position, byte Flags, b
         }
 
         // $04:C126 branches back to $04:C11E for equal integer words.
-        // $04:C4F7 still looks four pixels below a stationary bottom edge.
+        // $04:C17B uses four pixels normally and zero when +2F is set.
+        // $04:C5EB subtracts that same lookahead from the penetration.
         int oldY = previous.Y.Floor();
         bool rising = y < oldY || y == oldY && risingOnEqualY;
-        int edge = rising ? top : bottom + 4;
+        int edge = rising ? top : bottom + floorLookahead;
         if (Solid(x, edge, !rising, center: true) || Solid(left, edge, !rising) || Solid(right, edge, !rising))
         {
-            int dy = (rising ? 16 : 3 + floorHeight) - (edge & 15);
+            int dy = (rising ? 16 : floorLookahead - 1 + floorHeight) - (edge & 15);
             return new(requested + (0, dy), (byte)(rising ? 8 : 4), needsCollider);
         }
         return new(requested, 0, needsCollider);

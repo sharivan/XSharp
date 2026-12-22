@@ -31,8 +31,44 @@ position and stored velocity, script boundaries, both volley directions,
 child frames, contact damage, movement, and rearming after a shot disappears.
 The shared factory test provides the required player shot.
 
+## Platform, shots and damage
+
+- The camera event runs initialization before the first wait tick. The
+  body needs two effect 1E records in the small effect pool. A failed
+  second request also releases the first helper. The scripts referenced by
+  `$06:C172` cycle through existing frames 20/21/22/23 and 1/2/3/18,
+  two ticks each. The helpers preserve their own position fractions.
+- `$07:D8E4` tests the draw window before `$04:BFAE` resolves solid
+  contact with crush suppressed. The unmirrored center is (+2,+1)
+  with radii (22,8). Only the rider receives the difference between
+  integer positions at `$04:C07F`. The body does not apply ordinary
+  contact damage. Its weapon scan follows the transfer.
+- Projectile 0F uses the mirrored offset from `$06:D2B3`. It checks
+  terrain after moving and calls `$04:CB31` only on clear flight.
+  With original slots enabled a terrain hit requests a small explosion
+  on the next dispatch. Leaving the draw window releases silently.
+- Enemy 1F selects receiver 09 at `$06:E324`. The offset at
+  `$06:E4B7` points from `$06:E4A5` to the 38 bytes at `$06:E725`.
+  The damage extractor verifies that row. Nonlethal hits in columns
+  0A and 13 detach the wings, emit up to four parts and reset velocity.
+  Fall adds 64 subpixels per update. The body sets +2F, so its floor
+  probe uses zero lookahead where ordinary shots use four pixels.
+- Loose parts consume an angle draw only on successful allocation.
+  Their five-bit launch delay wraps zero to 256 ticks. The subsequent
+  drift lasts 96 ticks. The four shatter selectors at `$06:A71B` are FF,
+  but each attempt still consumes an orientation draw. Defeat emits
+  loose parts only if falling did not already shed them, then requests
+  an explosion and a drop. Row 5 gives no item below 178, small ammo
+  through 225 and large ammo above that. Weapon overrides use rows 7/8.
+
+## Validation boundary
+
+`X3TombortCombatTests` exercises wings, partial allocation, rider
+transfer, contact order, debris, damage, delayed defeat and drop thresholds.
 The engine counts live or spawning player weapons that block switching as an
-adapter for `$0A0D`. Unrecognized placements default to the longest flight.
-The two linked visual helpers, death debris and weapon-specific falling death
-are pending. Host collision, body lifetime and death handling
-remain in use. Static review provides no replay or rendering validation.
+adapter for `$0A0D`. Unrecognized placements use the longest flight.
+The drop override tracks the attacker locally instead of emulating all
+writes to shared `$1F2F`. Special terrain, simultaneous solid contacts,
+pre-movement sprite submission and complete helper ordering need replay
+validation. This review uses the existing sheet and static ROM evidence.
+No whole-scene or pixel parity claim is made.
