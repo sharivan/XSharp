@@ -1,6 +1,8 @@
 using XSharp.Enemies.Common;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -8,7 +10,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X3;
 
 /// <summary>X3 $07:D011. A buried ambush or exposed tank followed by a patrol, volley and charge.</summary>
-public sealed class WildTank : ContentEnemy
+public sealed class WildTank : ContentEnemy, IX3WeaponTarget
 {
     public static EnemyDefinition Data { get; } = new(typeof(WildTank),
         new(EnemyMotion.Patrol, EnemyAttack.Lob, Health: 18, Damage: 4, Speed: 0.5, Range: 64, Burst: 3),
@@ -25,6 +27,13 @@ public sealed class WildTank : ContentEnemy
     private enum Phase { Buried, Emerge, Wait, Patrol, Aim, Raise, Fire, Reload, Lower, Charge }
     private Phase phase;
     private int age, ticks;
+    private bool retiring, burning, pendingDeath;
+    internal bool Exiting => pendingDeath || retiring;
+    bool IX3WeaponTarget.Submitted => Visible;
+    bool IX3WeaponTarget.ActiveForTargeting => Visible && !Exiting && phase != Phase.Buried;
+    protected override bool AutomaticallyRetireOffscreen => false;
+    public override bool OwnsPlayerCollisionPass => true;
+    public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
     private List<EntityReference<WildTankShell>> shells = [];
 
     [Precache]
@@ -32,6 +41,8 @@ public sealed class WildTank : ContentEnemy
     {
         EnemyDefinition.Precache(Data);
         Engine.CallPrecacheAction<WildTankShell>();
+        Engine.CallPrecacheAction<X3MovementTrail>();
+        Engine.CallPrecacheAction<WildTankFragment>();
     }
 
     protected override void OnCreate()
@@ -53,6 +64,7 @@ public sealed class WildTank : ContentEnemy
     private void InitializeBody()
     {
         age = ticks = 0;
+        retiring = burning = pendingDeath = false;
         (shells ??= []).Clear();
         RoundsRemaining = 3;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
@@ -76,6 +88,106 @@ public sealed class WildTank : ContentEnemy
             InitializeBody();
 
         age++;
+        if (retiring)
+        {
+            RetireForProximity();
+            return;
+        }
+        if (pendingDeath)
+        {
+            pendingDeath = false;
+            Break();
+            return;
+        }
+        if (SpawnOnCameraColumn && age == 1)
+        {
+            Visible = false;
+            return;
+        }
+
+        // $07:D0A0 keeps dispatching an invisible owner until the final
+        // shell has actually released its record, including the exit tick.
+        shells.RemoveAll(reference => reference.Target is not { Alive: true, MarkedToRemove: false });
+        Visible = X3ProjectileSlots.InDrawWindow(Origin);
+        if (!Visible && KillOnOffscreen && shells.Count == 0)
+        {
+            retiring = true;
+            CheckTouchingEntities = false;
+            return;
+        }
+
+        AdvanceAction();
+        if (Visible && phase != Phase.Buried)
+        {
+            // $06:C101 uses a smaller radius for player contact than for weapons.
+            var center = Origin + (2 * Direction.GetHorizontalSignal(), 0);
+            X3EnemyContact.CheckPlayer(this, new Box(center, (-14, -17), (14, 17)));
+        }
+
+        // $07:D0BD reads +39 after the action and before the weapon pass.
+        // The byte stays set until a different shell overwrites it.
+        if (burning)
+        {
+            if (Health <= 3)
+            {
+                QueueDefeat();
+                Health = 0;
+                return;
+            }
+            Health -= 3;
+        }
+        if (Visible && OwnsWeaponCollisionPass && phase != Phase.Buried)
+            CheckOriginalWeapons();
+    }
+
+    internal void ReceiveShell(bool activated) => burning = activated;
+
+    protected override Box GetHitbox() => new((-2, 0), (-16, -17), (16, 17));
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
+    {
+        if (phase == Phase.Buried) return 0;
+        if (damage > 0 && attacker is INativeWeaponAttack
+            { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X3, NativeWeaponIndex: var column } &&
+            column < X3EnemyDamageData.Receiver04.Length)
+        {
+            byte value = X3EnemyDamageData.Receiver04[column];
+            return value == 0x84 ? 0 : value;
+        }
+        return base.GetWeaponDamage(attacker, damage);
+    }
+
+    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage) =>
+        !Exiting && phase != Phase.Buried && base.OnTakeDamage(attacker, ref damage);
+
+    protected override void OnDamaged(Sprite attacker, FixedSingle damage)
+    {
+        base.OnDamaged(attacker, damage);
+        if (damage > 0 && Health <= 0) QueueDefeat();
+    }
+
+    private void QueueDefeat()
+    {
+        pendingDeath = true;
+        ContactDamage = 0;
+    }
+
+    protected override bool OnBreak() => !pendingDeath && base.OnBreak();
+
+    protected override void OnBroke()
+    {
+        WildTankFragment.EmitBody(this);
+        base.OnBroke();
+    }
+
+    protected override void DropItems() => X3WeaponDrops.Roll(Engine, Origin, 0);
+
+    private static int DustPhase => (Engine.Player?.X3LogicCounter ?? unchecked((byte)Engine.FrameCounter)) & 15;
+
+    private void EmitDust(int x) => X3MovementTrail.Emit(this, x, 12, riseSpeed: 80);
+
+    private void AdvanceAction()
+    {
         ticks++;
         switch (phase)
         {
@@ -93,6 +205,20 @@ public sealed class WildTank : ContentEnemy
 
             case Phase.Emerge:
                 Origin += Velocity;
+                // $07:D3E8 and $06:C117 use alternating groups of offsets.
+                if (DustPhase == 0)
+                {
+                    EmitDust(0);
+                    EmitDust(8);
+                    EmitDust(-8);
+                }
+                else if (DustPhase == 8)
+                {
+                    EmitDust(12);
+                    EmitDust(5);
+                    EmitDust(-5);
+                    EmitDust(-12);
+                }
                 // The out-of-table selector $19 already has the end bit set.
                 // Keep the last valid pose on its single transition update.
                 Pose(RaisingFrame(ticks % 14));
@@ -120,7 +246,6 @@ public sealed class WildTank : ContentEnemy
                     Velocity = (-Velocity.X, 0);
                     return;
                 }
-                shells.RemoveAll(reference => reference.Target is not { Alive: true, MarkedToRemove: false });
                 if (shells.Count >= 2 || Engine.Player is not { Alive: true } target ||
                     System.Math.Abs(target.Origin.X.Floor() - Origin.X.Floor()) >= 64)
                     return;
@@ -177,6 +302,7 @@ public sealed class WildTank : ContentEnemy
                     return;
                 }
                 Origin += Velocity;
+                if (DustPhase == 0) EmitDust(-16 * Direction.GetHorizontalSignal());
                 Pose(ticks / 2 % 3);
                 break;
         }
@@ -246,4 +372,14 @@ public sealed class WildTank : ContentEnemy
         27 or 34 or 35 or >= 44 and < 47 or >= 58 and < 62 => 10,
         _ => 5
     };
+}
+
+// $02:D9C0 takes selectors directly, without randomizing the orientation.
+public sealed class WildTankFragment : X3ShatterPiece
+{
+    [Precache]
+    internal static void Precache() { }
+
+    internal static void EmitBody(WildTank tank) => EmitPieces<WildTankFragment>(tank, [19, 20, 21, 22]);
+    internal static void EmitShell(WildTankShell shell) => EmitPieces<WildTankFragment>(shell, [17, 18]);
 }

@@ -3,6 +3,7 @@ using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -10,14 +11,21 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X3;
 
 /// <summary>X3 $04:F8DE..FB22. Enemy projectile $0D shares the tank's assembly.</summary>
-public sealed class WildTankShell : ContentEnemy, INativeProjectileContact
+public sealed class WildTankShell : ContentEnemy, INativeProjectileContact, IX3WeaponTarget
 {
     public override EnemyDefinition Definition => WildTank.Data;
     public override bool UsesGenericController => false;
     public OriginalGame ProjectileGame => OriginalGame.X3;
     public byte NativeProjectileId => 0x0D;
     public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
-    private bool retiring;
+    protected override bool AutomaticallyRetireOffscreen => false;
+    public override bool OwnsPlayerCollisionPass => true;
+    public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
+    bool IX3WeaponTarget.Submitted => Visible;
+    bool IX3WeaponTarget.ActiveForTargeting => Visible && !retiring;
+    private bool retiring, detonate;
+    private enum Shape { Flight, Landing, Armed, Standing }
+    private Shape shape;
     public EntityReference<WildTank> Tank { get; set; }
     public Direction Facing { get; set; }
     public override int ControllerAge => age;
@@ -50,7 +58,8 @@ public sealed class WildTankShell : ContentEnemy, INativeProjectileContact
         CheckCollisionWithWorld = true;
         phase = Phase.Flight;
         age = activatedTicks = 0;
-        reversed = activated = false;
+        reversed = activated = retiring = detonate = false;
+        shape = Shape.Flight;
         countdown = 127;
         Pose(12);
     }
@@ -63,13 +72,20 @@ public sealed class WildTankShell : ContentEnemy, INativeProjectileContact
     }
 
     protected override Box GetCollisionBox() => new(-5, -5, 10, 10);
-    protected override Box GetHitbox() => frame switch
+    // $06:D25D..D28E. Each record has separate player and weapon boxes.
+    // The tall stationary record also applies while frame 23 is held.
+    protected override Box GetHitbox() => shape switch
     {
-        13 => new(-23, -5, 46, 10),
-        14 => new(-5, -23, 10, 46),
-        23 => new(-6, -24, 12, 26),
-        15 or 16 => new(-8, -24, 16, 26),
-        _ => new(-23, -5, 46, 10)
+        Shape.Landing => new(-6, -24, 12, 26),
+        Shape.Armed => new(-8, -24, 16, 26),
+        _ => new(-5, -5, 10, 10)
+    };
+
+    private Box PlayerContact() => shape switch
+    {
+        Shape.Landing or Shape.Armed => Hitbox,
+        Shape.Flight when frame != 14 => new(Origin, (-23, -5), (23, 5)),
+        _ => new(Origin, (-5, -23), (5, 23))
     };
 
     public override FixedSingle GetGravity() => 0;
@@ -82,9 +98,26 @@ public sealed class WildTankShell : ContentEnemy, INativeProjectileContact
 
     protected override void UpdateController()
     {
+        if (detonate)
+        {
+            detonate = retiring = false;
+            Break();
+            return;
+        }
         if (!X3ProjectileSlots.BeginPass(this, CameraEventSlotAddress, retiring)) return;
         age++;
         if (Tank?.Target is not { Alive: true, MarkedToRemove: false } tank)
+        {
+            X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
+            return;
+        }
+
+        if (tank.Exiting)
+        {
+            Detonate();
+            return;
+        }
+        if (phase != Phase.Flight && CameraEventSlotAddress != 0 && !X3ProjectileSlots.InDrawWindow(Origin))
         {
             X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
             return;
@@ -97,36 +130,63 @@ public sealed class WildTankShell : ContentEnemy, INativeProjectileContact
                 break;
             case Phase.Activate:
                 activated = true;
-                activatedTicks = 0;
+                activatedTicks = 1;
+                shape = Shape.Armed;
                 phase = Phase.Planted;
                 Pose(23);
                 break;
             case Phase.Planted:
                 if (activated)
                     Pose((++activatedTicks / 2 % 4) switch { 0 => 23, 2 => 15, _ => 16 });
-                if (tank.RoundsRemaining == 0)
+                // $04:FAA6 falls through to the owner test even after the last recoil.
+                if (tank.RoundsRemaining == 0 && --countdown == 0)
                 {
-                    if (--countdown == 0)
-                    {
-                        phase = Phase.Expire;
-                        countdown = 16;
-                    }
+                    phase = Phase.Expire;
+                    countdown = 16;
+                    break;
                 }
-                else if (System.Math.Abs(tank.Origin.X.Floor() - Origin.X.Floor()) < 16 &&
-                         System.Math.Abs(tank.Origin.Y.Floor() - Origin.Y.Floor()) < 16)
+                shape = Shape.Standing;
+                if (System.Math.Abs(tank.Origin.X.Floor() - Origin.X.Floor()) < 16 &&
+                    System.Math.Abs(tank.Origin.Y.Floor() - Origin.Y.Floor()) < 16)
                 {
-                    if (activated)
-                        Hurt(tank, 3);
-                    X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
+                    tank.ReceiveShell(activated);
+                    Detonate();
+                    return;
                 }
                 break;
             case Phase.Expire:
                 if (--countdown == 0)
-                    X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
-                else
-                    Visible = (countdown & 1) != 0;
+                {
+                    Detonate();
+                    return;
+                }
                 break;
         }
+
+        if (retiring || MarkedToRemove) return;
+        if (OwnsWeaponCollisionPass) CheckOriginalWeapons();
+        if (!retiring && !MarkedToRemove && phase != Phase.Activate)
+            X3EnemyContact.CheckPlayer(this, PlayerContact());
+    }
+
+    private void Detonate()
+    {
+        if (CameraEventSlotAddress == 0)
+        {
+            Break();
+            return;
+        }
+        retiring = detonate = true;
+        CheckTouchingEntities = Visible = false;
+        ContactDamage = 0;
+    }
+
+    protected override bool OnBreak() => !retiring && base.OnBreak();
+
+    protected override void OnBroke()
+    {
+        WildTankFragment.EmitShell(this);
+        base.OnBroke();
     }
 
     private void Fly()
@@ -145,12 +205,13 @@ public sealed class WildTankShell : ContentEnemy, INativeProjectileContact
             Origin += (0, 8);
             CheckCollisionWithWorld = false;
             phase = Phase.Planted;
+            shape = Shape.Landing;
             Pose(23);
             return;
         }
         if (BlockedUp || (Velocity.X < 0 ? BlockedLeft : BlockedRight))
         {
-            X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
+            Detonate();
             return;
         }
 
@@ -172,9 +233,38 @@ public sealed class WildTankShell : ContentEnemy, INativeProjectileContact
             Pose(14);
     }
 
+    private static int Reaction(Sprite attacker, FixedSingle damage) =>
+        damage > 0 && attacker is INativeWeaponAttack
+        { WeaponGame: OriginalGame.X3, UsesOriginalWeaponDamage: true, NativeWeaponIndex: var column }
+        && column < X3EnemyDamageData.Receiver07.Length ? X3EnemyDamageData.Receiver07[column] : -1;
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        Reaction(attacker, damage) switch
+        {
+            -1 => base.GetWeaponDamage(attacker, damage),
+            0x80 => 0,
+            var value => value
+        };
+
+    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
+    {
+        if (retiring) return false;
+        int reaction = Reaction(attacker, damage);
+        if (reaction is not (0 or 0x80)) return base.OnTakeDamage(attacker, ref damage);
+        if (reaction == 0x80 && attacker is Weapon weapon)
+        {
+            weapon.ReflectionSoundGame = OriginalGame.X3;
+            weapon.Reflect();
+        }
+        damage = 0;
+        return false;
+    }
+
     protected override void OnTakeDamagePost(Sprite attacker, FixedSingle damage)
     {
         base.OnTakeDamagePost(attacker, damage);
+        if (damage > 0 && Health <= 0 && CameraEventSlotAddress != 0)
+            Detonate();
         if (phase == Phase.Planted && damage > 0 && Health > 0 &&
             attacker is INativeWeaponAttack { WeaponGame: OriginalGame.X3, UsesOriginalWeaponDamage: true,
                 NativeWeaponIndex: 0x1B or 0x09 or 0x0F or 0x12 })

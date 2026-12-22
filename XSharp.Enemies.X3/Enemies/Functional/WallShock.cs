@@ -2,7 +2,6 @@ using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
-using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -95,16 +94,7 @@ public sealed class WallShock : OriginalAnimatedEnemy
         }
         // $04:CB31 uses the earlier submission flag and the updated position.
         // $04:CC5C accepts equality with the summed radii on both axes.
-        if (Visible && ContactDamage > 0 && CheckTouchingEntities &&
-            Engine.Player is { Alive: true, Dying: false, MarkedToRemove: false } player)
-        {
-            // Mounting disables the pilot's automatic contacts. The armor
-            // receives the hit through $04:CE8F and owns its damage cooldown.
-            var targetBody = player.MountedVehicle ?? player;
-            if (targetBody.Alive && !targetBody.MarkedToRemove && (targetBody != player || player.CheckTouchingEntities) &&
-                X3BusterControl.Intersects(Hitbox, targetBody.Hitbox))
-                Hurt(targetBody, ContactDamage);
-        }
+        if (Visible) X3EnemyContact.CheckPlayer(this, Hitbox);
         AdvanceOriginalAnimation();
     }
 

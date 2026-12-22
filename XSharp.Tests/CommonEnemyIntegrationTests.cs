@@ -68,7 +68,7 @@ public partial class CommonEnemyIntegrationTests : IDisposable
             if (child.Assembly == actorType.Assembly)
                 prepared.TryAdd(child.AssemblyQualifiedName!, new(child) { Called = true });
         if (actorType == typeof(XSharp.Enemies.X3.SnowRider) || actorType == typeof(XSharp.Enemies.X3.NotorBanger) ||
-            actorType == typeof(XSharp.Enemies.X3.WalkBlaster) ||
+            actorType == typeof(XSharp.Enemies.X3.WalkBlaster) || actorType == typeof(XSharp.Enemies.X3.WildTank) ||
             actorType == typeof(XSharp.Enemies.X3.Helit) || typeof(XSharp.Enemies.X3.HeadGunnerBase).IsAssignableFrom(actorType))
             PrepareFacingSprite<XSharp.Enemies.X3.X3MovementTrail>("X Effects", "WallSlideEffect", 23);
         if (actorType == typeof(XSharp.Enemies.X3.Hangerter) &&
@@ -764,6 +764,7 @@ public partial class CommonEnemyIntegrationTests : IDisposable
             engine.RNG.UpdateSeed(0x0109); // Next030C passes its source RNG gate; seed1 is a fixed point.
         if (enemy is XSharp.Enemies.X3.WildTank or XSharp.Enemies.X3.WalkBlaster)
         {
+            engine.Camera.SetOrigin((128, 128), false);
             // Align each ground probe with Floor(), including the -1 world offset.
             enemy.Origin = (100, enemy is XSharp.Enemies.X3.WildTank ? 174 : 167);
             player.Origin = enemy.Origin + (50, 0);

@@ -10,6 +10,8 @@
   "receiver03Hex": "03051E0912040509820F0905020F020909050F1E09040F060505090505090F1209091E09067F",
   "receiver0DAddress": "06E667",
   "receiver0DHex": "8080808080808080008080800080808080808080800080808080808080800080808080808080",
+  "receiver07Address": "06E6D9",
+  "receiver07Hex": "0305180812060403800102020003800C04800C010500038002090F010209800C08031F090600",
   "receiver05Address": "06E5CF",
   "receiver05Hex": "03051E0912040509840F0905020F0209090F0F1E09040F060505090505090F1209091E09067F",
   "receiver04Address": "06E5A9",
@@ -32,7 +34,7 @@
     "crossCore": 30,
     "crossRay": 30
   },
-  "scope": "Default common receiver, receiver02, receiver03, receiver04, receiver05 and receiver0D. Boss/special receiver rows and high-bit handler entries are not universal outgoing damage.",
+  "scope": "Default common receiver, receiver02, receiver03, receiver04, receiver05, receiver07 and receiver0D. Boss/special receiver rows and high-bit handler entries are not universal outgoing damage.",
   "source": [
     {
       "address": "04CEDE",
@@ -63,6 +65,16 @@
       "address": "04D00E",
       "bytes": "9BAE0000A9069D0100A9FF9D0200989D0300A90A8501C220853386337B9D3800E2209C040060",
       "interpretation": "Link special attack and receiver without ordinary damage."
+    },
+    {
+      "address": "06E4B3",
+      "bytes": "3402",
+      "interpretation": "Receiver 07 offset, relative to 06E4A5."
+    },
+    {
+      "address": "06E6D9",
+      "bytes": "0305180812060403800102020003800C04800C010500038002090F010209800C08031F090600",
+      "interpretation": "Wild Tank shell. 80 reflects and 00 ignores."
     },
     {
       "address": "06E4BF",
