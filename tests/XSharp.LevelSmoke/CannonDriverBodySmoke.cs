@@ -57,6 +57,8 @@ internal static class CannonDriverBodySmoke
         Require(body.Deployment == CannonDriverDeployment.Stationary, "Body lost its deployment after restore.");
         engine.Player.Origin = body.Origin + (-70, 16);
         engine.Player.Direction = Direction.RIGHT;
+        // Integrate the new position before firing. The X2 arm uses the last physics request.
+        BaseEngine.RunSingleFrame();
         engine.Player.ShootLemon();
         WaitForHealth(37);
         engine.Player.ShootSemiCharged();

@@ -484,9 +484,15 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver, ILogicClo
         });
     }
 
+    private X2IntroBikeSignal? introBike;
+    internal void EnableIntroBike() => introBike ??= new();
+    internal bool IntroBikeReleased => introBike?.Released == true;
+
     protected override void OnThink()
     {
         base.OnThink();
+        if (introBike != null && Engine.Player is { Alive: true } player && introBike.Advance(player.Origin))
+            Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X2, 0x29, "Vehicle Breakup", GetType().FullName);
         foreach (var request in pendingFragments)
             foreach (byte subtype in request.Subtypes)
             {

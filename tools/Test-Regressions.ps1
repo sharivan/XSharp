@@ -327,6 +327,7 @@ try {
                 'X2/01 1 pararoid-s38'
                 'X2/01 0 cannon-driver-light'
                 'X2/01 0 cannon-driver-heavy'
+                'X2/00 0 cannon-driver-intro'
                 'X2/01 0 cannon-driver-body'
                 'X2/01 0 idle-unreviewed'
                 'X2/01 4 morph-moth'
@@ -445,7 +446,7 @@ try {
                 if ($option -in 'eagle','penguin-rematch','rangda','boss-handoff') { $arguments += '--original-object-slots' }
                 if ($option -in 'octopus','chameleon' -and $stage -eq 'X1/11') { $arguments += '--original-object-slots' }
                 Invoke-RegressionPhase "enemy-$($stage.Replace('/','-'))-$option" 'dotnet' $arguments
-                if ($option -in 'pararoid-s38','snow-rider') {
+                if ($option -in 'pararoid-s38','snow-rider','cannon-driver-intro') {
                     Invoke-RegressionPhase "enemy-$($stage.Replace('/','-'))-$option-slots" 'dotnet' ($arguments + '--original-object-slots')
                 }
                 if ($option -in 'flame-stag','wire-sponge') {

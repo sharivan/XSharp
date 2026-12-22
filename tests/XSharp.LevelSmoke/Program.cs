@@ -582,6 +582,8 @@ internal static class Program
                 return CannonDriverHeavySmoke.Run(engine, capturePath);
             if (args.Contains("--cannon-driver-light"))
                 return CannonDriverLightSmoke.Run(engine, capturePath);
+            if (args.Contains("--cannon-driver-intro"))
+                return CannonDriverIntroSmoke.Run(engine);
             if (args.Contains("--cannon-driver-body"))
                 return CannonDriverBodySmoke.Run(engine, capturePath);
             if (args.Contains("--cannon-driver-ambient"))

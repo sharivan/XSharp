@@ -64,8 +64,9 @@ requires the documented type list to match the runtime policy.
 Native fixture tests for Garakuta, Hanged Reploid and Pararoid R-5 remain enabled.
 The DX9 `--idle-unreviewed` check explicitly spawns introductory Cannon Driver
 subtype0 in the imported Morph Moth asset scene. Imported subtypes1/2 now use
-their reviewed native active control. A separate headless subtype0 case retains
-the240-update idle guarantee. Disk Boy now has its own reviewed linked control.
+their reviewed native active control. Outside the opening scene the headless
+case retains the 240-update idle guarantee. The stage 00 scene uses
+the bike signal and the dedicated introductory controller. Disk Boy now has its own reviewed linked control.
 The complete
 suite and runtime result are recorded in the machine-readable inventory.
 

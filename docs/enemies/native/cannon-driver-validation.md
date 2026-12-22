@@ -822,3 +822,37 @@ Validation:171 selected actor/audio/inventory cases and all three Python pixel
 comparator cases pass. Both modified Python capture launchers compile. The
 preceding full-suite run remains2,615 passes/eight skips/25 unchanged failures;
 no additional full-suite claim is made for this fixture/config milestone.
+
+## Opening scene integration
+
+This updates the earlier idle and pending integration notes. The X2 stage 00
+placement now runs the introductory controller. The exported actor enters the
+camera scan at column $1000. The scene publisher runs independently in the
+small-object pass. A standalone placement on Morph Moth still waits indefinitely.
+
+* $2A:F637 and $2A:F688 copy integer player coordinates. After the approach
+  threshold $0D40, reaching $0EA0 sets the detached speed to $0C00. The first
+  independent motion is on the following update. $2A:F6A9 checks the bike
+  against $0FE0 before advancing. $2A:F6B8 publishes 4 and $2A:F6C3 queues
+  command $29 once. The native publisher capture records (4072, 658) with X
+  already at (3920, 608) on frame 1731. The body reads the flag on 1732.
+* The opening actor uses 10 HP, the $06:C2B0 damage box, a one-update palette
+  flash, eight fragment requests, live foreground probes and the original
+  ambient and burst call order. Slot fractions survive motion and landing.
+* $03:8E57 calls $08:DFA9 with 30. Bit 1 of $1E88 enables vertical motion.
+  $00:DDE0 sets direct page $1E58 and $00:DDF3 dispatches $00:E135. That
+  routine decrements $1E8A before sampling, toggles $1E95 and adds $1E93
+  to $1E60 only on the clear phase. The offset is (0, 3) on updates 2, 4,
+  through 28. Update 30 clears the bit. The source manifest pins both the
+  dispatcher and vertical routine in addition to the original initializer.
+* The muted LevelSmoke case `--cannon-driver-intro` uses the exported X2/00
+  level at checkpoint 0 in unlimited and original-slot modes. It sets the
+  camera and player to isolate admission and detachment. It checks release,
+  animation, subpixel flight, landing, RNG after a flight snapshot, shake,
+  the 120 + 45 update delay and the first heavy shot. The existing 441-row
+  fixture independently exercises the motion model with original contexts.
+
+This does not implement the full bike ride or prove a paired New Game replay.
+Only empty and flat terrain was observed for this flight. Edited stage geometry
+uses the engine's solid-block classification. Other shapes and the complete
+rendered composition have no parity claim.

@@ -27,7 +27,7 @@
       "No action audio requests"
     ],
     "dx9": "Introductory Cannon Driver remains idle for 240 updates in the imported Morph Moth scene. The two stationary deployments have a dedicated controller.",
-    "activeCannonDriver": "Stationary and AlternateStationary use reviewed controls. Introductory still requires scene, floor and ambient integration.",
+    "activeCannonDriver": "Stationary and AlternateStationary use reviewed controls. Introductory follows the opening bike on X2 stage 00.",
     "historicalFullSuite": {
       "passed": 2595,
       "skipped": 8,
@@ -38,7 +38,7 @@
     "currentValidation": "CommonEnemyIntegrationTests.TheDocumentedIdleInventoryMatchesTheActualControllerPolicy compares this list to the runtime overrides. UnreviewedExtractedActorsStayIdleWithNoMovementAttackGrowthOrCapture exercises the entries for 240 updates."
   },
   "subtypePolicies": {
-    "XSharp.Enemies.X2.CannonDriver": "Deployment selects the reviewed stationary variants. Introductory and unknown placements remain idle."
+    "XSharp.Enemies.X2.CannonDriver": "Deployment selects the reviewed stationary variants. Introductory requires the stage 00 bike publisher. Unknown placements remain idle."
   },
   "idleActorCount": 2
 }

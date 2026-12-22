@@ -57,7 +57,14 @@ public static class X2EnemyRoster
                 // rooms without Aclanda, Scriver or Slidame.
                 if (definition.Art.EventId == 0x04 || X2ActorDispatcher.SharesCameraScan(engine))
                     XSharp.Engine.X2EnemyFactories.EnsureDispatcher(engine);
-                return ContentEnemyRegistration.Create(engine, definition, subtype, origin);
+                var enemy = ContentEnemyRegistration.Create(engine, definition, subtype, origin);
+                if (enemy is CannonDriver { Deployment: CannonDriverDeployment.Introductory } driver &&
+                    engine.CurrentGame == OriginalGame.X2 && engine.CurrentLevel == 0)
+                {
+                    XSharp.Engine.X2EnemyFactories.EnsureDispatcher(engine).EnableIntroBike();
+                    driver.FollowIntroBike = true;
+                }
+                return enemy;
             });
         }
     }

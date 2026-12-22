@@ -62,7 +62,7 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
-    public void IntroductoryCannonDriverStillStaysIdleUntilItsSceneBridgeIsReviewed()
+    public void IntroductoryCannonDriverStaysIdleWithoutTheOpeningBike()
     {
         Prepare(typeof(CannonDriver));
         Target();

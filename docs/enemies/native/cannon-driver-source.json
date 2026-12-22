@@ -7,6 +7,18 @@
   "sourcePacket": "x2/0c-cannon-driver",
   "spans": [
     {
+      "address": "00E135",
+      "length": 49,
+      "sha256": "7CEA6BCF6D8AE7878177CF869D4316C7CEC8702AD3155B8CB89708AC4149ED6C",
+      "purpose": "Decrement duration and phase before adding amplitude to the vertical scroll"
+    },
+    {
+      "address": "00DDE0",
+      "length": 29,
+      "sha256": "4A37BF166D9EEC5EE6D0FBE3E2FE662319688D67A31A30049EDB1FEDD1927F40",
+      "purpose": "Camera direct page 1E58 and axis dispatch for shake mask 1E88"
+    },
+    {
       "address": "038D02",
       "length": 71,
       "sha256": "6E18A0518E58606ADF89C6DD75AAA1735137596769666A5B08586F2C89F08F84",
@@ -561,7 +573,7 @@
   ],
   "boundary": "Conditional native models and isolated DX9 coupled replay are validated. No complete actor/stage/frame equivalence or live WRAM mirror is certified.",
   "bodyModel": {
-    "scope": "Active subtypes1/2 are scheduled by the engine; intro heavy selector0 remains separate and idle.",
+    "scope": "Active subtypes1/2 are scheduled by the engine; the stage 00 introduction uses a separate controller.",
     "heavy": "Animation selector 0E, event bit 40 and event bit 01 choose upper/lower muzzle. Live limit 6, horizontal -640 subpixels/update, cue 24 only after allocation.",
     "light": "Middle selector at native byte 35, value 4, enables light fire. Ordinary subtype 1/2 values 0/2 are no-ops. Enabled control has live limit 3, initial delay 1 and subsequent delay 10; failed allocation wraps the zero byte timer; cue 01 only on allocation.",
     "facing": "Native initializer uses graphics/resource flags; direction byte 1E is independently zero in the stationary active subtypes. No face-X heuristic is added.",
@@ -573,9 +585,9 @@
   "validation": {
     "sourceDerivedModelTests": 44,
     "nativeCapture": "Accepted CP3 normal-corridor no-clip route, with native stage initialization/camera/resource triggers and completed S-38 chassis/parts/head teardown. Captured allocation/cleanup returns are explicit body model inputs. All 917 body records and 23 heavy allocations/cues match. No projectile or whole-stage parity claim.",
-    "runtime": "Active1/2 DX9 unlimited/native-slot runs pass own cannon animation/projectiles, separate counters, source buster3/5/8 damage,175-update destruction, drop and owner/slot cleanup, precache and active/death audio/RNG saved-state replay. Explicit intro0 DX9 idle check also passes.",
+    "runtime": "Active1/2 DX9 unlimited/native-slot runs pass own cannon animation/projectiles, separate counters, source buster3/5/8 damage,175-update destruction, drop and owner/slot cleanup, precache and active/death audio/RNG saved-state replay. Intro0 stays idle outside the opening scene.",
     "pending": [
-      "Introductory scene activation producer/engine context, floor adapter and ambient effects",
+      "Complete bike movement, scene initialization and paired replay from New Game",
       "Complete native paired replay, global RNG/slot ordering, spawn/respawn/event state and shared explosion/drop physics/pixel parity"
     ],
     "fullSuite": {
@@ -590,7 +602,7 @@
     "ambientAndInventorySelectedPassed": 152
   },
   "capturePolicy": "Selectable stages: Stage Select, native stage/checkpoint initialization and teleport, then normal corridors/ladder/doors. Intro00: native New Game and bike sequence because it is not selectable. Never bypass palette/sprite/camera/map triggers; arena shortcuts must finish native child cleanup and release. Document controlled writes.",
-  "status": "Active subtypes1/2 now use native body/projectile/death/drop adapters; introductory subtype0 remains idle pending ambient/floor/scene integration.",
+  "status": "Stationary subtypes 1/2 and the stage 00 opening deployment use dedicated controls. The exported introduction consumes the bike publisher, live flat terrain and ambient effects.",
   "acceptedCapture": {
     "bodyRecords": 917,
     "projectileRecords": 643,
@@ -843,7 +855,7 @@
   },
   "introModel": {
     "entry": "038D9C",
-    "scope": "Source-derived subtype 0 state machine with conditional native-context fixture; engine adapters pending",
+    "scope": "Source-derived subtype 0 state machine with conditional native-context fixture and stage 00 engine adapter",
     "activation": "Step2 waits for nonzero WRAM1F53; producer/context mapping not yet certified",
     "pieces": "Step4 attempts eight small type2B/subtype8B..92 allocations in one update, including failures",
     "flight": "Horizontal512, upward512, gravity64; gravity precedes 24-bit movement. Host provides terrain floor resolution. Ambient emitter precedes shared burst emitter.",
@@ -977,7 +989,7 @@
     "observationCaution": "08DFFE is both the RNG return and the subtraction-loop head. Capture its first visit only. An earlier per-visit register substitution stalled/mis-selected decoder branches and is excluded."
   },
   "retainedSlotApi": {
-    "status": "Implemented/tested; actor integration pending",
+    "status": "Implemented and tested for the original projectile slots",
     "fields": [
       "Heavy projectile unused timer39",
       "Light projectile retained velocities1A/1C"
@@ -1024,7 +1036,7 @@
     ],
     "hashLineEndings": "LF",
     "boundary": "Initialization seed and helper-time camera are supplied contexts. All recorded position/velocity/counter/animation/phase requests and offscreen cleanup match; no global RNG or full-stage equivalence is claimed.",
-    "runtime": "Factory, own original frames, precache, late small-object initialization, optional native slot parity, retained velocities on release and saved-state replay validated in DX9. Body control remains idle.",
+    "runtime": "Factory, own original frames, precache, late small-object initialization, optional native slot parity, retained velocities on release and saved-state replay validated in DX9.",
     "smokeModes": [
       "Unlimited content: all in-window pieces draw",
       "Original slots: native alternating phase and retained pool bytes"
@@ -1097,7 +1109,7 @@
       }
     ],
     "runtime": "Heavy entity/factory uses its own frame17, retained fractions/timer/terrain offsets, movement before terrain, animation before ordered weapon/player/cull checks, 4-to-2 contact damage, explosion collider, native owner-count cleanup and optional eight-slot capacity. Unlimited/native-slot DX9 checks passed art, source reflection/lethal damage, contact, cache and 75-update owner/audio/RNG snapshot replay.",
-    "milestoneBoundary": "Recorded helper returns/initial fields are contexts, not a complete game simulation. Main body remains idle; light/ambient/intro/death/body bridge and full paired replay remain pending. Existing shared explosion pixels are reused and remain an independent audit."
+    "milestoneBoundary": "Recorded helper returns/initial fields are contexts, not a complete game simulation. Full paired replay remains pending. Existing shared explosion pixels are reused and remain an independent audit."
   },
   "lightRuntimeAdapter": {
     "entry": "04CC36",
@@ -1111,14 +1123,14 @@
     "helperOrder": "Early camera cull; Aim32 target sample; quarter-heading turn; native velocity table and XY movement; terrain; player; byte countdown; draw. Impact and early cull skip draw.",
     "retainedFields": "Native-mode initial fractions, 1A/1C velocity and 29/2A terrain offsets; cleanup retains final velocity, heading39/3A and counter3D. No live WRAM mirror is claimed.",
     "runtime": "DX9 unlimited/native-slot checks pass own frame17, steering, seeded retained fields, ignored buster shots, two-damage contact, one explosion, twenty-update hidden wait, silent early cull, owner release, precache and 180-update audio/RNG snapshot replay.",
-    "milestoneBoundary": "Main body remains idle. Light firing is not enabled for ordinary native subtype1/2 unless the original middle selector is explicitly changed."
+    "milestoneBoundary": "Light firing is not enabled for ordinary native subtype1/2 unless the original middle selector is explicitly changed."
   },
   "activeRuntimeAdapter": {
     "subtypes": [
       1,
       2
     ],
-    "introSubtype0": "idle",
+    "introSubtype0": "Active in the opening scene. Idle without its bike publisher.",
     "bodyDamageClass": 3,
     "weaponRow": "06F4C8",
     "bodyCollider": "06C2A6",
@@ -1190,7 +1202,7 @@
       "scope": "Nearby frame and vertical-offset search establishes opaque asset colors/shape only, not cadence, position, occlusion, complete alpha or full-screen parity. Pose31 falls below the eight-opaque-pixel cutoff."
     },
     "runtime": "DX9 unlimited/native slots pass own art/palette, initial draw suppression, upward1.5 movement, lifetime/end phase, silence, slot reuse/retained velocity, precache and saved-state RNG/frame/draw replay.",
-    "boundary": "Introductory body0 remains idle pending floor/scene bridge. Independent component and explicit emitter contexts do not certify complete original-game scheduling.",
+    "boundary": "Independent component and explicit emitter contexts do not certify complete original-game scheduling.",
     "validation": {
       "selectedPassed": 152,
       "pythonComparatorCases": 3,
@@ -1231,7 +1243,7 @@
       "address": "2AF6C3",
       "name": "Vehicle Breakup"
     },
-    "boundary": "Intro bike/specific level-scene publisher is not implemented; do not replace it with a player-distance heuristic."
+    "boundary": "X2IntroBikeSignal tracks integer follow, detachment, independent movement and publication. It does not drive the player or render the bike."
   },
   "introFloorFixture": {
     "script": "tools/bizhawk/MMX2_CannonDriver_IntroCapture.lua",
@@ -1280,7 +1292,7 @@
         "sha256": "186763BD57398E4141DA4AD3413E160365CC133FDBE39CBF91A29818D1D2D9D2"
       }
     ],
-    "scope": "CannonDriverIntroFloor implements only empty/flat-solid floor dispatch after the horizontal phase. Unsupported geometry is explicit; it is not wired into live actors or advertised as a complete terrain service. The440-update control fixture now computes floor correction from recorded tile queries rather than injecting native resolved Y. Full intro scene/bike and horizontal/ceiling collision bridges remain pending.",
+    "scope": "CannonDriverIntroFloor implements only empty/flat-solid floor dispatch after the horizontal phase. The stage 00 adapter reads the foreground. The 440-update control fixture computes floor correction from recorded tile queries. Geometry beyond the observed empty and flat tiles is unverified.",
     "selectedPassed": 161
   },
   "introTerrainFixture": {
@@ -1316,7 +1328,7 @@
     ],
     "runtimeModel": "AdvanceOnTerrain now applies the reviewed00/3B horizontal phase before ceiling/floor, then only floor bit4 starts landing. It adds no serialized fields and does not replace engine physics.",
     "naturalReplay": "All142 natural terrain queries are checked in order, plus441 control-state records,224 RNG return words,108 ambient particles, eight pieces, three heavy shots and one landing shake.",
-    "boundary": "Conditional original-context branch equivalence, not natural paired stage/gameplay parity. Other geometry explicitly unsupported; introductory actor0 remains idle until scene/engine bridge is completed.",
+    "boundary": "Conditional original-context branch equivalence, not natural paired stage/gameplay parity. Only empty and flat geometry validated.",
     "validation": {
       "selectedPassed": 170,
       "fullPassed": 2615,
@@ -1635,7 +1647,7 @@
         "sha256": "641C93E4D3034CAC7E3FEB79B7553D6154BC37B2C5345FA3B3AF9FF5CB6DF4D9"
       }
     ],
-    "runtimeBoundary": "No actor/control enabled and no asset colors changed. Current body and engine flash palettes already match native data. Intro scene/bike, engine terrain and camera-shake bridge remain pending.",
+    "runtimeBoundary": "The opening actor uses the existing body and flash palettes. Full rendered composition is unverified.",
     "validation": {
       "selectedPassed": 171,
       "pythonPixelComparatorCases": 3,

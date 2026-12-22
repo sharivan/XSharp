@@ -8,7 +8,7 @@ internal static class UnreviewedIdleSmoke
     internal static int Run(BaseEngine engine)
     {
         CannonDriverFragmentSmoke.PrepareScene(engine);
-        // Exercise the introductory deployment while its scene bridge remains pending.
+        // Morph Moth has no opening bike. A standalone introductory placement must remain idle.
         var disk = engine.Entities.Create<CannonDriver>(new
         {
             Origin = new XSharp.Math.Fixed.Geometry.Vector(4832, 1957),

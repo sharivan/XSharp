@@ -71,7 +71,7 @@ See [placement and Tubamail routing](X2-SemanticPlacement.md) for the import rul
 | [BarWaying](X2-BarWaying.md) | Surface patrol, sentry, linked tip and latch timing. | Slopes, tip damage and destruction effects. |
 | [Beetron](X2-Beetron.md) | Vertical tracking, charge acceleration and wall rebound. | Linked actors, special terrain and encounter transitions. |
 | [Blecker](X2-Blecker.md) | [Spotlight alarm](X2-BleckerSpotlight.md), fall, aimed fire and 12-pixel shot box. | Platform push, light graphics and scheduling. |
-| [CannonDriver](X2-CannonDriver.md) | Heavy shot reflection, player contact and delayed blast. | The introductory placement stays idle. Slot order is unverified. |
+| [CannonDriver](X2-CannonDriver.md) | Opening bike signal, launch, impact, heavy shot and delayed blast. | Full bike sequence and global slot order are unverified. |
 | [ChopRegister](X2-ChopRegister.md) | Arena entrance, three attacks, blade contact and defeat countdown. | Cx4 projection, locks and cleared-stage substitution. |
 | [CrashRoader](X2-CrashRoader.md) | Charge, obstacle leap, reversal, recovery and fragments. | Wheel dust, slot contention and death timing. |
 | [CroakerHopper](X2-CroakerHopper.md) | Mobile and stationary choices, companion toss and three-shot volley. | Weather input, companion damage and projectile allocation. |

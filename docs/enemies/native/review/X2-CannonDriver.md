@@ -1,7 +1,20 @@
-# X2 Cannon Driver heavy projectile receivers
+# X2 Cannon Driver
 
-The existing controller already handles active placements 1 and 2. This review
-covers their heavy projectile (01). The introductory placement stays idle.
+## Opening deployment
+
+The stage 00 placement enables the bike publisher in X2ActorDispatcher at
+level load. Its clock runs even before the body enters a camera column. The
+opening body uses CannonDriverIntroMotion, the existing fragment, ambient,
+explosion and heavy projectile factories, and the stage foreground. A standalone
+introductory placement without that scene remains idle. Deployments 1 and 2
+keep the stationary control.
+
+The [validation record](../cannon-driver-validation.md#opening-scene-integration)
+details the native evidence, phase order and the two live allocation modes.
+The publisher models only the signal needed by this actor. The ride, full
+New Game input sequence, pixel composition and global scheduling remain open.
+
+## Heavy projectile receivers
 
 ## Evidence
 
@@ -33,4 +46,4 @@ and non-overlapping first shots, a subsequent pass, and the weapon and terrain
 paths into the deferred blast. They supply prior visibility and terrain, call
 the actor's receivers, and count player damage requests without playing a hurt
 animation. They do not establish slot order relative to other engine systems,
-whole-stage timing, introductory scene support or rendering parity.
+whole-stage timing or rendering parity.
