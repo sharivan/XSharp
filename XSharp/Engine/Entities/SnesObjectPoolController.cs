@@ -77,6 +77,18 @@ public sealed class SnesObjectPoolController : Entity
         return true;
     }
 
+    internal void TransferUntilDeath(Entity source, Entity successor)
+    {
+        if (successor.CameraEventSlotAddress != 0 || !Pool.TryGetOwnedSlot(source.Index, out var slot) ||
+            source.CameraEventSlotAddress != slot.Address || !Pool.TryTransferOwner(source.Index, successor.Index))
+            throw new InvalidOperationException("Cannot transfer an unowned slot or replace a live slot owner.");
+
+        source.DeathEvent -= ReleaseSlot;
+        source.CameraEventSlotAddress = 0;
+        successor.CameraEventSlotAddress = slot.Address;
+        successor.DeathEvent += ReleaseSlot;
+    }
+
     private void ReleaseSlot(Entity actor)
     {
         if (addressSpace == OriginalGame.X3 && StartAddress == 0x0D18 && Pool.UsesNativeSlots &&
@@ -126,6 +138,19 @@ public sealed class SnesObjectPoolController : Entity
     // player weapons at $10D8 and the identically addressed X2 pool.
     public static SnesObjectPoolController X3EnemyProjectiles(BaseEngine engine) =>
         engine.UseOriginalObjectSlots ? GetOrCreate(engine, 0x1318, 64, 8, OriginalGame.X3) : null;
+
+    // Call after checking availability and creating the actor, before Spawn.
+    // The launch routine writes only the integer part of each coordinate.
+    public void ReserveX3Projectile<T>(T shot) where T : Sprite, IEnemyProjectile
+    {
+        if (addressSpace != OriginalGame.X3 || StartAddress != 0x1318 || !TryReserveUntilDeath(shot, out var slot))
+            throw new InvalidOperationException("Expected a free X3 enemy projectile slot.");
+        shot.CameraEventSlotAddress = slot.Address;
+        shot.Origin = slot.ApplyFractions(shot.Origin);
+    }
+
+    public static int X3ProjectilePriority(ushort address) =>
+        address is >= 0x1318 and < 0x1518 ? -100 + (address - 0x1318) / 64 : 0;
 
     // $02:D83F scans sixteen 48-byte stage objects before the effect pool.
     public static SnesObjectPoolController X3StageObjects(BaseEngine engine) =>

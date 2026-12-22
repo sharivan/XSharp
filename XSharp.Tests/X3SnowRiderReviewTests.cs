@@ -1,3 +1,4 @@
+using XSharp.Enemies.Common;
 using XSharp.Enemies.X3;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
@@ -72,6 +73,67 @@ public partial class CommonEnemyIntegrationTests
         StepSnowRiderPilot(pilot, 1);
         normal.Hurt(pilot, 1);
         Assert.Equal((FixedSingle) 6, pilot.Health);
+    }
+
+    [Fact]
+    public void SnowRiderAndPilotShareTheLastProjectileSlotAndDoNotRetryAMissedPose()
+    {
+        PrepareTerrainGroup(true, 0);
+        Prepare(typeof(SnowRiderPilot));
+        var rider = StartSnowRider();
+        var pilot = Spawn(typeof(SnowRiderPilot));
+        var pool = SnesObjectPoolController.X3EnemyProjectiles(engine).Pool;
+        for (int i = 0; i < 8; i++) Assert.True(pool.TryAllocate(2000 + i, out _));
+        pool.Release(2007, (0.25, 0.75));
+
+        StepSnowRider(rider, 48);
+        var pellet = Assert.Single(engine.Entities.OfType<SnowRiderPellet>());
+        Assert.True(pool.TryGetOwnedSlot(pellet.Index, out var rear));
+        Assert.Equal(0x14D8, rear.Address);
+        Assert.Equal(-93, pellet.ControllerPriority);
+        Assert.Equal(new Vector(70.25, 92.75), pellet.Origin);
+        Assert.Equal<byte?>(2, ((IEnemyProjectile)pellet).ShieldResponse);
+        pellet.NotifySpawn();
+        pellet.PostSpawn();
+        StepSnowRiderPilot(pilot, 77);
+        Assert.Empty(engine.Entities.OfType<EnemyShot>());
+        TouchRiderPellet(pellet);
+        pellet.Origin += (0.25, 0.75);
+        StepSnowRider(pellet, 2);
+        Assert.Equal(engine.Player.Origin.RoundToFloor() + new Vector(0.25, -0.25), pellet.Origin);
+        pellet.Kill();
+        Assert.Equal(1, pool.FreeCount);
+        StepSnowRiderPilot(pilot, 100); // poses 77 and 178
+        Assert.Empty(engine.Entities.OfType<EnemyShot>());
+        StepSnowRiderPilot(pilot, 1);
+        var bullet = Assert.Single(engine.Entities.OfType<EnemyShot>());
+        Assert.True(pool.TryGetOwnedSlot(bullet.Index, out var front));
+        Assert.Equal(rear.Address, front.Address);
+        Assert.Equal(-93, bullet.ControllerPriority);
+        Assert.Equal(new Vector(122.25, 96.75), bullet.Origin);
+        bullet.NotifySpawn();
+        bullet.PostSpawn();
+        Assert.Equal(new Vector(122.25, 96.75), bullet.Origin);
+        bullet.Kill();
+        Assert.Equal(1, pool.FreeCount);
+    }
+
+    [Fact]
+    public void SnowRiderMissedRearShotStillConsumesTheFullCountdown()
+    {
+        PrepareTerrainGroup(true, 0);
+        var rider = StartSnowRider();
+        var pool = SnesObjectPoolController.X3EnemyProjectiles(engine).Pool;
+        for (int i = 0; i < 8; i++) Assert.True(pool.TryAllocate(2000 + i, out _));
+        StepSnowRider(rider, 48);
+        Assert.Empty(engine.Entities.OfType<SnowRiderPellet>());
+        pool.Release(2000, (0, 0));
+        StepSnowRider(rider, 47);
+        Assert.Empty(engine.Entities.OfType<SnowRiderPellet>());
+        StepSnowRider(rider);
+        var pellet = Assert.Single(engine.Entities.OfType<SnowRiderPellet>());
+        Assert.Equal(-100, pellet.ControllerPriority);
+        Assert.Equal(0, pool.FreeCount);
     }
 
     private SnowRiderPellet StartRiderPellet()
@@ -591,6 +653,50 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(1, pool.FreeCount);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SnowRiderEjectionKeepsTheCameraPlacementAndExactSlotUntilPilotDeath(bool full)
+    {
+        PrepareTerrainGroup(true, 0);
+        Prepare(typeof(SnowRiderPilot));
+        PrepareEnemyExplosion();
+        var rider = StartSnowRider();
+        rider.SpawnOnNear = rider.SpawnOnCameraColumn = true;
+        rider.SmallHealthDropOdd = rider.SmallAmmoDropOdd = 0;
+        rider.NothingDropOdd = 100;
+        var pool = CameraEventSpawner.X3EnemySlots.Pool;
+        for (int i = 0; i < 14; i++) Assert.True(pool.TryAllocate(2000 + i, out _));
+        Assert.True(CameraEventSpawner.TryReserveX3Enemy(rider));
+        Assert.Equal(0x1098, rider.CameraEventSlotAddress);
+        if (!full) pool.Release(2000, (0, 0));
+        pool.WriteRetainedByte(rider.Index, 0x3B, 1);
+        rider.Origin = (101.25, 100.75);
+        rider.Break();
+
+        var pilot = Assert.Single(engine.Entities.OfType<SnowRiderPilot>());
+        Assert.Equal(0, rider.CameraEventSlotAddress);
+        Assert.Equal(0x1098, pilot.CameraEventSlotAddress);
+        Assert.False(pool.TryGetOwnedSlot(rider.Index, out _));
+        Assert.True(pool.TryGetOwnedSlot(pilot.Index, out var slot));
+        Assert.Equal(0x1098, slot.Address);
+        Assert.Equal(1, pool.ReadRetainedByte(pilot.Index, 0x3B));
+        Assert.Equal(full ? 0 : 1, pool.FreeCount);
+        Assert.False(rider.CanSpawnFromProximity());
+        pilot.NotifySpawn();
+        pilot.PostSpawn();
+        Assert.Equal(new Vector(101.25, 100.75), pilot.Origin);
+        Assert.False(rider.CanSpawnFromProximity());
+        StepSnowRiderPilot(pilot, 1);
+        var position = pilot.Origin;
+        pilot.Kill();
+        Assert.Equal(0, pilot.CameraEventSlotAddress);
+        Assert.True(rider.CanSpawnFromProximity());
+        Assert.Equal(full ? 1 : 2, pool.FreeCount);
+        Assert.True(pool.TryAllocateAt(3000, 14, out var recycled));
+        Assert.Equal(position, recycled.ApplyFractions(position.RoundToFloor()));
+    }
+
     [Fact]
     public void X3SnowRiderEjectsOnlyOnePilotAtVehicleBreak()
     {
@@ -634,6 +740,11 @@ public partial class LadderGapPhysicsTests
         void Check(int address, int length, string hash) =>
             Assert.Equal(hash, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(rom.Read(address, length))));
 
+        Check(0x07DE93, 54, "27D0B22B349366F788E591FCB8B5DE57D1AB96C0930CB2ADA5F131AE924C56D1");
+        Check(0x07E10A, 94, "595A1E8DBC2B41BB2C98B18508AA6F21F5967105D8E69FAFA1408F446B210AF0");
+        Check(0x02D8DE, 31, "3B81D2B460CF68FDB9E01EC46AAE9CF303CBC406B3875E515B270A28A41673C8");
+        Check(0x08BC7C, 107, "C8412367EF8F1DFB22D14AB53B5DC517E8A74A904BF563D396E405041A8CE24A");
+        Check(0x08BDDF, 20, "83FE41594A583D36B2F51F7F0270D8AC951F660C25A6FDE8A8131E47AFEEAFFB");
         Check(0x04C0F7, 37, "792887F9C4423A186D3138362EEEF8817AF51A895E2607D130968259D62B7EAF");
         Check(0x04C126, 184, "0574E30916AAF2D417AE37D62EF83297B0977C331BCED542F1A9B61A5D317343");
         Check(0x04C1E5, 92, "02559049A5BA8AE8764C4733A26F5B66BBCAC4818F9BFA2488EC1B34E9F4450E");

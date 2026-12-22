@@ -177,7 +177,8 @@ public sealed class SnowRiderPilot : ContentEnemy
     protected override void Fire(Vector target)
     {
         int sign = Direction.GetHorizontalSignal();
-        Emit(new Vector(Origin.X.Floor() + 22 * sign, Origin.Y.Floor() - 4), (3 * sign, 0), 0);
+        Emit(new Vector(Origin.X.Floor() + 22 * sign, Origin.Y.Floor() - 4), (3 * sign, 0), 0,
+            SnesObjectPoolController.X3EnemyProjectiles(Engine));
     }
 
     // $08:BCC9 points to $06:D109. Frame 14 is narrower than its damage box.

@@ -140,6 +140,17 @@ public sealed class SnesObjectSlotPool
         return false;
     }
 
+    // An in-place form change keeps the whole live record, including fields
+    // that the normal release / first-free allocation cycle clears.
+    internal bool TryTransferOwner(int owner, int successor)
+    {
+        if (owner < 0 || successor < 0 || owners.Contains(successor)) return false;
+        int index = Array.IndexOf(owners, owner);
+        if (index < 0) return false;
+        owners[index] = successor;
+        return true;
+    }
+
     public void Release(int owner, Vector origin)
     {
         int index = Array.IndexOf(owners, owner);

@@ -29,6 +29,33 @@ public sealed class ContentObjectSlotPoolTests
     }
 
     [Fact]
+    public void LiveTransferPreservesRecordAndRejectsDuplicateOrUnownedSuccessors()
+    {
+        var pool = new ContentObjectSlotPool(0x0D18, 64, 15, true);
+        Assert.True(pool.TryAllocate(3, out var original));
+        Assert.True(pool.TryAllocate(4, out _));
+        pool.WriteRetainedWord(3, 0x0E, 0xAB81);
+        Assert.False(pool.TryTransferOwner(3, 4));
+        Assert.False(pool.TryTransferOwner(3, -1));
+        Assert.False(pool.TryTransferOwner(-1, 5));
+        Assert.False(pool.TryTransferOwner(6, 5));
+        Assert.True(pool.TryTransferOwner(3, 5));
+        pool.Release(3, (0, 0));
+        using var stream = new MemoryStream();
+        using var serializer = new BinarySerializer(stream);
+        serializer.WriteObject(pool);
+        stream.Position = 0;
+        var restored = (ContentObjectSlotPool) serializer.ReadObject();
+        Assert.Equal(13, restored.FreeCount);
+        Assert.False(restored.TryGetOwnedSlot(3, out _));
+        Assert.True(restored.TryGetOwnedSlot(5, out var current));
+        Assert.Equal(original, current);
+        Assert.Equal(0xAB81, restored.ReadRetainedWord(5, 0x0E));
+        restored.Release(5, (0, 0));
+        Assert.Equal(14, restored.FreeCount);
+    }
+
+    [Fact]
     public void IndexedSmallEffectAllocationSurvivesRestoreAndDoesNotStealAnotherSlot()
     {
         var pool = new ContentObjectSlotPool(0x1928, 32, 31, true);

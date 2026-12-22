@@ -325,7 +325,7 @@ public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileCon
     public int Side { get; set; }
     // $00:DC59 visits $1318 before $00:DCC0 visits the owner.
     internal ushort SlotAddress { get; set; }
-    public override int ControllerPriority => SlotAddress == 0 ? 0 : -100 + (SlotAddress - 0x1318) / 64;
+    public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(SlotAddress);
     private int lifetime, drillTicks;
     private long initializedFrame;
     private bool retiring;

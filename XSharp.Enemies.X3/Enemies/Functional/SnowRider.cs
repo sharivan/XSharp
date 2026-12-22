@@ -32,6 +32,20 @@ public sealed class SnowRider : ContentEnemy
         internal set => SetConfigurationValue(nameof(ActiveIce), value);
     }
 
+    [NotStartupable]
+    public EntityReference<SnowRiderPilot>? EjectedPilot
+    {
+        get => GetConfigurationValue<EntityReference<SnowRiderPilot>?>(nameof(EjectedPilot), null);
+        private set => SetConfigurationValue(nameof(EjectedPilot), value);
+    }
+
+    public override bool CanSpawnFromProximity()
+    {
+        var pilot = EjectedPilot?.Target;
+        if (pilot is { MarkedToRemove: false } && (pilot.Alive || pilot.Spawning)) return false;
+        return base.CanSpawnFromProximity();
+    }
+
     public int TrailDelay
     {
         get => GetConfigurationValue(nameof(TrailDelay), 16);
@@ -74,6 +88,7 @@ public sealed class SnowRider : ContentEnemy
             Direction = player.Origin.X.Floor() < Origin.X.Floor() ? Direction.LEFT : Direction.RIGHT;
         age = turnDelay = 0;
         ActiveIce = null;
+        EjectedPilot = null;
         shotDelay = 48;
         TrailDelay = 16;
         phase = Phase.Ride;
@@ -160,10 +175,13 @@ public sealed class SnowRider : ContentEnemy
     {
         if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
             return;
+        var pool = SnesObjectPoolController.X3EnemyProjectiles(Engine);
+        if (pool is { Pool.HasFree: false }) return;
         // $07:E136 copies integer coordinates. $08:BE13/$BE2D select the rear muzzle.
         int sign = -Direction.GetHorizontalSignal();
         SnowRiderPellet pellet = Engine.Entities.Create<SnowRiderPellet>();
         pellet.Origin = (Origin.X.Floor() + sign * 32, Origin.Y.Floor() - 8);
+        pool?.ReserveX3Projectile(pellet);
         pellet.LaunchVelocity = (sign * 2, -4);
         pellet.Launcher = this;
         pellet.Spawn();
@@ -176,8 +194,17 @@ public sealed class SnowRider : ContentEnemy
 
     protected override void OnBroke()
     {
-        if (SpawnChild(typeof(SnowRiderPilot), Origin) is SnowRiderPilot pilot)
+        // $07:DFC4 restarts the same slot with the ejection flag. Give the
+        // survivor precedence over optional debris even near the engine cap.
+        if (Engine.Entities.TryCreate<SnowRiderPilot>(out var reference))
+        {
+            var pilot = reference.Target;
+            pilot.Origin = Origin;
             pilot.Ejected = true;
+            pilot.Spawn();
+            CameraEventSpawner.TransferX3EnemySlot(this, pilot);
+            EjectedPilot = reference;
+        }
         SnowRiderFragment.Emit(this);
         base.OnBroke();
     }
@@ -191,6 +218,8 @@ public sealed class SnowRider : ContentEnemy
 /// <summary>Event 23's rear pellet, projectile 01 mounted branch ($08:BC6B).</summary>
 public sealed class SnowRiderPellet : ContentEnemy, IEnemyProjectile
 {
+    public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
+    public byte? ShieldResponse => 2; // $08:BC90, independent of the freeze on contact.
     public override EnemyDefinition Definition => SnowRider.Data;
     public override bool UsesGenericController => false;
     public override int ControllerAge => age;
@@ -334,7 +363,9 @@ public sealed class SnowRiderPellet : ContentEnemy, IEnemyProjectile
 
         // $08:BD95 follows integer X,Y-1. Selector 2 at $3F:91AE
         // advances through frames 3/4/5 for 2/3/4 turns and holds frame 6.
-        PlaceWithoutCollision(player.Origin.RoundToFloor() + (0, -1));
+        // +04/+07 survive the integer writes on an occupied native slot.
+        var fractions = CameraEventSlotAddress == 0 ? Vector.NULL_VECTOR : Origin - Origin.RoundToFloor();
+        PlaceWithoutCollision(player.Origin.RoundToFloor() + (0, -1) + fractions);
         if (CurrentAnimation.CurrentFrame != 6)
         {
             int elapsed = X3IceEscape.Window - IceTimer + 1;

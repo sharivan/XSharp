@@ -24,6 +24,31 @@ This review covers the mounted branch of $07:DE81. The foot branch has a separat
 turn and acceleration boundaries, pellet timing, motion, retirement and ejection.
 The previous idle controller skipped movement, fire and pilot creation.
 
+## Slot ownership
+
+At $07:DFC4 the mounted actor changes form in the same record. When original
+slots are enabled the two XSharp actors transfer ownership of that record
+without freeing it. This retains the address, bytes and position even with
+all 15 enemy slots occupied or a lower address available. The placement
+cannot spawn again while its pilot is pending or alive. Killing the pilot
+releases the record using its last position. XSharp still needs a separate
+engine entity for the pilot. At the global entity limit, ejection can fail
+even though it requires no additional native enemy slot.
+
+Both forms call $02:D8DE, which scans eight 64-byte enemy projectile
+records from $1318 through $14D8. A failed call at $07:E10A still resets
+the mounted timer to 48. $07:E123 consumes the pilot's firing pose even
+when full. The direct foot placement tests exercise updates 77 and 178
+and verify no delayed launch between them.
+
+$07:E136 copies only integer coordinates. $08:BE13 and $08:BE2D add muzzle
+offsets to those words. The old +04 and +07 fractions survive spawn and
+the +05 and +08 writes during capture at $08:BD95. $08:BC90 sets +28
+to 2 for both forms. The Frost Shield sees this value in slot order even
+though the rear pellet freezes X without direct damage. The tests cover
+the last free slot, its reuse by the other form, and a full list. They
+do not establish the exact final dispatcher tick for every retirement path.
+
 ## Weapon damage
 
 Both branches call $02:E15C at $07:DE93. The event record at $06:E338
@@ -106,8 +131,8 @@ in original-slot mode. Failed requests do not postpone escape or ejection.
 
 The packaged test also checks the setup tick, alternating fragment visibility
 and retirement. Unit tests cover 0, 1 and 2 remaining slots and retained
-fractional coordinates. Reuse of the actual rider slot, special terrain
-and weapon effects and full-scene timing remain open.
+fractional coordinates. Special terrain, secondary weapon effects and
+full-scene timing remain open.
 
 ## Character-specific ice anchor
 

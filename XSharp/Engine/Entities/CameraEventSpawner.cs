@@ -103,6 +103,14 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
         return true;
     }
 
+    /// <summary>An X3 enemy that changes form in its own slot retains its
+    /// camera allocation until the successor leaves play.</summary>
+    public static void TransferX3EnemySlot(Entity source, Entity successor)
+    {
+        if (!source.UseX3CameraEventSlot || source.CameraEventSlotAddress == 0) return;
+        X3EnemySlots.TransferUntilDeath(source, successor);
+    }
+
     public void OnCameraUpdated() => Scan(null);
 
     internal static SnesObjectPoolController IntroEventSlots(BaseEngine engine)

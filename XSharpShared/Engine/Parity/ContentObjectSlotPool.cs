@@ -57,6 +57,10 @@ public sealed class ContentObjectSlotPool
     public bool TryAllocateAt(int owner, int index, out SnesObjectSlot slot) =>
         NativeMemory.TryAllocateAt(owner, index, out slot);
 
+    /// <summary>Hand a live native record to a replacement without making the slot vacant.</summary>
+    public bool TryTransferOwner(int owner, int successor) =>
+        native != null && native.TryTransferOwner(owner, successor);
+
     public void Release(int owner, Vector origin)
     {
         if (native != null)

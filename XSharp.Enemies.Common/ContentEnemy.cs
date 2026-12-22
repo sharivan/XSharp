@@ -221,19 +221,24 @@ public abstract class ContentEnemy : Enemy
         base.OnBroke();
     }
 
-    protected void Emit(Vector origin, Vector velocity, FixedSingle gravity)
+    protected void Emit(Vector origin, Vector velocity, FixedSingle gravity) => Emit(origin, velocity, gravity, null);
+
+    protected void Emit(Vector origin, Vector velocity, FixedSingle gravity, SnesObjectPoolController x3ProjectilePool)
     {
-        if (Engine.Entities.Count >= XSharp.Engine.Consts.MAX_ENTITIES - 8)
+        if (Engine.Entities.Count >= XSharp.Engine.Consts.MAX_ENTITIES - 8 || x3ProjectilePool is { Pool.HasFree: false })
             return;
         EnemyShot shot = Engine.Entities.Create<EnemyShot>(new
         {
-            Origin = origin,
             LaunchVelocity = velocity,
             Source = Engine.Entities.GetReferenceTo(this),
             Acceleration = gravity,
             Returning = Definition.Profile.Attack == EnemyAttack.Returning,
             Beam = Definition.Profile.Attack == EnemyAttack.Beam
         });
+        // Resolve the muzzle once. PostSpawn would reapply an integer
+        // Origin from the initializer and erase the projectile slot fractions.
+        shot.Origin = origin;
+        x3ProjectilePool?.ReserveX3Projectile(shot);
         shot.Configure(this);
         shot.Spawn();
         OnProjectileCreated(shot);
@@ -297,6 +302,7 @@ public abstract class ContentEnemy : Enemy
 /// <summary>Finite-lifetime hostile shot using the firing actor's extracted projectile frames.</summary>
 public sealed class EnemyShot : Enemy, IEnemyProjectile
 {
+    public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
     public OriginalGame ProjectileSoundGame
     {
         get; set;

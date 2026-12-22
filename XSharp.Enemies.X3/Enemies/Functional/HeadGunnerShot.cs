@@ -24,7 +24,7 @@ public sealed class HeadGunnerShot : ContentEnemy, INativeProjectileContact
     public bool IsBallistic { get; private set; }
     public int AnimationFrame { get; private set; }
     internal ushort SlotAddress { get; set; }
-    public override int ControllerPriority => SlotAddress == 0 ? 0 : -100 + (SlotAddress - 0x1318) / 64;
+    public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(SlotAddress);
     private Direction launchDirection;
     private bool steered, retiring;
     private long initializedFrame;
