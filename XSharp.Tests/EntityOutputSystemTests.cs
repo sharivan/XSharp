@@ -20,6 +20,73 @@ public partial class LadderGapPhysicsTests
         value.PostSpawn();
         return value;
     }
+    [Fact]
+    public void EntitySchemaSharesReadOnlyMembersWithoutLeakingClassAliases()
+    {
+        var first = EntitySchema.Describe("logic_timer", typeof(LogicalTimer));
+        var alias = EntitySchema.Describe("other_timer", typeof(LogicalTimer));
+        Assert.Equal("logic_timer", first.ClassName);
+        Assert.Equal("other_timer", alias.ClassName);
+        Assert.Same(first.Properties, alias.Properties);
+        Assert.Same(first.Inputs, alias.Inputs);
+        Assert.Same(first.Outputs, alias.Outputs);
+        Assert.Throws<NotSupportedException>(() => ((IList<System.Reflection.PropertyInfo>)first.Properties).Clear());
+        Assert.Contains(alias.Properties, p => p.Name == nameof(LogicalTimer.Interval));
+        Assert.Contains(alias.Inputs, i => i.Name == "Increment");
+        Assert.Contains(alias.Outputs, o => o.Name == "OnTimer");
+    }
+
+    [Theory]
+    [InlineData("clock")]
+    [InlineData("cl?c*")]
+    public void BindingGroupRechecksMembershipWithoutDuplicateHandlers(string selector)
+    {
+        var io = engine.EntityOutputs;
+        var clocks = Enumerable.Range(0, 32).Select(_ => OutputEntity<LogicalTimer>("CLOCK")).ToArray();
+        var recipient = OutputEntity<LogicalTimer>("result");
+        io.Configure([new(Guid.NewGuid(), selector, "OnTimer", "result", "Increment", "1")]);
+        io.Bind();
+        clocks[0].TargetName = "away";
+        var added = OutputEntity<LogicalTimer>("clock");
+        io.Bind();
+        io.Bind();
+        clocks[0].FireTimer();
+        Assert.Equal(0, io.PendingCount);
+        foreach (var clock in clocks.Skip(1)) clock.FireTimer();
+        added.FireTimer();
+        io.Drain();
+        Assert.Equal(clocks.Length, recipient.TickCounter);
+        clocks[0].TargetName = "cLoCk";
+        added.TargetName = "away";
+        io.Bind();
+        added.FireTimer();
+        Assert.Equal(0, io.PendingCount);
+        clocks[0].FireTimer();
+        io.Drain();
+        Assert.Equal(clocks.Length + 1, recipient.TickCounter);
+    }
+
+    [Theory]
+    [InlineData("clock")]
+    [InlineData("clo*k")]
+    public void StableSourceGroupsStayWithinBindingAllocationBudget(string selector)
+    {
+        var io = engine.EntityOutputs;
+        for (int i = 0; i < 80; i++)
+            OutputEntity<LogicalTimer>("clock");
+        OutputEntity<LogicalTimer>("result");
+        io.Configure([new(Guid.NewGuid(), selector, "OnTimer", "result", "Increment", "1")]);
+        for (int i = 0; i < 10; i++) io.Bind();
+
+        // Allow the per-pass index, but catch per-member rescans and rebuilding
+        // a non-backtracking regular expression on every frame.
+        const int passes = 100;
+        long start = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < passes; i++) io.Bind();
+        long bytes = GC.GetAllocatedBytesForCurrentThread() - start;
+        Assert.InRange(bytes, 0L, passes * 8192L);
+    }
+
     private void OutputFrame(long frame)
     {
         typeof(BaseEngine).GetProperty("FrameCounter")!.SetValue(engine, frame);

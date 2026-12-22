@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using XSharp.Engine.Entities;
 using XSharp.Math.Fixed;
@@ -41,15 +42,32 @@ public static class EntitySchema
         }
         return result.OrderBy(c => c.ClassName, StringComparer.Ordinal).ToArray();
     }
+    // Only the member lists depend on the CLR type. Map aliases are caller-specific,
+    // and a collectible plugin must be free to unload along with its schema.
+    private static readonly ConditionalWeakTable<Type, EntityClassSchema> schemas = new();
+
     public static EntityClassSchema Describe(string name, Type type)
     {
-        return new(name, type,
-        type.GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(p => p.GetIndexParameters().Length == 0 && p.GetMethod?.IsPublic == true && p.SetMethod?.IsPublic == true
-            && p.GetCustomAttribute<NotStartupableAttribute>() == null && !RuntimeState.Contains(p.Name) && Supported(p.PropertyType)).GroupBy(p => p.Name).Select(g => g.First()).OrderBy(p => p.Name).ToArray(),
-        type.GetMethods(BindingFlags.Public | BindingFlags.Instance).Where(m => m.GetCustomAttribute<InputAttribute>(true) != null)
-            .Select(m => (m.GetCustomAttribute<InputAttribute>(true).Name ?? m.Name, m)).ToArray(),
-        type.GetEvents(BindingFlags.Public | BindingFlags.Instance).Where(e => e.GetCustomAttribute<OutputAttribute>(true) != null)
-            .Select(e => (e.GetCustomAttribute<OutputAttribute>(true).Name ?? e.Name, e)).ToArray());
+        var schema = schemas.GetValue(type, BuildSchema);
+        return schema.ClassName == name ? schema : schema with { ClassName = name };
+    }
+
+    private static EntityClassSchema BuildSchema(Type type)
+    {
+        const BindingFlags flags = BindingFlags.Public | BindingFlags.Instance;
+        var properties = type.GetProperties(flags)
+            .Where(p => p.GetIndexParameters().Length == 0 && p.GetMethod?.IsPublic == true && p.SetMethod?.IsPublic == true
+                && p.GetCustomAttribute<NotStartupableAttribute>() == null && !RuntimeState.Contains(p.Name) && Supported(p.PropertyType))
+            .DistinctBy(p => p.Name).OrderBy(p => p.Name, StringComparer.Ordinal).ToList();
+        var inputs = new List<(string, MethodInfo)>();
+        foreach (var method in type.GetMethods(flags))
+            if (method.GetCustomAttribute<InputAttribute>(true) is { } input)
+                inputs.Add((input.Name ?? method.Name, method));
+        var outputs = new List<(string, EventInfo)>();
+        foreach (var evt in type.GetEvents(flags))
+            if (evt.GetCustomAttribute<OutputAttribute>(true) is { } output)
+                outputs.Add((output.Name ?? evt.Name, evt));
+        return new(type.Name, type, properties.AsReadOnly(), inputs.AsReadOnly(), outputs.AsReadOnly());
     }
 
     public static bool Supported(Type type)

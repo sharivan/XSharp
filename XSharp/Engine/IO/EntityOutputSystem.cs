@@ -263,6 +263,34 @@ public sealed partial class EntityOutputSystem
         }
     }
 
+    // Test the current instance directly instead of scanning the same group
+    // once per member. Runtime connections follow the owner even after a rename.
+    private bool MatchesSource(LevelOutputConnection connection, Entity source)
+    {
+        if (isolated.Contains(connection.Id)) return false;
+        if (runtimeOwners.TryGetValue(connection.Id, out var token))
+            return ReferenceEquals(Resolve(token), source);
+        string name = connection.Source;
+        if (string.IsNullOrWhiteSpace(name) || !Selector.CanTarget(source)) return false;
+        if (name.StartsWith('#') || name.StartsWith('@') || EntitySelector.IsProcedural(name) || Guid.TryParse(name, out _))
+        {
+            foreach (var match in Sources(connection))
+                if (ReferenceEquals(match, source)) return true;
+            return false;
+        }
+        if (!EntitySelector.IsDynamic(name))
+            return name.Equals(source.TargetName, StringComparison.OrdinalIgnoreCase);
+        try
+        {
+            return Selector.NameMatcher(name)(source.TargetName);
+        }
+        catch (Exception error) when (error is NotSupportedException or ArgumentException)
+        {
+            Isolate(connection.Id, error.Message);
+            return false;
+        }
+    }
+
     private bool Exists(Entity entity)
     {
         return Selector.Exists(entity);
@@ -327,6 +355,9 @@ public sealed partial class EntityOutputSystem
 
     public void Bind()
     {
+        if (connections.Count == 0 && subscriptions.Count == 0 && identities.Count == 0 &&
+            authored.Count == 0 && propertyLinks.Count == 0)
+            return;
         RetireRuntimeOutputs();
 
         // Bind runs both before and after controllers. Share a single name lookup within
@@ -354,8 +385,8 @@ public sealed partial class EntityOutputSystem
             return names[name];
         }
 
-        foreach (var key in subscriptions.Keys.Where(k => !Exists(k.Item2) || !connectionsById.TryGetValue(k.Item1, out var connection) ||
-            !BindingSources(connection).Any(e => ReferenceEquals(e, k.Item2))).ToArray())
+        foreach (var key in subscriptions.Keys.Where(k => !connectionsById.TryGetValue(k.Item1, out var connection) ||
+            !MatchesSource(connection, k.Item2)).ToArray())
         {
             var item = subscriptions[key];
             item.Event.RemoveEventHandler(item.Source, item.Handler);
@@ -371,12 +402,6 @@ public sealed partial class EntityOutputSystem
         }
         foreach (var id in authored.Keys.Where(id => !Exists(authored[id])).ToArray())
             authored.Remove(id);
-        if (propertyLinks.Count != 0)
-        {
-            // Applying startup properties can change the set of sources.
-            names = null;
-            groups = null;
-        }
         foreach (var link in propertyLinks.ToArray())
         {
             var owner = Resolve(link.Owner);
@@ -501,7 +526,7 @@ public sealed partial class EntityOutputSystem
         return connections.Where(connection => connection.Output.Equals(output, StringComparison.OrdinalIgnoreCase) &&
             !isolated.Contains(connection.Id) && !rejectedSources.Contains((connection.Id, source.GetType())) && !legacyConsumed.Contains(connection.Id) &&
             (connection.FireLimit < 0 || fireCounts.GetValueOrDefault((connection.Id, token)) < connection.FireLimit) &&
-            Sources(connection).Any(entity => ReferenceEquals(entity, source)));
+            MatchesSource(connection, source));
     }
 
     public bool HasOutputConnections(Entity source, string output) => AvailableOutputConnections(source, output).Any();
@@ -573,7 +598,7 @@ public sealed partial class EntityOutputSystem
     {
         if (!CanEmit(source, output, out var declared)) return;
         bool forwardCaller = ForwardsCaller(declared);
-        foreach (var connection in connections.Where(c => c.Output.Equals(output, StringComparison.OrdinalIgnoreCase) && Sources(c).Any(e => ReferenceEquals(e, source))).ToArray())
+        foreach (var connection in connections.Where(c => c.Output.Equals(output, StringComparison.OrdinalIgnoreCase) && MatchesSource(c, source)).ToArray())
             Queue(connection.Id, source, activator, value, hasValue || value != null, forwardCaller);
     }
 

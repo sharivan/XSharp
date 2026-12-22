@@ -20,6 +20,7 @@ public sealed class EntitySelector
         { "!self", "!caller", "!activator", "!player", "!pvsplayer", "!picker" });
 
     private readonly BaseEngine engine;
+    private readonly Dictionary<string, Func<string, bool>> wildcards = new(StringComparer.Ordinal);
     private readonly Func<Guid, Entity> resolveAuthored;
     private readonly Func<Entity, bool> scope;
     internal EntitySelector(BaseEngine engine, Func<Guid, Entity> resolveAuthored, Func<Entity, bool> scope = null)
@@ -83,13 +84,28 @@ public sealed class EntitySelector
         if (selector.StartsWith('#') && int.TryParse(selector.AsSpan(1), out int index))
             return engine.Entities.Where(e => CanTarget(e) && e.Index == index).ToArray();
 
-        var matcher = CreateMatcher(selector);
+        var matcher = NameMatcher(selector);
         var named = engine.Entities.Where(e => CanTarget(e) && matcher(e.TargetName)).ToArray();
         if (named.Length != 0 || !classFallback)
             return named;
         return engine.Entities.Where(e => CanTarget(e) &&
             ((e.MapClassName is { } alias && matcher(alias)) ||
              matcher(ClassName(e.GetType())) || matcher(e.GetType().Name))).ToArray();
+    }
+
+    // Cache compiled patterns, never matches. Both target names and layout membership
+    // may change between queries. Bound the cache for selectors supplied by scripts.
+    internal Func<string, bool> NameMatcher(string selector)
+    {
+        if (!selector.Contains('*') && !selector.Contains('?'))
+            return CreateMatcher(selector);
+        if (!wildcards.TryGetValue(selector, out var matcher))
+        {
+            matcher = CreateMatcher(selector);
+            if (wildcards.Count >= 64) wildcards.Clear();
+            wildcards.Add(selector, matcher);
+        }
+        return matcher;
     }
 
     public static Func<string, bool> CreateMatcher(string selector)

@@ -7,6 +7,39 @@ output payload. A direct autonomous call without an incoming context has no
 activator. These channels work on gameplay and menu entities through the active
 layout's existing I/O scope.
 
+## Binding cost and lifetime
+
+The engine checks connections before and after controller updates. Each pass
+resolves the current group in factory order. It checks an existing name-based
+subscription against its own entity directly, including layout scope and
+pending removal. Renaming a member or replacing an entity in a recycled slot
+therefore changes the next binding pass. A runtime AddOutput connection still
+belongs to the original instance. The selector retains up to 64 wildcard
+patterns and clears the cache when another distinct pattern needs space.
+It never retains the resulting entity lists across passes.
+
+The level loader and editor share read-only property, input and output lists
+per CLR type. Each descriptor keeps the caller's map class alias. A weak table
+allows collectible plugin types to leave memory, and assembly discovery still
+runs when the caller requests a new catalog.
+
+A local .NET 9 Release comparison against `b962250f` used 80 timers named
+`clock`, one `result` timer, and one connection from `OnTimer` to `Increment`.
+Each sample ran 100 warm-up calls and 1,000 measured calls on the test thread.
+The schema sample queried `Describe("logic_timer", typeof(LogicalTimer))`.
+These are isolated measurements and do not predict rendered frame rates.
+
+| Operation | Before (ms) | After (ms) | Before (allocated bytes) | After (allocated bytes) |
+| --- | ---: | ---: | ---: | ---: |
+| Bind without connections or retained entities | 1.55 | 0.11 | 488,000 | 64,000 |
+| Bind `clock` | 271.38 | 77.21 | 14,152,000 | 3,272,000 |
+| Bind `clo*k` | 745.19 | 198.20 | 289,312,000 | 1,688,000 |
+| Describe timer alias | 612.49 | 0.08 | 30,574,328 | 56,000 |
+
+`StableSourceGroupsStayWithinBindingAllocationBudget` checks allocations
+without a wall-clock threshold. `BindingGroupRechecksMembershipWithoutDuplicateHandlers`
+checks removal, re-entry and delivery counts for both kinds of selector.
+
 ## Adding a connection
 
 `AddOutput` is a declared input on every entity:
