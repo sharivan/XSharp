@@ -40,6 +40,10 @@ public sealed class Dx9SceneryTests
             using var data = JsonDocument.Parse(archive.GetEntry("animations/scenery.json").Open());
             var scenery = data.RootElement.GetProperty("indices").GetBytesFromBase64();
             PrepareSceneryOverlay("stage", data.RootElement);
+            using var buffalo = ZipFile.OpenRead(Path.Combine(AppContext.BaseDirectory, "Fixtures/X3-02.xlevel"));
+            using var snowData = JsonDocument.Parse(buffalo.GetEntry("animations/scenery.json").Open());
+            var snow = snowData.RootElement.GetProperty("indices").GetBytesFromBase64();
+            PrepareSceneryOverlay("snow", snowData.RootElement, snowfall: true);
             using var intro = ZipFile.OpenRead(Path.Combine(AppContext.BaseDirectory, "Fixtures/X3-00.xlevel"));
             using var background = JsonDocument.Parse(intro.GetEntry("animations/scenery.json").Open());
             byte[] sky = background.RootElement.GetProperty("indices").GetBytesFromBase64();
@@ -91,6 +95,22 @@ public sealed class Dx9SceneryTests
                             int index = scenery[y * 512 + (x + offset) % 512];
                             int delta = shades[index] * 255 / 31;
                             Assert.Equal(0x102030 + delta * 0x010101, pixels[y * target.Width + x] & 0xFFFFFF);
+                        }
+                    }
+                    // Half-add the Buffalo plane over the same scene, including BG3's black backdrop.
+                    Device.Clear(ClearFlags.Target, new SharpDX.ColorBGRA(unchecked((int)0xFF102030)), 1, 0);
+                    DrawSnowOverlay("snow", 255, 65535, new(82, 180, 230, 128), new(41, 98, 172, 128), new(230, 230, 255, 128));
+                    ReadSnesColorPixels(target, pixels);
+                    int[] tones = [0, 0x52B4E6, 0x2962AC, 0xE6E6FF];
+                    for (int y = 0; y < 224; y++)
+                    for (int x = 0; x < 256; x++)
+                    {
+                        int tone = tones[snow[((y + 255) % 256) * 256 + (x + 255) % 256]];
+                        int actual = pixels[y * target.Width + x];
+                        for (int shift = 0; shift < 24; shift += 8)
+                        {
+                            int expected = (((tone >> shift) & 255) + ((0x102030 >> shift) & 255)) / 2;
+                            Assert.InRange((actual >> shift) & 255, expected - 1, expected + 1);
                         }
                     }
                     // The background uses the currently bound map palette, including

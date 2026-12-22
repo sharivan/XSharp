@@ -11,6 +11,7 @@
     <None Include="../XSharp.LevelSandbox/Assets/Levels/X1/11.xlevel" Link="Fixtures/X1-11.xlevel" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp.LevelSandbox/Assets/Levels/X1/02.xlevel" Link="Fixtures/X1-02.xlevel" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp.LevelSandbox/Assets/Levels/X3/00.xlevel" Link="Fixtures/X3-00.xlevel" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../XSharp.LevelSandbox/Assets/Levels/X3/02.xlevel" Link="Fixtures/X3-02.xlevel" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp.LevelSandbox/Assets/Levels/X3/03.xlevel" Link="Fixtures/X3-03.xlevel" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp/Assets/Sprites/Enemies/X1/TombotDust.png" Link="Fixtures/TombotDust.png" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp/Assets/Sprites/X/Effects.png" Link="Fixtures/CommonEffects.png" CopyToOutputDirectory="PreserveNewest" />

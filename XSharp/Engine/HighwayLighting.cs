@@ -67,7 +67,7 @@ public abstract partial class BaseEngine
         return highwayPalettes[bank - 3].Apply(source.UnshadedSource ?? source, highwayIntensity.Value);
     }
 
-    internal sealed class HighwayPalette(Palette target)
+    internal sealed class HighwayPalette(Palette target, bool neutral = false)
     {
         internal Palette Target { get; } = target;
         private readonly Color[] original = new Color[256];
@@ -98,7 +98,7 @@ public abstract partial class BaseEngine
                 var color = original[i];
                 if (color.A != 0)
                 {
-                    uint rgb = SnesTileRenderer.SubtractFixedColor((uint)color.ToBgra(), level, level, level >> 1);
+                    uint rgb = SnesTileRenderer.SubtractFixedColor((uint)color.ToBgra(), level, level, neutral ? level : level >> 1);
                     color = Color.FromBgra((rgb & 0xFFFFFF) | ((uint)color.A << 24));
                 }
                 colors[i] = color;

@@ -432,12 +432,40 @@ $04:E28B and $04:E2A3 request selectors 2 and 3 from ROM. $04:E393 adds
 current camera X minus previous camera X minus two to the horizontal offset.
 The plane uses sub-screen color math and changes three palette entries.
 
-Both packages include animations/scenery.json with width, height and base64
-row-major palette indices. Zero is transparent. The two-bit graphics start at
+Buffalo (stage 02) has three type 02 events with ID 03, at (3968,800),
+(5120,640) and (5120,896). $03:C186 uses $04:D3E8 to reject duplicates.
+The exporter preserves three camera placements sharing one target name.
+Only one can run. The strict camera top-left tests at $03:C392 read
+$06:DF70 in groups of four words (maximum X, minimum X, maximum Y, minimum Y).
+In inclusive integer pixels, activation covers X 3841..5087 and Y 513..768,
+continued visibility covers X 3825..5103 and Y 497..784, and presence covers
+X 3521..5151 and Y 193..832. The controller can retire and rearm outside
+presence. The turbine's OnKilled output requests StopSnowfall for all three
+placements, corresponding to the $1F53 latch at $07:E26F. Only the waiting
+and steady states sample it. An ongoing rise finishes before the decay.
+
+$03:C260..C291 requests selectors 1, 2 and 3. BG3SC $08 selects one
+256x256 page. The final map at $3E:F580 indexes tiles 24..39 in palette
+bank 1. Selector 1 provides 32 tiles at $2C:82E0. The snapshot leaves
+unwritten tiles 32..39 clear. Palette entries 5..7 map to indices 1..3.
+$03:C292 darkens in 64 steps. $03:C2D4 and $03:C2FD run 30 updates each,
+adjusting the channels individually between 1 and the targets at $06:DF88.
+$03:C35D adds the camera delta and (1,-1) each visible tick.
+$03:C339 restores brightness over 64 updates with a 60-update re-entry delay.
+
+The engine preloads the transfers and charges one tick per selector. It
+does not emulate DMA stalls. The transition subtracts from BG1 and BG2.
+The active pass approximates $2131=$7F by blending the plane and black
+backdrop at alpha 128 before HUD drawing. OBJ exclusions, exact five-bit
+rounding, initial VRAM contents and frame alignment still need a live trace.
+
+All three packages include animations/scenery.json with width, height and base64
+row-major palette indices. Zero selects the backdrop for Buffalo and is transparent
+elsewhere. The two-bit graphics start at
 VRAM word zero, the map at $0800. The Intro transfer starts four words before
 the map, leaving four final cells outside the transfer. A clean snapshot
-treats those cells as empty. The regression compares every index in both
-pages of each plane against independent planar decodes.
+treats those cells as empty. The regression compares every index of all
+three planes against independent planar decodes.
 
 Stage 03 exports one persistent env_scrolling_overlay for the two camera
 regions. Image names an indexed three-tone plane prepared at load. ActivationBounds
@@ -694,7 +722,7 @@ entity properties. No runtime `subid` property was introduced.
 
 The inventory covers all 41 packages. Placements count direct palette
 actors. Files and frames also include the two shared magnetic programs,
-alternate programs and the sunset. A frame record can last multiple updates. The two X3 scenery
+alternate programs and the sunset. A frame record can last multiple updates. The three X3 scenery
 files are checked separately as animation assets.
 
 `tools/levels/palette_programs.py` reads the revision-checked image independently

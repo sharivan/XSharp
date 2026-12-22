@@ -245,6 +245,58 @@ public sealed class NativeLevelAnimationTests
         Assert.Equal(scroll, actor.Scroll);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SnowWaitsForTheInnerZoneAndFinishesBothRamps(bool stopDuringRise)
+    {
+        var actor = new XSharp.Engine.Entities.Logical.ScrollingOverlay
+        {
+            Snowfall = true, ScrollStep = 1, VerticalStep = -1, StartDelay = 1,
+            ActivationBounds = new(3841, 513, 1247, 256),
+            SustainBounds = new(3825, 497, 1279, 288),
+            PresenceBounds = new(3521, 193, 1631, 640)
+        };
+        void Tick(int count, int x = 3841, int y = 513)
+        {
+            for (int i = 0; i < count; i++) actor.Advance(x, y);
+        }
+        Tick(100, 3840);
+        Tick(100, 5088);
+        Tick(100, 4000, 512);
+        Tick(100, 4000, 769);
+        Assert.False(actor.Visible);
+        Tick(1 + 3 + 63);
+        Assert.False(actor.Visible);
+        Assert.Equal(7, actor.Darkness);
+        Tick(1);
+        Assert.True(actor.Visible);
+        Assert.Equal(0, actor.Darkness);
+        Assert.Equal(new XSharp.Graphics.Color(8, 8, 8, 128), actor.SnowTone(0x72CA));
+        Tick(1, 3845, 513);
+        Assert.Equal((5, 65535), (actor.Offset, actor.VerticalOffset));
+        if (stopDuringRise) actor.StopSnowfall();
+        Tick(29, 3840, 512);
+        Assert.Equal(new XSharp.Graphics.Color(82, 180, 230, 128), actor.SnowTone(0x72CA));
+        if (!stopDuringRise)
+        {
+            Tick(50, 3825, 497);
+            Assert.True(actor.Visible);
+            Tick(1, 3824, 497);
+        }
+        else Tick(1);
+        Tick(29);
+        Assert.True(actor.Visible);
+        Assert.Equal(new XSharp.Graphics.Color(8, 8, 8, 128), actor.SnowTone(0x72CA));
+        Tick(1);
+        Assert.False(actor.Visible);
+        Assert.Equal(7, actor.Darkness);
+        Tick(64 + 60 + 3 + 63);
+        Assert.False(actor.Visible);
+        Tick(1);
+        Assert.Equal(!stopDuringRise, actor.Visible);
+    }
+
     [SupportedRomFact(2)]
     public void X3SceneryPlanesMatchTheNativeTwoBitTilePages()
     {
@@ -253,7 +305,8 @@ public sealed class NativeLevelAnimationTests
         {
             (0, 512, "09afc4ef60becebd3a71ae3605aabb2bb377815e8e673261749838f7094cef9f"),
             (3, 512, "58896cdf9df53bc9895d4f3c1b09ad79cdce17acc887254e9d06b1c81e03b606"),
-            (2, 0, "")
+            (2, 256, "be9c46ee9a532aa8a20cf025cb179f211565163aefabc94d907c305deef3ec39"),
+            (1, 0, "")
         })
         {
             writer.Load(RomPath(2), stage);
@@ -262,7 +315,7 @@ public sealed class NativeLevelAnimationTests
             stream.Position = 0;
             using var archive = new ZipArchive(stream);
             using var entities = JsonDocument.Parse(archive.GetEntry("entities/entities.json")!.Open());
-            Assert.Equal(stage == 3 ? 1 : 0, entities.RootElement.EnumerateArray()
+            Assert.Equal(stage == 2 ? 3 : stage == 3 ? 1 : 0, entities.RootElement.EnumerateArray()
                 .Count(e => e.GetProperty("ClassName").GetString() == "env_scrolling_overlay"));
             Assert.Equal(stage == 0 ? 1 : 0, entities.RootElement.EnumerateArray()
                 .Count(e => e.GetProperty("ClassName").GetString() == "env_parallax_plane"));
@@ -273,6 +326,27 @@ public sealed class NativeLevelAnimationTests
                 Assert.Equal(0x301040, actor.GetProperty("Properties").GetProperty("BackdropRgb").GetInt32());
                 Assert.Contains((5, 2, 6), writer.RequiredResourceStates);
                 Assert.Contains((0, 2, 0), writer.RequiredResourceStates);
+            }
+            if (stage == 2)
+            {
+                var snow = entities.RootElement.EnumerateArray()
+                    .Where(e => e.GetProperty("ClassName").GetString() == "env_scrolling_overlay")
+                    .Select(e => e.GetProperty("Properties")).ToArray();
+                Assert.All(snow, p =>
+                {
+                    Assert.True(p.GetProperty("Snowfall").GetBoolean());
+                    Assert.Equal("buffalo_snow", p.GetProperty("targetname").GetString());
+                    Assert.Equal(0x72CA, p.GetProperty("FirstTone").GetInt32());
+                    Assert.Equal(0x5585, p.GetProperty("SecondTone").GetInt32());
+                    Assert.Equal(0x7F9C, p.GetProperty("ThirdTone").GetInt32());
+                });
+                var turbine = entities.RootElement.EnumerateArray().Single(e =>
+                    e.GetProperty("Properties").TryGetProperty("targetname", out var name) &&
+                    name.GetString() == "buffalo_turbine");
+                var link = Assert.Single(turbine.GetProperty("Outputs").EnumerateArray());
+                Assert.Equal("OnKilled", link.GetProperty("output").GetString());
+                Assert.Equal("buffalo_snow", link.GetProperty("target").GetString());
+                Assert.Equal("StopSnowfall", link.GetProperty("input").GetString());
             }
             var entry = archive.GetEntry("animations/scenery.json");
             if (width == 0)

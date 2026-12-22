@@ -21,9 +21,9 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
 
     internal object ReadSceneryPlane()
     {
-        // Both effects set $2109 to $09 while active (two horizontal pages).
-        bool intro = Level == 0;
-        const int width = 512;
+        // Buffalo sets BG3SC to $08 (one page), the other two effects to $09.
+        bool intro = Level == 0, snow = Level == 2;
+        int width = snow ? 256 : 512;
         const int height = 256;
         byte[] snapshot = ReadTileSnapshot((byte)(intro ? 4 : 3));
         byte[] indices = new byte[width * height];
@@ -35,6 +35,9 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
             int address = 0xF000 + cell * 2;
             int word = snapshot[address] | snapshot[address + 1] << 8;
             int tile = 0xE000 + (word & 1023) * 16;
+            if (snow && (word & 0x1C00) != 0x0400)
+                throw new InvalidDataException("Unexpected snow palette bank.");
+            int bank = snow ? 0 : (word >> 8) & 28;
             if (tile >= 0xF000 || (word & 0x2000) != 0)
                 throw new InvalidDataException("Unexpected BG3 tile or priority.");
             int left = (cell / 1024) * 256 + (cell % 32) * 8;
@@ -47,7 +50,7 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
                     int bit = (word & 0x4000) == 0 ? 7 - col : col;
                     int color = ((snapshot[line] >> bit) & 1) | (((snapshot[line + 1] >> bit) & 1) << 1);
                     if (color != 0)
-                        indices[(top + row) * width + left + col] = (byte)(((word >> 8) & 28) | color);
+                        indices[(top + row) * width + left + col] = (byte)(bank | color);
                 }
             }
         }
@@ -856,7 +859,17 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
                         }
                         props.id = info.eventId;
                         props.subid = info.eventSubId;
-                        writer.AddEntity("original_object", props);
+                        bool drivesSnow = Type == 2 && Level == 2 && info.eventId == 0x24;
+                        if (drivesSnow) props.targetname = "buffalo_turbine";
+                        var actor = writer.AddEntity("original_object", (object)props);
+                        if (drivesSnow)
+                        {
+                            // $07:E26F sets the latch tested by $03:C21D and $03:C2E7.
+                            actor.Outputs = [new {
+                                id = new Guid("65f2b9b2-3d82-4572-ba26-338065f3fbb4"),
+                                output = "OnKilled", target = "buffalo_snow", input = "StopSnowfall", delay = 0.0
+                            }];
+                        }
                         break;
                 }
             }

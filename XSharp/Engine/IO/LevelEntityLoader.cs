@@ -491,7 +491,8 @@ internal static class LevelEntityLoader
                     if (!values.TryGetValue("Image", out var value) || value is not string path ||
                         !package.Entries.TryGetValue(path, out var image))
                         throw new InvalidDataException("Missing scenery plane image.");
-                    result.Add(engine => engine.PrepareSceneryOverlay(path, image, backgroundPlane));
+                    bool snowfall = values.TryGetValue("Snowfall", out var snow) && snow is true;
+                    result.Add(engine => engine.PrepareSceneryOverlay(path, image, backgroundPlane, snowfall));
                 }
                 result.Add(engine =>
                 {

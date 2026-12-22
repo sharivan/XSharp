@@ -58,6 +58,17 @@ public partial class RenderTests
             Assert.Equal(new Color(255, 88, 56, 255).ToBgra(), device.ReadPixels(32, 32)[0]);
             device.Draw(source, Quad(Color.White), palette);
             Assert.Equal(new Color(24, 24, 24, 255).ToBgra(), device.ReadPixels(32, 32)[0]);
+            // Buffalo averages the three snow tones and black backdrop with the world.
+            foreach (var tone in new Color[] { new(0, 0, 0, 128), new(82, 180, 230, 128), new(41, 98, 172, 128), new(230, 230, 255, 128) })
+            {
+                palette.SetColor(colors, 1, tone);
+                device.Clear(new Color(16, 32, 48, 255));
+                device.Draw(source, Quad(Color.White), palette);
+                var color = Color.FromBgra(device.ReadPixels(32, 32)[0]);
+                Assert.InRange((int)color.R, (tone.R + 16) / 2 - 1, (tone.R + 16) / 2 + 1);
+                Assert.InRange((int)color.G, (tone.G + 32) / 2 - 1, (tone.G + 32) / 2 + 1);
+                Assert.InRange((int)color.B, (tone.B + 48) / 2 - 1, (tone.B + 48) / 2 + 1);
+            }
         });
     }
 

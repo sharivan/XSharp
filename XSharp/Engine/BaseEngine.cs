@@ -2951,6 +2951,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         foreach (var plane in sceneryPlanes.Values)
             DisposeResource(plane.Image);
         sceneryPlanes.Clear();
+        snowForeground = null;
+        snowBackground = null;
         sceneryPaletteSource = sceneryPaletteResult = RenderBackgroundPalette = null;
         LevelPalettePrograms = null;
         levelOutputSystem?.Reset();

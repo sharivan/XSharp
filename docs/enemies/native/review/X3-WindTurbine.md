@@ -35,6 +35,9 @@ levels. Other placements use their authored position and leave terrain alone.
 - $07:E26F sets $1F53, clears the lift bit at $0A14 and calls $02:D928,
   bypassing the event rearm at $02:D917. XSharp clears the player's
   updraft source and prevents re-entry from restoring this machine.
+  The exported OnKilled output also stops the three placements of
+  buffalo_snow. See [Buffalo event 02/03](../../../levels/native-level-animation.md#x3-event-controlled-scenery)
+  for the controller, tile transfers and fade timings.
 
 ## Validation and limits
 
@@ -45,8 +48,9 @@ lift, subpixel retention and release of the flag read by Triad Thunder.
 It also checks the ROM spans, receiver damage, lethal transition and explosion
 origins. The packaged X3/02 checkpoint 0 test `--wind-turbine` drives camera
 and player coordinates and injects lethal damage. It checks activation,
-lift, the nine replacements, three neighboring cells and camera re-entry.
+lift, the nine replacements, three neighboring cells, duplicate snow
+prevention, gradual shutdown and camera re-entry.
 Run it with and without `--original-object-slots`.
 
-The cosmetic helper $1F, debris, other consumers of $1F53, full slot pressure
+The cosmetic helper $1F, debris, full slot pressure
 and frame-by-frame visual parity remain unverified.

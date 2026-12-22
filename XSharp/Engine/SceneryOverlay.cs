@@ -13,14 +13,22 @@ namespace XSharp.Engine;
 
 public abstract partial class BaseEngine
 {
-    private readonly Dictionary<(string Path, bool Background), (ITexture Image, Palette Colors, int Key)> sceneryPlanes = new();
+    private readonly record struct OverlayColors(Color Backdrop, Color First, Color Second, Color Third);
+    private readonly Dictionary<(string Path, bool Background), (ITexture Image, Palette Colors, OverlayColors Key)> sceneryPlanes = new();
+    private HighwayPalette snowForeground;
+    private Palette snowBackground;
     private Palette sceneryPaletteSource, sceneryPaletteResult;
     private long scenerySourceRevision;
     private int sceneryDarkness;
     internal Palette RenderBackgroundPalette { get; private set; }
 
-    internal void PrepareSceneryOverlay(string path, JsonElement data, bool background = false)
+    internal void PrepareSceneryOverlay(string path, JsonElement data, bool background = false, bool snowfall = false)
     {
+        if (snowfall && SupportsSnesColorComposition && snowForeground == null)
+        {
+            snowForeground = new HighwayPalette(PrecachePalette("snow/foreground", [], 256, false), neutral: true);
+            snowBackground = PrecachePalette("snow/background", [], 256, false);
+        }
         if (sceneryPlanes.ContainsKey((path, background))) return;
         int width = data.GetProperty("width").GetInt32(), height = data.GetProperty("height").GetInt32();
         byte[] pixels = data.GetProperty("indices").GetBytesFromBase64();
@@ -41,7 +49,7 @@ public abstract partial class BaseEngine
                     Marshal.Copy(pixels, y * width, IntPtr.Add(locked.DataPointer, y * locked.Pitch), width);
             }
             finally { image.UnlockRectangle(); }
-            sceneryPlanes.Add((path, background), (image, palette, -1));
+            sceneryPlanes.Add((path, background), (image, palette, default));
         }
         catch
         {
@@ -55,6 +63,13 @@ public abstract partial class BaseEngine
         if (sceneryPlanes.Count == 0 || BackgroundPalette == null) return;
         foreach (var entity in aliveEntities)
         {
+            if (snowForeground != null && entity is ScrollingOverlay
+                { Alive: true, Enabled: true, MarkedToRemove: false, Snowfall: true, Darkness: > 0 } snow && !IsInterfaceEntity(snow))
+            {
+                RenderBackgroundPalette = SubtractSceneryColors(snowBackground, snow.Darkness);
+                if (ForegroundPalette != null)
+                    RenderForegroundPalette = snowForeground.Apply(ForegroundPalette, snow.Darkness);
+            }
             if (entity is not ParallaxPlane { Alive: true, Enabled: true, MarkedToRemove: false } plane || IsInterfaceEntity(entity))
                 continue;
             if (plane.BackgroundDarkness > 0 && sceneryPlanes.TryGetValue((plane.Image, true), out var data))
@@ -122,24 +137,33 @@ public abstract partial class BaseEngine
 
     internal void DrawSceneryOverlay(string path, int offset, int first, int second, int third)
     {
-        if (!drawBackground || !GameplayLayerVisible("background") || !sceneryPlanes.TryGetValue((path, false), out var plane))
-            return;
         static Color Gray(int n)
         {
             int value = n * 255 / 31;
             return new Color(value, value, value, 255);
         }
-        int key = first | second << 8 | third << 16;
+        DrawOverlay(path, offset, 0, new(default, Gray(first), Gray(second), Gray(third)), true);
+    }
+
+    // $2131=$7F averages the main BG3 (including its black backdrop) with
+    // the scrolling world on the sub-screen. HUD drawing follows this pass.
+    internal void DrawSnowOverlay(string path, int x, int y, Color first, Color second, Color third) =>
+        DrawOverlay(path, x, y, new(new Color(0, 0, 0, 128), first, second, third), false);
+
+    private void DrawOverlay(string path, int x, int y, OverlayColors key, bool additive)
+    {
+        if (!drawBackground || !GameplayLayerVisible("background") || !sceneryPlanes.TryGetValue((path, false), out var plane))
+            return;
         if (plane.Key != key)
         {
-            plane.Colors.SetColors(1, [Gray(first), Gray(second), Gray(third)]);
+            plane.Colors.SetColors(0, [key.Backdrop, key.First, key.Second, key.Third]);
             sceneryPlanes[(path, false)] = (plane.Image, plane.Colors, key);
         }
 
-        DrawingAdditiveScenery = true;
+        DrawingAdditiveScenery = additive;
         try
         {
-            DrawRepeatedScenery(plane.Image, plane.Colors, FadingControl, offset, 0);
+            DrawRepeatedScenery(plane.Image, plane.Colors, FadingControl, x, y);
         }
         finally { DrawingAdditiveScenery = false; }
     }
