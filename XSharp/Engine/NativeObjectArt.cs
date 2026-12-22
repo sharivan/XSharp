@@ -28,7 +28,37 @@ internal static class NativeObjectArt
         return new(name, frames);
     }
 
-    internal static Frame ReadFrame(BinaryReader reader, byte[] tiles, int[] colors, int maxWidth = 96, int maxHeight = 64)
+    // The image directory is ordered by transfer dependencies. Keep the tiles
+    // that survive a partial upload, even when an intervening image omits them.
+    internal static Group ReadProjectile(Stream stream, int imageCount)
+    {
+        using var reader = new BinaryReader(stream, System.Text.Encoding.UTF8, true);
+        var colors = ReadColors(reader);
+        var tiles = new byte[128 * 32];
+        var resident = new bool[128];
+        var frames = new Frame[imageCount];
+        for (int i = 0; i < imageCount; i++)
+        {
+            int image = reader.ReadByte();
+            if (image >= imageCount || frames[image] != null)
+                throw new InvalidDataException("Invalid projectile image index.");
+            int transfers = reader.ReadByte();
+            for (int j = 0; j < transfers; j++)
+            {
+                int start = reader.ReadUInt16(), size = reader.ReadUInt16();
+                if (size == 0 || ((start | size) & 31) != 0 || start + size > tiles.Length)
+                    throw new InvalidDataException("Invalid projectile tile upload.");
+                stream.ReadExactly(tiles.AsSpan(start, size));
+                Array.Fill(resident, true, start / 32, size / 32);
+            }
+            frames[image] = ReadFrame(reader, tiles, colors, 192, 192, resident);
+        }
+        if (stream.ReadByte() != -1)
+            throw new InvalidDataException("Unexpected data after projectile frames.");
+        return new("Original", frames);
+    }
+
+    internal static Frame ReadFrame(BinaryReader reader, byte[] tiles, int[] colors, int maxWidth = 96, int maxHeight = 64, bool[] resident = null)
     {
         int count = reader.ReadByte();
         if (count is 0 or > 128)
@@ -60,7 +90,7 @@ internal static class NativeObjectArt
                 int sx = (part.Flags & 64) == 0 ? x : part.Size - 1 - x;
                 int sy = (part.Flags & 128) == 0 ? y : part.Size - 1 - y;
                 int tile = part.Tile + sx / 8 + sy / 8 * 16;
-                if (tile >= tiles.Length / 32)
+                if (tile >= tiles.Length / 32 || (resident != null && !resident[tile]))
                     throw new InvalidDataException("OBJ references an unavailable tile.");
                 int row = 32 * tile + (sy & 7) * 2, shift = 7 - (sx & 7);
                 int index = (tiles[row] >> shift & 1) | (tiles[row + 1] >> shift & 1) << 1 |

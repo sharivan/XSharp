@@ -1,0 +1,112 @@
+<Project>
+  <!-- Pack the project's existing OBJ data at build time. The game never opens the ROM. -->
+  <UsingTask TaskName="ReadX3Projectile" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Source ParameterType="System.String" Required="true" />
+      <Destination ParameterType="System.String" Required="true" />
+      <Actor ParameterType="System.Int32" Required="true" />
+      <Palette ParameterType="System.Int32" Required="true" />
+      <Images ParameterType="System.Int32" Required="true" />
+      <Selection ParameterType="System.Int32" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        byte[] rom = File.ReadAllBytes(Source);
+        int header = rom.Length % 32768;
+        Func<int,int> offset = a => header + ((a >> 16) & 127) * 32768 + (a & 32767);
+        Func<int,int> word = a => BitConverter.ToUInt16(rom, offset(a));
+        Func<int,int> pointer = a => BitConverter.ToInt32(rom, offset(a)) & 0xFFFFFF;
+        // Native LDA #table / STA $31, SEP #$20, LDA #sheet / STA $16.
+        if (word(Actor + 2) != 0x3185 || word(Actor + 4) != 0x20E2 || word(Actor + 8) != 0x1685)
+            throw new InvalidDataException("Unexpected X3 projectile initialization.");
+        int table = 0x050000 | word(Actor);
+        int sheet = rom[offset(Actor + 7)];
+        int objects = pointer(0x0D8000 + sheet * 3);
+        int palette = 0x060000 | word(0x068180 + Palette);
+        var vram = new byte[128 * 32];
+        var resident = new bool[128];
+        using (var data = new MemoryStream())
+        using (var writer = new BinaryWriter(data))
+        {
+            writer.Write(rom, offset(0x0C0000 | word(palette + 1)), 32);
+            var order = new System.Collections.Generic.List<int>();
+            for (int image = 0; image < Images; image++) order.Add(image);
+            if (sheet == 0x10)
+            {
+                // $3F:8D0A/$3F:8D0F are charged-only selectors. Their low
+                // image numbers reference the tiles installed by image 43.
+                foreach (int selector in new[] { 0x3F8D0A, 0x3F8D0F })
+                {
+                    int charged = rom[offset(selector + 2)];
+                    if (!order.Remove(charged)) throw new InvalidDataException("Invalid charged selector.");
+                    order.Add(charged);
+                }
+            }
+            foreach (int image in order)
+            {
+                writer.Write((byte)image);
+                long countAt = data.Position;
+                writer.Write((byte)0);
+                byte count = 0;
+                Action<int,int,int> transfer = (address, destination, size) =>
+                {
+                    int start = (destination - 0x6000) * 2;
+                    if (start < 0 || size <= 0 || start + size > vram.Length || ((start | size) & 31) != 0)
+                        throw new InvalidDataException("Unexpected X3 projectile transfer.");
+                    int source = offset(address);
+                    bool changed = false;
+                    for (int j = 0; j < size && !changed; j++)
+                        changed = !resident[(start + j) / 32] || vram[start + j] != rom[source + j];
+                    if (!changed) return;
+                    Array.Copy(rom, source, vram, start, size);
+                    for (int j = 0; j < size; j += 32) resident[(start + j) / 32] = true;
+                    count++;
+                    writer.Write((ushort)start);
+                    writer.Write((ushort)size);
+                    writer.Write(rom, source, size);
+                };
+                if (image == 0 && Selection != 0)
+                {
+                    // Only the first entry belongs to the projectile. The other two are HUD tiles.
+                    int entry = 0x060000 | word(0x0697AD + Selection);
+                    transfer(pointer(entry + 4), word(entry + 2), word(entry));
+                }
+                int record = table + word(table + image * 2);
+                for (int row = 0; rom[offset(record)] != 0; row++, record += 6)
+                {
+                    if (row >= 8) throw new InvalidDataException("Unterminated X3 projectile transfer list.");
+                    int dest = word(record + 4);
+                    transfer(pointer(record + 1), dest & 0x7FFF, rom[offset(record)] * 16);
+                    if ((dest & 0x8000) != 0) break;
+                }
+                data.GetBuffer()[countAt] = count;
+                int at = offset(pointer(objects + 3 * image));
+                writer.Write(rom, at, 1 + rom[at] * 4);
+            }
+            Directory.CreateDirectory(Path.GetDirectoryName(Destination));
+            File.WriteAllBytes(Destination, data.ToArray());
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <PropertyGroup>
+    <X3ProjectileSource>$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx</X3ProjectileSource>
+  </PropertyGroup>
+  <Target Name="IncludeX3ProjectileResources" BeforeTargets="PrepareForBuild" DependsOnTargets="ReadX3ProjectileResources">
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)GravityWell.bin" LogicalName="Weapons/X3/GravityWell.bin" />
+      <EmbeddedResource Include="$(IntermediateOutputPath)FrostShield.bin" LogicalName="Weapons/X3/FrostShield.bin" />
+      <FileWrites Include="$(IntermediateOutputPath)GravityWell.bin;$(IntermediateOutputPath)FrostShield.bin" />
+    </ItemGroup>
+  </Target>
+  <Target Name="ReadX3ProjectileResources" Inputs="$(X3ProjectileSource);$(MSBuildThisFileFullPath)"
+          Outputs="$(IntermediateOutputPath)GravityWell.bin;$(IntermediateOutputPath)FrostShield.bin">
+    <!-- $01:A43A / $01:A6D9, selection $4A and palette programs $4C / $4E. -->
+    <ReadX3Projectile Source="$(X3ProjectileSource)" Destination="$(IntermediateOutputPath)GravityWell.bin"
+                      Actor="107578" Palette="76" Selection="74" Images="31" />
+    <ReadX3Projectile Source="$(X3ProjectileSource)" Destination="$(IntermediateOutputPath)FrostShield.bin"
+                      Actor="108249" Palette="78" Images="63" />
+  </Target>
+</Project>

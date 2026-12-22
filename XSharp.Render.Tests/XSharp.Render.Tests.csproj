@@ -29,4 +29,5 @@
     <ProjectReference Include="../XSharpDX11/XSharpDX11.csproj" />
     <ProjectReference Include="../XSharpOpenGL/XSharpOpenGL.csproj" />
   </ItemGroup>
+  <Import Project="../build/X3ProjectileResources.targets" />
 </Project>

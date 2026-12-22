@@ -11,10 +11,14 @@ public abstract partial class BaseEngine
     public const string GravityWellWeaponId = "gravity_well";
     internal const string GravityWellSheet = "X3 Gravity Well";
 
+    private const string GravityWellResource = "Weapons/X3/GravityWell.bin";
+    private const string GravityWellAtlas = "Weapons/X3/GravityWellX3.json";
+
     private void PrepareNativeGravityWell()
     {
         const string profile = "Profiles/X3/gravity-well.json";
         if (specialWeapons.ContainsKey(GravityWellWeaponId) || !AssetExistsForPrecache(profile)) return;
+        if (!AssetExistsForPrecache(GravityWellResource) && !AssetExistsForPrecache(GravityWellAtlas)) return;
         RegisterSpecialWeapon(LoadSpecialWeaponAsset(profile), new SpecialWeaponController(
             p => FireGravityWell(p, false), e => e.PrecacheEntityAssets<X3GravityWellWeapon>())
             { ChargedFire = p => FireGravityWell(p, true) });
@@ -62,37 +66,13 @@ public abstract partial class BaseEngine
     {
         PrecacheEntityAssets<X3GravityParticle>();
         if (GetSpriteSheetByName(GravityWellSheet) != null) return;
-        if (AssetExistsForPrecache("Weapons/X3/GravityWellX3.json"))
-        {
+        if (AssetExistsForPrecache(GravityWellAtlas))
             CapsuleAtlasPresentation.Precache(this, "GravityWellX3", GravityWellSheet, 15, 31, category: "Weapons");
-            return;
-        }
-        // Procedural vortex for packages without a composed atlas.
-        CreateGeneratedSpriteSheet(GravityWellSheet, 31, 64, GravityWellPixel);
-    }
-
-    private static int GravityWellPixel(int frame, int x, int y)
-    {
-        // Particle OAM footprints are 8x32, 8x24, 8x16, then three 8x8 frames.
-        if (frame >= 25)
+        else
         {
-            int height = frame <= 27 ? (29 - frame) * 4 : 4;
-            int spread = frame <= 27 ? 2 : frame - 27;
-            int distance = System.Math.Abs(x * 2 + 1) * height + System.Math.Abs(y * 2 + 1) * spread;
-            if (distance > 2 * spread * height) return 0;
-            return unchecked((int)(distance <= spread * height ? 0xffffffffu : 0xffcb93ffu));
+            using var stream = OpenAssetForPrecache(GravityWellResource);
+            var group = NativeObjectArt.ReadProjectile(stream, 31);
+            UploadObjectGroup(CreateSpriteSheet(GravityWellSheet, true, true), group);
         }
-        int radius = frame switch
-        {
-            < 8 => 7, 10 => 9, 9 => 12, 8 => 15, < 15 => 18 + 3 * (frame - 11),
-            < 22 => 29, < 25 => 13, _ => 4
-        };
-        double r = System.Math.Sqrt(x * x + y * y) / radius;
-        if (r > 1) return 0;
-        double wave = System.Math.Sin(3 * System.Math.Atan2(y, x) + r * 9 - frame * 0.9);
-        uint color = r < .25 ? 0xff140c30u : r > .93 ? 0xff673ca7u :
-            wave > .88 ? 0xfffffaffu : wave > .42 ? 0xffddaaffu :
-            wave > -.25 ? 0xff9953dfu : 0xff34216eu;
-        return unchecked((int)color);
     }
 }

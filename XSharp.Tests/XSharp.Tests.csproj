@@ -230,4 +230,5 @@
   </ItemGroup>
   <Import Project="../build/HorizontalDashResources.targets" />
   <Import Project="../build/TriadCastResources.targets" />
+  <Import Project="../build/X3ProjectileResources.targets" />
 </Project>

@@ -25,11 +25,11 @@ The ordinary return tests the 8-pixel half extents at $06:B9E0 against
 the player. The field dispatches capture requests independently of direct
 weapon damage and waits for hidden rising targets at charged expiry.
 
-The engine currently uses a procedural vortex when the composed atlas is
-absent. Native player pose graphics and movement lock, particle art,
-per-slot enemy projectile eligibility, audible cue validation and movie
-comparison are pending. The attack scans eligible engine entities rather
-than imposing WRAM pool sizes on custom layouts.
+The X3 package supplies the ordinary vortex, charged orb and particles
+from the original transfers. Native player poses and movement lock,
+per-slot enemy projectile eligibility, audible cue validation and full
+movie comparison still need review. The attack scans eligible engine
+entities without imposing WRAM pool sizes on custom layouts.
 
 Run the muted gameplay checks after building XSharp.Assets.X3 and the smoke host.
 
@@ -77,8 +77,37 @@ The engine currently uses the emitter layer for all four draw queues.
 GravityWellIntegrationTests checks all selectors, retained slot fractions,
 a full effect pool and both margins. GravityWellSmoke saves after 13 field
 updates and compares restored particles immediately and nine ticks later.
-These checks cover deterministic simulation. Visual fidelity to the native
-tiles, palettes and draw ordering is still pending.
+These checks cover deterministic simulation. Ordering against the other
+actors in the four draw queues remains to be compared.
+
+## Projectile graphics
+
+X3 USA assigns sprite $0F and DMA table $05:E31D at $01:A439.
+Selection program $4A loads $2C:C640 into VRAM word $6580. Its next two
+entries supply the HUD and do not belong to this sprite. Palette $4C
+at $06:843C points to $0C:B040. The weapon uses CGRAM $B0, independently
+of the player palette. Image numbers below are decimal.
+
+The active loop at $3F:8A7B uses images 15 through 20 interleaved with
+21. Image 14 leaves the center in tiles $56/$57 and $66/$67 through
+transfers to $6560 and $6660. The active loop replaces the outer parts
+without overwriting those four tiles. Image 21 and particles 28 through
+30 depend on the selection program. Charged images 22 through 27 use
+their own two transfers.
+
+The X3 asset project imports build/X3ProjectileResources.targets.
+Rebuilding reads the local X3 source and embeds Weapons/X3/GravityWell.bin
+in the optional package. A supplied GravityWellX3.json atlas still takes
+precedence. The engine keeps the existing selector timing and facing.
+
+X3ProjectileArtTests compares the packet and all 31 centered images to
+independent direct decoding. GravityWellKeepsTheCoreBetweenExpansionAndTheActiveField
+checks DX9 readback for images 0, 14, 15, 21, 22, 25 and 28. Neither
+check compares the complete rendered scene to a movie.
+With XSHARP_TEST_ROM_X3 set, X3ProjectileArtMatchesTransfersInAnimationOrder
+replays selector groups 0/1/2/2/3/0 and 4/5/6/7/8 directly from the ROM
+transfer records. It compares the local coordinates and pixels against the
+preloaded frames, including the second pass through the active loop.
 
 ## Reviewed enemy reactions
 

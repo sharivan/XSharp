@@ -24,19 +24,60 @@ public sealed class Dx9SpriteImageTests
     [Fact]
     public void FrostShieldUsesAnchoredWeaponPixelsFromTheMovie()
     {
+        WithProjectile("FrostShield", 63, check =>
+        {
+            // Frost Shield.bk2, BSNESv115+, with the rightward shot flip undone.
+            check(6, "AFC80E5D0FDC012837B9D2B75500D88141FD4392740CF7DBA9A4F15EB8136270");
+            check(0, "1080B9358AEBC5BA417A7402B8348059DAF4C9FBB3A4C743600B2AEE8F2A4F39");
+            // Preserve the original movie's sampled body, then include the three
+            // exhaust OBJs starting at x = 8 in the independent full-frame digest.
+            check(14, "52930367DF365D5B4D95637EE5E0C1B107B8FD6D5598328DAC39F0342ED55849", 8);
+            check(14, "5D9986178306965B9D5E22B825805842F1902B6399A542A2D35B46B85EF45B06");
+            check(24, "45D7C907CE4EC49199E439A78EFF2CEAC7566A782222482082CE5A0DB7189B49");
+            // Charged selectors 14 and 15 depend on the upload from image 43.
+            check(12, "3E539802D333C41B8DB287B55E59AFE16E125102EC2C18B57A3EE075CDEA1A9B");
+            check(23, "B29ACF227013B28B970C160206BB01E9DBE0E87B4F3D450E0E34E18FA13A1592");
+            check(41, "B4ECD77E3D76D60A0C8007D19859976086220741E120A314699A9B15E66D9BE5");
+            check(42, "31FA6FFD725B767B2991E6BEE8E670803034BE5537CBB83AE5FDF8D94B7DC143");
+            check(43, "FCAD3FBC957DE2FA05C0886979A7DC9DE42A4D94B650790AA00845CFD86D485A");
+            check(44, "4758F7D06EF74D28ABB9B26DE67DC9761455A0BD0A160DB2F335A7A7B39580FB");
+            check(50, "DC70BFD45211B635077476A34FFDDE091C6937904F9B0E8EEC5943DCD07F2AC6");
+            check(51, "F8786E2E4F17BE5CFE1B745A9AEEC2031DD9755312D307B14497E0377B0D5E82");
+            check(52, "2E7C47A2C0A6958FB1F63FEB879D85E53132814B616553F51C7F5547C4AFF6B6");
+            check(53, "6C63C69F98F0CFF73E75727DE913E040108941BCBCDF9F7991971184EBC3A91D");
+        });
+    }
+
+    [Fact]
+    public void GravityWellKeepsTheCoreBetweenExpansionAndTheActiveField()
+    {
+        WithProjectile("GravityWell", 31, check =>
+        {
+            check(0, "71E58FBB2DBF021D64D9D486BA1BDB793849275D75A2EB4854E65E3AE699D629");
+            check(14, "EC69794F22A2857D863480FE038E6C0800D984ED2EE19027EE8E16A9D02A9534");
+            check(15, "861D65D05EC8D69BB1584E9CD69262B72EA27D0CE4EA0521CFD6610E8E561E9A");
+            check(21, "7DF00AA0E8ABAA16DF2C11F406929E00007CA4E64304BDA6E2C43C66D2E40983");
+            check(22, "0ACB5D43808212F9D01D781B34D32053AA625166ACB2C469A860E8E8A2F06C5C");
+            check(25, "FEB346B94DAC66BD6227A4E49750A77433AFA685B0DC46C1AD82B2552F4A3B4C");
+            check(28, "0199A60A78EC253B442D58FD65886E918EBFE9D59AD3F5B34CE1112BFBF9FC2F");
+        });
+    }
+
+    private delegate void CheckProjectile(int index, string expected, int rightExclusive = int.MaxValue);
+
+    private static void WithProjectile(string weapon, int count, Action<CheckProjectile> verify)
+    {
         WithDevice((engine, device) =>
         {
             using var sheet = engine.NewSheet();
-            using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory,
-                "../../../../XSharp/Assets/Sprites/X/Weapons.png"));
-            sheet.CurrentTexture = engine.CreateImageTextureFromStream(stream);
-            BaseEngine.AddFrostShieldFrames(sheet);
-            sheet.ReleaseCurrentTexture();
+            using var stream = typeof(Dx9SpriteImageTests).Assembly.GetManifestResourceStream($"Weapons/X3/{weapon}.bin");
+            Assert.NotNull(stream);
+            engine.UploadObjectGroup(sheet, NativeObjectArt.ReadProjectile(stream, count));
             var sequence = sheet.GetFrameSequence("Original");
-            Assert.Equal(63, sequence.Count);
-            // Frost Shield.bk2, BSNESv115+. Hash opaque samples in native local
-            // coordinates and RGB555, undoing the horizontal flip for right shots.
-            void Check(int index, string expected)
+            Assert.Equal(count, sequence.Count);
+            // Hash opaque texels at their actor-relative coordinates in RGB555.
+            verify(Check);
+            void Check(int index, string expected, int rightExclusive)
             {
                 var frame = sequence[index];
                 var box = frame.BoundingBox;
@@ -49,7 +90,7 @@ public sealed class Dx9SpriteImageTests
                 {
                     using var pixels = new MemoryStream();
                     for (int y = 0; y < box.Height.Floor(); y++)
-                    for (int x = 0; x < box.Width.Floor(); x++)
+                    for (int x = 0; x < box.Width.Floor() && x + box.Left.Floor() < rightExclusive; x++)
                     {
                         int pixel = Marshal.ReadInt32(data.DataPointer + y * data.Pitch + x * 4);
                         if ((pixel >> 24) == 0) continue;
@@ -63,18 +104,6 @@ public sealed class Dx9SpriteImageTests
                 }
                 finally { readback.UnlockRectangle(); }
             }
-            Check(6, "AFC80E5D0FDC012837B9D2B75500D88141FD4392740CF7DBA9A4F15EB8136270");
-            Check(0, "1080B9358AEBC5BA417A7402B8348059DAF4C9FBB3A4C743600B2AEE8F2A4F39");
-            Check(14, "52930367DF365D5B4D95637EE5E0C1B107B8FD6D5598328DAC39F0342ED55849");
-            Check(24, "45D7C907CE4EC49199E439A78EFF2CEAC7566A782222482082CE5A0DB7189B49");
-            Check(41, "B4ECD77E3D76D60A0C8007D19859976086220741E120A314699A9B15E66D9BE5");
-            Check(42, "31FA6FFD725B767B2991E6BEE8E670803034BE5537CBB83AE5FDF8D94B7DC143");
-            Check(43, "FCAD3FBC957DE2FA05C0886979A7DC9DE42A4D94B650790AA00845CFD86D485A");
-            Check(44, "4758F7D06EF74D28ABB9B26DE67DC9761455A0BD0A160DB2F335A7A7B39580FB");
-            Check(50, "DC70BFD45211B635077476A34FFDDE091C6937904F9B0E8EEC5943DCD07F2AC6");
-            Check(51, "F8786E2E4F17BE5CFE1B745A9AEEC2031DD9755312D307B14497E0377B0D5E82");
-            Check(52, "2E7C47A2C0A6958FB1F63FEB879D85E53132814B616553F51C7F5547C4AFF6B6");
-            Check(53, "6C63C69F98F0CFF73E75727DE913E040108941BCBCDF9F7991971184EBC3A91D");
         });
     }
 

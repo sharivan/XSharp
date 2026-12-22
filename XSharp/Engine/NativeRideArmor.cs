@@ -173,7 +173,7 @@ public abstract partial class BaseEngine
         sequence.LoopFromFrame = 20;
     }
 
-    private void UploadObjectGroup(SpriteSheet sheet, Group group, ReadOnlySpan<int> durations = default)
+    internal void UploadObjectGroup(SpriteSheet sheet, Group group, ReadOnlySpan<int> durations = default)
     {
         int columns = System.Math.Min(group.Frames.Length, 8);
         int stride = group.Frames.Max(f => f.Width) + 2, rows = group.Frames.Max(f => f.Height) + 2;

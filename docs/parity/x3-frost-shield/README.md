@@ -29,8 +29,8 @@ or unrelated indirect dispatch extents are unresolved; raw bytes are retained.
 
 Sprite10 has 63 OAM images. Animation table 3F:8B07 has 20 selectors, whose
 reached native scripts and exact bytes are retained. The first 40 bytes
-contain their selector offsets. This is OAM/script metadata, not a composed
-pixel atlas. Resident VRAM programs and per-frame uploads remain to review.
+contain their selector offsets. The X3 asset build uses this same image
+directory with the transfer programs described below.
 
 The ordinary initializer checks materials 0D/0E and retains the result in
 its variant byte. Its startup uploads requests 66, 64 and 62 when the resident flag 1F64
@@ -119,14 +119,43 @@ The inventory stores 256 units per point. Base costs are 256 and 768.
 checks travel, charge release, a mid-shield save and restore, facing,
 child expiry and debits with muted audio.
 
-When the package lacks `Weapons/X3/FrostShieldX3.json`, XSharp now uses
-the existing `Sprites.X.Weapons.png` sheet, including the separate ice
-overlay on forming rockets. No image files were created or changed.
-FrostShieldUsesAnchoredWeaponPixelsFromTheMovie checks GPU readback against
-opaque pixel coordinates and RGB555 samples from the supplied Frost Shield
-movie (BSNESv115+, normal speed) for images 0, 6, 14, 24, 41..44 and 50..53.
-This does not establish complete silhouette, trail or underwater parity.
-The unused selector 11 lacks dedicated cells on this sheet.
+## Projectile graphics
+
+The X3 asset build reads the existing X3 source through
+`build/X3ProjectileResources.targets` and embeds `Weapons/X3/FrostShield.bin`.
+A supplied `Weapons/X3/FrostShieldX3.json` still takes precedence.
+Both paths use complete frames without a second ice overlay. No image
+file changes are required. Rebuild XSharp.Assets.X3 to refresh the packet.
+
+$01:A6D8 assigns sprite $10 and transfer table $05:E485. Palette $4E
+at $06:8441 points to $0C:B060. The ordinary program loads $2C:DE20
+on five rows from VRAM word $6300 to $6700, retaining the gap at $6680.
+Image numbers below are decimal. The charged sequence at $3F:8CC0
+starts at image 41. Image 43 still draws tiles from 41 while preparing
+the charged debris, detached ice and trail. The dry fragment and child
+selectors at $3F:8D0A and $3F:8D0F refer back to images 12 and 23.
+Their OBJ lists require the charged tiles at $53/$54/$63/$64. The packet
+records the image index separately so they decode after that upload.
+The ordinary fragment uses image 19. The wet fragment uses image 62.
+
+X3ProjectileArtTests checks all 63 centered assemblies against independent
+decoding, including the unused selector 11. FrostShieldUsesAnchoredWeaponPixelsFromTheMovie
+retains the GPU checks of opaque RGB555 samples at local coordinates for
+images 0, 6, 14, 24, 41..44 and 50..53 from Frost Shield.bk2
+(BSNESv115+, normal speed). The old sample for 14 only covered the body
+through local x = 7. Three exhaust objects contribute 79 additional
+pixels to the 162 sampled ones. New full-frame DX9 checks cover that
+exhaust and the charged selectors 14 and 15. These are texture checks
+before world placement, clipping or inter-actor ordering.
+
+With XSHARP_TEST_ROM_X3 set, X3ProjectileArtMatchesTransfersInAnimationOrder
+runs the original transfers in script order against fresh VRAM for each
+selector group. It covers ordinary dry and wet sequences, the charged
+shield with detached ice and trail, the submerged shield with fragments,
+and the unused selector 11. These are independent image dependency checks,
+not a claim that all selector groups run in normal gameplay.
+
+## Projectile interception
 
 Projectile interception uses IEnemyProjectile
 on shared shots and native contacts. See the slot tests below. The muted X3 stage 04 smoke covers submerged travel, bubbles,

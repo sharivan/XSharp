@@ -35,4 +35,5 @@
   <Target Name="RequireCapsuleWait" BeforeTargets="PrepareForBuild" Condition="!Exists('Capsules/CapsuleWaitX3.json') or !Exists('Capsules/CapsuleWaitX3.png')">
     <Error Text="Missing X3 capsule wait atlas. Regenerate with EnemyExtractor --capsule-wait-art or --x3-capsule-art." />
   </Target>
+  <Import Project="../build/X3ProjectileResources.targets" />
 </Project>
