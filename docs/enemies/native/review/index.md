@@ -115,6 +115,7 @@ See [placement and Tubamail routing](X2-SemanticPlacement.md) for the import rul
 | [EarthCommander](X3-EarthCommander.md) | Flight sweep, rotor loss, fall and ground pursuit. | Terrain and allocation pressure. A failed rotor spawn leaves flight active. |
 | [Escanail](X3-Escanail.md) | Shell loss, hit delays, wall orientation and shatter pieces. | Special weapon stun and rider transfer. |
 | [GansekiCarrier](X3-GansekiCarrier.md) | Patrol, gun, cargo, exhaust, damage, fragments, drops and X3/00 dive through replacement. | Reused slot order, terrain and PPU comparison. |
+| [HellCrusher](X3-HellCrusher.md) | X3/07 room entry, wall, drills, mobile base, damage and defeat. | Arm links, track graphics, shake interaction and movie validation. |
 | [RollingRock](X3-RollingRock.md) | X3/07 release, terrain, resistance, effects, rolling, ledge falls and expiration. | Missing spin images, slot reuse and original movie validation. |
 | [HangingRock](X3-HangingRock.md) | Triad Thunder field, two supports, projectile, landing patches and fragments on X3/07. | Falling pose, impact submission and synchronized movie. |
 | [GansekiMine](X3-GansekiMine.md) | Held, thrown and placed mines, terrain, receiver, drops, smoke, debris and shake in X3/10. | Carrier order, allocation, hidden replacement motion and complete movie comparison. |

@@ -10,7 +10,7 @@ namespace XSharp.Engine;
 public abstract partial class BaseEngine
 {
     // The 40 small-effect slots retain the fractional position of the previous occupant.
-    internal T CreateX3SmallEffect<T>(Vector point) where T : SpriteEffect, new()
+    public T CreateX3SmallEffect<T>(Vector point) where T : SpriteEffect, new()
     {
         if (Entities.Count >= Consts.MAX_ENTITIES) return null;
         var slots = UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(this, 0x1818, 32, 40) : null;
@@ -26,11 +26,12 @@ public abstract partial class BaseEngine
         return effect;
     }
 
+    public void EmitX3SmallExplosion(Vector point) => CreateX3SmallEffect<X3SmallExplosionEffect>(point)?.Spawn();
+
     /// <summary>Request an X3 impact and its cue, including when no visual slot is free.</summary>
     public void EmitX3SmallExplosion(Vector point, string owner)
     {
-        var effect = CreateX3SmallEffect<X3SmallExplosionEffect>(point);
-        effect?.Spawn();
+        EmitX3SmallExplosion(point);
         // $04:D6E0 and $02:DED5 queue cue $23 even when allocation fails.
         if (!PlayCommonSound(CommonAudioAction.EnemyExplosion, OriginalGame.X3, "Enemy explosion", owner))
             PlaySound(2, "Enemy Die (1)");

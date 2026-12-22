@@ -1,0 +1,477 @@
+using XSharp.Engine;
+using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Graphics;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Enemies.X3;
+
+/// <summary>Event $30 in X3/07. The room's object-set splitter starts the encounter.</summary>
+public sealed partial class HellCrusher : Enemy, IX3WeaponTarget
+{
+    public enum Phase
+    {
+        Waiting, Loading, Breaching, Entering, Idle, Charge, Recover, BackUp,
+        Raise, Lift, Slide, Lower, Fold, Defeat
+    }
+
+    public Phase Action { get; private set; }
+    public int Impacts { get; private set; }
+    public Vector BasePosition { get; private set; }
+    internal bool ClearingParts => defeatTick < 0 || MarkedToRemove;
+    private Vector room;
+    private int ticks, age, defeatTick, nextBurst, flash;
+    private int baseTimer, armAge, retractAge;
+    private enum Track { Attached, Windup, Outbound, Hold, Return, Align }
+    private Track tracks;
+    private bool ownsInput, horizontalReady, verticalReady, armFired, raised;
+    private Box previousBounds, arena;
+    private bool ownsCamera;
+    private EntityReference<X3CameraBoundsController> cameraControl;
+    private EntityReference<HellCrusherDrill> side, top;
+
+    public override OriginalGame SoundGame => OriginalGame.X3;
+    protected override bool AutomaticallyRetireOffscreen => Action == Phase.Waiting;
+    public override bool OwnsPlayerCollisionPass => true;
+    public override bool OwnsWeaponCollisionPass => true;
+    protected override bool UsesSingleHitFlash => false;
+    bool IX3WeaponTarget.ActiveForTargeting => Action is >= Phase.Idle and < Phase.Defeat && Visible;
+    bool IX3WeaponTarget.Submitted => Visible;
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        SpawnFacedToPlayer = false;
+        DefaultDirection = Direction.LEFT;
+        SpriteSheetName = PaletteName = nameof(HellCrusher);
+        SetAnimationNames("Body", "Front", "Joint");
+        InitialAnimationName = "Body";
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        Action = Phase.Waiting;
+        Impacts = age = ticks = defeatTick = flash = armAge = retractAge = baseTimer = 0;
+        tracks = Track.Attached;
+        side = top = null;
+        ownsInput = ownsCamera = armFired = raised = horizontalReady = verticalReady = false;
+        Visible = Animating = CheckTouchingEntities = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        Health = 32;
+        ContactDamage = 2;
+        HitResponse = HitResponse.IGNORE;
+        Velocity = Vector.NULL_VECTOR;
+        // The camera can scroll vertically within this scene. The wall belongs to the room.
+        room = PixelOrigin - (128, 128);
+    }
+
+    protected override Box GetHitbox() => new(-29, -28, 54, 48);
+    protected override Box GetCollisionBox() => new(-48, -33, 74, 72);
+    public override FixedSingle GetGravity() => 0;
+    protected override void DoPhysics() { }
+
+    private void Set(Phase phase, int delay = 0)
+    {
+        Action = phase;
+        age = 0;
+        ticks = delay;
+    }
+
+    private void LockInput()
+    {
+        if (Engine.Player is not { InputLocked: false } player) return;
+        ownsInput = true;
+        player.InputLocked = true;
+    }
+
+    private void ReleaseInput()
+    {
+        if (ownsInput && Engine.Player is { CrossingBossDoor: false } player) player.InputLocked = false;
+        ownsInput = false;
+    }
+
+    protected override void OnDeath()
+    {
+        ReleaseInput();
+        if (ownsCamera)
+        {
+            if (cameraControl?.Target is { Alive: true } controller)
+                controller.TrySetSceneBounds(previousBounds, out _);
+            else if (Engine.CameraConstraintsBox == arena)
+                Engine.CameraConstraintsBox = previousBounds;
+        }
+        cameraControl = null;
+        ownsCamera = false;
+        base.OnDeath();
+    }
+
+    private void Attach(bool arm)
+    {
+        Vector at = arm ? Origin - (2, 0) : BasePosition;
+        if (!CameraEventSpawner.TryCreateX3Enemy(at, out HellCrusherPart part)) return;
+        part.IsArm = arm;
+        part.Owner = Engine.Entities.GetReferenceTo(this);
+        part.Spawn();
+    }
+
+    private void Enter()
+    {
+        switch (Action)
+        {
+            case Phase.Waiting:
+                if (Engine.ObjectTile != 10 || Engine.Player is not { CrossingBossDoor: false }) return;
+                previousBounds = Engine.CameraConstraintsBox;
+                // $3C:A03A saves the horizontal limits. Leave the vertical
+                // range supplied by the door and the camera profile intact.
+                arena = new Box(room.X, previousBounds.Top, Engine.Camera.Width, previousBounds.Height);
+                var controller = Engine.Entities.OfType<X3CameraBoundsController>().FirstOrDefault(c => c.Alive);
+                if (controller != null && controller.TrySetSceneBounds(arena, out var requested))
+                {
+                    previousBounds = requested;
+                    cameraControl = Engine.Entities.GetReferenceTo(controller);
+                }
+                else Engine.CameraConstraintsBox = arena;
+                ownsCamera = true;
+                LockInput();
+                KillOnOffscreen = false;
+                // Older packages omit this actor-only set. The sheet is already
+                // precached, so those packages can keep the current map layers.
+                var set = Engine.CurrentResourceState with { ObjectTile = 9 };
+                if (Engine.CurrentLevelPackage?.AvailableResourceStates.Contains(set) == true)
+                    Engine.ObjectTile = 9;
+                Set(Phase.Loading);
+                break;
+            case Phase.Loading:
+                Origin = room + (384, 144);
+                BasePosition = Origin + (0, 32);
+                Attach(true);
+                Attach(false);
+                Set(Phase.Breaching, 10);
+                break;
+            case Phase.Breaching:
+                if (--ticks != 0) return;
+                Impact();
+                if (++Impacts < 6) ticks = 10;
+                else
+                {
+                    Velocity = (-2.25, 0);
+                    Set(Phase.Entering);
+                }
+                break;
+            case Phase.Entering:
+                Origin += Velocity;
+                BasePosition = PixelOrigin + (0, 32);
+                if (PixelOrigin.X >= room.X + 144) return;
+                ReleaseInput();
+                Set(Phase.Idle, 60);
+                HitResponse = HitResponse.ACCEPT;
+                CheckTouchingEntities = true;
+                break;
+        }
+    }
+
+    // $3C:A73B consumes the pairs at $06:C4AA and $06:C4B6 in reverse order.
+    private void Impact()
+    {
+        ReadOnlySpan<int> rows = [136, 152, 120, 168, 104, 184];
+        ReadOnlySpan<int> maps = [0x2D, 0x2D, 0x195, 0x2D, 0x196, 0x2D];
+        HellCrusherDebris.Burst(room);
+        Engine.BeginX3ImpactShake(horizontal: true);
+        var wall = room + (248, rows[Impacts]);
+        if (Engine.CurrentGame == OriginalGame.X3 && Engine.CurrentStage == 7 &&
+            Engine.World.ForegroundLayout.GetSceneFrom(wall) != null)
+            Engine.World.ForegroundLayout.SetMapLocal(wall, Engine.ResolveLevelMap("ForegroundTilemap", maps[Impacts]));
+    }
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        // $3C:A1EF and $3C:A5C0 overwrite the exit trigger's maximum
+        // scroll before the camera consumes it, including during defeat.
+        if (ownsCamera)
+        {
+            if (cameraControl?.Target is { Alive: true } controller)
+                controller.TrySetSceneBounds(arena, out _);
+            else Engine.CameraConstraintsBox = arena;
+        }
+        age++;
+        if (Action < Phase.Idle)
+        {
+            Visible = Action == Phase.Entering && X3ProjectileSlots.InDrawWindow(Origin);
+            Enter();
+            if (Visible) Pose();
+            return;
+        }
+        if (Action == Phase.Defeat)
+        {
+            AdvanceDefeat();
+            return;
+        }
+
+        Visible = X3ProjectileSlots.InDrawWindow(Origin);
+        if (flash > 0)
+        {
+            byte clock = Engine.Player?.X3LogicCounter ?? unchecked((byte) Engine.FrameCounter);
+            PaletteName = --flash > 0 && (clock & 2) == 0 ? "flashingPalette" : nameof(HellCrusher);
+        }
+        AdvanceBody();
+        AdvanceArm();
+        AdvanceTracks();
+        Pose();
+        if (Visible)
+        {
+            CheckOriginalWeapons();
+            if (Action != Phase.Defeat) X3EnemyContact.CheckPlayer(this, Hitbox);
+        }
+    }
+
+    // $3C:A780. The X comparison is signed. The two ranges are half-open.
+    private void ChooseAttack()
+    {
+        var delta = (Engine.Player?.PixelOrigin ?? PixelOrigin) - PixelOrigin;
+        if (delta.X > 0)
+        {
+            Velocity = (2.5, 0);
+            Set(Phase.BackUp);
+        }
+        else if (delta.Y < -54 || delta.Y >= 54) Raise();
+        else if (delta.X >= -96)
+        {
+            horizontalReady = armFired = false;
+            armAge = retractAge = 0;
+            Velocity = Vector.NULL_VECTOR;
+            Set(Phase.Charge);
+        }
+        else
+        {
+            Velocity = (-2.5, 0);
+            Set(Phase.Recover);
+        }
+    }
+
+    private void Raise()
+    {
+        Velocity = Vector.NULL_VECTOR;
+        PlayNativeSound(0x30, "Raise drill");
+        verticalReady = false;
+        Set(Phase.Raise);
+    }
+
+    private void AdvanceBody()
+    {
+        switch (Action)
+        {
+            case Phase.Idle:
+                if (--ticks == 0) ChooseAttack();
+                break;
+            case Phase.BackUp:
+                Origin += Velocity;
+                if (PixelOrigin.X < room.X + 208) break;
+                Origin = new Vector(room.X + 208 + Origin.X - PixelOrigin.X, Origin.Y);
+                Raise();
+                break;
+            case Phase.Recover:
+                var sweep = X3ProjectileTerrain.Probe(Engine.World.ForegroundLayout,
+                    Origin, Origin + Velocity, GetCollisionBox(), 4, false, 0);
+                Origin = new Vector(sweep.Position.X, Origin.Y);
+                if (Velocity.X < 0 && (sweep.Flags & 2) != 0)
+                {
+                    Engine.BeginX3ImpactShake(horizontal: true, duration: 60);
+                    Velocity = (1, 0);
+                }
+                else if (Velocity.X > 0 && PixelOrigin.X >= room.X + 144)
+                    Set(Phase.Idle, 60);
+                break;
+            case Phase.Charge:
+                if (retractAge >= 24) Set(Phase.Idle, 1);
+                break;
+            case Phase.Raise:
+                if (age == 33) Launch(vertical: true);
+                if (age >= 34 && verticalReady)
+                {
+                    Velocity = (0, FixedSingle.FromSubpixels(-304));
+                    Set(Phase.Lift);
+                }
+                break;
+            case Phase.Lift:
+                Origin += Velocity;
+                if (PixelOrigin.Y >= room.Y + 80) break;
+                Origin = new Vector(Origin.X, room.Y + 80 + Origin.Y - PixelOrigin.Y);
+                tracks = Track.Windup;
+                baseTimer = 96;
+                armAge = retractAge = 0;
+                armFired = horizontalReady = false;
+                raised = true;
+                Set(Phase.Slide);
+                break;
+            case Phase.Slide:
+                if (tracks != Track.Attached) return;
+                Velocity = (0, FixedSingle.FromSubpixels(304));
+                Set(Phase.Lower);
+                break;
+            case Phase.Lower:
+                if (PixelOrigin.Y < room.Y + 144)
+                {
+                    Origin += Velocity;
+                    if (PixelOrigin.Y < room.Y + 144) break;
+                    Origin = new Vector(Origin.X, room.Y + 144 + Origin.Y - PixelOrigin.Y);
+                    PlayNativeSound(0x32, "Lower drill");
+                    if (top?.Target is { Alive: true } drill) drill.Return();
+                    else verticalReady = true;
+                }
+                else if (verticalReady)
+                {
+                    PlayNativeSound(0x32, "Retract drill");
+                    Set(Phase.Fold);
+                }
+                break;
+            case Phase.Fold:
+                if (age >= 29) Set(Phase.Idle, 1);
+                break;
+        }
+    }
+
+    private void Launch(bool vertical)
+    {
+        PlayNativeSound(0x34, "Launch drill");
+        if (vertical) verticalReady = false;
+        else armFired = true;
+        Vector muzzle = vertical ? PixelOrigin + (-19, -50) : PixelOrigin + (-17, 11);
+        if (X3ProjectileSlots.TryCreate(muzzle, out HellCrusherDrill drill))
+        {
+            drill.Owner = Engine.Entities.GetReferenceTo(this);
+            drill.Vertical = vertical;
+            if (vertical) top = Engine.Entities.GetReferenceTo(drill);
+            else side = Engine.Entities.GetReferenceTo(drill);
+            drill.Spawn();
+        }
+        else Signal(vertical);
+    }
+
+    internal void Signal(bool vertical)
+    {
+        if (vertical) verticalReady = true;
+        else horizontalReady = true;
+    }
+
+    private void AdvanceArm()
+    {
+        if (Action is not (Phase.Charge or Phase.Slide) && !raised) return;
+        if (++armAge == 19 && !armFired) Launch(vertical: false);
+        if (!horizontalReady || !armFired) return;
+        if (++retractAge == 1) PlayNativeSound(0x32, "Retract arm");
+        if (retractAge >= 24 && tracks == Track.Attached) raised = false;
+    }
+
+    private void AdvanceTracks()
+    {
+        switch (tracks)
+        {
+            case Track.Attached:
+                BasePosition = new Vector(PixelOrigin.X, BasePosition.Y);
+                break;
+            case Track.Windup:
+                if (--baseTimer == 0) tracks = Track.Outbound;
+                break;
+            case Track.Outbound:
+                var sweep = X3ProjectileTerrain.Probe(Engine.World.ForegroundLayout,
+                    BasePosition, BasePosition - (3, 0), new Box(-36, -16, 72, 32), 4, false, 0);
+                BasePosition = new Vector(sweep.Position.X, BasePosition.Y);
+                if ((sweep.Flags & 2) == 0) break;
+                Engine.BeginX3ImpactShake(horizontal: true, duration: 60);
+                baseTimer = 120;
+                tracks = Track.Hold;
+                break;
+            case Track.Hold:
+                if (--baseTimer == 0) tracks = Track.Return;
+                break;
+            case Track.Return:
+                BasePosition += (3, 0);
+                if (BasePosition.X < room.X + 208) break;
+                BasePosition = new Vector(room.X + 208, BasePosition.Y);
+                tracks = Track.Align;
+                break;
+            case Track.Align:
+                BasePosition -= (1.5, 0);
+                if (BasePosition.X <= PixelOrigin.X) tracks = Track.Attached;
+                break;
+        }
+    }
+
+    // $06:E855. Column $02 is direct saber contact. The airborne guard
+    // and special reactions of Neon Tiger do not belong to this actor.
+    private static ReadOnlySpan<byte> DamageTable =>
+    [
+        1, 1, 16, 2, 8, 4, 1, 1, 1, 1, 2, 128, 0, 1, 128, 1, 1, 1, 1,
+        4, 128, 0, 2, 128, 1, 2, 3, 1, 128, 2, 128, 3, 2, 1, 2, 1, 1, 0
+    ];
+
+    private static int Reaction(Sprite attacker, FixedSingle damage) =>
+        damage > 0 && attacker is INativeWeaponAttack { UsesOriginalWeaponDamage: true,
+            WeaponGame: OriginalGame.X3, NativeWeaponIndex: var column } && column < DamageTable.Length
+            ? DamageTable[column] : -1;
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        Reaction(attacker, damage) switch
+        {
+            -1 => base.GetWeaponDamage(attacker, damage),
+            0x80 => 0,
+            var amount => amount
+        };
+
+    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
+    {
+        if (IgnoreShots) return false;
+        int reaction = Reaction(attacker, damage);
+        if (reaction is not (0 or 0x80)) return base.OnTakeDamage(attacker, ref damage);
+        if (reaction == 0x80 && attacker is Weapon weapon)
+        {
+            weapon.ReflectionSoundGame = OriginalGame.X3;
+            weapon.Reflect();
+        }
+        damage = 0;
+        return false;
+    }
+
+    protected override void OnTakeDamagePost(Sprite attacker, FixedSingle damage)
+    {
+        base.OnTakeDamagePost(attacker, damage);
+        if (damage <= 0) return;
+        if (Health > 0)
+        {
+            flash = 96;
+            PlayNativeSound(0x21, "Hell Crusher hit");
+            return;
+        }
+        Set(Phase.Defeat);
+        CheckTouchingEntities = false;
+        HitResponse = HitResponse.IGNORE;
+        PaletteName = nameof(HellCrusher);
+        Velocity = Vector.NULL_VECTOR;
+        nextBurst = defeatTick = 1;
+    }
+
+    protected override bool OnBreak() => defeatTick <= 0 && base.OnBreak();
+    protected override void OnExplode() { }
+    protected override void DropItems() { }
+
+    private void AdvanceDefeat()
+    {
+        var state = X3RoomDefeat.Advance(ref defeatTick, ref nextBurst, out int radius);
+        if (radius > 0) EmitX3RoomDestructionBurst(1 - radius, 2 * radius - 1);
+        if (state == X3RoomDefeat.Step.Hide)
+        {
+            Visible = false;
+            PlayNativeSound(0x29, "Room defeat");
+            side?.Target?.Kill();
+            top?.Target?.Kill();
+        }
+        if (state != X3RoomDefeat.Step.Done) return;
+        Unplace();
+        Break();
+    }
+}

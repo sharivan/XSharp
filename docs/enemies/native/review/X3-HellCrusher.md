@@ -1,0 +1,29 @@
+# Hell Crusher in Tunnel Rhino
+
+## Evidence and scope
+
+X3 USA, SHA-1 `B226F7EC59283B05C1E276E2F433893F45027CAC`. Static review of the room controller, children and tables, with automated simulation in the exported stage. The Studio catalog records the ranges in `mmx3-hell-crusher.json`. Complete movie and rendering parity remain open.
+
+## Entry and terrain
+
+- Stage 07 event 101 (type 3, ID $30, variant 0, flags 4) is centered at (4224,1408). Door 97 at (4088,1447) precedes the splitter at (4096,1440), which requests set 10 on entry and 8 on exit.
+- $3C:A026 waits for $1F18 = 10, saves the scroll limits, locks control and requests set 9. $3C:A064 waits on loading. Set 9 is an indirect dependency and must be exported even though the splitter itself requests 10. The package includes 9-0-0. The room uses (4096,1280) as its reference so the initial vertical follow offset cannot move the floor or wall.
+- $3C:A0B4 counts six impacts ten updates apart. Each requests a 32-update horizontal shake ($04:D577) and groups of debris ($3C:A694). $3C:A73B reads $06:C4AA backwards at room X + 248. The Y offsets are 136, 152, 120, 168, 104 and 184. Patch indices 6,6,12,6,7,6 resolve to maps $2D,$2D,$195,$2D,$196,$2D.
+- $3C:A100 advances from (384,144) by -576/256 until integer X falls below 144. The 107th movement ends at local X 143.25. The initial wait lasts 60 updates. The bounds requests at $3C:A1EF and $3C:A5C0 matter throughout the encounter. A one-time clamp allowed the right-hand trigger to move the camera to X 4098 during testing.
+
+## Body, arm and tracks
+
+- $3C:A780 checks the player's side first. To the right, retreat at 2.5 toward local X 208 and use the vertical drill. Otherwise choose vertical outside the half-open Y range [-54,54), side drill at X displacement [-96,0], or a leftward rush at 2.5 and a return at 1.
+- $39:B353 dispatches projectile $2F. The horizontal drill starts at (-17,+11), extends at 2.5 to separation 88, holds 60 and retracts at 1. The vertical drill starts at (-19,-50), travels upward at 2.5 and signals the lift at ceiling contact. The body rises by 304/256 per update to local Y 80. The detached tracks wait 96, travel at 3, hold 120 and return at 3 toward local X 208 before alignment, lowering and retraction.
+- Terrain probes use the four-pixel lateral inset from the collision tables around $06:C487, $06:C49B and $06:F366. With zero inset the floor at Y 1472 was mistaken for a side wall. Arm and tracks have separate lifetimes linked to the body. An unavailable drill slot signals retraction to avoid locking the room. That fallback and the missing-ceiling guard are engine safeguards.
+- $06:E379 selects assembly $B5, graphics $A9, contact 2, HP 32 and receiver $19. All 38 damage columns from $06:E855 were checked. $02:DF64 supplies the 96-count hit response. The delayed room defeat sequence at $3F:E1C9 is shared with Hotareeca.
+
+## Graphics and remaining validation
+
+A read-only comparison used the existing `hell-crusher.png`, assembly $B5, graphics $A9, palette $1D8 and stage 07 set 9. The first 19 torso components matched 2,111 opaque pixels at pivot (46,90). Drill images 19 and 20 each matched 670 opaque pixels, with pivots (254,70) and (175,71). These are manual checks of specific poses. No new artwork was generated.
+
+The arm links, angled transitions, overlap order and tread strip ($3C:A763) still need consecutive visual comparisons. The tracks use engine solid support in place of the native support routine at $04:BFAE. Check the interaction of shake and scroll locks at $3C:A884 and compare the complete encounter with an original recording before certifying frame parity.
+
+## Regression coverage
+
+`X3HellCrusherTests` covers entry, attack boundaries, projectile exhaustion, damage and defeat, plus source receipts when the ROM is available. The `--hell-crusher` level smoke enters through the real door, checks the six wall changes, camera, both drill cycles and defeat with standard and slot scheduling. It positions the player for attack selection and injects lethal damage. This is a controlled scenario, not a verified movie.

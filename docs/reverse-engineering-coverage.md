@@ -12,8 +12,8 @@ overlapping file offsets once per game. Results include code and data.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | X1 | 1,075 | 1,064 | 558 | 114,920 | 1,572,864 | 7.306% |
 | X2 | 1,280 | 1,208 | 573 | 102,115 | 1,572,864 | 6.492% |
-| X3 | 1,075 | 1,075 | 300 | 85,865 | 2,097,152 | 4.094% |
-| Total | 3,430 | 3,347 | 1,431 | 302,900 | 5,242,880 | 5.777% |
+| X3 | 1,113 | 1,113 | 300 | 89,242 | 2,097,152 | 4.255% |
+| Total | 3,468 | 3,385 | 1,431 | 306,277 | 5,242,880 | 5.842% |
 
 The earlier 222,378-byte result used a smaller set of receipt formats.
 Reading previously recorded data accounts for 63,338 additional unique bytes.
@@ -55,6 +55,8 @@ The Tunnel Rhino hanging rocks add 21 symbols and 1,666 unique bytes
 for the receiver, projectile, animation, parts and foreground patches.
 The independent rolling rocks add 25 symbols and 1,432 unique bytes
 covering activation, motion, terrain patches, chips and shattering.
+Hell Crusher adds 38 symbols and 3,377 unique bytes covering entry, movement,
+attached parts, drill projectiles, animation scripts and weapon reactions.
 
 The Studio input covers top-level `symbols` arrays in the three games'
 Research JSON directories. Only entries with SHA-256 contribute bytes.

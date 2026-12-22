@@ -11,5 +11,8 @@
     <EmbeddedResource Include="../XSharp/Assets/Sprites/Enemies/X3/enemies1.png"
                       Link="Assets/Sprites/Enemies/X3/enemies1.png"
                       LogicalName="XSharp.Enemies.X3.Assets.Sprites.Enemies.X3.enemies1.png" />
+    <EmbeddedResource Include="../XSharp/Assets/Sprites/Enemies/X3/hell-crusher.png"
+                      Link="Assets/Sprites/Enemies/X3/hell-crusher.png"
+                      LogicalName="XSharp.Enemies.X3.Assets.Sprites.Enemies.X3.hell-crusher.png" />
   </ItemGroup>
 </Project>

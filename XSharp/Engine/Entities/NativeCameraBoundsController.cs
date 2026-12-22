@@ -184,7 +184,7 @@ public abstract class NativeCameraBoundsController : Entity, IPlayerUpdateObserv
 
     // A scene owner runs before the camera pass. Unlike a streamed trigger,
     // it writes the destination consumed by this very update.
-    internal bool TrySetSceneBounds(Box bounds, out Box saved)
+    public bool TrySetSceneBounds(Box bounds, out Box saved)
     {
         saved = default;
         if (!initialized || !CanFollow)

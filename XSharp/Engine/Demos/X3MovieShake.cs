@@ -19,10 +19,10 @@ internal sealed class X3MovieShake : LogicalEntity, ICameraShakeSource
 
     // $04:D577/$04:D599 overwrite just one clock. The camera consumes
     // its first tick on this update, independent of actor dispatch order.
-    internal void StartImpact(bool horizontalAxis)
+    internal void StartImpact(bool horizontalAxis, byte duration)
     {
         var clock = horizontalAxis ? horizontal : vertical;
-        clock.Begin(32, 3, 1);
+        clock.Begin(duration, 3, 1);
         clock.Advance();
         if (horizontalAxis) horizontalStart = Engine.FrameCounter;
         else verticalStart = Engine.FrameCounter;
@@ -53,7 +53,9 @@ internal sealed class X3MovieShake : LogicalEntity, ICameraShakeSource
 
 public abstract partial class BaseEngine
 {
-    public void BeginX3ImpactShake(bool horizontal)
+    public void BeginX3ImpactShake(bool horizontal) => BeginX3ImpactShake(horizontal, 32);
+
+    public void BeginX3ImpactShake(bool horizontal, byte duration)
     {
         var shake = Entities.OfType<X3MovieShake>().FirstOrDefault(e =>
             (e.Alive || e.Spawning) && !e.MarkedToRemove && !IsInterfaceEntity(e));
@@ -63,7 +65,7 @@ public abstract partial class BaseEngine
             shake = reference.Target;
             shake.Spawn();
         }
-        shake.StartImpact(horizontal);
+        shake.StartImpact(horizontal, duration);
     }
 
     // $00:DFC6 runs $00:E317 and $00:E348 before saving scroll. Keep the

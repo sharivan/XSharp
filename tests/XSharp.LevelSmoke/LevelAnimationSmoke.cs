@@ -471,6 +471,88 @@ internal static class LevelAnimationSmoke
         return 0;
     }
 
+    internal static int RunHellCrusher(BaseEngine engine, Action<XSharp.Engine.Keys> input)
+    {
+        for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
+        var player = engine.Player;
+        engine.PlayerGodMode = true;
+        var layout = engine.World.ForegroundLayout;
+        int Cell(int row) => layout.GetMapFrom(new Vector(4344, 1280 + row) + Consts.WORLD_OFFSET)?.ID ?? -1;
+        var door = engine.Entities.OfType<XSharp.Engine.Entities.Objects.BossDoor>().Single(d => d.Origin.X == 4088);
+        player.Origin = door.Origin - (40, 6);
+        player.Velocity = Vector.NULL_VECTOR;
+        engine.SetCameraConstraints(door.Origin, Array.Empty<Vector>(),
+            new XSharp.Engine.Entities.CameraConstraintRequest(3840, 4096, 1280, 1536,
+                XSharp.Engine.Entities.CameraConstraintEdges.Left | XSharp.Engine.Entities.CameraConstraintEdges.Right |
+                XSharp.Engine.Entities.CameraConstraintEdges.Top | XSharp.Engine.Entities.CameraConstraintEdges.Bottom));
+        engine.Camera.FocusOn = player;
+        engine.Camera.SetOrigin((3968, 1408), false);
+        input(XSharp.Engine.Keys.RIGHT);
+        for (int i = 0; i < 90 && !player.CrossingBossDoor; i++) BaseEngine.RunSingleFrame();
+        input(XSharp.Engine.Keys.NONE);
+        Require(player.CrossingBossDoor, "Room door did not start.");
+        for (int i = 0; i < 520 && player.CrossingBossDoor; i++) BaseEngine.RunSingleFrame();
+        Require(!player.CrossingBossDoor, "Room door did not finish.");
+        var boss = engine.Entities.OfType<XSharp.Enemies.X3.HellCrusher>().Single(e => e.Alive);
+        void Until(Func<bool> condition, int limit)
+        {
+            while (!condition() && limit-- > 0) BaseEngine.RunSingleFrame();
+            Require(condition(), $"Hell Crusher stalled in {boss.Action}, at {boss.Origin}, set {engine.ObjectTile}.");
+        }
+
+        Until(() => boss.Action == XSharp.Enemies.X3.HellCrusher.Phase.Breaching, 8);
+        Require(engine.ObjectTile == 9 && player.InputLocked && !boss.Visible && boss.Origin == new Vector(4480,1424),
+            $"Loading {boss.Origin}, set {engine.ObjectTile}, input lock {player.InputLocked}.");
+        int[] rows = [136, 152, 120, 168, 104, 184];
+        int[] initial = rows.Select(Cell).ToArray();
+        int[] expected = [0x2D, 0x2D, 0x195, 0x2D, 0x196, 0x2D];
+        for (int i = 1; i <= 60; i++)
+        {
+            BaseEngine.RunSingleFrame();
+            Require(boss.Impacts == i / 10, $"Wall impact {boss.Impacts} at {i}.");
+            for (int row = 0; row < 6; row++)
+                Require(Cell(rows[row]) == (row < i / 10 ? expected[row] : initial[row]),
+                    $"Wall row {row} at {i} has map {Cell(rows[row])}.");
+        }
+        Require(boss.Velocity == new Vector(-2.25, 0) && boss.IgnoreShots, "Incorrect entry motion.");
+        Until(() => boss.AcceptShots, 110);
+        Require(boss.Visible && boss.Origin == new Vector(4239.25,1424) && boss.Health == 32 && !player.InputLocked,
+            $"Combat handoff {boss.Origin}, locked {player.InputLocked}.");
+        player.NoClip = true;
+        var parts = engine.Entities.OfType<XSharp.Enemies.X3.HellCrusherPart>().Where(p => p.Alive).ToArray();
+        var arm = parts.Single(p => p.IsArm);
+        var chassis = parts.Single(p => !p.IsArm);
+        Require(arm.Visible && chassis.Visible && arm.Origin == boss.PixelOrigin - (2, 0) &&
+            chassis.Origin == boss.BasePosition && chassis.HitboxPartCount == 2, "Incorrect arm or tread placement.");
+        player.Origin = (4200, 1424);
+        Until(() => engine.Entities.OfType<XSharp.Enemies.X3.HellCrusherDrill>().Any(d => d.Alive && !d.Vertical), 85);
+        Require(boss.ArmPose is 15 or 16 && boss.BodyPose == 0, $"Horizontal pose {boss.ArmPose}.");
+        player.Origin = (4300, 1424);
+        for (int i = 0; i < 40; i++)
+        {
+            BaseEngine.RunSingleFrame();
+            Require(engine.Camera.Left == 4096, $"Camera escaped the active room at {engine.Camera.Left}.");
+        }
+        player.Origin = (4200, 1424);
+        Until(() => boss.Action == XSharp.Enemies.X3.HellCrusher.Phase.Idle, 270);
+        player.Origin = (4200, 1344);
+        Until(() => engine.Entities.OfType<XSharp.Enemies.X3.HellCrusherDrill>().Any(d => d.Alive && d.Vertical), 40);
+        Require(boss.BodyPose is 9 or 10, $"Vertical pose {boss.BodyPose}.");
+        Until(() => boss.BasePosition.X < 4160, 300);
+        Require(chassis.Origin == boss.BasePosition && chassis.Origin.Y == 1456 && boss.PixelOrigin.Y == 1360,
+            $"Treads {chassis.Origin} should separate from the raised body {boss.Origin}.");
+        Until(() => boss.Action == XSharp.Enemies.X3.HellCrusher.Phase.Idle, 510);
+        player.Hurt(boss, 32);
+        Require(boss.Action == XSharp.Enemies.X3.HellCrusher.Phase.Defeat && boss.IgnoreShots, "Missing defeat phase.");
+        Until(() => !boss.Alive, 690);
+        Require(!arm.Alive && !chassis.Alive && !player.InputLocked && !engine.Entities.OfType<XSharp.Enemies.X3.HellCrusherDrill>().Any(d => d.Alive),
+            "Encounter left input locked or drills active.");
+        player.Origin = (4300, 1424);
+        Until(() => engine.Camera.Left > 4096, 100);
+        Console.WriteLine("Hell Crusher passed the room door, six wall impacts, both drill cycles and defeat.");
+        return 0;
+    }
+
     internal static int RunRollingRocks(BaseEngine engine)
     {
         for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();

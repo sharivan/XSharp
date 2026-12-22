@@ -391,31 +391,14 @@ public sealed class Hotareeca : ContentEnemy
     // synchronizes with the normal room palette task ($00:96F6).
     private void AdvanceDefeat()
     {
-        const int startTask = 1 + 30 + 1 + 60 + 1;
-        const int ramp = 31 * 2;
-        const int flash = 3 * (8 + 2); // $00:9948
-        const int band = ramp + flash;
-        const int burstDuration = 2 * band + ramp + 60 + ramp + 120;
-        int tick = defeatTick++ - startTask;
-        if (tick <= 0) return;
-        if (tick <= burstDuration)
-        {
-            if (--nextBurst != 0) return;
-            int stage = tick <= band ? 0 : tick <= 2 * band ? 1 :
-                tick <= 2 * band + ramp ? 2 : tick <= burstDuration - 120 ? 3 : 4;
-            // $06:B799 and $06:B7C1, indexed by the task's phase.
-            int radius = 8 * (1 + System.Math.Min(stage, 3));
-            nextBurst = 16 - 2 * System.Math.Min(stage, 3);
-            EmitX3RoomDestructionBurst(1 - radius, 2 * radius - 1);
-            return;
-        }
-        if (tick == burstDuration + 1)
+        var state = X3RoomDefeat.Advance(ref defeatTick, ref nextBurst, out int radius);
+        if (radius > 0) EmitX3RoomDestructionBurst(1 - radius, 2 * radius - 1);
+        if (state == X3RoomDefeat.Step.Hide)
         {
             Visible = false;
             PlayNativeSound(0x29, "Room defeat");
         }
-        if (tick <= burstDuration + 32 + 60) return;
-        defeatTick = -1;
+        if (state != X3RoomDefeat.Step.Done) return;
         Break();
     }
 
