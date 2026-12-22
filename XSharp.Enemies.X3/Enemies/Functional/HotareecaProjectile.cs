@@ -1,5 +1,6 @@
 using XSharp.Enemies.Common;
 using XSharp.Engine;
+using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
@@ -14,6 +15,8 @@ public sealed class HotareecaProjectile : ContentEnemy, INativeProjectileContact
 {
     public override EnemyDefinition Definition => Hotareeca.Data;
     public override bool UsesGenericController => false;
+    public override bool OwnsPlayerCollisionPass => true;
+    public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
     public override int ControllerAge => elapsed;
     public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
     protected override bool AutomaticallyRetireOffscreen => CameraEventSlotAddress == 0;
@@ -45,7 +48,7 @@ public sealed class HotareecaProjectile : ContentEnemy, INativeProjectileContact
         elapsed = heading = 0;
         steeringTime = 60;
         cruising = drifting = retiring = false;
-        CheckCollisionWithWorld = !Homing;
+        CheckCollisionWithWorld = false;
         CheckCollisionWithSolidSprites = false;
         KillOnOffscreen = true;
         ContactDamage = Homing ? 2 : 3;
@@ -64,14 +67,13 @@ public sealed class HotareecaProjectile : ContentEnemy, INativeProjectileContact
     protected override Box GetCollisionBox() => GetHitbox();
     protected override void DropItems() { }
     protected override void DoPhysics() { }
-    protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp) => Velocity;
     public override FixedSingle GetGravity() => 0;
 
     protected override void UpdateController()
     {
         if (!X3ProjectileSlots.BeginPass(this, CameraEventSlotAddress, retiring)) return;
         elapsed++;
-        if (OwnerDefeated && CameraEventSlotAddress != 0)
+        if (OwnerDefeated)
         {
             Impact();
             return;
@@ -95,14 +97,11 @@ public sealed class HotareecaProjectile : ContentEnemy, INativeProjectileContact
         }
 
         if (Homing)
-        {
-            CheckCollisionWithWorld = true;
             SetSpeed(2);
-        }
         else if (!drifting)
             Velocity += (0, FixedSingle.FromSubpixels(64));
 
-        base.DoPhysics();
+        Vector destination = Origin + Velocity;
         if (!Homing && Velocity.Y > FixedSingle.FromSubpixels(336))
         {
             // $3D:FEF8 stops gravity at terminal descent, then bleeds horizontal speed.
@@ -110,7 +109,11 @@ public sealed class HotareecaProjectile : ContentEnemy, INativeProjectileContact
             if (Velocity.X != 0)
                 Velocity += (FixedSingle.FromSubpixels(Velocity.X > 0 ? -16 : 16), 0);
         }
-        if (Landed || BlockedUp || BlockedLeft || BlockedRight)
+        // Both variants use $06:F391 and set +2F, disabling the floor lookahead.
+        var terrain = X3ProjectileTerrain.Probe(Engine.World.ForegroundLayout, Origin, destination,
+            GetCollisionBox(), 0, risingOnEqualY: Velocity.Y < 0, floorLookahead: 0);
+        Origin = terrain.Position;
+        if (terrain.Flags != 0)
             Impact();
         else
             Submit();
@@ -118,12 +121,17 @@ public sealed class HotareecaProjectile : ContentEnemy, INativeProjectileContact
 
     private void Submit()
     {
-        if (CameraEventSlotAddress == 0) return;
         Visible = X3ProjectileSlots.InDrawWindow(Origin);
         // $3D:FDE3 reads the submission flag for ballistic fire only.
         // Guided fire at $3D:FE0C can leave the window and steer back.
-        if (!Homing && !Visible)
-            X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
+        if (!Visible)
+        {
+            if (!Homing && (CameraEventSlotAddress != 0 || KillOnOffscreen))
+                X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
+            return;
+        }
+        if (OwnsWeaponCollisionPass) CheckOriginalWeapons();
+        if (!retiring && !MarkedToRemove) X3EnemyContact.CheckPlayer(this, Hitbox);
     }
 
     private void Steer(int target)
@@ -168,7 +176,7 @@ public sealed class HotareecaProjectile : ContentEnemy, INativeProjectileContact
     protected override void OnHurt(Sprite victim, FixedSingle damage)
     {
         base.OnHurt(victim, damage);
-        if (victim is Player && damage > 0) Impact();
+        if (damage > 0 && (victim is Player || victim == Engine.Player?.MountedVehicle)) Impact();
     }
 
     protected override bool OnBreak()

@@ -4,8 +4,18 @@ Reviewed the supplied USA revision B226F7EC59283B05C1E276E2F433893F45027CAC,
 packet `x3/42-hotareeca`, and the Hotareeca spans in
 [projectile-source.json](../projectile-source.json).
 
-The actor starts at the end of the scripted rise. Its placement represents
-the original room's Y = $0570 line. The signed 30 countdown at $3D:F957
+## Entrance and movement
+
+The USA stage 04 package has an object-set crossing at (4128,1400)
+selecting set 08. Its room doors at X 4344 and 4600 bracket event 42
+at (4480,1408). $3D:F8A2 waits for $1F18 = 08. $3D:F8D6 starts at
+camera left + 128, top + 256. $3D:F926 submits before moving up two
+pixels per update to $0570, 16 pixels above the placement. The controller
+checks the original package and native controller flag to avoid putting
+custom maps without that trigger into an indefinite wait. Independently
+created actors still start at their configured end-of-rise anchor.
+
+The signed 30 countdown at $3D:F957
 enters combat on update 31. $3D:F9B1..FB5D moves first, then changes stored
 velocity. This includes the height bands, 127 timer, hovering and turn
 marker. $06:C8EA..C927 supplies shot counts, depth thresholds and bobbing.
@@ -45,7 +55,45 @@ on the next scan. Ordinary owner removal does not trigger the blast.
 Regressions cover failed attempts, transition from three to six shots,
 the different visibility rules, and destruction with a lost owner reference.
 
-Stage mode gating, the initial camera-relative rise, helper $1E, defeat
-sequence and room state restoration remain outside this actor. Terrain
-and combat use engine services. Exact terrain probes,
-weapon reactions, encounter placement and frame parity remain unverified.
+## Contact, damage and defeat
+
+Both $06:C8D6 and $06:C8E0 give the same two boxes. Player and weapon
+contact use radii (18,36) centered 12 pixels above the origin. Terrain
+uses (40,40) centered 8 pixels above it. The body probes after motion,
+with the vertical pass still running on a side correction. The shared
+$04:C0F7 probe uses zero floor lookahead for these records (+2F).
+The shots have radii (5,5) at $06:F391. Guided steering ignores terrain
+until committed flight. Both projectile paths submit after movement and
+test weapons before player or mount contact. Rejected contact preserves
+the projectile. A lethal weapon hit preempts player contact.
+
+Event stats at $06:E3D3 select 32 HP, contact damage 2 and receiver 1A.
+Regenerate the 38 responses at $06:E87B with
+`tools/parity/extract_x3_buster_damage.py`. Columns 0E, 17 and 1E
+reflect. $3D:FC33 holds selector 05 or 06 for ten updates on ordinary
+damage. Defeat selects the directional hurt pose and signals existing
+shots without waiting for the final break.
+
+$3D:FBAC overrides the $02:E0BA delay with 30. $3F:E1C9 adds a 60-count
+hold and starts the $00:96F6 palette task. The controller models the
+normal room's waits as logic updates. Four ramps of 31 two-tick steps,
+two groups of three eight-plus-two flashes ($00:9948), and holds of
+60 and 120 give 488 updates. $06:B799 and $06:B7C1 widen the burst
+area and shorten the spacing. $07:FE09 selects cue 23 or 26 before
+$07:FE19 rolls both coordinates. Phase 05 hides the body and queues
+cue 29. After 32 fade steps and a final 60-count hold, the controller
+rolls row 01 at $06:B47B and removes the body.
+
+Focused regressions in X3HotareecaReviewTests read the level placement,
+simulate the resource gate and rise, check both boxes and terrain response,
+sample damage columns, exercise lethal and rejected contacts, and check
+the hurt pose, burst spacing, disappearance and delayed item.
+
+## Remaining checks
+
+The controller does not own the $0040 load gate, helper $1E, temporary
+object-set swap, player lock, palette writes, smoke helper or restoration
+of global room state. Tests do not replay the doors or the full fight.
+Task scheduling relative to the CPU, wall and floor corners, competing
+slots and rendered effects still need live verification. No full-scene
+parity claim follows from these controller tests.

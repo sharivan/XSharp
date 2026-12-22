@@ -1,18 +1,30 @@
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
+using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X3;
 
-/// <summary>X3 $3D:F957..FCB1. Placement anchors the end of the stage-controlled rise.</summary>
+/// <summary>X3 $3D:F884..FCE9. Room events enter from below the camera.</summary>
 public sealed class Hotareeca : ContentEnemy
 {
     public static EnemyDefinition Data { get; } = new(typeof(Hotareeca),
         new(EnemyMotion.Swim, EnemyAttack.Aimed, Health: 32, Damage: 2), nativeAnimation: true);
+
+    public override bool OwnsPlayerCollisionPass => true;
+    public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
+    protected override bool AutomaticallyRetireOffscreen => entry != Entry.Rising && defeatTick == 0;
+    private enum Entry { WaitingForRoom, SetUp, Rising, Ready }
+    private Entry entry;
+    private int defeatTick, nextBurst;
+
     public override EnemyDefinition Definition => Data;
     public override bool UsesGenericController => false;
     public override int ControllerAge => elapsed;
@@ -61,14 +73,52 @@ public sealed class Hotareeca : ContentEnemy
         homing = true;
         ready = attackTimer = 30;
         movementTimer = 127;
-        depthOrigin = Origin.Y.Floor();
+        defeatTick = 0;
+        // The exported stage 04 event at $0580 stops at $0570. Other maps
+        // do not necessarily have its object-set trigger or a locked room.
+        bool room = Engine.CurrentLevelPackage is { Game: OriginalGame.X3, Stage: 4, NativeControllersEnabled: true } level &&
+            level.Entries["level.json"].TryGetProperty("sourceSha1", out var source) &&
+            string.Equals(source.GetString(), Data.Art.RomSha1, StringComparison.OrdinalIgnoreCase);
+        entry = room ? Entry.WaitingForRoom : Entry.Ready;
+        Visible = !room;
+        CheckTouchingEntities = false;
+        HitResponse = HitResponse.IGNORE;
+        depthOrigin = Origin.Y.Floor() - (room ? 16 : 0);
         phase = SwimPhase.Rising;
         horizontal = -192;
         vertical = 192;
         Velocity = Vector.NULL_VECTOR;
-        CheckCollisionWithWorld = true;
+        CheckCollisionWithWorld = false;
         CheckCollisionWithSolidSprites = false;
         ShowBody();
+    }
+
+    // $06:C8D6 and $06:C8E0 both have a narrow contact box followed by a terrain box.
+    protected override Box GetHitbox() => new(-18, -48, 36, 72);
+    protected override Box GetCollisionBox() => new(-40, -48, 80, 80);
+
+    private void EnterRoom()
+    {
+        switch (entry)
+        {
+            case Entry.WaitingForRoom:
+                if (Engine.ObjectTile == 8) entry = Entry.SetUp;
+                break;
+            case Entry.SetUp:
+                Origin = Engine.Camera.LeftTop.RoundToFloor() + (128, 256);
+                Velocity = (0, -2);
+                entry = Entry.Rising;
+                break;
+            case Entry.Rising:
+                Visible = X3ProjectileSlots.InDrawWindow(Origin);
+                Origin += Velocity;
+                // Custom maps may not be aligned to an even camera scanline.
+                if (Origin.Y > depthOrigin) return;
+                Origin = new Vector(Origin.X, depthOrigin);
+                Velocity = Vector.NULL_VECTOR;
+                entry = Entry.Ready;
+                break;
+        }
     }
 
     private void ShowBody()
@@ -84,10 +134,25 @@ public sealed class Hotareeca : ContentEnemy
             InitializeBody();
 
         elapsed++;
+        if (defeatTick > 0)
+        {
+            AdvanceDefeat();
+            return;
+        }
+        if (entry != Entry.Ready)
+        {
+            EnterRoom();
+            return;
+        }
+        Visible = X3ProjectileSlots.InDrawWindow(Origin);
         if (ready >= 0)
         {
             if (--ready < 0)
+            {
                 StoreVelocity();
+                HitResponse = HitResponse.ACCEPT;
+                CheckTouchingEntities = true;
+            }
             return;
         }
 
@@ -107,7 +172,10 @@ public sealed class Hotareeca : ContentEnemy
         movementTimer--;
         StoreVelocity();
         UpdateVolley();
-        if (hurtTimer > 0)
+        bool alreadyHurt = hurtTimer > 0;
+        if (Visible && OwnsWeaponCollisionPass) CheckOriginalWeapons();
+        if (defeatTick != 0 || MarkedToRemove) return;
+        if (alreadyHurt)
         {
             if (--hurtTimer == 0)
             {
@@ -115,9 +183,10 @@ public sealed class Hotareeca : ContentEnemy
                 animationTick = 0;
             }
         }
-        else
+        else if (hurtTimer == 0)
             animationTick = (animationTick + 1) % 48;
         ShowBody();
+        if (Visible) X3EnemyContact.CheckPlayer(this, Hitbox);
     }
 
     private void StoreVelocity()
@@ -127,20 +196,23 @@ public sealed class Hotareeca : ContentEnemy
 
     // The source moves before adjusting the stored velocity. Hold and turn updates skip this sweep.
     protected override void DoPhysics() { }
-    protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp) => Velocity;
-    protected override bool ClearHorizontalVelocityOnBlockedMotion => false;
     public override FixedSingle GetGravity() => 0;
 
     private void Swim()
     {
-        base.DoPhysics();
-        if ((horizontal < 0 && BlockedLeft) || (horizontal > 0 && BlockedRight))
+        var terrain = X3ProjectileTerrain.Probe(Engine.World.ForegroundLayout, Origin, Origin + Velocity,
+            GetCollisionBox(), 0, risingOnEqualY: Velocity.Y < 0, floorLookahead: 0);
+        if ((terrain.Flags & 3) != 0)
         {
+            // The vertical pass still runs after a side correction.
+            Origin = X3ProjectileTerrain.Probe(Engine.World.ForegroundLayout, new Vector(terrain.Position.X, Origin.Y),
+                terrain.Position, GetCollisionBox(), 0, risingOnEqualY: Velocity.Y < 0, floorLookahead: 0).Position;
             horizontal = -horizontal;
             turning = true;
             return;
         }
 
+        Origin = terrain.Position;
         if (movementTimer < 0)
         {
             horizontal = vertical = 0;
@@ -260,19 +332,107 @@ public sealed class Hotareeca : ContentEnemy
         fired++;
     }
 
-    protected override void OnBroke()
+    private static int Reaction(Sprite attacker, FixedSingle damage) =>
+        damage > 0 && attacker is INativeWeaponAttack
+        { WeaponGame: OriginalGame.X3, UsesOriginalWeaponDamage: true, NativeWeaponIndex: var column }
+        && column < X3EnemyDamageData.Receiver1A.Length ? X3EnemyDamageData.Receiver1A[column] : -1;
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        Reaction(attacker, damage) switch
+        {
+            -1 => base.GetWeaponDamage(attacker, damage),
+            0x80 => 0,
+            var value => value
+        };
+
+    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
+    {
+        if (IgnoreShots) return false;
+        int reaction = Reaction(attacker, damage);
+        if (reaction is not (0 or 0x80)) return base.OnTakeDamage(attacker, ref damage);
+        if (reaction == 0x80 && attacker is Weapon weapon)
+        {
+            weapon.ReflectionSoundGame = OriginalGame.X3;
+            weapon.Reflect();
+        }
+        damage = 0;
+        return false;
+    }
+
+    private void SignalDefeat()
     {
         // $3D:F9E4 writes room state 04. Keep this signal beyond owner removal
         // without treating an ordinary despawn as a defeated encounter.
         foreach (var reference in projectiles)
             if (reference.Target is { MarkedToRemove: false } shot && shot.Owner?.Target == this)
                 shot.OwnerDefeated = true;
+    }
+
+    protected override void OnBroke()
+    {
+        SignalDefeat();
         base.OnBroke();
+    }
+
+    protected override bool OnBreak() => defeatTick <= 0 && base.OnBreak();
+
+    protected override void OnExplode()
+    {
+        if (defeatTick == 0) base.OnExplode();
+    }
+
+    protected override void DropItems()
+    {
+        if (defeatTick == 0) base.DropItems();
+        else X3WeaponDrops.Roll(Engine, Origin, 1);
+    }
+
+    // $3D:FBAC overrides the common delay with 30. $3F:E1C9 then
+    // synchronizes with the normal room palette task ($00:96F6).
+    private void AdvanceDefeat()
+    {
+        const int startTask = 1 + 30 + 1 + 60 + 1;
+        const int ramp = 31 * 2;
+        const int flash = 3 * (8 + 2); // $00:9948
+        const int band = ramp + flash;
+        const int burstDuration = 2 * band + ramp + 60 + ramp + 120;
+        int tick = defeatTick++ - startTask;
+        if (tick <= 0) return;
+        if (tick <= burstDuration)
+        {
+            if (--nextBurst != 0) return;
+            int stage = tick <= band ? 0 : tick <= 2 * band ? 1 :
+                tick <= 2 * band + ramp ? 2 : tick <= burstDuration - 120 ? 3 : 4;
+            // $06:B799 and $06:B7C1, indexed by the task's phase.
+            int radius = 8 * (1 + System.Math.Min(stage, 3));
+            nextBurst = 16 - 2 * System.Math.Min(stage, 3);
+            EmitX3RoomDestructionBurst(1 - radius, 2 * radius - 1);
+            return;
+        }
+        if (tick == burstDuration + 1)
+        {
+            Visible = false;
+            PlayNativeSound(0x29, "Room defeat");
+        }
+        if (tick <= burstDuration + 32 + 60) return;
+        defeatTick = -1;
+        Break();
     }
 
     protected override void OnTakeDamagePost(Sprite attacker, FixedSingle damage)
     {
         base.OnTakeDamagePost(attacker, damage);
+        if (Health <= 0 && damage > 0)
+        {
+            SignalDefeat();
+            CheckTouchingEntities = false;
+            HitResponse = HitResponse.IGNORE;
+            Velocity = Vector.NULL_VECTOR;
+            hurtFrame = Aim(Origin, Engine.Player?.Origin ?? Origin) < 16 ? 10 : 11;
+            hurtTimer = defeatTick = nextBurst = 1;
+            ShowBody();
+            return;
+        }
         if (damage > 0 && hurtTimer == 0)
         {
             hurtFrame = Aim(Origin, Engine.Player?.Origin ?? Origin) < 16 ? 10 : 11;

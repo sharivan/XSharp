@@ -121,7 +121,7 @@ See [placement and Tubamail routing](X2-SemanticPlacement.md) for the import rul
 | [HeadGunner](X3-HeadGunner.md) | Alternating shots, ordered receivers, projectile slots, smoke, debris and drops. | Special weapon links, slopes and simultaneous contacts. |
 | [HeadGunnerCustomer](X3-HeadGunnerCustomer.md) | Steering shots, three-round volley, mortar smoke, ceiling contact and drops. | Live timing and simultaneous contacts. |
 | [Helit](X3-Helit.md) | Approaches, reloads, missile slots and damage, rotor, smoke and debris. | Terrain snapping, weapon stun, defeat timing and final pixels. |
-| [Hotareeca](X3-Hotareeca.md) | Hovering, turning and alternating guided and ballistic volleys. | Starts after the rise. Room setup and defeat are outside scope. |
+| [Hotareeca](X3-Hotareeca.md) | Stage 04 entrance, terrain, contact order, volleys, receiver 1A and staged defeat. | Helper 1E, palette effects, room restoration and live timing. |
 | [IceDeVoux](X3-IceDeVoux.md) | Hanging, shake, fall, bounce, shell and core behavior. | Pose timing, shell flicker and simultaneous hits. |
 | [IwanDeVoux](X3-IwanDeVoux.md) | Stage-dependent variant, proximity shake and direct or delayed fall. | Animation timing and child lifetimes lack capture checks. |
 | [MetaCapsule](X3-MetaCapsule.md) | Reusable and single-use mounts, firing markers and retraction. | Mount effects, event flags and special weapon responses. |

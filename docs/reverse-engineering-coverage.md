@@ -12,8 +12,8 @@ overlapping file offsets once per game. Results include code and data.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | X1 | 1,075 | 1,064 | 558 | 114,920 | 1,572,864 | 7.306% |
 | X2 | 1,280 | 1,208 | 573 | 102,115 | 1,572,864 | 6.492% |
-| X3 | 776 | 776 | 296 | 73,072 | 2,097,152 | 3.484% |
-| Total | 3,131 | 3,048 | 1,427 | 290,107 | 5,242,880 | 5.533% |
+| X3 | 800 | 800 | 298 | 74,950 | 2,097,152 | 3.574% |
+| Total | 3,155 | 3,072 | 1,429 | 291,985 | 5,242,880 | 5.569% |
 
 The earlier 222,378-byte result used a smaller set of receipt formats.
 Reading previously recorded data accounts for 63,338 additional unique bytes.
@@ -22,6 +22,8 @@ and the Victoroid review adds 1,502 more across 24 new symbols, including
 320 bytes for the contact damage and impact paths. The Tombort review
 adds 1,492 unique bytes across 34 additional symbols and two XSharp spans.
 The Notor Banger review adds 742 unique bytes across 15 new symbols.
+Hotareeca adds 1,878 unique bytes across 24 symbols and two XSharp spans,
+including the common room defeat and palette task timing.
 
 The Studio input covers top-level `symbols` arrays in the three games'
 Research JSON directories. Only entries with SHA-256 contribute bytes.

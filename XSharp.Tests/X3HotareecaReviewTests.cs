@@ -1,6 +1,11 @@
 using XSharp.Enemies.X3;
 using XSharp.Engine;
+using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Items;
+using XSharp.Engine.IO;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Sound;
 using XSharp.Math.Fixed;
@@ -125,6 +130,194 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(shot.MarkedToRemove);
         Assert.Single(cues);
         Assert.Equal(1, pool.FreeCount);
+    }
+
+    [Fact]
+    public void HotareecaPlacementWaitsForTheRoomThenRisesBeforeTheCombatCountdown()
+    {
+        Floor();
+        Prepare(typeof(Hotareeca));
+        using var archive = OpenCameraPackage("04");
+        var package = LevelPackage.ReadArchive(archive);
+        var record = package.Entries["entities/entities.json"].EnumerateArray().Single(row =>
+            row.GetProperty("ClassName").GetString() == "original_object" &&
+            row.GetProperty("Properties").GetProperty("id").GetInt32() == 0x42);
+        var origin = record.GetProperty("Properties").GetProperty("origin");
+        // Translate the original room into the test scene.
+        var anchor = new Vector(int.Parse(origin.GetProperty("x").GetString()!) - 4352,
+            int.Parse(origin.GetProperty("y").GetString()!) - 1280);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentLevelPackage))!.SetValue(engine, package);
+        engine.Content.RegisterModule(new X3EnemiesModule());
+        Assert.True(engine.Content.TryCreate(OriginalGame.X3, 0x42, engine, 0, anchor, out var placed));
+        var body = Assert.IsType<Hotareeca>(placed);
+        body.Spawn();
+        body.NotifySpawn();
+        body.PostSpawn();
+        RunHotareeca(body, 3);
+        Assert.False(body.Visible);
+        Assert.False(body.CheckTouchingEntities);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentResourceState))!
+            .SetValue(engine, new LevelResourceState(8, 0, 0));
+        RunHotareeca(body, 2);
+        var start = engine.WorldCameraLeftTop.RoundToFloor() + (128, 256);
+        Assert.Equal(start, body.Origin);
+        Assert.False(body.Visible);
+        int rise = (start.Y.Floor() - 112) / 2;
+        RunHotareeca(body, rise - 1);
+        Assert.True(body.Visible);
+        Assert.Equal(new Vector(start.X, 114), body.Origin);
+        Assert.Equal(new Vector(0, -2), body.Velocity);
+        RunHotareeca(body, 31);
+        Assert.Equal(new Vector(start.X, 112), body.Origin);
+        Assert.False(body.CheckTouchingEntities);
+        RunHotareeca(body, 1);
+        Assert.True(body.CheckTouchingEntities);
+        Assert.Equal(new Vector(-0.75, -0.75), body.Velocity);
+        RunHotareeca(body, 1);
+        Assert.Equal(new Vector(start.X - 0.75, 111.25), body.Origin);
+    }
+
+    [Fact]
+    public void HotareecaTerrainUsesTheOuterBoxButTheBodyHitsOnlyAfterMoving()
+    {
+        Floor();
+        var player = CreateX3ContactTarget();
+        var body = SpawnHotareeca();
+        body.Origin = (104, 100);
+        engine.World.ForegroundLayout.AddMap((48, 96), CollisionData.SOLID);
+        player.Origin = (104, 88);
+        RunHotareeca(body, 31);
+        Assert.Empty(player.Contacts);
+        Assert.Equal(new Box(86, 52, 36, 72), body.Hitbox);
+        Assert.Equal(new Box(64, 52, 80, 80), body.CollisionBox);
+        RunHotareeca(body, 1);
+        Assert.Equal(new Vector(104.25, 99.25), body.Origin);
+        Assert.Equal(new Vector(0.75, -0.75), body.Velocity);
+        Assert.Equal(new[] { 2 }, player.Contacts);
+    }
+
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(2, 16)]
+    [InlineData(3, 2)]
+    [InlineData(4, 8)]
+    [InlineData(14, 0)]
+    [InlineData(23, 0)]
+    [InlineData(30, 0)]
+    [InlineData(31, 3)]
+    public void HotareecaReceiver1AUsesItsOwnDamageAndTenUpdateHurtPose(byte column, int expected)
+    {
+        var player = Target();
+        player.Origin = (180, 100);
+        var body = SpawnHotareeca();
+        var attack = new Receiver02Shot(OriginalGame.X3, column, true) { Alive = true };
+        attack.Hurt(body, 7);
+        Assert.Equal(32, body.Health.Floor());
+        RunHotareeca(body, 31);
+        Assert.Equal(expected, body.ResolvePersistentWeaponDamage(attack, 7).Floor());
+        attack.Hurt(body, 7);
+        Assert.Equal(32 - expected, body.Health.Floor());
+        if (expected == 0)
+        {
+            Assert.Equal(0, body.CurrentAnimation.CurrentFrame);
+            return;
+        }
+        RunHotareeca(body, 9);
+        Assert.Equal(10, body.CurrentAnimation.CurrentFrame);
+        RunHotareeca(body, 1);
+        Assert.Equal(0, body.CurrentAnimation.CurrentFrame);
+    }
+
+    [Fact]
+    public void HotareecaLethalHitCancelsContactAndDefersTheDropUntilTheRoomSequenceEnds()
+    {
+        Floor();
+        var player = CreateX3ContactTarget();
+        var body = SpawnHotareeca();
+        PrepareVictoroidEffects();
+        PrepareDropSheet(typeof(SmallHealthRecover));
+        RunHotareeca(body, 31);
+        engine.UpdatePlayerPhysicsBeforeActors = true;
+        player.Origin = body.Origin;
+        body.Health = 2;
+        var attack = ArmNotorProbe(body.Origin, 3);
+        RunHotareeca(body, 1);
+        Assert.Equal(1, attack.Hits);
+        Assert.Empty(player.Contacts);
+        Assert.False(body.CheckTouchingEntities);
+        Assert.False(body.MarkedToRemove);
+        var position = body.Origin;
+        int pose = body.CurrentAnimation.CurrentFrame;
+        Assert.InRange(pose, 10, 11);
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
+        RunHotareeca(body, 93);
+        Assert.Empty(cues);
+        RunHotareeca(body, 1);
+        Assert.Contains((int)Assert.Single(cues).Command, new[] { 0x23, 0x26 });
+        var blast = Assert.Single(engine.Entities.OfType<X3SmallExplosionEffect>());
+        Assert.InRange((blast.Origin.X - position.X.Floor()).Floor(), -7, 8);
+        RunHotareeca(body, 15);
+        Assert.Single(cues);
+        RunHotareeca(body, 1);
+        Assert.Equal(2, cues.Count);
+        RunHotareeca(body, 471);
+        Assert.True(body.Visible);
+        Assert.Equal(position, body.Origin);
+        Assert.Equal(pose, body.CurrentAnimation.CurrentFrame);
+        RunHotareeca(body, 1);
+        Assert.False(body.Visible);
+        Assert.Equal(0x29, cues.Last().Command);
+        RunHotareeca(body, 91);
+        Assert.Empty(engine.Entities.OfType<Item>());
+        Assert.False(body.MarkedToRemove);
+        engine.RNG.UpdateSeed(0);
+        RunHotareeca(body, 1);
+        Assert.True(body.MarkedToRemove);
+        Assert.IsType<SmallHealthRecover>(Assert.Single(engine.Entities.OfType<Item>()));
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    public void HotareecaShotsCheckPlayerAfterMovingUnlessAWeaponDestroyedThem(bool guided, bool lethalWeapon)
+    {
+        Floor();
+        var player = CreateX3ContactTarget();
+        var body = SpawnHotareeca();
+        PrepareVictoroidEffects();
+        EnableX3ProjectileSlots();
+        engine.UpdatePlayerPhysicsBeforeActors = true;
+        var shot = engine.Entities.Create<HotareecaProjectile>().Target;
+        shot.Origin = (100, 100);
+        SnesObjectPoolController.X3EnemyProjectiles(engine).ReserveX3Projectile(shot);
+        shot.Owner = engine.Entities.GetReferenceTo(body);
+        shot.Homing = guided;
+        shot.LaunchVelocity = (0, -2);
+        shot.Spawn();
+        CompleteSpawns();
+        RunHotareeca(shot, 1);
+        player.Origin = (100, 98);
+        var weapon = lethalWeapon ? ArmNotorProbe(player.Origin, 3) : null;
+        RunHotareeca(shot, 1);
+        Assert.Equal(new Vector(100, guided ? 98 : 98.25), shot.Origin);
+        if (lethalWeapon)
+        {
+            Assert.Equal(1, weapon.Hits);
+            Assert.Empty(player.Contacts);
+        }
+        else
+        {
+            Assert.Equal(guided ? 2 : 3, Assert.Single(player.Contacts));
+            player.AcceptContact = true;
+            RunHotareeca(shot, 1);
+            Assert.Equal(2, player.Contacts.Count);
+        }
+        Assert.False(shot.CheckTouchingEntities);
+        Assert.False(shot.MarkedToRemove);
+        RunHotareeca(shot, 1);
+        Assert.True(shot.MarkedToRemove);
     }
 
     private Hotareeca SpawnHotareeca()

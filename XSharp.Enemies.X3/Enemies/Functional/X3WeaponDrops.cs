@@ -23,6 +23,12 @@ internal static class X3WeaponDrops
         int roll = engine.RNG.NextValue() & 255;
         Type type = row switch
         {
+            // $06:B47B: Hotareeca always leaves an item after the room sequence.
+            1 when roll < 60 => typeof(SmallHealthRecover),
+            1 when roll < 145 => typeof(BigHealthRecover),
+            1 when roll < 195 => typeof(SmallAmmoRecover),
+            1 when roll < 240 => typeof(BigAmmoRecover),
+            1 => typeof(LifeUp),
             2 when roll < 190 => null,
             2 => roll < 232 ? typeof(SmallHealthRecover) : typeof(BigHealthRecover),
             4 when roll < 128 => null,

@@ -324,6 +324,16 @@ public abstract partial class Enemy : Sprite
         Engine.CreateX3SmallEffect<Effects.X3SmallExplosionEffect>(Origin.RoundToFloor() + (x, y))?.Spawn();
     }
 
+    // X3 $07:FE09 and $07:FE19. Sound selection precedes both position rolls,
+    // including when no visual slot survives the allocation request.
+    protected void EmitX3RoomDestructionBurst(int minimum, int mask)
+    {
+        PlayNativeSound((byte) ((Engine.RNG.NextValue() & 1) != 0 ? 0x23 : 0x26), "Room destruction burst");
+        int x = minimum + (Engine.RNG.NextValue() & mask);
+        int y = minimum + (Engine.RNG.NextValue() & mask);
+        Engine.CreateX3SmallEffect<Effects.X3SmallExplosionEffect>(Origin.RoundToFloor() + (x, y))?.Spawn();
+    }
+
     protected void EmitDeathExplosion(XSharp.Math.Fixed.Geometry.Vector position)
     {
         // X1 $84:A4AB, X2 $08:E0F0 and X3 $04:D6E0 queue 23 before
