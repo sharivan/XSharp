@@ -127,7 +127,7 @@ internal static class Program
                 }
                 if (args.Contains("--room-doors"))
                     host.PlayerProfile = Environment.GetEnvironmentVariable("XSHARP_BUSTER") == "x2" ? XSharp.Engine.Players.PlayerProfile.X2 : XSharp.Engine.Players.PlayerProfile.X3;
-                if(args.Contains("--neon-tiger") || args.Contains("--tunnel-rhino") || args.Contains("--crush-crawfish") || args.Contains("--volt-catfish") || args.Contains("--toxic-seahorse") || args.Contains("--gravity-beetle") || args.Contains("--blast-hornet") || args.Contains("--blizzard-buffalo") || args.Contains("--player-techniques") || args.Contains("--saber-contact") || args.Contains("--saber-neon") || args.Contains("--tornado-fang") || args.Contains("--frost-shield") || args.Contains("--gravity-well") || args.Contains("--triad-thunder"))host.PlayerProfile=XSharp.Engine.Players.PlayerProfile.X3;
+                if(args.Contains("--neon-tiger") || args.Contains("--tunnel-rhino") || args.Contains("--crush-crawfish") || args.Contains("--volt-catfish") || args.Contains("--toxic-seahorse") || args.Contains("--gravity-beetle") || args.Contains("--blast-hornet") || args.Contains("--blizzard-buffalo") || args.Contains("--snow-rider") || args.Contains("--player-techniques") || args.Contains("--saber-contact") || args.Contains("--saber-neon") || args.Contains("--tornado-fang") || args.Contains("--frost-shield") || args.Contains("--gravity-well") || args.Contains("--triad-thunder"))host.PlayerProfile=XSharp.Engine.Players.PlayerProfile.X3;
                 if(args.Contains("--tornado-fang") || args.Contains("--frost-shield") || args.Contains("--gravity-well") || args.Contains("--triad-thunder"))host.EquipArmor(ArmorParts.Arms,new(OriginalGame.X3));
                 if (args.Contains("--saber-neon"))
                     host.RegisterSpecialWeapon(new("saber-smoke", "Saber cancellation fixture", 28, 1), _ => true);
@@ -648,6 +648,8 @@ internal static class Program
                 return GravityBeetleSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--blast-hornet"))
                 return BlastHornetSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
+            if (args.Contains("--snow-rider"))
+                return SnowRiderSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--blizzard-buffalo"))
                 return BlizzardBuffaloSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--ostrich-rocket"))

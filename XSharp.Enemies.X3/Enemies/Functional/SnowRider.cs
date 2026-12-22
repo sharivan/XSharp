@@ -3,6 +3,7 @@ using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -160,6 +161,20 @@ public sealed class SnowRiderPellet : ContentEnemy, IEnemyProjectile
     public override bool UsesGenericController => false;
     public override int ControllerAge => age;
     private int age;
+    // Store the hold in the existing snapshot dictionary so old in-flight
+    // pellets still load. -1 arms the window on the contact update.
+    public int IceTimer
+    {
+        get => GetConfigurationValue(nameof(IceTimer), 0);
+        private set => SetConfigurationValue(nameof(IceTimer), value);
+    }
+
+    public int IcePresses
+    {
+        get => GetConfigurationValue(nameof(IcePresses), 0);
+        private set => SetConfigurationValue(nameof(IcePresses), value);
+    }
+
     private static readonly EnemyProfile PelletProfile = new(EnemyMotion.Fly, Health: 16, Damage: 0);
     protected override EnemyProfile SelectProfile() => PelletProfile;
 
@@ -177,7 +192,7 @@ public sealed class SnowRiderPellet : ContentEnemy, IEnemyProjectile
     protected override void OnSpawn()
     {
         base.OnSpawn();
-        age = 0;
+        age = IceTimer = IcePresses = 0;
         Direction = LaunchVelocity.X < 0 ? Direction.LEFT : Direction.RIGHT;
         CheckCollisionWithWorld = true;
         CheckCollisionWithSolidSprites = KillOnOffscreen = false;
@@ -190,6 +205,11 @@ public sealed class SnowRiderPellet : ContentEnemy, IEnemyProjectile
     protected override void UpdateController()
     {
         age++;
+        if (IceTimer != 0)
+        {
+            AdvanceIce();
+            return;
+        }
         var camera = Engine.Camera;
         int x = Origin.X.Floor() - camera.Left.Floor(), y = Origin.Y.Floor() - camera.Top.Floor();
         if (x is < -32 or >= 288 || y is < -32 or >= 256 || Landed || BlockedUp || BlockedLeft || BlockedRight)
@@ -201,12 +221,66 @@ public sealed class SnowRiderPellet : ContentEnemy, IEnemyProjectile
         Velocity += (0, FixedSingle.FromSubpixels(0x40));
     }
 
+    protected override void OnStartTouch(Entity entity)
+    {
+        base.OnStartTouch(entity);
+        TryFreeze(entity);
+    }
+
     protected override void OnTouching(Entity entity)
     {
         base.OnTouching(entity);
-        // $08:BCBE clears contact damage. The separate player-ice state is not modeled.
-        if (entity is Player { Alive: true } && !MarkedToRemove)
+        TryFreeze(entity);
+    }
+
+    private void TryFreeze(Entity entity)
+    {
+        // $08:BD45 checks contact every turn. An immune player leaves the
+        // pellet in flight. The projectile itself becomes the ice on success.
+        if (IceTimer != 0 || entity is not Player player || player != Engine.Player ||
+            player.IsDamageImmune || player.TakingDamage || player.Freezed || !player.CanBeCapturedBy(this))
+            return;
+
+        player.BeginEncounterHold(this);
+        if (!player.IsEncounterHeldBy(this)) return;
+        IceTimer = -1;
+        Velocity = Vector.NULL_VECTOR;
+        CheckCollisionWithWorld = CheckTouchingEntities = false;
+        CurrentAnimation.CurrentFrame = 3;
+    }
+
+    private void AdvanceIce()
+    {
+        var player = Engine.Player;
+        if (player == null || !player.IsEncounterHeldBy(this) || !player.Alive || player.MarkedToRemove ||
+            player.Dying || player.Health <= 0 || player.TakingDamage || player.IsCaptured || player.GodMode || player.NoClip)
+        {
             Kill();
+            return;
+        }
+
+        if (IceTimer < 0)
+        {
+            IceTimer = X3IceEscape.Window;
+            return;
+        }
+
+        // $08:BD95 follows integer X,Y-1. Selector 2 at $3F:91AE
+        // advances through frames 3/4/5 for 2/3/4 turns and holds frame 6.
+        PlaceWithoutCollision(player.Origin.RoundToFloor() + (0, -1));
+        if (CurrentAnimation.CurrentFrame != 6)
+        {
+            int elapsed = X3IceEscape.Window - IceTimer + 1;
+            CurrentAnimation.CurrentFrame = elapsed < 2 ? 3 : elapsed < 5 ? 4 : elapsed < 9 ? 5 : 6;
+        }
+        (IceTimer, IcePresses) = X3IceEscape.Advance(IceTimer, IcePresses, (player.Keys & ~player.LastKeys) != 0);
+        if (IceTimer == 0) Kill();
+    }
+
+    protected override void OnDeath()
+    {
+        Engine.Player?.EndEncounterHold(this);
+        base.OnDeath();
     }
 
     protected override Box GetHitbox() => new(-6, -6, 12, 12);

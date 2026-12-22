@@ -169,7 +169,7 @@ public sealed class BlizzardFreeze : Sprite
         }
 
         bool alive = player.Alive && !player.MarkedToRemove && !player.Dying && player.Health > 0;
-        bool holding = player.EncounterHeld && !player.TakingDamage && !player.IsCaptured;
+        bool holding = player.IsEncounterHeldBy(this) && !player.TakingDamage && !player.IsCaptured;
         bool pressed = (player.Keys & ~player.LastKeys) != 0;
         Control.Advance(player.Origin, holding, alive, pressed);
         PlaceWithoutCollision(Control.Origin);

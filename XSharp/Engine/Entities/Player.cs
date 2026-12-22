@@ -703,6 +703,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     private EntityReference encounterHoldOwner;
     private Vector? encounterControllerSpeed;
     public bool EncounterHeld => encounterHoldOwner?.Target is { Alive: true, MarkedToRemove: false };
+    public bool IsEncounterHeldBy(Entity owner) => EncounterHeld && ReferenceEquals(encounterHoldOwner.Target, owner);
 
     public bool InputLocked
     {

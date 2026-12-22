@@ -1763,7 +1763,7 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         }
     }
     [Fact]
-    public void SnowRiderFiresTheIcePelletWithoutItsPlayerFreezeEffect()
+    public void SnowRiderUsesOnlyTheSmallPelletFrameBeforeContact()
     {
         Prepare(typeof(XSharp.Enemies.X3.SnowRider));
         Floor();

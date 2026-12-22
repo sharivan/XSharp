@@ -340,6 +340,7 @@ try {
                 'X2/12 0 ostrich-rocket'
                 'X3/01 2 blast-hornet'
                 'X3/02 2 blizzard-buffalo'
+                'X3/02 2 snow-rider'
                 'X3/03 2 gravity-beetle'
                 'X3/04 2 toxic-seahorse'
                 'X3/05 2 volt-catfish'

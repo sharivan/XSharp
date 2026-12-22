@@ -1,3 +1,4 @@
+using XSharp.Engine.Players;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Bosses.X3;
@@ -194,20 +195,13 @@ public sealed class BlizzardBeamFreezeControl
         // First turn requests the hold. The next sees selector 04's marker and arms the window.
         if (startup > 0)
         {
-            if (--startup == 0) Timer = 30;
+            if (--startup == 0) Timer = X3IceEscape.Window;
             return;
         }
 
         // $01:D114 counts at most one new-button event per turn, including the last.
-        if (pressed) Presses++;
-        if (--Timer != 0) return;
-        if (Presses >= 8)
-            Finish();
-        else
-        {
-            Timer = 30;
-            Presses = 0;
-        }
+        (Timer, Presses) = X3IceEscape.Advance(Timer, Presses, pressed);
+        if (Timer == 0) Finish();
     }
 
     private void Finish()
