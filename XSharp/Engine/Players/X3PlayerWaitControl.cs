@@ -1,4 +1,7 @@
 using System;
+using XSharp.Engine.Entities;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
 using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
 
 namespace XSharp.Engine.Players;
@@ -31,6 +34,17 @@ public sealed class X3PlayerWaitControl
         else Cancel();
     }
     public void Cancel() => state = new(Phase.Done, -1, -1, 0);
+
+    public PlayerControlFrame AdvancePlayer(Player player)
+    {
+        static short Q8(FixedSingle value) => unchecked((short)(value.RawValue >> (FixedSingle.FIXED_BITS_COUNT - 8)));
+        static Vector VectorQ8(short x, short y) => new(FixedSingle.FromSubpixels(x), FixedSingle.FromSubpixels(y));
+        var physics = player.Physics;
+        var terminal = player.Underwater ? physics.WaterMaximumFallSpeed : physics.MaximumFallSpeed;
+        var step = Advance(new(player.HasFloorContact, Q8(player.Velocity.X), Q8(player.Velocity.Y), Q8(terminal)));
+        return new(VectorQ8(step.VelocityX, step.VelocityY), VectorQ8(step.MotionX, step.MotionY),
+            step.GroundPose ? PlayerState.STAND : PlayerState.FALL, step.ResetMovement);
+    }
 
     public Update Advance(Input input)
     {

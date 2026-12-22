@@ -24,12 +24,19 @@ At $3C:A4D9 the track slot writes $80 to +2C and calls $04:BFAE with the old pos
 
 After the track state runs, $3C:A4E9 tests bit 0 of +2C. Only a rider receives the integer position difference via $04:C07F. An attached rush at -2.5 can therefore move the rider by -3 then -2 without changing the player's fractional position. A lateral or underside contact never carries X. The damaging ends at $06:C48C and $06:C4A0 are tested at the new position. The central support does not inflict contact damage. The separate ordering of simultaneous weapon and player hits on opposite ends still needs validation.
 
+## Impact wait and camera timing
+
+- $00:D9BB calls $00:DC59 for the projectile slots starting at $1318. $00:D9C8 then calls $00:DAA0 for ordinary enemies at $1518. When the vertical drill hits the ceiling, $39:B4ED requests 60 horizontal ticks through $04:D577. The body observes the request on that same update. The order matters even with the optional slot allocator off.
+- $3C:A210 calls $3C:A884 after the ordinary no-hit path. The routine reads the duration at $1E89, including phases with zero visible displacement. It checks player action $12 (wall slide), sets the latch at +3C and requests the [player wait](../../../parity/x3-player-wait.md) via $04:D1CA. This check never writes the camera bounds. The vertical channel $1E8A alone cannot start or extend the wait.
+- The next player update initializes the airborne wait with no displacement. The following update advances by 64/256 pixel vertically. Reaching the floor selects idle while the latch remains active. $3C:A88D releases it via $04:D1EF when the horizontal timer reaches zero. Defeat also requests release at $3C:A5D4. GodMode and NoClip bypass restraint under XSharp's protection rules.
+- The camera pass $00:DA0D calls $00:DFC6 after the enemies. $00:E317 decrements $1E89 and advances the display phase. The 60-tick pulse starts with zero offset, alternates with +3 pixels, and ends at zero on tick 60. The logical left edge remains 4096. The body detects expiry on the next update, then the player consumes one neutral release update.
+
 ## Graphics and remaining validation
 
 A read-only comparison used the existing `hell-crusher.png`, assembly $B5, graphics $A9, palette $1D8 and stage 07 set 9. The first 19 torso components matched 2,111 opaque pixels at pivot (46,90). Drill images 19 and 20 each matched 670 opaque pixels, with pivots (254,70) and (175,71). These are manual checks of specific poses. No new artwork was generated.
 
-The arm links, angled transitions, overlap order and tread strip ($3C:A763) still need consecutive visual comparisons. Check the interaction of shake and scroll locks at $3C:A884 and compare the complete encounter with an original recording before certifying frame parity.
+The arm links, angled transitions, overlap order and tread strip ($3C:A763) still need consecutive visual comparisons. Compare the complete encounter with an original recording before certifying frame parity.
 
 ## Regression coverage
 
-`X3HellCrusherTests` covers entry, attack boundaries, projectile exhaustion, platform contact edges, rider movement, NoClip, damage and defeat, plus source receipts when the ROM is available. The `--hell-crusher` level smoke enters through the real door, checks the six wall changes, camera, both drill cycles, six consecutive updates riding the detached tracks and defeat with standard and slot scheduling. It positions the player for attack selection and injects lethal damage. This is a controlled scenario, not a verified movie.
+`X3HellCrusherTests` covers entry, attack boundaries, projectile exhaustion, platform contact edges, rider movement, NoClip, damage and defeat, plus source receipts when the ROM is available. The `--hell-crusher` level smoke enters through the real door, checks the six wall changes, logical and displayed camera coordinates, both drill cycles, wall slide interruption and release across the 60-tick pulse, six consecutive updates riding the detached tracks and defeat with standard and slot scheduling. It positions the player for attack selection, uses left input to enter a wall slide with GodMode and NoClip off, and injects lethal damage at the end. This is a controlled scenario, not a verified movie.

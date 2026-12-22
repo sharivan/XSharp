@@ -19,7 +19,11 @@ public sealed class HellCrusherDrill : Enemy, INativeProjectileContact
     public byte NativeProjectileId => 0x2F;
     public bool ExcludeFromShieldScan => true;
     public override OriginalGame SoundGame => OriginalGame.X3;
-    public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
+    // $00:D9BB runs the drill pool before $00:D9C8 runs the body.
+    // Its ceiling impact must reach $3C:A884 on this same update even
+    // when the optional slot allocator is disabled.
+    public override int ControllerPriority => CameraEventSlotAddress == 0
+        ? -100 : SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
     public override bool OwnsPlayerCollisionPass => true;
     public override bool OwnsWeaponCollisionPass => true;
     private Vector start;

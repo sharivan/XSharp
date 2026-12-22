@@ -5,13 +5,14 @@ using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X3;
 
 /// <summary>Event $30 in X3/07. The room's object-set splitter starts the encounter.</summary>
-public sealed partial class HellCrusher : Enemy, IX3WeaponTarget
+public sealed partial class HellCrusher : Enemy, IX3WeaponTarget, IPlayerControlSource
 {
     public enum Phase
     {
@@ -33,6 +34,8 @@ public sealed partial class HellCrusher : Enemy, IX3WeaponTarget
     private bool ownsCamera;
     private EntityReference<X3CameraBoundsController> cameraControl;
     private EntityReference<HellCrusherDrill> side, top;
+    private X3PlayerWaitControl impactWait;
+    private EntityReference<Player> waitingPlayer;
 
     public override OriginalGame SoundGame => OriginalGame.X3;
     protected override bool AutomaticallyRetireOffscreen => Action == Phase.Waiting;
@@ -59,6 +62,8 @@ public sealed partial class HellCrusher : Enemy, IX3WeaponTarget
         Impacts = age = ticks = defeatTick = flash = armAge = retractAge = baseTimer = 0;
         tracks = Track.Attached;
         side = top = null;
+        impactWait = null;
+        waitingPlayer = null;
         ownsInput = ownsCamera = armFired = raised = horizontalReady = verticalReady = false;
         Visible = Animating = CheckTouchingEntities = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         Health = 32;
@@ -224,10 +229,40 @@ public sealed partial class HellCrusher : Enemy, IX3WeaponTarget
         Pose();
         if (Visible)
         {
+            var before = Health;
             CheckOriginalWeapons();
-            if (Action != Phase.Defeat) X3EnemyContact.CheckPlayer(this, Hitbox);
+            if (Health != before || Action == Phase.Defeat) return;
+            X3EnemyContact.CheckPlayer(this, Hitbox);
         }
+        UpdateImpactWait();
     }
+
+    private static bool CanWait(Player player) => player is { Alive: true, MarkedToRemove: false,
+        Dying: false, TakingDamage: false, GodMode: false, NoClip: false, IsCaptured: false,
+        MountedVehicle: null, PlayerSpawning: false, Teleporting: false, CrossingBossDoor: false,
+        InputLocked: false } && player.Health > 0;
+
+    // $3C:A884 tests horizontal duration, not the visible camera offset.
+    // $12 requests $1E on the next player pass. Grounding alone does not
+    // release this wait. Unlike the entry sequence, X must still fall.
+    private void UpdateImpactWait()
+    {
+        var player = Engine.Player;
+        if (impactWait?.Active == true)
+        {
+            if (!ControlsPlayer(player)) impactWait.Cancel();
+            else if (!Engine.X3HorizontalImpactActive) impactWait.RequestRelease();
+            return;
+        }
+        if (player?.WallSliding != true || !CanWait(player) || !Engine.X3HorizontalImpactActive) return;
+        waitingPlayer = Engine.Entities.GetReferenceTo(player);
+        impactWait = new();
+    }
+
+    public bool ControlsPlayer(Player player) => impactWait?.Active == true &&
+        waitingPlayer?.Target == player && CanWait(player);
+
+    public PlayerControlFrame AdvancePlayerControl(Player player) => impactWait.AdvancePlayer(player);
 
     // $3C:A780. The X comparison is signed. The two ranges are half-open.
     private void ChooseAttack()
@@ -447,6 +482,8 @@ public sealed partial class HellCrusher : Enemy, IX3WeaponTarget
             PlayNativeSound(0x21, "Hell Crusher hit");
             return;
         }
+        // $3C:A5D4 releases a pending impact restraint on defeat.
+        impactWait?.RequestRelease();
         Set(Phase.Defeat);
         CheckTouchingEntities = false;
         HitResponse = HitResponse.IGNORE;

@@ -151,6 +151,103 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(default, platform.GetPlayerSolidContact(player));
     }
 
+    private static void SetCrusherPlayerState(Player player, PlayerState state) =>
+        typeof(Player).GetField("state", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+            .SetValue(player, state);
+
+    [Fact]
+    public void HellCrusherWaitDetachesWallSlideUntilHorizontalClockExpires()
+    {
+        var body = PrepareHellCrusher();
+        var player = engine.Player;
+        var shake = Assert.Single(engine.Entities.OfType<X3MovieShake>());
+        while (shake.CameraShakeActive) shake.AdvancePulse();
+        SetCrusherPlayerState(player, PlayerState.WALL_SLIDE);
+        player.Velocity = (0, 1);
+        var start = player.Origin;
+        engine.BeginX3ImpactShake(false, 20);
+        StepGansekiCarrier(body);
+        Assert.Null(engine.GetPlayerControlSource(player));
+        engine.BeginX3ImpactShake(true, 4);
+        var pulse = engine.Entities.OfType<X3MovieShake>().Single(e => !e.MarkedToRemove);
+        Assert.Equal(Vector.NULL_VECTOR, pulse.CameraShakeOffset);
+        StepGansekiCarrier(body);
+        Assert.Equal(start, player.Origin);
+        Assert.Equal(new Vector(0, 1), player.Velocity);
+        var source = engine.GetPlayerControlSource(player);
+        Assert.Same(body, source);
+        var first = source!.AdvancePlayerControl(player);
+        Assert.Equal(new PlayerControlFrame(Vector.NULL_VECTOR, Vector.NULL_VECTOR, PlayerState.FALL, true), first);
+        player.Velocity = first.Velocity;
+        SetCrusherPlayerState(player, first.Pose);
+        for (int i = 1; i <= 3; i++)
+        {
+            pulse.AdvancePulse();
+            StepGansekiCarrier(body);
+            Assert.Same(source, engine.GetPlayerControlSource(player));
+            var frame = source.AdvancePlayerControl(player);
+            var speed = new Vector(0, FixedSingle.FromSubpixels(64 * i));
+            Assert.Equal(i == 3 ? Vector.NULL_VECTOR : speed, frame.Motion);
+            Assert.Equal(i == 3 ? PlayerState.STAND : PlayerState.FALL, frame.Pose);
+            player.Velocity = frame.Velocity;
+        }
+        Assert.True(pulse.CameraShakeActive); // Vertical channel still running.
+        Assert.Null(engine.GetPlayerControlSource(player));
+    }
+
+    [Theory]
+    [InlineData(PlayerState.WALL_JUMP, false, false)]
+    [InlineData(PlayerState.FALL, false, false)]
+    [InlineData(PlayerState.STAND, false, false)]
+    [InlineData(PlayerState.WALL_SLIDE, true, false)]
+    [InlineData(PlayerState.WALL_SLIDE, false, true)]
+    public void HellCrusherWaitChecksActionAndPlayerProtection(PlayerState state, bool god, bool noclip)
+    {
+        var body = PrepareHellCrusher();
+        var player = engine.Player;
+        player.GodMode = god;
+        player.NoClip = noclip;
+        SetCrusherPlayerState(player, state);
+        engine.BeginX3ImpactShake(true, 60);
+        StepGansekiCarrier(body);
+        Assert.Null(engine.GetPlayerControlSource(player));
+        Assert.False(player.InputLocked);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void HellCrusherDropsOnlyItsOwnWaitOnDefeatOrGodMode(bool godMode)
+    {
+        var body = PrepareHellCrusher();
+        var player = engine.Player;
+        SetCrusherPlayerState(player, PlayerState.WALL_SLIDE);
+        engine.BeginX3ImpactShake(true, 60);
+        StepGansekiCarrier(body);
+        Assert.Same(body, engine.GetPlayerControlSource(player));
+        var first = body.AdvancePlayerControl(player);
+        SetCrusherPlayerState(player, first.Pose);
+        if (godMode)
+        {
+            player.GodMode = true;
+            Assert.Null(engine.GetPlayerControlSource(player));
+            StepGansekiCarrier(body);
+            player.GodMode = false;
+        }
+        else
+        {
+            var saber = new GansekiMineAttack(OriginalGame.X3, 2) { Alive = true };
+            saber.Hurt(body, 1);
+            saber.Hurt(body, 1);
+            Assert.Equal(HellCrusher.Phase.Defeat, body.Action);
+            Assert.Same(body, engine.GetPlayerControlSource(player));
+            Assert.Equal(new PlayerControlFrame(Vector.NULL_VECTOR, Vector.NULL_VECTOR, PlayerState.STAND, true),
+                body.AdvancePlayerControl(player));
+        }
+        Assert.Null(engine.GetPlayerControlSource(player));
+        Assert.False(player.InputLocked);
+    }
+
     [Fact]
     public void HellCrusherCanRetractWhenTheProjectilePoolIsFull()
     {
@@ -215,6 +312,12 @@ public partial class CommonEnemyIntegrationTests
         Check(0x3CA4D9, 0xA9, 0x80, 0x85, 0x2C, 0x22, 0xAE, 0xBF, 4);
         Check(0x3CA4E9, 0xA5, 0x2C, 0x89, 1, 0xF0, 4, 0x22, 0x7F, 0xC0, 4);
         Check(0x06C4AA, 184, 0, 104, 0, 168, 0, 120, 0, 152, 0, 136, 0, 6, 7, 6, 12, 6, 6);
+        Check(0x00D9BB, 0x20, 0x59, 0xDC);
+        Check(0x00D9C8, 0x20, 0xA0, 0xDA);
+        Check(0x39B4ED, 0xA9, 60, 0x22, 0x77, 0xD5, 4);
+        Check(0x3CA210, 0x20, 0x84, 0xA8);
+        Check(0x3CA884, 0xA5, 0x3C, 0xF0, 12, 0xAD, 0x89, 0x1E, 0xD0, 28, 0x64, 0x3C, 0x22, 0xEF, 0xD1, 4);
+        Check(0x3CA894, 0xAD, 0x89, 0x1E, 0xF0, 16, 0xAD, 0xDA, 9, 0xC9, 0x12, 0xD0, 9, 0xA9, 1, 0x85, 0x3C, 0x22, 0xCA, 0xD1, 4);
         Check(0x3CA026, 0xAD, 0x18, 0x1F, 0xC9, 10);
         Check(0x3CA05A, 0xA9, 9, 0x8D, 0x18, 0x1F);
         for (byte column = 0; column < 38; column++)

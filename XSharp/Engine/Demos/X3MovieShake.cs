@@ -14,6 +14,12 @@ internal sealed class X3MovieShake : LogicalEntity, ICameraShakeSource
     private SteppedShakeControl horizontal = new();
     private SteppedShakeControl vertical = new();
     private long horizontalStart = -1, verticalStart = -1;
+    // $00:DFC6 consumes $1E89 after actors have tested it. Run before
+    // small effects can sample the displayed camera for this update.
+    public override bool UpdateAfterCamera => true;
+    public override int ControllerPriority => int.MinValue;
+    internal bool HorizontalActive => horizontal.Active;
+
     public bool CameraShakeActive => horizontal.Active || vertical.Active;
     public Vector CameraShakeOffset => new(horizontal.Offset, vertical.Offset);
 
@@ -53,6 +59,10 @@ internal sealed class X3MovieShake : LogicalEntity, ICameraShakeSource
 
 public abstract partial class BaseEngine
 {
+    // A zero display offset can be the alternate phase of an active pulse.
+    public bool X3HorizontalImpactActive => Entities.OfType<X3MovieShake>().Any(e =>
+        (e.Alive || e.Spawning) && !e.MarkedToRemove && !IsInterfaceEntity(e) && e.HorizontalActive);
+
     public void BeginX3ImpactShake(bool horizontal) => BeginX3ImpactShake(horizontal, 32);
 
     public void BeginX3ImpactShake(bool horizontal, byte duration)

@@ -342,16 +342,7 @@ public sealed partial class ArmorCapsule : Sprite, IPlayerInputEffect, IPlayerPa
         ? new(playerBlockingSides, playerWallJumpSide) : default;
 
     public bool ControlsPlayer(Player player) => !captured && wait?.Active == true && ReferenceEquals(player, owner?.Target);
-    public PlayerControlFrame AdvancePlayerControl(Player player)
-    {
-        static short Q8(FixedSingle value) => unchecked((short)(value.RawValue >> (FixedSingle.FIXED_BITS_COUNT - 8)));
-        static Vector VectorQ8(short x, short y) => new(FixedSingle.FromSubpixels(x), FixedSingle.FromSubpixels(y));
-        var physics = player.Physics;
-        var terminal = player.Underwater ? physics.WaterMaximumFallSpeed : physics.MaximumFallSpeed;
-        var step = wait.Advance(new(player.HasFloorContact, Q8(player.Velocity.X), Q8(player.Velocity.Y), Q8(terminal)));
-        return new(VectorQ8(step.VelocityX, step.VelocityY), VectorQ8(step.MotionX, step.MotionY),
-            step.GroundPose ? PlayerState.STAND : PlayerState.FALL, step.ResetMovement);
-    }
+    public PlayerControlFrame AdvancePlayerControl(Player player) => wait.AdvancePlayer(player);
 
     public string GetPlayerPaletteName(Player player) => playerOwned && ReferenceEquals(player, owner?.Target) &&
         paletteControl?.PlayerResource is { } resource ? X3CapsulePalettes.PlayerKey(resource) : null;

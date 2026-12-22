@@ -510,6 +510,9 @@ internal static class LevelAnimationSmoke
         {
             BaseEngine.RunSingleFrame();
             Require(boss.Impacts == i / 10, $"Wall impact {boss.Impacts} at {i}.");
+            int shift = i > 10 && (i & 1) != 0 ? 3 : 0;
+            Require(engine.Camera.Left == 4096 && engine.WorldCameraLeftTop.X == 4096 + shift,
+                $"Breach tick {i}: camera {engine.Camera.Left}, display {engine.WorldCameraLeftTop.X}, expected offset {shift}.");
             for (int row = 0; row < 6; row++)
                 Require(Cell(rows[row]) == (row < i / 10 ? expected[row] : initial[row]),
                     $"Wall row {row} at {i} has map {Cell(rows[row])}.");
@@ -538,6 +541,46 @@ internal static class LevelAnimationSmoke
         player.Origin = (4200, 1344);
         Until(() => engine.Entities.OfType<XSharp.Enemies.X3.HellCrusherDrill>().Any(d => d.Alive && d.Vertical), 40);
         Require(boss.BodyPose is 9 or 10, $"Vertical pose {boss.BodyPose}.");
+        player.NoClip = false;
+        engine.PlayerGodMode = false;
+        player.Origin = (4130, 1368);
+        player.Velocity = (0, 1);
+        input(XSharp.Engine.Keys.LEFT);
+        void CheckImpact(int i)
+        {
+            Require(boss.ControlsPlayer(player) && engine.X3HorizontalImpactActive == (i < 60) &&
+                engine.Camera.Left == 4096 && engine.WorldCameraLeftTop.X == 4096 + (i < 60 && i % 2 == 0 ? 3 : 0),
+                $"Shake tick {i}: held {boss.ControlsPlayer(player)}, camera {engine.Camera.Left}, display {engine.WorldCameraLeftTop.X}.");
+        }
+        Until(() => engine.X3HorizontalImpactActive, 55);
+        CheckImpact(1);
+        Require(player.WallSliding,
+            $"No restraint on the impact update at {player.Origin}, state {player.State}, blocked {player.BlockedLeft}.");
+        var wall = player.Origin;
+        BaseEngine.RunSingleFrame();
+        CheckImpact(2);
+        Require(player.State == PlayerState.FALL && player.Origin == wall && player.Velocity == Vector.NULL_VECTOR,
+            $"Wait entry moved X at {player.Origin}, state {player.State}, speed {player.Velocity}.");
+        BaseEngine.RunSingleFrame();
+        CheckImpact(3);
+        Require(player.Origin == wall + (0, 0.25) && player.Velocity == new Vector(0, 0.25),
+            $"Wait gravity {player.Origin - wall}, speed {player.Velocity}.");
+        input(XSharp.Engine.Keys.NONE);
+        // After three updates (impact, initialization, first fall) there
+        // are 57 ticks left. $3C:A884 sees the last one before $00:E317.
+        for (int i = 4; i <= 60; i++)
+        {
+            BaseEngine.RunSingleFrame();
+            CheckImpact(i);
+        }
+        BaseEngine.RunSingleFrame();
+        Require(boss.ControlsPlayer(player), "Missing queued wait release.");
+        BaseEngine.RunSingleFrame();
+        Require(!boss.ControlsPlayer(player) && player.Velocity == Vector.NULL_VECTOR, "Missing neutral release update.");
+        Require(!engine.X3HorizontalImpactActive && player.Landed && player.Standing, $"Wait release at {player.Origin} in {player.State}.");
+        engine.PlayerGodMode = true;
+        player.NoClip = true;
+        player.Origin = (4200, 1344);
         Until(() => boss.BasePosition.X < 4200, 300);
         player.NoClip = false;
         player.Origin = chassis.Origin + (0.25, -28.75);
@@ -563,7 +606,7 @@ internal static class LevelAnimationSmoke
             "Encounter left input locked or drills active.");
         player.Origin = (4300, 1424);
         Until(() => engine.Camera.Left > 4096, 100);
-        Console.WriteLine("Hell Crusher passed the room door, six wall impacts, both drill cycles, rider transport and defeat.");
+        Console.WriteLine("Hell Crusher passed the room door, six wall impacts, both drill cycles, wall release, camera shake, rider transport and defeat.");
         return 0;
     }
 
