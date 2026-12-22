@@ -9,4 +9,13 @@ Verified against the supplied X3 USA revision `B226F7EC59283B05C1E276E2F433893F4
 
 The focused `CommonEnemyIntegrationTests.MudPourer*` cases exercise placement, culling, warnings, animation boundaries, movement, contact, effects and restart. The previous generic idle actor could never enter this sequence.
 
-The engine supplies terrain resolution and player hitboxes. Native ride armor contact, player immunity details, scheduler order, simultaneous owners sharing the original scratch pointer, offscreen reactivation and rendering remain unverified. Unknown placements use the first droplet lifetime. No live comparison or frame parity claim.
+## Terrain, contact and timing
+
+- $07:F9EC tests the draw window before the active phase. Losing the draw flag selects removal on the following update. XSharp marks a proximity retirement and honors the object's offscreen setting. The body and warning drops use the active viewport.
+- $04:C17B reads the second five-byte record at $06:C6D0. The first floor sample is one pixel right of the origin, followed by the sides at -12 and +14. The bottom is +34. With default lookahead 4, a flat floor starting at 192 can already trigger impact at Y=154. $04:C5EB corrects the integer origin to 157. Special materials can still fall back to the engine collider.
+- $04:CB31 and $04:CC5C check contact. Zero damage returns success via $04:CD65. $07:FB6E and $07:FB92 write only integer words, preserving both player fractions. XSharp excludes immune players and mounted pilots from direct displacement. The separate armor branch at $04:CE8F remains open.
+- $02:F667 initializes without integrating. $02:F6D9 submits even remaining counts before movement. $02:F6A5 selects mode 4, then $02:F6F1 releases the slot on the next dispatch. Puddles use the owner flag at $02:F717. XSharp keeps individual warning owners. Concurrent replacement of the shared native pointer at $7F:CD90 remains unverified.
+
+## Regression scope
+
+Level 07 contains all seven placement lifetimes. The muted level smoke test follows the placement at (1664, 1400) through first movement at update 95, impact at (1664, 1405) on 96 and return after 42 spread ticks, both with and without original object slots. This exercises the exported map and XSharp scheduler. No original movie, rendered-frame comparison or whole-scene parity is claimed. Unknown placements use the first lifetime.

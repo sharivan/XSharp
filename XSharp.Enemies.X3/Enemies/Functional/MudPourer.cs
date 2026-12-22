@@ -1,5 +1,7 @@
 using XSharp.Enemies.Common;
 using XSharp.Engine;
+using XSharp.Engine.Collision;
+using XSharp.Engine.Players;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
@@ -23,6 +25,7 @@ public sealed class MudPourer : ContentEnemy
     public override EnemyDefinition Definition => Data;
     public override bool UsesGenericController => false;
     public override int ControllerAge => age;
+    protected override bool AutomaticallyRetireOffscreen => false;
     public int DripLifetime { get; set; } = 36;
 
     private enum Phase { Arm, Drip, Grow, Fall, Spread, Recover, Restart, Retire }
@@ -50,7 +53,7 @@ public sealed class MudPourer : ContentEnemy
         SpawnFacedToPlayer = false;
         base.OnSpawn();
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
-        KillOnOffscreen = false;
+        Visible = true;
         HitResponse = HitResponse.IGNORE;
         age = 0;
         source = Origin;
@@ -77,7 +80,7 @@ public sealed class MudPourer : ContentEnemy
         // $02:D636 sets the draw flag. The next dispatcher pass retires a culled body.
         if (phase == Phase.Retire)
         {
-            Kill();
+            RetireForProximity();
             return;
         }
         if (phase == Phase.Restart)
@@ -85,11 +88,9 @@ public sealed class MudPourer : ContentEnemy
             ResetPour();
             return;
         }
-        var camera = Engine.Camera;
-        int x = Origin.X.Floor() - camera.Left.Floor(), y = Origin.Y.Floor() - camera.Top.Floor();
-        if (x < -32 || x >= 288 || y < -32 || y >= 256)
+        Visible = X3ProjectileSlots.InDrawWindow(Origin);
+        if (!Visible && KillOnOffscreen)
         {
-            Visible = false;
             phase = Phase.Retire;
             return;
         }
@@ -151,7 +152,7 @@ public sealed class MudPourer : ContentEnemy
                 if (TouchesPlayer())
                 {
                     var player = Engine.Player;
-                    player.Origin = (player.Origin.X, Origin.Y + 20);
+                    player.Origin += (0, Origin.Y.Floor() + 20 - player.Origin.Y.Floor());
                 }
                 if (--remaining < 0)
                 {
@@ -169,16 +170,28 @@ public sealed class MudPourer : ContentEnemy
     }
 
     private bool TouchesPlayer() =>
-        Engine.Player is { Alive: true, Dying: false } player && !player.Invincible &&
-        Hitbox.RoundOriginToFloor().IsOverlaping(player.Hitbox.RoundOriginToFloor());
+        Visible && Engine.Player is { Alive: true, Dying: false, MarkedToRemove: false, IsDamageImmune: false,
+            MountedVehicle: null } player && X3BusterControl.Intersects(Hitbox, player.Hitbox);
 
     private void Descend()
     {
-        var previousY = Origin.Y;
+        var previousY = Origin.Y.Floor();
         Velocity = (0, 4);
-        CheckCollisionWithWorld = true;
-        base.DoPhysics();
-        if (Landed)
+        // $04:C17B uses the second contact record, including its +1 X center
+        // and +34 bottom. A floor may already be in range before physical overlap.
+        var box = GetCollisionBox();
+        var center = Origin + box.Center;
+        var hit = X3ProjectileTerrain.Probe(Engine.World.ForegroundLayout, center, center + Velocity, box - box.Center, 0);
+        if (hit.NeedsCollider)
+        {
+            CheckCollisionWithWorld = true;
+            base.DoPhysics();
+        }
+        else
+            Origin = hit.Position - box.Center;
+        bool landed = hit.NeedsCollider ? Landed : (hit.Flags & 4) != 0;
+        CheckCollisionWithWorld = false;
+        if (landed)
         {
             MudPourerEffect.Emit(this, Origin, MudPourerEffect.Kind.Puddle);
             phase = Phase.Spread;
@@ -186,13 +199,13 @@ public sealed class MudPourer : ContentEnemy
             remaining = 6;
             Pose(14);
             Velocity = Vector.NULL_VECTOR;
-            CheckCollisionWithWorld = false;
         }
         // $07:FB6E uses the resolved Y delta and, on impact, the new short contact box.
         if (TouchesPlayer())
         {
             var player = Engine.Player;
-            player.Origin = (Origin.X, player.Origin.Y + Origin.Y - previousY);
+            // $09:DD and $09:E0 are integer writes. Keep both player subpixels.
+            player.Origin += (Origin.X.Floor() - player.Origin.X.Floor(), Origin.Y.Floor() - previousY);
         }
     }
 
@@ -200,7 +213,7 @@ public sealed class MudPourer : ContentEnemy
         ? new Box(-18, 16, 36, 20)
         : new Box(-12, -34, 26, 68);
 
-    protected override Box GetCollisionBox() => new(-12, -34, 26, 69);
+    protected override Box GetCollisionBox() => new(-12, -34, 26, 68);
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp) => Velocity;
     public override FixedSingle GetGravity() => 0;
     protected override void DoPhysics() { }

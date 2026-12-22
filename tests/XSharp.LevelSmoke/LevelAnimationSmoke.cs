@@ -471,6 +471,40 @@ internal static class LevelAnimationSmoke
         return 0;
     }
 
+    internal static int RunMudPourer(BaseEngine engine)
+    {
+        for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
+        engine.Camera.FocusOn = null!;
+        engine.NoCameraConstraints = true;
+        var player = engine.Player;
+        player.GodMode = player.NoClip = true;
+        for (int cx = 1360; cx <= 1664; cx += 8)
+        {
+            engine.Camera.SetOrigin((cx, 1400), false);
+            player.Origin = (1540, 1400);
+            BaseEngine.RunSingleFrame();
+        }
+        var body = engine.Entities.OfType<XSharp.Enemies.X3.MudPourer>().Single(e => e.Alive && e.PixelOrigin.X == 1664);
+        var start = body.Origin;
+        Require(body.DripLifetime == 28, $"Unexpected drip lifetime {body.DripLifetime} at {start}.");
+        for (int i = 0; i < 200; i++)
+        {
+            engine.Camera.SetOrigin(body.PixelOrigin, false);
+            BaseEngine.RunSingleFrame();
+            Require(body.Alive && !body.MarkedToRemove, $"Mud Pourer retired at {body.Origin}.");
+            if (body.ControllerAge == 94) Require(body.Origin == start, $"Moved during growth at {body.Origin}.");
+            if (body.ControllerAge == 95) Require(body.Origin == start + (0, 4), $"First fall at {body.Origin}.");
+            if (body.CurrentAnimation.CurrentFrame != 14) continue;
+            Require(body.ControllerAge == 96 && body.Origin == start + (0, 5) && body.Velocity == Vector.NULL_VECTOR,
+                $"Unexpected mud impact at {body.Origin}, velocity {body.Velocity}, age {body.ControllerAge}.");
+            Console.WriteLine($"Mud Pourer from {start} reached {body.Origin} on update {body.ControllerAge}.");
+            for (int k = 0; k < 42; k++) BaseEngine.RunSingleFrame();
+            Require(body.Origin == start && body.CurrentAnimation.CurrentFrame == 0, $"Failed to reset at {body.Origin}.");
+            return 0;
+        }
+        throw new InvalidOperationException($"No mud impact at {body.Origin}.");
+    }
+
     internal static int RunMineTortoise(BaseEngine engine)
     {
         for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();

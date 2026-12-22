@@ -76,7 +76,7 @@ class ResearchRanges(unittest.TestCase):
         roms = {g: Path(os.environ["XSHARP_TEST_ROM_" + g]).read_bytes() for g in REVISIONS}
         result = audit(Path(os.environ["XSHARP_TEST_STUDIO"]), roms)
         for game, (hashed, spans, size) in {
-                "X1": (1064, 558, 114920), "X2": (1208, 573, 102115), "X3": (898, 300, 78037)}.items():
+                "X1": (1064, 558, 114920), "X2": (1208, 573, 102115), "X3": (922, 300, 78792)}.items():
             with self.subTest(game=game):
                 self.assertGreaterEqual(result[game]["hashed_symbols"], hashed)
                 self.assertGreaterEqual(result[game]["xsharp_spans"], spans)

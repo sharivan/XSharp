@@ -16,7 +16,8 @@ public sealed class MudPourerEffect : SpriteEffect
     private EntityReference<MudPourer> owner;
     private int remaining;
     private SnesObjectSlot slot;
-    private bool alternate;
+    private bool alternate, releasing;
+    private long initializedFrame;
     private X2CrystalHunterFragmentControl fragment = new();
 
     public override bool UpdateAfterCamera => true;
@@ -51,6 +52,7 @@ public sealed class MudPourerEffect : SpriteEffect
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        initializedFrame = Engine.FrameCounter;
         CheckCollisionWithSolidSprites = KillOnOffscreen = false;
         DefaultDirection = Direction = Direction.LEFT;
         if (kind is Kind.LeftSplash or Kind.RightSplash)
@@ -67,12 +69,18 @@ public sealed class MudPourerEffect : SpriteEffect
     protected override void OnThink()
     {
         base.OnThink();
-        int cameraX = Engine.Camera.Left.Floor(), cameraY = Engine.Camera.Top.Floor();
+        if (initializedFrame == Engine.FrameCounter) return;
+        if (releasing)
+        {
+            Kill();
+            return;
+        }
         bool draw;
         if (kind is Kind.LeftSplash or Kind.RightSplash)
         {
             // $02:FD2B uses the same two velocity tables and acceleration as Crablaster debris.
-            fragment.Step(cameraX, cameraY, alternate);
+            var camera = Engine.WorldCameraLeftTop;
+            fragment.Step(camera.X.Floor(), camera.Y.Floor(), alternate);
             if (!fragment.Alive)
             {
                 Kill();
@@ -80,37 +88,45 @@ public sealed class MudPourerEffect : SpriteEffect
             }
             Origin = fragment.Origin;
             Velocity = fragment.Velocity;
-            draw = fragment.Visible;
+            draw = fragment.Visible && X3ProjectileSlots.InDrawWindow(Origin);
         }
         else
         {
             var body = owner.Target;
             if (body is not { Alive: true, MarkedToRemove: false } || kind == Kind.Puddle && !body.HasSpread)
             {
-                Kill();
+                if (kind == Kind.Puddle) Kill();
+                else RetireDrip();
                 return;
             }
-            draw = true;
+            draw = X3ProjectileSlots.InDrawWindow(Origin);
             if (kind != Kind.Puddle)
             {
                 // $02:F6D9 checks the lifetime first and draws on even remaining counts.
                 if (--remaining <= 0)
                 {
-                    Kill();
+                    RetireDrip();
                     return;
                 }
-                draw = (remaining & 1) == 0;
+                draw &= (remaining & 1) == 0;
                 Velocity += (0, 0.25);
                 Origin += Velocity;
-                if ((uint) (Origin.X.Floor() - cameraX + 64) >= 384 || (uint) (Origin.Y.Floor() - cameraY + 64) >= 352)
+                if (!X3ProjectileSlots.InDrawWindow(Origin, 64))
                 {
-                    Kill();
+                    RetireDrip();
                     return;
                 }
             }
         }
-        Visible = draw && (uint) (Origin.X.Floor() - cameraX + 32) < 320 &&
-            (uint) (Origin.Y.Floor() - cameraY + 32) < 288;
+        Visible = draw;
+    }
+
+    private void RetireDrip()
+    {
+        // $02:F6A5 selects mode 4. $02:F6F1 frees the effect record on its next pass.
+        Visible = false;
+        if (slot.Address == 0) Kill();
+        else releasing = true;
     }
 
     protected override Box GetHitbox() => Box.EMPTY_BOX;

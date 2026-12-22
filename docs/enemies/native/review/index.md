@@ -126,7 +126,7 @@ See [placement and Tubamail routing](X2-SemanticPlacement.md) for the import rul
 | [IwanDeVoux](X3-IwanDeVoux.md) | Stage variant, proximity shake, both falls, debris and shared shell and core poses. | Captured animation timing and child lifetimes. |
 | [MetaCapsule](X3-MetaCapsule.md) | Mount, damage rows, spark split and wall turns, debris and drops. | Weapon link 84, event bits and special terrain. |
 | [MineTortoise](X3-MineTortoise.md) | Steering, two damage rows, mine release, terrain, drops and debris on 04 and 11. | Splash artwork, dynamic water and full replay. |
-| [MudPourer](X3-MudPourer.md) | Warning drops, growth, descent, spreading and contact. | Ride armor contact, immunity and concurrent owners. |
+| [MudPourer](X3-MudPourer.md) | Warning effects, floor probes, carry, spread and reset on 07. | Mounted contact, concurrent owners and full replay. |
 | [NotorBanger](X3-NotorBanger.md) | Object-set retention, aim, jump, terrain, cannon, smoke, ordered collisions, damage, debris and drops. | Special weapon links, retained muzzle index across slots and live timing. |
 | [SnowRider](X3-SnowRider.md) | Mounted patrol, trail, damage, slot transfer, projectile limits, terrain, freeze and fragments. | Playable Zero anchor and special terrain. |
 | [SnowRiderPilot](X3-SnowRiderPilot.md) | Ejection, shared slot, damage, landing, tracking, firing under slot pressure, contact, retirement and fragments. | Terrain edges and full-scene timing remain unverified. |
