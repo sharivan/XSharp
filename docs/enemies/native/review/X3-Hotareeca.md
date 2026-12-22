@@ -26,9 +26,26 @@ starts after the gravity update crosses the signed threshold at $3D:FEF8.
 
 The focused Hotareeca regressions cover entry timing, position and stored
 velocity, animation, both volleys, the live-shot gate, guided steering and
-lock, owner cleanup and ballistic braking. Integration validation is pending.
+lock, owner cleanup and ballistic braking.
+
+## Original projectile records
+
+$3D:FC75 reserves one of eight shared projectile records. A rejected
+request preserves the current index for the next 30-count attempt.
+$3D:FD14 initializes the shot without a movement tick. Both variants
+retain the record fractions and use receiver 02. Ballistic shots move
+before $3D:FDE3 checks the 32-pixel submission margin. A failed draw
+retires the projectile silently. $3D:FE0C permits a guided shot to turn
+back after leaving the window.
+
+The encounter writes state 04 to $1F54 on defeat at $3D:F9E4. The engine
+signals its surviving shots before removing their owner. Both handlers
+explode on defeat or lethal contact, then release the record at $3D:FE79
+on the next scan. Ordinary owner removal does not trigger the blast.
+Regressions cover failed attempts, transition from three to six shots,
+the different visibility rules, and destruction with a lost owner reference.
 
 Stage mode gating, the initial camera-relative rise, helper $1E, defeat
-sequence and room state restoration remain outside this actor. Terrain,
-combat and offscreen retirement use engine services. Exact terrain probes,
+sequence and room state restoration remain outside this actor. Terrain
+and combat use engine services. Exact terrain probes,
 weapon reactions, encounter placement and frame parity remain unverified.

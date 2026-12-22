@@ -2,6 +2,7 @@ using XSharp.Enemies.Common;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -14,13 +15,16 @@ public sealed class HotareecaProjectile : ContentEnemy, INativeProjectileContact
     public override EnemyDefinition Definition => Hotareeca.Data;
     public override bool UsesGenericController => false;
     public override int ControllerAge => elapsed;
+    public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
+    protected override bool AutomaticallyRetireOffscreen => CameraEventSlotAddress == 0;
     public OriginalGame ProjectileGame => OriginalGame.X3;
     public byte NativeProjectileId => 0x30;
     public EntityReference<Hotareeca> Owner { get; set; }
     public bool Homing { get; set; }
+    internal bool OwnerDefeated { get; set; }
 
     private int elapsed, heading, steeringTime;
-    private bool cruising, drifting;
+    private bool cruising, drifting, retiring;
 
     [Precache]
     internal static void Precache()
@@ -40,7 +44,7 @@ public sealed class HotareecaProjectile : ContentEnemy, INativeProjectileContact
         base.OnSpawn();
         elapsed = heading = 0;
         steeringTime = 60;
-        cruising = drifting = false;
+        cruising = drifting = retiring = false;
         CheckCollisionWithWorld = !Homing;
         CheckCollisionWithSolidSprites = false;
         KillOnOffscreen = true;
@@ -65,10 +69,16 @@ public sealed class HotareecaProjectile : ContentEnemy, INativeProjectileContact
 
     protected override void UpdateController()
     {
+        if (!X3ProjectileSlots.BeginPass(this, CameraEventSlotAddress, retiring)) return;
         elapsed++;
+        if (OwnerDefeated && CameraEventSlotAddress != 0)
+        {
+            Impact();
+            return;
+        }
         if (Owner?.Target is not { Alive: true, MarkedToRemove: false })
         {
-            Kill();
+            X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
             return;
         }
 
@@ -80,6 +90,7 @@ public sealed class HotareecaProjectile : ContentEnemy, INativeProjectileContact
                 cruising = true;
             else if ((steeringTime & 1) == 0 && Engine.Player is { } player)
                 Steer(Hotareeca.Aim(Origin, player.Origin));
+            Submit();
             return;
         }
 
@@ -100,10 +111,19 @@ public sealed class HotareecaProjectile : ContentEnemy, INativeProjectileContact
                 Velocity += (FixedSingle.FromSubpixels(Velocity.X > 0 ? -16 : 16), 0);
         }
         if (Landed || BlockedUp || BlockedLeft || BlockedRight)
-        {
-            OnExplode();
-            Kill();
-        }
+            Impact();
+        else
+            Submit();
+    }
+
+    private void Submit()
+    {
+        if (CameraEventSlotAddress == 0) return;
+        Visible = X3ProjectileSlots.InDrawWindow(Origin);
+        // $3D:FDE3 reads the submission flag for ballistic fire only.
+        // Guided fire at $3D:FE0C can leave the window and steer back.
+        if (!Homing && !Visible)
+            X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
     }
 
     private void Steer(int target)
@@ -142,9 +162,29 @@ public sealed class HotareecaProjectile : ContentEnemy, INativeProjectileContact
         return (heading & 16) == 0 ? value : -value;
     }
 
-    protected override void OnContactDamage(Player player)
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        X3EnemyDamage.TryReceiver02(attacker, damage, out var value) ? value : base.GetWeaponDamage(attacker, damage);
+
+    protected override void OnHurt(Sprite victim, FixedSingle damage)
     {
-        base.OnContactDamage(player);
-        Kill();
+        base.OnHurt(victim, damage);
+        if (victim is Player && damage > 0) Impact();
+    }
+
+    protected override bool OnBreak()
+    {
+        if (CameraEventSlotAddress == 0) return base.OnBreak();
+        Impact();
+        return false;
+    }
+
+    private void Impact()
+    {
+        if (retiring || MarkedToRemove) return;
+        // Both variants emit the blast now and decrement the live count
+        // on the next dispatch ($3D:FE79).
+        HitResponse = HitResponse.IGNORE;
+        OnExplode();
+        X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
     }
 }

@@ -17,8 +17,27 @@ clears the slot through `$04:EB17` and `$02:D933` on the next update.
 checks both launch scripts, facing, muzzle, velocity and position, removes
 support on the shot update and exercises both edges of each camera axis.
 These are static-source and engine regressions. Stage-preservation behavior,
-muzzle effects, weapon interactions, collision service order and live timing
+weapon-specific reactions, collision service order and live timing
 remain outside this review.
+
+## Smoke, allocation and impact
+
+$07:88A1 queues sound 58 before either allocation. $07:8A3D requests a
+small effect from $02:D859. Only success writes the muzzle table index
+to +39. $07:89F9 independently requests projectile 02 from $02:D8DE and
+uses that saved index even when smoke was refused. The managed actor
+initializes it to zero on spawn. Retention of +39 across different body
+occupants has not been verified. The stationary smoke uses the existing
+assembly 17 frames. $02:F2CE checks the same terminal flag as the moving
+trail but skips its displacement.
+
+With original slots enabled, initialization leaves the shell hidden and
+stationary for one dispatch. The 64-pixel lifetime check precedes gravity.
+The 32-pixel submission check follows movement. Receiver 02 handles X3
+weapons. $04:EB17 emits the explosion on the dispatch after impact and
+releases the slot on the following dispatch. The new regressions exercise
+both pools independently, retained coordinate fractions, smoke duration,
+the two margins and the explosion cue. Original video alignment remains open.
 
 The level importer converts bit zero into `JumpsAfterVolley`. The body
 reads this option at the end of a volley. The legacy placement reader

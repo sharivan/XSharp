@@ -7,21 +7,22 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X3;
 
-/// <summary>Small effect $10, substate $10. Group $17 selector zero at $3F:A98E.</summary>
+/// <summary>Small effect $10, stationary $00 or rising $10. Group $17 selector zero at $3F:A98E.</summary>
 public sealed class X3MovementTrail : SpriteEffect
 {
     private int age;
+    private bool stationary;
     public override bool UpdateAfterCamera => true;
     public override bool InitializeInCurrentUpdate => true;
 
     [Precache]
     internal static void Precache() { } // SpriteEffect prepares the common sheet.
 
-    internal static void Emit(Sprite source, int offsetX, int offsetY)
+    internal static bool Emit(Sprite source, int offsetX, int offsetY, bool stationary = false)
     {
-        if (Engine.Entities.Count >= Consts.MAX_ENTITIES) return;
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES) return false;
         var pool = Engine.UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40) : null;
-        if (pool is { Pool.HasFree: false } || !Engine.Entities.TryCreate<X3MovementTrail>(out var reference)) return;
+        if (pool is { Pool.HasFree: false } || !Engine.Entities.TryCreate<X3MovementTrail>(out var reference)) return false;
         var trail = reference.Target;
         var origin = source.Origin.RoundToFloor() + (offsetX, offsetY);
         if (pool != null)
@@ -30,9 +31,11 @@ public sealed class X3MovementTrail : SpriteEffect
                 throw new InvalidOperationException("Movement trail slot allocation changed.");
             origin = slot.ApplyFractions(origin);
         }
+        trail.stationary = stationary;
         trail.Layer = source.Layer;
         trail.Origin = origin;
         trail.Spawn();
+        return true;
     }
 
     protected override void OnCreate()
@@ -49,7 +52,7 @@ public sealed class X3MovementTrail : SpriteEffect
         CheckCollisionWithSolidSprites = KillOnOffscreen = false;
         CanGoOutOfMapBounds = true;
         MirrorAnimationFromDirection = false;
-        Velocity = (0, FixedSingle.FromSubpixels(-192));
+        Velocity = stationary ? Vector.NULL_VECTOR : (0, FixedSingle.FromSubpixels(-192));
         age = 0;
         Animating = Visible = false;
     }
@@ -57,7 +60,7 @@ public sealed class X3MovementTrail : SpriteEffect
     protected override void OnThink()
     {
         base.OnThink();
-        // $02:F35B reads the previous end marker before moving.
+        // $02:F2CE and $02:F35B read the previous end marker before advancing.
         if (age == 24)
         {
             Kill();

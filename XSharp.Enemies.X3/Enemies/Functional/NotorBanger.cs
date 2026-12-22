@@ -1,7 +1,11 @@
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Weapons;
+using XSharp.Math.Fixed;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Serialization;
@@ -33,14 +37,16 @@ public sealed class NotorBanger : OriginalAnimatedEnemy, IX3LegacyPlacement
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+        Engine.CallPrecacheAction<NotorBangerShot>();
+        Engine.CallPrecacheAction<X3MovementTrail>();
     }
 
-    private byte mode, jumpPhase, timer, shots, distanceKind;
+    private byte mode, jumpPhase, timer, shots, distanceKind, muzzleIndex;
     private bool fired;
     private short vx, vy;
     protected override void InitializeOriginalControl()
     {
-        mode = jumpPhase = distanceKind = shots = 0;
+        mode = jumpPhase = distanceKind = shots = muzzleIndex = 0;
         timer = 30;
         fired = false;
         vx = vy = 0;
@@ -186,12 +192,16 @@ public sealed class NotorBanger : OriginalAnimatedEnemy, IX3LegacyPlacement
     private void FireNativeShot()
     {
         PlayNativeSound(0x58, "Notor Banger shot", deduplicate: false); // $0788A1.
-        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
-            return;
         var data = Definition.Art.OriginalAnimation;
         int index = ((Direction == Direction.RIGHT ? 2 : 0) + distanceKind) * 4;
-        NotorBangerShot shot = Engine.Entities.Create<NotorBangerShot>();
-        shot.Origin = Origin + ((short) data.Read(0x06BCE7 + index, false), (short) data.Read(0x06BCE9 + index, false));
+        // $07:8A3D writes +39 only after the independent smoke allocation.
+        // $07:89F9 still attempts the cannon shot when the effect pool is full.
+        if (X3MovementTrail.Emit(this, (short) data.Read(0x06BCE7 + index, false),
+            (short) data.Read(0x06BCE9 + index, false), stationary: true))
+            muzzleIndex = (byte) index;
+        if (Engine.UseOriginalObjectSlots) index = muzzleIndex;
+        var muzzle = Origin + ((short) data.Read(0x06BCE7 + index, false), (short) data.Read(0x06BCE9 + index, false));
+        if (!X3ProjectileSlots.TryCreate(muzzle, out NotorBangerShot shot)) return;
         shot.LaunchX = (short) data.Read(0x06D13D + index, false);
         shot.LaunchY = (short) data.Read(0x06D13F + index, false);
         shot.Facing = Direction;
@@ -212,8 +222,11 @@ public sealed class NotorBanger : OriginalAnimatedEnemy, IX3LegacyPlacement
 }
 
 /// <summary>Native enemy-projectile 02 ($04:EA85..EB25), using the four original launch vectors.</summary>
-internal sealed class NotorBangerShot : OriginalAnimatedEnemy
+internal sealed class NotorBangerShot : OriginalAnimatedEnemy, INativeProjectileContact
 {
+    public OriginalGame ProjectileGame => OriginalGame.X3;
+    public byte NativeProjectileId => 2;
+    public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
     public NotorBangerShot()
     {
     }
@@ -231,7 +244,7 @@ internal sealed class NotorBangerShot : OriginalAnimatedEnemy
         get; set;
     }
     private short vy;
-    private bool retiring;
+    private bool retiring, pendingExplosion;
     [Precache]
     internal static void Precache()
     {
@@ -241,7 +254,9 @@ internal sealed class NotorBangerShot : OriginalAnimatedEnemy
         Health = 1;
         ContactDamage = 2;
         vy = LaunchY;
-        retiring = false;
+        retiring = pendingExplosion = false;
+        if (CameraEventSlotAddress != 0)
+            Velocity = (FixedSingle.FromSubpixels(LaunchX), FixedSingle.FromSubpixels(-LaunchY));
         KillOnOffscreen = false;
         Direction = Facing;
         CheckCollisionWithWorld = true;
@@ -252,25 +267,28 @@ internal sealed class NotorBangerShot : OriginalAnimatedEnemy
     {
         // $04:EAE6 tests the projectile origin before gravity. An out-of-range
         // projectile takes the silent $04:EB17 -> $02:D933 path on the next tick.
-        if (retiring)
+        if (!X3ProjectileSlots.BeginPass(this, CameraEventSlotAddress, retiring)) return;
+        if (pendingExplosion)
         {
-            Kill();
+            // $04:EB17 queues the blast on the first death pass and frees on the second.
+            OnExplode();
+            retiring = true;
             return;
         }
-        int x = Origin.X.Floor() - Engine.Camera.Left.Floor();
-        int y = Origin.Y.Floor() - Engine.Camera.Top.Floor();
-        if (x is < -64 or >= 320 || y is < -64 or >= 288)
+        bool native = CameraEventSlotAddress != 0;
+        bool inRange = native ? X3ProjectileSlots.InDrawWindow(Origin, 64) : X3WeaponArea.Contains(Origin, Engine.Camera, 64);
+        if (!inRange)
         {
             retiring = true;
+            Visible = CheckTouchingEntities = false;
             return;
         }
         vy -= 0x40;
         MoveOriginal(LaunchX, vy);
         if (Landed || BlockedUp || BlockedLeft || BlockedRight)
-        {
-            OnExplode();
-            Kill();
-        }
+            Impact();
+        else if (native)
+            Visible = X3ProjectileSlots.InDrawWindow(Origin);
     }
     protected override Box GetHitbox()
     {
@@ -282,10 +300,34 @@ internal sealed class NotorBangerShot : OriginalAnimatedEnemy
         return GetHitbox();
     }
 
-    protected override void OnContactDamage(Player player)
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        X3EnemyDamage.TryReceiver02(attacker, damage, out var value) ? value : base.GetWeaponDamage(attacker, damage);
+
+    protected override void OnHurt(Sprite victim, FixedSingle damage)
     {
-        base.OnContactDamage(player);
-        OnExplode();
-        Kill();
+        base.OnHurt(victim, damage);
+        if (victim is Player && damage > 0) Impact();
     }
+
+    protected override bool OnBreak()
+    {
+        if (CameraEventSlotAddress == 0) return base.OnBreak();
+        Impact();
+        return false;
+    }
+
+    private void Impact()
+    {
+        if (CameraEventSlotAddress == 0)
+        {
+            OnExplode();
+            Kill();
+            return;
+        }
+        pendingExplosion = true;
+        HitResponse = HitResponse.IGNORE;
+        Visible = CheckTouchingEntities = false;
+    }
+
+    protected override void DropItems() { }
 }

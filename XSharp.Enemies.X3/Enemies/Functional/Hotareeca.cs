@@ -33,6 +33,7 @@ public sealed class Hotareeca : ContentEnemy
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+        Engine.CallPrecacheAction<HotareecaProjectile>();
     }
 
     protected override void OnCreate()
@@ -248,19 +249,25 @@ public sealed class Hotareeca : ContentEnemy
 
     protected override void Fire(Vector target)
     {
-        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
-            return;
-
         // $3D:FC75 increments the burst index only for an allocated slot.
-        HotareecaProjectile shot = Engine.Entities.Create<HotareecaProjectile>();
+        if (!X3ProjectileSlots.TryCreate(Origin + (0, -56), out HotareecaProjectile shot)) return;
         shot.Owner = Engine.Entities.GetReferenceTo(this);
         shot.Homing = homing;
-        shot.Origin = Origin + (0, -56);
         ReadOnlySpan<int> spread = [512, 384, 256, -256, -384, -512];
         shot.LaunchVelocity = new Vector(FixedSingle.FromSubpixels(homing ? 0 : spread[fired]), -2);
         shot.Spawn();
         projectiles.Add(Engine.Entities.GetReferenceTo(shot));
         fired++;
+    }
+
+    protected override void OnBroke()
+    {
+        // $3D:F9E4 writes room state 04. Keep this signal beyond owner removal
+        // without treating an ordinary despawn as a defeated encounter.
+        foreach (var reference in projectiles)
+            if (reference.Target is { MarkedToRemove: false } shot && shot.Owner?.Target == this)
+                shot.OwnerDefeated = true;
+        base.OnBroke();
     }
 
     protected override void OnTakeDamagePost(Sprite attacker, FixedSingle damage)

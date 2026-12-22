@@ -3,6 +3,7 @@ using XSharp.Enemies.X3;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Sound;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
@@ -11,7 +12,108 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
-    private static void TickNotorBanger(ContentEnemy actor)
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(1, false)]
+    [InlineData(1, true)]
+    public void NotorBangerSmokeAndCannonUseIndependentSlots(int free, bool fullEffects)
+    {
+        var body = PrepareNotorBangerLaunch(80, 192);
+        var pool = EnableX3ProjectileSlots(free);
+        var effects = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        if (fullEffects)
+            for (int i = 0; i < 40; i++) Assert.True(effects.TryAllocate(1000 + i, out _));
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
+        TickNotorBanger(body);
+        Assert.Equal(0x58, Assert.Single(cues).Command);
+        Assert.Equal(0, pool.FreeCount);
+        CompleteSpawns();
+        if (fullEffects)
+            Assert.Empty(engine.Entities.OfType<X3MovementTrail>());
+        else
+        {
+            var puff = Assert.Single(engine.Entities.OfType<X3MovementTrail>());
+            var start = body.PixelOrigin + (16, -25);
+            Assert.Equal(start, puff.Origin);
+            for (int i = 0; i < 24; i++) TickNotorBanger(puff);
+            Assert.Equal(start, puff.Origin);
+            Assert.Equal(20, puff.CurrentAnimation.CurrentFrame);
+            Assert.Equal(39, effects.FreeCount);
+            TickNotorBanger(puff);
+            Assert.Equal(40, effects.FreeCount);
+        }
+        if (free == 0)
+        {
+            Assert.Single(engine.Entities.OfType<ContentEnemy>());
+            return;
+        }
+        var shot = Assert.Single(engine.Entities.OfType<ContentEnemy>(), e => e != body);
+        var id = Assert.IsAssignableFrom<INativeProjectileContact>(shot);
+        Assert.Equal(2, id.NativeProjectileId);
+        int sign = fullEffects ? -1 : 1;
+        var origin = body.PixelOrigin + (16 * sign + 0.25, -24.25);
+        Assert.Equal(-93, shot.ControllerPriority);
+        TickNotorBanger(shot);
+        Assert.False(shot.Visible);
+        Assert.Equal(origin, shot.Origin);
+        Assert.Equal(new Vector(3 * sign, -3), shot.Velocity);
+        TickNotorBanger(shot);
+        Assert.True(shot.Visible);
+        Assert.Equal(12, shot.CurrentAnimation.CurrentFrame);
+        Assert.Equal(origin + (3 * sign, -2.75), shot.Origin);
+    }
+
+    [Fact]
+    public void NotorBangerShotHidesOutsideDrawMarginButRetiresOnlyOutsideLifetimeMargin()
+    {
+        var body = PrepareNotorBangerLaunch(100);
+        var pool = EnableX3ProjectileSlots(1);
+        TickNotorBanger(body);
+        CompleteSpawns();
+        var shot = Assert.Single(engine.Entities.OfType<ContentEnemy>(), e => e != body);
+        TickNotorBanger(shot);
+        var edge = engine.WorldCameraLeftTop + (317, 100);
+        shot.Origin = edge;
+        TickNotorBanger(shot);
+        Assert.False(shot.Visible);
+        Assert.Equal(edge + (3, -2.75), shot.Origin);
+        TickNotorBanger(shot);
+        Assert.Equal(edge + (3, -2.75), shot.Origin);
+        Assert.False(shot.MarkedToRemove);
+        Assert.Equal(0, pool.FreeCount);
+        TickNotorBanger(shot);
+        Assert.True(shot.MarkedToRemove);
+        Assert.Equal(1, pool.FreeCount);
+    }
+
+    [Fact]
+    public void NotorBangerShotUsesReceiver02AndDefersExplosionThenReleasesOnTheNextPass()
+    {
+        var body = PrepareNotorBangerLaunch(100);
+        var pool = EnableX3ProjectileSlots(1);
+        PrepareEnemyExplosion();
+        TickNotorBanger(body);
+        CompleteSpawns();
+        var shot = Assert.Single(engine.Entities.OfType<ContentEnemy>(), e => e != body);
+        TickNotorBanger(shot);
+        TickNotorBanger(shot);
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
+        Assert.Equal((FixedSingle) 9, shot.ResolvePersistentWeaponDamage(new Receiver02Shot(
+            XSharp.Engine.Content.OriginalGame.X3, 3, true), 1));
+        body.Hurt(shot, 1);
+        Assert.Empty(cues);
+        Assert.False(shot.MarkedToRemove);
+        TickNotorBanger(shot);
+        Assert.Equal(0x23, Assert.Single(cues).Command);
+        Assert.Equal(0, pool.FreeCount);
+        TickNotorBanger(shot);
+        Assert.Single(cues);
+        Assert.Equal(1, pool.FreeCount);
+    }
+
+    private static void TickNotorBanger(Sprite actor)
     {
         actor.PreThink();
         actor.DoFrame();

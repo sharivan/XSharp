@@ -2,6 +2,7 @@ using XSharp.Enemies.X3;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Sound;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
@@ -10,6 +11,122 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    [Fact]
+    public void HotareecaFailedAttemptRetriesAfterThirtyAndDoesNotAdvanceTheBurst()
+    {
+        Target();
+        var body = SpawnHotareeca();
+        body.KillOnOffscreen = false;
+        var pool = EnableX3ProjectileSlots(0);
+        RunHotareeca(body, 91);
+        Assert.Empty(engine.Entities.OfType<HotareecaProjectile>());
+        pool.Release(2000, (0.25, 0.75));
+        for (int i = 0; i < 3; i++)
+        {
+            RunHotareeca(body, 29);
+            Assert.DoesNotContain(engine.Entities.OfType<HotareecaProjectile>(), s => s.Spawning);
+            RunHotareeca(body, 1);
+            var shot = Assert.Single(engine.Entities.OfType<HotareecaProjectile>(), s => s.Spawning);
+            Assert.True(shot.Homing);
+            CompleteSpawns();
+            Assert.Equal(0, pool.FreeCount);
+            Assert.Equal(-100, shot.ControllerPriority);
+            var muzzle = body.PixelOrigin + (0.25, -55.25);
+            RunHotareeca(shot, 1);
+            Assert.False(shot.Visible);
+            Assert.Equal(0, shot.ControllerAge);
+            Assert.Equal(muzzle, shot.Origin);
+            Assert.Equal(22, shot.CurrentAnimation.CurrentFrame);
+            RunHotareeca(shot, 1);
+            Assert.Equal(muzzle + (0, -2), shot.Origin);
+            shot.Kill();
+        }
+        RunHotareeca(body, 61);
+        var ballistic = Assert.Single(engine.Entities.OfType<HotareecaProjectile>(), s => s.Spawning);
+        CompleteSpawns();
+        Assert.False(ballistic.Homing);
+        Assert.Equal(new Vector(2, -2), ballistic.Velocity);
+        Assert.Equal(24, ballistic.CurrentAnimation.CurrentFrame);
+        Assert.Equal(0, pool.FreeCount);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void HotareecaOnlyBallisticShotsRetireWhenTheyLeaveTheDrawMargin(bool guided)
+    {
+        var body = SpawnHotareeca();
+        var pool = EnableX3ProjectileSlots(1);
+        for (int i = 0; i < (guided ? 1 : 4); i++)
+        {
+            RunHotareeca(body, i switch { 0 => 91, 3 => 61, _ => 30 });
+            CompleteSpawns();
+            var shot = Assert.Single(engine.Entities.OfType<HotareecaProjectile>(), s => !s.MarkedToRemove);
+            if (shot.Homing != guided)
+            {
+                shot.Kill();
+                continue;
+            }
+            RunHotareeca(shot, 1);
+            var start = engine.WorldCameraLeftTop + (287, 100);
+            shot.Origin = guided ? start + (2, 0) : start;
+            RunHotareeca(shot, 1);
+            Assert.False(shot.Visible);
+            Assert.Equal(start + (2, guided ? -2 : -1.75), shot.Origin);
+            Assert.Equal(0, pool.FreeCount);
+            RunHotareeca(shot, 1);
+            Assert.Equal(!guided, shot.MarkedToRemove);
+            Assert.Equal(guided ? 0 : 1, pool.FreeCount);
+            if (!guided) return;
+            shot.Origin = engine.WorldCameraLeftTop + (120, 100);
+            RunHotareeca(shot, 1);
+            Assert.True(shot.Visible);
+            body.Kill();
+            RunHotareeca(shot, 1);
+            Assert.Equal(0, pool.FreeCount);
+            RunHotareeca(shot, 1);
+            Assert.Equal(1, pool.FreeCount);
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void HotareecaNativeShotExplodesOnceBeforeReleaseOnDefeatOrLethalHit(bool defeat)
+    {
+        var body = SpawnHotareeca();
+        var pool = EnableX3ProjectileSlots(1);
+        PrepareEnemyExplosion();
+        body.SmallAmmoDropOdd = body.SmallHealthDropOdd = 0;
+        body.NothingDropOdd = 100;
+        RunHotareeca(body, 91);
+        CompleteSpawns();
+        var shot = Assert.Single(engine.Entities.OfType<HotareecaProjectile>());
+        RunHotareeca(shot, 2);
+        Assert.Equal((FixedSingle) 9, shot.ResolvePersistentWeaponDamage(new Receiver02Shot(
+            XSharp.Engine.Content.OriginalGame.X3, 3, true), 1));
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
+        if (defeat)
+        {
+            body.Break();
+            cues.Clear();
+            // The owner reference may already be gone by the next shot scan.
+            shot.Owner = null;
+            RunHotareeca(shot, 1);
+        }
+        else
+            body.Hurt(shot, 3);
+        Assert.Equal(0x23, Assert.Single(cues).Command);
+        Assert.False(shot.MarkedToRemove);
+        Assert.False(shot.CheckTouchingEntities);
+        Assert.Equal(0, pool.FreeCount);
+        RunHotareeca(shot, 1);
+        Assert.True(shot.MarkedToRemove);
+        Assert.Single(cues);
+        Assert.Equal(1, pool.FreeCount);
+    }
+
     private Hotareeca SpawnHotareeca()
     {
         Prepare(typeof(Hotareeca));

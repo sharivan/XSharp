@@ -67,7 +67,7 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         foreach (Type child in EntityAssetDependencies.For(actorType))
             if (child.Assembly == actorType.Assembly)
                 prepared.TryAdd(child.AssemblyQualifiedName!, new(child) { Called = true });
-        if (actorType == typeof(XSharp.Enemies.X3.SnowRider))
+        if (actorType == typeof(XSharp.Enemies.X3.SnowRider) || actorType == typeof(XSharp.Enemies.X3.NotorBanger))
             PrepareFacingSprite<XSharp.Enemies.X3.X3MovementTrail>("X Effects", "WallSlideEffect", 23);
         if (actorType == typeof(XSharp.Enemies.X3.Hangerter) &&
             !prepared.ContainsKey(typeof(XSharp.Engine.Entities.Objects.ChimeraRideArmor).AssemblyQualifiedName!))
@@ -800,10 +800,11 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         }
         // Native approaches, reloads and windups are actor-specific, rather than
         // the old generic brain's universal 24-update attack timer.
-        // The armor receiver and the carrier mount exist before any attack.
-        // Require the actual bullet or payload even if a helper already spawned.
+        // Require the actual bullet or payload even if an attachment or
+        // muzzle puff was allocated first.
         bool IsAttack(Sprite candidate) => candidate != enemy &&
-            candidate is not (Player or XSharp.Enemies.X3.GansekiCarrierAttachment or XSharp.Enemies.X3.VictoroidArmor);
+            candidate is not (Player or XSharp.Enemies.X3.GansekiCarrierAttachment or
+                XSharp.Enemies.X3.VictoroidArmor or XSharp.Enemies.X3.X3MovementTrail);
         for (int i = 0; i < 360 && !engine.Entities.OfType<Sprite>().Any(IsAttack); i++)
         {
             enemy.PreThink();
@@ -811,6 +812,8 @@ public partial class CommonEnemyIntegrationTests : IDisposable
             enemy.PostThink();
         }
         var emitted = engine.Entities.OfType<Sprite>().Where(IsAttack).ToArray();
+        if (enemy is XSharp.Enemies.X3.NotorBanger)
+            Assert.Equal(2, Assert.IsAssignableFrom<INativeProjectileContact>(Assert.Single(emitted)).NativeProjectileId);
         Assert.True(emitted.Length != 0, $"{type.Name} did not emit: origin={enemy.Origin}, landed={enemy.Landed}, velocity={enemy.Velocity}, " +
             string.Join(", ", type.GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)
                 .Where(field => field.FieldType.IsPrimitive || field.FieldType.IsEnum).Select(field => $"{field.Name}={field.GetValue(enemy)}")));

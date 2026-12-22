@@ -12,7 +12,7 @@ overlapping file offsets once per game. Results include code and data.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | X1 | 1,075 | 1,064 | 277 | 94,837 | 1,572,864 | 6.030% |
 | X2 | 1,280 | 1,208 | 277 | 78,543 | 1,572,864 | 4.994% |
-| X3 | 341 | 341 | 15 | 35,950 | 2,097,152 | 1.714% |
+| X3 | 369 | 369 | 15 | 37,428 | 2,097,152 | 1.785% |
 
 The Studio input covers top-level `symbols` arrays in the three games'
 Research JSON directories. Only entries with SHA-256 contribute bytes.
