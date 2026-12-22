@@ -3,6 +3,23 @@
   "method": "tools/Export-NativeSoundEvidence.py; revision and queue-target validation",
   "mappings": [
     {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 28,
+      "name": "Bee Blader Rotor",
+      "calls": [
+        {
+          "address": "82F470",
+          "target": "8088A2",
+          "spanStart": "82F460",
+          "bytes": "8082B010E60BA50BC906D008640BA91C22A28880A6017C79",
+          "sha256": "42A30E8BFDC3066FDC63C63D2E751C2C87D54859629EA2D85C2A819674396E6D"
+        }
+      ],
+      "evidenceNotes": "X1 USA 1.0 queues 1C at 82F470. In USA Rev 1, 82F465 checks previous-position visibility, 82F475 loads 1C and 82F477 calls 8088A2. The rotor requests the sound every sixth eligible small-effect update."
+    },
+    {
       "game": "X3",
       "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "context": "Common",
@@ -535,6 +552,13 @@
           "spanStart": "87C72B",
           "bytes": "8527A90022078F84226E8082B006A92322A28880C220A9F5",
           "sha256": "5ED5D006289E7CBC8AB02A84F881A7FF39E51894925641CABC190802F841A60F"
+        },
+        {
+          "address": "87BD62",
+          "target": "8088A2",
+          "spanStart": "87BD52",
+          "bytes": "84293F00186D2E008D02008508A9230022A288805A2262A4",
+          "sha256": "5F10D0C1480F489A11993FE37EECEA5EB843CAA2A048069F08A76977BC32CE39"
         }
       ]
     },

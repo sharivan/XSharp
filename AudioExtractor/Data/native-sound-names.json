@@ -4,8 +4,8 @@
     "Context": "Common",
     "Command": 28,
     "Name": "Bee Blader Rotor",
-    "Evidence": "82F465;82F475;8088A2",
-    "EvidenceNotes": "X1 USA Rev 1. The rotor requests 1C every sixth eligible small-effect update. The visibility gate reads the previous position."
+    "Evidence": "82F470",
+    "EvidenceNotes": "X1 USA 1.0 queues 1C at 82F470. In USA Rev 1, 82F465 checks previous-position visibility, 82F475 loads 1C and 82F477 calls 8088A2. The rotor requests the sound every sixth eligible small-effect update."
   },
   {
     "Game": "X3",

@@ -38,6 +38,11 @@ class SoundTableEvidenceTests(unittest.TestCase):
                 for row in table_rows:
                     for evidence in row["dataEvidence"]:
                         self.assertEqual(row["command"], bytes.fromhex(evidence["bytes"])[evidence["commandOffset"]])
+                rotor = next(row for row in mappings if row["game"] == "X1" and row["name"] == "Bee Blader Rotor")
+                self.assertEqual(0x1C, rotor["command"])
+                call, = rotor["calls"]
+                self.assertEqual(("82F470", "8088A2"), (call["address"], call["target"]))
+                self.assertEqual("A91C22A28880", call["bytes"][28:40])
                 jump = next(row for row in mappings if row["game"] == "X1" and row["command"] == 6)
                 self.assertEqual(["818495", "818725"], [call["address"] for call in jump["calls"]])
                 dash = next(row for row in mappings if row["game"] == "X1" and row["command"] == 8)
