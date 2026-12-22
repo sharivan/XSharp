@@ -66,6 +66,16 @@ internal sealed class PararoidS38Junk : Entity
         UpdateBodyPose(body);
     }
 
+    protected override void OnDeath()
+    {
+        // Detachment can run after the component pass. Retire the assembly
+        // before the factory invalidates the chassis reference at frame end.
+        foreach (var components in Engine.Entities.OfType<PararoidS38Components>()
+            .Where(actor => actor.Chassis?.Target == this).ToArray())
+            components.Kill();
+        base.OnDeath();
+    }
+
     private void UpdateBodyPose(PararoidS38 body)
     {
         var scripts = PararoidS38.Data.Art.OriginalAnimation;

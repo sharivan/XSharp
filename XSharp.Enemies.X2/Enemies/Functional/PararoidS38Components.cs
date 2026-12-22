@@ -30,16 +30,22 @@ internal sealed class PararoidS38Components : Entity
 
     internal void Advance(Vector origin, Direction facing, byte pose)
     {
+        if (Chassis?.Target?.Body?.Target is not { MarkedToRemove: false } body)
+        {
+            Kill();
+            return;
+        }
         cursor = (cursor + 1) & 3;
         history[cursor] = origin.RoundToFloor();
         foreach (var reference in pieces)
         {
-            var part = reference.Target;
+            if (reference?.Target is not { MarkedToRemove: false } part)
+                continue;
             part.Motion.Advance(history[(cursor + 3) & 3], pose, pose != previousPose);
             part.Direction = facing;
             part.Sync();
         }
-        var receiver = Chassis.Target.Body.Target.Armor;
+        bool active = body.Armor is not { } receiver || receiver.Health > 0;
         foreach (byte subtype in LimbSubtypes)
         {
             var limb = Engine.Entities.OfType<PararoidS38Limb>()
@@ -55,7 +61,7 @@ internal sealed class PararoidS38Components : Entity
             {
                 limb.Motion.Advance(history[(cursor + 2) & 3], pose, pose != previousPose);
                 limb.Direction = facing;
-                limb.SetContactEnabled(receiver == null || receiver.Health > 0);
+                limb.SetContactEnabled(active);
                 limb.Sync();
             }
         }
@@ -68,7 +74,7 @@ internal sealed class PararoidS38Components : Entity
             center.Initialize(this, origin);
             center.Spawn();
         }
-        center?.Advance(origin, facing, pose);
+        center?.Advance(origin, facing, pose, active);
     }
 
     protected override void OnSpawn()
@@ -81,14 +87,14 @@ internal sealed class PararoidS38Components : Entity
     protected override void OnThink()
     {
         base.OnThink();
-        if (!Chassis.Target.Alive || Chassis.Target.MarkedToRemove)
+        if (Chassis?.Target is not { Alive: true, MarkedToRemove: false })
             Kill();
     }
 
     protected override void OnDeath()
     {
         foreach (var piece in pieces)
-            piece.Target.Kill();
+            piece?.Target?.Kill();
         foreach (var limb in Engine.Entities.OfType<PararoidS38Limb>()
             .Where(actor => actor.Components.Target == this).ToArray())
             limb.Kill();

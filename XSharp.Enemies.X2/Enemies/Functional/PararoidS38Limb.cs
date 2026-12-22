@@ -53,7 +53,7 @@ internal sealed class PararoidS38Limb : Enemy
     protected override void OnThink()
     {
         base.OnThink();
-        if (!Components.Target.Alive || Components.Target.MarkedToRemove)
+        if (Components?.Target is not { Alive: true, MarkedToRemove: false })
             Kill();
     }
 

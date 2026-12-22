@@ -47,14 +47,13 @@ internal sealed class PararoidS38CenterVisual : Sprite
         Sync();
     }
 
-    internal void Advance(Vector origin, Direction facing, byte pose)
+    internal void Advance(Vector origin, Direction facing, byte pose, bool active)
     {
         motion.Advance(origin, pose, pose != previousPose);
         previousPose = pose;
         Direction = facing;
         Sync();
-        var receiver = Components.Target.Chassis.Target.Body.Target.Armor;
-        Visible = receiver == null || receiver.Health > 0;
+        Visible = active;
     }
 
     private void Sync()
@@ -67,7 +66,7 @@ internal sealed class PararoidS38CenterVisual : Sprite
     protected override void OnThink()
     {
         base.OnThink();
-        if (!Components.Target.Alive || Components.Target.MarkedToRemove)
+        if (Components?.Target is not { Alive: true, MarkedToRemove: false })
             Kill();
     }
 

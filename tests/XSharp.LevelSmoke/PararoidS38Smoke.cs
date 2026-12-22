@@ -86,7 +86,21 @@ internal static class PararoidS38Smoke
             combatCues.Any(r => r is { Command: 0x32, Context: "Song-12" }),
             "The linked chassis did not play cached native takeoff and landing voices.");
 
-        attached.Health = 0;
+        // Cover the first assembly separately from the underground encounter.
+        // Return to the same attached state for the existing defeat trace.
+        using var attachedState = new MemoryStream();
+        using (var writer = new BinaryWriter(attachedState, Encoding.UTF8, leaveOpen: true))
+            engine.Serialize(writer);
+        var firstReceiver = engine.Entities.OfType<XSharp.Engine.Entities.Enemies.Enemy>()
+            .Single(actor => actor.Alive && actor.GetType().Name == "PararoidS38Armor");
+        engine.Player.Hurt(firstReceiver, firstReceiver.Health);
+        CheckDetachment();
+        BaseEngine.RunSingleFrame();
+        Require(Body().Alive && !Body().Invincible, "The first free body did not survive chassis cleanup.");
+        attachedState.Position = 0;
+        using (var reader = new BinaryReader(attachedState, Encoding.UTF8, leaveOpen: true))
+            engine.Deserialize(reader);
+        Body().Health = 0;
         int firstBlast = requests.Count;
         for (int i = 0; i < 100; i++)
             BaseEngine.RunSingleFrame();
@@ -285,11 +299,15 @@ internal static class PararoidS38Smoke
         {
             for (int i = 0; i < 224; i++)
                 BaseEngine.RunSingleFrame();
-            Require(Body().Invincible, "Gate E0 must dispatch the release for the next update.");
+            Require(Body().Invincible && engine.Entities.Count(actor => actor.Alive && actor.GetType().Name is
+                "PararoidS38Part" or "PararoidS38CenterVisual" or "PararoidS38Limb") == 5,
+                "Gate E0 must retain the five linked pieces until the next update.");
             BaseEngine.RunSingleFrame();
             Require(!Body().Invincible && Body().Health == 36 &&
-                !engine.Entities.Any(actor => actor.Alive && actor.GetType().Name == "PararoidS38Junk"),
-                "The E0 gate did not remove the linked chassis and expose the saved body.");
+                !engine.Entities.Any(actor => (actor.Alive || actor.Spawning) && actor.GetType().Name is
+                    "PararoidS38Junk" or "PararoidS38Components" or "PararoidS38Part" or
+                    "PararoidS38CenterVisual" or "PararoidS38Limb"),
+                "The E0 gate left a chassis component active or failed to expose the saved body.");
         }
 
         (XSharp.Math.Fixed.Geometry.Vector[] Positions, string[] Components) ObserveSecondEncounter()
