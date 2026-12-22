@@ -95,7 +95,7 @@ public sealed class NativeX3Buster : X3BusterWeapon
         KillOnOffscreen = false;
         if (!suppliedOrigin)
         {
-            if (PlayerOwner.TryGetAirborneGunOrigin(Direction, out Vector gun) ||
+            if (PlayerOwner.TryGetMotionGunOrigin(Direction, out Vector gun) ||
                 X3BusterControl.TryGunOrigin(PlayerOwner.RequestedPhysicsOrigin, PlayerImage, Direction == Direction.RIGHT, out gun))
                 Origin = WithSlotFractions(gun);
         }
@@ -116,7 +116,7 @@ public sealed class NativeX3Buster : X3BusterWeapon
         base.OnThink();
         if (FrameCounter != 0)
         {
-            Vector? sharedGun=PlayerOwner.TryGetAirborneGunOrigin(Direction,out Vector gun)?gun:null;
+            Vector? sharedGun = PlayerOwner.TryGetMotionGunOrigin(Direction, out Vector gun) ? gun : null;
             control.Step(PlayerOwner.RequestedPhysicsOrigin, PlayerImage, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(),sharedGun);
             if (WeaponId == 3 && control.Alive && control.OriginalState.Routine == 2 && Engine.FrameCounter > SpawnFrame &&
                 X3BusterTrailControl.ShouldEmit(unchecked((byte) Engine.FrameCounter)))

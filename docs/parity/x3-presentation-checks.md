@@ -111,6 +111,37 @@ use a registered buster factory to avoid creating audio or weapon
 entities. These checks do not establish final GPU output or whole-movie
 parity.
 
+### X3 horizontal dash weapon attachment
+
+In the US release, $01:8BA0 reads $09EF & $7F to look up the gun
+for the current image. The ordinary player branch ($0A8E = 0) uses
+$39:9000 and $39:9064. The held Tornado Fang uses the same image
+at $01:BF62 with tables $39:90A0 and $39:9104. Both routines write
+integer positions to the weapon record at +05 and +08, retaining
+the fractional bytes at +04 and +07. Right-facing offsets in pixels
+are relative to the integer player origin. Facing left negates X only.
+
+| Image | Ordinary gun (X, Y) | Held drill (X, Y) | Drill pose |
+| --- | --- | --- | --- |
+| 57 | +30, -4 | +28, -3 | 12 |
+| 58 | +30, -4 | +28, -3 | 12 |
+| 59 | +33, +1 | +34, +2 | 12 |
+
+In `Fixtures/Armor/x3-dash-buster.csv`, frame 3631 records image 59
+and weapon 6. The player integer coordinates (2670, 1199) and shot
+(2703, 1200) confirm the sustained offset. The firing row uses images
+57–59 paired with plain images 54–56. The latter have no gun entry.
+
+XSharp keeps the airborne dash in the falling physics state. The
+weapon pass must use the horizontal animation clock, including the
+outgoing pose on release and the first recovery update. Using the fall
+pose (34) in place of 59 moves the shot 11 pixels inward and 10 upward.
+`X3WeaponLaunchTests.cs` exercises the engine dispatch with retained
+slot fractions. The other profile fallback for the held Frost Shield
+remains available when X3 boots are equipped separately.
+
+### Damage and atlas boundaries
+
 The damage row in X[small].png uses X2 coordinates. X.png has different
 horizontal gutters in the X1 and X3 panels. DamagePosesKeepConnectedPixelsWithinEveryArmorCrop
 checks the boundary of ten poses for each of four parts and three games.

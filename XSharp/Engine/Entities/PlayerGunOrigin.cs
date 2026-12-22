@@ -5,13 +5,19 @@ namespace XSharp.Engine.Entities;
 
 public partial class Player
 {
-    /// <summary>The shared X atlas uses X2's air gun poses. Choose the visible
-    /// firing pose, not a fixed offset from the gameplay collision rectangle.
-    /// Custom sprite sheets retain their existing attachment policy.</summary>
-    internal bool TryGetAirborneGunOrigin(Direction direction,out Vector gun)
+    // $01:8BA0 and $01:BF62 sample the same player image after movement.
+    // A reservation can precede the switch from the plain to the firing row.
+    private byte? X3DashGunImage => HorizontalDashPresentation is { Game: OriginalGame.X3 } dash
+        ? (byte)(dash.Image < 57 ? dash.Image + 3 : dash.Image)
+        : null;
+
+    internal bool TryGetMotionGunOrigin(Direction direction, out Vector gun)
     {
-        gun=default;
-        if(!Engine.PlayerProfile.UsesLegacyVisualProjection||ArmorAirDashUsesDashPose)return false;
+        gun = default;
+        if (!Engine.PlayerProfile.UsesLegacyVisualProjection) return false;
+        if (X3DashGunImage is byte dash)
+            return Players.X3BusterControl.TryGunOrigin(ArmAttachmentOrigin, dash, direction == Direction.RIGHT, out gun);
+        if (ArmorAirDashUsesDashPose) return false;
         // $01:8BA0 uses the firing image at the end of the player update.
         if (Physics is MegaManX3PhysicsProfile && AirPresentation is { } air)
         {
@@ -39,8 +45,8 @@ public partial class Player
             Engine.PlayerProfile.SourceGame != OriginalGame.X3)
             return reserved;
 
-        byte image = Shooting && Physics is MegaManX3PhysicsProfile && AirPresentation is { } air
-            ? air.Image : X3ArmGunPose;
+        byte image = X3DashGunImage ?? (Shooting && Physics is MegaManX3PhysicsProfile && AirPresentation is { } air
+            ? air.Image : X3ArmGunPose);
         return Players.X3BusterControl.TryGunOrigin(ArmAttachmentOrigin, image, direction == Direction.RIGHT, out var gun)
             ? gun + (reserved - reserved.RoundToFloor())
             : reserved;
@@ -176,7 +182,7 @@ public partial class Player
             if ((X2DashGunPose ?? X2GroundGunPose) is byte pose)
                 return X2BusterControl.GunOrigin(Origin, pose, Direction == Direction.RIGHT);
             var direction=WallSliding?Direction.Oposite():Direction;
-            if(TryGetAirborneGunOrigin(direction,out var gun))return gun;
+            if (TryGetMotionGunOrigin(direction, out var gun)) return gun;
             var offset=GetShotOrigin()+new Vector(Consts.LEMON_HITBOX.Width*.5,Consts.LEMON_HITBOX.Height*.5);
             return direction==Direction.RIGHT?Hitbox.RightTop+offset:Hitbox.LeftTop+new Vector(-offset.X,offset.Y);
         }

@@ -13,9 +13,9 @@ public partial class Player
         armMotionIntegrated ? RequestedPhysicsOrigin : Origin;
 
     // X3 $01:BF62 indexes the actual wall transition image before the sustained slide.
-    internal byte X3ArmGunPose => WallSliding
+    internal byte X3ArmGunPose => X3DashGunImage ?? (WallSliding
         ? wallSlideFrameCounter switch { <= 5 => (byte)44, <= 11 => (byte)40, _ => (byte)41 }
-        : Players.X3WeaponAnimation.GunPose(State, CurrentAnimation?.CurrentFrame ?? 0);
+        : Players.X3WeaponAnimation.GunPose(State, CurrentAnimation?.CurrentFrame ?? 0));
     internal Direction X3ArmFacing => WallSliding && wallSlideFrameCounter > 5 ? Direction.Oposite() : Direction;
 
     internal byte FrostShieldGunPose(ref bool previousAirDash)
@@ -28,7 +28,9 @@ public partial class Player
         previousAirDash = horizontal;
         if (TakingDamage) return 51;
         if (lostArm) return 27;
-        if (!horizontal) return X3ArmGunPose;
+        if (!horizontal || Physics is MegaManX3PhysicsProfile && Engine.PlayerProfile.UsesLegacyVisualProjection)
+            return X3ArmGunPose;
+        // Other profiles can equip X3 boots without using the X3 animation clock.
         var dash = ArmorAirDashState;
         if (dash.Phase == Players.ArmorAirDashPhase.Inactive || RecoveringAirDash && dash.Initialized)
             return 57;
