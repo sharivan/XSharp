@@ -515,6 +515,34 @@ internal static class LevelAnimationSmoke
             }
         }
         Require(drill && lob, $"Drill {drill}, lob {lob}, body {body.Origin}, player {player.Origin}.");
+        var upper = engine.Entities.OfType<XSharp.Enemies.X3.DrimoleWShot>().Single(s => s.Alive && !s.Lobbed);
+        BaseEngine.RunSingleFrame();
+        BaseEngine.RunSingleFrame();
+        // The drill reuses the lob record in original-slot mode. The impact
+        // uses a fresh small-effect record and starts at an integer position.
+        var expected = engine.UseOriginalObjectSlots ? new Vector(2966.9375, 1701.25) : new Vector(2966, 1701);
+        Require(upper.Origin == expected && upper.Velocity == new Vector(0.3125, 0),
+            $"Unexpected drill impact at {upper.Origin} with {upper.Velocity}.");
+        var wall = engine.Entities.OfType<XSharp.Enemies.X3.DrimoleWDrillingEffect>().Single(e => e.Alive);
+        Require(!wall.Visible && wall.CurrentAnimation.CurrentFrame == 23, "Unexpected impact initialization.");
+        for (int i = 1; i <= 48; i++)
+        {
+            BaseEngine.RunSingleFrame();
+            Require(wall.Origin == new Vector(2988, 1701) && (i == 48 ? !wall.Alive || wall.MarkedToRemove : wall.Visible),
+                $"Incorrect wall effect on drilling tick {i}.");
+            var chips = engine.Entities.OfType<XSharp.Enemies.X3.DrimoleWDrillingEffect>()
+                .Where(e => e.Alive && e != wall).OrderBy(e => e.Index).ToArray();
+            Require(chips.Length == System.Math.Min(5, i / 8) && chips.All(e => e.CurrentAnimation.CurrentFrame == 18),
+                $"Unexpected chips on drilling tick {i}.");
+            if (i == 8)
+                Require(chips[0].Origin == upper.PixelOrigin && !chips[0].Visible, "Unexpected first chip origin.");
+            if (i == 9)
+            {
+                var first = new Vector(engine.UseOriginalObjectSlots ? 2967.5 : 2966.5, 1699.1796875);
+                Require(chips[0].Origin == first && chips[0].Visible == ((engine.FrameCounter & 1) == 0),
+                    $"First chip at {chips[0].Origin} on frame {engine.FrameCounter}.");
+            }
+        }
         Console.WriteLine($"Drimole-W patrol and both attacks verified at {body.Origin}.");
         return 0;
     }

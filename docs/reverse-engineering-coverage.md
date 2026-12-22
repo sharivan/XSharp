@@ -12,8 +12,8 @@ overlapping file offsets once per game. Results include code and data.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | X1 | 1,075 | 1,064 | 558 | 114,920 | 1,572,864 | 7.306% |
 | X2 | 1,280 | 1,208 | 573 | 102,115 | 1,572,864 | 6.492% |
-| X3 | 951 | 951 | 300 | 80,296 | 2,097,152 | 3.829% |
-| Total | 3,306 | 3,223 | 1,431 | 297,331 | 5,242,880 | 5.671% |
+| X3 | 966 | 966 | 300 | 80,499 | 2,097,152 | 3.838% |
+| Total | 3,321 | 3,238 | 1,431 | 297,534 | 5,242,880 | 5.675% |
 
 The earlier 222,378-byte result used a smaller set of receipt formats.
 Reading previously recorded data accounts for 63,338 additional unique bytes.
@@ -42,6 +42,10 @@ The Wild Tank shell review adds 19 symbols and 1,336 unique bytes for the
 shared two-axis collision dispatch, material tables and slope handlers.
 Drimole-W adds 10 symbols and 168 unique bytes covering patrol probes,
 contact order, fragments, wall effects and drop selection.
+Tracing the two drilling effects through their dispatch entries, motion,
+frame clock and RNG adds 10 symbols and another 100 unique bytes.
+The level binding, graphics descriptor, frame pointers and two effect
+part lists add five symbols and 103 unique bytes.
 
 The Studio input covers top-level `symbols` arrays in the three games'
 Research JSON directories. Only entries with SHA-256 contribute bytes.

@@ -1,6 +1,3 @@
-using System.Buffers.Binary;
-using System.IO.Compression;
-using System.Text;
 using System.Text.Json;
 using XSharp.Tools.Enemies;
 using Xunit;
@@ -28,27 +25,10 @@ public sealed class LadderYadderArtTests
         var result = SpriteExtractor.ComposeSheet(SpriteExtractor.Frames(rom, 0x78).Frames, GraphicsDecoder.Tiles4Bpp(raw), palette);
         Assert.Equal(9, result.Frames.Count); Assert.All(result.Frames, f => Assert.Empty(f.MissingTiles));
         string root = Path.Combine(AppContext.BaseDirectory, "Fixtures/LadderYadder");
-        byte[] png = File.ReadAllBytes(Path.Combine(root, "LadderYadder.png"));
-        Assert.Equal(result.Canvas.Width, BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(16)));
-        Assert.Equal(result.Canvas.Height, BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(20)));
-        Assert.Equal(new byte[] { 8, 6, 0, 0, 0 }, png[24..29]);
-        using var compressed = new MemoryStream();
-        for (int p = 8; p < png.Length;)
-        {
-            int length = BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(p));
-            if (Encoding.ASCII.GetString(png, p + 4, 4) == "IDAT") compressed.Write(png, p + 8, length);
-            p += length + 12;
-        }
-        compressed.Position = 0;
-        using var zlib = new ZLibStream(compressed, CompressionMode.Decompress);
-        using var scanlines = new MemoryStream(); zlib.CopyTo(scanlines); byte[] rows = scanlines.ToArray();
-        int stride = result.Canvas.Width * 4;
-        Assert.Equal((stride + 1) * result.Canvas.Height, rows.Length);
-        for (int y = 0; y < result.Canvas.Height; y++)
-        {
-            Assert.Equal(0, rows[y * (stride + 1)]); // This retained fixture uses PNG filter0.
-            Assert.Equal(result.Canvas.Pixels.AsSpan(y * stride, stride).ToArray(), rows.AsSpan(y * (stride + 1) + 1, stride).ToArray());
-        }
+        var atlas = AtlasFixture.ReadUnfilteredRgba(Path.Combine(root, "LadderYadder.png"));
+        Assert.Equal(result.Canvas.Width, atlas.Width);
+        Assert.Equal(result.Canvas.Height, atlas.Height);
+        Assert.Equal(result.Canvas.Pixels, atlas.Pixels);
         using var metadata = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "LadderYadder.json")));
         foreach (var frame in result.Frames)
         {

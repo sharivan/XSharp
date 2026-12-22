@@ -56,5 +56,39 @@ to 07 or 08 from $06:BC26.
 The muted X3/07 level smoke checks patrol and both attacks near the first
 placement with normal and original object allocation. The impact position,
 speed, timer and pose are XSharp regression baselines. A full-scene movie
-comparison remains open. The wall smoke at $08:C026 and the periodic
-chips at $08:BFDF are catalogued and still need effect controllers.
+comparison remains open.
+
+## Drilling effects
+
+- $00:F553 and $00:F567 dispatch small effects 16 and 20 via $00:F61D
+  and $00:F64A. Both use existing assembly 15 images. Selector 0F holds
+  frame 23 (24 by 16 pixels), selector 08 holds frame 18 (8 by 8 pixels).
+- $08:C026 requests effect 16 at the corrected integer drill position plus
+  22 pixels in the firing direction. $02:F6F6 initializes it without drawing.
+  $02:F717 draws at that fixed point and tests the owner flag at +3B.
+  $08:BF96 signals release on the last of 48 drilling updates. XSharp also
+  removes the effect if its owner disappears before signaling.
+- $08:BFDF requests effect 20 after countdown decrements to 40, 32, 24,
+  16 and 8. It uses the moving drill position. X and Y fractions belong to
+  the effect record. Its initial horizontal speed is 384 subpixels away
+  from the wall. $02:F831 samples the low ten bits of the full accumulator
+  returned by $04:BE35 for upward speed. Rejected allocations skip this draw.
+- $02:F855 integrates acceleration (48 subpixels downward) before motion.
+  Odd ticks of $09CB skip submission and culling. A failed even-tick draw
+  sets mode 4 for release on the next pass. XSharp uses its frame counter
+  as the phase source. Matching its initial phase to an imported movie
+  and verifying the rendered output against consecutive PPU frames remain open.
+
+DrimoleWArtTests reads the existing atlas without writing images. The USA
+ROM event data at $06:E2C5 selects assembly 15 and graphics 03. Tunnel
+Rhino load set 1 at $08:8D1D binds palette 001E. The test samples the
+decompressed 4bpp tiles in native part order, including flips and transparent
+indices, and compares the palette, origins, dimensions and every pixel
+inside all 24 retained crops. Frame 18 uses the single part at $0D:FB28.
+Frame 23 uses the three parts at $0D:FB5C.
+
+The X3/07 smoke follows the upper drill to the wall and through all 48
+ticks. A previously used projectile slot changes the first chip's integer
+X by one pixel while the fixed impact stays at (2988, 1701) in both modes.
+The unit tests cover the opposite direction, allocation failure, recycled
+effect fractions, motion, submission and release.

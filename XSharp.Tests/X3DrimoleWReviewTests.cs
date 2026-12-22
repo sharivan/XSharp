@@ -482,6 +482,119 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(drill.MarkedToRemove);
     }
 
+    private DrimoleWShot BoreIntoWall(bool left = false)
+    {
+        var shot = FireDrimoleShot(false, left);
+        engine.World.ForegroundLayout.AddMap((left ? 64 : 128, 80), CollisionData.SOLID);
+        shot.Origin = (left ? 90.625 : 118.25, 89.75);
+        AdvanceDrimole(shot);
+        CompleteSpawns();
+        return shot;
+    }
+
+    private SpriteEffect[] DrillEffects(int frame) =>
+        engine.Entities.OfType<SpriteEffect>().Where(effect => effect.SpriteSheetName == DrimoleW.Data.Key &&
+            effect.Alive && !effect.MarkedToRemove && effect.CurrentAnimation.CurrentFrame == frame).ToArray();
+
+    private void TickDrillEffect(SpriteEffect effect, long frame)
+    {
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, frame);
+        effect.PreThink();
+        effect.DoFrame();
+        effect.PostThink();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DrimoleWImpactIsFixedWhileFiveChipsLeaveTheAdvancingDrill(bool left)
+    {
+        var drill = BoreIntoWall(left);
+        int side = left ? -1 : 1;
+        var wall = Assert.Single(DrillEffects(23));
+        Vector impact = drill.PixelOrigin + (side * 22, 0);
+        Assert.Equal(impact, wall.Origin);
+        Assert.False(wall.Visible);
+        Assert.False(wall.CheckTouchingEntities);
+        int draws = 0;
+        engine.RNG.Advanced += (_, _) => draws++;
+        for (int tick = 1; tick <= 48; tick++)
+        {
+            AdvanceDrimole(drill);
+            CompleteSpawns();
+            TickDrillEffect(wall, tick);
+            Assert.Equal(impact, wall.Origin);
+            Assert.Equal(tick == 48, wall.MarkedToRemove);
+            if (tick < 48) Assert.True(wall.Visible);
+            var chips = DrillEffects(18);
+            Assert.Equal(System.Math.Min(tick / 8, 5), chips.Length);
+            Assert.Equal(chips.Length, draws);
+            if (tick % 8 == 0 && tick < 48)
+            {
+                var chip = chips.MaxBy(e => e.Index)!;
+                Assert.Equal(drill.PixelOrigin, chip.Origin);
+                Assert.Equal((FixedSingle)(-side * 1.5), chip.Velocity.X);
+                Assert.False(chip.Visible || chip.CheckTouchingEntities);
+            }
+        }
+    }
+
+    [Fact]
+    public void DrimoleWChipUsesWideAccumulatorAndChecksDrawWindowOnlyOnEvenFrames()
+    {
+        var drill = BoreIntoWall();
+        engine.RNG.UpdateSeed(1); // $04:BE35 returns 0301 in A, stores 0001.
+        AdvanceDrimole(drill, 8);
+        CompleteSpawns();
+        var chip = Assert.Single(DrillEffects(18));
+        Assert.Equal(new Vector(120, 89), chip.Origin);
+        Assert.Equal(new Vector(-1.5, FixedSingle.FromSubpixels(-769)), chip.Velocity);
+        TickDrillEffect(chip, 0);
+        Assert.Equal(new Vector(120, 89), chip.Origin);
+        TickDrillEffect(chip, 1);
+        Assert.Equal(new Vector(118.5, 89 - FixedSingle.FromSubpixels(721)), chip.Origin);
+        Assert.False(chip.Visible);
+        TickDrillEffect(chip, 2);
+        Assert.Equal(new Vector(117, 89 - FixedSingle.FromSubpixels(1394)), chip.Origin);
+        Assert.True(chip.Visible);
+        chip.Origin = engine.WorldCameraLeftTop + (-31, 96);
+        TickDrillEffect(chip, 3);
+        Assert.False(chip.Visible || chip.MarkedToRemove);
+        TickDrillEffect(chip, 4);
+        Assert.False(chip.Visible || chip.MarkedToRemove);
+        TickDrillEffect(chip, 5);
+        Assert.True(chip.MarkedToRemove);
+    }
+
+    [Fact]
+    public void DrimoleWDrillingSkipsExhaustedEffectSlotsAndReusesFractions()
+    {
+        var drill = FireDrimoleShot(false);
+        EnableX3ProjectileSlots();
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        for (int i = 0; i < 40; i++) Assert.True(pool.TryAllocate(5000 + i, out _));
+        int draws = 0;
+        engine.RNG.Advanced += (_, _) => draws++;
+        engine.World.ForegroundLayout.AddMap((128, 80), CollisionData.SOLID);
+        AdvanceDrimole(drill, 10);
+        CompleteSpawns();
+        Assert.Empty(DrillEffects(23));
+        Assert.Empty(DrillEffects(18));
+        Assert.Equal(0, draws);
+        pool.Release(5000, (0.25, 0.75));
+        AdvanceDrimole(drill, 8);
+        CompleteSpawns();
+        var chip = Assert.Single(DrillEffects(18));
+        Assert.Equal(drill.PixelOrigin + (0.25, 0.75), chip.Origin);
+        Assert.Equal(1, draws);
+        Assert.Equal(0, pool.FreeCount);
+        chip.Origin = engine.WorldCameraLeftTop + (302, 96);
+        TickDrillEffect(chip, 2);
+        Assert.Equal(0, pool.FreeCount);
+        TickDrillEffect(chip, 3);
+        Assert.Equal(1, pool.FreeCount);
+    }
+
     [Fact]
     public void DrimoleWDestructionReleasesBothDrillsBeforeTheExplosion()
     {

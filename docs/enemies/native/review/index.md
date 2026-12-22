@@ -111,7 +111,7 @@ See [placement and Tubamail routing](X2-SemanticPlacement.md) for the import rul
 | [Caterkiller](X3-Caterkiller.md) | Wall patrol, dive, twin charges and independent tread animation. | Drill stun, hit feedback and death timing. |
 | [Crablaster](X3-Crablaster.md) | Discharge stage persists across turns before patrol resumes. | The later turn lacks a capture. Pool exhaustion is unverified. |
 | [DrillWaying](X3-DrillWaying.md) | Drill alignment, shaft extension, impact and vibration. | Shaft capped at nine boxes. Rider and armor pushout are unresolved. |
-| [DrimoleW](X3-DrimoleW.md) | Patrol, separate drill bounds, lob impact, slots, debris, drops and X3/07 smoke. | Wall smoke, chips and full-scene comparison. |
+| [DrimoleW](X3-DrimoleW.md) | Patrol, separate drill bounds, lob impact, slots, debris, drops, wall impact and flying chips in X3/07. | PPU timing and full-scene comparison. |
 | [EarthCommander](X3-EarthCommander.md) | Flight sweep, rotor loss, fall and ground pursuit. | Terrain and allocation pressure. A failed rotor spawn leaves flight active. |
 | [Escanail](X3-Escanail.md) | Shell loss, hit delays, wall orientation and shatter pieces. | Special weapon stun and rider transfer. |
 | [GansekiCarrier](X3-GansekiCarrier.md) | Mine patrol, gun fire, dive and stage 07 rock drop. | Independent rocks and riders need separate controllers. Unknown placements stay idle. |

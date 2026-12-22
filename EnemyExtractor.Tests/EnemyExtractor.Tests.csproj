@@ -51,6 +51,7 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
     <None Include="../XSharp.Enemies.X1/Assets/Enemies/GulpferBubble.png" Link="Fixtures/Gulpfer/GulpferBubble.png" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp.Enemies.X1/Assets/Enemies/GulpferBubble.json" Link="Fixtures/Gulpfer/GulpferBubble.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../XSharp.Enemies.X3/Assets/Enemies/DrimoleW.png;../XSharp.Enemies.X3/Assets/Enemies/DrimoleW.json" Link="Fixtures/DrimoleW/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp.Enemies.X1/Assets/Enemies/LadderYadder.png" Link="Fixtures/LadderYadder/LadderYadder.png" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp.Enemies.X1/Assets/Enemies/LadderYadder.json" Link="Fixtures/LadderYadder/LadderYadder.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp.Enemies.X1/Assets/Enemies/SkyClaw*.png" Link="Fixtures/SkyClaw/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

@@ -37,6 +37,7 @@ public sealed class DrimoleW : ContentEnemy, IX3WeaponTarget
     {
         EnemyDefinition.Precache(Data);
         Engine.CallPrecacheAction<DrimoleWShot>();
+        Engine.CallPrecacheAction<DrimoleWDrillingEffect>();
         Engine.CallPrecacheAction<DrimoleWFragment>();
     }
 
@@ -288,6 +289,7 @@ public sealed class DrimoleWShot : ContentEnemy, INativeProjectileContact, IX3We
     bool IX3WeaponTarget.ActiveForTargeting => Visible && !Lobbed && !retiring;
 
     private int age, drilling;
+    internal bool Drilling => drilling > 0 && !retiring;
     private bool pendingImpact, retiring;
 
     [Precache]
@@ -372,6 +374,8 @@ public sealed class DrimoleWShot : ContentEnemy, INativeProjectileContact, IX3We
                 return;
             }
             PlayNativeSound(0x45, "Drimole-W drilling");
+            if ((drilling & 7) == 0)
+                DrimoleWDrillingEffect.Emit(this, chip: true);
         }
         else if (age > 16)
         {
@@ -382,6 +386,7 @@ public sealed class DrimoleWShot : ContentEnemy, INativeProjectileContact, IX3We
             {
                 Velocity = LaunchVelocity;
                 drilling = 48;
+                DrimoleWDrillingEffect.Emit(this, chip: false);
             }
         }
         if (OwnsWeaponCollisionPass) CheckOriginalWeapons();
