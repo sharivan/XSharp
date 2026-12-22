@@ -4,6 +4,7 @@ using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -11,13 +12,17 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X3;
 
 /// <summary>X3 USA projectile 05 ($04:ED8B..EEF4). Each charge tracks one body.</summary>
-public sealed class CaterkillerShot : OriginalAnimatedEnemy, INativeProjectileContact
+public sealed class CaterkillerShot : OriginalAnimatedEnemy, INativeProjectileContact, IX3WeaponTarget
 {
     public override EnemyDefinition Definition => Caterkiller.Data;
     public OriginalGame ProjectileGame => OriginalGame.X3;
     public byte NativeProjectileId => 5;
     public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
-    private bool retiring;
+    private bool retiring, submitted;
+    public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
+    public override bool OwnsPlayerCollisionPass => true;
+    bool IX3WeaponTarget.Submitted => submitted;
+    bool IX3WeaponTarget.ActiveForTargeting => submitted && phase == Phase.Charge && !retiring;
     public EntityReference<Caterkiller> Owner { get; set; }
     public bool Lower { get; set; }
     public int RemainingTicks { get; private set; }
@@ -37,6 +42,7 @@ public sealed class CaterkillerShot : OriginalAnimatedEnemy, INativeProjectileCo
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         Direction = Owner.Target.Direction;
         phase = Phase.Charge;
+        retiring = submitted = false;
         anchorX = Origin.X.Floor();
         RemainingTicks = 0;
         Health = 32;
@@ -57,6 +63,7 @@ public sealed class CaterkillerShot : OriginalAnimatedEnemy, INativeProjectileCo
             X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
             return;
         }
+        bool returned = false;
         switch (phase)
         {
             case Phase.Charge:
@@ -82,17 +89,48 @@ public sealed class CaterkillerShot : OriginalAnimatedEnemy, INativeProjectileCo
                 break;
             case Phase.Return:
                 Origin += Velocity;
-                if (Direction == Direction.LEFT ? Origin.X.Floor() >= anchorX : Origin.X.Floor() < anchorX)
-                {
-                    X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
-                    return;
-                }
+                // $04:EE85 writes mode 04 and returns to the shared contact tail.
+                returned = Direction == Direction.LEFT ? Origin.X.Floor() >= anchorX : Origin.X.Floor() < anchorX;
                 break;
         }
         AdvanceOriginalAnimation();
-        // $02:D636 also retires shots outside the draw window after movement.
-        if (KillOnOffscreen && !X3ProjectileSlots.InDrawWindow(Origin))
+        // $04:EDFD checks range before contacts, then $04:EE15 submits
+        // the new position before checking the owner's mode.
+        if (KillOnOffscreen && !X3ProjectileSlots.InDrawWindow(Origin, 64))
+        {
             X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
+            return;
+        }
+        if (submitted)
+        {
+            if (phase == Phase.Charge && OwnsWeaponCollisionPass) CheckFirstX3Weapon();
+            X3EnemyContact.CheckPlayer(this, Hitbox);
+        }
+        submitted = X3ProjectileSlots.InDrawWindow(Origin);
+        if (returned || !body.SupportsCharge || KillOnOffscreen && !submitted)
+            X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
+    }
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) => 0;
+
+    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
+    {
+        if (retiring || phase != Phase.Charge || damage <= 0) return false;
+        // Receiver 01 absorbs ordinary shots and reflects column 04.
+        // No entry reduces the charge's HP. Flight skips this pass entirely.
+        if (attacker is Weapon weapon)
+        {
+            if (weapon is INativeWeaponAttack
+                { WeaponGame: OriginalGame.X3, UsesOriginalWeaponDamage: true, NativeWeaponIndex: var column } &&
+                column < X3EnemyDamageData.Receiver01.Length && X3EnemyDamageData.Receiver01[column] == 0x80)
+            {
+                weapon.ReflectionSoundGame = OriginalGame.X3;
+                weapon.Reflect();
+            }
+            else NotifyBlockedWeapon(weapon);
+        }
+        damage = 0;
+        return false;
     }
 
     private void Release()

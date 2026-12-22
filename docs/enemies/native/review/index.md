@@ -108,7 +108,7 @@ See [placement and Tubamail routing](X2-SemanticPlacement.md) for the import rul
 | [Atareeter](X3-Atareeter.md) | Jaw movement, terrain checks, stage 8 map changes and weapon damage. | Package loading, special weapon transfer and debris. |
 | [Blady](X3-Blady.md) | Receiver 06, grounded deployment, dust, wall probes, defeat effects and drops. | Linked attack, special surfaces and final rendering. |
 | [CarryArm](X3-CarryArm.md) | Stage 01 arena, payloads, capsule requests, camera and input release. | Other placements require explicit binding. Ride timing and effects are unverified. |
-| [Caterkiller](X3-Caterkiller.md) | Wall patrol, dive, twin charges and independent tread animation. | Drill stun, hit feedback and death timing. |
+| [Caterkiller](X3-Caterkiller.md) | Wall patrol, dive, twin charges, contact order, stun and defeat timing. | Linked attack, terrain, hit visuals and helper ordering. |
 | [Crablaster](X3-Crablaster.md) | Discharge stage persists across turns before patrol resumes. | The later turn lacks a capture. Pool exhaustion is unverified. |
 | [DrillWaying](X3-DrillWaying.md) | Hub contact and weapon priority, shaft support, drilling, vibration, effects and no-drop collapse. | Nine verified shaft boxes. Other weapon reactions, draw priority and replay remain open. |
 | [DrimoleW](X3-DrimoleW.md) | Patrol, separate drill bounds, lob impact, slots, debris, drops, wall impact and flying chips in X3/07. | PPU timing and full-scene comparison. |

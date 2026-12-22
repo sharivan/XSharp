@@ -5,6 +5,7 @@ using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Sound;
@@ -32,6 +33,201 @@ public partial class CommonEnemyIntegrationTests
         actor.NotifySpawn();
         actor.PostSpawn();
         return actor;
+    }
+
+    private Caterkiller PrepareCombatCaterkiller(bool leftWall = false)
+    {
+        var body = PrepareCaterkiller(64, 0, leftWall);
+        EnableX3ProjectileSlots();
+        engine.UpdatePlayerPhysicsBeforeActors = true;
+        PrepareVictoroidEffects();
+        return body;
+    }
+
+    private CaterkillerShot StartCaterkillerCharge(Caterkiller body)
+    {
+        StepCaterkiller(body, 33);
+        CompleteSpawns();
+        var shot = Assert.Single(engine.Entities.OfType<CaterkillerShot>(), e => e.Lower);
+        StepCaterkiller(shot); // mode 00
+        Assert.False(shot.Visible);
+        return shot;
+    }
+
+    [Theory]
+    [InlineData(187, null)]
+    [InlineData(188, typeof(SmallHealthRecover))]
+    [InlineData(220, typeof(SmallHealthRecover))]
+    [InlineData(221, typeof(SmallAmmoRecover))]
+    public void CaterkillerCombatScansOnceBeforePlayerAndDefersDefeat(ushort seed, Type? expected)
+    {
+        var body = PrepareCombatCaterkiller();
+        if (expected != null) PrepareDropSheet(expected);
+        var player = CreateX3ContactTarget();
+        player.Origin = body.Origin;
+        var last = ArmNotorProbe(body.Origin, 3);
+        var first = ArmNotorProbe(body.Origin);
+        Assert.True(engine.X3WeaponPool().Pool.TryAllocateAt(first.Index, 0, out _));
+        Assert.True(engine.X3WeaponPool().Pool.TryAllocateAt(last.Index, 8, out _));
+        StepCaterkiller(body);
+        Assert.Empty(player.Contacts);
+        Assert.Equal(0, first.Hits + last.Hits);
+        StepCaterkiller(body);
+        Assert.Equal(1, first.Hits);
+        Assert.Equal(0, last.Hits);
+        Assert.Equal(2, body.Health.Floor());
+        Assert.Equal(2, Assert.Single(player.Contacts));
+        player.Contacts.Clear();
+        first.Kill();
+        engine.RNG.UpdateSeed(seed);
+        var draws = new List<int>();
+        engine.RNG.Advanced += (_, value) => draws.Add(value & 255);
+        StepCaterkiller(body);
+        Assert.Equal(1, last.Hits);
+        Assert.Empty(player.Contacts);
+        Assert.Empty(draws);
+        Assert.False(body.MarkedToRemove);
+        Assert.Empty(engine.Entities.OfType<X3ShatterPiece>());
+        StepCaterkiller(body);
+        Assert.False(body.Visible);
+        Assert.Equal(seed + 2, Assert.Single(draws));
+        var drops = engine.Entities.OfType<Item>();
+        if (expected == null) Assert.Empty(drops);
+        else Assert.IsType(expected, Assert.Single(drops));
+        Assert.Single(engine.Entities.OfType<X3SmallExplosionEffect>());
+        CompleteSpawns();
+        Assert.Equal(new[] { 22, 23, 24, 26 }, engine.Entities.OfType<X3ShatterPiece>()
+            .OrderBy(e => e.Index).Select(e => e.CurrentAnimation.CurrentFrame));
+        StepCaterkiller(body);
+        Assert.True(body.MarkedToRemove);
+        Assert.Single(engine.Entities.OfType<X3SmallExplosionEffect>());
+    }
+
+    [Theory]
+    [InlineData(7, 5)]
+    [InlineData(16, 32)]
+    [InlineData(24, 5)]
+    public void CaterkillerCombatSpecialHitAdvancesTheReactionOnImpactAndCannotRestart(byte column, int hp)
+    {
+        var body = PrepareCombatCaterkiller();
+        var player = CreateX3ContactTarget();
+        player.Origin = body.Origin;
+        body.Health = hp;
+        StepCaterkiller(body);
+        var attack = ArmNotorProbe(body.Origin, column);
+        StepCaterkiller(body);
+        Assert.Equal(1, attack.Hits);
+        attack.Kill();
+        Assert.Equal(2, Assert.Single(player.Contacts));
+        Assert.Equal(32, body.Health.Floor());
+        Assert.Equal(48, body.RemainingTicks);
+        Assert.Equal(27, body.CurrentAnimation.CurrentFrame);
+        var frames = new[] { 29, 29, 28, 28, 29, 29, 27, 27 };
+        for (int tick = 1; tick <= 48; tick++)
+        {
+            StepCaterkiller(body);
+            Assert.Equal(48 - tick, body.RemainingTicks);
+            Assert.Equal(frames[(tick - 1) % 8], body.CurrentAnimation.CurrentFrame);
+            Assert.Equal(32, body.Health.Floor());
+        }
+        var second = ArmNotorProbe(body.Origin, column);
+        StepCaterkiller(body);
+        Assert.Equal(1, second.Hits);
+        Assert.Equal(0, body.Health.Floor());
+        Assert.Empty(engine.Entities.OfType<X3SmallExplosionEffect>());
+        StepCaterkiller(body);
+        Assert.Single(engine.Entities.OfType<X3SmallExplosionEffect>());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CaterkillerCombatChargeBlocksAndReflectsUntilTheReleaseFrame(bool leftWall)
+    {
+        var body = PrepareCombatCaterkiller(leftWall);
+        var shot = StartCaterkillerCharge(body);
+        var player = CreateX3ContactTarget();
+        player.Origin = shot.Origin;
+        var normal = ArmNotorProbe(shot.Hitbox.Center);
+        var reflected = new List<TrackProbe>();
+        var other = ArmTrackProbe(reflected, shot.Hitbox.Center, 4);
+        StepCaterkiller(shot);
+        Assert.Empty(player.Contacts);
+        Assert.Equal(0, normal.Hits);
+        StepCaterkiller(shot);
+        Assert.Equal(1, normal.Hits);
+        Assert.Empty(reflected);
+        Assert.Equal(3, Assert.Single(player.Contacts));
+        Assert.Equal(32, shot.Health.Floor());
+        normal.Kill();
+        StepCaterkiller(shot);
+        Assert.Same(other, Assert.Single(reflected));
+        Assert.Equal(OriginalGame.X3, other.ReflectionSoundGame);
+        StepCaterkiller(shot, 64);
+        var probe = ArmNotorProbe(shot.Hitbox.Center);
+        StepCaterkiller(shot);
+        Assert.Equal(1, probe.Hits);
+        Assert.Equal(9, shot.CurrentAnimation.CurrentFrame);
+        int dx = leftWall ? 16 : -16;
+        var release = shot.Origin + (dx, leftWall ? 16 : 17);
+        player.Contacts.Clear();
+        player.Origin = probe.Origin = release;
+        StepCaterkiller(shot);
+        Assert.Equal(release, shot.Origin);
+        Assert.Equal(17, shot.CurrentAnimation.CurrentFrame);
+        Assert.Equal(1, probe.Hits);
+        Assert.Equal(3, Assert.Single(player.Contacts));
+        Assert.False(Assert.IsAssignableFrom<IX3WeaponTarget>(shot).ActiveForTargeting);
+    }
+
+    [Fact]
+    public void CaterkillerCombatDrillPausesTheBodyAndEndsChargeAfterItsFinalContact()
+    {
+        var body = PrepareCombatCaterkiller();
+        var charge = StartCaterkillerCharge(body);
+        StepCaterkiller(charge);
+        var player = CreateX3ContactTarget();
+        player.Origin = body.Origin;
+        var drill = ArmNotorProbe(body.Origin, 14);
+        StepCaterkiller(body);
+        Assert.Equal(1, drill.Hits);
+        drill.Kill();
+        Assert.Equal(3, body.Health.Floor());
+        player.Contacts.Clear();
+        StepCaterkiller(charge);
+        Assert.Equal(3, Assert.Single(player.Contacts));
+        Assert.False(charge.MarkedToRemove);
+        StepCaterkiller(charge);
+        Assert.True(charge.MarkedToRemove);
+        player.Contacts.Clear();
+        var frame = body.CurrentAnimation.CurrentFrame;
+        var timer = body.RemainingTicks;
+        StepCaterkiller(body, 17);
+        Assert.Equal(frame, body.CurrentAnimation.CurrentFrame);
+        Assert.Equal(timer, body.RemainingTicks);
+        Assert.Empty(player.Contacts);
+        StepCaterkiller(body);
+        Assert.Equal(timer - 1, body.RemainingTicks);
+        Assert.Equal(2, Assert.Single(player.Contacts));
+    }
+
+    [Theory]
+    [InlineData(287, true, true)]
+    [InlineData(288, true, false)]
+    [InlineData(319, true, false)]
+    [InlineData(320, false, false)]
+    public void CaterkillerCombatChargeUsesRangeThenContactThenSubmission(int x, bool hits, bool remains)
+    {
+        var body = PrepareCombatCaterkiller();
+        var charge = StartCaterkillerCharge(body);
+        StepCaterkiller(charge);
+        body.Origin = engine.WorldCameraLeftTop + (x, 100);
+        var shot = ArmNotorProbe(body.Origin);
+        StepCaterkiller(charge);
+        Assert.Equal(hits ? 1 : 0, shot.Hits);
+        Assert.False(charge.MarkedToRemove);
+        StepCaterkiller(charge);
+        Assert.Equal(!remains, charge.MarkedToRemove);
     }
 
     private static void StepCaterkiller(Sprite sprite, int count = 1)

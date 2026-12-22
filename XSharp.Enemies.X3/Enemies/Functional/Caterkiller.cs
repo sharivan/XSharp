@@ -14,7 +14,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X3;
 
 /// <summary>X3 USA $07:A2A3. The body and its moving tread share one engine sprite.</summary>
-public sealed class Caterkiller : ContentEnemy
+public sealed class Caterkiller : ContentEnemy, IX3WeaponTarget
 {
     public static EnemyDefinition Data { get; } = new(typeof(Caterkiller),
         new(EnemyMotion.Crawl, EnemyAttack.Returning, Health: 5, Damage: 2, Speed: 0.75), nativeAnimation: true)
@@ -34,12 +34,25 @@ public sealed class Caterkiller : ContentEnemy
     private NativeSpriteAnimation bodyAnimation, treadAnimation;
     private int age, stunFrame;
     private int speed, savedSpeed;
+    private enum Exit { None, Defeated, Release, Offscreen }
+    private Exit exit;
+    private int drillTicks;
+    private bool submitted;
+
+    // $04:EE21 keeps a charge only while the owner is in mode 00 or 02.
+    internal bool SupportsCharge => exit == Exit.None && drillTicks == 0;
+    public override bool OwnsPlayerCollisionPass => true;
+    public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
+    protected override bool AutomaticallyRetireOffscreen => !Engine.UseOriginalObjectSlots;
+    bool IX3WeaponTarget.Submitted => submitted;
+    bool IX3WeaponTarget.ActiveForTargeting => submitted && SupportsCharge;
 
     [Precache]
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
         Engine.CallPrecacheAction<CaterkillerShot>();
+        Engine.CallPrecacheAction<CaterkillerFragment>();
     }
 
     protected override void OnCreate()
@@ -63,7 +76,9 @@ public sealed class Caterkiller : ContentEnemy
     {
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         Direction = WallOnLeft ? Direction.RIGHT : Direction.LEFT;
-        age = stunFrame = savedSpeed = 0;
+        age = stunFrame = savedSpeed = drillTicks = 0;
+        exit = Exit.None;
+        submitted = false;
         action = Action.Descend;
         RemainingTicks = 32;
         SetSpeed(0xC0);
@@ -91,6 +106,37 @@ public sealed class Caterkiller : ContentEnemy
     {
         if (age == 0 && AttachLegacyAnimation())
             InitializeBody();
+
+        switch (exit)
+        {
+            case Exit.Offscreen:
+                RetireForProximity();
+                return;
+            case Exit.Defeated:
+                // $07:A44E rolls row 0A before requesting debris and the blast.
+                Visible = submitted = false;
+                X3WeaponDrops.Roll(Engine, Origin, 10);
+                CaterkillerFragment.Emit(this);
+                Engine.EmitX3SmallExplosion(Origin, GetType().FullName);
+                exit = Exit.Release;
+                return;
+            case Exit.Release:
+                Break();
+                return;
+        }
+        if (drillTicks > 0)
+        {
+            if (X3EnemyDamage.AdvanceDrillStun(this, ref drillTicks, out submitted))
+                exit = Exit.Offscreen;
+            AdvanceTread();
+            SyncFrames();
+            return;
+        }
+        if (SpawnOnCameraColumn && FrameCounter == 0)
+        {
+            Visible = false;
+            return;
+        }
 
         age++;
         switch (action)
@@ -133,15 +179,37 @@ public sealed class Caterkiller : ContentEnemy
                     Health = 1;
                 else
                     RemainingTicks--;
-                stunFrame = (stunFrame + 1) & 7;
                 break;
         }
+
+        // $07:A31C runs before the animation tick. A qualifying hit starts
+        // selector 11 immediately and still allows player contact this tick.
+        if (submitted && OwnsWeaponCollisionPass) CheckFirstX3Weapon();
+        if (exit != Exit.None || MarkedToRemove) return;
         var data = Data.Art.OriginalAnimation;
-        if (action != Action.Stunned)
+        if (action == Action.Stunned)
+            stunFrame = (stunFrame + 1) & 7;
+        else
             bodyAnimation.Advance(data.Table & 0xFF0000, data.Read);
-        if (tread != Tread.Stopped)
-            treadAnimation.Advance(data.Table & 0xFF0000, data.Read);
+        AdvanceTread();
         SyncFrames();
+        if (submitted) X3EnemyContact.CheckPlayer(this, Hitbox);
+        submitted = X3ProjectileSlots.InDrawWindow(Origin);
+        if (SpawnOnCameraColumn) Visible = submitted;
+        if (Engine.UseOriginalObjectSlots && KillOnOffscreen && !submitted)
+        {
+            exit = Exit.Offscreen;
+            Visible = CheckTouchingEntities = false;
+            HitResponse = HitResponse.IGNORE;
+        }
+    }
+
+    // Helper 27 runs independently of the body's mode 0A timer.
+    private void AdvanceTread()
+    {
+        if (tread == Tread.Stopped) return;
+        var data = Data.Art.OriginalAnimation;
+        treadAnimation.Advance(data.Table & 0xFF0000, data.Read);
     }
 
     // $02:DAB8 and $02:DA99 use integer positions and unsigned, half-open comparisons.
@@ -251,42 +319,55 @@ public sealed class Caterkiller : ContentEnemy
         shot.Spawn();
     }
 
-    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
-    {
-        // Receiver 05 ($06:E5CF). The high-bit reaction and Gravity Well
-        // columns are handled separately from the ordinary damage values.
-        if (damage > 0 && attacker is INativeWeaponAttack
-            { WeaponGame: OriginalGame.X3, UsesOriginalWeaponDamage: true, NativeWeaponIndex: var index })
-        {
-            ReadOnlySpan<byte> row = [3, 5, 30, 9, 18, 4, 5, 9, 0, 15, 9, 5, 0, 15, 2, 9, 9, 15, 15,
-                30, 9, 0, 15, 6, 5, 5, 9, 5, 5, 9, 15, 18, 9, 9, 30, 9, 6, 127];
-            if (index < row.Length && index != 8)
-                return row[index];
-        }
-        return base.GetWeaponDamage(attacker, damage);
-    }
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        X3EnemyDamage.TryReceiver05(attacker, damage, out var value) ? value : base.GetWeaponDamage(attacker, damage);
 
-    protected override void OnTakeDamagePost(Sprite attacker, FixedSingle damage)
+    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage) =>
+        SupportsCharge && base.OnTakeDamage(attacker, ref damage);
+
+    protected override void OnDamaged(Sprite attacker, FixedSingle damage)
     {
-        base.OnTakeDamagePost(attacker, damage);
-        if (bodyAnimation != null && action != Action.Stunned && damage > 0 && attacker is INativeWeaponAttack
+        base.OnDamaged(attacker, damage);
+        if (damage <= 0) return;
+        if (action != Action.Stunned && attacker is INativeWeaponAttack
             { WeaponGame: OriginalGame.X3, UsesOriginalWeaponDamage: true, NativeWeaponIndex: 7 or 16 or 24 })
         {
-            // $07:A4EB runs for both lethal and nonlethal contacts.
+            // Both lethal and surviving branches call $07:A4EB. It rejects
+            // re-entry even after the timer reaches zero and HP becomes 1.
             action = Action.Stunned;
             Health = 32;
             RemainingTicks = 48;
             stunFrame = 0;
             SyncFrames();
         }
+        else if (Health <= 0)
+        {
+            exit = Exit.Defeated;
+            HitResponse = HitResponse.IGNORE;
+            CheckTouchingEntities = false;
+        }
+        else if (X3EnemyDamage.IsDrill(attacker))
+            drillTicks = 17;
+    }
+
+    protected override bool OnBreak() => exit != Exit.Defeated && base.OnBreak();
+
+    protected override void OnExplode()
+    {
+        if (exit != Exit.Release) base.OnExplode();
     }
 
     protected override void DropItems()
     {
-        // Row 10 at $06:B4C3 selects no item, small health or small ammo.
-        int roll = Engine.RNG.NextValue() & 255;
-        if (Engine.Entities.Count >= Consts.MAX_ENTITIES) return;
-        if (roll >= 223) Engine.DropSmallAmmoRecover(Origin, Consts.ITEM_DURATION_FRAMES);
-        else if (roll >= 190) Engine.DropSmallHealthRecover(Origin, Consts.ITEM_DURATION_FRAMES);
+        if (exit != Exit.Release) X3WeaponDrops.Roll(Engine, Origin, 10);
     }
+}
+
+public sealed class CaterkillerFragment : X3ShatterPiece
+{
+    [Precache]
+    internal static void Precache() { }
+
+    // $07:A466 requests scripts 6, 7, 8 and 10 from assembly 1F.
+    internal static void Emit(Caterkiller body) => EmitPieces<CaterkillerFragment>(body, [22, 23, 24, 26]);
 }

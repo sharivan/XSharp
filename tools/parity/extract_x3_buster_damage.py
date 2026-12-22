@@ -16,6 +16,10 @@ def extract(rom):
     table = 0x06E4A5
     address = table + int.from_bytes(read(table, 2), "little")
     row = read(address, 38)
+    row1_address = table + int.from_bytes(read(table + 2, 2), "little")
+    row1 = read(row1_address, 38)
+    if len(row1) != 38 or [(i, v) for i, v in enumerate(row1) if v] != [(4, 0x80)]:
+        raise ValueError("Unexpected receiver 01 response")
     row2_address = table + int.from_bytes(read(table + 4, 2), "little")
     row2 = read(row2_address, 38)
     if len(row2) != 38 or any(value >= 128 for value in row2):
@@ -57,6 +61,7 @@ def extract(rom):
     spans = [(0x04CEDE, 0x04CF6A, "Receiver +28 selects row; weapon +0A indexes it. Negative entries dispatch special handlers; selected positive damage is subtracted from HP."),
              (table, table + 12, "First six receiver-row offsets, relative to06E4A5."),
              (address, address + 38, "Default receiver00: basic, dash and compound arm weapon columns."),
+             (row1_address, row1_address + 38, "Receiver01 for Caterkiller charges. Column 04 reflects, others absorb without HP loss."),
              (row2_address, row2_address + 38, "Receiver02 shared by Crablaster and its attached discharge."),
              (row3_address, row3_address + 38, "Earth Commander rotor. Column 08 dispatches response 82 through 04:D00E."),
              (0x04D00E, 0x04D034, "Link special attack and receiver without ordinary damage."),
@@ -74,8 +79,9 @@ def extract(rom):
              (row1a_address, row1a_address + 38, "Hotareeca body. Response 80 reflects the incoming weapon."),
              (0x04CFE4, 0x04D00E, "Negative entry dispatch and response 80. Attack 12 skips the reflection sound."),
              (row4_address, row4_address + 38, "Receiver04 for both Head Gunner types. Column 08 is a special handler."),
-             (row5_address, row5_address + 38, "Receiver05 for Wall Cancer. Column 08 dispatches response 84.")]
+             (row5_address, row5_address + 38, "Receiver05 for Wall Cancer and Caterkiller. Column 08 dispatches response 84.")]
     return dict(schema=1, game="X3", romSha1=SHA1, commonRowAddress=f"{address:06X}", commonRowHex=row.hex().upper(),
+        receiver01Address=f"{row1_address:06X}", receiver01Hex=row1.hex().upper(),
         receiver02Address=f"{row2_address:06X}", receiver02Hex=row2.hex().upper(),
         receiver03Address=f"{row3_address:06X}", receiver03Hex=row3.hex().upper(),
         receiver0DAddress=f"{row_d_address:06X}", receiver0DHex=row_d.hex().upper(),
@@ -106,6 +112,7 @@ def main():
         "namespace XSharp.Engine.Players;\n\ninternal static class X3BusterDamageData\n{\n" + \
         f"    private static readonly byte[] row = [{values}];\n" + \
         "    internal static byte Common(byte weapon) => weapon < row.Length ? row[weapon] : throw new System.ArgumentOutOfRangeException(nameof(weapon));\n}\n"
+    row1_values = ", ".join(str(x) for x in bytes.fromhex(data["receiver01Hex"]))
     row2_values = ", ".join(str(x) for x in bytes.fromhex(data["receiver02Hex"]))
     row3_values = ", ".join(str(x) for x in bytes.fromhex(data["receiver03Hex"]))
     row1a_values = ", ".join(str(x) for x in bytes.fromhex(data["receiver1AHex"]))
@@ -122,6 +129,7 @@ namespace XSharp.Enemies.X3;
 
 internal static class X3EnemyDamageData
 {{
+    internal static System.ReadOnlySpan<byte> Receiver01 => [{row1_values}];
     internal static System.ReadOnlySpan<byte> Receiver02 => [{row2_values}];
     internal static System.ReadOnlySpan<byte> Receiver03 => [{row3_values}];
     internal static System.ReadOnlySpan<byte> Receiver04 => [{row4_values}];

@@ -1195,7 +1195,35 @@ internal static class LevelAnimationSmoke
         }
         var body = engine.Entities.OfType<XSharp.Enemies.X3.Helit>().Single(e => e.Alive && e.PixelOrigin.X == 720);
         Require(body.Health == 5 && ((IX3WeaponTarget)body).ActiveForTargeting, "Helit is not ready at event 3.");
-        return CheckReceiver03Defeat<XSharp.Enemies.X3.HelitFragment>(engine, body, [10, 11, 12]);
+        return CheckTwoLemonDefeat<XSharp.Enemies.X3.HelitFragment>(engine, body, [10, 11, 12]);
+    }
+
+    internal static int RunCaterkiller(BaseEngine engine)
+    {
+        Require(engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && engine.CurrentStage == 5,
+            "Use X3/05 at checkpoint 0.");
+        for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
+        var player = engine.Player;
+        player.GodMode = player.NoClip = true;
+        engine.Camera.FocusOn = null!;
+        engine.NoCameraConstraints = true;
+        for (int cx = 512; cx <= 752; cx += 8)
+        {
+            engine.Camera.SetOrigin((cx, 1632), false);
+            player.Origin = (890, 1632);
+            BaseEngine.RunSingleFrame();
+        }
+        var body = engine.Entities.OfType<XSharp.Enemies.X3.Caterkiller>().Single(e => e.Alive && e.PixelOrigin.X == 816);
+        for (int i = 0; i < 60 && body.RemainingTicks < 200; i++) BaseEngine.RunSingleFrame();
+        BaseEngine.RunSingleFrame();
+        var shots = engine.Entities.OfType<XSharp.Enemies.X3.CaterkillerShot>()
+            .Where(e => e.Alive && e.Owner.Target == body).ToArray();
+        Require(body.Health == 5 && shots.Length == 2 && shots.Count(e => e.Lower) == 1 &&
+            shots.All(e => e.RemainingTicks == 0), $"Expected two charges at {body.Origin}, got {shots.Length}.");
+        for (int i = 0; i < 80 && shots.Any(e => e.RemainingTicks == 0); i++) BaseEngine.RunSingleFrame();
+        Require(shots.All(e => e.Alive && e.RemainingTicks == 67 && e.CurrentAnimation.CurrentFrame == 17 &&
+            (e.Velocity.Y > 0) == e.Lower), $"Expected two opposite launches at {body.Origin}.");
+        return CheckTwoLemonDefeat<XSharp.Enemies.X3.CaterkillerFragment>(engine, body, [22, 23, 24, 26]);
     }
 
     internal static int RunBlady(BaseEngine engine)
@@ -1257,10 +1285,10 @@ internal static class LevelAnimationSmoke
         Require(body.Health == 5 && ((IX3WeaponTarget)body).ActiveForTargeting, "Earth Commander is not ready at event 18.");
         var rotor = engine.Entities.OfType<XSharp.Enemies.X3.EarthCommanderRotor>().Single(r => r.Alive && r.Owner.Target == body);
         Require(rotor.Health == 12 && rotor.Visible, "Missing rotor at event 18.");
-        return CheckReceiver03Defeat<XSharp.Enemies.X3.EarthCommanderFragment>(engine, body, [25, 25, 26, 26]);
+        return CheckTwoLemonDefeat<XSharp.Enemies.X3.EarthCommanderFragment>(engine, body, [25, 25, 26, 26]);
     }
 
-    private static int CheckReceiver03Defeat<T>(BaseEngine engine, Enemy body, int[] frames)
+    private static int CheckTwoLemonDefeat<T>(BaseEngine engine, Enemy body, int[] frames)
         where T : XSharp.Enemies.X3.X3ShatterPiece
     {
         var player = engine.Player;

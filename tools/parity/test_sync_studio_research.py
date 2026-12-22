@@ -72,7 +72,7 @@ class StudioResearch(unittest.TestCase):
             ("X2", "mmx2-wheel-gator", 255),
             ("X3", "mmx3-room-doors", 27),
             ("X3", "mmx3-neon-tiger", 106),
-            ("X3", "mmx3-weapon-scan", 147),
+            ("X3", "mmx3-weapon-scan", 161),
         ]:
             catalog = json.loads((mirror.ROOT / f"MegaEDXCore/Research/{name}.json").read_bytes())
             self.assertEqual(expected, len(catalog["symbols"]))

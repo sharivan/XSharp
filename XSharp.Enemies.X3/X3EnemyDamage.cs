@@ -36,6 +36,20 @@ internal static class X3EnemyDamage
         return false;
     }
 
+    internal static bool TryReceiver05(Sprite attacker, FixedSingle damage, out byte value)
+    {
+        if (damage > 0 && attacker is INativeWeaponAttack
+            { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X3, NativeWeaponIndex: var column } &&
+            column < X3EnemyDamageData.Receiver05.Length)
+        {
+            value = X3EnemyDamageData.Receiver05[column];
+            if (value == 0x84) value = 0; // $04:D00E links without direct damage.
+            return true;
+        }
+        value = 0;
+        return false;
+    }
+
     internal static bool TryReceiver0D(Sprite attacker, FixedSingle damage, out bool reflect)
     {
         if (damage > 0 && attacker is INativeWeaponAttack

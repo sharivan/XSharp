@@ -248,17 +248,8 @@ public sealed class WallCancer : WallCancerSprite
         PlayPose(0);
     }
 
-    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
-    {
-        if (damage > 0 && attacker is INativeWeaponAttack
-            { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X3, NativeWeaponIndex: var column } &&
-            column < X3EnemyDamageData.Receiver05.Length)
-        {
-            byte response = X3EnemyDamageData.Receiver05[column];
-            return response == 0x84 ? 0 : response;
-        }
-        return base.GetWeaponDamage(attacker, damage);
-    }
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        X3EnemyDamage.TryReceiver05(attacker, damage, out var value) ? value : base.GetWeaponDamage(attacker, damage);
 
     protected override void OnDamaged(Sprite attacker, FixedSingle damage)
     {

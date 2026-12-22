@@ -34,8 +34,31 @@ before the upper one. `$04:ED9F` initializes without advancing the charge.
 the reused record. `X3EnemyVolleySlotTests` checks both orientations with
 one free record, the first moving pose and delayed release on owner loss.
 
-Remaining differences include native terrain correction on slopes and
-special tiles, helper draw ordering, weapon service
-ordering, the high-bit reaction in receiver column 08, charge hit feedback,
-drill stun, debris and exact death timing. The engine supplies general
-retirement, explosion and item services. No whole-scene parity claim.
+## Weapon and player contact order
+
+* The event parameters at $06:E2C0 select HP 5, contact 2 and receiver 05
+  ($06:E5CF). Wall Cancer shares this row. The body acts before $07:A31C
+  scans the previous submission. An ordinary lethal hit skips player contact.
+  Columns 07, 10 and 18 instead enter action 08 once, even on lethal damage.
+  Selector 0B advances before player contact on that same update. The timer
+  counts from 48 to zero. Each update starting at zero sets HP to 1.
+  The separate drill path at $07:A30E uses $02:DDF6 and leaves helper 27
+  running independently.
+* Projectile 05 uses receiver 01 ($06:E641). After the outer 64-pixel
+  check, $04:EE07 scans weapons only while charging. Column 04 reflects
+  and ordinary shots are absorbed without reducing the 32 HP. Launch
+  switches from the offset 30 by 30 box to a centered 18 by 18 box.
+  Player contact precedes the 32-pixel draw test and the check of owner
+  mode. Returning across the anchor still permits a final player contact.
+* $07:A44E requests row 0A, fragment selectors 6, 7, 8 and 10, then a
+  small explosion on the update after defeat. The following dispatch
+  releases the record. Leaving the draw window retires it without drops.
+* The X3/05 checkpoint 0 smoke test enters the wall placement at X=816
+  in both allocation modes, checks the two launches and hits the body
+  twice with an X3 buster. It checks HP 5, 2 and 0, fragment poses 22,
+  23, 24 and 26, and the release update.
+
+Open questions include terrain correction on slopes and special tiles,
+helper draw order, the linked attack for response 84 (currently zero
+direct damage), exact hit visuals and shared effect allocation. These
+checks do not establish whole-scene parity.
