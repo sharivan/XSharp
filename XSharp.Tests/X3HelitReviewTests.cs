@@ -3,6 +3,10 @@ using XSharp.Enemies.X3;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Games;
+using XSharp.Engine.Levels;
 using XSharp.Engine.Sound;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -228,6 +232,189 @@ public partial class CommonEnemyIntegrationTests
         }
         Assert.Equal(1, pool.FreeCount);
         Assert.True(missile.MarkedToRemove);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void HelitContactTestsPriorSubmissionAndReceiver03BeforeThePlayer(bool slotted)
+    {
+        var player = CreateX3ContactTarget();
+        player.Origin = (100, 100);
+        if (slotted) EnableX3ProjectileSlots();
+        engine.UpdatePlayerPhysicsBeforeActors = true;
+        var body = CreateReviewHelit(0);
+        PrepareVictoroidEffects();
+        var later = ArmNotorProbe(body.Origin, 3);
+        var first = ArmNotorProbe(body.Origin);
+        if (slotted)
+        {
+            Assert.True(engine.X3WeaponPool().Pool.TryAllocateAt(later.Index, 8, out _));
+            Assert.True(engine.X3WeaponPool().Pool.TryAllocateAt(first.Index, 0, out _));
+        }
+        AdvanceReviewHelit(body);
+        Assert.Empty(player.Contacts);
+        Assert.Equal(0, first.Hits + later.Hits);
+        AdvanceReviewHelit(body);
+        Assert.Equal(slotted ? 1 : 0, first.Hits);
+        Assert.Equal(slotted ? 0 : 1, later.Hits);
+        if (slotted)
+        {
+            Assert.Equal(2, body.Health.Floor());
+            Assert.Equal(2, Assert.Single(player.Contacts));
+            first.Kill();
+            player.Contacts.Clear();
+            AdvanceReviewHelit(body);
+        }
+        Assert.Empty(player.Contacts);
+        Assert.Equal(0, body.Health.Floor());
+        Assert.False(body.MarkedToRemove);
+        Assert.Empty(engine.Entities.OfType<X3ShatterPiece>());
+        Assert.Empty(engine.Entities.OfType<X3SmallExplosionEffect>());
+        var position = body.Origin;
+        var seed = engine.RNG.Value;
+        AdvanceReviewHelit(body);
+        Assert.Equal(position, body.Origin);
+        Assert.False(body.Visible);
+        Assert.False(body.MarkedToRemove);
+        Assert.Equal(3, engine.Entities.OfType<X3ShatterPiece>().Count());
+        Assert.Single(engine.Entities.OfType<X3SmallExplosionEffect>());
+        AdvanceReviewHelit(body);
+        Assert.True(body.MarkedToRemove);
+        Assert.Equal(seed, engine.RNG.Value);
+        Assert.Single(engine.Entities.OfType<X3SmallExplosionEffect>());
+    }
+
+    private ContentEnemy LaunchHelitForContact()
+    {
+        Target().Origin = (170, 114);
+        EnableX3ProjectileSlots(1);
+        var body = CreateReviewHelit(0);
+        PrepareVictoroidEffects();
+        engine.UpdatePlayerPhysicsBeforeActors = true;
+        AdvanceReviewHelit(body);
+        CompleteSpawns();
+        var missile = Assert.Single(ReviewHelitShots());
+        AdvanceReviewHelit(missile);
+        return missile;
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void HelitContactMissileChecksWeaponBeforeApplyingContactDamage(bool lethal, bool accept)
+    {
+        var missile = LaunchHelitForContact();
+        var player = CreateX3ContactTarget();
+        player.Origin = missile.Origin;
+        player.AcceptContact = accept;
+        var shot = ArmNotorProbe(missile.Origin, (byte)(lethal ? 3 : 0));
+        AdvanceReviewHelit(missile);
+        Assert.True(missile.Visible);
+        Assert.Empty(player.Contacts);
+        Assert.Equal(0, shot.Hits);
+        AdvanceReviewHelit(missile);
+        Assert.Equal(1, shot.Hits);
+        Assert.Equal(lethal ? 0 : 3, missile.Health.Floor());
+        if (lethal) Assert.Empty(player.Contacts);
+        else Assert.Equal(3, Assert.Single(player.Contacts));
+        if (!accept)
+        {
+            Assert.True(missile.Visible);
+            return;
+        }
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
+        AdvanceReviewHelit(missile);
+        Assert.Equal(0x23, Assert.Single(cues).Command);
+        Assert.False(missile.Visible);
+        Assert.False(missile.MarkedToRemove);
+        AdvanceReviewHelit(missile);
+        Assert.True(missile.MarkedToRemove);
+        Assert.Single(cues);
+    }
+
+    [Theory]
+    [InlineData(287, true)]
+    [InlineData(288, true)]
+    [InlineData(319, true)]
+    [InlineData(320, false)]
+    public void HelitContactMissileChecksLifetimeBeforeWeaponsAndSubmissionAfterwards(int edge, bool hit)
+    {
+        var missile = LaunchHelitForContact();
+        AdvanceReviewHelit(missile);
+        var end = engine.WorldCameraLeftTop + (edge, 100);
+        missile.Origin = end - missile.Velocity;
+        var shot = ArmNotorProbe(end, 3);
+        AdvanceReviewHelit(missile);
+        Assert.Equal(end, missile.Origin);
+        Assert.Equal(hit ? 1 : 0, shot.Hits);
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
+        AdvanceReviewHelit(missile);
+        Assert.Equal(!hit, missile.MarkedToRemove);
+        Assert.Equal(hit ? 1 : 0, cues.Count);
+    }
+
+    [Theory]
+    [InlineData(false, false, 17)]
+    [InlineData(true, false, 17)]
+    [InlineData(false, true, 16)]
+    [InlineData(true, true, 16)]
+    public void HelitContactDrillPausesMotionAnimationAndContact(bool projectile, bool selected, int duration)
+    {
+        ContentEnemy target;
+        if (projectile)
+        {
+            target = LaunchHelitForContact();
+        }
+        else
+        {
+            Target().Origin = (190, 180);
+            EnableX3ProjectileSlots();
+            engine.UpdatePlayerPhysicsBeforeActors = true;
+            target = CreateReviewHelit(0);
+            PrepareVictoroidEffects();
+        }
+        AdvanceReviewHelit(target);
+        var player = CreateX3ContactTarget();
+        player.Origin = target.Origin;
+        if (selected)
+        {
+            typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(engine,
+                new DemoGameManager("helit", new LevelDefinition("test", () => new MemoryStream())));
+            engine.RegisterSpecialWeapon(new(BaseEngine.TornadoFangWeaponId, "Tornado Fang", 7168, 256)
+                { SourceGame = OriginalGame.X3 }, _ => false);
+            Assert.True(engine.TryUnlockWeapon(BaseEngine.TornadoFangWeaponId));
+            Assert.True(engine.TrySelectWeapon(BaseEngine.TornadoFangWeaponId));
+        }
+        var drill = ArmNotorProbe(target.Origin, 0x0E);
+        AdvanceReviewHelit(target);
+        Assert.Equal(1, drill.Hits);
+        Assert.Equal(projectile ? 4 : 3, target.Health.Floor());
+        Assert.Equal(projectile ? 3 : 2, Assert.Single(player.Contacts));
+        player.Contacts.Clear();
+        var position = target.Origin;
+        var velocity = target.Velocity;
+        var frame = target.CurrentAnimation.CurrentFrame;
+        var receiver = Assert.IsAssignableFrom<IX3WeaponTarget>(target);
+        for (int i = 0; i < duration; i++)
+        {
+            AdvanceReviewHelit(target);
+            Assert.True(receiver.Submitted);
+            Assert.Equal(i == duration - 1, receiver.ActiveForTargeting);
+            Assert.Equal(position, target.Origin);
+            Assert.Equal(velocity, target.Velocity);
+            Assert.Equal(frame, target.CurrentAnimation.CurrentFrame);
+            Assert.Empty(player.Contacts);
+            Assert.Equal(1, drill.Hits);
+        }
+        AdvanceReviewHelit(target);
+        Assert.Equal(position + velocity, target.Origin);
+        Assert.Equal(2, drill.Hits);
+        Assert.Equal(projectile ? 2 : 1, target.Health.Floor());
+        Assert.Equal(projectile ? 3 : 2, Assert.Single(player.Contacts));
     }
 
     private Helit CreateReviewHelit(ushort placement)

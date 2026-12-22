@@ -4,7 +4,7 @@
 
 X3 USA, SHA-1 `B226F7EC59283B05C1E276E2F433893F45027CAC`. The catalog in
 `MegaEDXCore/Research/mmx3-weapon-scan.json` records the dispatch, the damage
-entry, the track descriptors, 36 calls from 29 reviewed enemy controllers,
+entry, the track descriptors, 38 calls from 31 reviewed enemy controllers,
 eight boss calls, ten projectile calls, five Gravity Well phase writes
 and 49 references for the charged Triad Thunder field.
 `tools/parity/test_sync_studio_research.py` checks each span against the supplied
@@ -22,6 +22,13 @@ image and checks the destination of each four-byte call.
 - $04:CBAA calls $04:CC5C. An overlap jumps from $04:CBB0 to $04:CEDC.
   A reflected shot also ends this scan. A second overlapping shot cannot
   damage the same box on that pass.
+
+## Helit contact timing
+
+The body at $07:A995 and missile at $04:EF71 use the previous submission.
+The missile additionally has a 64-pixel lifetime check before the scan
+and a 32-pixel draw check afterwards. See [Helit](review/X3-Helit.md)
+for the two defeat paths and the selection-dependent drill timer.
 
 ## Multiple regions
 

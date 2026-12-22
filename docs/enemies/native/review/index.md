@@ -123,7 +123,7 @@ See [placement and Tubamail routing](X2-SemanticPlacement.md) for the import rul
 | [Hangerter](X3-Hangerter.md) | Chimera suspension, retreat and unlock, linked health, receiver 02, debris and explosion. | Linked scene orchestration, audio commands and contextual graphics loads. |
 | [HeadGunner](X3-HeadGunner.md) | Alternating shots, ordered receivers, projectile slots, smoke, debris and drops. | Special weapon links, slopes and simultaneous contacts. |
 | [HeadGunnerCustomer](X3-HeadGunnerCustomer.md) | Steering shots, three-round volley, mortar smoke, ceiling contact and drops. | Live timing and simultaneous contacts. |
-| [Helit](X3-Helit.md) | Approaches, reloads, missile slots and damage, rotor, smoke and debris. | Terrain snapping, weapon stun, defeat timing and final pixels. |
+| [Helit](X3-Helit.md) | Approaches, reloads, missile slots, receiver 03, drill recovery, defeat timing and effects. | Terrain snapping, linked weapon responses and final pixels. |
 | [Hotareeca](X3-Hotareeca.md) | Stage 04 entrance, terrain, contact order, volleys, receiver 1A and staged defeat. | Helper 1E, palette effects, room restoration and live timing. |
 | [IceDeVoux](X3-IceDeVoux.md) | Hanging pieces, fall, bounce, impact debris, shell and core timing, contact, defeat and spike bursts. | Captured pose composition, special terrain and simultaneous hits. |
 | [IwanDeVoux](X3-IwanDeVoux.md) | Stage variant, proximity shake, both falls, debris and shared shell and core poses. | Captured animation timing and child lifetimes. |

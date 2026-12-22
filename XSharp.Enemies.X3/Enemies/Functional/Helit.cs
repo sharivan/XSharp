@@ -4,6 +4,7 @@ using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -12,7 +13,7 @@ namespace XSharp.Enemies.X3;
 
 /// <summary>X3 USA $07:A90A..ACC0. Height crossings or a horizontal approach lead
 /// to two missile releases, animation-driven reloading and an accelerating exit.</summary>
-public sealed class Helit : OriginalAnimatedEnemy
+public sealed class Helit : OriginalAnimatedEnemy, IX3WeaponTarget
 {
     // $07:A92C and $07:A98A
     public override bool IgnoresTriadThunderField => true;
@@ -31,7 +32,16 @@ public sealed class Helit : OriginalAnimatedEnemy
     private short vx, vy;
     private byte accelerationY;
     private int accelerationX;
-    private bool braking;
+    private bool braking, submitted, pendingExplosion, exploded;
+    private int drillTicks;
+    bool IX3WeaponTarget.Submitted => submitted;
+    bool IX3WeaponTarget.ActiveForTargeting => submitted && !Retiring && drillTicks == 0;
+
+    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage) =>
+        drillTicks == 0 && base.OnTakeDamage(attacker, ref damage);
+
+    public override bool OwnsPlayerCollisionPass => true;
+    public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
     internal bool Retiring { get; private set; }
     protected override bool AutomaticallyRetireOffscreen => !Engine.UseOriginalObjectSlots;
 
@@ -59,7 +69,8 @@ public sealed class Helit : OriginalAnimatedEnemy
         FaceTarget();
         StoreVelocity();
         SetOriginalAnimation(6);
-        Retiring = false;
+        Retiring = submitted = pendingExplosion = exploded = false;
+        drillTicks = 0;
         HelitRotor.Attach(this);
     }
 
@@ -85,9 +96,30 @@ public sealed class Helit : OriginalAnimatedEnemy
             OriginalAnimation = new();
             InitializeOriginalControl();
         }
+        if (pendingExplosion)
+        {
+            // $07:AB02 requests pieces 3..5 and the blast in mode 04/00.
+            // Mode 04/01 only releases the record. No item roll on this path.
+            pendingExplosion = false;
+            exploded = true;
+            submitted = Visible = false;
+            HelitFragment.Emit(this);
+            Engine.EmitX3SmallExplosion(Origin, GetType().FullName);
+            return;
+        }
+        if (exploded)
+        {
+            Break();
+            return;
+        }
         if (Retiring)
         {
             RetireForProximity();
+            return;
+        }
+        if (drillTicks > 0)
+        {
+            if (AdvanceDrillStun(this, ref drillTicks, out submitted)) Retiring = true;
             return;
         }
         switch (phase)
@@ -107,8 +139,16 @@ public sealed class Helit : OriginalAnimatedEnemy
         }
         StoreVelocity();
         AdvanceOriginalAnimation();
-        // $07:A9A5 checks the new position after this update's action.
-        if (Engine.UseOriginalObjectSlots && KillOnOffscreen && !X3ProjectileSlots.InDrawWindow(Origin))
+        // $07:A995 and $07:A9A1 use the last submission, with the box
+        // at its new position. A lethal hit branches around player contact.
+        if (submitted)
+        {
+            if (OwnsWeaponCollisionPass) CheckFirstX3Weapon();
+            if (pendingExplosion || MarkedToRemove) return;
+            X3EnemyContact.CheckPlayer(this, Hitbox);
+        }
+        submitted = X3ProjectileSlots.InDrawWindow(Origin);
+        if (Engine.UseOriginalObjectSlots && KillOnOffscreen && !submitted)
         {
             Retiring = true;
             Visible = CheckTouchingEntities = false;
@@ -197,10 +237,49 @@ public sealed class Helit : OriginalAnimatedEnemy
         PlayNativeSound(0x13, "Helit missile shot");
     }
 
+    // Event 0D record at $06:E2CA, receiver 03.
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        X3EnemyDamage.TryReceiver03(attacker, damage, out var value) ? value : base.GetWeaponDamage(attacker, damage);
+
+    protected override void OnDamaged(Sprite attacker, FixedSingle damage)
+    {
+        base.OnDamaged(attacker, damage);
+        if (damage <= 0) return;
+        if (Health > 0)
+        {
+            if (IsDrill(attacker)) drillTicks = 17;
+            return;
+        }
+        Retiring = pendingExplosion = true;
+        CheckTouchingEntities = false;
+        HitResponse = HitResponse.IGNORE;
+    }
+
+    internal static bool IsDrill(Sprite attacker) => attacker is INativeWeaponAttack
+        { WeaponGame: OriginalGame.X3, UsesOriginalWeaponDamage: true, NativeWeaponIndex: 0x0E or 0x17 };
+
+    // $04:CF91 stores 16. Both dispatch tables call $02:DDF6 in mode 0A.
+    // Count the zero tick too, except when $02:DE0A selects the Tornado
+    // Fang path ($10), which resumes on zero instead of underflow.
+    internal static bool AdvanceDrillStun(Enemy actor, ref int ticks, out bool visible)
+    {
+        if (--ticks == 1 && Engine.SelectedSpecialWeapon?.Id == BaseEngine.TornadoFangWeaponId)
+            ticks = 0;
+        return X3EnemyVisibility.BeginRetirement(actor, Engine.Camera, 64, out visible);
+    }
+
+    protected override bool OnBreak() => !pendingExplosion && base.OnBreak();
+
     protected override void OnExplode()
     {
+        if (exploded) return;
         HelitFragment.Emit(this);
         base.OnExplode();
+    }
+
+    protected override void DropItems()
+    {
+        if (!exploded) base.DropItems();
     }
 
     private void Reload()
@@ -258,7 +337,7 @@ public sealed class Helit : OriginalAnimatedEnemy
 
 /// <summary>X3 USA $04:EEF5..F02D. The missile falls before turning in the high-bit
 /// variant. Normal missiles select lateral motion without moving on the turn tick.</summary>
-internal sealed class HelitMissile : OriginalAnimatedEnemy, INativeProjectileContact
+internal sealed class HelitMissile : OriginalAnimatedEnemy, INativeProjectileContact, IX3WeaponTarget
 {
     // $04:EF21
     public override bool IgnoresTriadThunderField => true;
@@ -267,7 +346,16 @@ internal sealed class HelitMissile : OriginalAnimatedEnemy, INativeProjectileCon
     public byte NativeProjectileId => 8;
     public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
     protected override bool AutomaticallyRetireOffscreen => CameraEventSlotAddress == 0;
-    private bool pendingExplosion, retiring;
+    public override bool OwnsPlayerCollisionPass => true;
+    public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
+    private bool pendingExplosion, retiring, submitted;
+    private int drillTicks;
+    bool IX3WeaponTarget.Submitted => submitted;
+    bool IX3WeaponTarget.ActiveForTargeting => submitted && !retiring && !pendingExplosion && drillTicks == 0;
+
+    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage) =>
+        drillTicks == 0 && base.OnTakeDamage(attacker, ref damage);
+
     public HelitMissile()
     {
     }
@@ -291,7 +379,8 @@ internal sealed class HelitMissile : OriginalAnimatedEnemy, INativeProjectileCon
     }
     protected override void InitializeOriginalControl()
     {
-        pendingExplosion = retiring = false;
+        pendingExplosion = retiring = submitted = false;
+        drillTicks = 0;
         Health = 6;
         ContactDamage = 3;
         Direction = Facing;
@@ -309,13 +398,18 @@ internal sealed class HelitMissile : OriginalAnimatedEnemy, INativeProjectileCon
         if (pendingExplosion)
         {
             // $04:F004 keeps the record occupied until the next dispatch.
-            Visible = false;
+            submitted = Visible = false;
             OnExplode();
             pendingExplosion = false;
             retiring = true;
             return;
         }
 
+        if (drillTicks > 0)
+        {
+            if (Helit.AdvanceDrillStun(this, ref drillTicks, out submitted)) RetireSilently();
+            return;
+        }
         if (lateral)
         {
             if (--lifetime == 0)
@@ -344,16 +438,43 @@ internal sealed class HelitMissile : OriginalAnimatedEnemy, INativeProjectileCon
         }
         if (MarkedToRemove) return;
         AdvanceOriginalAnimation();
-        if (CameraEventSlotAddress == 0) return;
-
-        // $04:EF6B and $04:EF83 run after either action. Leaving the
-        // submission window goes directly to removal, without an explosion.
-        if (!X3ProjectileSlots.InDrawWindow(Origin))
+        // $04:EF6B rejects the outer margin before either contact.
+        // $04:EF83 tests the narrower window only if contact did not
+        // already branch to the impact routine at $04:EF93.
+        bool native = CameraEventSlotAddress != 0;
+        if (native && !X3ProjectileSlots.InDrawWindow(Origin, 64))
         {
-            pendingExplosion = false;
-            HitResponse = HitResponse.IGNORE;
-            X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
+            RetireSilently();
+            return;
         }
+        if (submitted && !pendingExplosion)
+        {
+            if (OwnsWeaponCollisionPass) CheckFirstX3Weapon();
+            if (pendingExplosion || MarkedToRemove) return;
+            X3EnemyContact.CheckPlayer(this, Hitbox);
+            if (pendingExplosion || MarkedToRemove) return;
+        }
+        submitted = X3ProjectileSlots.InDrawWindow(Origin);
+        if (native && !submitted) RetireSilently();
+    }
+
+    protected override void OnDamaged(Sprite attacker, FixedSingle damage)
+    {
+        base.OnDamaged(attacker, damage);
+        if (Health > 0 && damage > 0 && Helit.IsDrill(attacker)) drillTicks = 17;
+    }
+
+    private void RetireSilently()
+    {
+        submitted = pendingExplosion = false;
+        HitResponse = HitResponse.IGNORE;
+        X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
+    }
+
+    protected override void OnHurt(Sprite victim, FixedSingle damage)
+    {
+        base.OnHurt(victim, damage);
+        if (damage > 0 && (victim is Player || victim == Engine.Player?.MountedVehicle)) Impact();
     }
 
     private void CheckTerrainContact()
@@ -394,11 +515,5 @@ internal sealed class HelitMissile : OriginalAnimatedEnemy, INativeProjectileCon
     protected override Box GetCollisionBox()
     {
         return GetHitbox();
-    }
-
-    protected override void OnHurt(Sprite victim, FixedSingle damage)
-    {
-        base.OnHurt(victim, damage);
-        if (victim is Player && damage > 0) Impact();
     }
 }

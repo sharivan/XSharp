@@ -1177,6 +1177,50 @@ internal static class LevelAnimationSmoke
         throw new InvalidOperationException($"Mine did not float at {body.Origin}.");
     }
 
+    internal static int RunHelit(BaseEngine engine)
+    {
+        Require(engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && engine.CurrentStage == 2,
+            "Use X3/02 at checkpoint 0.");
+        for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
+        var player = engine.Player;
+        player.GodMode = player.NoClip = true;
+        engine.Camera.FocusOn = null!;
+        engine.NoCameraConstraints = true;
+        // Enter event 3 from the left without creating the enemy from the test.
+        for (int cx = 416; cx <= 656; cx += 8)
+        {
+            engine.Camera.SetOrigin((cx, 880), false);
+            player.Origin = (605, 920);
+            BaseEngine.RunSingleFrame();
+        }
+        var body = engine.Entities.OfType<XSharp.Enemies.X3.Helit>().Single(e => e.Alive && e.PixelOrigin.X == 720);
+        Require(body.Health == 5 && ((IX3WeaponTarget)body).ActiveForTargeting, "Helit is not ready at event 3.");
+        var fragments = engine.Entities.OfType<XSharp.Enemies.X3.HelitFragment>().Count();
+        foreach (int hp in new[] { 2, 0 })
+        {
+            int before = body.Health.Floor();
+            NativeX3Buster shot = engine.Entities.Create<NativeX3Buster>(new
+            {
+                PlayerOwner = player, WeaponId = (byte)0, OverrideProfile = XSharp.Engine.Players.BusterProfile.X3,
+                InitialDirection = Direction.RIGHT, Origin = body.Hitbox.Center
+            });
+            shot.Spawn();
+            for (int tick = 0; tick < 12 && body.Health == before; tick++) BaseEngine.RunSingleFrame();
+            Require(body.Health == hp && body.Alive && !body.MarkedToRemove,
+                $"Expected Helit at {hp} HP after a lemon, got {body.Health} at {body.Origin}.");
+        }
+        Require(engine.Entities.OfType<XSharp.Enemies.X3.HelitFragment>().Count() == fragments,
+            "Fragments were spawned on the lethal frame.");
+        BaseEngine.RunSingleFrame();
+        Require(body.Alive && !body.Visible &&
+            engine.Entities.OfType<XSharp.Enemies.X3.HelitFragment>().Count() == fragments + 3,
+            "Expected three fragments on the first defeat update.");
+        BaseEngine.RunSingleFrame();
+        Require(!body.Alive || body.MarkedToRemove, "Helit did not release after its explosion.");
+        Console.WriteLine("PASS X3/02 event 3, Helit HP 5/2/0, three fragments, delayed release");
+        return 0;
+    }
+
     internal static int RunDeVoux(BaseEngine engine)
     {
         for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();

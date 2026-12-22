@@ -2,7 +2,7 @@
   "schema": "mmx3-weapon-scan-research-v1",
   "rom_sha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
   "rom_sha256": "65B03268AFAC296330E8FF8D60DD0825879E13ED658B37713C034A3BD074F1D7",
-  "scope": "X3 USA player weapon contact routine, 36 calls in 29 enemy controllers, eight boss body calls, ten boss projectile calls, Triad Thunder receiver flags and Gravity Well inhibition. Each hash covers the listed span of the headerless LoROM.",
+  "scope": "X3 USA player weapon contact routine, 38 calls in 31 enemy controllers, eight boss body calls, ten boss projectile calls, Triad Thunder receiver flags Gravity Well inhibition and Helit contact timing. Each hash covers the listed span of the headerless LoROM.",
   "evidence": [
     "docs/enemies/native/x3-weapon-scan.md",
     "XSharp/Engine/Entities/Enemies/Enemy.cs",
@@ -13,7 +13,10 @@
     "XSharp.Tests/X3BossScanTests.cs",
     "XSharp/Engine/Entities/Weapons/X3GravityWellWeapon.cs",
     "docs/parity/x3-gravity-well/native/ordinary.asm",
-    "docs/parity/x3-gravity-well/native/charged.asm"
+    "docs/parity/x3-gravity-well/native/charged.asm",
+    "docs/enemies/native/review/X3-Helit.md",
+    "XSharp.Enemies.X3/Enemies/Functional/Helit.cs",
+    "XSharp.Tests/X3HelitReviewTests.cs"
   ],
   "symbols": [
     {
@@ -1014,6 +1017,96 @@
       "encoding": "65816",
       "description": "Gravity Beetle clears the flag at landing.",
       "sha256": "953472F7B63CD6E2C6FE59C3FFA9F66C4B8565D5B874E3103AD653B0AB3734DC"
+    },
+    {
+      "name": "WeaponScan.Helit.BodyContact",
+      "address": "07:A995",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Scan after the body action and animation and before player contact.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.Helit.MissileContact",
+      "address": "04:EF71",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Scan between the lifetime and draw-window checks on the missile.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.Helit.Parameters",
+      "address": "06:E2CA",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "enemy parameters",
+      "description": "Event 0D loads contact damage 2, HP 5 and receiver 03.",
+      "sha256": "15468C502D98A977D9AC44BA74BBBCB9F23BE6B84F935A1C9D48179538DB3287"
+    },
+    {
+      "name": "WeaponScan.Helit.MissileSetup",
+      "address": "04:EF0D",
+      "kind": "Code",
+      "bytes": 14,
+      "encoding": "65816",
+      "description": "Missile setup clears inhibition and loads receiver 03, HP 6 and contact damage 3.",
+      "sha256": "3A2255721B69733F25C445EC132E1F97D2D6BA4685C497E95A5A84EF7A61F0D4"
+    },
+    {
+      "name": "WeaponScan.Helit.BodyDefeat",
+      "address": "07:AB02",
+      "kind": "Code",
+      "bytes": 45,
+      "encoding": "65816",
+      "description": "Request three fragments and a blast before releasing the placement next update.",
+      "sha256": "047AE04B53956F96A76C7F97FFFDBFE2396ED9CA419C2A243BBC388B92147932"
+    },
+    {
+      "name": "WeaponScan.Helit.MissileRange",
+      "address": "04:EF6B",
+      "kind": "Code",
+      "bytes": 6,
+      "encoding": "65816",
+      "description": "Check the 64-pixel margin before either contact.",
+      "sha256": "8590DC1988DDC551F8B2405CDAC0D45EBCB0C14289AA64C0171136BF0B9232F5"
+    },
+    {
+      "name": "WeaponScan.Helit.MissileSubmission",
+      "address": "04:EF83",
+      "kind": "Code",
+      "bytes": 16,
+      "encoding": "65816",
+      "description": "Refresh submission after both contact checks and skip the blast on leaving the window.",
+      "sha256": "7F18B0F5395ECF6DBEB38C4AE008735DFE57475094C39F3C72000200336BA5B9"
+    },
+    {
+      "name": "WeaponScan.Helit.MissileDefeat",
+      "address": "04:F004",
+      "kind": "Code",
+      "bytes": 17,
+      "encoding": "65816",
+      "description": "The impact path requests the explosion one update before release.",
+      "sha256": "6E5BE4080B341C3608D0068892EC4DEABEA1EC92F92368D3EA1889FB8E61DA07"
+    },
+    {
+      "name": "WeaponScan.Helit.HurtDispatch",
+      "address": "02:DE07",
+      "kind": "Code",
+      "bytes": 21,
+      "encoding": "65816",
+      "description": "Shared hurt dispatcher checks selected weapon before ordinary countdown underflow.",
+      "sha256": "FD033782A837ED60DA31C7F787874BFF9B2CE46C6F6BC648172E27ACDACD7A4C"
+    },
+    {
+      "name": "WeaponScan.Helit.DrillRecovery",
+      "address": "02:DE3B",
+      "kind": "Code",
+      "bytes": 14,
+      "encoding": "65816",
+      "description": "Selection 10 restores the surviving receiver to routine 02 at zero.",
+      "sha256": "898D468D515F1679259D7D95D0666429902AD5665E76C56EEDE5B96D26B7C8FF"
     }
   ]
 }
