@@ -1,6 +1,7 @@
 using XSharp.Enemies.Common;
 using XSharp.Enemies.X3;
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Objects;
@@ -91,20 +92,11 @@ public partial class CommonEnemyIntegrationTests
         Assert.False(actor.ReleaseRequested);
         Assert.Empty(engine.Entities.OfType<ExplosionEffect>());
 
-        PrepareHangerExplosion();
+        PrepareVictoroidEffects();
         StepHangerter(actor);
         Assert.True(actor.MarkedToRemove);
         Assert.True(actor.ReleaseRequested);
         Assert.Single(engine.Entities.OfType<ExplosionEffect>());
-    }
-
-    private void PrepareHangerExplosion()
-    {
-        var sheet = new MemorySheet();
-        sheet.AddFrameSquence("Explosion").AddFrame(new Box(0, 0, 8, 8), new Box(-4, -4, 8, 8));
-        var sheets = Get<List<SpriteSheet>>("spriteSheets");
-        Get<Dictionary<string, int>>("spriteSheetsByName")["Explosion"] = sheets.Count;
-        sheets.Add(sheet);
     }
 
     [Fact]
@@ -134,7 +126,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(actor.ChimeraOrigin + (10, 0), vehicle.Hitbox.Center);
         Assert.Equal((FixedSingle)32, vehicle.Health);
         Assert.Equal((FixedSingle)46, vehicle.CollisionBox.Height);
-        PrepareHangerExplosion();
+        PrepareVictoroidEffects();
         actor.Hurt(actor, 5);
         StepHangerter(actor);
         Assert.True(actor.ReleaseRequested && actor.MarkedToRemove);
@@ -151,6 +143,130 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(Vector.NULL_VECTOR, vehicle.Velocity);
         Assert.Equal(RideArmorModels.Hawk | RideArmorModels.Chimera, manager.Context.RideArmors);
         Assert.False(actor.CanSpawnFromProximity());
+    }
+
+    [Theory]
+    [InlineData(-65, 80, false, false)]
+    [InlineData(-64, 80, true, false)]
+    [InlineData(-32, 80, true, true)]
+    [InlineData(287, 80, true, true)]
+    [InlineData(288, 80, true, false)]
+    [InlineData(319, 80, true, false)]
+    [InlineData(320, 80, false, false)]
+    [InlineData(100, -65, false, false)]
+    [InlineData(100, -64, true, false)]
+    [InlineData(100, 255, true, true)]
+    [InlineData(100, 256, true, false)]
+    [InlineData(100, 287, true, false)]
+    [InlineData(100, 288, false, false)]
+    public void HangerterSeparatesDrawAndRetirementBounds(int x, int y, bool retained, bool drawn)
+    {
+        Floor();
+        PrepareEventSpawning();
+        var body = CreateHangerter(0);
+        body.KillOnOffscreen = true;
+        var vehicle = Assert.Single(engine.Entities.OfType<ChimeraRideArmor>());
+        FinishSpawn(vehicle);
+        body.Origin = engine.WorldCameraLeftTop + (x + 0.75, y + 0.5);
+        StepHangerter(body);
+        Assert.Equal(retained, !body.MarkedToRemove);
+        Assert.Equal(retained, !vehicle.MarkedToRemove);
+        Assert.Equal(!retained, body.KilledOnOffscreen);
+        Assert.False(body.ReleaseRequested);
+        Assert.Empty(engine.Entities.OfType<ExplosionEffect>());
+        if (retained) Assert.Equal(drawn, body.Visible);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void HangerterHiddenOutsideTheDrawAreaCanReturnWithItsAnimationRunning(int placement)
+    {
+        Floor();
+        var body = CreateHangerter(placement);
+        body.KillOnOffscreen = placement != 0;
+        body.Origin = engine.WorldCameraLeftTop + (360, 60);
+        StepHangerter(body);
+        StepHangerter(body);
+        Assert.False(body.MarkedToRemove);
+        Assert.False(body.Visible);
+        Assert.Equal(4, body.CurrentAnimation.CurrentFrame);
+        body.Origin = engine.WorldCameraLeftTop + (256, 60);
+        StepHangerter(body);
+        Assert.True(body.Visible);
+        Assert.Equal(4, body.CurrentAnimation.CurrentFrame);
+    }
+
+    [Fact]
+    public void HangerterUsesReceiver02OnlyForNativeX3Weapons()
+    {
+        var body = CreateHangerter(0);
+        byte[] row = [3, 5, 30, 9, 18, 4, 5, 9, 2, 15, 9, 5, 0, 15, 2, 9, 9, 5, 15,
+            30, 9, 0, 15, 6, 5, 5, 9, 5, 5, 9, 15, 18, 9, 9, 30, 9, 6, 127];
+        for (byte column = 0; column < row.Length; column++)
+        {
+            var shot = new Receiver02Shot(OriginalGame.X3, column, true) { Alive = true };
+            Assert.Equal(row[column], body.ResolvePersistentWeaponDamage(shot, 42).Floor());
+        }
+        Assert.Equal(7, body.ResolvePersistentWeaponDamage(new Receiver02Shot(OriginalGame.X2, 0, true), 7).Floor());
+        Assert.Equal(7, body.ResolvePersistentWeaponDamage(new Receiver02Shot(OriginalGame.X3, 0, false), 7).Floor());
+    }
+
+    [Fact]
+    public void HangerterTestsWeaponsBeforeSubmissionAndSkipsPlayerDamage()
+    {
+        Floor();
+        var player = CreateX3ContactTarget();
+        player.AcceptContact = true;
+        engine.UpdatePlayerPhysicsBeforeActors = true;
+        var body = CreateHangerter(0);
+        player.Origin = body.Origin;
+        var shot = ArmNotorProbe(body.Origin, 1);
+        StepHangerter(body);
+        Assert.Empty(player.Contacts);
+        Assert.True(body.OwnsPlayerCollisionPass);
+        Assert.Equal(0, shot.Hits);
+        Assert.Equal(5, body.Health.Floor());
+        StepHangerter(body);
+        Assert.Equal(1, shot.Hits);
+        Assert.True(body.PendingDestruction);
+        Assert.Equal(0, body.Health.Floor());
+        Assert.False(body.ReleaseRequested);
+        Assert.Equal(0, body.CurrentAnimation.CurrentFrame);
+        Assert.Empty(player.Contacts);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    [InlineData(4)]
+    [InlineData(5)]
+    public void HangerterAllocatesFourPiecesBeforeTheExplosionWithoutOrientationDraws(int free)
+    {
+        Floor();
+        PrepareEventSpawning();
+        var body = CreateHangerter(0);
+        var cargo = Assert.Single(engine.Entities.OfType<ChimeraRideArmor>());
+        FinishSpawn(cargo);
+        PrepareVictoroidEffects();
+        EnableX3ProjectileSlots();
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        for (int i = 0; i < 40 - free; i++) Assert.True(pool.TryAllocate(2000 + i, out _));
+        body.Hurt(body, 5);
+        int rolls = 0;
+        engine.RNG.Advanced += (_, _) => rolls++;
+        StepHangerter(body);
+        Assert.True(body.ReleaseRequested);
+        Assert.False(cargo.MarkedToRemove);
+        Assert.Equal(0, rolls);
+        Assert.False(pool.HasFree);
+        Assert.Equal(free == 5 ? 1 : 0, engine.Entities.OfType<X3SmallExplosionEffect>().Count());
+        CompleteSpawns();
+        var pieces = engine.Entities.OfType<X3ShatterPiece>().ToArray();
+        Assert.Equal(Enumerable.Range(8, System.Math.Min(free, 4)), pieces.Select(f => f.CurrentAnimation.CurrentFrame));
+        Assert.All(pieces, f => Assert.Equal(body.Origin, f.Origin));
+        Assert.Equal(2 * pieces.Length, rolls);
+        Assert.Empty(engine.Entities.OfType<XSharp.Engine.Entities.Items.Item>());
     }
 
     private void PrepareRideArmor()

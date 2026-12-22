@@ -489,9 +489,21 @@ internal static class LevelAnimationSmoke
             for (int i = 0; i < 30; i++) BaseEngine.RunSingleFrame();
         }
         Approach();
-        var actor = engine.Entities.OfType<Sprite>().Single(s => s.GetType().Name == "Hangerter" && s.Alive);
-        var vehicle = engine.Entities.OfType<ChimeraRideArmor>().Single(v => v.Alive);
         var inventory = engine.GameManager.Context;
+        var beforeRetreat = inventory.RideArmors;
+        var hanger = engine.Entities.OfType<XSharp.Enemies.X3.Hangerter>().Single(s => s.Alive);
+        var suspended = engine.Entities.OfType<ChimeraRideArmor>().Single(v => v.Alive);
+        for (int x = 3664; x >= 3328; x -= 16)
+        {
+            player.Origin = (x - 16, 1908);
+            engine.Camera.SetOrigin((x, 1908), false);
+            BaseEngine.RunSingleFrame();
+        }
+        Require(!hanger.Alive && !suspended.Alive && inventory.RideArmors == beforeRetreat,
+            "Retreating left an occupied hanger slot or granted the suspended armor.");
+        Approach();
+        var actor = engine.Entities.OfType<XSharp.Enemies.X3.Hangerter>().Single(s => s.Alive);
+        var vehicle = engine.Entities.OfType<ChimeraRideArmor>().Single(v => v.Alive);
         inventory.RideArmors = XSharp.Engine.Games.RideArmorModels.Hawk | XSharp.Engine.Games.RideArmorModels.Frog;
         var previous = inventory.RideArmors;
         Require(vehicle.Phase == ChimeraState.Suspended && vehicle.Origin == new Vector(3744, 1908)

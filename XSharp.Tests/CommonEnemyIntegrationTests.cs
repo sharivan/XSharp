@@ -911,7 +911,7 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         var d = Prepare(type);
         if (d.Profile.DeathChildType is { } survivor)
             Prepare(survivor);
-        if (type == typeof(XSharp.Enemies.X3.MetaCapsule))
+        if (type == typeof(XSharp.Enemies.X3.MetaCapsule) || type == typeof(XSharp.Enemies.X3.Hangerter))
             PrepareVictoroidEffects();
         else
             PrepareEnemyExplosion();

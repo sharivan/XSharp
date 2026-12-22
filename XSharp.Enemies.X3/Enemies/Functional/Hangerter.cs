@@ -22,6 +22,12 @@ public sealed class Hangerter : ContentEnemy
     public override bool UsesGenericController => false;
     private EntityReference<ChimeraRideArmor> cargo;
     private int age;
+    private bool submitted;
+    // $05:C649 checks weapon collisions only. The contact byte at $06:E405
+    // does not imply a player damage pass for this actor.
+    public override bool OwnsPlayerCollisionPass => true;
+    public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
+    protected override bool AutomaticallyRetireOffscreen => false;
     public override int ControllerAge => age;
 
     // $03:BD51 creates the linked form with the object reference from $27.
@@ -36,6 +42,7 @@ public sealed class Hangerter : ContentEnemy
     {
         EnemyDefinition.Precache(Data);
         Engine.PrecacheEntityAssets<ChimeraRideArmor>();
+        Engine.CallPrecacheAction<HangerterFragment>();
     }
 
     protected override void OnCreate()
@@ -49,6 +56,7 @@ public sealed class Hangerter : ContentEnemy
     {
         base.OnSpawn();
         age = 0;
+        submitted = false;
         PendingDestruction = ReleaseRequested = false;
         Velocity = Vector.NULL_VECTOR;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
@@ -78,19 +86,36 @@ public sealed class Hangerter : ContentEnemy
         base.OnDeath();
     }
 
-    protected override bool AutomaticallyRetireOffscreen => !IsLinked && !PendingDestruction;
-
     protected override void UpdateController()
     {
-        age++;
         if (PendingDestruction)
         {
             PendingDestruction = false;
             Break();
             return;
         }
+        // $02:D58A retires ordinary mounts immediately through $02:D917.
+        // A linked hanger has an actor pointer in place of the event address.
+        if (!IsLinked && KillOnOffscreen && !X3ProjectileSlots.InDrawWindow(Origin, 64))
+        {
+            RetireForProximity();
+            return;
+        }
+
+        // $04:CB74 reads the previous submission flag before $02:D636
+        // updates it. Lethal damage skips both submission and script advance.
+        if (submitted && OwnsWeaponCollisionPass)
+        {
+            CheckOriginalWeapons(stopAfterContact: true);
+            if (PendingDestruction || MarkedToRemove) return;
+        }
+        submitted = Visible = X3ProjectileSlots.InDrawWindow(Origin);
+        age++;
         ShowHangerFrame();
     }
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        X3EnemyDamage.TryReceiver02(attacker, damage, out var value) ? value : base.GetWeaponDamage(attacker, damage);
 
     private void ShowHangerFrame()
     {
@@ -113,6 +138,7 @@ public sealed class Hangerter : ContentEnemy
         {
             PendingDestruction = true;
             ContactDamage = 0;
+            CheckTouchingEntities = false;
         }
     }
 
@@ -124,8 +150,11 @@ public sealed class Hangerter : ContentEnemy
         // owner can observe this in BrokeEvent. Acquisition is a separate step.
         ReleaseRequested = true;
         cargo?.Target?.RequestRelease();
+        HangerterFragment.Emit(this);
         base.OnBroke();
     }
+
+    protected override void OnExplode() => Engine.EmitX3SmallExplosion(Origin, GetType().FullName);
 
     protected override void DropItems()
     {
@@ -139,4 +168,14 @@ public sealed class Hangerter : ContentEnemy
 
     protected override Box GetHitbox() => new(-24, -6, 48, 18); // $06:CC8C
     protected override Box GetCollisionBox() => GetHitbox();
+}
+
+public sealed class HangerterFragment : X3ShatterPiece
+{
+    [Precache]
+    internal static void Precache() { }
+
+    // $05:C69A calls $02:D9C0 directly. Selectors 1..4 of the existing
+    // sheet use poses 8..11 and do not consume random orientation draws.
+    internal static void Emit(Hangerter body) => EmitPieces<HangerterFragment>(body, [8, 9, 10, 11]);
 }

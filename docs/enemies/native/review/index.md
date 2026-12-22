@@ -117,7 +117,7 @@ See [placement and Tubamail routing](X2-SemanticPlacement.md) for the import rul
 | [GansekiCarrier](X3-GansekiCarrier.md) | Mine patrol, gun fire, dive and stage 07 rock drop. | Independent rocks and riders need separate controllers. Unknown placements stay idle. |
 | [GansekiMine](X3-GansekiMine.md) | Thrown, held and dropped mines, rebounds and rolling. | Carrier order, debris and screen shake. Unknown placements stay idle. |
 | [HammaHamma](X3-HammaHamma.md) | Guard wake, paired throws, chain movement, projectile and effect slots, ordered recalls and stage 06 entrance. | Flat entrance terrain, detached links and alternate defeat. |
-| [Hangerter](X3-Hangerter.md) | Suspension, Chimera release and unlock, linked health and explosion. | The host supplies the link. Chimera supports punches, recoil and ejection. Graphics and slot parity remain open. |
+| [Hangerter](X3-Hangerter.md) | Chimera suspension, retreat and unlock, linked health, receiver 02, debris and explosion. | Linked scene orchestration, audio commands and contextual graphics loads. |
 | [HeadGunner](X3-HeadGunner.md) | Alternating shots, ordered receivers, projectile slots, smoke, debris and drops. | Special weapon links, slopes and simultaneous contacts. |
 | [HeadGunnerCustomer](X3-HeadGunnerCustomer.md) | Steering shots, three-round volley, mortar smoke, ceiling contact and drops. | Live timing and simultaneous contacts. |
 | [Helit](X3-Helit.md) | Approaches, reloads, missile slots and damage, rotor, smoke and debris. | Terrain snapping, weapon stun, defeat timing and final pixels. |

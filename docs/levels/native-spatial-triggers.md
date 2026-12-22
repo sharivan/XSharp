@@ -395,7 +395,9 @@ does not allocate a vehicle.
   03:A5EC uses the half-open camera window [-128,384) by [-96,320).
 
 The muted LevelSmoke --chimera probe approaches the original placement,
-applies lethal damage, checks ownership before displacement, waits for
+retreats until the hanger and suspended vehicle are gone and verifies
+that returning produces exactly one of each without granting the module.
+It then applies lethal damage, checks ownership before displacement, waits for
 landing and boards by contact. It drives left, jumps, ejects with Up +
 Jump, then leaves and returns. Both object scheduling modes are covered.
 The probe controls player and camera placement and uses synthetic damage.
