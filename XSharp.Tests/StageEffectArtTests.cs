@@ -7,6 +7,7 @@ namespace XSharp.Tests;
 public sealed class StageEffectArtTests
 {
     [Theory]
+    [InlineData("Objects/X1/ElectricDischarge.bin", "A64CA825E11E554DDFA4FC334F835FD16A9FBD4A3FBA0BE53DF19723218EF78E")]
     [InlineData("Objects/X2/MagneticScrap.bin", "27880CB76470E77693E242BE3A46333D40C9006850F2E7947C68E93728838DBF")]
     [InlineData("Objects/X3/VerticalLift.bin", "619A0BE73E2270FD246E8DE1A16F56C9849F25A554A190F1DE20301016A21F9C")]
     [InlineData("Objects/X3/VileLift.bin", "7911E6C83E00B06885176F2553E6CBF4BE2FB1ED04BFEB880D66CE67066FCA91")]
@@ -37,6 +38,22 @@ public sealed class StageEffectArtTests
         using var stream = typeof(StageEffectArtTests).Assembly.GetManifestResourceStream(path);
         Assert.NotNull(stream);
         var frame = BaseEngine.ReadStageEffect(stream, lift).Frames[pose];
+        CheckFrame(frame, expected);
+    }
+
+    [Theory]
+    [InlineData(0, "6FEF6819FE377D5122412772F02E38FFE540A6173DCE664114912C38DAB484E2")]
+    [InlineData(1, "3B67638BEF04374AB829A070279759FB605AAEC7C04A7F1FB1C05F1C5BA7787F")]
+    [InlineData(2, "425DC4443D5DCF948D1D5683183BCD928002A1ECC9779A933A143EECA7ECEF46")]
+    public void DischargeUsesThePowerPlantPaletteAndOriginalAssembly(int pose, string expected)
+    {
+        using var stream = typeof(StageEffectArtTests).Assembly.GetManifestResourceStream("Objects/X1/ElectricDischarge.bin");
+        Assert.NotNull(stream);
+        CheckFrame(BaseEngine.ReadElectricDischarge(stream).Frames[pose], expected);
+    }
+
+    private static void CheckFrame(NativeObjectArt.Frame frame, string expected)
+    {
         var canvas = new int[192 * 192];
         for (int y = 0; y < frame.Height; y++)
             Array.Copy(frame.Pixels, y * frame.Width, canvas, (96 - frame.Y + y) * 192 + 96 - frame.X, frame.Width);

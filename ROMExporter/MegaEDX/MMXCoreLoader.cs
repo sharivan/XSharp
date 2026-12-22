@@ -569,6 +569,46 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
                     case 0x02:
                         switch (info.eventId)
                         {
+                            case 0x21 when Type == 0 && Level == 6:
+                            {
+                                // $87:FDC7 installs one of the two $3A lighting regions.
+                                int area = info.eventSubId;
+                                if (area > 1) throw new InvalidDataException("Unknown power plant light area.");
+                                int Word(int address) => ReadWord((int)Snes2pc(address));
+                                int span = area == 0 ? 0x87FDF8 : 0x87FE1C;
+                                int point = area == 0 ? 0x87FE9B : 0x87FEC4;
+                                int limits = 0x86E40A + area * 4;
+                                props.origin = new Vector(info.xpos, info.ypos);
+                                props.Circuit = "power_plant";
+                                props.ActivationLeft = Word(span);
+                                props.ActivationRight = Word(span + 5);
+                                props.EffectOrigin = new Vector(Word(point), Word(point + 6));
+                                props.DarkLeft = Word(limits);
+                                props.DarkRight = Word(limits + 2);
+                                props.OutageLeft = Word(limits + 8);
+                                props.OutageRight = Word(limits + 10);
+                                props.OutageWeapon = "storm_tornado";
+                                props.SpawnOnNear = true;
+                                props.Respawnable = true;
+                                writer.AddEntity("env_power_plant_light", props);
+                                break;
+                            }
+
+                            case 0x1F when Type == 0 && Level == 6:
+                                // $87:FCE7 controls the interval. $87:BC13 decodes the low nibble.
+                                props.origin = new Vector(info.xpos, info.ypos);
+                                props.TravelDirection = (info.eventSubId & 15) switch
+                                {
+                                    1 => "Right", 2 => "Left", 4 => "Down", 8 => "Up",
+                                    _ => throw new InvalidDataException("Unknown power plant discharge direction.")
+                                };
+                                props.Interval = (info.eventSubId & 16) == 0 ? 32 : 64;
+                                props.DisabledByWeapon = "storm_tornado";
+                                props.SpawnOnNear = true;
+                                props.Respawnable = true;
+                                writer.AddEntity("env_electric_discharge", props);
+                                break;
+
                             case 0x0C when Type == 2:
                             {
                                 int limits = (int)Snes2pc(0x06E043) + info.eventSubId * 4;

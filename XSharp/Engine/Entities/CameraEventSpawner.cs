@@ -192,6 +192,13 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
                 Engine.RetainX1SmallEffectPosition(entity, index);
                 entity.CameraEventSlotAddress = (ushort)(0x1928 + index * 32);
             }
+            else if (entity is (Logical.ElectricDischarge or Logical.PowerPlantLight) && Engine.UseOriginalObjectSlots &&
+                Engine.CurrentGame == Content.OriginalGame.X1)
+            {
+                var events = SnesObjectPoolController.GetOrCreate(Engine, 0x1D08, 16, 16, Content.OriginalGame.X1);
+                if (!events.TryReserveUntilDeath(entity, out var slot)) continue;
+                entity.CameraEventSlotAddress = slot.Address;
+            }
             else if (entity.UseX1CameraEventSlot)
             {
                 // X1 replaces the integer coordinates of the first free

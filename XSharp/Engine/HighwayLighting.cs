@@ -13,6 +13,9 @@ public abstract partial class BaseEngine
     // Private render targets never enter the named palette table, save states
     // or asset packages. Keep the foreground separate from the four OBJ banks.
     private HighwayLight highwayLight;
+    private PowerPlantLight[] plantLights = [];
+    internal ReadOnlySpan<PowerPlantLight> PowerPlantLights => plantLights;
+    private HighwayPalette plantForeground, plantBackground;
     private HighwayPalette[] highwayPalettes;
     private int? highwayIntensity;
     internal Palette RenderForegroundPalette { get; private set; }
@@ -21,6 +24,14 @@ public abstract partial class BaseEngine
     {
         DisposeHighwayLighting();
         highwayLight = Entities.OfType<HighwayLight>().FirstOrDefault(light => !IsInterfaceEntity(light));
+        plantLights = Entities.OfType<PowerPlantLight>().Where(light => !IsInterfaceEntity(light)).ToArray();
+        if (plantLights.Length != 0)
+        {
+            HighwayPalette CreateLightPalette(string name) => new(CreatePalette(
+                CreateEmptyTexture(256, 1, Format.A8R8G8B8), -1, name, 256), neutral: true);
+            plantForeground = CreateLightPalette("Power plant foreground");
+            plantBackground = CreateLightPalette("Power plant background");
+        }
         if (highwayLight == null)
             return;
 
@@ -34,6 +45,10 @@ public abstract partial class BaseEngine
 
     private void DisposeHighwayLighting()
     {
+        plantLights = [];
+        plantForeground?.Target.Dispose();
+        plantBackground?.Target.Dispose();
+        plantForeground = plantBackground = null;
         highwayLight = null;
         if (highwayPalettes == null)
             return;
@@ -46,6 +61,16 @@ public abstract partial class BaseEngine
 
     private void BeginHighwayLighting()
     {
+        // CGADSUB $AF subtracts the same five-bit value from all three
+        // channels on the tile planes. OBJ palettes and the HUD are unaffected.
+        foreach (var light in plantLights)
+        {
+            int amount = light.Subtraction;
+            if (amount == 0) continue;
+            if (ForegroundPalette != null) RenderForegroundPalette = plantForeground.Apply(ForegroundPalette, amount);
+            if (BackgroundPalette != null) RenderBackgroundPalette = plantBackground.Apply(BackgroundPalette, amount);
+            break;
+        }
         if (highwayLight is not { Enabled: true, Alive: true, MarkedToRemove: false } || IsInterfaceEntity(highwayLight))
             return;
 

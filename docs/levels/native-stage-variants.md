@@ -20,7 +20,7 @@ It does not mark any other level as completed in a campaign.
 | --- | --- | --- |
 | X1 02 Sting Chameleon | $80:BC72, $1F88 bit 6 | Launch Octopus unlocks the water route. Eight scene copies change 340 map cells. |
 | X1 04 Flame Mammoth | $80:BC72, $1F96 bit 6 | Chill Penguin changes 16 cells and the palette. Lava $33 resolves as solid per $84:9430, $84:9581 and $84:98A1. The eight $47 Flame Pillars are absent per $87:BD75. |
-| X1 06 Spark Mandrill | $80:BC72, $1F90 bit 6 | Storm Eagle changes 32 cells and the power palette. |
+| X1 06 Spark Mandrill | $80:BC72, $1F90 bit 6 | Storm Eagle changes 32 cells and the power palette, disables nine discharges and changes the [two lighting cycles](x1-power-plant.md). |
 | X3 01 Blast Hornet | $07:B03B, $1FC6 bit 6 | Gravity Beetle removes the Carry Arm encounter ($0F). |
 | X3 02 Blizzard Buffalo | $00:BE98, $1FC0 bit 6 | Volt Catfish selects directory 14, changing 154 cells and palette gates. |
 | X3 03 Gravity Beetle | $00:BE98, $1FBE bit 6 | Blast Hornet selects directory 15, changing 117 cells. |

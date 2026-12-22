@@ -25,6 +25,24 @@ public abstract partial class BaseEngine
         return NativeObjectArt.ReadGroup(reader, "Original", lift ? 9 : 3, tiles, colors);
     }
 
+    internal static NativeObjectArt.Group ReadElectricDischarge(Stream stream)
+    {
+        using var reader = new BinaryReader(stream, System.Text.Encoding.UTF8, true);
+        var colors = NativeObjectArt.ReadColors(reader);
+        // $90:F165 uses a 16x16 part plus tiles 0..3 and $10.
+        var tiles = new byte[18 * 32];
+        stream.ReadExactly(tiles, 0, 4 * 32);
+        stream.ReadExactly(tiles, 16 * 32, 2 * 32);
+        return NativeObjectArt.ReadGroup(reader, "Original", 3, tiles, colors);
+    }
+
+    internal void PrecacheElectricDischarge()
+    {
+        if (GetSpriteSheetByName(ElectricArc.Sheet) != null) return;
+        using var stream = OpenAssetForPrecache("Objects/X1/ElectricDischarge.bin");
+        UploadObjectGroup(CreateSpriteSheet(ElectricArc.Sheet, true, true), ReadElectricDischarge(stream));
+    }
+
     internal void PrecacheMagneticScrap()
     {
         if (GetSpriteSheetByName(MagneticScrap.Sheet) != null) return;

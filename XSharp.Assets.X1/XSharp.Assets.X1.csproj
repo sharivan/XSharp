@@ -17,6 +17,10 @@
     <XSharpNativeMusicFormat Condition="'$(XSharpNativeMusicFormat)' == ''">mp3</XSharpNativeMusicFormat>
     <XSharpNativeAudioEmbedResources>true</XSharpNativeAudioEmbedResources>
   </PropertyGroup>
+  <ItemGroup>
+    <StageEffectGame Include="X1" />
+  </ItemGroup>
+  <Import Project="../build/StageEffectResources.targets" />
   <Import Project="../build/NativeAudioAssets.targets" />
   <Target Name="RequireExtractedAudio" BeforeTargets="PrepareForBuild" Condition="!Exists('../XSharp/Assets/Sounds/Native/X1/Sfx/Common/manifest.json')">
     <Error Text="Regenerate the ignored native X1 audio collection with AudioExtractor before building this optional asset package." />

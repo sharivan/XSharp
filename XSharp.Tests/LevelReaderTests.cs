@@ -172,6 +172,30 @@ public class LevelReaderTests : IDisposable
             if (!alternative)
                 foreach (string weapon in new[] { "homing_torpedo", "shotgun_ice", "storm_tornado", "gravity_well", "triad_thunder", "parasitic_bomb" })
                     manager.Context.WeaponEnergy[weapon] = 0;
+            if (game == "X1" && stage == 6)
+            {
+                var sources = package.Entries["entities/entities.json"].EnumerateArray()
+                    .Where(e => e.GetProperty("ClassName").GetString() == "env_electric_discharge").ToArray();
+                Assert.Equal(9, sources.Length);
+                var lights = package.Entries["entities/entities.json"].EnumerateArray()
+                    .Where(e => e.GetProperty("ClassName").GetString() == "env_power_plant_light")
+                    .Select(e => e.GetProperty("Properties")).OrderBy(p => p.GetProperty("ActivationLeft").GetInt32()).ToArray();
+                Assert.Equal(2, lights.Length);
+                Assert.Equal(new[] { 304, 3452 }, lights.Select(p => p.GetProperty("ActivationLeft").GetInt32()));
+                Assert.Equal(new[] { 2867, 7138 }, lights.Select(p => p.GetProperty("ActivationRight").GetInt32()));
+                Assert.Equal(new[] { 1256, 6199 }, lights.Select(p => p.GetProperty("DarkLeft").GetInt32()));
+                Assert.Equal(new[] { 515, 3743 }, lights.Select(p => p.GetProperty("OutageLeft").GetInt32()));
+                foreach (string edge in new[] { "DarkRight", "OutageRight" })
+                    Assert.Equal(new[] { 2561, 6912 }, lights.Select(p => p.GetProperty(edge).GetInt32()));
+                Assert.Equal(alternative, host.HasStageWeapon("storm_tornado"));
+                foreach (var source in sources)
+                {
+                    var policy = source.GetProperty("Properties");
+                    Assert.Equal("Left", policy.GetProperty("TravelDirection").GetString());
+                    Assert.Equal(64, policy.GetProperty("Interval").GetInt32());
+                    Assert.Equal("storm_tornado", policy.GetProperty("DisabledByWeapon").GetString());
+                }
+            }
             if (game == "X1" && stage == 4)
             {
                 Assert.Equal(!alternative, host.StageObjectEnabled(0x47));

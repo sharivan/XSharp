@@ -3,6 +3,10 @@ using System.Runtime.InteropServices;
 using System.Text.Json;
 using XSharp.Engine;
 using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Logical;
+using XSharp.Math.Fixed.Geometry;
 using XSharp.LevelSandbox;
 using XSharp.Engine.Levels;
 using XSharp.Engine.Collision;
@@ -110,6 +114,12 @@ internal static class SandboxSelectionSmoke
         Require(PillarCount() == 8, "The normal stage did not restore all eight Flame Pillars.");
         Require(engine.CurrentStageVariant == StageVariant.Original && HasLava() &&
             originalSession.WeaponEnergy.SequenceEqual(weapons), "Switching variants mutated weapons or retained frozen lava.");
+        foreach (var route in new[] { StageVariant.Original, StageVariant.EagleDefeated })
+        {
+            SelectStage(owner, OriginalGame.X1, 6, 0, route);
+            CheckPowerPlant(engine, route);
+            Require(originalSession.WeaponEnergy.SequenceEqual(weapons), "Power plant selection mutated weapons.");
+        }
         foreach (var level in catalog.Levels.Where(l => l.Game == OriginalGame.X3 &&
             (l.Variant != StageVariant.Automatic || l.Stage is 11 or 14)))
         {
@@ -208,6 +218,72 @@ internal static class SandboxSelectionSmoke
         {
             File.Delete(path);
         }
+    }
+
+    private static void CheckPowerPlant(BaseEngine engine, StageVariant route)
+    {
+        bool outage = route == StageVariant.EagleDefeated;
+        var player = engine.Player;
+        for (int tick = 0; tick < 300 && (!player.Alive || player.Spawning || !player.Landed); tick++)
+            BaseEngine.RunSingleFrame();
+        Require(player.Alive && player.Health > 0, "The power plant test requires an active player.");
+        bool noClip = player.NoClip;
+        player.NoClip = true;
+        engine.Camera.FocusOn = null!;
+        engine.Camera.NoConstraints = true;
+        // X=600 is dark only on the outage route. Sweep the entering columns
+        // in order so the camera observes the light marker and first emitter.
+        player.Origin = (600, 816);
+        for (int x = 176; x <= 560; x += 32)
+        {
+            engine.Camera.SetOrigin(new Vector(x, 816), false);
+            foreach (var scanner in engine.Entities.OfType<CameraEventSpawner>())
+                scanner.OnCameraUpdated();
+        }
+        var marker = engine.Entities.OfType<PowerPlantLight>().Single(e => e.ActivationLeft == 304);
+        for (int tick = 0; tick < 16; tick++)
+            BaseEngine.RunSingleFrame();
+        Require(marker.Alive && (marker.Subtraction > 0) == outage,
+            $"Power plant {route} lighting mismatch, alive={marker.Alive}, subtraction={marker.Subtraction}, X={player.Origin}.");
+        var arcs = engine.Entities.OfType<ElectricArc>().Where(e => e.Alive).ToArray();
+        if (outage)
+            Require(arcs.Length == 0, "The outage route still has live discharges.");
+        else
+        {
+            var arc = arcs.Single(e => e.Origin.Y.Floor() == 806);
+            Require(arc.Visible && arc.Origin.X.Floor() == 498 && arc.Velocity == new Vector(-3, 0),
+                $"Unexpected waiting discharge at {arc.Origin}, velocity={arc.Velocity}.");
+            for (int tick = 0; tick < 64 && arc.Origin.X.Floor() == 498; tick++)
+                BaseEngine.RunSingleFrame();
+            Require(arc.Alive && arc.Origin.X.Floor() == 495, "The delayed discharge did not launch to the left.");
+            player.NoClip = false;
+            player.Invincible = false;
+            player.Origin = arc.Origin;
+            var health = player.Health;
+            BaseEngine.RunSingleFrame();
+            Require(player.Health == health - 1 && (!arc.Alive || arc.MarkedToRemove),
+                $"Electric contact left HP {health} -> {player.Health}, arc alive={arc.Alive}, removed={arc.MarkedToRemove}.");
+            player.NoClip = true;
+        }
+        // Leave the first region. The first marker can drive the second
+        // region without admitting another copy of the controller.
+        player.Origin = (3000, 900);
+        for (int tick = 0; tick < 4; tick++)
+            BaseEngine.RunSingleFrame();
+        Require(marker.Subtraction == 0, "The first corridor did not release its lighting.");
+        player.Origin = (3900, 900);
+        for (int x = 3440; x <= 3632; x += 32)
+        {
+            engine.Camera.SetOrigin(new Vector(x, 900), false);
+            foreach (var scanner in engine.Entities.OfType<CameraEventSpawner>())
+                scanner.OnCameraUpdated();
+        }
+        for (int tick = 0; tick < 16; tick++)
+            BaseEngine.RunSingleFrame();
+        Require(engine.Entities.OfType<PowerPlantLight>().Count(m => m.Alive) == 1 &&
+            marker.Alive && (marker.Subtraction > 0) == outage,
+            $"Second power corridor {route} mismatch, subtraction={marker.Subtraction}, X={player.Origin}.");
+        player.NoClip = noClip;
     }
 
     private static void SelectStage(Form owner, OriginalGame game, ushort stageId, ushort checkpoint, StageVariant variant = StageVariant.Automatic)

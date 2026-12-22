@@ -224,6 +224,24 @@ def validate_identity(entries, game, stage):
         actual = sorted((float(p["origin"]["x"]), float(p["origin"]["y"]), p["Program"]) for p in actors)
         if expected != actual:
             raise ValueError("Palette animation placements disagree with native events")
+        if game == "X1" and stage == 6:
+            expected_lights = sorted((e["x"], e["y"]) for e in native if e["type"] == 2 and e["id"] == 0x21)
+            lights = [e["Properties"] for e in entities if e["ClassName"] == "env_power_plant_light"]
+            actual_lights = sorted((int(p["origin"]["x"]), int(p["origin"]["y"])) for p in lights
+                                   if p.get("Circuit") == "power_plant" and p.get("OutageWeapon") == "storm_tornado" and p.get("SpawnOnNear")
+                                   and p["ActivationLeft"] <= p["OutageLeft"] < p["DarkLeft"] < p["DarkRight"]
+                                   and p["DarkRight"] == p["OutageRight"] <= p["ActivationRight"])
+            if actual_lights != expected_lights or len(lights) != len(expected_lights):
+                raise ValueError("X1/06 lighting regions do not match the power plant events")
+            directions = {1: "Right", 2: "Left", 4: "Down", 8: "Up"}
+            expected_arcs = sorted((e["x"], e["y"], directions[e["subtype"] & 15], 64 if e["subtype"] & 16 else 32)
+                              for e in native if e["type"] == 2 and e["id"] == 0x1F)
+            emitters = [e["Properties"] for e in entities if e["ClassName"] == "env_electric_discharge"]
+            actual_arcs = sorted((int(p["origin"]["x"]), int(p["origin"]["y"]), p["TravelDirection"], p["Interval"])
+                            for p in emitters if p.get("DisabledByWeapon") == "storm_tornado"
+                            and p.get("SpawnOnNear") and p.get("Respawnable"))
+            if actual_arcs != expected_arcs or len(emitters) != len(expected_arcs):
+                raise ValueError("X1/06 electric discharges do not match the power plant events")
         if game == "X1":
             for entity in entities:
                 if entity["ClassName"] != "env_palette_animation":
