@@ -316,14 +316,17 @@ public abstract partial class Enemy : Sprite
     protected void EmitX3DestructionBurst(int left, int spreadMask, int intervalMask) =>
         EmitX3DestructionBurst(left, -16, spreadMask, intervalMask);
 
-    protected void EmitX3DestructionBurst(int left, int top, int spreadMask, int intervalMask)
+    protected void EmitX3DestructionBurst(int left, int top, int spreadMask, int intervalMask) =>
+        EmitX3DestructionBurst(left, top, spreadMask, spreadMask, intervalMask);
+
+    protected void EmitX3DestructionBurst(int left, int top, int xMask, int yMask, int intervalMask)
     {
         byte clock = Engine.Player?.X3LogicCounter ?? unchecked((byte) Engine.FrameCounter);
         if ((clock & 15) == 0)
             PlayNativeSound((byte) ((Engine.RNG.NextValue() & 1) == 0 ? 0x23 : 0x26), "Destruction burst");
         if ((clock & intervalMask) != 0) return;
-        int x = left + (Engine.RNG.NextValue() & spreadMask);
-        int y = top + (Engine.RNG.NextValue() & spreadMask);
+        int x = left + (Engine.RNG.NextValue() & xMask);
+        int y = top + (Engine.RNG.NextValue() & yMask);
         Engine.CreateX3SmallEffect<Effects.X3SmallExplosionEffect>(Origin.RoundToFloor() + (x, y))?.Spawn();
     }
 

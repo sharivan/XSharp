@@ -505,7 +505,26 @@ internal static class LevelAnimationSmoke
         for (int i = 0; i < 40 && shaft.Hitbox.Height == 16; i++) BaseEngine.RunSingleFrame();
         Require(shaft.Alive && shaft.Hitbox.Height == 32 && shaft.GetPlayerSolidContact(player) == default,
             $"Failed extension or retained contact at {shaft.Origin}.");
-        Console.WriteLine($"Drill Waying at {body.Origin} supported X, extended and cleared the contact.");
+        var start = body.Origin;
+        var hub = engine.Entities.OfType<XSharp.Enemies.X3.DrillWayingPart>().Single(p =>
+            p.Role == XSharp.Enemies.X3.DrillWayingPart.Kind.Hub && p.Owner?.Target == body);
+        hub.Break();
+        BaseEngine.RunSingleFrame();
+        Require(hub.Disabled && shaft.Disabled && body.Alive, "The hub failed to signal collapse.");
+        for (int i = 0; i < 96; i++)
+        {
+            BaseEngine.RunSingleFrame();
+            int count = 96 - i;
+            bool drawn = count % (count >= 32 ? 2 : count >= 16 ? 4 : 8) == 0;
+            if (i < 95) Require(body.Alive && body.Visible == drawn, $"Incorrect base blink at {count}.");
+            Require(hub.Alive && shaft.Alive && shaft.Visible == hub.Visible, $"Early release at {count}.");
+        }
+        Require(!body.Alive || body.MarkedToRemove, "Base retained after 96 countdown updates.");
+        BaseEngine.RunSingleFrame();
+        Require((!hub.Alive || hub.MarkedToRemove) && shaft.Alive && !shaft.MarkedToRemove, "Wrong hub release pass.");
+        BaseEngine.RunSingleFrame();
+        Require(!shaft.Alive || shaft.MarkedToRemove, "Shaft outlived its final cleanup pass.");
+        Console.WriteLine($"Drill Waying at {start} supported X, extended, blinked and released its parts in order.");
         return 0;
     }
 

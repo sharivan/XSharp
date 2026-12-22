@@ -6,7 +6,7 @@ The existing `x3/2b-drill-waying` packet and `docs/enemies/native/projectile-sou
 - $08:C26F–C430 and $08:C61E–C69B attach the bit and shaft. The shaft begins 59 pixels above the hub. $08:C430–C525 gates eight two-pixel steps on script 03, holds for the release transition, then advances four pixels per update. $04:BE4F probes seven pixels above the bit with mask 7F. The first hit selects seven two-pixel steps followed by a 48-count vibration. The hub is positioned before the final bit alignment.
 - $08:C3ED–C42F loads a stored downward speed of 96/256, waits until the 48-count timer expires, then clamps to the starting integer Y. $3F:9CA4 supplies script timing for existing poses. $08:C526–C61D and $06:D2EF drive the extending shaft. The broken hub signals a 96-count blink before cleanup.
 
-The focused tests cover admission at four versus three available slots, offsets, pose boundaries, open space versus a ceiling, contact travel, vibration, stored velocity and cleanup. The engine schedules linked parts through the owner after deferred spawns. Without original slots the admission check counts live or pending IEnemyProjectile entities. The shaft caps at nine verified boxes. Effects 16/21, weapon ordering, drops, destruction effects and live replay remain unverified. No complete parity claim.
+The focused tests cover admission at four versus three available slots, offsets, pose boundaries, open space versus a ceiling, contact travel, vibration, stored velocity and cleanup. The engine dispatches each linked part before the base. Without original slots the admission check counts live or pending IEnemyProjectile entities. The shaft caps at nine verified boxes. Effects 16/21, weapon ordering, drops, destruction graphics and live replay remain unverified. No complete parity claim.
 
 ## Original projectile slots
 
@@ -29,9 +29,45 @@ The final write preserves the fractional remainder and stored velocity.
 
 X3DrillWayingReviewTests covers imported occupancy, pressure between
 requests, distinct fractions, the last vibration tick, release, return
-and owner cleanup. The owner still coordinates the motion of all parts.
-The exact intra-frame order for fragmented slots and blinking after hub
-destruction needs a separate dispatch trace.
+and owner cleanup. The return writes +08 at $08:C41E. For example,
+43 steps of 96/256 from Y=79 reach 95.125. Both schedulers now
+retain the 0.125 fraction after reaching the integer target.
+
+## Per-slot dispatch and destruction
+
+The normal gameplay path calls $00:DC59 from $00:D9BB before the
+enemy pass at $00:D9D5. It scans eight 64-byte projectile records
+in ascending order from $1318. $07:F0F3 publishes the base handshake.
+The hub consumes it on its next pass. If a lower slot became free
+between admission and attachment, that part has already missed the
+current scan. Its next pass only initializes it. A higher slot can
+initialize in the attachment scan.
+
+$08:C51F sets mode 04 at the end of vibration. A later hub can see it
+and store its return speed immediately. An earlier hub sees it on
+the next pass, before the bit releases its record at $08:C349. The
+shaft starts its extension on integer hub displacement and stops
+after the hub has observed vibration. Tests exercise both orders
+and a layout with both children in lower slots.
+
+$07:F0F8 observes the broken hub and arms a 96-count timer. $07:F159
+submits the base on even counts down through 32, multiples of four
+through 16, then multiples of eight. The projectile pass reads the
+previous draw signal at $08:C749. At zero the base publishes signal 2
+and releases its placement through $02:D917. The next projectile pass
+frees the hub and runs the final shaft burst. The shaft frees one
+pass later. Forced removal of the base still clears its parts directly.
+
+$08:C5D9 uses the shaft index at +39. The nine reviewed vertical
+offsets at $06:D38D start at 56 and end in two zeroes. The second
+table at $06:D39F supplies the vertical mask input. $04:D6FB checks
+the logic clock every 16 ticks for sound ($06:B471, cues 23/26) and
+every eight for the existing small explosion. The X mask is $10.
+The Y mask is the table value plus half that value, rounded down.
+Both rolls precede effect allocation, even with all 40 slots occupied.
+The managed adapter caps out-of-table indexes at the last reviewed row.
+The discharge tests use a controlled hub break. Exact hit timing from
+a live weapon and frozen dispatch are separate checks.
 
 ## Shaft contact
 
@@ -59,7 +95,7 @@ The two adjacent records after $06:D36F are not inferred extensions.
 
 The exported X3 maps contain 13 type 3, ID 2B placements (07/08/09/10
 have 5/3/3/2). The muted LevelSmoke check exercises one placement per
-map with both schedulers. It tests support, extension and release under
-NoClip. Focused tests cover edge depths, facing, fractions, collapse,
+map with both schedulers. It tests support, extension, release under
+NoClip, the countdown and the final two cleanup passes. Focused tests cover edge depths, facing, fractions, collapse,
 armor states and the source table. These checks do not establish
 whole-scene replay parity or simultaneous contact with several vehicles.

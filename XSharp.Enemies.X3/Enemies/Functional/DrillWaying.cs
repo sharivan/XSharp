@@ -12,8 +12,8 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X3;
 
-/// <summary>X3 $07:F05A and projectile 14 at $08:C26F. The owner advances
-/// the three linked parts in slot order so that each moves only once per tick.</summary>
+/// <summary>X3 $07:F05A and projectile 14 at $08:C26F. Each linked part runs
+/// at its own projectile priority, before the base consumes the hub signal.</summary>
 public sealed class DrillWaying : ContentEnemy
 {
     public static EnemyDefinition Data { get; } = new(typeof(DrillWaying),
@@ -24,6 +24,7 @@ public sealed class DrillWaying : ContentEnemy
 
     private enum Phase { Attach, Spin, Release, Pause, Bore, Vibrate, Detached, Return, Rest, Collapse }
     private Phase phase;
+    private bool ready, showParts, shaftLocked, shaftStopped;
     private EntityReference<DrillWayingPart> hub, bit, shaft;
     private int age, remaining, step, spinFrame, shaftTicks, returnTicks;
     private FixedSingle homeY;
@@ -40,6 +41,7 @@ public sealed class DrillWaying : ContentEnemy
         base.OnSpawn();
         hub = bit = shaft = null;
         age = remaining = step = spinFrame = shaftTicks = returnTicks = 0;
+        ready = showParts = shaftLocked = shaftStopped = false;
         phase = Phase.Attach;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         Velocity = Vector.NULL_VECTOR;
@@ -51,17 +53,10 @@ public sealed class DrillWaying : ContentEnemy
     {
         base.OnPostSpawn();
         // $07:F184 probes four slots, releasing all temporary marks on return.
-        if (!HasRoom(4))
-        {
-            StartCollapse(1);
-            return;
-        }
+        // A failed request enters cleanup on the following base update.
+        if (!HasRoom(4)) return;
         hub = Attach(DrillWayingPart.Kind.Hub, Origin - (0, 5));
-        if (hub is null)
-        {
-            StartCollapse(1);
-            return;
-        }
+        if (hub is null) return;
         homeY = hub.Target.Origin.Y;
         Origin += (0, 8);
     }
@@ -79,9 +74,11 @@ public sealed class DrillWaying : ContentEnemy
 
     private EntityReference<DrillWayingPart> Attach(DrillWayingPart.Kind role, Vector origin)
     {
+        if (role != DrillWayingPart.Kind.Hub && !HasRoom(1)) return null;
         if (!X3ProjectileSlots.TryCreate(origin, out DrillWayingPart part)) return null;
         part.Owner = Engine.Entities.GetReferenceTo(this);
         part.Role = role;
+        part.WaitingForSlotScan = role != DrillWayingPart.Kind.Hub && part.ControllerPriority < hub.Target.ControllerPriority;
         part.Spawn();
         return Engine.Entities.GetReferenceTo(part);
     }
@@ -94,78 +91,79 @@ public sealed class DrillWaying : ContentEnemy
         age++;
         if (phase == Phase.Collapse)
         {
-            // $07:F159 selects the draw mask before decrementing the timer.
+            // $07:F159 writes +3B after the projectile pass has consumed it.
             int mask = remaining >= 32 ? 1 : remaining >= 16 ? 3 : 7;
-            Visible = (remaining & mask) == 0;
-            if (hub?.Target is { } center) center.Visible = Visible;
-            if (shaft?.Target is { } column) column.Visible = Visible;
-            if (--remaining == 0) Kill();
-            return;
-        }
-
-        if (hub?.Target is not { MarkedToRemove: false, Disabled: false } head)
-        {
-            StartCollapse(96);
-            return;
-        }
-        if (!head.Alive) return;
-
-        if (phase == Phase.Attach)
-        {
-            // $08:C3A7, C61E and C65C. Allocation follows the body handshake.
-            if (!head.HasNativeSlot && !HasRoom(2))
+            Visible = showParts = (remaining & mask) == 0;
+            if (--remaining == 0)
             {
-                StartCollapse(1);
+                // Signal 2 survives the release of the placement at $02:D917.
+                hub?.Target?.FinishCollapse();
+                shaft?.Target?.FinishCollapse();
+                hub = shaft = null;
+                RetireForProximity();
+            }
+            return;
+        }
+
+        if (hub?.Target is not { MarkedToRemove: false } head)
+        {
+            RetireForProximity();
+            return;
+        }
+        if (head.Disabled)
+        {
+            phase = Phase.Collapse;
+            remaining = 96;
+            ContactDamage = 0;
+            CheckTouchingEntities = false;
+            return;
+        }
+        ready = true; // $07:F0F3, seen by the next hub dispatch.
+    }
+
+    internal bool ShowParts => showParts;
+
+    internal void AdvanceHub(DrillWayingPart head)
+    {
+        if (!ready || phase == Phase.Collapse) return;
+        switch (phase)
+        {
+            case Phase.Attach:
+                // $08:C3A7 requests two slots independently. A slot already
+                // passed by $00:DC59 cannot initialize until the next scan.
+                bit = Attach(DrillWayingPart.Kind.Bit, head.Origin);
+                shaft = Attach(DrillWayingPart.Kind.Shaft, head.Origin - (0, 59));
+                phase = bit is null ? Phase.Rest : Phase.Spin;
+                remaining = 8;
                 return;
-            }
-            bit = Attach(DrillWayingPart.Kind.Bit, head.Origin);
-            shaft = Attach(DrillWayingPart.Kind.Shaft, head.Origin - (0, 59));
-            // $08:C3A7 advances without retrying either allocation. A missing
-            // bit cannot signal a release. A bit without a shaft can still bore.
-            phase = bit is null ? Phase.Rest : Phase.Spin;
-            remaining = 8;
-            return;
-        }
-        if (phase == Phase.Rest) return;
-        if (phase == Phase.Detached)
-        {
-            // $08:C3ED stores the velocity even during the initial hold.
-            bit?.Target?.Kill();
-            bit = null;
-            phase = Phase.Return;
-            remaining = 48;
-            head.Velocity = (0, FixedSingle.FromSubpixels(96));
-            return;
-        }
-        if (phase == Phase.Return)
-        {
-            if (remaining > 0 && --remaining != 0) return;
-            head.Origin += head.Velocity;
-            // Script 07, eight three-tick poses.
-            int pose = (++returnTicks / 3) % 8;
-            head.Pose(pose == 0 ? 1 : 20 + pose);
-            if (head.Origin.Y.Floor() >= homeY.Floor())
-            {
-                // $08:C41B stores +08 only, leaving the last fraction at +07.
-                if (!head.HasNativeSlot)
-                    head.Origin = (head.Origin.X, homeY);
-                else
+            case Phase.Vibrate:
+                shaftLocked = true;
+                return;
+            case Phase.Detached:
+                phase = Phase.Return;
+                remaining = 48;
+                head.Velocity = (0, FixedSingle.FromSubpixels(96));
+                return;
+            case Phase.Return:
+                if (--remaining > 0) return;
+                head.Origin += head.Velocity;
+                int pose = (++returnTicks / 3) % 8;
+                head.Pose(pose == 0 ? 1 : 20 + pose);
+                if (head.Origin.Y.Floor() >= homeY.Floor())
+                {
+                    // $08:C41E writes only the integer word.
                     head.Origin += (0, homeY.Floor() - head.Origin.Y.Floor());
-                head.Pose(1);
-                phase = Phase.Rest;
-            }
-            return;
+                    head.Pose(1);
+                    phase = Phase.Rest;
+                }
+                return;
         }
+    }
 
-        var post = shaft?.Target;
-        if (bit?.Target is not { MarkedToRemove: false } tip ||
-            shaft is not null && post is not { MarkedToRemove: false })
-        {
-            StartCollapse(1);
-            return;
-        }
-        if (!tip.Alive || post is { Alive: false }) return;
-        // Script 03 cycles frames 2..4 every update except during the pause.
+    internal bool AdvanceBit(DrillWayingPart tip)
+    {
+        if (hub?.Target is not { Disabled: false, MarkedToRemove: false } head)
+            return false;
         if (phase != Phase.Pause)
         {
             spinFrame = (spinFrame + 1) % 3;
@@ -174,54 +172,53 @@ public sealed class DrillWaying : ContentEnemy
         switch (phase)
         {
             case Phase.Spin:
-                if (spinFrame != 2) return; // Script flag 80.
+                if (spinFrame != 2) break;
                 tip.Origin -= (0, 2);
                 if (--remaining == 0) phase = Phase.Release;
-                return;
+                break;
             case Phase.Release:
                 phase = Phase.Pause;
-                return;
+                break;
             case Phase.Pause:
                 phase = Phase.Bore;
                 step = 4;
-                return;
+                break;
             case Phase.Bore:
-                AdvanceBit(tip, head);
-                post?.Extend(++shaftTicks);
-                return;
+                Bore(tip, head);
+                break;
             case Phase.Vibrate:
                 if (--remaining == 0)
                 {
-                    if (!tip.HasNativeSlot)
-                    {
-                        tip.Kill();
-                        bit = null;
-                    }
-                    else
-                    {
-                        // $08:C51F sets mode 4. $08:C349 releases next pass.
-                        tip.Visible = tip.CheckTouchingEntities = false;
-                    }
                     phase = Phase.Detached;
-                    return;
+                    return false;
                 }
                 tip.Origin += (0, (tip.Origin.Y.Floor() & 2) == 0 ? 2 : -2);
                 FollowBit(tip, head);
                 PlayNativeSound(0x45, "Drill Waying vibration");
-                return;
+                break;
         }
+        return true;
+    }
+
+    internal bool AdvanceShaft(DrillWayingPart post)
+    {
+        if (hub?.Target is not { MarkedToRemove: false } head) return false;
+        // $08:C56A starts the script at the first integer displacement.
+        if (!shaftStopped && (shaftTicks != 0 || head.Origin.Y.Floor() - 59 != post.Origin.Y.Floor()))
+        {
+            post.Extend(++shaftTicks, shaftLocked);
+            shaftStopped = shaftLocked;
+        }
+        return !head.Disabled;
     }
 
     private static void FollowBit(DrillWayingPart tip, DrillWayingPart head)
     {
         // $08:C71E writes only the integer Y of the hub.
-        if (!head.HasNativeSlot)
-            head.Origin = tip.Origin + (0, 16);
-        else
-            head.Origin += (0, tip.Origin.Y.Floor() + 16 - head.Origin.Y.Floor());
+        head.Origin += (0, tip.Origin.Y.Floor() + 16 - head.Origin.Y.Floor());
     }
 
-    private void AdvanceBit(DrillWayingPart tip, DrillWayingPart head)
+    private void Bore(DrillWayingPart tip, DrillWayingPart head)
     {
         // $08:C4A7 and C71E move the hub before testing the bit's upper edge.
         tip.Origin -= (0, step);
@@ -239,21 +236,6 @@ public sealed class DrillWaying : ContentEnemy
         if ((tip.Origin.Y.Floor() & 2) != 0) tip.Origin -= (0, 2);
         remaining = 48;
         phase = Phase.Vibrate;
-    }
-
-    private void StartCollapse(int duration)
-    {
-        phase = Phase.Collapse;
-        remaining = duration;
-        ContactDamage = 0;
-        bit?.Target?.Kill();
-        bit = null;
-        if (shaft?.Target is { } post) post.CollisionData = CollisionData.NONE;
-        if (hub?.Target is { } head)
-        {
-            head.HitResponse = HitResponse.IGNORE;
-            head.ContactDamage = 0;
-        }
     }
 
     protected override void OnDeath()
@@ -278,10 +260,12 @@ public sealed class DrillWayingPart : ContentEnemy, INativeProjectileContact, IP
     public override bool UsesGenericController => false;
     public OriginalGame ProjectileGame => OriginalGame.X3;
     public byte NativeProjectileId => 0x14;
-    public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
-    internal bool HasNativeSlot => CameraEventSlotAddress != 0;
+    public override int ControllerPriority => CameraEventSlotAddress == 0 ? -100 + (int)Role :
+        SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
+    internal bool WaitingForSlotScan { get; set; }
     public bool ExcludeFromShieldScan => true;
-    private int extent, nextExtent;
+    private int extent, burstIndex;
+    private bool retiring, finishCollapse;
     private Direction blocked, wall;
     private bool SolidShaft => Role == Kind.Shaft && CollisionData == CollisionData.SOLID && Alive && !MarkedToRemove;
 
@@ -304,7 +288,9 @@ public sealed class DrillWayingPart : ContentEnemy, INativeProjectileContact, IP
         KillOnOffscreen = false;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         Disabled = false;
-        extent = nextExtent = 0;
+        retiring = finishCollapse = false;
+        Visible = !WaitingForSlotScan;
+        extent = burstIndex = 0;
         blocked = wall = Direction.NONE;
         if (Role != Kind.Hub)
         {
@@ -315,20 +301,83 @@ public sealed class DrillWayingPart : ContentEnemy, INativeProjectileContact, IP
         Pose(Role switch { Kind.Hub => 1, Kind.Bit => 2, _ => 32 });
     }
 
+    internal void FinishCollapse() => finishCollapse = true;
+
     protected override void UpdateController()
     {
+        if (retiring)
+        {
+            Kill();
+            return;
+        }
+        if (finishCollapse)
+        {
+            // $08:C349 frees the hub immediately. $08:C609 selects mode
+            // four only after one last burst, then frees the shaft next pass.
+            if (Role == Kind.Hub) Kill();
+            else
+            {
+                Burst();
+                Retire();
+            }
+            return;
+        }
         if (Owner?.Target is not { Alive: true, MarkedToRemove: false } owner)
         {
             Kill();
             return;
         }
         Direction = owner.Direction;
-        if (!SolidShaft) return;
-        // $08:C526 probes the previous descriptor before $08:C59F advances it.
-        var shaft = ShaftRectangle();
-        ResolvePlayer(shaft);
-        ResolveVehicle(shaft);
-        extent = nextExtent;
+        if (WaitingForSlotScan)
+        {
+            WaitingForSlotScan = false;
+            return;
+        }
+        Visible = true;
+        switch (Role)
+        {
+            case Kind.Hub:
+                if (Disabled) Visible = owner.ShowParts;
+                else owner.AdvanceHub(this);
+                break;
+            case Kind.Bit:
+                if (!owner.AdvanceBit(this)) Retire();
+                break;
+            case Kind.Shaft:
+                if (Disabled)
+                {
+                    Burst();
+                    Visible = owner.ShowParts;
+                    return;
+                }
+                // $08:C526 checks contact before extension and before
+                // testing for a disabled hub at $08:C549.
+                var shaft = ShaftRectangle();
+                ResolvePlayer(shaft);
+                ResolveVehicle(shaft);
+                if (!owner.AdvanceShaft(this))
+                {
+                    Disabled = true;
+                    CollisionData = CollisionData.NONE;
+                }
+                break;
+        }
+    }
+
+    private void Retire()
+    {
+        Visible = CheckTouchingEntities = false;
+        retiring = true;
+    }
+
+    private void Burst()
+    {
+        // $08:C5D9, $06:D38D and $06:D39F. +39 indexes the next record
+        // during travel and the retained one after the hub signals a stop.
+        ReadOnlySpan<int> tops = [56, 48, 40, 32, 24, 16, 8, 0, 0];
+        ReadOnlySpan<int> spreads = [7, 15, 23, 31, 39, 47, 55, 63, 0];
+        int spread = spreads[burstIndex];
+        EmitX3DestructionBurst(0, tops[burstIndex], 16, spread + (spread >> 1), 7);
     }
 
     public PlayerSolidContact GetPlayerSolidContact(Player player) =>
@@ -406,14 +455,15 @@ public sealed class DrillWayingPart : ContentEnemy, INativeProjectileContact, IP
         Animating = false;
     }
 
-    internal void Extend(int ticks)
+    internal void Extend(int ticks, bool locked)
     {
         // $3F:9D1C script 06. First two frames last two ticks each.
         ReadOnlySpan<int> frames = [32, 14, 15, 16, 17, 18, 19, 20, 29, 30, 31];
         int elapsed = ticks % 40;
         Pose(frames[elapsed < 4 ? elapsed / 2 : 1 + elapsed / 4]);
         // $08:C5A0 advances the collision record separately from the art.
-        nextExtent = System.Math.Clamp(ticks / 4 - 1, 0, 8);
+        extent = System.Math.Clamp(ticks / 4 - 1, 0, 8);
+        burstIndex = locked ? extent : System.Math.Min(ticks / 4, 8);
     }
 
     private X3CapsuleCollisionControl.Rectangle ShaftRectangle()

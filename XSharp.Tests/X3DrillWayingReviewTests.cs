@@ -3,7 +3,9 @@ using XSharp.Enemies.X3;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Objects;
+using XSharp.Engine.Sound;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
@@ -54,6 +56,8 @@ public partial class CommonEnemyIntegrationTests
         for (int i = 0; i < 3 - free; i++)
             Assert.True(pool.TryAllocate(2100 + i, out _));
         StepDrillWaying(body);
+        Assert.Single(engine.Entities.OfType<DrillWayingPart>());
+        StepDrillWaying(body);
         Assert.Equal(free + 1, engine.Entities.OfType<DrillWayingPart>().Count());
         Assert.Equal(0, pool.FreeCount);
         CompleteSpawns();
@@ -95,11 +99,14 @@ public partial class CommonEnemyIntegrationTests
         var hub = ActivateDrillPart(DrillWayingPart.Kind.Hub);
         pool.Release(2000, (0.5, 0.125));
         pool.Release(2001, (0.875, 0.5));
-        StepDrillWaying(body);
+        StepDrillWaying(body, 2);
         var bit = ActivateDrillPart(DrillWayingPart.Kind.Bit);
         var shaft = ActivateDrillPart(DrillWayingPart.Kind.Shaft);
         Assert.Equal(new Vector(100.5, 95.125), bit.Origin);
         Assert.Equal(new Vector(100.875, 36.5), shaft.Origin);
+        StepDrillWaying(body);
+        Assert.Equal(2, bit.CurrentAnimation.CurrentFrame);
+        Assert.Equal(new Vector(100.5, 95.125), bit.Origin);
         StepDrillWaying(body, 28);
         Assert.Equal(new Vector(100.5, 67.125), bit.Origin);
         Assert.Equal(new Vector(100.25, 83.75), hub.Origin);
@@ -116,7 +123,7 @@ public partial class CommonEnemyIntegrationTests
         var body = (DrillWaying) Spawn(typeof(DrillWaying));
         body.KillOnOffscreen = false;
         var hub = ActivateDrillPart(DrillWayingPart.Kind.Hub);
-        StepDrillWaying(body);
+        StepDrillWaying(body, 2);
         CompleteSpawns();
         StepDrillWaying(body, 33 + 48);
         Assert.Equal(1, pool.FreeCount);
@@ -133,13 +140,14 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(4, pool.FreeCount);
     }
 
-    private static void StepDrillWaying(DrillWaying body, int ticks = 1)
+    private void StepDrillWaying(DrillWaying body, int ticks = 1)
     {
         for (int tick = 0; tick < ticks; tick++)
         {
-            body.PreThink();
-            body.DoFrame();
-            body.PostThink();
+            foreach (var part in engine.Entities.OfType<DrillWayingPart>()
+                .Where(p => p.Alive && !p.MarkedToRemove).OrderBy(p => p.ControllerPriority).ToArray())
+                StepGansekiCarrier(part);
+            if (!body.MarkedToRemove) StepGansekiCarrier(body);
         }
     }
 
@@ -185,7 +193,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(body.ContactDamage, hub.ContactDamage);
         Assert.True(hub.ExcludeFromShieldScan);
         Assert.Equal(1, hub.CurrentAnimation.CurrentFrame);
-        StepDrillWaying(body);
+        StepDrillWaying(body, 2);
         var bit = ActivateDrillPart(DrillWayingPart.Kind.Bit);
         var shaft = ActivateDrillPart(DrillWayingPart.Kind.Shaft);
         Assert.Equal(hub.Origin, bit.Origin);
@@ -224,8 +232,10 @@ public partial class CommonEnemyIntegrationTests
         Assert.False(bit.MarkedToRemove);
         Assert.Equal(79, hub.Origin.Y.Floor());
         StepDrillWaying(body);
-        Assert.True(bit.MarkedToRemove);
+        Assert.False(bit.Visible);
+        Assert.False(bit.MarkedToRemove);
         StepDrillWaying(body);
+        Assert.True(bit.MarkedToRemove);
         Assert.Equal(1, hub.CurrentAnimation.CurrentFrame);
         Assert.Equal(new Vector(0, FixedSingle.FromSubpixels(96)), hub.Velocity);
         StepDrillWaying(body, 47);
@@ -235,10 +245,11 @@ public partial class CommonEnemyIntegrationTests
         StepDrillWaying(body, 41);
         Assert.Equal(94, hub.Origin.Y.Floor());
         StepDrillWaying(body);
-        Assert.Equal(new Vector(100, 95), hub.Origin);
+        // $08:C41E writes +08 only, even without the optional slot pool.
+        Assert.Equal(new Vector(100, 95.125), hub.Origin);
         Assert.Equal(1, hub.CurrentAnimation.CurrentFrame);
         StepDrillWaying(body, 12);
-        Assert.Equal(new Vector(100, 95), hub.Origin);
+        Assert.Equal(new Vector(100, 95.125), hub.Origin);
         Assert.Empty(engine.Entities.OfType<EnemyShot>());
     }
 
@@ -266,6 +277,15 @@ public partial class CommonEnemyIntegrationTests
     public void DrillWayingMatchesShaftDescriptorsAndContactOrderInTheSourceImage()
     {
         var rom = XSharp.Tools.Enemies.RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        Assert.Equal(0xDC5920, rom.Number(0x00D9BB, 3));
+        Assert.Equal(0xDCC020, rom.Number(0x00D9D5, 3));
+        Assert.Equal(0x04D6FB, rom.Number(0x08C604, 3));
+        Assert.Equal(0x0885, rom.Number(0x08C41E, 2));
+        for (int i = 0; i < 9; i++)
+        {
+            Assert.Equal(System.Math.Max(0, 56 - 8 * i), rom.Number(0x06D38D + i * 2, 2));
+            Assert.Equal(i == 8 ? 0 : 7 + 8 * i, rom.Number(0x06D39F + i * 2, 2));
+        }
         int address = 0x08C530;
         foreach (int target in new[] { 0x04DD5A, 0x04CA30, 0x04BF72 })
         {
@@ -279,7 +299,6 @@ public partial class CommonEnemyIntegrationTests
         for (int index = 0; index < 9; index++)
         {
             StepDrillWaying(body, 4);
-            StepGansekiCarrier(shaft);
             int descriptor = 0x060000 | rom.Number(0x06D2EF + index * 2, 2);
             var box = shaft.Hitbox;
             Assert.Equal(new Vector((sbyte)rom.Number(descriptor, 1), (sbyte)rom.Number(descriptor + 1, 1)),
@@ -376,7 +395,6 @@ public partial class CommonEnemyIntegrationTests
         var player = CreateShaftTarget();
         player.Origin = (100, 56);
         StepDrillWaying(body, 33);
-        StepGansekiCarrier(shaft);
         Assert.Equal(new Vector(100, 56), player.Origin);
         StepGansekiCarrier(shaft);
         Assert.Equal(new Vector(100, 55), player.Origin);
@@ -395,25 +413,113 @@ public partial class CommonEnemyIntegrationTests
         Assert.Empty(resolved);
     }
 
-    [Fact]
-    public void DrillWayingBrokenHubStartsTimedFlickerAndRemovesAllParts()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DrillWayingHubObservesReleaseInItsOwnSlot(bool fragmented)
     {
-        var (body, hub, bit, shaft) = StartDrillWaying();
-        hub.Break();
+        Floor();
+        engine.World.ForegroundLayout.AddMap((96, 64), CollisionData.SOLID);
+        Prepare(typeof(DrillWaying));
+        var pool = EnableX3ProjectileSlots(4);
+        var body = (DrillWaying)Spawn(typeof(DrillWaying));
+        body.KillOnOffscreen = false;
+        var hub = ActivateDrillPart(DrillWayingPart.Kind.Hub);
+        if (fragmented) pool.Release(2000, (0.5, 0.25));
+        StepDrillWaying(body, 2);
+        var bit = ActivateDrillPart(DrillWayingPart.Kind.Bit);
+        var shaft = ActivateDrillPart(DrillWayingPart.Kind.Shaft);
+        Assert.Equal(fragmented, bit.ControllerPriority < hub.ControllerPriority);
+        Assert.True(hub.ControllerPriority < shaft.ControllerPriority);
+        StepDrillWaying(body, (fragmented ? 1 : 0) + 33 + 47);
+        Assert.True(bit.Visible);
+        Assert.Equal(Vector.NULL_VECTOR, hub.Velocity);
+        StepDrillWaying(body);
+        Assert.False(bit.Visible);
+        Assert.False(bit.MarkedToRemove);
+        Assert.Equal(FixedSingle.FromSubpixels(fragmented ? 96 : 0), hub.Velocity.Y);
         StepDrillWaying(body);
         Assert.True(bit.MarkedToRemove);
+        Assert.Equal(FixedSingle.FromSubpixels(96), hub.Velocity.Y);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DrillWayingRollsBothBurstAxesBeforeCheckingEffectSlots(bool full)
+    {
+        Floor();
+        PrepareVictoroidEffects();
+        var player = Target();
+        EnableX3ProjectileSlots();
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        if (full)
+            for (int i = 0; i < 40; i++) Assert.True(pool.TryAllocate(5000 + i, out _));
+        var (body, hub, _, shaft) = StartDrillWaying();
+        StepDrillWaying(body, 29);
+        hub.Break();
+        StepDrillWaying(body);
+        engine.RNG.UpdateSeed(0x0D37);
+        player.AlignX3LogicClock(8);
+        StepDrillWaying(body);
+        Assert.Equal(0x76D4, engine.RNG.Value);
+        var effects = engine.Entities.OfType<X3SmallExplosionEffect>();
+        if (full) Assert.Empty(effects);
+        else Assert.Equal(shaft.PixelOrigin + (16, 48 + 20), Assert.Single(effects).Origin);
+    }
+
+    [Fact]
+    public void DrillWayingBlinksAfterTheProjectilePassAndReleasesSlotsInOrder()
+    {
+        Floor();
+        PrepareVictoroidEffects();
+        var player = Target();
+        Prepare(typeof(DrillWaying));
+        var pool = EnableX3ProjectileSlots();
+        var body = (DrillWaying)Spawn(typeof(DrillWaying));
+        body.KillOnOffscreen = false;
+        var hub = ActivateDrillPart(DrillWayingPart.Kind.Hub);
+        StepDrillWaying(body, 2);
+        var bit = ActivateDrillPart(DrillWayingPart.Kind.Bit);
+        var shaft = ActivateDrillPart(DrillWayingPart.Kind.Shaft);
+        var sounds = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += sounds.Add;
+        hub.Break();
+        StepDrillWaying(body);
+        Assert.False(bit.MarkedToRemove);
+        Assert.False(bit.Visible);
         Assert.Equal(0, body.ContactDamage.Floor());
+        Assert.Equal(CollisionData.NONE, shaft.CollisionData);
+        Assert.Equal(5, pool.FreeCount);
+        bool previous = false;
+        for (int tick = 0; tick < 96; tick++)
+        {
+            player.AlignX3LogicClock((byte)tick);
+            StepDrillWaying(body);
+            Assert.True(bit.MarkedToRemove);
+            Assert.Equal(previous, hub.Visible);
+            Assert.Equal(previous, shaft.Visible);
+            int count = 96 - tick;
+            previous = count % (count >= 32 ? 2 : count >= 16 ? 4 : 8) == 0;
+            Assert.Equal(previous, body.Visible);
+            Assert.Equal(tick == 95, body.MarkedToRemove);
+            Assert.Equal(6, pool.FreeCount);
+        }
+        Assert.True(body.KilledOnOffscreen);
+        Assert.Equal(12, engine.Entities.OfType<X3SmallExplosionEffect>().Count());
+        player.AlignX3LogicClock(96);
         StepDrillWaying(body);
-        Assert.True(body.Visible);
-        StepDrillWaying(body);
-        Assert.False(body.Visible);
-        Assert.False(hub.Visible);
-        Assert.False(shaft.Visible);
-        StepDrillWaying(body, 93);
-        Assert.False(body.MarkedToRemove);
-        StepDrillWaying(body);
-        Assert.True(body.MarkedToRemove);
         Assert.True(hub.MarkedToRemove);
+        Assert.False(shaft.MarkedToRemove);
+        Assert.Equal(7, pool.FreeCount);
+        Assert.Equal(7, sounds.Count);
+        Assert.All(sounds, s => Assert.Equal(0x23, s.Command));
+        var effects = engine.Entities.OfType<X3SmallExplosionEffect>().ToList();
+        Assert.Equal(13, effects.Count);
+        Assert.All(effects, e => Assert.Equal(new Vector(100, 92), e.Origin));
+        StepDrillWaying(body);
         Assert.True(shaft.MarkedToRemove);
+        Assert.Equal(8, pool.FreeCount);
+        Assert.Equal(7, sounds.Count);
     }
 }
