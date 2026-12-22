@@ -10,15 +10,24 @@ overlapping file offsets once per game. Results include code and data.
 
 | Game | Studio symbol entries | With range digest | XSharp spans | Unique bytes in union | Image bytes | Image share |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 1,075 | 1,064 | 277 | 94,837 | 1,572,864 | 6.030% |
-| X2 | 1,280 | 1,208 | 277 | 78,543 | 1,572,864 | 4.994% |
-| X3 | 678 | 678 | 15 | 48,998 | 2,097,152 | 2.336% |
+| X1 | 1,075 | 1,064 | 558 | 114,920 | 1,572,864 | 7.306% |
+| X2 | 1,280 | 1,208 | 573 | 102,115 | 1,572,864 | 6.492% |
+| X3 | 703 | 703 | 294 | 69,336 | 2,097,152 | 3.306% |
+| Total | 3,058 | 2,975 | 1,425 | 286,371 | 5,242,880 | 5.462% |
+
+The earlier 222,378-byte result used a smaller set of receipt formats.
+Reading previously recorded data accounts for 63,338 additional unique bytes.
+The Buffalo turbine catalog contributes another 655 unique bytes after
+overlap removal.
 
 The Studio input covers top-level `symbols` arrays in the three games'
 Research JSON directories. Only entries with SHA-256 contribute bytes.
-The XSharp input covers top-level `spans` and `sourceSpans` in tracked
-documentation JSON with matching revision information or explicit game
-on a comparison row. Each range needs a digest or recorded byte sequence.
+Tracked XSharp documentation contributes `spans`, `sourceSpans`, `source`,
+`tables` and hashed `controlEntry` ranges at the root or inside individual
+`games` and `entries` records. Each block identifies its ROM revision, with
+explicit game overrides on comparison rows. The audit verifies encoded bytes,
+lengths and hashes when present. SPC addresses must trace to an unambiguous
+upload in the same receipt. Only the selected bytes count toward coverage.
 Other revision rows, prose, inline tests, source packets in other formats,
 and unstructured findings are outside this measurement. The ordinary
 [actor index](enemies/native/review/index.md) separately lists 32 X1, 34 X2

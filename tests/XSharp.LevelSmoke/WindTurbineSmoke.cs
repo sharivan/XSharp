@@ -55,7 +55,10 @@ internal static class WindTurbineSmoke
         Move(4249, 1);
         if (!turbine.WindActive || turbine.Origin.RoundToFloor() != new Vector(4408, 912))
             throw new InvalidOperationException($"Turbine did not move to its native housing. Origin={turbine.Origin}.");
+        var gust = engine.Entities.OfType<WindTurbineGust>().Single();
         Move(4408, 2);
+        if (!gust.Visible || gust.Origin.RoundToFloor() != new Vector(4408, 872) || gust.CurrentAnimation.CurrentFrame != 1)
+            throw new InvalidOperationException($"Unexpected turbine gust at {gust.Origin}.");
         if (!player.InUpdraft || player.Origin.Y != 852)
             throw new InvalidOperationException($"Wrong lift at the fan. Player={player.Origin}.");
         for (int i = 0; i < 9; i++)
@@ -65,6 +68,8 @@ internal static class WindTurbineSmoke
             throw new InvalidOperationException("A lethal hit should schedule the destruction update.");
         Check(4384, 880, 77);
         BaseEngine.RunSingleFrame();
+        if (engine.Entities.OfType<WindTurbineFragment>().Count() != 4)
+            throw new InvalidOperationException("Expected four turbine fragments.");
         if (player.InUpdraft || turbine.Alive)
             throw new InvalidOperationException("Turbine remained active after destruction.");
         for (int i = 0; i < 9; i++)
@@ -74,6 +79,8 @@ internal static class WindTurbineSmoke
         Check(4400, 928, 87);
         if (!snow.Visible) throw new InvalidOperationException("Killing the turbine skipped the snow fade.");
         Move(4408, 34);
+        if (engine.Entities.OfType<WindTurbineGust>().Any(g => g.Alive))
+            throw new InvalidOperationException("Gust survived after the turbine was destroyed.");
         if (snow.Visible) throw new InvalidOperationException("Snow never faded after turbine destruction.");
         Move(4408, 70);
         if (snow.Alive || snow.SpawnOnNear) throw new InvalidOperationException("Snow did not retire permanently.");
@@ -88,7 +95,7 @@ internal static class WindTurbineSmoke
             throw new InvalidOperationException("Re-entry restarted the snow.");
         if (turbine.Alive || turbine.Spawning || player.InUpdraft)
             throw new InvalidOperationException("Re-entering the event recreated the destroyed turbine.");
-        Console.WriteLine("Buffalo turbine activation, lift, destruction, snow fade, nine foreground writes and re-entry passed.");
+        Console.WriteLine("Buffalo turbine activation, gust, lift, debris, destruction, snow fade, nine foreground writes and re-entry passed.");
         return 0;
     }
 }

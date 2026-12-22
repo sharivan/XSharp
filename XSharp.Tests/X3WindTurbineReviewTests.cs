@@ -127,6 +127,86 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(offsets, engine.Entities.OfType<ExplosionEffect>().Select(e => e.Origin - turbine.Origin));
     }
 
+    [Fact]
+    public void WindTurbineEmitsIndependentRisingEffectsAndReleasesAfterCrossingTheCutoff()
+    {
+        Prepare(typeof(WindTurbine));
+        var player = Target();
+        var turbine = (WindTurbine) Spawn(typeof(WindTurbine));
+        turbine.Origin = (100.5, 912.75);
+        player.Origin = (160, 912);
+        engine.Camera.SetOrigin((128, 850), false);
+        EnableX3ProjectileSlots(1);
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        UpdateWindTurbine(turbine);
+        CompleteSpawns();
+        var gust = Assert.Single(engine.Entities.OfType<Sprite>(), s => s != turbine && s != player);
+        Assert.Equal(new Vector(100, 904), gust.Origin);
+        Assert.Equal(new Vector(0, -16), gust.Velocity);
+        Assert.False(gust.Visible);
+        Assert.Equal(1, gust.CurrentAnimation.CurrentFrame);
+        for (int tick = 1; tick <= 26; tick++)
+        {
+            UpdateWindTurbine(turbine);
+            gust.PreThink();
+            gust.DoFrame();
+            gust.PostThink();
+            Assert.Equal(new Vector(100, 904 - tick * 16), gust.Origin);
+            Assert.Equal(1 + tick / 6 % 4, gust.CurrentAnimation.CurrentFrame);
+            Assert.Equal(tick < 5 ? 39 : 38 - (tick - 5) / 6, pool.FreeCount);
+            Assert.False(gust.MarkedToRemove);
+        }
+        gust.PreThink();
+        gust.DoFrame();
+        gust.PostThink();
+        Assert.True(gust.MarkedToRemove);
+        Assert.Equal(36, pool.FreeCount);
+    }
+
+    [Fact]
+    public void WindTurbineConsumesFailedGustRequestAndResumesOnNextMarker()
+    {
+        Prepare(typeof(WindTurbine));
+        Target();
+        var turbine = (WindTurbine) Spawn(typeof(WindTurbine));
+        EnableX3ProjectileSlots(1);
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        for (int i = 0; i < 40; i++) Assert.True(pool.TryAllocate(3000 + i, out _));
+        UpdateWindTurbine(turbine);
+        pool.Release(3000, (0, 0));
+        for (int i = 0; i < 4; i++) UpdateWindTurbine(turbine);
+        Assert.True(pool.HasFree);
+        UpdateWindTurbine(turbine);
+        Assert.False(pool.HasFree);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    [InlineData(4)]
+    public void WindTurbineSelectsFourDebrisPosesSubjectToSharedEffectCapacity(int free)
+    {
+        Prepare(typeof(WindTurbine));
+        PrepareEnemyExplosion();
+        Target();
+        var turbine = (WindTurbine) Spawn(typeof(WindTurbine));
+        EnableX3ProjectileSlots(1);
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        UpdateWindTurbine(turbine);
+        for (int i = 0; i < 39 - free; i++) Assert.True(pool.TryAllocate(3000 + i, out _));
+        turbine.Break();
+        var pieces = engine.Entities.OfType<X3ShatterPiece>().OrderBy(p => p.Index).ToArray();
+        Assert.Equal(free, pieces.Length);
+        for (int i = 0; i < free; i++)
+        {
+            pieces[i].NotifySpawn();
+            pieces[i].PostSpawn();
+            Assert.Equal(5 + i, pieces[i].CurrentAnimation.CurrentFrame);
+        }
+        Assert.False(pool.HasFree);
+        Assert.Equal(4, engine.Entities.OfType<ExplosionEffect>().Count());
+    }
+
     private static void UpdateWindTurbine(WindTurbine turbine)
     {
         turbine.PreThink();

@@ -1,5 +1,6 @@
 """Count revision-checked LoROM evidence, without equating bytes with game logic."""
 import argparse
+from base64 import b64decode
 from hashlib import sha1, sha256
 import json
 import os
@@ -40,6 +41,85 @@ def span_game(root, span):
     return next((g for g, value in REVISIONS.items() if value == revision.lower()), None)
 
 
+def evidence_ranges(document, origin):
+    """Read known source receipts. A child record never inherits a different game's revision."""
+    def normalized(obj):
+        return {key.lower(): value for key, value in obj.items()}
+
+    root = normalized(document)
+    yield from block_ranges(root, origin)
+    for key in ("games", "entries"):
+        children = root.get(key)
+        if not isinstance(children, list):
+            continue
+        for index, child in enumerate(children):
+            if isinstance(child, dict):
+                yield from block_ranges(normalized(child), f"{origin}.{key}[{index}]")
+
+
+def upload_address(block, address, length, location):
+    # Uploads overwrite SPC RAM in order. Require an unambiguous mapping
+    # for the entire selected range, never count a whole sample bank.
+    start = int(address, 16)
+    for upload in reversed(block.get("uploads", [])):
+        delta = start - upload["target"]
+        if delta >= upload["count"] or delta + length <= 0:
+            continue
+        if delta < 0 or delta + length > upload["count"]:
+            break
+        offset = upload["fileOffset"] + delta
+        return (offset // 0x8000 << 16) | 0x8000 | (offset & 0x7FFF)
+    raise ValueError(f"{location}: ambiguous or missing SPC upload")
+
+
+def block_ranges(block, origin):
+    if block.get("controlentry") and block.get("sourcesha256"):
+        game = span_game(block, {})
+        if game:
+            yield game, block["controlentry"], block["sourcelength"], block["sourcesha256"]
+    for field in ("spans", "sourcespans", "source", "tables"):
+        rows = block.get(field)
+        if not isinstance(rows, list):
+            continue
+        for index, record in enumerate(rows):
+            if not isinstance(record, dict):
+                continue
+            span = {key.lower(): value for key, value in record.items()}
+            game = span_game(block, span)
+            if not game:
+                continue
+            location = f"{origin}.{field}[{index}]"
+            address = span.get("address", span.get("start"))
+            digest = span.get("sha256")
+            length = span.get("length")
+            # Validate redundant representations too. A correct digest should
+            # not mask a stale copy of the bytes used by a controller test.
+            for key in ("bytes", "hex", "bytesbase64"):
+                if key not in span:
+                    continue
+                # Ride Armor uses serialized byte[] in Bytes alongside the reference disassembly.
+                encoded = key == "bytesbase64" or (key == "bytes" and "referencedisassembly" in block)
+                try:
+                    raw = b64decode(span[key], validate=True) if encoded else bytes.fromhex(span[key])
+                except ValueError as error:
+                    raise ValueError(f"{location}: invalid {key}") from error
+                if length is not None and len(raw) != length:
+                    raise ValueError(f"{location}: inconsistent length")
+                length = len(raw)
+                actual = sha256(raw).hexdigest()
+                if digest is not None and digest.lower() != actual:
+                    raise ValueError(f"{location}: inconsistent source bytes")
+                digest = actual
+            if address is None or length is None or not digest:
+                raise ValueError(f"{location}: incomplete range")
+            space = span.get("space", "CPU")
+            if space == "APU":
+                address = upload_address(block, address, length, location)
+            elif space != "CPU":
+                raise ValueError(f"{location}: unexpected address space {space}")
+            yield game, address, length, digest
+
+
 def audit(studio, roms):
     result = {}
     intervals = {}
@@ -72,19 +152,7 @@ def audit(studio, roms):
         data = read_json(ROOT / relative)
         if not isinstance(data, dict):
             continue
-        root = {key.lower(): value for key, value in data.items()}
-        for record in root.get("spans", []) + root.get("sourcespans", []):
-            span = {key.lower(): value for key, value in record.items()}
-            game = span_game(root, span)
-            if not game:
-                continue
-            digest = span.get("sha256")
-            length = span.get("length")
-            if not digest or not length:
-                raw = bytes.fromhex(span["bytes"])
-                length = len(raw)
-                digest = digest or sha256(raw).hexdigest()
-            address = span.get("address", span.get("start"))
+        for game, address, length, digest in evidence_ranges(data, relative):
             intervals[game][1].update(verify(roms[game], address, length, digest, relative))
             result[game]["xsharp_spans"] += 1
     for game, (symbols, spans) in intervals.items():

@@ -52,5 +52,25 @@ lift, the nine replacements, three neighboring cells, duplicate snow
 prevention, gradual shutdown and camera re-entry.
 Run it with and without `--original-object-slots`.
 
-The cosmetic helper $1F, debris, full slot pressure
-and frame-by-frame visual parity remain unverified.
+## Wind and fragments
+
+$07:E208 requests effect $1F immediately. $07:E219 decrements the delay
+before checking it, so the following attempts occur on updates 5, 11, 17
+and so on even if the shared forty-slot pool was full. $07:E27E writes the
+integer X and Y minus eight and stores the owner. The running machine checks
+weapons before lifting the player. There is no normal player contact pass.
+
+$00:F565 points to $00:F645 and then $02:F7C7. After initialization the
+gust checks visibility, advances selector 1 of assembly $43 and rises
+16 pixels. Frames 1 through 4 last six updates each. The first position
+strictly above Y=504 selects removal for the next update, as does an absent
+or retiring owner. Custom placements use the same 408-pixel cutoff relative
+to their own housing. $06:A72F selects scripts 2 through 5 for the four
+randomly oriented fragments at destruction. They reference frames 5 through
+8 in the existing sheet.
+
+Tests cover the spawn intervals, failed requests, animation loop, height
+boundary, delayed release and partial allocation. Both packaged Buffalo
+modes check a moving gust and four fragments alongside the terrain changes.
+Visual parity of the individual pixels and competing native effects during
+a complete playthrough remain unverified.
