@@ -94,6 +94,64 @@ public sealed class NativeMusicDistributionTests : IDisposable
         Assert.True(NativeMusicDistribution.Prepare(Source, Output, ["X2"], true).Reused);
     }
     [EncoderFact]
+    public void WarmCacheRejectsModifiedLosslessAudioEvenIfManifestIsUnchanged()
+    {
+        Fixture();
+        NativeMusicDistribution.Prepare(Source, Output, ["X2"], true);
+        string path = Path.Combine(Source, "X2/Music/song.wav");
+        var original = File.ReadAllBytes(path);
+        var modified = original.ToArray();
+        modified[^1] ^= 1;
+        File.WriteAllBytes(path, modified);
+        Assert.Throws<InvalidDataException>(() => NativeMusicDistribution.Prepare(Source, Output, ["X2"], true));
+        File.WriteAllBytes(path, original);
+        Assert.True(NativeMusicDistribution.Prepare(Source, Output, ["X2"], true).Reused);
+    }
+
+    [EncoderFact]
+    public void DistributionReusesVerifiedTracksWhenMetadataOrOneLoopChanges()
+    {
+        Fixture();
+        var first = NativeMusicDistribution.Prepare(Source, Output, ["X2"], true);
+        Assert.Equal(2, first.EncodedFiles);
+        string path = Path.Combine(Source, "X2/Music/manifest.json");
+        var manifest = JsonNode.Parse(File.ReadAllText(path))!;
+        manifest["title"] = "Changed";
+        File.WriteAllText(path, manifest.ToJsonString());
+        var renamed = NativeMusicDistribution.Prepare(Source, Output, ["X2"], true);
+        Assert.False(renamed.Reused);
+        Assert.Equal(0, renamed.EncodedFiles);
+        string published = Path.Combine(Output, "X2/Music/manifest.json");
+        Assert.Equal("Changed", JsonNode.Parse(File.ReadAllText(published))!["title"]!.GetValue<string>());
+
+        manifest["entries"]![0]!["loop"]!["endFrameExclusive"] = 2400;
+        File.WriteAllText(path, manifest.ToJsonString());
+        var shortened = NativeMusicDistribution.Prepare(Source, Output, ["X2"], true);
+        Assert.Equal(1, shortened.EncodedFiles);
+        Assert.Equal(2400, JsonNode.Parse(File.ReadAllText(published))!["entries"]![0]!["sourceAudioFrames"]!.GetValue<int>());
+        Assert.Equal(0, NativeMusicDistribution.Prepare(Source, Output, ["X2"], true).EncodedFiles);
+        Assert.Equal(2, NativeMusicDistribution.Prepare(Source, Output, ["X2"], true, quality: 3).EncodedFiles);
+        File.WriteAllBytes(Path.Combine(Output, "X2/Music/song.mp3"), [0]);
+        Assert.Equal(1, NativeMusicDistribution.Prepare(Source, Output, ["X2"], true, quality: 3).EncodedFiles);
+    }
+
+    [EncoderFact]
+    public void AddingOrRemovingClipMetadataDoesNotReencodeMusic()
+    {
+        Fixture();
+        string source = Path.Combine(Source, "X2/Music/song.clip.json");
+        string published = Path.Combine(Output, "X2/Music/song.clip.json");
+        NativeMusicDistribution.Prepare(Source, Output, ["X2"], true);
+        Assert.False(File.Exists(published));
+        File.WriteAllText(source, "{}");
+        Assert.Equal(0, NativeMusicDistribution.Prepare(Source, Output, ["X2"], true).EncodedFiles);
+        Assert.True(File.Exists(published));
+        File.Delete(source);
+        Assert.Equal(0, NativeMusicDistribution.Prepare(Source, Output, ["X2"], true).EncodedFiles);
+        Assert.False(File.Exists(published));
+    }
+
+    [EncoderFact]
     public void TamperedCacheIsRebuiltAndEffectsOnlyStillConvertsItsCapsuleTheme()
     {
         Fixture();

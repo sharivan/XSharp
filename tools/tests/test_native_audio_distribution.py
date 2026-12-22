@@ -218,7 +218,7 @@ File.WriteAllText(Path.Combine(output, "game.txt"), args[Array.IndexOf(args, "--
             self.build(False, source=self.assets(self.output))
         self.assertTrue((self.assets(self.output) / "X1/Music/song.flac").is_file())
 
-    def test_mp3_overlay_updates_build_publish_and_shared_theme_without_touching_source(self):
+    def make_music_fixture(self):
         local = Path(os.getenv("LOCALAPPDATA", ".")) / "XSharp/AudioExtractor/ffmpeg"
         if not (os.getenv("XSHARP_FFMPEG") or shutil.which("ffmpeg") or any(local.rglob("ffmpeg.exe"))):
             self.skipTest("FFmpeg encoder is unavailable")
@@ -240,6 +240,32 @@ File.WriteAllText(Path.Combine(output, "game.txt"), args[Array.IndexOf(args, "--
             (directory / "manifest.json").write_text(json.dumps(dict(schema=3, game="x2", format="wav", entries=[entry])))
             if command == 0x5B:
                 (directory / "song.clip.json").write_text(json.dumps(entry))
+
+    def test_mp3_cache_ignores_catalog_edits_but_detects_converter_edits(self):
+        self.make_music_fixture()
+        tool = self.root / "AudioExtractor"
+        shutil.copytree(REPO / "AudioExtractor", tool, ignore=shutil.ignore_patterns("obj", "bin", ".vs"))
+        binary = self.root / "app" / "XSharp.Tools.Audio.dll"
+
+        def prepare():
+            subprocess.run(["dotnet", "build", str(tool / "AudioExtractor.csproj"), "-c", "Release",
+                            "--output", str(binary.parent), "--nologo", "-v:q"], check=True)
+            result = subprocess.check_output(["dotnet", str(binary), "--prepare-distribution", str(self.source),
+                                              "--games", "X2", "--output", str(self.root / "cache")])
+            return json.loads(result)["reused"]
+
+        self.assertFalse(prepare())
+        before = hashlib.sha256(binary.read_bytes()).digest()
+        with (tool / "Data/native-sound-names.json").open("a", encoding="utf-8") as catalog:
+            catalog.write(" ")
+        self.assertTrue(prepare())
+        self.assertNotEqual(before, hashlib.sha256(binary.read_bytes()).digest())
+        with (tool / "AudioExport.cs").open("a", encoding="utf-8") as converter:
+            converter.write("\n// converter revision\n")
+        self.assertFalse(prepare())
+
+    def test_mp3_overlay_updates_build_publish_and_shared_theme_without_touching_source(self):
+        self.make_music_fixture()
         original = {p: p.read_bytes() for p in self.source.rglob("*") if p.is_file()}
         self.build(True, games="X2")
         self.build(True, games="X2", distribution="mp3")

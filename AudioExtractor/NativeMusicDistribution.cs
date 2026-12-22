@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
@@ -12,8 +13,39 @@ public static class NativeMusicDistribution
 {
     private const string Marker = ".native-music-cache.json";
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { WriteIndented = true };
-    public sealed record Result(bool Reused, int ConvertedFiles, long SourceBytes, long Mp3Bytes, int Overrides);
-    private sealed record Cache(string Fingerprint, Result Result, Dictionary<string, string> Outputs);
+    // ConvertedFiles counts the MP3s in the whole package, including cache hits.
+    public sealed record Result(bool Reused, int ConvertedFiles, long SourceBytes, long Mp3Bytes, int Overrides)
+    {
+        public int EncodedFiles { get; init; }
+    }
+
+    private sealed record Track(string SourceHash, string Settings, string? Sidecar, ExportedAudio Audio);
+    private sealed record Cache(string Fingerprint, Result Result, Dictionary<string, string> Outputs,
+        Dictionary<string, Track>? Tracks);
+
+    private static string DistributionCode()
+    {
+        var assembly = typeof(NativeMusicDistribution).Assembly;
+        return assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
+            .SingleOrDefault(a => a.Key == "DistributionCode")?.Value ?? AudioExport.Hash(assembly.Location);
+    }
+
+    private static string Digest(string value) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
+
+    private static string? Sidecar(string root, string source)
+    {
+        string path = Path.ChangeExtension(source, ".clip.json");
+        if (!File.Exists(path)) path = source + ".clip.json";
+        if (!File.Exists(path)) return null;
+        CheckPath(root, path);
+        return Relative(root, path);
+    }
+
+    private static bool SourceMatches(string root, string relative, Track track)
+    {
+        string source = Safe(root, relative);
+        return File.Exists(source) && AudioExport.Hash(source) == track.SourceHash && Sidecar(root, source) == track.Sidecar;
+    }
 
     public static Result Prepare(string sourceRoot, string outputRoot, IEnumerable<string> games,
         bool includeStageMusic, string? ffmpeg = null, int quality = 2)
@@ -47,28 +79,33 @@ public static class NativeMusicDistribution
         bool needsEncoder = manifests.Any(row => Entries(Read(row.Path)).Any(e => Musical(e, row.Stage, row.Game) &&
             e["file"] is JsonValue file && !Path.GetExtension(file.GetValue<string>()).Equals(".mp3", StringComparison.OrdinalIgnoreCase)));
         if (needsEncoder) encoder = FindEncoder(ffmpeg);
-        string fingerprint = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(
-            "mp3-overlay-v1|" + AudioExport.Hash(typeof(NativeMusicDistribution).Assembly.Location) + "|" + sourceRoot + "|" + quality + "|" +
-            (encoder == null ? "" : AudioExport.EncoderHash(encoder)) + "|" + string.Join('|', manifests.Select(m => Relative(sourceRoot, m.Path) + ":" + AudioExport.Hash(m.Path))))));
+        string encoderHash = encoder == null ? "" : AudioExport.EncoderHash(encoder);
+        string conversion = Digest($"mp3-overlay-v2|{DistributionCode()}|{quality}|{encoderHash}");
+        string fingerprint = Digest(conversion + "|" + sourceRoot + "|" + string.Join('|',
+            manifests.Select(m => Relative(sourceRoot, m.Path) + ":" + AudioExport.Hash(m.Path))));
         Directory.CreateDirectory(Path.GetDirectoryName(outputRoot)!);
         CheckPath(Path.GetDirectoryName(outputRoot)!, outputRoot);
         using var gate = Lock(outputRoot + ".lock");
+        Cache? cached = null;
         if (Directory.Exists(outputRoot))
         {
             RejectLink(outputRoot);
             string marker = Path.Combine(outputRoot, Marker);
             if (!File.Exists(marker)) throw new IOException("Refusing to replace an unowned distribution directory.");
-            var cached = JsonSerializer.Deserialize<Cache>(File.ReadAllText(marker), Json);
-            if (cached?.Fingerprint == fingerprint && cached.Outputs.All(p =>
+            cached = JsonSerializer.Deserialize<Cache>(File.ReadAllText(marker), Json);
+            if (cached?.Fingerprint == fingerprint && cached.Tracks is { } inputs &&
+                inputs.Count == cached.Result.ConvertedFiles &&
+                inputs.All(p => SourceMatches(sourceRoot, p.Key, p.Value)) && cached.Outputs.All(p =>
                 File.Exists(Safe(outputRoot, p.Key)) && AudioExport.Hash(Safe(outputRoot, p.Key)) == p.Value))
             {
                 ValidateOverrides(sourceRoot, outputRoot, selected);
-                return cached.Result with { Reused = true };
+                return cached.Result with { Reused = true, EncodedFiles = 0 };
             }
         }
         string staging = outputRoot + ".preparing-" + Guid.NewGuid().ToString("N");
         Directory.CreateDirectory(staging);
-        var converted = new Dictionary<string, ExportedAudio>(StringComparer.OrdinalIgnoreCase);
+        var tracks = new Dictionary<string, Track>(StringComparer.OrdinalIgnoreCase);
+        int encodedFiles = 0;
         var retainedLengths = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
         var overrides = new SortedSet<string>(StringComparer.Ordinal);
         long sourceBytes = 0, targetBytes = 0;
@@ -95,35 +132,53 @@ public static class NativeMusicDistribution
                     string relative = Relative(sourceRoot, source);
                     string targetRelative = Path.ChangeExtension(relative, ".mp3").Replace('\\', '/');
                     string target = Safe(staging, targetRelative);
-                    if (!converted.TryGetValue(source, out var encoded))
+                    if (!tracks.TryGetValue(relative, out var track))
                     {
-                        if (entry["lossless"]?.GetValue<bool>() != true || AudioExport.Hash(source) != entry["sha256"]?.GetValue<string>())
+                        string sourceHash = AudioExport.Hash(source);
+                        if (entry["lossless"]?.GetValue<bool>() != true || sourceHash != entry["sha256"]?.GetValue<string>())
                             throw new InvalidDataException("Distribution requires the verified lossless source: " + source);
-                        int rate = entry["sampleRate"]!.GetValue<int>();
-                        short[] pcm = Decode(encoder!, source, rate);
-                        if (pcm.LongLength / 2 != entry["audioFrames"]!.GetValue<long>() ||
-                            Convert.ToHexString(SHA256.HashData(MemoryMarshal.AsBytes(pcm.AsSpan()))) != entry["pcmSha256"]?.GetValue<string>())
-                            throw new InvalidDataException("Canonical PCM differs: " + source);
-                        if (retainedFrames < originalFrames) pcm = pcm.AsSpan(0, checked((int)(retainedFrames * 2))).ToArray();
+                        string pcmHash = entry["pcmSha256"]?.GetValue<string>()
+                            ?? throw new InvalidDataException("Missing canonical PCM hash: " + source);
+                        string settings = Digest($"{conversion}|{pcmHash}|{originalRate}|{originalFrames}|{JsonSerializer.Serialize(originalLoop, Json)}");
                         Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                        encoded = AudioExport.Write(Path.GetDirectoryName(target)!, Path.GetFileNameWithoutExtension(target), pcm, rate,
-                            "mp3", encoder, quality, entry["loop"]?.Deserialize<AudioLoop>(Json));
-                        converted.Add(source, encoded);
+                        ExportedAudio audio;
+                        string previousFile = Safe(outputRoot, targetRelative);
+                        // Always stage a complete replacement. A bad track cannot affect
+                        // its siblings or leave the last good distribution half updated.
+                        if (cached?.Tracks?.GetValueOrDefault(relative) is { } old &&
+                            old.SourceHash == sourceHash && old.Settings == settings &&
+                            cached.Outputs.GetValueOrDefault(targetRelative) == old.Audio.Sha256 &&
+                            File.Exists(previousFile) && AudioExport.Hash(previousFile) == old.Audio.Sha256)
+                        {
+                            File.Copy(previousFile, target);
+                            audio = old.Audio;
+                        }
+                        else
+                        {
+                            short[] pcm = Decode(encoder!, source, originalRate);
+                            if (pcm.LongLength / 2 != originalFrames ||
+                                Convert.ToHexString(SHA256.HashData(MemoryMarshal.AsBytes(pcm.AsSpan()))) != pcmHash)
+                                throw new InvalidDataException("Canonical PCM differs: " + source);
+                            if (retainedFrames < originalFrames) pcm = pcm.AsSpan(0, checked((int)(retainedFrames * 2))).ToArray();
+                            audio = AudioExport.Write(Path.GetDirectoryName(target)!, Path.GetFileNameWithoutExtension(target), pcm,
+                                originalRate, "mp3", encoder, quality, originalLoop);
+                            encodedFiles++;
+                        }
+                        track = new(sourceHash, settings, Sidecar(sourceRoot, source), audio);
+                        tracks.Add(relative, track);
                         retainedLengths.Add(source, retainedFrames);
                         sourceBytes += new FileInfo(source).Length;
                         targetBytes += new FileInfo(target).Length;
                         overrides.Add(relative);
-                        string sidecar = Path.ChangeExtension(source, ".clip.json");
-                        if (!File.Exists(sidecar)) sidecar = source + ".clip.json";
-                        if (File.Exists(sidecar))
+                        if (track.Sidecar is { } sidecar)
                         {
-                            CheckPath(sourceRoot, sidecar);
-                            var metadata = JsonSerializer.SerializeToNode(encoded, Json)!.AsObject();
+                            var metadata = JsonSerializer.SerializeToNode(track.Audio, Json)!.AsObject();
                             metadata["storedFileName"] = Path.GetFileName(target);
                             Write(Safe(staging, Path.ChangeExtension(targetRelative, ".clip.json")), metadata);
-                            overrides.Add(Relative(sourceRoot, sidecar));
+                            overrides.Add(sidecar);
                         }
                     }
+                    var encoded = track.Audio;
                     var distributedLoop = Rescale(originalLoop, retainedFrames, originalRate, encoded);
                     if (retainedLengths[source] != retainedFrames ||
                         distributedLoop?.StartFrame != encoded.Loop?.StartFrame ||
@@ -146,7 +201,7 @@ public static class NativeMusicDistribution
                 if (row.Stage) manifest["format"] = "mp3";
                 manifest["distributionMusicFormat"] = "mp3";
                 manifest["mp3Quality"] = quality;
-                manifest["distributionEncoderSha256"] = AudioExport.EncoderHash(encoder!);
+                manifest["distributionEncoderSha256"] = encoderHash;
                 manifest["sourceManifestSha256"] = AudioExport.Hash(row.Path);
                 string relativeManifest = Relative(sourceRoot, row.Path);
                 Write(Safe(staging, relativeManifest), manifest);
@@ -154,9 +209,9 @@ public static class NativeMusicDistribution
             }
             File.WriteAllLines(Path.Combine(staging, ".source-overrides.txt"), overrides, new UTF8Encoding(false));
             ValidateOverrides(sourceRoot, staging, selected);
-            var result = new Result(false, converted.Count, sourceBytes, targetBytes, overrides.Count);
+            var result = new Result(false, tracks.Count, sourceBytes, targetBytes, overrides.Count) { EncodedFiles = encodedFiles };
             var outputs = Directory.EnumerateFiles(staging, "*", SearchOption.AllDirectories).ToDictionary(p => Relative(staging, p), AudioExport.Hash);
-            File.WriteAllText(Path.Combine(staging, Marker), JsonSerializer.Serialize(new Cache(fingerprint, result, outputs), Json));
+            File.WriteAllText(Path.Combine(staging, Marker), JsonSerializer.Serialize(new Cache(fingerprint, result, outputs, tracks), Json));
             string? previous = null;
             if (Directory.Exists(outputRoot)) { previous = outputRoot + ".previous-" + Guid.NewGuid().ToString("N"); Directory.Move(outputRoot, previous); }
             try { Directory.Move(staging, outputRoot); }

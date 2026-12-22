@@ -11,8 +11,11 @@ It builds the tool once per build graph under `build/obj/native-audio-tool`,
 isolated from the solution's own AudioExtractor outputs. Each game still runs
 its own distribution pass. This private tool build excludes Git revision
 metadata and Source Link so unrelated gameplay commits leave the DLL hash
-stable. Changes to the extractor code or embedded data still invalidate the
-cache. The normal standalone tool retains its usual version metadata.
+stable. The distribution fingerprint uses the tool's DistributionCode
+assembly metadata, derived from the target framework, project and C# sources.
+Editing evidence in the embedded sound-name catalog changes the DLL but leaves
+the conversion stamp intact. A build without the stamp falls back to hashing
+the complete DLL. The standalone tool retains its usual version metadata.
 Setting `XSharpNativeAudioExtractorPath` to a
 prebuilt DLL bypasses the tool build, as in release CI. Source-format builds
 and builds without manifests do not need the tool.
@@ -54,9 +57,30 @@ dotnet run --project AudioExtractor -c Release -- --prepare-distribution XSharp/
 Add `--effects-only` for capsule music without bulk stage tracks. Output must
 be absent or a cache owned by this tool, outside the source root. Ignored
 `NativeMusicMp3` caches separate game scope, stage music inclusion and quality.
-Fingerprints include tool, source manifests and encoder hashes. Cached outputs
-are hash-checked before reuse; corrupt payloads rebuild. Locking and staged
-publication prevent partial caches.
+The first conversion after upgrading a v1 cache rebuilds it once to record
+per-track metadata. The v2 cache checks the conversion stamp, quality, encoder
+hash, source root and manifest hashes. A full hit also checks the lossless
+source hashes, clip sidecar paths, output hashes and override paths. A modified
+source that disagrees with its manifest stops the build before publication.
+
+When a manifest changes, the tool rebuilds the affected metadata in a staging
+directory. It copies a previous MP3 only if the source path and bytes, declared
+PCM hash, sample rate, frame count, loop, conversion stamp, encoder and quality
+still match and the output hash checks out. A changed loop or damaged MP3
+therefore requires encoding just that track. Publication still swaps the whole
+package under the existing cache lock.
+
+The build log distinguishes three fields.
+
+- `convertedFiles` counts all unique MP3s in the package.
+- `encodedFiles` counts tracks encoded during this invocation.
+- `reused` means the entire package was valid. A metadata-only refresh can
+  report `reused=false` and `encodedFiles=0`.
+
+Run `dotnet test AudioExtractor.Tests -c Release` and
+`python -m unittest discover -s tools/tests -p test_native_audio_distribution.py`
+with FFmpeg installed to exercise source corruption, cache repair, changes to
+loop points and quality, catalog edits, and the actual build and publish targets.
 
 Each waveform is verified against its lossless PCM and encoded hash before
 conversion. Context aliases share one converted file. Changed manifests and

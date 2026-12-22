@@ -7,8 +7,8 @@
     <ToolOutput>$(ToolArtifacts)/app</ToolOutput>
   </PropertyGroup>
   <Target Name="Build" Returns="@(_AudioTool)">
-    <!-- The cache hashes the complete DLL. Do not embed the host repository
-         revision in assembly metadata or in the debug directory via Source Link. -->
+    <!-- Keep the standalone tool reproducible across unrelated host revisions.
+         The MP3 cache also tracks the DistributionCode stamp in the tool. -->
     <Exec Command="dotnet build &quot;$(MSBuildThisFileDirectory)../AudioExtractor/AudioExtractor.csproj&quot; --configuration Release -p:IncludeSourceRevisionInInformationalVersion=false -p:EnableSourceControlManagerQueries=false -p:EnableSourceLink=false --artifacts-path &quot;$(ToolArtifacts)&quot; --output &quot;$(ToolOutput)&quot; --nologo" />
     <ItemGroup>
       <_AudioTool Include="$(ToolOutput)/XSharp.Tools.Audio.dll" />
