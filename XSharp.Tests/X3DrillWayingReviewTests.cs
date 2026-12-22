@@ -4,7 +4,10 @@ using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Objects;
+using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Graphics;
 using XSharp.Engine.Sound;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -272,6 +275,155 @@ public partial class CommonEnemyIntegrationTests
             if (!File.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")))
                 Skip = "Set XSHARP_TEST_ROM_X3 to the supplied X3 image.";
         }
+    }
+
+    [DrillWayingRomFact]
+    public void DrillWayingHubContactMatchesOriginalCallsAndReceiver()
+    {
+        var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        Assert.Equal(0x0F03, rom.Number(0x06E362, 2)); // contact, HP
+        Assert.Equal(0xD301, rom.Number(0x08C2C4, 2));
+        foreach (int box in new[] { 0x06D301, 0x06D306 })
+        {
+            Assert.Equal(0, rom.Number(box, 2));
+            Assert.Equal(0x0409, rom.Number(box + 2, 2));
+        }
+        Assert.Equal(0x02D5DA, rom.Number(0x08C36D, 3)); // submit
+        Assert.Equal(0x04CB31, rom.Number(0x08C376, 3)); // touch
+        Assert.Equal(0x02E13F, rom.Number(0x08C37E, 3)); // turn
+        Assert.Equal(0x04CB74, rom.Number(0x08C386, 3)); // weapon
+        Assert.Equal(0x10D8, rom.Number(0x04CB87, 2));
+        Assert.Equal(0x1318, rom.Number(0x04CBBB, 2));
+        Assert.Equal(3, rom.Number(0x06E55D));
+        Assert.Equal(0x02D917, rom.Number(0x07F0EF, 3));
+    }
+
+    private sealed class DrillFieldProbe : Weapon, IGravityWellField
+    {
+        public bool FieldActive { get; set; }
+        public void Arm(Player player)
+        {
+            Shooter = player;
+            Alive = true;
+            Origin = (230, 160);
+        }
+    }
+
+    [Fact]
+    public void DrillWayingGravityFieldStopsTheWeaponScanOnlyWhileActive()
+    {
+        Floor();
+        var player = CreateX3ContactTarget();
+        engine.UpdatePlayerPhysicsBeforeActors = true;
+        var (body, hub, _, _) = StartDrillWaying();
+        var type = typeof(DrillFieldProbe);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        var field = engine.Entities.Create<DrillFieldProbe>().Target;
+        field.Arm(player);
+        var shot = ArmNotorProbe(hub.Origin);
+        field.FieldActive = true;
+        StepDrillWaying(body);
+        Assert.Equal(0, shot.Hits);
+        Assert.Equal(15, hub.Health.Floor());
+        field.FieldActive = false;
+        StepDrillWaying(body);
+        Assert.Equal(1, shot.Hits);
+        Assert.Equal(12, hub.Health.Floor());
+    }
+
+    [Fact]
+    public void DrillWayingHubTestsReusedWeaponRecordsInAddressOrder()
+    {
+        Floor();
+        CreateX3ContactTarget();
+        engine.UpdatePlayerPhysicsBeforeActors = true;
+        EnableX3ProjectileSlots();
+        var (body, hub, _, _) = StartDrillWaying();
+        var pool = engine.X3WeaponPool().Pool;
+        Assert.True(pool.TryAllocate(2000, out _));
+        var older = ArmNotorProbe(hub.Origin, 0);
+        Assert.True(pool.TryAllocate(older.Index, out var high));
+        pool.Release(2000, Vector.NULL_VECTOR);
+        var newer = ArmNotorProbe(hub.Origin, 1);
+        Assert.True(pool.TryAllocate(newer.Index, out var low));
+        Assert.Equal(0x1118, high.Address);
+        Assert.Equal(0x10D8, low.Address);
+        StepDrillWaying(body);
+        Assert.Equal(0, older.Hits);
+        Assert.Equal(1, newer.Hits);
+        Assert.Equal(10, hub.Health.Floor());
+        newer.Origin += (32, 0);
+        StepDrillWaying(body);
+        Assert.Equal(1, older.Hits);
+        Assert.Equal(1, newer.Hits);
+        Assert.Equal(7, hub.Health.Floor());
+    }
+
+    [Fact]
+    public void DrillWayingContactPrecedesTheFirstWeaponAndStopsAtALethalHit()
+    {
+        Floor();
+        PrepareVictoroidEffects();
+        var player = CreateX3ContactTarget();
+        engine.UpdatePlayerPhysicsBeforeActors = true;
+        var (body, hub, bit, shaft) = StartDrillWaying();
+        player.Origin = hub.Origin;
+        var first = ArmNotorProbe(hub.Origin, 0);
+        var lethal = ArmNotorProbe(hub.Origin, 2);
+        StepDrillWaying(body);
+        Assert.Equal(3, Assert.Single(player.Contacts));
+        Assert.Equal(1, first.Hits);
+        Assert.Equal(0, lethal.Hits);
+        Assert.Equal(12, hub.Health.Floor());
+        Assert.True(body.OwnsPlayerCollisionPass);
+        Assert.True(hub.OwnsPlayerCollisionPass);
+        Assert.True(hub.OwnsWeaponCollisionPass);
+        Assert.All(new ContentEnemy[] { body, bit, shaft }, part =>
+        {
+            Assert.True(part.IgnoreShots);
+            Assert.Equal(15, part.Health.Floor());
+        });
+
+        first.Kill();
+        player.Origin = hub.Origin + (2, 0);
+        StepDrillWaying(body);
+        Assert.Equal(Direction.RIGHT, hub.Direction);
+        Assert.Equal(hub.Direction, body.Direction);
+        Assert.Equal(93, bit.Origin.Y.Floor()); // Last spin step precedes the disable check.
+        Assert.Equal(new[] { 3, 3 }, player.Contacts);
+        Assert.Equal(1, lethal.Hits);
+        Assert.Equal(0, hub.Health.Floor());
+        Assert.True(hub.Disabled && shaft.Disabled);
+        Assert.False(bit.Visible);
+        Assert.True(body.Alive && !body.MarkedToRemove);
+        Assert.Empty(engine.Entities.OfType<XSharp.Engine.Entities.Items.Item>());
+        StepDrillWaying(body);
+        Assert.Equal(2, player.Contacts.Count);
+        Assert.Equal(1, lethal.Hits);
+    }
+
+    [Theory]
+    [InlineData(-65, 95, false)]
+    [InlineData(-64, 95, true)]
+    [InlineData(319, 95, true)]
+    [InlineData(320, 95, false)]
+    [InlineData(100, -65, false)]
+    [InlineData(100, -64, true)]
+    [InlineData(100, 319, true)]
+    [InlineData(100, 320, false)]
+    public void DrillWayingHubTestsItsOwnSubmissionBeforeMotion(int x, int y, bool submitted)
+    {
+        Floor();
+        var player = CreateX3ContactTarget();
+        engine.UpdatePlayerPhysicsBeforeActors = true;
+        var (body, hub, _, _) = StartDrillWaying();
+        hub.Origin = engine.WorldCameraLeftTop + (x, y);
+        player.Origin = hub.Origin;
+        var shot = ArmNotorProbe(hub.Origin);
+        StepDrillWaying(body);
+        Assert.Equal(submitted, hub.Visible);
+        Assert.Equal(submitted ? 1 : 0, player.Contacts.Count);
+        Assert.Equal(submitted ? 1 : 0, shot.Hits);
     }
 
     [DrillWayingRomFact]

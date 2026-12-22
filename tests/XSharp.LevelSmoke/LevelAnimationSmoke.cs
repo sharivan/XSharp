@@ -513,8 +513,20 @@ internal static class LevelAnimationSmoke
         var start = body.Origin;
         var hub = engine.Entities.OfType<XSharp.Enemies.X3.DrillWayingPart>().Single(p =>
             p.Role == XSharp.Enemies.X3.DrillWayingPart.Kind.Hub && p.Owner?.Target == body);
-        hub.Break();
-        BaseEngine.RunSingleFrame();
+        // Use actual X3 buster projectiles at the receiver. The hub runs
+        // before the bit moves it and publishes the kill on hit five.
+        for (int n = 1; n <= 5; n++)
+        {
+            NativeX3Buster shot = engine.Entities.Create<NativeX3Buster>(new
+            {
+                PlayerOwner = player, WeaponId = (byte)0, OverrideProfile = XSharp.Engine.Players.BusterProfile.X3,
+                InitialDirection = Direction.RIGHT, Origin = hub.PixelOrigin
+            });
+            shot.Spawn();
+            BaseEngine.RunSingleFrame();
+            Require(hub.Health == 15 - n * 3 && body.Health == 15 && hub.Disabled == (n == 5),
+                $"Hit {n} at {hub.Origin} left hub {hub.Health}, base {body.Health}, shot {shot.Origin}.");
+        }
         Require(hub.Disabled && shaft.Disabled && body.Alive, "The hub failed to signal collapse.");
         for (int i = 0; i < 96; i++)
         {
@@ -531,7 +543,7 @@ internal static class LevelAnimationSmoke
         Require(!shaft.Alive || shaft.MarkedToRemove, "Shaft outlived its final cleanup pass.");
         Require(!engine.Entities.OfType<XSharp.Enemies.X3.DrillWayingEffect>().Any(e =>
             e.Alive && !e.MarkedToRemove && e.PixelOrigin.X == x), "Drill effects survived base cleanup.");
-        Console.WriteLine($"Drill Waying at {start} supported X, emitted smoke, extended and released its parts in order.");
+        Console.WriteLine($"Drill Waying at {start} supported X, emitted smoke, extended, took five buster hits and released its parts in order.");
         return 0;
     }
 

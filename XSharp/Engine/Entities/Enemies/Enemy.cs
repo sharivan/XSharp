@@ -497,6 +497,31 @@ public abstract partial class Enemy : Sprite
     protected void CheckOriginalWeapons(bool stopAfterContact) =>
         ResolveOriginalWeapons(Engine.Entities.OfType<Weapon>().ToArray(), stopAfterContact);
 
+    /// <summary>X3 $04:CB74 visits player records in address order. The first
+    /// overlap transfers control directly to damage. An active Gravity Well
+    /// exits the scan even when its origin is away from the receiver.</summary>
+    protected void CheckFirstX3Weapon()
+    {
+        var shots = Engine.Entities.OfType<Weapon>().Where(w =>
+            w.Alive && !w.MarkedToRemove && w.Shooter == Engine.Player).ToArray();
+        if (shots.Length == 0) return;
+
+        // Only resolve the pool for competing shots. Preserve the host order
+        // for attacks without a native record, after the numbered slots.
+        System.Collections.Generic.IEnumerable<Weapon> ordered = shots;
+        if (shots.Length > 1 && Engine.X3WeaponPool() is { } slots)
+            ordered = shots.OrderBy(w => slots.Pool.TryGetOwnedSlot(w.Index, out var slot)
+                ? slot.Address : int.MaxValue);
+
+        foreach (var shot in ordered)
+        {
+            if (shot is IGravityWellField { FieldActive: true }) return;
+            if (!shot.CanHit(this)) continue;
+            shot.Hit(this);
+            return;
+        }
+    }
+
     // Multi-region receivers must test the same snapshot in each pass.
     protected bool ResolveOriginalWeapons(Weapon[] shots, bool stopAfterContact)
     {

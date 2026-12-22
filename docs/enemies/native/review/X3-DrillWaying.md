@@ -6,7 +6,7 @@ The existing `x3/2b-drill-waying` packet and `docs/enemies/native/projectile-sou
 - $08:C26F–C430 and $08:C61E–C69B attach the bit and shaft. The shaft begins 59 pixels above the hub. $08:C430–C525 gates eight two-pixel steps on script 03, holds for the release transition, then advances four pixels per update. $04:BE4F probes seven pixels above the bit with mask 7F. The first hit selects seven two-pixel steps followed by a 48-count vibration. The hub is positioned before the final bit alignment.
 - $08:C3ED–C42F loads a stored downward speed of 96/256, waits until the 48-count timer expires, then clamps to the starting integer Y. $3F:9CA4 supplies script timing for existing poses. $08:C526–C61D and $06:D2EF drive the extending shaft. The broken hub signals a 96-count blink before cleanup.
 
-The focused tests cover admission at four versus three available slots, offsets, pose boundaries, open space versus a ceiling, contact travel, vibration, stored velocity and cleanup. The engine dispatches each linked part before the base. Without original slots the admission check counts live or pending IEnemyProjectile entities. The shaft caps at nine verified boxes. Weapon ordering, drops, destruction graphics and live replay remain unverified. No complete parity claim.
+The focused tests cover admission at four versus three available slots, offsets, pose boundaries, open space versus a ceiling, contact travel, vibration, stored velocity and cleanup. The engine dispatches each linked part before the base. Without original slots the admission check counts live or pending IEnemyProjectile entities. The shaft caps at nine verified boxes. Hub contact, ordinary buster damage and release are covered below. No complete parity claim.
 
 ## Original projectile slots
 
@@ -66,8 +66,8 @@ every eight for the existing small explosion. The X mask is $10.
 The Y mask is the table value plus half that value, rounded down.
 Both rolls precede effect allocation, even with all 40 slots occupied.
 The managed adapter caps out-of-table indexes at the last reviewed row.
-The discharge tests use a controlled hub break. Exact hit timing from
-a live weapon and frozen dispatch are separate checks.
+The burst tests use a controlled hub break. LevelSmoke exercises the
+same cleanup after damage from five ordinary X3 buster shots.
 
 ## Shaft contact
 
@@ -124,3 +124,36 @@ whole-scene replay parity or simultaneous contact with several vehicles.
   one and two free small-effect records. LevelSmoke checks the plume
   on the four maps under both schedulers. Layer order and the exact
   image submitted on the retirement frame still need video comparison.
+
+## Hub, weapon priority and item release
+
+The moving hub alone calls $04:CB31, after its motion and before
+$02:E13F faces X and $04:CB74 checks weapons. $08:C367 calls $02:D5DA
+with a 64-pixel margin *before* that motion. The original limits are
+[-64, 320) on both axes, relative to the camera's top left. XSharp
+extends these with the configured viewport. Both $06:D301 rectangles
+are centered with half extents 9 and 4. The fixed base has immunity at
++30 and never calls the player contact helper. It still supplies
+contact damage 3 and HP 15 to the hub. The bit and shaft have immunity.
+
+The scan at $04:CB86 starts at $10D8 and visits nine records in ascending
+address order, ending before $1318. $04:CBB0 transfers the first overlap
+directly to $04:CEDC. With original records enabled, reusing a lower
+record takes priority over the older shot. Unnumbered attacks keep host
+order after the numbered ones. $04:CBA2 exits on an enabled Gravity Well
+record ($0C or $15) before testing overlap. $01:A4BD and $01:B9BD clear
+the respective inhibition bytes. The test uses an active field probe.
+The X3 hub opts into this pass when the player is dispatched first.
+
+On a lethal hit $08:C392 selects mode 04. $08:C448 tests that mode
+*after* the bit's last movement. $07:F0F8 copies facing before testing
+the mode. The blink ends at $07:F0E3 with signal 2 and a direct call
+to $02:D917. That routine frees the event without a drop roll. The hub
+and shaft use the record release at $02:D933.
+
+LevelSmoke creates five ordinary NativeX3Buster shots at the moving
+hub on maps 07, 08, 09 and 10 in both scheduling modes. It checks HP
+12, 9, 6, 3, 0, the untouched base, collapse and cleanup. The probes
+exercise the in-engine weapon controller at contact. Player-initiated
+flight, other weapon-specific reactions, frozen dispatch, final draw
+priority and full movie parity still need independent comparison.

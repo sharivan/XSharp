@@ -5,6 +5,7 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Objects;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
@@ -21,6 +22,8 @@ public sealed class DrillWaying : ContentEnemy
     public override EnemyDefinition Definition => Data;
     public override bool UsesGenericController => false;
     public override int ControllerAge => age;
+    // $07:F0D1 never tests contact with X. The base passes +26 to the hub.
+    public override bool OwnsPlayerCollisionPass => true;
 
     private enum Phase { Attach, Spin, Release, Pause, Bore, Vibrate, Detached, Return, Rest, Collapse }
     private Phase phase;
@@ -111,6 +114,8 @@ public sealed class DrillWaying : ContentEnemy
             RetireForProximity();
             return;
         }
+        // $07:F0F8 copies the hub facing before reading its mode.
+        if (ready) Direction = head.Direction;
         if (head.Disabled)
         {
             phase = Phase.Collapse;
@@ -163,7 +168,8 @@ public sealed class DrillWaying : ContentEnemy
 
     internal bool AdvanceBit(DrillWayingPart tip)
     {
-        if (hub?.Target is not { Disabled: false, MarkedToRemove: false } head)
+        // $08:C448 reads hub mode after the bit has run its movement.
+        if (hub?.Target is not { MarkedToRemove: false } head)
             return false;
         if (phase != Phase.Pause)
         {
@@ -201,7 +207,8 @@ public sealed class DrillWaying : ContentEnemy
                 PlayNativeSound(0x45, "Drill Waying vibration");
                 break;
         }
-        return true;
+        tip.Direction = head.Direction;
+        return !head.Disabled;
     }
 
     internal bool AdvanceShaft(DrillWayingPart post)
@@ -213,6 +220,7 @@ public sealed class DrillWaying : ContentEnemy
             post.Extend(++shaftTicks, shaftLocked);
             shaftStopped = shaftLocked;
         }
+        post.Direction = head.Direction;
         return !head.Disabled;
     }
 
@@ -269,6 +277,8 @@ public sealed class DrillWayingPart : ContentEnemy, INativeProjectileContact, IP
         SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
     internal bool WaitingForSlotScan { get; set; }
     public bool ExcludeFromShieldScan => true;
+    public override bool OwnsPlayerCollisionPass => true;
+    public override bool OwnsWeaponCollisionPass => Role == Kind.Hub && Engine.DispatchPlayerBeforeActors;
     private int extent, burstIndex;
     private bool retiring, finishCollapse;
     private Direction blocked, wall;
@@ -342,8 +352,7 @@ public sealed class DrillWayingPart : ContentEnemy, INativeProjectileContact, IP
         switch (Role)
         {
             case Kind.Hub:
-                if (Disabled) Visible = owner.ShowParts;
-                else owner.AdvanceHub(this);
+                UpdateHub(owner);
                 break;
             case Kind.Bit:
                 if (!owner.AdvanceBit(this)) Retire();
@@ -367,6 +376,32 @@ public sealed class DrillWayingPart : ContentEnemy, INativeProjectileContact, IP
                 }
                 break;
         }
+    }
+
+    // $02:D5DA with A=$40 compares both axes against $180. The extra
+    // 32 lines below the 224-line viewport are included on the Y axis.
+    private bool InHubWindow()
+    {
+        var camera = Engine.Camera;
+        return camera == null || X3WeaponArea.Contains(Origin, Engine.WorldCameraLeftTop,
+            camera.Width.Floor(), camera.Height.Floor() + 32, 64);
+    }
+
+    private void UpdateHub(DrillWaying owner)
+    {
+        // $08:C367 submits before the return step. $04:CB31 and $04:CB74
+        // read that flag but use the updated position for both contacts.
+        Visible = InHubWindow();
+        if (Disabled)
+        {
+            Visible &= owner.ShowParts;
+            return;
+        }
+        owner.AdvanceHub(this);
+        if (Visible) X3EnemyContact.CheckPlayer(this, Hitbox);
+        if (Engine.Player is { } player)
+            Direction = player.Origin.X.Floor() >= Origin.X.Floor() ? Direction.RIGHT : Direction.LEFT;
+        if (Visible && OwnsWeaponCollisionPass) CheckFirstX3Weapon();
     }
 
     private void Retire()
