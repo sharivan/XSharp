@@ -178,10 +178,7 @@ public abstract class HeadGunnerBase : ContentEnemy, IX3WeaponTarget
         base.OnDamaged(attacker, damage);
         if (Health <= 0 && damage > 0)
         {
-            // $07:C580 indexes $06:BC26 with the lethal weapon column.
-            if (attacker is INativeWeaponAttack
-                { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X3, NativeWeaponIndex: var column })
-                dropRow = column switch { 13 or 22 or 33 => 7, 7 or 16 => 8, _ => 0 };
+            dropRow = X3WeaponDrops.SelectRow(attacker, 0);
             pendingDeath = Engine.UseOriginalObjectSlots;
             ContactDamage = 0;
             return;
@@ -202,7 +199,7 @@ public abstract class HeadGunnerBase : ContentEnemy, IX3WeaponTarget
         base.OnBroke();
     }
 
-    protected override void DropItems() => HeadGunnerDrops.Roll(Engine, Origin, dropRow);
+    protected override void DropItems() => X3WeaponDrops.Roll(Engine, Origin, dropRow);
 
     protected override void OnContactDamage(Player player)
     {

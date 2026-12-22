@@ -40,11 +40,19 @@ public sealed class WalkBlaster : ContentEnemy
 
     private Motion motion;
     private int pose, remaining, walkTicks, volleys, previousShots, hold;
-    private bool reverse, falling, pendingDeath;
+    private bool reverse, falling, pendingDeath, retiring;
+    private byte dropRow;
+    protected override bool AutomaticallyRetireOffscreen => false;
+    public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
     private Pose[] Sequence => Sequences[(int) motion];
 
     [Precache]
-    internal static void Precache() => EnemyDefinition.Precache(Data);
+    internal static void Precache()
+    {
+        EnemyDefinition.Precache(Data);
+        Engine.CallPrecacheAction<X3MovementTrail>();
+        Engine.CallPrecacheAction<WalkBlasterFragment>();
+    }
 
     protected override void OnCreate()
     {
@@ -56,7 +64,8 @@ public sealed class WalkBlaster : ContentEnemy
     {
         base.OnSpawn();
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
-        reverse = falling = pendingDeath = false;
+        reverse = falling = pendingDeath = retiring = false;
+        dropRow = 2;
         previousShots = hold = 0;
         volleys = 3;
         walkTicks = 6;
@@ -95,12 +104,36 @@ public sealed class WalkBlaster : ContentEnemy
     protected override void DoPhysics() { }
     public override FixedSingle GetGravity() => 0;
 
+    // $07:E77D and $07:E835 select $06:C2B9 before the crouch starts.
+    // $07:E867 restores $06:C2AF only after the last rising pose.
+    protected override Box GetHitbox() =>
+        motion is Motion.Crouch or Motion.LowRecoil or Motion.LowHold or Motion.Rise
+            ? new(-12, 11, 56, 14)
+            : new(-25, -14, 42, 38);
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        X3EnemyDamage.TryReceiver02(attacker, damage, out var value) ? value : base.GetWeaponDamage(attacker, damage);
+
     protected override void UpdateController()
     {
+        if (retiring)
+        {
+            RetireForProximity();
+            return;
+        }
         if (pendingDeath)
         {
             pendingDeath = false;
             Break();
+            return;
+        }
+
+        // $07:E66F initializes without advancing the gait. $07:E6CC checks
+        // submission before animation and exits through 04/02 without debris.
+        if (SpawnOnCameraColumn && FrameCounter == 0) return;
+        if (X3EnemyVisibility.BeginRetirement(this, Engine.Camera, 32, out bool submitted))
+        {
+            retiring = true;
             return;
         }
 
@@ -123,6 +156,8 @@ public sealed class WalkBlaster : ContentEnemy
             hold--;
         else if (pose == Sequence.Length - 1)
             Attack();
+
+        if (submitted && OwnsWeaponCollisionPass) CheckOriginalWeapons();
     }
 
     // $0A0D is the player shot counter. Mirror the engine's switch-blocking weapon policy.
@@ -204,6 +239,10 @@ public sealed class WalkBlaster : ContentEnemy
                 Begin(Motion.Crouch);
                 break;
             case Motion.Crouch:
+                // $07:E845 requests both stationary dust puffs independently.
+                int behind = -Direction.GetHorizontalSignal();
+                X3MovementTrail.Emit(this, 23 * behind, 22, stationary: true);
+                X3MovementTrail.Emit(this, 39 * behind, 22, stationary: true);
                 Begin(Motion.LowRecoil);
                 break;
             case Motion.LowRecoil:
@@ -228,17 +267,20 @@ public sealed class WalkBlaster : ContentEnemy
     {
         int sign = Direction.GetHorizontalSignal();
         Vector muzzle = motion == Motion.HighRecoil ? (32 * sign, -3) : (4 * sign, 16);
-        Emit(Origin + muzzle, (3 * sign, 0), 0);
+        Emit(Origin.RoundToFloor() + muzzle, (3 * sign, 0), 0, SnesObjectPoolController.X3EnemyProjectiles(Engine));
     }
+
+    protected override Box GetProjectileHitbox(EnemyFrame frame) => new(-9, -4, 18, 8);
+    protected override EnemyShot CreateShot(object settings) => Engine.Entities.Create<WalkBlasterShot>(settings);
 
     protected override void OnProjectileCreated(EnemyShot projectile)
     {
         projectile.ContactDamage = 1;
-        projectile.PostThinkEvent += AdvanceShot;
         PlayNativeSound(0x29, "Walk Blaster projectile launch");
     }
 
-    // $3A:F980. The shared Shot sequence has six entries per image.
+    // Preserve the event binding in older snapshots of generic EnemyShot.
+    // New shots own their movement and contact windows in WalkBlasterShot.
     private static void AdvanceShot(Entity source)
     {
         var shot = (EnemyShot) source;
@@ -263,10 +305,29 @@ public sealed class WalkBlaster : ContentEnemy
         base.OnTakeDamagePost(attacker, damage);
         if (damage > 0 && Health <= 0)
         {
+            dropRow = X3WeaponDrops.SelectRow(attacker, 2);
             pendingDeath = true;
             ContactDamage = 0;
         }
     }
 
     protected override bool OnBreak() => !pendingDeath && base.OnBreak();
+
+    protected override void OnBroke()
+    {
+        WalkBlasterFragment.Emit(this);
+        base.OnBroke();
+    }
+
+    protected override void DropItems() => X3WeaponDrops.Roll(Engine, Origin, dropRow);
+}
+
+public sealed class WalkBlasterFragment : X3ShatterPiece
+{
+    [Precache]
+    internal static void Precache() { }
+
+    // $07:E79A and $06:A73F select scripts 7 through 10 in assembly 59.
+    internal static void Emit(WalkBlaster body) =>
+        EmitPieces<WalkBlasterFragment>(body, [31, 32, 33, 34], randomOrientation: true);
 }

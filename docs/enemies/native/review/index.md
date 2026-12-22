@@ -134,7 +134,7 @@ See [placement and Tubamail routing](X2-SemanticPlacement.md) for the import rul
 | [Trapper](X3-Trapper.md) | Body, scanner, beam contacts and flash timing in Catfish. | Shared effect slot order, final pixels and additional player damage cases. |
 | [Victoroid](X3-Victoroid.md) | Facing, alternating arms, volleys and recovery. | Terrain, damage and death use engine services. |
 | [VictoroidCustomer](X3-VictoroidCustomer.md) | Extra grenade sequence and conditional upward shots. | Airborne detection is approximate. Melee and weapon damage remain open. |
-| [WalkBlaster](X3-WalkBlaster.md) | Footsteps, reversal, defensive crouch and high or low fire. | Player shot count is inferred. Posture hitboxes and blinking are unverified. |
+| [WalkBlaster](X3-WalkBlaster.md) | Gait, crouch receivers, dust, projectile slots, blinking, retirement and drops. | Inferred player shot count, special weapons and rendered pixels. |
 | [WallCancer](X3-WallCancer.md) | Wall crawl, volley timing, charge release and cancellation. | Ricochets and visual synchronization. |
 | [WallShock](X3-WallShock.md) | Initial direction and speed, player-relative distance and delayed removal. | Collision scheduling and rendering. |
 | [WildTank](X3-WildTank.md) | Buried emergence, patrol, volley limits and charge. | Planted resistance, slopes and repeated damage. |

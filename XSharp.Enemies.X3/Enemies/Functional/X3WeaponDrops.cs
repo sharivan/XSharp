@@ -1,18 +1,30 @@
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Items;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X3;
 
-internal static class HeadGunnerDrops
+internal static class X3WeaponDrops
 {
-    // $04:D5E5 subtracts the weights of rows 00, 07 or 08 at $06:B473.
+    // $07:C580 and $07:E7C4 select forced health or ammo through $06:BC26.
+    internal static byte SelectRow(Sprite attacker, byte defaultRow)
+    {
+        if (attacker is not INativeWeaponAttack
+            { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X3, NativeWeaponIndex: var column })
+            return defaultRow;
+        return column switch { 13 or 22 or 33 => 7, 7 or 16 => 8, _ => defaultRow };
+    }
+
+    // $04:D5E5 subtracts weights starting at $06:B473 + row * 8.
     internal static void Roll(BaseEngine engine, Vector origin, byte row)
     {
         int roll = engine.RNG.NextValue() & 255;
         Type type = row switch
         {
+            2 when roll < 190 => null,
+            2 => roll < 232 ? typeof(SmallHealthRecover) : typeof(BigHealthRecover),
             7 => roll < 128 ? typeof(SmallHealthRecover) : typeof(BigHealthRecover),
             8 => roll < 128 ? typeof(SmallAmmoRecover) : typeof(BigAmmoRecover),
             _ when roll < 191 => null,
@@ -28,7 +40,7 @@ internal static class HeadGunnerDrops
         if (slots != null)
         {
             if (!slots.TryReserveUntilDeath(item, out var slot))
-                throw new InvalidOperationException("Head Gunner item allocation changed.");
+                throw new InvalidOperationException("X3 enemy item allocation changed.");
             item.Origin = slot.ApplyFractions(origin);
         }
         item.DurationFrames = Consts.ITEM_DURATION_FRAMES;
