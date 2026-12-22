@@ -29,17 +29,19 @@ public sealed class HeadGunner : HeadGunnerBase
     {
         EnemyDefinition.Precache(Data);
         Engine.CallPrecacheAction<HeadGunnerShot>();
+        Engine.CallPrecacheAction<HeadGunnerFragment>();
+        Engine.CallPrecacheAction<X3MovementTrail>();
     }
 }
 
 public enum HeadGunnerFacing { Player, Right, Left }
 
-/// <summary>X3 USA $07:C43F..C727. The volley variant replaces the long reload with a mortar cycle.</summary>
+/// <summary>X3 USA $07:C43F..C776. The volley variant replaces the long reload with a mortar cycle.</summary>
 public abstract class HeadGunnerBase : ContentEnemy, IX3WeaponTarget
 {
     private bool submitted;
     bool IX3WeaponTarget.Submitted => submitted;
-    bool IX3WeaponTarget.ActiveForTargeting => submitted && !retiring && DrillTicks == 0;
+    bool IX3WeaponTarget.ActiveForTargeting => submitted && !retiring && !pendingDeath && DrillTicks == 0;
 
     protected static EnemyDefinition CreateDefinition(Type actor, EnemyProfile profile) =>
         new(actor, profile, nativeAnimation: true)
@@ -68,6 +70,8 @@ public abstract class HeadGunnerBase : ContentEnemy, IX3WeaponTarget
     public int AnimationFrame { get; private set; }
 
     private int age, pose;
+    private bool pendingDeath;
+    private byte dropRow;
     private bool lowerMuzzle, released, mortarCycle, retiring;
     protected override bool AutomaticallyRetireOffscreen => false;
 
@@ -94,7 +98,8 @@ public abstract class HeadGunnerBase : ContentEnemy, IX3WeaponTarget
         DrillTicks = 0;
         age = 0;
         submitted = false;
-        retiring = mortarCycle = released = false;
+        pendingDeath = retiring = mortarCycle = released = false;
+        dropRow = 0;
         lowerMuzzle = true;
         AttackTicks = 48;
         RemainingRounds = 3;
@@ -152,8 +157,12 @@ public abstract class HeadGunnerBase : ContentEnemy, IX3WeaponTarget
     {
         if (damage > 0 && attacker is INativeWeaponAttack
             { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X3, NativeWeaponIndex: var column } &&
-            column < X3EnemyDamageData.Receiver04.Length && X3EnemyDamageData.Receiver04[column] is > 0 and < 128)
-            return X3EnemyDamageData.Receiver04[column];
+            column < X3EnemyDamageData.Receiver04.Length)
+        {
+            // $04:D00E links column 08 to its receiver without an HP debit.
+            byte response = X3EnemyDamageData.Receiver04[column];
+            return response == 0x84 ? 0 : response;
+        }
         return base.GetWeaponDamage(attacker, damage);
     }
 
@@ -167,13 +176,33 @@ public abstract class HeadGunnerBase : ContentEnemy, IX3WeaponTarget
     protected override void OnDamaged(Sprite attacker, FixedSingle damage)
     {
         base.OnDamaged(attacker, damage);
-        if (Health > 0 && damage > 0 && attacker is X3TornadoFangWeapon)
+        if (Health <= 0 && damage > 0)
+        {
+            // $07:C580 indexes $06:BC26 with the lethal weapon column.
+            if (attacker is INativeWeaponAttack
+                { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X3, NativeWeaponIndex: var column })
+                dropRow = column switch { 13 or 22 or 33 => 7, 7 or 16 => 8, _ => 0 };
+            pendingDeath = Engine.UseOriginalObjectSlots;
+            ContactDamage = 0;
+            return;
+        }
+        if (damage > 0 && attacker is X3TornadoFangWeapon)
         {
             // $04:CF68..CFA2 puts the receiver into routine 0A.
             DrillTicks = 16;
             drillStart = Engine.FrameCounter;
         }
     }
+
+    protected override bool OnBreak() => !pendingDeath && base.OnBreak();
+
+    protected override void OnBroke()
+    {
+        HeadGunnerFragment.Emit(this);
+        base.OnBroke();
+    }
+
+    protected override void DropItems() => HeadGunnerDrops.Roll(Engine, Origin, dropRow);
 
     protected override void OnContactDamage(Player player)
     {
@@ -184,6 +213,12 @@ public abstract class HeadGunnerBase : ContentEnemy, IX3WeaponTarget
     protected override void UpdateController()
     {
         age++;
+        if (pendingDeath)
+        {
+            pendingDeath = false;
+            Break();
+            return;
+        }
         // $07:C451 initializes a streamed actor without executing $07:C4FA.
         if (SpawnOnCameraColumn && age == 1) return;
         // $07:C4F5 -> $02:DDF6 decrements on subsequent updates. Even the
@@ -254,7 +289,7 @@ public abstract class HeadGunnerBase : ContentEnemy, IX3WeaponTarget
                 receiverPass = 0;
             }
         }
-        if (!Alive || MarkedToRemove) return;
+        if (!Alive || MarkedToRemove || pendingDeath) return;
 
         // $04:B94A advances after action dispatch, including the update that set a new selector.
         if (--AnimationTicks == 0)
@@ -295,6 +330,8 @@ public abstract class HeadGunnerBase : ContentEnemy, IX3WeaponTarget
         AttackTicks = 48;
         StartSequence(6);
         FireRound(target);
+        // $07:C620 runs even if the projectile request failed.
+        X3MovementTrail.Emit(this, 0, -17, stationary: true);
     }
 
     private void StartSequence(int selector)

@@ -4,6 +4,7 @@ using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -26,7 +27,8 @@ public sealed class HeadGunnerShot : ContentEnemy, INativeProjectileContact
     internal ushort SlotAddress { get; set; }
     public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(SlotAddress);
     private Direction launchDirection;
-    private bool steered, retiring;
+    private bool steered, retiring, silentRemoval;
+    public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
     private long initializedFrame;
     protected override bool AutomaticallyRetireOffscreen => SlotAddress == 0;
 
@@ -59,7 +61,7 @@ public sealed class HeadGunnerShot : ContentEnemy, INativeProjectileContact
         Health = ContactDamage = 1;
         FlightTicks = 0;
         initializedFrame = SlotAddress != 0 ? Engine.FrameCounter : -1;
-        retiring = false;
+        retiring = silentRemoval = false;
         steered = false;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         ShowPose();
@@ -72,26 +74,72 @@ public sealed class HeadGunnerShot : ContentEnemy, INativeProjectileContact
 
     protected override void UpdateController()
     {
-        // $04:F63D and $04:F75B are separate slot dispatches.
-        if (retiring) { Kill(); return; }
-        if (Engine.FrameCounter == initializedFrame) { initializedFrame = -1; return; }
+        if (retiring)
+        {
+            // $04:F75B requests the explosion and releases on the same dispatch.
+            if (!silentRemoval) OnExplode();
+            Kill();
+            return;
+        }
+        if (Engine.FrameCounter == initializedFrame)
+        {
+            initializedFrame = -1;
+            Visible = false;
+            return;
+        }
         FlightTicks++;
-        // $02:D6F8 applies gravity before integrating the inverted upward velocity.
         if (IsBallistic)
             Velocity += (0, FixedSingle.FromSubpixels(0x5A));
         Origin += Velocity;
-        if (FlightTicks >= 48 || HitsTerrain())
+        // $04:F6D5 checks submission before terrain, steering or smoke.
+        if (SlotAddress != 0 && !X3ProjectileSlots.InDrawWindow(Origin))
         {
-            if (SlotAddress == 0) { Kill(); return; }
-            retiring = true;
-            Visible = CheckTouchingEntities = false;
-            ContactDamage = 0;
+            Retire(silent: true);
             return;
         }
-        if (Reinforced && !IsBallistic && FlightTicks >= 10 && Engine.Player is { } player)
-            Steer(player.Origin);
+        Visible = true;
+        if (HitsTerrain())
+        {
+            Retire();
+            return;
+        }
+        if (!IsBallistic)
+        {
+            if (Reinforced && FlightTicks >= 10 && Engine.Player is { } player)
+                Steer(player.Origin);
+            // $04:F72E counts five movement passes even on allocation failure.
+            if (FlightTicks % 5 == 0)
+                X3MovementTrail.Emit(this, Direction == Direction.RIGHT ? -11 : 10, 0, riseSpeed: 0x50);
+        }
+        if (OwnsWeaponCollisionPass) CheckOriginalWeapons();
+        if (retiring || MarkedToRemove) return;
         ShowPose();
+        if (FlightTicks >= 48) Retire();
     }
+
+    private void Retire(bool silent = false)
+    {
+        if (SlotAddress == 0)
+        {
+            Kill();
+            return;
+        }
+        retiring = true;
+        silentRemoval = silent;
+        Visible = CheckTouchingEntities = false;
+        ContactDamage = 0;
+        HitResponse = HitResponse.IGNORE;
+    }
+
+    protected override bool OnBreak()
+    {
+        if (SlotAddress == 0) return base.OnBreak();
+        Retire();
+        return false;
+    }
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        X3EnemyDamage.TryReceiver02(attacker, damage, out var value) ? value : base.GetWeaponDamage(attacker, damage);
 
     private bool HitsTerrain()
     {
@@ -115,7 +163,15 @@ public sealed class HeadGunnerShot : ContentEnemy, INativeProjectileContact
         if (y == before.Y.Floor())
             return false;
         int vertical = y + (Velocity.Y < 0 ? -4 : 4);
-        return SolidAt(x, vertical) || SolidAt(x - halfWidth, vertical) || SolidAt(x + halfWidth, vertical);
+        if (!SolidAt(x, vertical) && !SolidAt(x - halfWidth, vertical) && !SolidAt(x + halfWidth, vertical))
+            return false;
+
+        // $04:C481 and $04:C5EB correct integer Y without clearing the fraction.
+        // $04:F6E5 masks +2B with 07, so ceiling bit 08 alone does not end flight.
+        bool rising = Velocity.Y < 0;
+        int correctedY = (vertical & ~15) + (rising ? 16 + 4 : -1 - 4);
+        Origin += (0, correctedY - y);
+        return !rising;
     }
 
     private static bool SolidAt(int x, int y)
@@ -158,9 +214,9 @@ public sealed class HeadGunnerShot : ContentEnemy, INativeProjectileContact
         Animating = false;
     }
 
-    protected override void OnContactDamage(Player player)
+    protected override void OnHurt(Sprite victim, FixedSingle damage)
     {
-        base.OnContactDamage(player);
-        Kill();
+        base.OnHurt(victim, damage);
+        if (victim is Player && damage > 0) Retire();
     }
 }

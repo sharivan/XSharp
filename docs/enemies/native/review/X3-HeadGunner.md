@@ -77,6 +77,43 @@ puts the gun at X 1288 one pixel beyond that margin. At sample 624 it
 is inactive but occupies $0D98 in routine 04/02. The slot clears at 625.
 The drill response bypasses the normal offscreen check.
 
-Column 08's special handler, zero-response side effects, muzzle effect
-10, destruction pieces, drop selection and complete slot timing remain
-open. The partial movie checks do not establish full scene parity.
+## Projectile dispatch and effects
+
+$04:F63D sets receiver 02, contact and HP 1, lifetime 48 and smoke
+counter 5. With native slots enabled, the initialization dispatch does
+not move or display the projectile. $04:F6D5 moves first, then checks
+submission. A failed submission selects silent removal before terrain
+or smoke. $04:F6E5 tests mask 07. On solid tiles the ceiling correction
+at $04:C481 sets bit 08, which leaves flight active. The floor correction
+at $04:C5EB sets bit 04. Both preserve fractional Y. On a lethal hit,
+impact or timeout, $04:F75B requests an explosion and releases the
+projectile on the next dispatch.
+
+$04:F72E requests effect 10 every five horizontal flight updates.
+$04:F768 uses signed offsets +10 and -11 from $06:D245 and sets
+upward speed to 80 subpixels. A failed request still reloads the counter.
+Mortars skip this trail. Instead $07:C620 calls $07:C728 even when
+there is no projectile slot. This stationary effect uses body Y minus 17.
+
+## Defeat and item selection
+
+With native slots, lethal damage selects defeat for the next dispatch.
+$07:C556 requests four pieces via $02:D96D. Each consumes one random
+orientation before checking space. $06:A6FF selects scripts 9 through
+12, frames 22 through 25 in the existing sheet. The explosion precedes
+the drop. $07:C580 indexes $06:BC26 by the lethal weapon column.
+The controller records this column's choice on the victim. The ROM
+reads shared $1F2F, so simultaneous kills still need comparison.
+
+| Weapon column (decimal) | Row | Low byte of fifth draw |
+| --- | --- | --- |
+| 13, 22, 33 | 7 | Small health below 128, otherwise big health |
+| 7, 16 | 8 | Small ammo below 128, otherwise big ammo |
+| Other | 0 | Nothing below 191, small health through 230, small ammo through 254, life at 255 |
+
+$04:D5E5 consumes the draw before allocating an item. Tests exercise
+the band boundaries, reduced effect capacity, both firing directions,
+slot release, animation, ceiling and floor contact. Column 08 now
+avoids an HP debit. Its link behavior, other special responses,
+sloped terrain, exact simultaneous collision order and final rendered
+frames remain open. The partial checks do not establish scene parity.

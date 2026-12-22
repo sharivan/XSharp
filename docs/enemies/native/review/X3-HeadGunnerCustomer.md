@@ -31,5 +31,7 @@ Selector 8 at `$3F:962E` cycles through frames 21, 26, 27 and 28.
 `X3HeadGunnerCustomerReviewTests.cs` checks a full facing-target attack cycle,
 the three emissions and recovery interval, both muzzle directions, signed
 arithmetic boundaries, height correction, spawn velocity, initial pose and cue.
-These are isolated controller checks. Live encounter timing, physical slot
-reuse, effect 10, collision ordering and whole-scene parity remain unverified.
+The [shared gunner review](X3-HeadGunner.md) covers projectile slots,
+effect 10, the ceiling mask, defeat and drops. The tests include a full
+projectile pool with a free smoke slot and the inverse case. Live encounter
+timing, simultaneous collision order and whole-scene parity remain open.

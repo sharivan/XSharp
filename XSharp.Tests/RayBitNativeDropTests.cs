@@ -45,7 +45,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal((ushort)18131, engine.RNG.Value);
     }
 
-    private void AssertRowOneDrop(XSharp.Engine.Entities.Enemies.Enemy body, ushort seed, Type expectedType)
+    private void PrepareDropSheet(Type expectedType)
     {
         Get<Dictionary<string, XSharp.Engine.Graphics.PrecacheAction>>("precacheActions")[expectedType.AssemblyQualifiedName!] =
             new(expectedType) { Called = true };
@@ -55,6 +55,11 @@ public partial class CommonEnemyIntegrationTests
         var sheets = Get<List<XSharp.Engine.Graphics.SpriteSheet>>("spriteSheets");
         Get<Dictionary<string, int>>("spriteSheetsByName")["X Weapons"] = sheets.Count;
         sheets.Add(sheet);
+    }
+
+    private void AssertRowOneDrop(XSharp.Engine.Entities.Enemies.Enemy body, ushort seed, Type expectedType)
+    {
+        PrepareDropSheet(expectedType);
         engine.RNG.UpdateSeed(seed);
         int draws = 0;
         engine.RNG.Advanced += (_, _) => draws++;

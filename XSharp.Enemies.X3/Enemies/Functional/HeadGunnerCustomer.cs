@@ -17,5 +17,7 @@ public sealed class HeadGunnerCustomer : HeadGunnerBase
     {
         EnemyDefinition.Precache(Data);
         Engine.CallPrecacheAction<HeadGunnerShot>();
+        Engine.CallPrecacheAction<HeadGunnerFragment>();
+        Engine.CallPrecacheAction<X3MovementTrail>();
     }
 }

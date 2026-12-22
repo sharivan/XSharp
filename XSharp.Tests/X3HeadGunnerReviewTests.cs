@@ -2,6 +2,7 @@ using XSharp.Enemies.Common;
 using XSharp.Enemies.X3;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Content;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Graphics;
@@ -14,6 +15,227 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void HeadGunnerSmokeFollowsTheFifthMoveAndUsesItsOwnRisingSpeed(bool right, bool reinforced)
+    {
+        var gun = SpawnHeadGunner(right, !reinforced);
+        EnableX3ProjectileSlots(1);
+        StepHeadGunner(gun, 60);
+        CompleteSpawns();
+        var shot = Assert.Single(engine.Entities.OfType<HeadGunnerShot>());
+        StepHeadGunner(shot, 5);
+        Assert.Equal(4, shot.FlightTicks);
+        Assert.Empty(engine.Entities.OfType<X3MovementTrail>());
+        StepHeadGunner(shot, 1);
+        CompleteSpawns();
+        var puff = Assert.Single(engine.Entities.OfType<X3MovementTrail>());
+        var start = shot.Origin.RoundToFloor() + (right ? -11 : 10, 0);
+        Assert.Equal(start, puff.Origin);
+        StepHeadGunner(puff, 1);
+        Assert.Equal(start + (0, -0.3125), puff.Origin);
+        StepHeadGunner(shot, 4);
+        Assert.Single(engine.Entities.OfType<X3MovementTrail>());
+        StepHeadGunner(shot, 1);
+        Assert.Equal(2, engine.Entities.OfType<X3MovementTrail>().Count());
+    }
+
+    [Theory]
+    [InlineData(false, 0, false)]
+    [InlineData(true, 0, true)]
+    [InlineData(true, 1, false)]
+    [InlineData(false, 1, true)]
+    public void HeadGunnerMortarSmokeIsIndependentOfProjectileSpace(bool custom, int free, bool fullEffects)
+    {
+        HeadGunnerBase gun = custom ? SpawnCustomGunner() : SpawnHeadGunner(true, false);
+        gun.Direction = Direction.RIGHT;
+        engine.Player.Origin = (150, 100);
+        StepHeadGunner(gun, 255);
+        var pool = EnableX3ProjectileSlots(free);
+        var effects = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        if (fullEffects)
+            for (int i = 0; i < 40; i++) Assert.True(effects.TryAllocate(3000 + i, out _));
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
+        StepHeadGunner(gun, 1);
+        CompleteSpawns();
+        Assert.Equal(0, pool.FreeCount);
+        Assert.Equal(2, gun.RemainingRounds);
+        Assert.Equal(48, gun.AttackTicks);
+        Assert.Equal(free, cues.Count);
+        if (free > 0)
+        {
+            Assert.Equal(0x42, cues[0].Command);
+            var shot = Assert.Single(engine.Entities.OfType<HeadGunnerShot>(), s => s.IsBallistic);
+            Assert.Equal(new Vector(104.25, 72.75), shot.Origin);
+            StepHeadGunner(shot, 6);
+        }
+        if (fullEffects) Assert.Empty(engine.Entities.OfType<X3MovementTrail>());
+        else
+        {
+            var puff = Assert.Single(engine.Entities.OfType<X3MovementTrail>());
+            StepHeadGunner(puff, 10);
+            Assert.Equal(gun.Origin + (0, -17), puff.Origin);
+        }
+    }
+
+    [Theory]
+    [InlineData("exit")]
+    [InlineData("terrain")]
+    [InlineData("expire")]
+    [InlineData("weapon")]
+    public void HeadGunnerShotRetiresForOneDispatchAndExplodesExceptOnExit(string reason)
+    {
+        Floor();
+        var gun = SpawnHeadGunner(true);
+        var pool = EnableX3ProjectileSlots(1);
+        PrepareEnemyExplosion();
+        engine.Camera.SetOrigin((128, 112), false);
+        StepHeadGunner(gun, 60);
+        CompleteSpawns();
+        var shot = Assert.Single(engine.Entities.OfType<HeadGunnerShot>());
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
+        StepHeadGunner(shot, 1);
+        Assert.False(shot.Visible);
+        Assert.Equal(0, shot.FlightTicks);
+        StepHeadGunner(shot, 1);
+        Assert.True(shot.Visible);
+        Assert.Equal((FixedSingle)9, shot.ResolvePersistentWeaponDamage(new Receiver02Shot(OriginalGame.X3, 3, true), 1));
+        if (reason == "exit")
+        {
+            shot.Origin = new Vector(288, 84) - shot.Velocity;
+            StepHeadGunner(shot, 1);
+            Assert.Equal(new Vector(288, 84), shot.Origin);
+        }
+        else if (reason == "terrain")
+        {
+            engine.World.ForegroundLayout.AddMap((128, 80), CollisionData.SOLID);
+            StepHeadGunner(shot, 3);
+            Assert.Empty(engine.Entities.OfType<X3MovementTrail>());
+        }
+        else if (reason == "weapon") gun.Hurt(shot, 1);
+        else StepHeadGunner(shot, 47);
+        Assert.Empty(cues);
+        Assert.False(shot.CheckTouchingEntities);
+        Assert.False(shot.MarkedToRemove);
+        Assert.Equal(0, pool.FreeCount);
+        StepHeadGunner(shot, 1);
+        Assert.True(shot.MarkedToRemove);
+        Assert.Equal(1, pool.FreeCount);
+        if (reason == "exit") Assert.Empty(cues);
+        else Assert.Equal(0x23, Assert.Single(cues).Command);
+    }
+
+    [Theory]
+    [InlineData(false, 0)]
+    [InlineData(true, 1)]
+    [InlineData(false, 3)]
+    [InlineData(true, 4)]
+    public void HeadGunnerDeathSamplesAllOrientationsBeforeRollingForADrop(bool custom, int free)
+    {
+        HeadGunnerBase gun = custom ? SpawnCustomGunner() : SpawnHeadGunner(true);
+        EnableX3ProjectileSlots();
+        PrepareEnemyExplosion();
+        var effects = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        for (int i = 0; i < 40 - free; i++) Assert.True(effects.TryAllocate(3000 + i, out _));
+        engine.RNG.UpdateSeed(1408); // 90, C1, 56, 16, then no item.
+        var rolls = new List<ushort>();
+        engine.RNG.Advanced += (_, value) => rolls.Add(value);
+        gun.Break();
+        Assert.Equal(5, rolls.Count);
+        var pieces = engine.Entities.OfType<X3ShatterPiece>().OrderBy(s => s.Index).ToArray();
+        Assert.Equal(free, pieces.Length);
+        for (int i = 0; i < free; i++)
+        {
+            pieces[i].NotifySpawn();
+            pieces[i].PostSpawn();
+            Assert.Equal(22 + i, pieces[i].CurrentAnimation.CurrentFrame);
+            Assert.Equal(gun.SpriteSheetName, pieces[i].SpriteSheetName);
+            Assert.Equal((rolls[i] & 64) != 0 ? gun.Direction.Oposite() : gun.Direction, pieces[i].Direction);
+            Assert.Equal((rolls[i] & 128) != 0, pieces[i].UpsideDown);
+        }
+    }
+
+    [Theory]
+    [InlineData(8, 0)]
+    [InlineData(12, 0)]
+    [InlineData(21, 0)]
+    [InlineData(13, 15)]
+    public void HeadGunnerUsesReceiver04WithoutDebitingTheSpecialResponse(byte column, int hp)
+    {
+        var gun = SpawnHeadGunner(true);
+        Assert.Equal((FixedSingle)hp, gun.ResolvePersistentWeaponDamage(new Receiver02Shot(OriginalGame.X3, column, true), 1));
+    }
+
+    [Theory]
+    [InlineData(0, 1036, 190, null)]
+    [InlineData(0, 1037, 191, typeof(SmallHealthRecover))]
+    [InlineData(0, 522, 230, typeof(SmallHealthRecover))]
+    [InlineData(0, 523, 231, typeof(SmallAmmoRecover))]
+    [InlineData(0, 423, 254, typeof(SmallAmmoRecover))]
+    [InlineData(0, 424, 255, typeof(LifeUp))]
+    [InlineData(13, 275, 127, typeof(SmallHealthRecover))]
+    [InlineData(22, 276, 128, typeof(BigHealthRecover))]
+    [InlineData(33, 276, 128, typeof(BigHealthRecover))]
+    [InlineData(7, 275, 127, typeof(SmallAmmoRecover))]
+    [InlineData(16, 276, 128, typeof(BigAmmoRecover))]
+    public void HeadGunnerLethalWeaponSelectsTheFifthDrawBand(byte column, ushort seed, int roll, Type expected)
+    {
+        var gun = SpawnHeadGunner(true);
+        EnableX3ProjectileSlots();
+        PrepareEnemyExplosion();
+        if (expected != null) PrepareDropSheet(expected);
+        gun.Health = 1;
+        engine.RNG.UpdateSeed(seed);
+        var attacker = new Receiver02Shot(OriginalGame.X3, column, true) { Alive = true };
+        attacker.Hurt(gun, 1);
+        Assert.Equal(0, gun.Health.Floor());
+        Assert.Equal(seed, engine.RNG.Value);
+        Assert.False(gun.MarkedToRemove);
+        StepHeadGunner(gun, 1);
+        Assert.True(gun.MarkedToRemove);
+        Assert.Equal(roll, engine.RNG.Value & 255);
+        var items = engine.Entities.OfType<Item>();
+        if (expected == null) Assert.Empty(items);
+        else
+        {
+            var item = Assert.Single(items);
+            Assert.IsType(expected, item);
+            Assert.Equal(gun.Origin, item.Origin);
+            Assert.Equal(Consts.ITEM_DURATION_FRAMES, item.DurationFrames);
+            Assert.True(SnesObjectPoolController.X3StageObjects(engine).Pool.TryGetOwnedSlot(item.Index, out _));
+        }
+    }
+
+    [Fact]
+    public void HeadGunnerMortarCorrectsCeilingContactWithoutExplodingAndStopsOnFloor()
+    {
+        Floor();
+        var gun = SpawnCustomGunner();
+        gun.Direction = Direction.RIGHT;
+        EnableX3ProjectileSlots();
+        engine.Camera.SetOrigin((128, 112), false);
+        engine.World.ForegroundLayout.AddMap((96, 48), CollisionData.SOLID);
+        engine.World.ForegroundLayout.AddMap((96, 80), CollisionData.SOLID);
+        typeof(ContentEnemy).GetMethod("Fire", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+            .Invoke(gun, [new Vector(105, 72)]);
+        CompleteSpawns();
+        var shot = Assert.Single(engine.Entities.OfType<HeadGunnerShot>());
+        StepHeadGunner(shot, 2);
+        Assert.Equal(1, shot.FlightTicks);
+        Assert.True(shot.Visible);
+        Assert.Equal(FixedSingle.FromPixelsAndSubPixels(68, 90), shot.Origin.Y);
+        Assert.Equal(FixedSingle.FromSubpixels(-1190), shot.Velocity.Y);
+        for (int i = 0; i < 30 && shot.Visible; i++) StepHeadGunner(shot, 1);
+        Assert.False(shot.Visible);
+        Assert.Equal(75, shot.Origin.Y.Floor());
+        Assert.True(shot.Velocity.Y > 0);
+    }
+
     private HeadGunner SpawnHeadGunner(bool right, bool cleared = true)
     {
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(engine,
@@ -27,7 +249,7 @@ public partial class CommonEnemyIntegrationTests
         return (HeadGunner) Spawn(typeof(HeadGunner));
     }
 
-    private static void StepHeadGunner(ContentEnemy entity, int count)
+    private static void StepHeadGunner(Sprite entity, int count)
     {
         for (int i = 0; i < count; i++)
         {
@@ -232,6 +454,7 @@ public partial class CommonEnemyIntegrationTests
     public void GunnerReservesTheLastX3SlotAndReturnsItAfterTheWallImpact()
     {
         Floor();
+        PrepareEnemyExplosion();
         var gunner = SpawnHeadGunner(true);
         var type = typeof(SnesObjectPoolController);
         Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };

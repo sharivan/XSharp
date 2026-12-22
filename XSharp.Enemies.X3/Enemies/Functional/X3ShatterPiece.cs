@@ -23,17 +23,20 @@ public abstract class X3ShatterPiece : SpriteEffect
     private bool alternate;
     [XSharp.Serialization.SnapshotMember(LegacyKey + nameof(facing))]
     private Direction facing;
+    private bool flipped;
     [XSharp.Serialization.SnapshotMember(LegacyKey + nameof(initializedFrame))]
     private long initializedFrame;
 
     public override bool UpdateAfterCamera => true;
     public override bool InitializeInCurrentUpdate => true;
 
-    protected static void EmitPieces<T>(Sprite body, ReadOnlySpan<int> frames) where T : X3ShatterPiece, new()
+    protected static void EmitPieces<T>(Sprite body, ReadOnlySpan<int> frames, bool randomOrientation = false) where T : X3ShatterPiece, new()
     {
         var pool = Engine.UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool : null;
         for (int i = 0; i < frames.Length; i++)
         {
+            // $02:D96D consumes one draw even when $02:D859 will refuse the effect.
+            int flip = randomOrientation ? Engine.RNG.NextValue() & 0xC0 : 0;
             if (Engine.Entities.Count >= Consts.MAX_ENTITIES || pool is { HasFree: false }) continue;
             var piece = Engine.Entities.Create<T>().Target;
             if (pool != null && !pool.TryAllocate(piece.Index, out piece.slot))
@@ -43,7 +46,8 @@ public abstract class X3ShatterPiece : SpriteEffect
             piece.alternate = pool == null ? (i & 1) != 0 : ((piece.slot.Address - 0x1818) & 32) != 0;
             piece.Origin = piece.slot.ApplyFractions(body.Origin);
             piece.Layer = body.Layer;
-            piece.facing = body.Direction;
+            piece.facing = (flip & 64) != 0 ? body.Direction.Oposite() : body.Direction;
+            piece.flipped = (flip & 128) != 0;
             piece.Spawn();
         }
     }
@@ -59,6 +63,7 @@ public abstract class X3ShatterPiece : SpriteEffect
         base.OnSpawn();
         DefaultDirection = Direction.LEFT;
         Direction = facing;
+        UpsideDown = flipped;
         CheckCollisionWithSolidSprites = KillOnOffscreen = false;
         initializedFrame = Engine.FrameCounter;
         // $02:FD2B uses the same gravity and shatter speeds at $06:DAE6 / DAF6.

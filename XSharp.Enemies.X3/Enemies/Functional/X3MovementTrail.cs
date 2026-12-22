@@ -12,13 +12,14 @@ public sealed class X3MovementTrail : SpriteEffect
 {
     private int age;
     private bool stationary;
+    private int riseSpeed;
     public override bool UpdateAfterCamera => true;
     public override bool InitializeInCurrentUpdate => true;
 
     [Precache]
     internal static void Precache() { } // SpriteEffect prepares the common sheet.
 
-    internal static bool Emit(Sprite source, int offsetX, int offsetY, bool stationary = false)
+    internal static bool Emit(Sprite source, int offsetX, int offsetY, bool stationary = false, int riseSpeed = 192)
     {
         if (Engine.Entities.Count >= Consts.MAX_ENTITIES) return false;
         var pool = Engine.UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40) : null;
@@ -32,6 +33,7 @@ public sealed class X3MovementTrail : SpriteEffect
             origin = slot.ApplyFractions(origin);
         }
         trail.stationary = stationary;
+        trail.riseSpeed = riseSpeed;
         trail.Layer = source.Layer;
         trail.Origin = origin;
         trail.Spawn();
@@ -52,7 +54,7 @@ public sealed class X3MovementTrail : SpriteEffect
         CheckCollisionWithSolidSprites = KillOnOffscreen = false;
         CanGoOutOfMapBounds = true;
         MirrorAnimationFromDirection = false;
-        Velocity = stationary ? Vector.NULL_VECTOR : (0, FixedSingle.FromSubpixels(-192));
+        Velocity = stationary ? Vector.NULL_VECTOR : (0, FixedSingle.FromSubpixels(-riseSpeed));
         age = 0;
         Animating = Visible = false;
     }
