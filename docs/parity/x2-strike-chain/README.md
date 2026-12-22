@@ -184,24 +184,72 @@ image 57. The next update starts the jump row. The X2DashLaunch tests
 exercise the player with the runtime animation definitions, including
 the request that leaves a platform. The weapon tests cover both facings,
 the two buster paths and special weapon placement after integration.
-The current shared atlas maps both startup images to one pre-dash cell.
-These are script and pose checks, with pixel equivalence still open.
 
-The graphics trace (`player-animation-graphics-events-gap.csv`, frames
-609 and 610) transfers the same bytes beginning at `$2E:9FA0` for
-images 57 and 58. The base assemblies at `$0D:B99D` and `$0D:B9C2`
-differ. Image 58 adds tile 30 at (+2,+8) over the same cell as tile
-22. Its eleven opaque samples do not intersect tile 22's opaque
-samples. The ordinary pair at `$0D:B92A` and `$0D:B94B` adds tiles
-30, 31, 15 and 14. These tile indices are decimal.
+### X2 horizontal dash rendering
 
-A read-only comparison against the existing `Effects.png` pre-dash
-spark finds both complete 8x8 masks for tiles 14 and 15 at (23,140)
-and (28,148), respectively. With that alignment the effect alone
-contains only one of the eleven samples of tile 30 and 50 of 52 for
-tile 31. Compare the combined player, boots and effect before changing
-any crops. A separate spark already exists in the engine, and the
-shooting pair uses a different set of components.
+The shared atlas alone cannot distinguish both startup images. The X2
+package now includes the original DMA bytes and the five OBJ lists per
+image from the tracked USA source (SHA-1
+`637079014421563283CDED6AEAA0604597B2E33C`). The MSBuild step passes
+through those existing byte ranges, in order, into `Players/X2/Dash.bin`
+(4,454 bytes). It creates no replacement artwork. The game uses the
+optional package during precache and never opens the ROM.
+
+| Images (decimal) | DMA record | Start | Bytes | Reference frames |
+| --- | --- | --- | ---: | --- |
+| 54, 55, 57, 58 | $05:9918 | $2E:9FA0 | 1184 | 74–76, 609–611 |
+| 56 | $05:992A | $2E:A440 | 1248 | 77 |
+| 59 | $05:993C | $2E:A920 | 1280 | 612 |
+
+The graphic event column `frame` in
+`XSharp.Tests/Fixtures/X2/player-animation-graphics-events-gap.csv`
+labels the update requesting a transfer. The sequence column counts
+events. Repeated images can skip a transfer. The reference is an update
+trace, not a timing measurement of the final display.
+
+Read the sheet pointers at `$0D:8000 + 3 * sheet`, then the assembly
+pointer at `table + 3 * image`. Each count precedes four-byte entries
+(flags, signed X, signed Y, tile). Sheet 00 is the base, 18 the helmet
+replacement, 5D the arms, 5F the boots and 5E the body. These sheet IDs
+are hexadecimal. Within a layer the first opaque OBJ pixel wins. Apply
+the original 4bpp indices, including 1 and 13, and mirror once about the
+integer pivot to obtain the right-facing orientation of the XSharp atlas.
+
+The base assemblies at `$0D:B99D` and `$0D:B9C2` differ by tile 30,
+at (+2,+8). Its eleven opaque samples do not overlap tile 22. The
+ordinary pair at `$0D:B92A` and `$0D:B94B` adds tiles 30, 31, 15
+and 14 (decimal). Helmet image 58 also includes all four. The separate
+legacy spark covers only 111 of the 123 added samples at the matching
+alignment and is suppressed during startup when using the X2 base or
+helmet. The detached spark retains its own controller.
+
+| Image | Blue pixels | Helmet pixels | Right-facing blue top left |
+| --- | ---: | ---: | --- |
+| 54 | 554 | 561 | (-10,-15) |
+| 55 | 677 | 684 | (-25,-15) |
+| 56 | 584 | 591 | (-15,-9) |
+| 57 | 581 | 588 | (-10,-15) |
+| 58 | 592 | 711 | (-10,-15) |
+| 59 | 601 | 608 | (-15,-9) |
+
+The shared sustained cells had pivot (-20,-10) and recovery used
+(-11,-15). X2 now translates those shared layers to the native body
+anchor, including mixed equipment and hosts that omit X2 resources.
+The original hitbox, velocity and world position are unchanged.
+`X2DashRender` covers the device-free render calls and all 30 indexed
+layers, including uploads with padded rows. The expected hashes were
+calculated separately from the ROM, reading the five original lists
+per image into 64 by 64 index buffers with pivot (26,16). These checks
+do not establish final GPU output, animation parity for mixed equipment
+or a complete movie match.
+
+The corresponding X3 USA rows at `$3F:D03E` and `$3F:D06E` share the
+ordinary image IDs. Their DMA descriptors at `$05:D17E/D190/D1A2`
+select `$2E:B2E0/B7C0/BCA0` (1248, 1248 and 1312 bytes). The assemblies
+and colors differ. For example, helmet image 58 contains 598 opaque
+samples instead of X2's 711. The alternate rows at `$3F:D04C/D07C`
+also reference images 104–111. The [X3 script selection](../x3-presentation-checks.md#horizontal-air-dash-and-damage-poses)
+uses those alternate rows only with a different sheet.
 
 Remaining fidelity work includes reproducing all `$08:CD5E` terrain probes and
 reference correction, connecting every native gun-bearing player pose and

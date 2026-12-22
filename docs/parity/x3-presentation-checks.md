@@ -67,7 +67,19 @@ Selecting dash cells first kept the simulation trace unchanged and gave
 15 PreDashing and 70 Dashing samples. This checks animation selection,
 not rendered pixels. The X3 movie recorded for Frost Shield supplies a
 separate reference for the dash startup and hold ($04:8AB6, $3F:D03E,
-$3F:D06C). XSharp still shares a startup cell across the two native poses.
+$3F:D06E). XSharp still shares a startup cell across the two native poses.
+
+The original X3 USA code at $04:8AC8 calls $04:A63C, which uses sheets
+00 or 18 for X and selects 4A on the separate nonzero +B6 branch.
+$04:B967 resolves the script using the table at $3F:8000 + 3 * sheet.
+The table shared by sheets 00 and 18 is $3F:CB64. Adding +6F ($50
+normally, zero while shooting) to $16 selects rows $66 and $16 at
+$3F:D03E and $3F:D06E. Recovery starts at $3F:D066 and $3F:D096.
+$3F:D06C is the end marker of the ordinary recovery row. The separate
+sheet 4A table at $3F:CC74 selects $3F:D04C and $3F:D07C instead.
+The ordinary DMA table at $05:CE45 is selected through $06:B268.
+The base sheets and all three X3 overlay sheets need their own indexed
+data. See [X2 dash findings](x2-strike-chain/README.md#x2-horizontal-dash-rendering).
 
 The damage row in X[small].png uses X2 coordinates. X.png has different
 horizontal gutters in the X1 and X3 panels. DamagePosesKeepConnectedPixelsWithinEveryArmorCrop

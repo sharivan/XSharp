@@ -413,7 +413,7 @@ public class LevelReaderTests : IDisposable
         typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, null);
     }
 
-    private sealed class MemoryTexture : ITexture
+    internal sealed class MemoryTexture : ITexture
     {
         private GCHandle pin;
         public int Width

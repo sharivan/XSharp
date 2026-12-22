@@ -26,6 +26,8 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         internal override void PlaySound(string name, bool ignoreUpdatesUntilFinished = false)
         {
         }
+        internal void DrawPose() => RenderAnimation(null!, CurrentAnimation);
+
         internal void EnableDamage()
         {
             breakable = true;

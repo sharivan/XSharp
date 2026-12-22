@@ -224,4 +224,5 @@
   </ItemGroup>
   <ItemGroup><ProjectReference Include="../XSharp.RomCompatibility/XSharp.RomCompatibility.csproj" /></ItemGroup>
   <ItemGroup><None Include="../docs/enemies/native/spiky-art.json" Link="Fixtures/Enemies/Spiky.art.json" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
+  <Import Project="../build/X2DashResources.targets" />
 </Project>

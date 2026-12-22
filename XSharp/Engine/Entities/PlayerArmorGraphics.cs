@@ -57,7 +57,7 @@ public partial class Player
     }
 
     // The airborne controller keeps FALL for physics. Its own clock selects the
-    // rendered row, including the tick which exits recovery. X3 $3F:D03E/D06C
+    // rendered row, including the tick which exits recovery. X3 $3F:D03E/D06E
     // and $3F:D066/D096. Both startup images share the atlas's pre-dash cell.
     internal string HorizontalDashSequence
     {
@@ -112,6 +112,11 @@ public partial class Player
                 return;
             if (X1StandPresentation is { } stand && RenderX1Cell(animation, target, stand.Sequence, stand.Index))
                 return;
+            if (X2DashPresentation is { } x2 && animation.SpriteSheet.GetFrameSequence(x2.Sequence) is { Count: > 0 } row)
+            {
+                Engine.RenderX2Dash(animation, target, x2.Image, row[0]);
+                return;
+            }
             if (HorizontalDashSequence is { } dash && RenderX1Cell(animation, target, dash, 0))
                 return;
             if (AirPresentation is { } air && RenderX1Cell(animation, target, air.Sequence, air.Index))

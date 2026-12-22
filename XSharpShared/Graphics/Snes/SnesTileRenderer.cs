@@ -45,6 +45,40 @@ public static class SnesTileRenderer
         return value;
     }
 
+    /// <summary>Draw one layer of 4bpp OBJ records (flags, signed x/y, tile).
+    /// The first entry has highest priority. Color zero leaves the destination intact.</summary>
+    public static void DrawSpriteAssembly(Span<byte> pixels, int width, int originX, int originY,
+        ReadOnlySpan<byte> tiles, ReadOnlySpan<byte> objects, bool mirror)
+    {
+        if (width <= 0 || pixels.Length % width != 0 || objects.Length % 4 != 0 ||
+            tiles.Length % 32 != 0 || tiles.Length > 65536)
+            throw new ArgumentException("Invalid indexed sprite geometry.");
+        for (int i = objects.Length - 4; i >= 0; i -= 4)
+        {
+            int flags = objects[i], size = (flags & 32) == 0 ? 8 : 16;
+            int left = unchecked((sbyte)objects[i + 1]), top = unchecked((sbyte)objects[i + 2]);
+            int first = objects[i + 3];
+            if ((first + (size == 16 ? 18 : 1)) * 32 > tiles.Length)
+                throw new ArgumentException("Sprite assembly exceeds its tile data.");
+            for (int y = 0; y < size; y++)
+            {
+                int dy = originY + top + y;
+                if ((uint)dy >= pixels.Length / width) continue;
+                int sy = (flags & 128) == 0 ? y : size - 1 - y;
+                for (int x = 0; x < size; x++)
+                {
+                    int dx = originX + (mirror ? -left - 1 - x : left + x);
+                    if ((uint)dx >= width) continue;
+                    int sx = (flags & 64) == 0 ? x : size - 1 - x;
+                    int tile = first + sx / 8 + sy / 8 * 16;
+                    int color = Texel(tiles, tile * 32, sx & 7, sy & 7, 4);
+                    if (color != 0)
+                        pixels[dy * width + dx] = (byte)color;
+                }
+            }
+        }
+    }
+
     /// <summary>Paints nonzero texels. A null priority includes both tilemap priority bits.</summary>
     public static void Background(Span<uint> pixels, int width, int height, ReadOnlySpan<byte> vram,
         ReadOnlySpan<uint> palette, SnesTileLayer layer, bool? priority = null,

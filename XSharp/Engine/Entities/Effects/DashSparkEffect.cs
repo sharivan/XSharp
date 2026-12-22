@@ -39,6 +39,16 @@ public class DashSparkEffect : SpriteEffect
         SetAnimationNames("PreDashSparkEffect", "DashSparkEffect");
     }
 
+    protected override void RenderAnimation(IRenderTarget target, Animation animation)
+    {
+        // The startup spark is part of X2's OBJ list. Keep the separate
+        // stationary spark after it detaches from the player.
+        if (State == DashingSparkEffectState.PRE_DASHING && Engine.UsesX2DashBase &&
+            Parent is Player { X2DashPresentation: not null })
+            return;
+        base.RenderAnimation(target, animation);
+    }
+
     protected override void OnAnimationEnd(Animation animation)
     {
         base.OnAnimationEnd(animation);

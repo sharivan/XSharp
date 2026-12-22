@@ -6,6 +6,27 @@ namespace XSharp.Tests;
 public sealed class SnesTileRendererTests
 {
     [Fact]
+    public void AssemblyPreservesPriorityFlipsAndClipsAtTheIntegerPivot()
+    {
+        byte[] tiles = new byte[64];
+        tiles[0] = 0x80;
+        tiles[33] = 0xC0;
+        byte[] pixels = new byte[8 * 8];
+        // The transparent cells of the first object reveal the second one.
+        SnesTileRenderer.DrawSpriteAssembly(pixels, 8, 0, 0, tiles, [0, 0, 0, 0, 0, 0, 0, 1], false);
+        Assert.Equal(1, pixels[0]);
+        Assert.Equal(2, pixels[1]);
+        Array.Clear(pixels);
+        SnesTileRenderer.DrawSpriteAssembly(pixels, 8, 8, 0, tiles, [0xC0, 0, 0, 0], true);
+        Assert.Equal(1, pixels[56]);
+        SnesTileRenderer.DrawSpriteAssembly(pixels, 8, 0, 0, tiles, [0, 255, 0, 1], false);
+        Assert.Equal(2, pixels[0]);
+        Assert.Equal(2, pixels.Count(value => value != 0));
+        Assert.Throws<ArgumentException>(() =>
+            SnesTileRenderer.DrawSpriteAssembly(pixels, 8, 0, 0, tiles, [32, 0, 0, 0], false));
+    }
+
+    [Fact]
     public void NativeDisabledRowsSubtractInFiveBitSpaceAndClampBeforeExpansion()
     {
         Assert.Equal(0xFF215294u, SnesTileRenderer.SubtractFixedColor(0xFF6394D6, 8, 8, 8));
