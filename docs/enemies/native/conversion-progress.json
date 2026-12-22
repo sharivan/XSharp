@@ -1375,6 +1375,11 @@
       "ControllerReview": "review/X3-WindTurbine.md"
     }
   ],
+  "AdditionalControllerReviews": [
+    "review/X3-HangingRock.md",
+    "review/X3-HellCrusher.md",
+    "review/X3-RollingRock.md"
+  ],
   "GeneratedControllerActors": 1,
   "NativeRuntimeVerifiedActors": 0,
   "RomDerivedControllerActors": 26,

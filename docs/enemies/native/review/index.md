@@ -1,6 +1,6 @@
 # Enemy controller reviews
 
-The 100 actor reviews below cover 32 X1, 34 X2 and 34 X3 actors and variants. Each link leads to the source evidence, test scope and remaining gaps. Some reviews confirm existing behavior or explain why a placement stays idle. The checks do not establish full gameplay parity.
+The 103 actor reviews below cover actors and variants from all three games. The conversion ledger tracks reviews outside the historical inventory in `AdditionalControllerReviews`. Each link leads to the source evidence, test scope and remaining gaps. Some reviews confirm existing behavior or explain why a placement stays idle. The checks do not establish full gameplay parity.
 
 X1 Intro work remains paused. The index covers the existing actor notes only.
 
@@ -101,7 +101,7 @@ See [placement and Tubamail routing](X2-SemanticPlacement.md) for the import rul
 | [TubamailS](X2-TubamailS.md) | Ascending and descending routes, height tests and acceleration limits. | Population count, failed allocations and death timing. |
 | [WeatherSeed](X2-WeatherSeed.md) | Capsule release, fall, floor probes and weather-dependent hatching. | Host weather, population approximation and failure effects. |
 
-## X3 (34)
+## X3 (37)
 
 | Actor | Behavior reviewed | Main limits |
 | --- | --- | --- |
