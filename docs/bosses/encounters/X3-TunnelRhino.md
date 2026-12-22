@@ -3,6 +3,35 @@
 Static review of the supplied X3 image (SHA-1 `B226F7EC59283B05C1E276E2F433893F45027CAC`) and LevelSandbox packages.
 See [body timing](../review/X3-TunnelRhino.md) for the isolated controller. The [stage 07 integration](../review/tunnel-rhino/README.md) supersedes the original host checklist below. The stage 12 rematch remains open.
 
+## Wall impact and camera clocks
+
+Both wall paths call $04:C0F7, test the low two bits of $2B, set the body
+timer $39 to 60 on contact and request sound $49. Their camera clocks differ.
+The normal hit ($3F:E898..E8BC) requests 50 ticks at strength 2. The rush
+($3F:E997..E9B9) requests 60 at strength 3. Both call $04:D580, which sets
+bit 0 of $1E88. $04:D5A2 uses bit 1 for vertical shake.
+
+With direct page $1E58, $00:DFC6 dispatches horizontal ($00:E317, X at
+$1E5D) and vertical ($00:E348, Y at $1E60) updates independently. Each
+decrements duration first and exits on expiry. At period 1 the contact
+update toggles phase without translation. Even ticks 2 through 48 or 58
+add the positive amplitude. The room origin stays fixed.
+
+| Caller in X3 USA | Axis | Duration | Strength | Period |
+| --- | --- | ---: | ---: | ---: |
+| Tunnel Rhino charge $3F:E8A6 | X | 50 | 2 | 1 |
+| Tunnel Rhino rush $3F:E9A5 | X | 60 | 3 | 1 |
+| Blizzard Buffalo $03:CB6B | X | 40 | 2 | 1 |
+| Volt Catfish $13:EF43 | Y | 10 | 1 | 1 |
+| Volt Catfish $13:EFBF and $13:EFE5 | Y | 40 | 3 | 1 |
+| Gravity Beetle $13:F542 | Y | 20 | 2 | 1 |
+
+HunterBaseStudio records these call sites and clocks in
+`mmx3-boss-impacts.json`. The stage 07 smoke test checks both Rhino body
+timers, the active flag, source displacement, room origin and effective
+camera position for 60 updates per impact. The other rows come from static
+analysis. This comparison does not certify a complete encounter recording.
+
 ## Admission and camera
 
 - Register event `$55` in `X3BossesModule.Register`. The supplied `original_object` entries omit a game override, so `LevelEntityLoader` calls `BaseEngine.AddObjectEvent` and then `Content.TryCreate`.

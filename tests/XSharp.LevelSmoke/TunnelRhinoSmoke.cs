@@ -109,16 +109,15 @@ internal static class TunnelRhinoSmoke
         int volley = frame;
         Until(() => boss.Control.State == Phase.Impact, 160, "Missing wall impact.");
         Require(boss.Origin.X == 5934 || boss.Origin.X == 6097, "Incorrect wall correction.");
-        Tick();
-        Require(boss.CameraShakeOffset.Y == 2 && sounds.Contains(0x49), "No normal impact shake or cue.");
+        Require(sounds.Contains(0x49), "Missing normal impact cue.");
+        CheckImpact(Phase.Impact, 50, 2);
         engine.RNG.UpdateSeed(2);
         ShootDownTo(11);
         Until(() => boss.Control.State == Phase.Rush, 900, "No low-health rush.");
         int rush = frame;
         Require(boss.Control.Receiver == 0x0D && boss.ContactDamage == 5, "Incorrect rush contact.");
         Until(() => boss.Control.State == Phase.RushImpact, 60, "Missing rush impact.");
-        Tick();
-        Require(boss.CameraShakeOffset.Y == 3 && !player.IsCaptured && !player.EncounterHeld, "Missing strong impact or god mode failed.");
+        CheckImpact(Phase.RushImpact, 60, 3);
         var bar = boss.HealthHUD;
         int notifications = 0, notified = 0;
         bool correctDefeat = false;
@@ -148,6 +147,24 @@ internal static class TunnelRhinoSmoke
             $"{boss.Origin}/{boss.Velocity}/{boss.Health}/{player.Origin}/{player.Velocity}/{camera.LeftTop}/{engine.RNG.Value}/" +
             string.Join(",", engine.Entities.OfType<TunnelRhinoDrill>().Where(e => e.Alive).Select(e =>
                 $"{e.Owner == boss}/{e.Control.Kind}/{e.Control.Number}/{e.Origin}/{e.Velocity}/{e.Control.Pose}/{e.Visible}"));
+
+        void CheckImpact(Phase phase, int duration, int strength)
+        {
+            // The wall contact itself consumes tick one. Both body timers last 60 updates.
+            var room = camera.LeftTop;
+            for (int tick = 1; tick <= 60; tick++)
+            {
+                if (tick > 1) Tick();
+                if (phase == Phase.RushImpact)
+                    Require(!player.IsCaptured && !player.EncounterHeld, $"God mode failed at rush impact tick {tick}.");
+                bool active = tick < duration;
+                var offset = new Vector(active && tick % 2 == 0 ? strength : 0, 0);
+                Require(boss.Control.State == phase && boss.Control.TicksLeft == 61 - tick &&
+                    boss.CameraShakeActive == active && boss.CameraShakeOffset == offset &&
+                    camera.LeftTop == room && engine.WorldCameraLeftTop == room + offset,
+                    $"{phase} tick {tick} expected {offset}, received {boss.CameraShakeOffset}.");
+            }
+        }
 
         void ShootDownTo(int target)
         {
