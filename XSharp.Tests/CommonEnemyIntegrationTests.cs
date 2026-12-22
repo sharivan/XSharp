@@ -74,6 +74,8 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         if (actorType == typeof(XSharp.Enemies.X3.Hangerter) &&
             !prepared.ContainsKey(typeof(XSharp.Engine.Entities.Objects.ChimeraRideArmor).AssemblyQualifiedName!))
             PrepareRideArmor();
+        if (actorType == typeof(XSharp.Enemies.X3.MineTortoise))
+            PrepareFacingSprite<XSharp.Enemies.X3.MineTortoiseBubble>("X3 Frost Bubble", "Original", 40);
         if (actorType == typeof(XSharp.Enemies.X3.GansekiCarrier))
             Prepare(typeof(XSharp.Enemies.X3.GansekiMine));
         if (actorType == typeof(XSharp.Enemies.X2.SkyFarmer))

@@ -12,8 +12,8 @@ overlapping file offsets once per game. Results include code and data.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | X1 | 1,075 | 1,064 | 558 | 114,920 | 1,572,864 | 7.306% |
 | X2 | 1,280 | 1,208 | 573 | 102,115 | 1,572,864 | 6.492% |
-| X3 | 890 | 890 | 300 | 77,857 | 2,097,152 | 3.713% |
-| Total | 3,245 | 3,162 | 1,431 | 294,892 | 5,242,880 | 5.625% |
+| X3 | 898 | 898 | 300 | 78,037 | 2,097,152 | 3.721% |
+| Total | 3,253 | 3,170 | 1,431 | 295,072 | 5,242,880 | 5.628% |
 
 The earlier 222,378-byte result used a smaller set of receipt formats.
 Reading previously recorded data accounts for 63,338 additional unique bytes.
@@ -34,6 +34,8 @@ first landing through the shared terrain routines adds another 13 symbols
 and 311 unique bytes. The Mine Tortoise review adds 27 Studio symbols
 and two XSharp spans for a combined increase of 1,544 unique bytes,
 including the mine damage row and the surface effect dispatch.
+Reviewing the shared bubble motion, allocation, retirement, and splash
+sound queue adds a further eight symbols and 180 unique bytes.
 
 The Studio input covers top-level `symbols` arrays in the three games'
 Research JSON directories. Only entries with SHA-256 contribute bytes.

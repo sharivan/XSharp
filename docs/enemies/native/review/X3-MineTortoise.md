@@ -21,4 +21,13 @@ The `X3MineTortoise` cases check both sets of 38 weapon columns, acquisition, dr
 - On 04 the swimmer starts at (2768,1264). The rising mine hits a roof on update 207, emits four fragments on 208 and retires on 209.
 - On 11 the swimmer starts at (1872,2368). The mine enters pose 17 at Y=2091.9375 on update 270.
 
-These timings are XSharp regression observations. Full per-frame comparison remains open, including native water enablement, the second water line, column 08 attachment, wake effects and damage feedback. The upper probe at Y-4 requests a one-shot splash and cue 14 on successful allocation (`$07:CF27`). Its group 1A selector 0 uses poses 0 through 6 at `$3F:AB1C`. The existing weapon effect package provides only bubble poses 7 through 12 from that group. Splash graphics and cue are pending.
+These timings are XSharp regression observations. On 04 the roof preempts any splash. On 11 one cue 14 is requested at Y=2099 before floating. The muted checks observe the sound command, without comparing audio samples.
+
+## Shared water effect 0C
+
+- The upper probe at Y-4 requests a splash when it first clears the surface. `$07:CF27` rounds the integer Y to the nearest 16-pixel boundary. Only a successful allocation queues cue 14 via `$01:802B` and latches the request. A full effect pool retries on subsequent rise updates, up to and including the transition to floating.
+- `$01:F64F` branches to `$01:F677` during splash initialization, advancing the first timer immediately. Selector 0 at `$3F:AB1C` displays poses 0 through 6 for 3, 4, 6, 6, 6, 8 and 8 updates. The terminal row retires the effect on update 42. A rejected camera submission also retires it. Movie import decodes pending and active records, retaining fractional positions and script timing without replaying the cue.
+- The drift and wake bubbles allocate before testing the post-movement map position. Their shared motion with Frost Shield consumes fractional vertical speed even when the integer part reaches two. The high-byte comparison at `$01:F69A` stops acceleration at two, clamping only once the integer part exceeds two. The terrain probe at `$01:F6DD` samples Y-3. The same 32-pixel draw margin applies after camera scroll.
+- `X3WaterEffectTests` covers cue timing, contention, dry rejection after allocation, all live script timers, import, culling and retirement. The sprite uses seven poses from the `Original` sequence of a registered `X3 Water Splash` sheet when available. The current shared packet includes only group 1A poses 7 through 12. The shipped splash remains invisible. The timing tests use an in-memory sheet without drawing replacement art.
+
+Full per-frame comparison remains open, including the missing splash artwork, native water enablement, the dynamic override at `$1F40`, the second water line, column 08 attachment, wake effects and damage feedback.

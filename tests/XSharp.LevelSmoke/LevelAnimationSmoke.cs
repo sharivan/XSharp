@@ -496,6 +496,13 @@ internal static class LevelAnimationSmoke
         body.Health = 0;
         Require(body.Health == 16 && body.Mode == XSharp.Enemies.X3.MineTortoiseMode.Release,
             $"Mine Tortoise could not release at {body.Origin}.");
+        int splashRequests = 0, splashY = 0;
+        engine.NativeSoundRequested += cue =>
+        {
+            if (cue.Command != 0x14 || cue.Source != body.GetType().FullName) return;
+            splashRequests++;
+            splashY = body.Origin.Y.Floor();
+        };
         for (int i = 0; i < 400; i++)
         {
             engine.Camera.SetOrigin(body.PixelOrigin, false);
@@ -514,6 +521,7 @@ internal static class LevelAnimationSmoke
                     $"Unexpected fragments [{string.Join(",", frames)}].");
                 BaseEngine.RunSingleFrame();
                 Require(!body.Alive, "Mine survived its release tick.");
+                Require(splashRequests == 0, "A roof collision emitted a water splash.");
                 Console.WriteLine("Mine Tortoise reached the roof, emitted four fragments and retired.");
                 return 0;
             }
@@ -521,7 +529,9 @@ internal static class LevelAnimationSmoke
             if (body.Mode != XSharp.Enemies.X3.MineTortoiseMode.Float) continue;
             Require(engine.CurrentLevel == 11 && i == 269 && body.Origin.Y.Floor() == surface - 5 && body.CurrentAnimation.CurrentFrame == 17 && !body.Invincible,
                 $"Unexpected mine surface transition at {body.Origin}, pose {body.CurrentAnimation.CurrentFrame}.");
-            Console.WriteLine($"Mine Tortoise floated at {body.Origin} after {i + 1} updates.");
+            Require(splashRequests == 1 && splashY == surface + 3,
+                $"Expected one splash at Y={surface + 3}, got {splashRequests} at {splashY}.");
+            Console.WriteLine($"Mine Tortoise splashed at Y={splashY} and floated at {body.Origin} after {i + 1} updates.");
             return 0;
         }
         throw new InvalidOperationException($"Mine did not float at {body.Origin}.");

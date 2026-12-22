@@ -174,7 +174,9 @@ Underwater $01:A7BC requests a bubble every eight global ticks. $01:A962
 allocates via $02:D859 before sampling RNG. Effect 0C/42 starts 12 pixels
 behind the projectile. Indices 7..10 (+16 right) select twice the word at
 $06:E18E and the vertical word at $06:E110. $02:D7C2 integrates before
-clamping. LevelSmoke exercises stage 04 at (3040,1040). The bubble uses
+the $01:F69A high-byte test. A vertical velocity in 0200..02FF retains
+its fraction and stops accelerating. Only a higher integer byte forces
+0200. See the [shared water effect review](../../enemies/native/review/X3-MineTortoise.md#shared-water-effect-0c). LevelSmoke exercises stage 04 at (3040,1040). The bubble uses
 group $1A selector 2 from the shared X3 weapon effect package. The test
 checks the 40-tick sequence and the loop at tick 20. The alternate
 $1F40 surface remains unverified.

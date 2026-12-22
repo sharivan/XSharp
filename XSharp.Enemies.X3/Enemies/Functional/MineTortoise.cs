@@ -9,7 +9,6 @@ using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Parity;
-using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -36,6 +35,7 @@ public sealed class MineTortoise : ContentEnemy
 
     private enum Exit { None, Offscreen, Defeated, Effects }
     private Exit exit;
+    private bool splashed;
     private Vector home;
     private MineTortoiseMode mode, afterTurn;
     private int age, strideAge, remaining, bubbles, angle;
@@ -68,6 +68,7 @@ public sealed class MineTortoise : ContentEnemy
         Direction = Direction.LEFT;
         Velocity = Vector.NULL_VECTOR;
         exit = Exit.None;
+        splashed = false;
         Visible = CheckTouchingEntities = true;
         HitResponse = HitResponse.ACCEPT;
         Invincible = false;
@@ -388,7 +389,7 @@ public sealed class MineTortoise : ContentEnemy
                     QueueExit(Exit.Defeated);
                     return;
                 }
-                if (BelowSurface())
+                if (CheckWaterLine())
                 {
                     // $07:CD99 integrates before limiting the stored speed.
                     if (vy > 256)
@@ -425,12 +426,24 @@ public sealed class MineTortoise : ContentEnemy
         }
     }
 
-    private bool BelowSurface()
+    private bool CheckWaterLine()
     {
-        int? surface = X3ChargedFrostShieldControl.WaterSurface(Engine.CurrentStage, Engine.Camera.Left.Floor(),
+        int? surface = X3Water.Surface(Engine.CurrentStage, Engine.Camera.Left.Floor(),
             Engine.CurrentGame == OriginalGame.X3);
-        return surface.HasValue ? Origin.Y.Floor() + 4 >= surface.Value :
-            Terrain(0, 4) is CollisionData.WATER or CollisionData.WATER_SURFACE;
+        int y = Origin.Y.Floor();
+        bool Wet(int dy) => surface.HasValue ? y + dy >= surface.Value :
+            Terrain(0, dy) is CollisionData.WATER or CollisionData.WATER_SURFACE;
+
+        // $07:CDA9 and $07:CF27. The upper probe may retry until the
+        // lower one clears the water. Custom dry maps have no surface.
+        bool submerged = Wet(4);
+        if (!splashed && (surface.HasValue || submerged) && !Wet(-4) &&
+            Engine.TryEmitX3WaterSplash((Origin.X.Floor(), (y + 8) & ~15), Layer))
+        {
+            splashed = true;
+            PlayNativeSound(0x14, "Mine Tortoise surface");
+        }
+        return submerged;
     }
 
     // $07:CF4E..CFEA uses effect pool $1818, never the enemy shot pool.
@@ -459,6 +472,7 @@ public sealed class MineTortoiseBubble : SpriteEffect
     private int vx, vy, drag, lift;
     private long initializedFrame;
     public override bool InitializeInCurrentUpdate => true;
+    public override bool UpdateAfterCamera => true;
 
     [Precache]
     internal static void Precache()
@@ -468,11 +482,9 @@ public sealed class MineTortoiseBubble : SpriteEffect
 
     internal static void Emit(Vector origin, int speedX, int speedY, int dragX, bool wake, int layer)
     {
-        // Reject dry locations before spending an effect slot. The native
-        // dispatcher checks the water map after the first integration.
-        var first = origin + new Vector(FixedSingle.FromSubpixels(speedX - dragX),
-            FixedSingle.FromSubpixels(-speedY - (wake ? 16 : 0)));
-        if (!InWater(first) || Engine.Entities.Count >= Consts.MAX_ENTITIES)
+        // $07:CFBD allocates before the effect inherits fractions and
+        // tests water. Even a rejected bubble competes for the last slot.
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES)
             return;
         var pool = Engine.UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool : null;
         if (pool is { HasFree: false })
@@ -489,17 +501,10 @@ public sealed class MineTortoiseBubble : SpriteEffect
         bubble.Spawn();
     }
 
-    private static bool InWater(Vector origin)
-    {
-        var layout = Engine.World.ForegroundLayout;
-        var probe = origin.RoundToFloor() + (0, -3) + Consts.WORLD_OFFSET;
-        return probe.X >= 0 && probe.Y >= 0 && probe.X < layout.Width && probe.Y < layout.Height &&
-            layout.GetMapFrom(probe)?.CollisionData is CollisionData.WATER or CollisionData.WATER_SURFACE;
-    }
-
     protected override void OnCreate()
     {
         base.OnCreate();
+        MirrorAnimationFromDirection = false;
         SpriteSheetName = "X3 Frost Bubble";
         SetAnimationNames("Original");
     }
@@ -519,24 +524,11 @@ public sealed class MineTortoiseBubble : SpriteEffect
             Advance();
     }
 
-    // $01:F696 integrates before applying the velocity limits.
     private void Advance()
     {
-        vx -= drag;
-        vy += lift;
-        Origin += new Vector(FixedSingle.FromSubpixels(vx), FixedSingle.FromSubpixels(-vy));
-        if (vy >= 512)
-        {
-            lift = 0;
-            if (vy >= 768) vy = 512;
-        }
-        if ((vx & 0xFFF0) == 0)
-            vx = drag = 0;
+        Origin += X3Water.StepBubble(ref vx, ref vy, ref drag, ref lift);
         Velocity = (FixedSingle.FromSubpixels(vx), FixedSingle.FromSubpixels(-vy));
-        var camera = Engine.Camera;
-        if (!InWater(Origin) || Origin.X < camera.Left - 32 || Origin.X >= camera.Right + 32 ||
-            Origin.Y < camera.Top - 32 || Origin.Y >= camera.Bottom + 32)
-            Kill();
+        if (!X3Water.CanSubmitBubble(Engine, Origin)) Kill();
     }
 
     protected override void DoPhysics() { }

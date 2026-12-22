@@ -6,7 +6,6 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
-using XSharp.Engine.Graphics;
 using XSharp.Engine.Sound;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -126,13 +125,6 @@ public partial class CommonEnemyIntegrationTests
     {
         Prepare(typeof(MineTortoise));
         Floor();
-        var type = typeof(MineTortoiseBubble);
-        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
-        var sheet = new MemorySheet();
-        sheet.AddFrameSquence("Original").AddFrame(new Box(0, 0, 8, 8), new Box(-4, -4, 8, 8));
-        var sheets = Get<List<SpriteSheet>>("spriteSheets");
-        Get<Dictionary<string, int>>("spriteSheetsByName")["X3 Frost Bubble"] = sheets.Count;
-        sheets.Add(sheet);
         for (int y = 48; y < 192; y += 16)
             for (int x = 48; x < 192; x += 16)
                 engine.World.ForegroundLayout.AddMap((x, y), CollisionData.WATER);

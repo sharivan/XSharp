@@ -1,4 +1,3 @@
-using XSharp.Engine.Collision;
 using XSharp.Engine.Parity;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -12,8 +11,10 @@ public sealed class X3FrostBubble : SpriteEffect
     public SnesObjectSlot NativeSlot { get; set; }
     public int LaunchIndex { get; set; }
     public override bool InitializeInCurrentUpdate => true;
+    public override bool UpdateAfterCamera => true;
     private long initializedFrame;
     private int vx, vy, drag;
+    private int lift = 16;
 
     protected override void OnCreate()
     {
@@ -31,6 +32,7 @@ public sealed class X3FrostBubble : SpriteEffect
         CheckCollisionWithSolidSprites = KillOnOffscreen = false;
         initializedFrame = Engine.FrameCounter;
         Origin = origin;
+        lift = 16;
         (vx, vy, drag) = Launch(right, LaunchIndex);
         Advance();
     }
@@ -45,30 +47,11 @@ public sealed class X3FrostBubble : SpriteEffect
         return (sign * speed, sign * vertical, sign * 16);
     }
 
-    internal static Vector Step(ref int vx, ref int vy, ref int drag)
-    {
-        // $01:F695 integrates before limiting stored speeds. The native
-        // horizontal stop tests the upper twelve bits, not absolute speed.
-        vx -= drag;
-        vy += 16;
-        var delta = new Vector(FixedSingle.FromSubpixels(vx), FixedSingle.FromSubpixels(-vy));
-        if (vy >= 512) vy = 512;
-        if ((vx & 0xFFF0) == 0) vx = drag = 0;
-        return delta;
-    }
-
     private void Advance()
     {
-        Origin += Step(ref vx, ref vy, ref drag);
+        Origin += X3Water.StepBubble(ref vx, ref vy, ref drag, ref lift);
         Velocity = (FixedSingle.FromSubpixels(vx), FixedSingle.FromSubpixels(-vy));
-        var layout = Engine.World.ForegroundLayout;
-        var probe = Origin.RoundToFloor() + (0, -3) + Consts.WORLD_OFFSET;
-        var camera = Engine.Camera;
-        if (probe.X < 0 || probe.Y < 0 || probe.X >= layout.Width || probe.Y >= layout.Height ||
-            layout.GetMapFrom(probe)?.CollisionData is not (CollisionData.WATER or CollisionData.WATER_SURFACE) ||
-            Origin.X < camera.Left - 32 || Origin.X >= camera.Right + 32 ||
-            Origin.Y < camera.Top - 32 || Origin.Y >= camera.Bottom + 32)
-            Kill();
+        if (!X3Water.CanSubmitBubble(Engine, Origin)) Kill();
     }
 
     protected override void OnThink()

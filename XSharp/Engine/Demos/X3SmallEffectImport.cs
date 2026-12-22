@@ -37,6 +37,9 @@ public abstract partial class BaseEngine
         foreach (var burst in Entities.OfType<X3SmallExplosionEffect>())
             if (burst.Alive && !burst.MarkedToRemove && !IsInterfaceEntity(burst))
                 burst.AdvanceBurst();
+        foreach (var splash in Entities.OfType<X3WaterSplash>())
+            if (splash.Alive && !splash.MarkedToRemove && !IsInterfaceEntity(splash))
+                splash.AdvanceSplash();
         // READY dispatches $00:DB07 before the camera at $00:9C09.
         foreach (var source in Entities)
         {
@@ -52,7 +55,7 @@ public abstract partial class BaseEngine
         bool hasCurrent = Entities.OfType<CurrentParticles>().Any(e => !IsInterfaceEntity(e));
         var palettes = Entities.OfType<PaletteAnimation>().Where(p => !p.MarkedToRemove && !IsInterfaceEntity(p)).ToArray();
         var lifts = Entities.OfType<VerticalLift>().Where(l => !IsInterfaceEntity(l)).ToArray();
-        foreach (var old in Entities.Where(e => (e is CurrentParticle or VerticalLiftMotor or X3SmallExplosionEffect) && !IsInterfaceEntity(e)).ToArray())
+        foreach (var old in Entities.Where(e => (e is CurrentParticle or VerticalLiftMotor or X3SmallExplosionEffect or X3WaterSplash) && !IsInterfaceEntity(e)).ToArray())
         {
             old.Kill();
             if (old.MarkedToRemove && removedEntities.Remove(old)) RemoveEntity(old, force: true);
@@ -68,9 +71,21 @@ public abstract partial class BaseEngine
         {
             var row = ram.Slice(source, 32);
             bool burst = X3SmallExplosionEffect.TryRead(row, out int age);
-            if (!burst && (!hasCurrent || !IsCurrentSpray(row))) continue;
+            bool splash = X3WaterSplash.TryRead(row, out int splashAge);
+            if (!burst && !splash && (!hasCurrent || !IsCurrentSpray(row))) continue;
             ushort address = slots == null ? source : ImportAddress(slots, source, ram);
             if (address == 0) continue;
+            if (splash)
+            {
+                if (!Entities.TryCreate<X3WaterSplash>(out var water)) continue;
+                var effect = water.Target;
+                if (slots != null && !slots.TryRestoreUntilDeath(effect, address, row))
+                    throw new InvalidOperationException("Water splash slot allocation changed during import.");
+                effect.Origin = (Coordinate(row[4..]), Coordinate(row[7..]));
+                SpawnImportedActor(effect);
+                effect.RestoreMotion(splashAge, row[14]);
+                continue;
+            }
             if (burst)
             {
                 if (!Entities.TryCreate<X3SmallExplosionEffect>(out var explosion)) continue;

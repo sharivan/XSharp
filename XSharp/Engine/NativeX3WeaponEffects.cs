@@ -36,6 +36,15 @@ public abstract partial class BaseEngine
             PlaySound(2, "Enemy Die (1)");
     }
 
+    public bool TryEmitX3WaterSplash(Vector point, int layer)
+    {
+        var splash = CreateX3SmallEffect<X3WaterSplash>(point);
+        if (splash == null) return false;
+        splash.Layer = layer;
+        splash.Spawn();
+        return true;
+    }
+
     internal void EmitX3WeaponImpact(Vector contact, int layer)
     {
         var pool = UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(this, 0x1818, 32, 40).Pool : null;
