@@ -195,6 +195,8 @@ internal static class Program
                     args.Contains("--native-camera-bounds"), args.Contains("--original-object-slots"));
             BaseEngine.Initialize(typeof(ScriptedLevelEngine), init, modules, manager, configure);
             var engine = BaseEngine.Engine;
+            if (args.Contains("--boss-victory") && args.FirstOrDefault(a => a.StartsWith("--switch-level=")) is { } destination)
+                engine.LoadLevelPackage(destination["--switch-level=".Length..], point);
             if (args.Contains("--room-doors"))
             {
                 RoomDoorSmoke.CheckStandardClosing(engine);
@@ -1650,7 +1652,9 @@ internal static class Program
                 if (!ReferenceEquals(previousPlayer, engine.Player) && engine.Player.Alive && engine.Player.Standing && !engine.Player.InputLocked)
                     break;
             }
-            ushort expectedCheckpoint = engine.GameManager is DemoGameManager ? (ushort) 0 : checkpoint;
+            ushort expectedCheckpoint = engine.GameManager is DemoGameManager or LevelTestGameManager ? (ushort) 0 : checkpoint;
+            if (engine.CurrentLevelDefinition.Id != stageId)
+                throw new InvalidOperationException($"Victory changed the current level from {stageId} to {engine.CurrentLevelDefinition.Id}.");
             if (victoryFrames >= 1800 || !victoryMusic || !teleported || engine.CurrentCheckpoint.Point != expectedCheckpoint ||
                 engine.Player.Lives != lives || engine.BossBattle || engine.BossIntroducing || engine.Boss.Alive ||
                 ReferenceEquals(boss, engine.Boss) || engine.Player.Origin.X != engine.CurrentCheckpoint.CharacterPos.X)

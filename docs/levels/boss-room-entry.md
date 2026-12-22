@@ -81,15 +81,16 @@ dotnet run --project tests/XSharp.BosspiderSmoke/XSharp.BosspiderSmoke.csproj
 These are source-independent lifecycle checks, not a certification of full-game
 or original-console parity.
 
-## Demo victory return
+## Demo and sandbox victory return
 
 After Penguin's defeat, the single-stage demo keeps the existing explosion,
 victory music, delay, victory pose, upward teleport and 60-update black fade.
 At fade completion `GameManager.OnPlayerTeleportCompleted` chooses the destination:
-`DemoGameManager` reloads its authored initial level at checkpoint zero. The base
-policy still reloads the current checkpoint, and a campaign may override it to
-open stage selection. Lives and session data are preserved. Death/respawn does
-not use this exit-teleport callback.
+`DemoGameManager` reloads its authored initial level at checkpoint zero.
+`LevelTestGameManager` restarts the currently loaded sandbox map at checkpoint
+zero, including maps selected with F8. The base policy still reloads the
+current checkpoint, and a campaign may override it to open stage selection.
+Lives and session data are preserved. Death and respawn follow a separate path.
 
 Fresh level teardown also clears `BossBattle` and `BossIntroducing`. Restoring
 a saved battle still restores its serialized flags after the level is prepared.
@@ -103,10 +104,13 @@ dotnet run --project tests/XSharp.LevelSmoke/XSharp.LevelSmoke.csproj -- --pengu
 dotnet run --project tests/XSharp.LevelSmoke/XSharp.LevelSmoke.csproj -- --penguin 2 --boss-victory --campaign
 ```
 
-The demo must return to checkpoint zero even when the probe initially starts at
-checkpoint 2. The campaign check must retain checkpoint 2 and its completed-stage
-record. Both verify observed victory music/teleport, unchanged lives, a fresh
+The sandbox regression `sandbox-victory-after-map-switch` starts on Armadillo,
+loads Penguin at checkpoint 2 using the selector's package loader and checks
+that the victory returns to Penguin at checkpoint zero. The demo must also
+return to checkpoint zero even when the probe initially starts at checkpoint 2.
+The campaign check must retain checkpoint 2 and its completed-stage record.
+All three checks verify victory music, teleport, unchanged lives, a fresh
 player and unspawned boss, cleared battle flags and released controls.
-Both checks passed: the demo restarted at `(128,1183)` with camera `(0,1024)`;
-the campaign retained checkpoint 2 and its stage-completion record. The focused
-unit suite passed 100 cases, including custom game-manager dispatch after exit.
+The demo and sandbox both restarted at `(128,1183)` with camera `(0,1024)`
+after 1,454 updates from the lethal hit. The campaign retained checkpoint 2
+and its stage-completion record.

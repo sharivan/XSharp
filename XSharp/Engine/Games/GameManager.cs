@@ -466,6 +466,13 @@ public sealed class LevelTestGameManager : GameManager
     private SessionContext context = new();
     public override SessionContext Context => context;
     public LevelTestGameManager(LevelDefinition level) : base("XSharp.LevelSandbox", new[] { level }, level.Id) { }
+
+    public override void OnPlayerTeleportCompleted(BaseEngine engine)
+    {
+        // The sandbox selector can replace the launch map during the session.
+        engine.ReloadLevel(engine.CurrentStage, 0);
+    }
+
     public override void OnPlayerDeath(BaseEngine engine, Entities.Player player)
     {
     }

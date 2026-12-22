@@ -205,6 +205,13 @@ try {
             "--asset-package=$(Join-Path $graphicsHost 'XSharp.Assets.X2.dll')",
             "--asset-package=$(Join-Path $graphicsHost 'XSharp.Assets.X3.dll')"
         )
+        Invoke-PlayerStartupTest 'sandbox-victory-after-map-switch' @(
+            (Join-Path $sandboxLevels 'X1/03.xlevel'), '2', '--boss-victory',
+            "--switch-level=$(Join-Path $sandboxLevels 'X1/08.xlevel')", "--content-root=$graphicsHost",
+            "--asset-package=$(Join-Path $graphicsHost 'XSharp.Assets.X1.dll')",
+            "--asset-package=$(Join-Path $graphicsHost 'XSharp.Assets.X2.dll')",
+            "--asset-package=$(Join-Path $graphicsHost 'XSharp.Assets.X3.dll')"
+        ) @{}
         Invoke-PlayerStartupTest 'sandbox-startup-map-switch' @(
             (Join-Path $sandboxLevels 'X3/02.xlevel'), '0', '--sandbox-profile-switch', '--startup-from-environment',
             "--switch-level=$(Join-Path $sandboxLevels 'X1/08.xlevel')", "--content-root=$graphicsHost",
