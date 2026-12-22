@@ -1086,6 +1086,10 @@ public partial class MMXCore : SNESCore
         PalLoad = palLoad;
     }
 
+    // X3 $00:BE98. Stage $0E retains its events and checkpoints, but directory
+    // $0E belongs to alternate Buffalo. Both foreground and background use $10.
+    private ushort LayoutDirectoryOffset => (ushort)((Type == 2 && Level == 14 ? 16 : Level) * 3);
+
     public void LoadLevel(bool skipEvent = false, bool skipLayout = false)
     {
         //if (nmmx.type == 3) {
@@ -1116,7 +1120,7 @@ public partial class MMXCore : SNESCore
         LoadGraphicsChange();
 
         //MessageBox(hWID[0], "Init Pointers", "Test", MB_ICONERROR);
-        ushort pLevel = (ushort) (Level * 3);
+        ushort pLevel = LayoutDirectoryOffset;
         if (Type < 3)
         {
             pLayout = Snes2pc(SReadDWord(p_layout[Type] + pLevel));
@@ -1199,7 +1203,7 @@ public partial class MMXCore : SNESCore
 
     public void LoadBackground(bool skipLayout = false)
     {
-        ushort pLevel = (ushort) (Level * 3);
+        ushort pLevel = LayoutDirectoryOffset;
         if (Type < 3)
         {
             pLayout = Snes2pc(SReadDWord(p_blayout[Type] + pLevel));

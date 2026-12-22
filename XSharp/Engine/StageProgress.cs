@@ -1,0 +1,55 @@
+using XSharp.Engine.Content;
+using XSharp.Engine.Levels;
+using XSharp.Engine.Parity;
+
+namespace XSharp.Engine;
+
+public abstract partial class BaseEngine
+{
+    public StageVariant CurrentStageVariant => CurrentLevelDefinition?.Variant ?? StageVariant.Automatic;
+
+    // Override only the dependency of the selected map. Other weapons and
+    // the player's actual ammunition remain available to gameplay.
+    internal bool HasStageWeapon(string weapon)
+    {
+        if (CurrentStageVariant != StageVariant.Automatic)
+        {
+            var required = (CurrentGame, CurrentStage, weapon) switch
+            {
+                (OriginalGame.X1, 2, "homing_torpedo") => StageVariant.OctopusDefeated,
+                (OriginalGame.X1, 4, "shotgun_ice") => StageVariant.PenguinDefeated,
+                (OriginalGame.X1, 6, "storm_tornado") => StageVariant.EagleDefeated,
+                (OriginalGame.X3, 1, "gravity_well") => StageVariant.BeetleDefeated,
+                (OriginalGame.X3, 3, "parasitic_bomb") => StageVariant.HornetDefeated,
+                (OriginalGame.X3, 2 or 9, "triad_thunder") => StageVariant.CatfishDefeated,
+                _ => StageVariant.Automatic
+            };
+            if (required != StageVariant.Automatic) return CurrentStageVariant == required;
+        }
+        return GameManager?.Context.WeaponEnergy.ContainsKey(weapon) == true;
+    }
+
+    private byte ImportedProgress => Demo.ImportedStart is { Game: OriginalGame.X3 } start
+        ? start.LowRam.Span[0x1FD8] : (byte)0;
+
+    internal bool BitAndByteDestroyed => CurrentStageVariant == StageVariant.BitAndByteDestroyed ||
+        CurrentStageVariant == StageVariant.Automatic && (ImportedProgress & 15) == 15;
+
+    internal bool StageObjectEnabled(ushort id) => (CurrentGame, CurrentStage, id) switch
+    {
+        (OriginalGame.X3, 1, 0x0F) => !HasStageWeapon("gravity_well"),
+        (OriginalGame.X3, 10, 0x45) => !BitAndByteDestroyed,
+        (OriginalGame.X3, 10, 0x5A) => BitAndByteDestroyed,
+        _ => true
+    };
+
+    internal bool VileStageAccessible()
+    {
+        if (CurrentStageVariant != StageVariant.Automatic)
+            return CurrentStageVariant == StageVariant.VileAccessible;
+        int acquired = 0;
+        for (int stage = 1; stage <= 8; stage++)
+            if (HasNativeStageExitWeapon(OriginalGame.X3, stage)) acquired++;
+        return X3VerticalLiftControl.CanStart(true, acquired, (ImportedProgress & 0x30) != 0);
+    }
+}

@@ -1,10 +1,11 @@
 using System.Text.Json;
 using XSharp.Engine.Content;
 using XSharp.Engine.IO;
+using XSharp.Engine.Levels;
 
 namespace XSharp.LevelSandbox;
 
-internal sealed record SandboxLevel(OriginalGame Game, ushort Stage, string Path, int CheckpointCount, string Label)
+internal sealed record SandboxLevel(OriginalGame Game, ushort Stage, string Path, int CheckpointCount, string Label, StageVariant Variant = StageVariant.Automatic)
 {
     public override string ToString()
     {
@@ -41,24 +42,40 @@ internal sealed class SandboxLevelCatalog
             int checkpoints = entry.GetProperty("checkpoints").GetInt32();
             if (checkpoints is < 0 or > ushort.MaxValue + 1)
                 throw new InvalidDataException("Invalid checkpoint count in the level catalog.");
-            if (File.Exists(path) && Find(path) == null)
-                levels.Add(new(game, stage, path, System.Math.Max(1, checkpoints), DisplayName(entry, stage)));
+            if (!File.Exists(path) || Find(path) != null) continue;
+            bool hasAlternate = entry.TryGetProperty("alternate", out var alternate);
+            var level = new SandboxLevel(game, stage, path, System.Math.Max(1, checkpoints), DisplayName(entry, stage),
+                hasAlternate ? StageVariant.Original : StageVariant.Automatic);
+            levels.Add(level);
+            if (hasAlternate)
+            {
+                if (!Enum.TryParse<StageVariant>(alternate.GetProperty("variant").GetString(), out var variant) ||
+                    !Enum.IsDefined(variant) || variant is StageVariant.Automatic or StageVariant.Original)
+                    throw new InvalidDataException("Unknown alternate stage condition.");
+                levels.Add(level with { Variant = variant, Label = DisplayName(entry, stage, alternate) });
+            }
         }
     }
 
-    private static string DisplayName(JsonElement entry, ushort stage)
+    private static string DisplayName(JsonElement entry, ushort stage, JsonElement? alternate = null)
     {
         // Older and third-party catalogs may only have the stage number.
         string? title = entry.TryGetProperty("title", out var name) ? name.GetString() : null;
         string? boss = entry.TryGetProperty("boss", out var opponent) ? opponent.GetString() : null;
         if (string.IsNullOrWhiteSpace(title)) return $"Stage {stage:D2}";
+        if (alternate is { } condition)
+        {
+            title += " - " + condition.GetProperty("label").GetString();
+            if (condition.TryGetProperty("boss", out var replacement)) boss = replacement.GetString();
+        }
         return string.IsNullOrWhiteSpace(boss) ? $"{stage:D2}: {title}" : $"{stage:D2}: {title} ({boss})";
     }
 
-    public SandboxLevel? Find(string path)
+    public SandboxLevel? Find(string path, StageVariant variant = StageVariant.Automatic)
     {
         return levels.Find(level =>
-        string.Equals(level.Path, path, StringComparison.OrdinalIgnoreCase));
+            string.Equals(level.Path, path, StringComparison.OrdinalIgnoreCase) &&
+            (variant == StageVariant.Automatic || variant == level.Variant));
     }
 
     public SandboxLevel AddFile(string path)

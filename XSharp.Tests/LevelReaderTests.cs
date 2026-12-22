@@ -5,6 +5,7 @@ using System.Runtime.InteropServices;
 using XSharp.Engine;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.IO;
+using XSharp.Engine.Levels;
 using XSharp.Engine.World;
 using XSharp.Graphics;
 using XSharp.Serialization;
@@ -135,6 +136,69 @@ public class LevelReaderTests : IDisposable
         loader.RefreshInventoryPalette(host);
         Assert.Same(primary, host.ForegroundPalette);
         Assert.Equal(allocated, textures.Count);
+    }
+
+    [Theory]
+    [InlineData("X1", 2, StageVariant.OctopusDefeated)]
+    [InlineData("X1", 4, StageVariant.PenguinDefeated)]
+    [InlineData("X1", 6, StageVariant.EagleDefeated)]
+    [InlineData("X3", 1, StageVariant.BeetleDefeated)]
+    [InlineData("X3", 2, StageVariant.CatfishDefeated)]
+    [InlineData("X3", 3, StageVariant.HornetDefeated)]
+    [InlineData("X3", 5, StageVariant.VileAccessible)]
+    [InlineData("X3", 6, StageVariant.VileAccessible)]
+    [InlineData("X3", 9, StageVariant.CatfishDefeated)]
+    [InlineData("X3", 10, StageVariant.BitAndByteDestroyed)]
+    public void StageVariantOverridesOnlyTheSelectedRoute(string game, int stage, StageVariant variant)
+    {
+        string path = ImportedResourceLevels().Select(a => (string)a[0])
+            .Single(file => file.EndsWith(Path.Combine(game, $"{stage:00}.xlevel")));
+        var package = LevelPackage.Read(path);
+        var loader = new JsonLevelLoader(package);
+        SetField("customLevel", loader);
+        var host = engine.Object;
+        var manager = new XSharp.Engine.Games.LevelTestGameManager(LevelDefinition.FromFile(path));
+        typeof(BaseEngine).GetProperty("GameManager")!.SetValue(host, manager);
+        typeof(BaseEngine).GetProperty("CurrentStage")!.SetValue(host, (ushort)stage);
+        foreach (var selection in new[] { StageVariant.Original, variant })
+        {
+            var definition = LevelDefinition.FromFile(path, selection);
+            var restored = LevelDefinition.FromFileState(definition.FileStateReference);
+            Assert.Equal(selection, restored.Variant);
+            Assert.Equal(definition.FilePath, restored.FilePath);
+            typeof(BaseEngine).GetProperty("CurrentLevelDefinition")!.SetValue(host, restored);
+            bool alternative = selection == variant;
+            manager.Context.WeaponEnergy.Clear();
+            if (!alternative)
+                foreach (string weapon in new[] { "homing_torpedo", "shotgun_ice", "storm_tornado", "gravity_well", "triad_thunder", "parasitic_bomb" })
+                    manager.Context.WeaponEnergy[weapon] = 0;
+            if (game == "X3")
+            {
+                if (stage == 1) Assert.Equal(!alternative, host.StageObjectEnabled(0x0F));
+                if (stage is 5 or 6) Assert.Equal(alternative, host.VileStageAccessible());
+                if (stage == 9) Assert.Equal(alternative, host.HasStageWeapon("triad_thunder"));
+                if (stage == 10)
+                {
+                    Assert.Equal(alternative, host.StageObjectEnabled(0x5A));
+                    Assert.Equal(!alternative, host.StageObjectEnabled(0x45));
+                }
+                if (stage is 1 or 5 or 9) continue;
+            }
+            loader.ApplyGeometry(host);
+            loader.ApplyForegroundVariants(host);
+            var cells = package.Entries["layouts/variants.json"][0].GetProperty("changes");
+            if (game == "X3" && stage == 10) Assert.Equal(42, cells.GetArrayLength());
+            if (game == "X3" && stage == 6) Assert.Equal(4, cells.GetArrayLength());
+            bool apply = game == "X3" && stage == 6 ? !alternative : alternative;
+            foreach (var cell in cells.EnumerateArray())
+            {
+                var expected = loader.ResolveMap(host, "ForegroundTilemap", cell.GetProperty(apply ? "to" : "from").GetInt32(), false);
+                Assert.Same(expected, host.World.ForegroundLayout.GetMapFrom(
+                    (16 * cell.GetProperty("col").GetInt32(), 16 * cell.GetProperty("row").GetInt32())));
+            }
+            Assert.Equal(alternative ? 0 : 6, manager.Context.WeaponEnergy.Count);
+            host.World.ForegroundLayout.ResetMapChanges();
+        }
     }
 
     private sealed class TerrainCover : XSharp.Engine.Entities.Entity

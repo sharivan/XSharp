@@ -9,6 +9,7 @@ public sealed class StageEffectArtTests
     [Theory]
     [InlineData("Objects/X2/MagneticScrap.bin", "27880CB76470E77693E242BE3A46333D40C9006850F2E7947C68E93728838DBF")]
     [InlineData("Objects/X3/VerticalLift.bin", "619A0BE73E2270FD246E8DE1A16F56C9849F25A554A190F1DE20301016A21F9C")]
+    [InlineData("Objects/X3/VileLift.bin", "7911E6C83E00B06885176F2553E6CBF4BE2FB1ED04BFEB880D66CE67066FCA91")]
     public void PackageContainsOriginalEffectData(string path, string expected)
     {
         using var stream = typeof(StageEffectArtTests).Assembly.GetManifestResourceStream(path);

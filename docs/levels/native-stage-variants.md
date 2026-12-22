@@ -1,0 +1,65 @@
+# Stage variants in LevelSandbox
+
+F8 lists 51 choices for the 41 packaged stages. Select the ordinary row
+to force the base route, or the adjacent row naming the progression
+condition to force the alternative. Both use the same checkpoints. Doppler
+II has two actual event stages, so it retains two files and two IDs. The
+selector displays 14 next to 11. Switching routes leaves inventory,
+ammunition and the chosen player profile alone.
+
+Loading a file without an override keeps automatic progression. A weapon
+with no remaining ammunition still counts as acquired. Save states retain
+explicit route choices in the file reference. Legacy file references load
+in automatic mode. Stage completion and checkpoint reloads reuse the
+current definition. The selector simulates stage prerequisites locally.
+It does not mark any other level as completed in a campaign.
+
+## USA ROM logic
+
+| Stage | Source | Observable change |
+| --- | --- | --- |
+| X1 02 Sting Chameleon | $80:BC72, $1F88 bit 6 | Launch Octopus unlocks the water route. Eight scene copies change 340 map cells. |
+| X1 04 Flame Mammoth | $80:BC72, $1F96 bit 6 | Chill Penguin changes 16 cells and the palette. Lava $33 resolves as solid per $84:9430, $84:9581 and $84:98A1. |
+| X1 06 Spark Mandrill | $80:BC72, $1F90 bit 6 | Storm Eagle changes 32 cells and the power palette. |
+| X3 01 Blast Hornet | $07:B03B, $1FC6 bit 6 | Gravity Beetle removes the Carry Arm encounter ($0F). |
+| X3 02 Blizzard Buffalo | $00:BE98, $1FC0 bit 6 | Volt Catfish selects directory 14, changing 154 cells and palette gates. |
+| X3 03 Gravity Beetle | $00:BE98, $1FBE bit 6 | Blast Hornet selects directory 15, changing 117 cells. |
+| X3 05 Volt Catfish | $07:E49B | The special downward elevator requires access to Vile. Other decks keep their own rules. |
+| X3 06 Crush Crawfish | $01:CDAD, $02:C411 | Patch 7 closes four floor cells at row 108 when access is unavailable. |
+| X3 09 Vile | $04:E054, $1FC0 bit 6 | Volt Catfish powers the two double-deck lifts. |
+| X3 10 Doppler I | $3A:FA55, $06:E0A1, $05:E739 | Both Bit and Byte destroyed selects patches 7 and 8, changing 42 cells. The lower room uses $45 and the upper room $5A. |
+| X3 11 / 14 Doppler II | $00:C4E9, $00:BD0D, $00:BE98 | Vile destroyed selects 11 (Volt Kurageil). Vile alive selects 14 (Vile Mk-II) with layout directory 16 for both layers. |
+
+The X1 copy addresses are offsets into $7E:E800 with a 32-scene pitch,
+even for Mandrill's packed width of 31. The exporter reads the expanded
+scene cell IDs and retains the source ID with each replacement so an
+authored edit can take precedence.
+
+X3 checks two through seven acquired stage weapons and both $1FD8 bits
+$30 clear for access. Bit and Byte require the low nibble equal to $0F.
+Individual event flags in a future campaign still require campaign
+progress tracking. The Doppler I gate uses the live $3A:FA48 trampoline
+at $00:F7A2. The similar routine at $04:FF29 references different data.
+
+The Vile lift keeps the event column for proximity checks, then reads
+the shaft X from $06:C532. Deck centers are at +28 and -30, each with
+half extents 32 by 6. A continuous boarding delay of 96 updates starts a
+one-way ascent at $0180 subpixels per update. The controller tests the
+integer 826-pixel distance before moving again. The build reads the
+supplied X3 graphics $62, palette $011A, assembly $72 and four OBJ poses.
+The extra effect $16 and exact frame timing of the complete encounter
+still need comparison with a live reference.
+
+## Regeneration and validation
+
+Run `python tools/levels/regenerate_levels.py` to regenerate packages and
+editable projects. The selector labels come from `tools/levels/native-levels.json`.
+The script verifies the normalized variant data before publishing. The
+managed tests compare changed cells, both routes, saved references,
+original graphics bytes, lift contact and state transitions. The Windows
+selector smoke covers F8 loading with the installed packages.
+
+Route selection and placement gating do not supply missing boss controllers.
+The Doppler fights, complete campaign event history, and parity of all
+enemy, lighting, water and animation states remain separate work. No
+whole-movie parity is asserted by these tests.

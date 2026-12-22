@@ -4,13 +4,20 @@ using System.Text.Json;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.LevelSandbox;
+using XSharp.Engine.Levels;
+using XSharp.Engine.Collision;
 
 internal static class SandboxSelectionSmoke
 {
     internal static int Run(Form owner, BaseEngine engine, string assetDirectory)
     {
         var catalog = new SandboxLevelCatalog(assetDirectory);
-        Require(catalog.Levels.Count == 41, "The selector did not list all 41 installed packages.");
+        Require(catalog.Levels.Count == 51 && catalog.Levels.Select(l => l.Path).Distinct().Count() == 41,
+            "The selector must expose ten additional choices over the 41 installed packages.");
+        foreach (var pair in catalog.Levels.GroupBy(l => l.Path).Where(p => p.Count() > 1))
+            Require(pair.Count() == 2 && pair.First().Variant == StageVariant.Original &&
+                pair.Last().Variant != StageVariant.Original && pair.Last().Label != pair.First().Label &&
+                catalog.Find(pair.Key, pair.Last().Variant) == pair.Last(), "Variant lookup lost a route.");
         foreach (var level in catalog.Levels)
         {
             if (level.Game == OriginalGame.X2 && level.Stage == 12)
@@ -27,6 +34,7 @@ internal static class SandboxSelectionSmoke
             "08: Dinosaur Tank Stage (Wheel Gator)", "Wrong X2 title for stage 08.");
         Require(catalog.Levels.Single(l => l.Game == OriginalGame.X3 && l.Stage == 8).ToString() ==
             "08: Safari Park Stage (Neon Tiger)", "Wrong X3 title for stage 08.");
+        int selectableRoutes = catalog.Levels.Count;
         TestExternalPackage(catalog);
         using var selector = new SandboxLevelSelector(owner, assetDirectory);
         var systemMenu = GetSystemMenu(owner.Handle, false);
@@ -80,6 +88,39 @@ internal static class SandboxSelectionSmoke
             themes.Clear();
         }
 
+        bool HasLava()
+        {
+            var layout = engine.World.ForegroundLayout;
+            for (int id = 0; layout.GetMapByID(id) is { } map; id++)
+                if (map.CollisionData == CollisionData.LAVA) return true;
+            return false;
+        }
+        var weapons = originalSession.WeaponEnergy.ToArray();
+        SelectStage(owner, OriginalGame.X1, 4, 0, StageVariant.PenguinDefeated);
+        Require(engine.CurrentStageVariant == StageVariant.PenguinDefeated && !HasLava(), "Mammoth lava did not freeze.");
+        UseDialog(owner, false, dialog =>
+        {
+            Require(Control<ComboBox>(dialog, "levelBox").SelectedItem is SandboxLevel { Variant: StageVariant.PenguinDefeated },
+                "Reopening the selector lost the variant.");
+            dialog.DialogResult = DialogResult.Cancel;
+        });
+        SelectStage(owner, OriginalGame.X1, 4, 0, StageVariant.Original);
+        Require(engine.CurrentStageVariant == StageVariant.Original && HasLava() &&
+            originalSession.WeaponEnergy.SequenceEqual(weapons), "Switching variants mutated weapons or retained frozen lava.");
+        foreach (var level in catalog.Levels.Where(l => l.Game == OriginalGame.X3 &&
+            (l.Variant != StageVariant.Automatic || l.Stage is 11 or 14)))
+        {
+            SelectStage(owner, level.Game, level.Stage, 0, level.Variant);
+            Require(engine.CurrentStage == level.Stage && engine.CurrentStageVariant == level.Variant,
+                $"Failed to load {level.Label}.");
+            if (level.Stage == 1)
+                Require(engine.Entities.Any(e => e?.GetType().Name == "CarryArm") == (level.Variant == StageVariant.Original),
+                    "The Carry Arm encounter did not follow Gravity Beetle progress.");
+            if (level.Stage == 9)
+                Require(engine.Entities.OfType<XSharp.Engine.Entities.Objects.VileLift>().Count() == 2,
+                    "Missing fortress elevators.");
+        }
+        themes.Clear();
         SelectStage(owner, OriginalGame.X1, 12, 0);
         CheckTheme(OriginalGame.X1, 0x1D);
         SelectStage(owner, OriginalGame.X2, 2, 1);
@@ -116,6 +157,7 @@ internal static class SandboxSelectionSmoke
         {
             levelSelector = true,
             installedLevels = 41,
+            selectableRoutes,
             externalPackage = true,
             cancelledWithoutAdvancing = true,
             switchedGames = true,
@@ -165,13 +207,13 @@ internal static class SandboxSelectionSmoke
         }
     }
 
-    private static void SelectStage(Form owner, OriginalGame game, ushort stageId, ushort checkpoint)
+    private static void SelectStage(Form owner, OriginalGame game, ushort stageId, ushort checkpoint, StageVariant variant = StageVariant.Automatic)
     {
         UseDialog(owner, byShortcut: false, dialog =>
         {
             Control<ComboBox>(dialog, "gameBox").SelectedItem = game;
             var levels = Control<ComboBox>(dialog, "levelBox");
-            levels.SelectedItem = levels.Items.OfType<SandboxLevel>().Single(level => level.Stage == stageId);
+            levels.SelectedItem = levels.Items.OfType<SandboxLevel>().Single(level => level.Stage == stageId && level.Variant == variant);
             Control<ComboBox>(dialog, "checkpointBox").SelectedItem = checkpoint;
             Control<Button>(dialog, "loadButton").PerformClick();
             Require(dialog.DialogResult == DialogResult.OK, Control<Label>(dialog, "statusLabel").Text);

@@ -17,15 +17,18 @@
         Func<int,int> pointer = a => BitConverter.ToInt32(rom, offset(a)) & 0xFFFFFF;
         using (var data = new MemoryStream())
         {
-            // GFX $3A (X2) and $3F (X3) use compressed 4bpp tiles.
-            bool lift = Game == "X3";
+            // GFX $3A (X2), $3F and $62 (X3) use compressed 4bpp tiles.
+            bool fortress = Game == "VileLift";
+            bool lift = Game == "X3" || fortress;
+            int palette = fortress ? 0x11A : 0x9C;
+            int gfx = fortress ? 0x62 : 0x3F;
             Func<int,int> word = a => BitConverter.ToUInt16(rom, offset(a));
-            int program = 0x060000 | word(lift ? 0x068180 + 0x9C : 0x06817A + 0x9A);
+            int program = 0x060000 | word(lift ? 0x068180 + palette : 0x06817A + 0x9A);
             int colors = (lift ? 0x0C0000 : 0x050000) | word(program + 1);
             data.Write(rom, offset(colors), 32);
 
-            int cursor = offset(pointer((lift ? 0x06F86B : 0x06FB21) + 2));
-            var tiles = new byte[lift ? 928 : 256];
+            int cursor = offset(pointer((lift ? 0x06F730 + 5 * gfx : 0x06FB21) + 2));
+            var tiles = new byte[fortress ? 1024 : lift ? 928 : 256];
             int pos = 0;
             while (pos < tiles.Length)
             {
@@ -44,14 +47,15 @@
                 }
             }
             data.Write(tiles, 0, tiles.Length);
-            int table = pointer(0x0D8000 + 3 * (lift ? 0x41 : 0x3B));
-            for (int i = 0; i < (lift ? 9 : 3); i++)
+            int table = pointer(0x0D8000 + 3 * (fortress ? 0x72 : lift ? 0x41 : 0x3B));
+            for (int i = 0; i < (fortress ? 4 : lift ? 9 : 3); i++)
             {
                 int at = offset(pointer(table + 3 * i));
                 data.Write(rom, at, 1 + rom[at] * 4);
             }
             var payload = data.ToArray();
-            string expected = lift
+            string expected = fortress ? "7911E6C83E00B06885176F2553E6CBF4BE2FB1ED04BFEB880D66CE67066FCA91"
+                : lift
                 ? "619A0BE73E2270FD246E8DE1A16F56C9849F25A554A190F1DE20301016A21F9C"
                 : "27880CB76470E77693E242BE3A46333D40C9006850F2E7947C68E93728838DBF";
             using (var sha = SHA256.Create())
@@ -64,12 +68,15 @@
     </Task>
   </UsingTask>
   <ItemGroup>
+    <StageEffectGame Update="VileLift" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="VileLift" />
     <StageEffectGame Update="X2" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="MagneticScrap" />
     <StageEffectGame Update="X3" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="VerticalLift" />
+    <StageEffectGame Update="X2" Package="X2" />
+    <StageEffectGame Update="X3;VileLift" Package="X3" />
   </ItemGroup>
   <Target Name="IncludeStageEffects" BeforeTargets="PrepareForBuild" DependsOnTargets="ReadStageEffects">
     <ItemGroup>
-      <EmbeddedResource Include="$(IntermediateOutputPath)%(StageEffectGame.Object).bin" LogicalName="Objects/%(StageEffectGame.Identity)/%(StageEffectGame.Object).bin" />
+      <EmbeddedResource Include="$(IntermediateOutputPath)%(StageEffectGame.Object).bin" LogicalName="Objects/%(StageEffectGame.Package)/%(StageEffectGame.Object).bin" />
       <FileWrites Include="$(IntermediateOutputPath)%(StageEffectGame.Object).bin" />
     </ItemGroup>
   </Target>

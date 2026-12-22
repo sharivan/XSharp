@@ -44,6 +44,47 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(64, lift.Hitbox.Width.Floor());
     }
 
+    [Theory]
+    [InlineData(0, 1104, 1696, 1152, false)]
+    [InlineData(0, 1104, 1696, 1152, true)]
+    [InlineData(1, 3664, 1184, 3712, true)]
+    public void VileLiftChecksPowerBoardingAndUpperStop(int shaft, int x, int y, int center, bool powered)
+    {
+        PrepareTerrainGroup(false, 0);
+        PrepareFacingSprite<VileLift>(nameof(VileLift), "Original", 4);
+        typeof(BaseEngine).GetProperty("CurrentStage")!.SetValue(engine, (ushort)9);
+        var route = powered ? XSharp.Engine.Levels.StageVariant.CatfishDefeated : XSharp.Engine.Levels.StageVariant.Original;
+        typeof(BaseEngine).GetProperty("CurrentLevelDefinition")!.SetValue(engine, XSharp.Engine.Levels.LevelDefinition.FromFile("09.xlevel", route));
+        var lift = Assert.IsType<VileLift>(engine.AddObjectEvent(0x31, (ushort)shaft, new Vector(x, y)));
+        lift.Spawn();
+        FinishSpawn(lift);
+        Assert.Equal(center, lift.Origin.X.Floor());
+        if (!powered)
+        {
+            for (int i = 0; i < 200; i++) lift.Advance(true);
+            Assert.Equal(VileLift.Phase.Unpowered, lift.State);
+            Assert.Equal(0, lift.Image);
+            Assert.Equal(y, lift.Origin.Y.Floor());
+            return;
+        }
+        lift.Advance(true);
+        for (int i = 0; i < 10; i++) lift.Advance(true);
+        Assert.Equal(1, lift.Image);
+        lift.Advance(false);
+        Assert.Equal(VileLift.Phase.Waiting, lift.State);
+        lift.Advance(true);
+        for (int i = 0; i < 95; i++) lift.Advance(true);
+        Assert.Equal(VileLift.Phase.Starting, lift.State);
+        lift.Advance(true);
+        Assert.Equal(VileLift.Phase.Rising, lift.State);
+        Assert.Equal(y, lift.Origin.Y.Floor());
+        for (int i = 0; i < 551; i++) lift.Advance(false);
+        Assert.Equal(y - 827, lift.Origin.Y.Floor());
+        lift.Advance(false);
+        Assert.Equal(VileLift.Phase.Stopped, lift.State);
+        Assert.Equal(0, lift.Image);
+    }
+
     private static byte[] LiftRam()
     {
         // Catfish opening, sample 542. The other lift at X=1224 is 1272 pixels higher.

@@ -103,7 +103,7 @@ public sealed class PaletteAnimation : LogicalEntity
         base.OnSpawn();
         if (!string.IsNullOrWhiteSpace(AlternateProgram))
         {
-            bool acquired = Engine.GameManager?.Context.WeaponEnergy.ContainsKey(AlternateWeapon) == true;
+            bool acquired = Engine.HasStageWeapon(AlternateWeapon);
             data = Engine.LevelPalettePrograms[acquired ? AlternateProgram : Program];
         }
         KillOnOffscreen = false;
@@ -117,9 +117,8 @@ public sealed class PaletteAnimation : LogicalEntity
     protected override void OnPostSpawn()
     {
         base.OnPostSpawn();
-        var inventory = Engine.GameManager?.Context.WeaponEnergy;
-        if ((!string.IsNullOrWhiteSpace(RequiredWeapon) && inventory?.ContainsKey(RequiredWeapon) != true) ||
-            (!string.IsNullOrWhiteSpace(ExcludedWeapon) && inventory?.ContainsKey(ExcludedWeapon) == true))
+        if ((!string.IsNullOrWhiteSpace(RequiredWeapon) && !Engine.HasStageWeapon(RequiredWeapon)) ||
+            (!string.IsNullOrWhiteSpace(ExcludedWeapon) && Engine.HasStageWeapon(ExcludedWeapon)))
         {
             // $02:D902 consumes this placement until the next level load.
             Respawnable = false;

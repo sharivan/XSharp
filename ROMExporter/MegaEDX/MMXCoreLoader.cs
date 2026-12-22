@@ -269,6 +269,60 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
 
     internal object[] ForegroundVariants()
     {
+        if (Type == 0 && Level is 2 or 4 or 6)
+        {
+            // $80:BC72 copies bytes (or pairs) in the expanded 32-column
+            // scene buffer. Mandrill has only 31 columns in the source.
+            (int Source, int Target, int Count)[] copies = Level switch
+            {
+                2 => [(0xA0, 0x64, 4), (0xA4, 0x41, 4)],
+                4 => [(0x60, 0x40, 1)],
+                _ => [(0x80, 0x60, 1)]
+            };
+            int Scene(int offset) => sceneLayout[(offset >> 5) * levelWidth + (offset & 31)];
+            var writes = new List<object>();
+            foreach (var (source, target, count) in copies)
+                for (int n = 0; n < count; n++)
+                    for (int cell = 0; cell < 256; cell++)
+                    {
+                        int from = mapping[Scene(target + n) * 256 + cell];
+                        int to = mapping[Scene(source + n) * 256 + cell];
+                        if (from == to) continue;
+                        int col = ((target + n) & 31) * 16 + cell % 16;
+                        int row = ((target + n) >> 5) * 16 + cell / 16;
+                        writes.Add(new { col, row, from, to });
+                    }
+            return [new { weapon = Level == 2 ? "homing_torpedo" : PaletteWeapon, tilemap = "ForegroundTilemap", changes = writes }];
+        }
+        if (Type == 2 && Level is 6 or 10)
+        {
+            var writes = new List<object>();
+            // $01:CDAD seals the Crawfish passage. $3A:FA55 opens the upper
+            // Doppler route and closes the lower one using $06:E0A1..AA.
+            if (Level == 6)
+                AppendPatch(7, 0xC68, 0x6C8);
+            else
+            {
+                int routes = (int)Snes2pc(0x06E0A1);
+                for (int i = 0; i < 2; i++)
+                    AppendPatch(rom[routes + i], ReadWord(routes + 2 + i * 4) - 16, ReadWord(routes + 4 + i * 4) - 32);
+            }
+            string condition = Level == 6 ? "VileUnavailable" : "BitAndByteDestroyed";
+            return [new { condition, tilemap = "ForegroundTilemap", changes = writes }];
+
+            void AppendPatch(int selector, int left, int top)
+            {
+                int table = (int)Snes2pc(0x05E739);
+                int patch = (int)Snes2pc(0x050000 | ReadWord(table + ReadWord(table + 2 * Level) + 2 * selector));
+                foreach (var (x, y, to) in ForegroundCells(patch, left, top))
+                {
+                    int col = x >> 4, row = y >> 4;
+                    int scene = sceneLayout[(row >> 4) * levelWidth + (col >> 4)];
+                    int from = mapping[scene * 256 + (row & 15) * 16 + (col & 15)];
+                    writes.Add(new { col, row, from, to });
+                }
+            }
+        }
         // $00:BE98 substitutes foreground directory entries 14 and 15.
         if (Type != 2 || Level is not (2 or 3))
             return [];

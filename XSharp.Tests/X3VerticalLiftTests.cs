@@ -24,6 +24,18 @@ public class X3VerticalLiftTests
         Assert.Equal(144, EndpointDelay);
     }
 
+    [Theory]
+    [InlineData(-50, false)]
+    [InlineData(8, false)]
+    [InlineData(-44, true)]
+    [InlineData(14, true)]
+    public void VileLiftSupportsBothDecksAndRespectsWidth(int dy, bool dash)
+    {
+        Assert.Equal(Direction.DOWN, FortressContact(38, dy, dash).Side);
+        Assert.Equal(Direction.NONE, FortressContact(39, dy, dash).Side);
+        Assert.Equal(Direction.NONE, FortressContact(0, dy - 1, dash).Side);
+    }
+
     [Fact]
     public void OnlyTheSpecialLiftNeedsTwoThroughSevenWeaponsAndAnOpenRoute()
     {

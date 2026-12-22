@@ -39,10 +39,14 @@ public static class X3VerticalLiftControl
     public static (Direction Side, int X, int Y) VehicleContact(int dx, int dy, int halfWidth, bool piloted)
         => Resolve(dx, dy + (piloted ? -1 : 9), halfWidth, 15, piloted ? 33 : 23);
 
-    private static (Direction Side, int X, int Y) Resolve(int dx, int dy, int halfWidth, int width, int height)
+    // $06:C51E and $06:C528. Only one of the two decks can be in reach.
+    public static (Direction Side, int X, int Y) FortressContact(int dx, int dy, bool dash)
+        => Resolve(dx, dy - (dy >= 0 ? 28 : -30), 32, 6, dash ? 8 : 14, 6);
+
+    private static (Direction Side, int X, int Y) Resolve(int dx, int dy, int halfWidth, int width, int height, int halfHeight = 8)
     {
         int gapX = halfWidth + width - System.Math.Abs(dx);
-        int gapY = 8 + height - System.Math.Abs(dy);
+        int gapY = halfHeight + height - System.Math.Abs(dy);
         if (gapX < 0 || gapY < 0) return default;
         if (gapY >= 7)
         {

@@ -148,7 +148,7 @@ internal sealed class JsonLevelLoader
             ReadForegroundVariants(variants);
     }
 
-    private readonly List<(string Weapon, string Tilemap, int Col, int Row, int From, int To)> foregroundChanges = [];
+    private readonly List<(string Weapon, string Condition, string Tilemap, int Col, int Row, int From, int To)> foregroundChanges = [];
 
     private void ReadForegroundVariants(JsonElement variants)
     {
@@ -158,9 +158,12 @@ internal sealed class JsonLevelLoader
         int rows = layout.GetProperty("height").GetInt32() * (SCENE_SIZE / MAP_SIZE);
         foreach (var variant in variants.EnumerateArray())
         {
-            string weapon = variant.GetProperty("weapon").GetString();
+            string condition = variant.TryGetProperty("condition", out var gate) ? gate.GetString() : null;
+            string weapon = variant.TryGetProperty("weapon", out var key) ? key.GetString() : null;
             string tilemap = variant.GetProperty("tilemap").GetString();
-            if (string.IsNullOrWhiteSpace(weapon) || string.IsNullOrWhiteSpace(tilemap) ||
+            if ((condition == null ? string.IsNullOrWhiteSpace(weapon) :
+                weapon != null || condition is not ("VileUnavailable" or "BitAndByteDestroyed")) ||
+                string.IsNullOrWhiteSpace(tilemap) ||
                 !atlases["ForegroundLayout"].MapOffsets.ContainsKey(tilemap))
                 throw new System.IO.InvalidDataException("Invalid foreground variant weapon or tilemap.");
             int count = tilemaps[tilemap].GetProperty("maps").GetArrayLength();
@@ -172,7 +175,7 @@ internal sealed class JsonLevelLoader
                 if (col < 0 || col >= columns || row < 0 || row >= rows || !cells.Add((col, row)) ||
                     from < 0 || from >= count || to < 0 || to >= count)
                     throw new System.IO.InvalidDataException("Invalid foreground variant cell or map ID.");
-                foregroundChanges.Add((weapon, tilemap, col, row, from, to));
+                foregroundChanges.Add((weapon, condition, tilemap, col, row, from, to));
             }
         }
     }
@@ -181,7 +184,13 @@ internal sealed class JsonLevelLoader
     {
         foreach (var change in foregroundChanges)
         {
-            if (engine.GameManager?.Context.WeaponEnergy.ContainsKey(change.Weapon) != true)
+            bool active = change.Condition switch
+            {
+                "VileUnavailable" => !engine.VileStageAccessible(),
+                "BitAndByteDestroyed" => engine.BitAndByteDestroyed,
+                _ => engine.HasStageWeapon(change.Weapon)
+            };
+            if (!active)
                 continue;
             var layout = engine.World.ForegroundLayout;
             Vector position = new(change.Col * MAP_SIZE, change.Row * MAP_SIZE);
@@ -314,6 +323,9 @@ internal sealed class JsonLevelLoader
         {
             string name = definition.GetProperty("name").GetString();
             bool background = name == "BackgroundLayout";
+            // X1 $84:9430, $84:9581 and $84:98A1 route frozen lava to the solid handlers.
+            bool frozenLava = name == "ForegroundLayout" && Game == Content.OriginalGame.X1 && Stage == 4 &&
+                engine.HasStageWeapon("shotgun_ice");
             Layout layout;
             if (name == "ForegroundLayout") layout = engine.World.ForegroundLayout;
             else if (background) layout = engine.World.BackgroundLayout;
@@ -345,7 +357,8 @@ internal sealed class JsonLevelLoader
 
                 foreach (var source in tilemap.GetProperty("maps").EnumerateArray())
                 {
-                    var map = layout.AddMap((CollisionData) source.GetProperty("collision").GetByte());
+                    var collision = (CollisionData) source.GetProperty("collision").GetByte();
+                    var map = layout.AddMap(frozenLava && collision == CollisionData.LAVA ? CollisionData.SOLID : collision);
                     var cells = source.GetProperty("cells");
                     for (int row = 0; row < SIDE_TILES_PER_MAP; row++)
                         for (int col = 0; col < SIDE_TILES_PER_MAP; col++)
@@ -475,7 +488,7 @@ internal sealed class JsonLevelLoader
     {
         if (!graphics.TryGetValue(state, out var layers))
             throw new System.IO.InvalidDataException($"Unknown level resource state {state.Key}.");
-        if (paletteWeapon != null && engine.GameManager?.Context.WeaponEnergy.ContainsKey(paletteWeapon) == true)
+        if (paletteWeapon != null && engine.HasStageWeapon(paletteWeapon))
             layers = alternateGraphics[layers];
         if (layers == activeGraphics)
             return;

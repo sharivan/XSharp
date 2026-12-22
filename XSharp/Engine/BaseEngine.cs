@@ -3838,9 +3838,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             {
                 LoadLevel(GameManager?.ResolveLevel(romPath[13..]) ?? throw new InvalidDataException("A registered game manager is required to restore an embedded level asset."), point);
             }
-            else if (romPath.StartsWith("xsharp-level:", StringComparison.Ordinal))
+            else if (romPath.StartsWith("xsharp-level:", StringComparison.Ordinal) ||
+                     romPath.StartsWith("xsharp-variant:", StringComparison.Ordinal))
             {
-                LoadLevelPackage(romPath[13..], point);
+                LoadLevel(Levels.LevelDefinition.FromFileState(romPath), point);
             }
             else if (ROMPath != romPath || customLevel != null)
             {
@@ -4307,7 +4308,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             serializer.WriteString(GameManager != null ? "xsharp-state:session-v3" : CombatStateHeader, false);
             if (GameManager != null)
                 serializer.WriteString(GameManager.CaptureState(), false);
-            serializer.WriteString(customLevel != null ? customLevelPath != null ? "xsharp-level:" + customLevelPath : "xsharp-asset:" + CurrentLevelDefinition.Id : ROMPath, false);
+            serializer.WriteString(customLevel != null ? customLevelPath != null ? CurrentLevelDefinition.FileStateReference : "xsharp-asset:" + CurrentLevelDefinition.Id : ROMPath, false);
             serializer.WriteUShort(CurrentStage);
             serializer.WriteUShort(customLevel != null ? CurrentCheckpoint?.Point ?? customCheckpoint : mmx.Point);
             serializer.WriteInt(customLevel != null ? CurrentResourceState.ObjectTile : mmx.ObjLoad);
@@ -4680,6 +4681,14 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         return Entities.GetReferenceTo(trigger);
     }
 
+    private VileLift AddVileLift(Vector origin, int shaft)
+    {
+        // $06:C532 replaces the event X coordinate with the center of the shaft.
+        VileLift lift = Entities.Create<VileLift>(new { Origin = origin, ShaftCenter = shaft == 0 ? 1152 : 3712 });
+        lift.Place();
+        return lift;
+    }
+
     private VerticalLift AddVerticalLift(Vector origin, ushort placement)
     {
         int route = placement & 0x7F;
@@ -4728,6 +4737,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 0x1E when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddMadPecker(subid, origin),
                 0x20 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddAmenhopper(subid, origin),
                 0x22 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddBeeBlader(subid, origin),
+                0x31 when CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && CurrentStage == 9 && subid < 2
+                    => AddVileLift(origin, subid),
                 0x26 when CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && XSharp.Engine.Parity.X3VerticalLiftControl.IsPlacement(subid)
                     => AddVerticalLift(origin, subid),
                 0x27 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddBallDeVoux(subid, origin),

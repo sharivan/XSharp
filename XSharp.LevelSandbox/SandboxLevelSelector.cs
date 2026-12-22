@@ -88,7 +88,7 @@ internal sealed class SandboxLevelSelector : NativeWindow, IDisposable
                 }
             }
             using var dialog = new LevelSelectionDialog(catalog, currentPath, engine.CurrentCheckpoint?.Point ?? 0,
-                (level, checkpoint) => LoadLevel(engine, level, checkpoint));
+                (level, checkpoint) => LoadLevel(engine, level, checkpoint), engine.CurrentStageVariant);
             if (status != null)
                 dialog.ShowStatus(status);
             dialog.ShowDialog(owner);
@@ -109,7 +109,7 @@ internal sealed class SandboxLevelSelector : NativeWindow, IDisposable
         bool paused = engine.Paused;
         try
         {
-            engine.LoadLevelPackage(level.Path, checkpoint);
+            engine.LoadLevel(XSharp.Engine.Levels.LevelDefinition.FromFile(level.Path, level.Variant), checkpoint);
         }
         catch
         {

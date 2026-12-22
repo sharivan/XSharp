@@ -93,11 +93,9 @@ public sealed class VerticalLift : Sprite, IPlayerSolidContactSource
         if (!RequiresProgress) return true;
         // $07:E49B requires the downward departure flag even after cooldown.
         if (Returning) return false;
-        int acquired = importedWeapons ?? 0;
-        if (importedWeapons == null)
-            for (int stage = 1; stage <= 8; stage++)
-                if (Engine.HasNativeStageExitWeapon(OriginalGame.X3, stage)) acquired++;
-        return X3VerticalLiftControl.CanStart(true, acquired, importedLock);
+        return importedWeapons is int acquired
+            ? X3VerticalLiftControl.CanStart(true, acquired, importedLock)
+            : Engine.VileStageAccessible();
     }
 
     public override FixedSingle GetGravity() => 0;

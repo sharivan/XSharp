@@ -34,14 +34,18 @@
       "game": "X1",
       "stage": 2,
       "asset": "X1/02.xlevel",
-      "sha256": "B4D093F3478FD1044AC3ED19919FA11E9B37CAAFD805458429C4C9BD05EF1AF1",
+      "sha256": "7E624E6EE073035756412BAC3B14F0207470679E03D0979A9A0021B58B922DFC",
       "sourceSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "checkpoints": 3,
       "resourceStates": 36,
       "distinctGraphics": 4,
       "nativeEvents": 75,
       "title": "Forest Stage",
-      "boss": "Sting Chameleon"
+      "boss": "Sting Chameleon",
+      "alternate": {
+        "variant": "OctopusDefeated",
+        "label": "Launch Octopus defeated"
+      }
     },
     {
       "id": "X1/03",
@@ -62,14 +66,18 @@
       "game": "X1",
       "stage": 4,
       "asset": "X1/04.xlevel",
-      "sha256": "C0575434F6ED08C5281F5F4AD1E8EB0BA5CC08DC69290FC2BDD208BB205609BC",
+      "sha256": "BF887345BD812D88B18BA51CFF30BB0AF6793920A588049BD2EE74B5AF77B974",
       "sourceSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "checkpoints": 3,
       "resourceStates": 30,
       "distinctGraphics": 2,
       "nativeEvents": 95,
       "title": "Factory Stage",
-      "boss": "Flame Mammoth"
+      "boss": "Flame Mammoth",
+      "alternate": {
+        "variant": "PenguinDefeated",
+        "label": "Chill Penguin defeated"
+      }
     },
     {
       "id": "X1/05",
@@ -90,14 +98,18 @@
       "game": "X1",
       "stage": 6,
       "asset": "X1/06.xlevel",
-      "sha256": "26D02EAB7106A26DCEB11D31D01C285DD82FB2825B3BA1EA624F3CAA75B471FC",
+      "sha256": "4B94E1B9E661FA8160C86A14367D93FEE1A06CFB39997B5298E4556707BC63DE",
       "sourceSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "checkpoints": 3,
       "resourceStates": 40,
       "distinctGraphics": 5,
       "nativeEvents": 95,
       "title": "Power Plant Stage",
-      "boss": "Spark Mandrill"
+      "boss": "Spark Mandrill",
+      "alternate": {
+        "variant": "EagleDefeated",
+        "label": "Storm Eagle defeated"
+      }
     },
     {
       "id": "X1/07",
@@ -390,7 +402,11 @@
       "distinctGraphics": 7,
       "nativeEvents": 125,
       "title": "Weapons Factory Stage",
-      "boss": "Blast Hornet"
+      "boss": "Blast Hornet",
+      "alternate": {
+        "variant": "BeetleDefeated",
+        "label": "Gravity Beetle defeated"
+      }
     },
     {
       "id": "X3/02",
@@ -404,7 +420,11 @@
       "distinctGraphics": 2,
       "nativeEvents": 125,
       "title": "Frozen Town Stage",
-      "boss": "Blizzard Buffalo"
+      "boss": "Blizzard Buffalo",
+      "alternate": {
+        "variant": "CatfishDefeated",
+        "label": "Volt Catfish defeated"
+      }
     },
     {
       "id": "X3/03",
@@ -418,7 +438,11 @@
       "distinctGraphics": 6,
       "nativeEvents": 130,
       "title": "Airborne Aircraft Carrier Stage",
-      "boss": "Gravity Beetle"
+      "boss": "Gravity Beetle",
+      "alternate": {
+        "variant": "HornetDefeated",
+        "label": "Blast Hornet defeated"
+      }
     },
     {
       "id": "X3/04",
@@ -446,21 +470,29 @@
       "distinctGraphics": 3,
       "nativeEvents": 151,
       "title": "Power Control Center Stage",
-      "boss": "Volt Catfish"
+      "boss": "Volt Catfish",
+      "alternate": {
+        "variant": "VileAccessible",
+        "label": "Vile Stage accessible"
+      }
     },
     {
       "id": "X3/06",
       "game": "X3",
       "stage": 6,
       "asset": "X3/06.xlevel",
-      "sha256": "D9B928BF892A8158625BD722C6F585E00222CAF5E1B27C3F2365CAFA02339C36",
+      "sha256": "5C496CB05F33BD6F9210649D2BF8138F842FCAE127B9DF2A86BCAF0F4E41F7FA",
       "sourceSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "checkpoints": 3,
       "resourceStates": 50,
       "distinctGraphics": 5,
       "nativeEvents": 128,
       "title": "Shipyard Stage",
-      "boss": "Crush Crawfish"
+      "boss": "Crush Crawfish",
+      "alternate": {
+        "variant": "VileAccessible",
+        "label": "Vile Stage accessible"
+      }
     },
     {
       "id": "X3/07",
@@ -502,21 +534,30 @@
       "distinctGraphics": 1,
       "nativeEvents": 73,
       "title": "Vile Stage",
-      "boss": "Vile Mk-II"
+      "boss": "Vile Mk-II",
+      "alternate": {
+        "variant": "CatfishDefeated",
+        "label": "Volt Catfish defeated"
+      }
     },
     {
       "id": "X3/10",
       "game": "X3",
       "stage": 10,
       "asset": "X3/10.xlevel",
-      "sha256": "28094C455ACE9504E7C9DBA8E9A8B74E753F87369596C6FF222F50DCBF143A8F",
+      "sha256": "0111DA90B935E5450275B4397B4FC6F82D9F2372E39D39BA94BC2CD7F10F4E1E",
       "sourceSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "checkpoints": 4,
       "resourceStates": 48,
       "distinctGraphics": 4,
       "nativeEvents": 129,
       "title": "Doppler Stage 1",
-      "boss": "Godkarmachine O Inary / Press Disposer"
+      "boss": "Godkarmachine O Inary",
+      "alternate": {
+        "variant": "BitAndByteDestroyed",
+        "label": "Bit and Byte destroyed",
+        "boss": "Press Disposer"
+      }
     },
     {
       "id": "X3/11",
@@ -529,7 +570,7 @@
       "resourceStates": 16,
       "distinctGraphics": 2,
       "nativeEvents": 92,
-      "title": "Doppler Stage 2",
+      "title": "Doppler Stage 2 - Vile destroyed",
       "boss": "Volt Kurageil"
     },
     {
@@ -565,13 +606,13 @@
       "game": "X3",
       "stage": 14,
       "asset": "X3/14.xlevel",
-      "sha256": "EC036CCA573F80B15687387FDC8994DC24B53239A46AAFD452967123B6757304",
+      "sha256": "20236AA0CDA1FA68949E0E65FA731D538A9A2604ED6C51CEAAC2A99E5F23B767",
       "sourceSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "checkpoints": 3,
       "resourceStates": 7,
       "distinctGraphics": 1,
       "nativeEvents": 91,
-      "title": "Doppler Stage 2 - Alternate",
+      "title": "Doppler Stage 2 - Vile alive",
       "boss": "Vile Mk-II"
     }
   ]

@@ -346,6 +346,8 @@ internal static class LevelEntityLoader
                 }
                 result.Add(engine =>
                 {
+                    if ((!sourceGame.HasValue || sourceGame == engine.CurrentGame) && !engine.StageObjectEnabled(id))
+                        return;
                     Entity actor;
                     if (sourceGame.HasValue)
                     {

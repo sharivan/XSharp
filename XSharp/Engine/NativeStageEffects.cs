@@ -33,6 +33,19 @@ public abstract partial class BaseEngine
         UploadObjectGroup(CreateSpriteSheet(MagneticScrap.Sheet, true, true), group);
     }
 
+    internal void PrecacheVileLift()
+    {
+        if (GetSpriteSheetByName(nameof(VileLift)) != null) return;
+        using var stream = OpenAssetForPrecache("Objects/X3/VileLift.bin");
+        using var reader = new BinaryReader(stream);
+        var colors = NativeObjectArt.ReadColors(reader);
+        var tiles = reader.ReadBytes(1024);
+        var frames = new NativeObjectArt.Frame[4];
+        for (int i = 0; i < frames.Length; i++)
+            frames[i] = NativeObjectArt.ReadFrame(reader, tiles, colors, 96, 96);
+        UploadObjectGroup(CreateSpriteSheet(nameof(VileLift), true, true), new("Original", frames));
+    }
+
     internal void PrecacheX3VerticalLift()
     {
         if (GetSpriteSheetByName(nameof(VerticalLift)) != null) return;

@@ -26,9 +26,29 @@ public class LevelDefinition
     }
     private LevelDefinition(string fullPath, bool normalized) : this("file:" + fullPath, () => File.OpenRead(fullPath))
         => FilePath = fullPath;
-    public static LevelDefinition FromFile(string path)
+    public StageVariant Variant { get; private init; }
+
+    public static LevelDefinition FromFile(string path) => FromFile(path, StageVariant.Automatic);
+
+    public static LevelDefinition FromFile(string path, StageVariant variant)
     {
-        return new(Path.GetFullPath(path), true);
+        if (!Enum.IsDefined(variant)) throw new ArgumentOutOfRangeException(nameof(variant));
+        return new(Path.GetFullPath(path), true) { Variant = variant };
+    }
+
+    internal string FileStateReference => Variant == StageVariant.Automatic
+        ? "xsharp-level:" + FilePath
+        : $"xsharp-variant:{Variant}:{FilePath}";
+
+    internal static LevelDefinition FromFileState(string reference)
+    {
+        if (reference.StartsWith("xsharp-level:", StringComparison.Ordinal))
+            return FromFile(reference[13..]);
+        var parts = reference.Split(':', 3);
+        if (parts.Length != 3 || parts[0] != "xsharp-variant" ||
+            !Enum.TryParse<StageVariant>(parts[1], out var variant) || !Enum.IsDefined(variant))
+            throw new InvalidDataException("Invalid stage variant in save state.");
+        return FromFile(parts[2], variant);
     }
 
     public static LevelDefinition FromResource(string id, Assembly assembly, string resourceName)

@@ -12,7 +12,7 @@ internal partial class LevelSelectionDialog : Form
         InitializeComponent();
     }
 
-    internal LevelSelectionDialog(SandboxLevelCatalog catalog, string? currentPath, ushort checkpoint, Action<SandboxLevel, ushort> load)
+    internal LevelSelectionDialog(SandboxLevelCatalog catalog, string? currentPath, ushort checkpoint, Action<SandboxLevel, ushort> load, XSharp.Engine.Levels.StageVariant variant = XSharp.Engine.Levels.StageVariant.Automatic)
         : this()
     {
         this.catalog = catalog;
@@ -26,7 +26,7 @@ internal partial class LevelSelectionDialog : Form
             ClientSize = new Size(System.Math.Min(Screen.FromControl(this).WorkingArea.Width - 32,
                 ClientSize.Width + extra), ClientSize.Height);
         levelBox.DropDownWidth = System.Math.Max(levelBox.Width, widest + SystemInformation.VerticalScrollBarWidth + 12);
-        var current = currentPath == null ? null : catalog.Find(currentPath);
+        var current = currentPath == null ? null : catalog.Find(currentPath, variant);
         gameBox.SelectedItem = current?.Game ?? OriginalGame.X1;
         if (current != null)
         {
@@ -42,7 +42,8 @@ internal partial class LevelSelectionDialog : Form
         if (catalog == null || gameBox.SelectedItem is not OriginalGame game)
             return;
         levelBox.Items.AddRange(catalog.Levels.Where(level => level.Game == game)
-            .OrderBy(level => level.Stage).ThenBy(level => level.Label, StringComparer.Ordinal)
+            .OrderBy(level => game == OriginalGame.X3 && level.Stage == 14 ? 11 : level.Stage)
+            .ThenBy(level => level.Stage).ThenBy(level => level.Variant).ThenBy(level => level.Label, StringComparer.Ordinal)
             .Cast<object>().ToArray());
         if (levelBox.Items.Count > 0)
             levelBox.SelectedIndex = 0;

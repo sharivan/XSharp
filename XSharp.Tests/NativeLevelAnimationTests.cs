@@ -472,6 +472,46 @@ public sealed class NativeLevelAnimationTests
             probe.Transfer(2, 2, 3, 0xF000, 0x800));
     }
 
+    [SupportedRomFact(0)]
+    public void InventoryLayoutExportsX1SceneReplacementsWithPaddedRows()
+    {
+        foreach (var (stage, weapon, count) in new[]
+        {
+            (2, "homing_torpedo", 340), (4, "shotgun_ice", 16), (6, "storm_tornado", 32)
+        })
+        {
+            var writer = new LevelWriter();
+            writer.Load(RomPath(0), stage);
+            using var stream = new MemoryStream();
+            writer.Save(stream, false);
+            stream.Position = 0;
+            using var archive = new ZipArchive(stream);
+            var entry = archive.GetEntry("layouts/variants.json");
+            Assert.NotNull(entry);
+            using var json = JsonDocument.Parse(entry.Open());
+            var variant = json.RootElement[0];
+            Assert.Equal(weapon, variant.GetProperty("weapon").GetString());
+            Assert.Equal(count, variant.GetProperty("changes").GetArrayLength());
+        }
+    }
+
+    [SupportedRomFact(2)]
+    public void DopplerAlternateUsesDirectorySixteenAndKeepsEventStageFourteen()
+    {
+        var writer = new LevelWriter();
+        writer.Load(RomPath(2), 14);
+        using var stream = new MemoryStream();
+        writer.Save(stream, false);
+        stream.Position = 0;
+        using var archive = new ZipArchive(stream);
+        using var layouts = JsonDocument.Parse(archive.GetEntry("layouts/layouts.json")!.Open());
+        Assert.Equal(21, layouts.RootElement[0].GetProperty("width").GetInt32());
+        Assert.Equal(10, layouts.RootElement[0].GetProperty("height").GetInt32());
+        using var events = JsonDocument.Parse(archive.GetEntry("events/native.json")!.Open());
+        Assert.Contains(events.RootElement.EnumerateArray(), e => e.GetProperty("type").GetInt32() == 3 &&
+            e.GetProperty("id").GetInt32() == 0x63);
+    }
+
     [SupportedRomFact(2)]
     public void InventoryLayoutExportsPlayerProgressChangesFromTheX3Directory()
     {

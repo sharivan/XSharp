@@ -231,10 +231,12 @@ public partial class MMXCoreLoader
     }
 
     // $84:8011 (X1) and $02:C411 (X3) share the same run encoding.
-    private string ForegroundWrites(int patch, int offsetX, int offsetY)
+    private string ForegroundWrites(int patch, int offsetX, int offsetY) =>
+        string.Join(";", ForegroundCells(patch, offsetX, offsetY).Select(cell => $"{cell.X},{cell.Y},{cell.Map}"));
+
+    private IEnumerable<(int X, int Y, int Map)> ForegroundCells(int patch, int offsetX, int offsetY)
     {
         if (rom[patch] != 1) throw new InvalidDataException("Expected a foreground patch.");
-        var writes = new List<string>();
         for (int run = patch + 1; (rom[run] & 127) != 0; run += 7)
         {
             int x = offsetX + (short)ReadWord(run + 1);
@@ -243,11 +245,10 @@ public partial class MMXCoreLoader
             int count = (rom[run] & 127) >> 1;
             for (int i = 0; i < count; i++)
             {
-                writes.Add($"{x},{y},{ReadWord(data + i * 2)}");
+                yield return (x, y, ReadWord(data + i * 2));
                 if ((rom[run] & 1) == 0) x += 16;
                 else y += 16;
             }
         }
-        return string.Join(";", writes);
     }
 }

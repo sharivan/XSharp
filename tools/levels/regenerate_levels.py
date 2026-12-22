@@ -53,9 +53,14 @@ def apply_hooks(entries, identity, config, repo=ROOT):
         module.apply(entries, repo)
 
 
-# Reviewed X3 directory substitutions at $00:BE98. Hash the decoded cells,
+# Hash the decoded X1 scene copies, X3 directory substitutions and Vile gate,
 # including both map IDs, so a stale importer cannot silently publish base geometry.
 FOREGROUND_VARIANTS = {
+    ("X3", 10): "da081ed100392f75cf69bd3bfd5f298e2cd3505bcc94c78ec589cf879413f765",
+    ("X1", 2): "a967e23f599987b007c53d83457a4c05c2d24633d697539a822441a1ac73ce03",
+    ("X1", 4): "25bd5e9fb5f878558a36a313a6ba2298f19b314a4f6498b4528b27be0ab659a7",
+    ("X1", 6): "6d467dd7c028843ecd18ecb53bdd49dead05d32ead04a3af531df8dd741aad80",
+    ("X3", 6): "799b4ac664a50d342a16c315eb5f9d4502aa6f4ae10f5f73d2e4ecc3604824a8",
     ("X3", 2): "423d0d2f450e31dceb29af8169bbb5ee7421308abd13e5d1eb02232bb15e6864",
     ("X3", 3): "48910a6e00f0413a80299ee22c1df99b887d790ea2c0e14803f2bf8d141cd38f",
 }
@@ -384,6 +389,10 @@ def refresh_catalog(data, replacements, stage_names=None):
             if stage_names is not None:
                 labels = stage_names[entry["id"]]
                 entry["title"] = labels["title"]
+                if "alternate" in labels:
+                    entry["alternate"] = labels["alternate"]
+                else:
+                    entry.pop("alternate", None)
                 if labels.get("boss"):
                     entry["boss"] = labels["boss"]
                 else:

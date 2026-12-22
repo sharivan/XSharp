@@ -203,6 +203,7 @@ class RegenerationTests(unittest.TestCase):
                 self.assertEqual(row["id"], f"{game}/{stage:02}")
                 self.assertTrue(row["title"].strip())
                 self.assertEqual(row["title"], names[row["id"]]["title"])
+                self.assertEqual(row.get("alternate"), names[row["id"]].get("alternate"))
                 if row["id"] == "X2/12":
                     self.assertNotIn("boss", row)
                     self.assertNotIn("boss", names[row["id"]])
@@ -238,20 +239,26 @@ class RegenerationTests(unittest.TestCase):
         self.assertEqual(result["levels"][0], {"id": "X1/08", "sha256": "hash", **labels["X1/08"]})
         self.assertEqual(result["levels"][1], {"id": "X2/08"})
 
-    def test_x3_foreground_variants_must_survive_conversion(self):
-        root = Path(__file__).resolve().parents[2] / "XSharp.LevelSandbox/Assets/Levels/X3"
-        for stage in (2, 3):
-            with zipfile.ZipFile(root / f"{stage:02}.xlevel") as archive:
+    @staticmethod
+    def add_variants(entries, game, stage):
+        if (game, stage) in tool.FOREGROUND_VARIANTS:
+            with zipfile.ZipFile(tool.ROOT / f"XSharp.LevelSandbox/Assets/Levels/{game}/{stage:02}.xlevel") as archive:
+                entries["layouts/variants.json"] = archive.read("layouts/variants.json")
+
+    def test_foreground_variants_must_survive_conversion(self):
+        root = tool.ROOT / "XSharp.LevelSandbox/Assets/Levels"
+        for game, stage in tool.FOREGROUND_VARIANTS:
+            with zipfile.ZipFile(root / game / f"{stage:02}.xlevel") as archive:
                 entries = {name: archive.read(name) for name in archive.namelist()}
-            tool.validate_identity(entries, "X3", stage)
+            tool.validate_identity(entries, game, stage)
             path = "layouts/variants.json"
             variants = json.loads(entries.pop(path))
             with self.assertRaisesRegex(ValueError, "foreground variant"):
-                tool.validate_identity(entries, "X3", stage)
+                tool.validate_identity(entries, game, stage)
             variants[0]["changes"][0]["to"] += 1
             entries[path] = json.dumps(variants).encode()
             with self.assertRaisesRegex(ValueError, "foreground variant"):
-                tool.validate_identity(entries, "X3", stage)
+                tool.validate_identity(entries, game, stage)
 
     def test_axemax_requires_native_column_policy_and_semantic_class(self):
         entries={"level.json":b'{"game":"X1","stageId":8,"id":"X1/08"}',"events/native.json":b'[{"type":3,"id":11,"subtype":0,"x":469,"y":1160}]',"entities/entities.json":b'[]'}
@@ -356,6 +363,7 @@ class RegenerationTests(unittest.TestCase):
             entries = {"level.json": json.dumps(dict(game="X1", stageId=stage, id=f"X1/{stage:02}")).encode(),
                        "events/native.json": json.dumps([dict(type=1, id=51, subtype=selector, x=16, y=32)]).encode(),
                        path: b"{}"}
+            self.add_variants(entries, "X1", stage)
             def validate():
                 entries["entities/entities.json"] = json.dumps(
                     [dict(ClassName="env_palette_animation", Properties=props)]).encode()
@@ -460,6 +468,7 @@ class RegenerationTests(unittest.TestCase):
         entries = {"level.json": b'{"game":"X1","stageId":2,"id":"X1/02"}',
                    "entities/entities.json": b'[]', "events/native.json": b'[]'}
         config = json.loads(tool.CONFIG.read_text())
+        self.add_variants(entries, "X1", 2)
         tool.apply_hooks(entries, "X1/02", config); expected = dict(entries)
         tool.apply_hooks(entries, "X1/02", config)
         self.assertEqual(expected, entries)
@@ -477,6 +486,7 @@ class RegenerationTests(unittest.TestCase):
                           "CameraTarget": {"x": source["cameraX"], "y": source["cameraY"]} if source["cameraX"] else None}
             def write():
                 entries["entities/entities.json"] = json.dumps([{"ClassName": "func_capsule_x1", "Properties": properties}]).encode()
+            self.add_variants(entries, "X1", stage)
             write(); tool.validate_identity(entries, "X1", stage)
             properties["origin"]["x"] += 1; write()
             with self.assertRaises(ValueError): tool.validate_identity(entries, "X1", stage)
@@ -582,6 +592,7 @@ class RegenerationTests(unittest.TestCase):
         properties = {"Sequence": "HyperChip", "origin": {"x": 3632, "y": 1682}, "CameraTarget": {"x": 3584, "y": 1536}}
         def write():
             entries["entities/entities.json"] = json.dumps([{"ClassName": "func_capsule_x3", "Properties": properties}]).encode()
+        self.add_variants(entries, "X3", 10)
         write(); tool.validate_identity(entries, "X3", 10)
         properties["Sequence"] = "ArmsChip"; write()
         with self.assertRaises(ValueError): tool.validate_identity(entries, "X3", 10)
