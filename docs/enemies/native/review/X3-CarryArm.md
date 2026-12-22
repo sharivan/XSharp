@@ -14,6 +14,21 @@ The supplied X3 revision `B226F7EC59283B05C1E276E2F433893F45027CAC` and the exis
 - `$04:F7DB..F8DA` selects assembly $2C for the payload, independently of the transport’s assembly $14. The existing CarryArm sheet contains the 48-by-48 frame addressed by selector 2 at `$3F:9727`. Static inspection counted 2,072 nontransparent pixels in that supplied frame. The projectile uses receiver 02 and 18 HP copied at `$07:9F28`. Its hitbox comes from `$06:D253`. It becomes vulnerable on release.
 - The two live payload references supply the occupancy bits. The third slot uses MetaCapsule with both CeilingMounted and SingleUse. The exit waits for live or pending X3 projectile $0A, distinguished from the transport by the projectile interface.
 
+## Shared projectile slots
+
+With original slots enabled, the payload and the [Meta Capsule spark](X3-MetaCapsule.md)
+compete for the same eight records. The transport consumes its entry roll at
+`$07:9FC4` before requesting projectile $0C at `$07:9F28`. A full pool
+suppresses the payload without marking a bay occupied. The next ordinary
+request comes 256 updates later. The transport and payload have independent
+fractions. The attachment at `$07:A21C` writes just the integer position
+and adds 42 to Y. The release of the payload returns its fractions to the pool.
+
+The exit gate at `$07:B417` checks active records of projectile type $0A.
+Mode 4 still counts until the spark releases its record. The arena regression
+checks both native and ordinary allocation, including the last spark after
+the two payloads and the single-use mount have gone.
+
 ## Integration and limits
 
 The stage binding and encounter use separate serialized placement keys. A manually supplied `CarryArmEncounter` retains the external request interface from the original candidate. Set `Disabled` before spawn, supply transition and child state before each update and consume `Request` afterwards. Reacquire the binding from the restored body after loading.

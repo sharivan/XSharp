@@ -380,10 +380,13 @@ public partial class CommonEnemyIntegrationTests
         Assert.False(fade.Fading);
     }
 
-    [Fact]
-    public void CarryArmStagesTwoVisiblePayloadsAndOneCeilingCapsuleBeforeUnlocking()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CarryArmStagesTwoVisiblePayloadsAndOneCeilingCapsuleBeforeUnlocking(bool nativeSlots)
     {
         var (arm, player) = SpawnCarryArmArena();
+        var slots = nativeSlots ? MetaCapsuleSlots() : null;
         var encounter = Assert.IsType<CarryArmEncounter>(arm.Encounter);
         engine.Camera.SetOrigin((0x1480, 0x580), false);
         TickCarryArm(arm, 241);
@@ -425,6 +428,13 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(CarryArmEncounter.CapsuleOrigin, capsule.Origin);
         TickCarryArm(capsule, 36);
         var spark = Assert.Single(engine.Entities.OfType<MetaCapsuleShot>());
+        if (nativeSlots)
+        {
+            Assert.Equal(5, slots!.FreeCount);
+            Assert.Equal(0x1398, spark.CameraEventSlotAddress);
+            CompleteSpawns();
+            TickCarryArm(spark);
+        }
         TickCarryArm(arm, 2400 - 649 + 1);
         Assert.Equal(CarryArmPhase.Deployed, encounter.Phase);
         Assert.Single(engine.Entities.OfType<MetaCapsule>());
@@ -436,7 +446,17 @@ public partial class CommonEnemyIntegrationTests
         TickCarryArm(arm);
         Assert.True(encounter.ExitProjectileActive);
         Assert.Equal(CarryArmPhase.Deployed, encounter.Phase);
-        spark.Kill();
+        if (nativeSlots)
+        {
+            TickCarryArm(spark);
+            TickCarryArm(arm);
+            Assert.True(encounter.ExitProjectileActive);
+            Assert.Equal(7, slots!.FreeCount);
+            TickCarryArm(spark);
+            Assert.Equal(8, slots.FreeCount);
+        }
+        else
+            spark.Kill();
         TickCarryArm(arm);
         Assert.False(encounter.ExitProjectileActive);
         Assert.Equal(CarryArmPhase.WaitForPlayer, encounter.Phase);

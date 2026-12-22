@@ -22,6 +22,171 @@ public partial class CommonEnemyIntegrationTests
         }
     }
 
+    private XSharp.Engine.Parity.ContentObjectSlotPool MetaCapsuleSlots()
+    {
+        var type = typeof(SnesObjectPoolController);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        engine.UseOriginalObjectSlots = true;
+        return SnesObjectPoolController.X3EnemyProjectiles(engine).Pool;
+    }
+
+    [Fact]
+    public void MetaCapsuleMissesTheShotAndSoundWhenAllEightRecordsAreBusy()
+    {
+        var body = PlaceMetaCapsule(3);
+        var pool = MetaCapsuleSlots();
+        for (int i = 0; i < 8; i++) Assert.True(pool.TryAllocate(2000 + i, out _));
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
+        AdvanceMetaCapsule(body, 36);
+        Assert.Empty(engine.Entities.OfType<MetaCapsuleShot>());
+        Assert.Empty(cues);
+        pool.Release(2000, (0, 0));
+        AdvanceMetaCapsule(body, 86);
+        Assert.True(body.MarkedToRemove);
+        Assert.Empty(engine.Entities.OfType<MetaCapsuleShot>());
+        Assert.Empty(cues);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(-1)]
+    public void MetaCapsuleSplitRespectsSlotOrderAndRetainedFractions(int copyOrder)
+    {
+        Floor();
+        var player = Target();
+        var body = PlaceMetaCapsule(1);
+        player.Origin = body.Origin + (0, 72);
+        var pool = MetaCapsuleSlots();
+        for (int i = 0; i < 8; i++) Assert.True(pool.TryAllocate(2000 + i, out _));
+        int parent = copyOrder < 0 ? 1 : 0;
+        pool.Release(2000 + parent, (0.25, 0));
+        AdvanceMetaCapsule(body, 36);
+        var shot = Assert.Single(engine.Entities.OfType<MetaCapsuleShot>());
+        Assert.Equal(-100 + parent, shot.ControllerPriority);
+        Assert.Equal(new Vector(100.25, 108), shot.Origin);
+        Assert.False(pool.HasFree);
+        CompleteSpawns();
+        AdvanceMetaCapsule(shot);
+        Assert.Equal(30, shot.Remaining);
+        Assert.Equal(20, shot.CurrentAnimation.CurrentFrame);
+        Assert.False(shot.Visible);
+        // Selector 7 at $3F:96DD advances before the first submission.
+        foreach (int pose in new[] { 20, 21, 21, 20, 20, 22, 22, 20 })
+        {
+            AdvanceMetaCapsule(shot);
+            Assert.True(shot.Visible);
+            Assert.Equal(pose, shot.CurrentAnimation.CurrentFrame);
+        }
+        AdvanceMetaCapsule(shot, 21);
+        Assert.Equal(1, shot.Remaining);
+        AdvanceMetaCapsule(shot);
+        Assert.Equal(119, shot.Remaining);
+        Assert.Equal(new Vector(0, 2), shot.Velocity);
+        if (copyOrder != 0) pool.Release(2001 - parent, (0.75, 0));
+        for (int i = 0; i < 48 && shot.Velocity.X == 0; i++)
+            AdvanceMetaCapsule(shot);
+        Assert.Equal(new Vector(2, 0), shot.Velocity);
+        Assert.False(pool.HasFree);
+        if (copyOrder == 0)
+        {
+            pool.Release(2001, (0, 0));
+            AdvanceMetaCapsule(shot, 2);
+            Assert.Single(engine.Entities.OfType<MetaCapsuleShot>());
+            return;
+        }
+        var copy = Assert.Single(engine.Entities.OfType<MetaCapsuleShot>(), other => other != shot);
+        Assert.Equal(-100 + parent + copyOrder, copy.ControllerPriority);
+        Assert.True(copy.InitializeInCurrentUpdate);
+        CompleteSpawns();
+        var initial = copy.Origin;
+        Assert.Equal(new Vector(100.75, shot.Origin.Y), initial);
+        Assert.Equal(new Vector(-2, 0), copy.Velocity);
+        Assert.True(copy.Visible);
+        Assert.Equal(20, copy.CurrentAnimation.CurrentFrame);
+        int time = shot.Remaining + 1;
+        Assert.Equal(time, copy.Remaining);
+        if (copyOrder < 0)
+        {
+            AdvanceMetaCapsule(copy);
+            Assert.Equal(initial, copy.Origin);
+            Assert.Equal(time, copy.Remaining);
+        }
+        AdvanceMetaCapsule(copy);
+        Assert.Equal(initial - (2, 0), copy.Origin);
+        Assert.Equal(time - 1, copy.Remaining);
+        AdvanceMetaCapsule(copy);
+        Assert.Equal(21, copy.CurrentAnimation.CurrentFrame);
+        copy.Kill();
+        Assert.True(pool.TryAllocate(2010, out var reuse));
+        Assert.Equal(0x1318 + 64 * (1 - parent), reuse.Address);
+        Assert.Equal(192, reuse.FractionX);
+    }
+
+    [Fact]
+    public void CarryArmPayloadConsumesTheLastSparkSlotAndKeepsItsOwnFractions()
+    {
+        var (arm, _) = SpawnCarryArmArena();
+        var pool = MetaCapsuleSlots();
+        for (int i = 0; i < 8; i++) Assert.True(pool.TryAllocate(2000 + i, out _));
+        engine.Camera.SetOrigin((0x1480, 0x580), false);
+        TickCarryArm(arm, 241);
+        int draws = 0;
+        engine.RNG.Advanced += (_, _) => draws++;
+        TickCarryArm(arm, 137);
+        Assert.Equal(1, draws);
+        Assert.Empty(engine.Entities.OfType<CarryArmPayload>());
+        pool.Release(2007, (0.75, 0.25));
+        TickCarryArm(arm, 255);
+        Assert.Empty(engine.Entities.OfType<CarryArmPayload>());
+        TickCarryArm(arm);
+        Assert.Equal(2, draws);
+        var payload = Assert.Single(engine.Entities.OfType<CarryArmPayload>());
+        Assert.False(payload.SecondBay);
+        Assert.Equal(0x14D8, payload.CameraEventSlotAddress);
+        Assert.Equal(-93, payload.ControllerPriority);
+        Assert.False(pool.HasFree);
+        CompleteSpawns();
+        TickCarryArm(payload, 420);
+        Assert.True(payload.Released);
+        Assert.Equal(new Vector(0x14B0 + 0.75, 0x588 + 0.25), payload.Origin);
+        payload.Kill();
+        Assert.True(pool.TryAllocate(2010, out var freed));
+        Assert.Equal(0x14D8, freed.Address);
+        Assert.Equal(192, freed.FractionX);
+        Assert.Equal(64, freed.FractionY);
+    }
+
+    [Fact]
+    public void MetaCapsuleKeepsTheLastRecordUntilTheRetirementPass()
+    {
+        Floor();
+        var player = Target();
+        var body = PlaceMetaCapsule(0);
+        var pool = MetaCapsuleSlots();
+        for (int i = 0; i < 7; i++) Assert.True(pool.TryAllocate(2000 + i, out _));
+        player.Origin = body.Origin + (100, -8);
+        AdvanceMetaCapsule(body, 36);
+        var shot = Assert.Single(engine.Entities.OfType<MetaCapsuleShot>());
+        shot.KillOnOffscreen = false;
+        CompleteSpawns();
+        engine.Camera.SetOrigin((256, 128), false);
+        AdvanceMetaCapsule(shot, 1 + 30 + 118);
+        Assert.Equal(1, shot.Remaining);
+        Assert.False(shot.Visible);
+        AdvanceMetaCapsule(shot);
+        Assert.Equal(0, shot.Remaining);
+        Assert.True(shot.Visible);
+        Assert.False(shot.MarkedToRemove);
+        Assert.False(pool.HasFree);
+        var end = shot.Origin;
+        AdvanceMetaCapsule(shot);
+        Assert.True(shot.MarkedToRemove);
+        Assert.Equal(end, shot.Origin);
+        Assert.Equal(1, pool.FreeCount);
+    }
+
     private MetaCapsule PlaceMetaCapsule(ushort variant)
     {
         var data = Prepare(typeof(MetaCapsule));

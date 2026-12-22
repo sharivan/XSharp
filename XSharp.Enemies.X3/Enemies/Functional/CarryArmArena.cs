@@ -102,16 +102,20 @@ public sealed partial class CarryArm
                 arena.Scripted = false;
                 break;
             case CarryArmRequest.SpawnCarrier:
-                if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8 ||
-                    !Engine.Entities.TryCreate<CarryArmPayload>(out var payload))
+                // $07:9FA4 chooses the transport X before $07:9F28 tries the
+                // projectile pool. A failed reservation still consumes this roll.
+                var pool = SnesObjectPoolController.X3EnemyProjectiles(Engine);
+                if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8) return;
+                int startX = Engine.Camera.Left.Floor() + (Engine.RNG.NextValue() & 255);
+                if (pool is { Pool.HasFree: false } || !Engine.Entities.TryCreate<CarryArmPayload>(out var payload))
                     return;
                 var child = payload.Target;
                 child.Owner = Engine.Entities.GetReferenceTo(this);
                 child.SecondBay = encounter.FirstPayloadActive;
                 // $07:9FA4..9FFA and $07:A113/A20C. The attachment is 24
                 // pixels below the carrier. The payload adds another 42.
-                child.Origin = (Engine.Camera.Left.Floor() + (Engine.RNG.NextValue() & 255),
-                    Engine.Camera.Top.Floor() - 96 + CarryArmPayload.Offset);
+                child.Origin = (startX, Engine.Camera.Top.Floor() - 96 + CarryArmPayload.Offset);
+                pool?.ReserveX3Projectile(child);
                 if (child.SecondBay) arena.Second = payload;
                 else arena.First = payload;
                 child.Spawn();

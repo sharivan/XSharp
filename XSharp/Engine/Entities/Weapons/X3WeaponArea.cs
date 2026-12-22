@@ -8,7 +8,7 @@ public static class X3WeaponArea
     public static bool Contains(Vector origin, Camera camera, int margin = 32) =>
         camera == null || Contains(origin, camera.LeftTop, camera.Width.Floor(), camera.Height.Floor(), margin);
 
-    internal static bool Contains(Vector origin, Vector camera, int width, int height, int margin = 32)
+    public static bool Contains(Vector origin, Vector camera, int width, int height, int margin = 32)
     {
         int x = origin.X.Floor() - camera.X.Floor();
         int y = origin.Y.Floor() - camera.Y.Floor();

@@ -25,6 +25,7 @@ public sealed class CarryArmPayload : ContentEnemy, INativeProjectileContact
     public override int ControllerAge => (int) FrameCounter;
     public OriginalGame ProjectileGame => OriginalGame.X3;
     public byte NativeProjectileId => 0x0C;
+    public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
     public EntityReference<CarryArm> Owner { get; set; }
     public bool SecondBay { get; set; }
     public bool Released => phase == Delivery.Released;
@@ -54,7 +55,7 @@ public sealed class CarryArmPayload : ContentEnemy, INativeProjectileContact
         HitResponse = HitResponse.IGNORE;
         SetCurrentAnimationByName("Original", 2);
         Animating = false;
-        carrier = Origin - (0, Offset);
+        carrier = Origin.RoundToFloor() - (0, Offset);
         int sector = NativeAim32.SelectX1((ushort) carrier.X.Floor(), (ushort) carrier.Y.Floor(),
             (ushort) TargetX, TargetY);
         Velocity = (Component(sector), -Component(sector + 8));
@@ -111,7 +112,8 @@ public sealed class CarryArmPayload : ContentEnemy, INativeProjectileContact
             case Delivery.Released:
                 return;
         }
-        Origin = (carrier.X.Floor(), carrier.Y.Floor() + Offset);
+        // $07:A21C copies just the two integer words into the payload slot.
+        Origin += (carrier.X.Floor() - Origin.X.Floor(), carrier.Y.Floor() + Offset - Origin.Y.Floor());
     }
 
     protected override void DoPhysics() { }

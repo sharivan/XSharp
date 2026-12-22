@@ -1,5 +1,4 @@
 using XSharp.Enemies.Common;
-using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
@@ -140,12 +139,10 @@ public sealed class MetaCapsule : ContentEnemy
 
     protected override void Fire(Vector target)
     {
-        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
+        if (!MetaCapsuleShot.TryAllocate(Origin + (0, CeilingMounted ? 8 : -8), out var shot))
             return;
 
-        MetaCapsuleShot shot = Engine.Entities.Create<MetaCapsuleShot>();
         shot.Owner = Engine.Entities.GetReferenceTo(this);
-        shot.Origin = Origin + (0, CeilingMounted ? 8 : -8);
         shot.Spawn();
         PlayNativeSound(0x2F, "Meta Capsule shot");
     }

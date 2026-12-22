@@ -4,6 +4,7 @@ using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -24,6 +25,28 @@ public sealed class MetaCapsuleShot : ContentEnemy, INativeProjectileContact
     private enum Motion { Suspended, Free, AlongFloor, AlongCeiling, AlongLeftWall, AlongRightWall }
     private Motion motion, initialMotion;
     private int age, inheritedTime;
+    private bool initializeNextPass, retiring;
+
+    public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
+
+    // $04:F4B3 submits the reflected spark immediately, even behind the scan cursor.
+    public override bool InitializeInCurrentUpdate => CameraEventSlotAddress != 0 && initialMotion != Motion.Suspended;
+
+    internal static bool TryAllocate(Vector origin, out MetaCapsuleShot shot)
+    {
+        shot = null;
+        var pool = SnesObjectPoolController.X3EnemyProjectiles(Engine);
+        if (pool is { Pool.HasFree: false } || Engine.Entities.Count >= Consts.MAX_ENTITIES - 8 ||
+            !Engine.Entities.TryCreate<MetaCapsuleShot>(out var reference))
+            return false;
+
+        shot = reference.Target;
+        shot.Origin = origin;
+        // Both $07:C24E and $04:F44E replace only the integer coordinates.
+        pool?.ReserveX3Projectile(shot);
+        shot.initializeNextPass = pool != null;
+        return true;
+    }
 
     [Precache]
     internal static void Precache()
@@ -53,16 +76,31 @@ public sealed class MetaCapsuleShot : ContentEnemy, INativeProjectileContact
         Remaining = motion == Motion.Suspended ? 30 : inheritedTime;
         SetCurrentAnimationByName("Original", 20);
         Animating = false;
+        if (CameraEventSlotAddress != 0)
+            Visible = initialMotion != Motion.Suspended && InDrawWindow();
     }
 
     protected override void UpdateController()
     {
+        // $04:F254 returns without movement, script advance or timer decay.
+        if (initializeNextPass)
+        {
+            initializeNextPass = false;
+            return;
+        }
+
+        if (retiring)
+        {
+            Kill();
+            return;
+        }
+
         age++;
         if (motion == Motion.Suspended)
         {
             if (Owner?.Target is not { Alive: true, MarkedToRemove: false })
             {
-                Kill();
+                Retire();
                 return;
             }
 
@@ -76,18 +114,16 @@ public sealed class MetaCapsuleShot : ContentEnemy, INativeProjectileContact
         else
             Travel();
 
+        bool submit = true;
         if (motion != Motion.Suspended)
         {
-            // The launch update already debits the first tick of the travelling life.
-            if (--Remaining == 0)
-            {
-                Kill();
-                return;
-            }
+            // $04:F5AE debits even the launch update. Zero still submits
+            // selector 7 before mode 4 takes over on the next dispatch.
+            Remaining--;
             if (Remaining < 48)
             {
                 int period = Remaining >= 32 ? 2 : Remaining >= 16 ? 4 : 8;
-                Visible = Remaining % period == 0;
+                submit = Remaining % period == 0;
                 if (motion != Motion.Free)
                 {
                     var speed = FixedSingle.FromSubpixels(Remaining >= 32 ? 256 : Remaining >= 16 ? 170 : 128);
@@ -101,8 +137,27 @@ public sealed class MetaCapsuleShot : ContentEnemy, INativeProjectileContact
         int frame = (age / 2 % 4) switch { 1 => 21, 3 => 22, _ => 20 };
         SetCurrentAnimationByName("Original", frame);
         Animating = false;
-        if (KillOnOffscreen && Origin.Y.Floor() - Engine.Camera.Top.Floor() < 8)
+        bool visible = submit && (CameraEventSlotAddress == 0 || InDrawWindow());
+        if (Visible != visible) Visible = visible;
+        if (Remaining == 0 || KillOnOffscreen && Origin.Y.Floor() - Engine.WorldCameraLeftTop.Y.Floor() < 8)
+            Retire();
+    }
+
+    private bool InDrawWindow() => X3WeaponArea.Contains(Origin, Engine.WorldCameraLeftTop,
+        Engine.Camera.Width.Floor(), Engine.Camera.Height.Floor());
+
+    private void Retire()
+    {
+        // $04:F2D3 enters mode 4. $04:F2E2 frees the record one dispatch
+        // later. Carry Arm checks for active sparks at $07:B417 in between.
+        if (CameraEventSlotAddress == 0)
+        {
             Kill();
+            return;
+        }
+        retiring = true;
+        ContactDamage = 0;
+        CheckTouchingEntities = false;
     }
 
     // $04:D308 and $06:B42C select an angle. $06:E18E stores X and positive-up Y.
@@ -179,12 +234,13 @@ public sealed class MetaCapsuleShot : ContentEnemy, INativeProjectileContact
 
     private void Split()
     {
-        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
+        if (!TryAllocate(Origin, out var copy))
             return;
 
-        MetaCapsuleShot copy = Engine.Entities.Create<MetaCapsuleShot>();
+        // $00:DC59 visits later records during this tick. Earlier ones still
+        // owe their initialization dispatch before they can move.
+        copy.initializeNextPass = copy.CameraEventSlotAddress != 0 && copy.CameraEventSlotAddress < CameraEventSlotAddress;
         copy.Owner = Owner;
-        copy.Origin = Origin;
         copy.initialMotion = motion;
         copy.inheritedTime = Remaining;
         copy.LaunchVelocity = new Vector(-Velocity.X, -Velocity.Y);
