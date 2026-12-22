@@ -101,6 +101,29 @@ public sealed class SaberControlTests
         Assert.Equal(10,X3SaberData.MeleeDamage);Assert.Equal(48,X3SaberData.BeamDamage);
     }
 
+    [Fact]
+    public void SaberWaveWaitsFourteenUpdatesWithoutDrawingOrCheckingTheTarget()
+    {
+        var beam = new X3SaberBeamControl();
+        beam.Initialize((80, 40), true);
+        Assert.True(beam.Visible);
+        beam.Hit(false);
+        for (int i = 0; i < 14; i++)
+        {
+            beam.Step(false, (150, 70), false);
+            Assert.True(beam.Alive);
+            Assert.False(beam.Visible);
+            Assert.False(beam.DamagePulse);
+            Assert.Equal(new Vector(112, 40), beam.Origin);
+        }
+        beam.Step(false, (150, 70), true);
+        Assert.True(beam.Visible);
+        Assert.Equal(new Vector(150, 70), beam.Origin);
+        beam.Step(true, (180, 70), false);
+        Assert.False(beam.Visible);
+        Assert.False(beam.Alive);
+    }
+
     [Theory]
     [InlineData(true, 0, 0)]
     [InlineData(false, 128, 16)]
@@ -120,6 +143,9 @@ public sealed class SaberControlTests
             else Assert.Equal(new Vector(200+tick,100) + fractions,beam.Origin);
             if(beam.DamagePulse)pulses.Add(tick);
             Assert.Equal(tick>=43,beam.UpsideDown);
+            Assert.Equal(tick is >= 28 and < 43 or >= 58 ? !right : right, beam.FacingRight);
+            Assert.Equal(tick >= 15, beam.Visible);
+            if (tick is 28 or 43 or 58 or 73) Assert.Equal(29, beam.Image);
             using var bytes=new MemoryStream();using var binary=new BinarySerializer(bytes);
             binary.WriteObject(beam);bytes.Position=0;
             var restored=Assert.IsType<X3SaberBeamControl>(binary.ReadObject());binary.Resolve();
@@ -130,5 +156,7 @@ public sealed class SaberControlTests
         }
         Assert.Equal(new[]{28,43,58},pulses);Assert.False(beam.Alive);
         Assert.Equal(4,X3SaberData.AttachedDamage);
+        beam.Step(true);
+        Assert.False(beam.Visible);
     }
 }

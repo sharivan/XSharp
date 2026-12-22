@@ -184,9 +184,43 @@ the fractional coordinates, hitbox pointer and byte at `+3A` available for reuse
 - On attachment, `$01:8F44` changes the weapon index in place. After the
   fourteen-update delay, `$01:8F07` copies only the target's integer position.
   Reflection and termination retain the slot until the following dispatch.
-  Exact target submission during attachment (`$01:8EC3`) remains open for
-  actors without native submission tracking. The engine checks target
-  lifetime and health.
+  The attached wave has a separate decision about whether to follow its target.
+
+### Attached beam and camera scroll
+
+`$01:8EB6` decrements the wait and returns without submitting the beam,
+including the transition from 1 to 0. On update 15 and subsequent updates,
+`$01:8EC3` reads the target's occupied byte, HP and last submission
+(`+00`, `+27`, `+0E`). A missing submission ends the attack before moving
+the beam or applying the next damage pulse. The weapon pass can run before
+the target refreshes this flag. Testing the new camera against the current
+target here would move the cutoff by one update.
+
+Head Gunner, Crablaster and Trapper expose the result of their own
+submission call independently of torpedo acquisition eligibility. For other
+receivers, including cross-game bosses, the engine records the common
+`$02:D636` integer test after actor dispatch from the first attachment.
+Render blinking does not affect this value. Actor-specific paths that omit
+submission can still differ on receivers without an explicit flag.
+
+Head Gunner at `$07:C4F5` and Crablaster at `$07:B6F6` also dispatch
+`$02:DDF6` during drill stun. At `$02:DE90` the hurt routine refreshes
+submission with 32 pixels of padding and checks lifetime with 64 pixels.
+The usual player contact pass does not run during this routine. The
+gunner attachment test raises its HP explicitly because its normal 18 HP
+would produce a lethal hit and skip attachment.
+
+The native selector 16 reaches its terminal images on updates 28, 43, 58
+and 73. `$01:8F28` toggles the horizontal flip on the first three terminals,
+adding vertical flip on the second. The final terminal clears the stored
+damage and branches at `$01:8F26` to the draw submission. It contributes
+one last visible frame with no fourth damage pulse.
+
+The muted `--saber-contact` check deliberately forces a contact with a
+distant boss, then exercises a nearby receiver in both directions. It
+compares HP, orientation and visibility through retirement. This isolates
+the attachment from the collision geometry and does not certify the
+original boss fight or rendered pixels.
 
 `X3SaberSlotTests`, `SaberControlTests` and `X3RideArmorSlotTests` cover
 allocation pressure, trigger timing, motion, hitbox reuse, reflection and

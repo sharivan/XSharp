@@ -43,7 +43,7 @@ public abstract partial class Enemy
         gravitySource = null;
     }
 
-    protected override void OnFrame()
+    private void AdvanceEnemyFrameWithGravityWell()
     {
         if (gravityReaction == null || !Alive || MarkedToRemove || Engine.Paused)
         {

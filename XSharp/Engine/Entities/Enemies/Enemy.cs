@@ -200,6 +200,7 @@ public abstract partial class Enemy : Sprite
 
     protected override void OnSpawn()
     {
+        lastSaberSubmission = null;
         ReleaseGravityWell();
         base.OnSpawn();
 
@@ -425,6 +426,27 @@ public abstract partial class Enemy : Sprite
             _ => damage
         };
     }
+    // Controllers exposing +0E own their submission timing. For other targets
+    // sample at the end of the actor update, before the camera scrolls.
+    private bool? lastSaberSubmission;
+
+    internal bool SaberSubmitted => this is IX3WeaponTarget native
+        ? native.Submitted
+        : lastSaberSubmission ?? X3WeaponArea.Contains(Origin, Engine.Camera);
+
+    internal void TrackSaberSubmission()
+    {
+        if (this is not IX3WeaponTarget)
+            lastSaberSubmission = X3WeaponArea.Contains(Origin, Engine.Camera);
+    }
+
+    protected override void OnFrame()
+    {
+        AdvanceEnemyFrameWithGravityWell();
+        if (lastSaberSubmission.HasValue && Alive && !MarkedToRemove && !Engine.Paused)
+            lastSaberSubmission = X3WeaponArea.Contains(Origin, Engine.Camera);
+    }
+
     // A continuing attack may change native weapon-table columns after contact
     // (X3 saber04 -> 05). Reuse this receiver's resistance policy for the payload.
     internal virtual FixedSingle ResolvePersistentWeaponDamage(Sprite attacker, FixedSingle fallback)

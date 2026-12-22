@@ -15,6 +15,7 @@ namespace XSharp.Enemies.X3;
 public sealed class Trapper : OriginalAnimatedEnemy, IX3LegacyPlacement, IX3WeaponTarget
 {
     private bool submitted;
+    bool IX3WeaponTarget.Submitted => submitted;
     bool IX3WeaponTarget.ActiveForTargeting => submitted && !Retiring;
 
     void ISerializableListener.OnDeserialized(Serializer serializer) =>

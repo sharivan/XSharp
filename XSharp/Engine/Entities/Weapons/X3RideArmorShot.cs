@@ -14,6 +14,8 @@ namespace XSharp.Engine.Entities.Weapons;
 /// for the weapon pass. This state is independent of the renderer.</summary>
 public interface IX3WeaponTarget
 {
+    // +0E alone does not imply that the actor can be acquired by a torpedo.
+    bool Submitted => ActiveForTargeting;
     bool ActiveForTargeting { get; }
 }
 
@@ -121,12 +123,7 @@ public sealed class X3RideArmorShot : Weapon, INativeWeaponAttack
         outside = !InView(Origin);
     }
 
-    private bool InView(Vector origin)
-    {
-        var camera = Engine.Camera;
-        return camera == null || X3RideArmorShotControl.InView(origin, camera.LeftTop,
-            camera.Width.Floor(), camera.Height.Floor());
-    }
+    private bool InView(Vector origin) => X3WeaponArea.Contains(origin, Engine.Camera);
 
     internal Vector? FindTarget()
     {

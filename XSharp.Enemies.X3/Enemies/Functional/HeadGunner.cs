@@ -38,6 +38,7 @@ public enum HeadGunnerFacing { Player, Right, Left }
 public abstract class HeadGunnerBase : ContentEnemy, IX3WeaponTarget
 {
     private bool submitted;
+    bool IX3WeaponTarget.Submitted => submitted;
     bool IX3WeaponTarget.ActiveForTargeting => submitted && !retiring && DrillTicks == 0;
 
     protected static EnemyDefinition CreateDefinition(Type actor, EnemyProfile profile) =>
@@ -190,6 +191,12 @@ public abstract class HeadGunnerBase : ContentEnemy, IX3WeaponTarget
         if (DrillTicks > 0 && Engine.FrameCounter != drillStart)
         {
             DrillTicks--;
+            // $07:C4F5 -> $02:DDF6 still submits the hurt actor at $02:DE90.
+            if (X3EnemyVisibility.BeginRetirement(this, Engine.Camera, 64, out submitted))
+            {
+                retiring = true;
+                DrillTicks = 0;
+            }
             return;
         }
 

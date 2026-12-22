@@ -39,6 +39,27 @@ public sealed partial class LadderGapPhysicsTests
         Assert.DoesNotContain(typeof(X2CrystalHunterWeapon), seen);
     }
 
+    [Fact]
+    public void CrablasterDrillStunKeepsTheWiderHurtWindowWhileRefreshingSubmission()
+    {
+        var (actor, shot) = PrepareCrablasterContact(false);
+        engine.Camera.Size = (256, 224);
+        engine.Camera.LeftTop = (0, 0);
+        shot.Hit(actor);
+        var health = engine.Player.Health;
+        foreach (int distance in new[] { 32, 33, 64, 32, 65 })
+        {
+            engine.Camera.Top = actor.Origin.Y + distance;
+            actor.PreThink();
+            actor.DoFrame();
+            actor.PostThink();
+            Assert.Equal(distance == 32, ((IX3WeaponTarget)actor).Submitted);
+            Assert.False(((IX3WeaponTarget)actor).ActiveForTargeting);
+            Assert.Equal(distance <= 64, actor.DrillTicks > 0);
+            Assert.Equal(health, engine.Player.Health);
+        }
+    }
+
     [Theory]
     [InlineData(false, 10)]
     [InlineData(true, 6)]
@@ -549,6 +570,8 @@ public sealed partial class LadderGapPhysicsTests
         gunner.NotifySpawn();
         gunner.PostSpawn();
         gunner.SpawnOnCameraColumn = true;
+        engine.Camera.Size = (256, 224);
+        engine.Camera.LeftTop = (0, 0);
         void Step()
         {
             gunner.PreThink();
@@ -566,7 +589,10 @@ public sealed partial class LadderGapPhysicsTests
         for (int tick = 1; tick <= 17; tick++)
         {
             clock.SetValue(engine, (long)tick);
+            engine.Camera.Top = gunner.Origin.Y + (tick == 2 ? 33 : 32);
             Step();
+            Assert.Equal(tick != 2, ((IX3WeaponTarget)gunner).Submitted);
+            if (tick < 16) Assert.False(((IX3WeaponTarget)gunner).ActiveForTargeting);
             if (charged && tick == 8) shot.Hit(gunner);
             Assert.Equal(expectedHealth, gunner.Health.Floor());
             Assert.Equal(System.Math.Max(0, 16 - tick), gunner.DrillTicks);

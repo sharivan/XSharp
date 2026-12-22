@@ -69,15 +69,20 @@ public sealed partial class LadderGapPhysicsTests
     private Probe PrepareSaberContactHost()
     {
         var player = PrepareNativeChargeHost();
+        PrepareSaberSheet();
+        return player;
+    }
+
+    private void PrepareSaberSheet()
+    {
         var flags = BindingFlags.Instance | BindingFlags.NonPublic;
         var sheet = new Sheet();
         var sequence = sheet.AddFrameSquence("Original");
-        for (int i=0;i<20;i++) sequence.AddFrame(new Box(0,0,16,16), Box.EMPTY_BOX, 1, true);
+        for (int i=0;i<30;i++) sequence.AddFrame(new Box(0,0,16,16), Box.EMPTY_BOX, 1, true);
         var sheets=(List<SpriteSheet>)typeof(BaseEngine).GetField("spriteSheets",flags)!.GetValue(engine)!;
         var names=(Dictionary<string,int>)typeof(BaseEngine).GetField("spriteSheetsByName",flags)!.GetValue(engine)!;
         names[BaseEngine.SaberWeaponSheet]=sheets.Count; sheets.Add(sheet);
         var actions=(Dictionary<string,PrecacheAction>)typeof(BaseEngine).GetField("precacheActions",flags)!.GetValue(engine)!;
         actions[typeof(SpriteEffect).AssemblyQualifiedName!]=new PrecacheAction(typeof(SpriteEffect)){Called=true};
-        return player;
     }
 }

@@ -15,6 +15,7 @@ namespace XSharp.Enemies.X3;
 public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget
 {
     private bool submitted;
+    bool IX3WeaponTarget.Submitted => submitted;
     bool IX3WeaponTarget.ActiveForTargeting => submitted && !retiring && !pendingDeath && DrillTicks == 0;
 
     public static EnemyDefinition Data { get; } = new(typeof(Crablaster),
@@ -81,6 +82,12 @@ public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget
         if (DrillTicks > 0)
         {
             DrillTicks = phase == Phase.BreakShell ? 0 : DrillTicks - 1;
+            // $07:B6F6 uses the shared hurt path, including its wider lifetime.
+            if (X3EnemyVisibility.BeginRetirement(this, Engine.Camera, 64, out submitted))
+            {
+                retiring = true;
+                DrillTicks = 0;
+            }
             return;
         }
         // $07:B714 -> $02:D636 runs after the drill dispatch has ended.
@@ -239,6 +246,12 @@ public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget
         shot.Spawn();
         if (side != 0) PlayNativeSound(0x38, "Crablaster spark shot");
         return true;
+    }
+
+    protected override void OnContactDamage(Player player)
+    {
+        // Routine 0A dispatches $02:DDF6 instead of the contact pass.
+        if (DrillTicks == 0 && !retiring && !pendingDeath) base.OnContactDamage(player);
     }
 
     protected override void OnTakeDamagePost(Sprite attacker, FixedSingle damage)

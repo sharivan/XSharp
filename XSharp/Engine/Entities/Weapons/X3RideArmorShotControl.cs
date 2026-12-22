@@ -49,14 +49,6 @@ internal sealed class X3RideArmorShotControl
         address == 0 ? 0x10000 + index :
         address is >= 0x0D18 and < 0x10D8 && (address - 0x0D18) % 64 == 0 ? address : int.MaxValue;
 
-    // $02:D636 compares integer coordinates with a 32-pixel margin.
-    internal static bool InView(Vector origin, Vector camera, int width, int height)
-    {
-        int x = origin.X.Floor() - camera.X.Floor();
-        int y = origin.Y.Floor() - camera.Y.Floor();
-        return x >= -32 && x < width + 32 && y >= -32 && y < height + 32;
-    }
-
     internal bool NeedsTarget => !Hawk && delay == 0 && seek > 1 && ((ticks + 1) & 15) == 0;
 
     internal void Step(bool wet, Vector position, Vector? target)

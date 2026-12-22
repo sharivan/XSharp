@@ -39,6 +39,8 @@ public sealed class X3SaberWeapon : X3SpecialWeapon, INativeWeaponAttack
         ReflectionSoundGame = OriginalGame.X3;
         initializedFrame = Engine.FrameCounter; CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false; KillOnOffscreen = false;
         retiring = false;
+        attachedTarget = null;
+        attachedDamage = 0;
         if (Wave) { beam = new(); beam.Initialize(origin, Direction == Direction.RIGHT, NativeSlot); }
         else
         {
@@ -57,12 +59,15 @@ public sealed class X3SaberWeapon : X3SpecialWeapon, INativeWeaponAttack
     protected override void OnThink()
     {
         base.OnThink(); if (Engine.Paused || Engine.FrameCounter == initializedFrame) return;
-        if (retiring) { Kill(); return; }
+        if (retiring) { Visible = false; Kill(); return; }
         if (Wave)
         {
             Enemy target = attachedTarget;
-            beam.Step(beamInArea ?? InBeamArea(),
-                target?.Origin ?? default, target?.Alive == true && !target.MarkedToRemove && target.Health > 0);
+            // $01:8EC3 checks +00, +27 and +0E, independently of acquisition
+            // eligibility, the render blink and the wave's own previous position.
+            beam.Step(beamInArea ?? X3WeaponArea.Contains(Origin, Engine.Camera),
+                target?.Origin ?? default, target?.Alive == true && !target.MarkedToRemove &&
+                target.Health > 0 && target.SaberSubmitted);
             if (beam.DamagePulse && target != null) HurtAfterAcceptedContact(target, attachedDamage);
             Direction = beam.FacingRight ? Direction.RIGHT : Direction.LEFT;
         }
@@ -74,22 +79,15 @@ public sealed class X3SaberWeapon : X3SpecialWeapon, INativeWeaponAttack
             if (melee.EmitBeam) Engine.SpawnSaberWeapon(PlayerOwner, true, Origin, Direction);
         }
         Sync();
-        if (Wave ? !beam.Alive : !melee.Alive) Retire();
+        if (Wave ? !beam.Alive : !melee.Alive) Retire(Wave && beam.Visible);
     }
-    private void Retire()
+    private void Retire(bool finalSubmission = false)
     {
         // $01:8DB4 / $01:8F98 release the record on the next dispatch.
-        if (!HasWeaponSlot) { Kill(); return; }
+        if (!HasWeaponSlot && !finalSubmission) { Kill(); return; }
         retiring = true;
-        Visible = false;
+        Visible = finalSubmission;
         Damage = 0;
-    }
-    private bool InBeamArea()
-    {
-        // $02:D636 produces +0E for the next update of $01:8E9B.
-        var camera = Engine.Camera;
-        return PixelOrigin.X >= camera.Left.Floor() - 32 && PixelOrigin.X < camera.Right.Floor() + 32 &&
-            PixelOrigin.Y >= camera.Top.Floor() - 32 && PixelOrigin.Y < camera.Bottom.Floor() + 32;
     }
     private void Sync()
     {
@@ -98,7 +96,8 @@ public sealed class X3SaberWeapon : X3SpecialWeapon, INativeWeaponAttack
         Visible = Wave ? beam.Visible : melee.Alive;
         if (Wave)
         {
-            beamInArea = InBeamArea();
+            // $02:D636 produces +0E for the next update of $01:8E9B.
+            if (!beam.Attached) beamInArea = X3WeaponArea.Contains(Origin, Engine.Camera);
             PublishWeaponRecord(X3SaberBeamControl.HitboxAddress, 0);
         }
         else PublishWeaponRecord(melee.HitboxAddress, melee.BeamAttempts);
@@ -119,7 +118,9 @@ public sealed class X3SaberWeapon : X3SpecialWeapon, INativeWeaponAttack
         base.OnHurt(victim, damage);
         if (!Wave || beam.Attached || damage <= 0 || victim is not Enemy enemy) return;
         if (enemy.Health <= 0) return; // Lethal receiver06 resumes flight.
-        attachedTarget = Engine.Entities.GetReferenceTo(enemy); beam.Hit(false);
+        attachedTarget = Engine.Entities.GetReferenceTo(enemy);
+        enemy.TrackSaberSubmission();
+        beam.Hit(false);
         attachedDamage = enemy.ResolvePersistentWeaponDamage(this, X3SaberData.AttachedDamage);
         Engine.SpawnSaberImpact(Origin, Direction); Sync();
     }

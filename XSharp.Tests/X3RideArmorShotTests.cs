@@ -121,7 +121,7 @@ public class X3RideArmorShotTests
     [Fact]
     public void ViewUsesTheIntegerCameraAndAnExclusiveUpperEdge()
     {
-        static bool Inside(double x, double y) => X3RideArmorShotControl.InView((x, y), (100.75, 100.5), 256, 224);
+        static bool Inside(double x, double y) => X3WeaponArea.Contains((x, y), (100.75, 100.5), 256, 224);
         Assert.True(Inside(68, 68));
         Assert.True(Inside(387.75, 355.75));
         Assert.False(Inside(67.75, 68));
