@@ -8,7 +8,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Engine.Entities.Weapons;
 
 [NativeSoundGame(OriginalGame.X3)]
-public sealed class X3CrossShotWeapon : BusterWeapon
+public sealed class X3CrossShotWeapon : X3BusterWeapon
 {
     [Precache]
     internal new static void Precache()
@@ -79,6 +79,7 @@ public sealed class X3CrossShotWeapon : BusterWeapon
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         KillOnOffscreen = false;
         control.Initialize(Variant, FacingRight, Origin);
+        PublishHitbox(Variant == 0 ? (ushort)0xBB98 : (ushort)0xBB9C);
         Sync();
     }
     protected override void OnPostSpawn()

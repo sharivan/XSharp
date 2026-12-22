@@ -133,8 +133,6 @@ public sealed class SnesObjectPoolController : Entity
         int capacity, OriginalGame? addressSpace)
     {
         ArgumentNullException.ThrowIfNull(engine);
-        // Validate before allocating an entity or mutating a content module.
-        var validated = new ContentObjectSlotPool(startAddress, slotSize, capacity, engine.UseOriginalObjectSlots);
         foreach (var candidate in engine.Entities.OfType<SnesObjectPoolController>())
         {
             if (candidate.addressSpace != addressSpace) continue;
@@ -143,6 +141,9 @@ public sealed class SnesObjectPoolController : Entity
             if (startAddress < candidate.StartAddress + candidate.SlotSize * candidate.Capacity && candidate.StartAddress < startAddress + slotSize * capacity)
                 throw new InvalidOperationException("Native object pool ranges must not overlap.");
         }
+        // Validate new pools before allocating an entity. Cached requests,
+        // including each part of a volley, need no scratch pool.
+        var validated = new ContentObjectSlotPool(startAddress, slotSize, capacity, engine.UseOriginalObjectSlots);
         SnesObjectPoolController controller = engine.Entities.Create<SnesObjectPoolController>(new
         {
             StartAddress = startAddress,

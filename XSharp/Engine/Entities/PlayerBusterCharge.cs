@@ -85,7 +85,7 @@ public partial class Player
         }
         if (NativeArmFiring.Active)
             AdvanceNativeArmFiring();
-        if (result.Shot is { } shot)
+        if (result.Shot is { } shot && CanAllocateBasicBuster)
         {
             Shooting = true;
             shotFrameCounter = 0;

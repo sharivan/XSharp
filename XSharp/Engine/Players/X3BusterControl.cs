@@ -74,22 +74,28 @@ public sealed class X3BusterControl
         return true;
     }
 
-    public Box Hitbox
+    public Box Hitbox => HitboxAt(hitboxAddress, right);
+
+    // Addresses are offsets in bank $06. The Kangaroo head can inherit
+    // any of these records from the previous occupant of a weapon slot.
+    internal static Box HitboxAt(ushort address, bool right)
     {
-        get
+        if (address == 0xB7FB)
+            return new Box(Vector.NULL_VECTOR, (-4, -4), (4, 4));
+
+        (byte[] data, int index) = address switch
         {
-            int dx = 0, dy = 0, halfX = 4, halfY = 4;
-            if (hitboxAddress != 0xB7FB)
-            {
-                byte[] data = id == 1 ? X3BusterAnimationData.SemiHitboxes : X3BusterAnimationData.ChargedHitboxes;
-                int index = hitboxAddress - (id == 1 ? 0xB7FF : 0xB867);
-                dx = (sbyte) data[index];
-                dy = (sbyte) data[index + 1];
-                halfX = data[index + 2];
-                halfY = data[index + 3];
-            }
-            return new Box((right ? -dx : dx, dy), (-halfX, -halfY), (halfX, halfY));
-        }
+            >= 0xB7FF and <= 0xB813 when (address - 0xB7FF) % 4 == 0 =>
+                (X3BusterAnimationData.SemiHitboxes, address - 0xB7FF),
+            0xB867 or 0xB86B => (X3BusterAnimationData.ChargedHitboxes, address - 0xB867),
+            0xBB1A or 0xBB1E => (X3BusterAnimationData.ArmOrbHitboxes, address - 0xBB1A),
+            0xBB98 or 0xBB9C => (X3BusterAnimationData.ArmCrossHitboxes, address - 0xBB98),
+            _ => (null, 0)
+        };
+        if (data == null) return Box.EMPTY_BOX;
+        int dx = (sbyte)data[index], dy = (sbyte)data[index + 1];
+        int halfX = data[index + 2], halfY = data[index + 3];
+        return new Box((right ? -dx : dx, dy), (-halfX, -halfY), (halfX, halfY));
     }
 
     /// <summary>$04:CC5C uses inclusive integer edges for native weapon contact.</summary>

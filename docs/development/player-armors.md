@@ -1200,9 +1200,8 @@ input-state, generated Lua and CSV hashes.
 This is **not complete X3 buster parity**. The adapter currently projects the
 existing weapon sheet and representative gun-bearing images for the host's
 movement states. Its walking/jump subframe pose clock, native OAM and full-shot
-visual trail (`$01:9105`, effect34) still need integration. The optional native
-pool's fractional-slot reuse and complete movement-state admission also
-remain pending. The fixture proves the isolated idle-shot controller; it does
+visual trail (`$01:9105`, effect34) still need integration. The later shared-slot work below covers fractional reuse.
+Complete movement-state admission remains pending. The fixture proves the isolated idle-shot controller; it does
 not prove an entire level, moving-player placement or contact against an
 original-game enemy. Focused source-backed tests cover reflection/contact and
 controller serialization; hosted tests cover factory/audio/identity and motion.
@@ -1210,6 +1209,30 @@ The milestone passes 106 focused engine tests (including the existing X2
 buster and armor regressions), 18 capture-tool tests and both source-receipt
 checks. Demo and Sandbox builds pass. This does not replace the broader suite's
 baseline limitations recorded below.
+
+### X3 buster weapon records and Ride Armor reuse
+
+With original slots enabled, X3 basic and upgraded buster parts now
+reserve records in the same nine-entry pool as Ride Armor attacks.
+The USA dispatchers at $04:A371 and $04:A44A call $02:D8C4 before
+accepting a shot. $01:8BA0 replaces the gun's integer words, preserving
++04 and +07. $01:C14E and $01:C4A4 allocate the orbiters (3 down to 1)
+and cross parts (4 down to 0) independently, stopping at the first
+failed request. A partial volley can therefore omit the last central
+piece. Each part retains its own fractions, even on reuse after fusion.
+
+$01:88F8 and $01:8B12 write B7FB to +20 immediately. A semi or full
+charge first writes the active box at $01:8A49 or $01:90FD during
+animation dispatch. Orb and cross records use $01:C140, $01:C2BC and
+$01:C5E6. $02:D933 leaves these bytes for the next occupant, including
+a Kangaroo drill. These addresses index existing bank 06 collision
+data. No ROM is required by the running game.
+
+X3BusterSlotTests.cs and X3RideArmorSlotTests.cs cover admission,
+queued births, release under saturation, partial volleys and collision
+box reuse. The split tests hold the other projectiles at specific
+dispatch states to vary capacity. They do not establish whole-scene
+timing or arbitrary imported weapon histories.
 
 ## Native X3 charge input and dash lemon
 

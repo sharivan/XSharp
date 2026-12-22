@@ -673,8 +673,11 @@ on 44. The two pieces keep their own fractional coordinates.
 02:D933 leaves that field intact and 01:C772 does not replace it.
 Normally the head inherits BB0A after the release gap. 04:CC5C rejects
 a zero pointer. XSharp also recognizes the other three fist boxes and
-the Hawk and Frog pointers BBEA and BBF2. Other retained boxes remain
-unmapped and currently produce no contact. Without native slots the
+the Hawk and Frog pointers BBEA and BBF2. The basic, stored and combined
+X3 buster shots publish their last box in this same field. The head uses
+the reviewed bank 06 records at B7FB, B7FF..B813, B867/B86B, BB1A/BB1E
+and BB98/BB9C, mirrored for its own facing. Unmapped or misaligned
+pointers produce no contact. Without native slots the
 head uses the ordinary BB0A box. X3RideArmorSlotTests exercise capacity,
 reuse and retirement. Live comparisons of unusual slot histories, sound
 and knockback remain open.

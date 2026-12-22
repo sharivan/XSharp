@@ -125,6 +125,39 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(1, pool.FreeCount);
     }
 
+    [Theory]
+    [InlineData(0xB7FB, 0, 4, 4)]
+    [InlineData(0xB7FF, 0, 9, 9)]
+    [InlineData(0xB80F, -15, 16, 9)]
+    [InlineData(0xB867, 5, 20, 16)]
+    [InlineData(0xB86B, -3, 13, 9)]
+    [InlineData(0xBB1A, -2, 15, 18)]
+    [InlineData(0xBB1E, 0, 8, 8)]
+    [InlineData(0xBB98, 0, 16, 16)]
+    [InlineData(0xBB9C, 0, 8, 9)]
+    [InlineData(0xB800, 0, 0, 0)]
+    public void KangarooDrillUsesRetainedBusterBox(int address, int offset, int radiusX, int radiusY)
+    {
+        PrepareFrostShield();
+        PrepareRideArmorSprites();
+        engine.UseOriginalObjectSlots = true;
+        var pool = engine.X3WeaponPool().Pool;
+        Assert.True(pool.TryAllocate(1000, out _));
+        pool.WriteRetainedWord(1000, 0x20, (ushort)address);
+        pool.Release(1000, Vector.NULL_VECTOR);
+        var armor = engine.Entities.Create<ChimeraRideArmor>().Target;
+        X3KangarooDrill.TryLaunch(armor);
+        var head = Assert.Single(engine.Entities.OfType<X3KangarooDrill>());
+        head.Direction = Direction.LEFT;
+        Assert.Equal(radiusX * 2, head.Hitbox.Width.Floor());
+        Assert.Equal(radiusY * 2, head.Hitbox.Height.Floor());
+        Assert.Equal(offset, (head.Hitbox.Center.X - head.Origin.X).Floor());
+        head.Direction = Direction.RIGHT;
+        Assert.Equal(-offset, (head.Hitbox.Center.X - head.Origin.X).Floor());
+        head.Kill();
+        Assert.Equal(9, pool.FreeCount);
+    }
+
     [Fact]
     public void FrogUsesCrablasterSubmissionFromTheLastEnemyPass()
     {

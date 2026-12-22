@@ -3075,9 +3075,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             shootingCharged = false;
     }
 
+    private bool CanAllocateBasicBuster => Engine.PlayerBuster is not XSharp.Engine.Players.MegaManX3BusterProfile ||
+        Engine.HasX3ShotCapacity;
+
     public void ShootLemon()
     {
-        if (!Engine.CanEmitPlayerWeaponFamily(this, "buster")) return;
+        if (!CanAllocateBasicBuster || !Engine.CanEmitPlayerWeaponFamily(this, "buster")) return;
         shots++;
 
         Vector shotOrigin = FiringGunOrigin;
@@ -3088,7 +3091,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     public void ShootSemiCharged()
     {
-        if (!Engine.CanEmitPlayerWeaponFamily(this, "buster")) return;
+        if (!CanAllocateBasicBuster || !Engine.CanEmitPlayerWeaponFamily(this, "buster")) return;
         shots++;
 
         Vector shotOrigin = FiringGunOrigin;
@@ -3098,7 +3101,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     public void ShootCharged()
     {
-        if (!Engine.CanEmitPlayerWeaponFamily(this, "buster")) return;
+        if (!CanAllocateBasicBuster || !Engine.CanEmitPlayerWeaponFamily(this, "buster")) return;
         shots++;
 
         Vector shotOrigin = FiringGunOrigin;

@@ -5011,6 +5011,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     private EntityReference<Weapon> ShootNativeX3Buster(Player shooter, Vector origin, byte id)
     {
+        if (!HasX3ShotCapacity) return null;
         NativeX3Buster weapon = Entities.Create<NativeX3Buster>(new
         {
             PlayerOwner = shooter,

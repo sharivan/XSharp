@@ -10,7 +10,7 @@ namespace XSharp.Engine.Entities.Weapons;
 
 /// <summary>Runtime projection of the reviewed core/orbiters; each part retains its own collision state.</summary>
 [NativeSoundGame(OriginalGame.X3)]
-public sealed class X3ArmOrbWeapon : BusterWeapon
+public sealed class X3ArmOrbWeapon : X3BusterWeapon
 {
     [Precache]
     internal new static void Precache()
@@ -84,6 +84,7 @@ public sealed class X3ArmOrbWeapon : BusterWeapon
         DefaultDirection = Direction.RIGHT;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         KillOnOffscreen = false;
+        PublishHitbox(Variant == 0 ? (ushort)0xBB1A : (ushort)0xBB1E);
         if (Variant == 0)
         {
             control.InitializeCore(Direction == Direction.RIGHT, Origin, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());

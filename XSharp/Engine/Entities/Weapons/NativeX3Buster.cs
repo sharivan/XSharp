@@ -10,7 +10,7 @@ namespace XSharp.Engine.Entities.Weapons;
 
 /// <summary>Engine adapter for the unarmored X3 buster. Native simulation owns flight,
 /// preparation and collision. Charged flight uses native ROM/OAM-derived art.</summary>
-public sealed class NativeX3Buster : BusterWeapon
+public sealed class NativeX3Buster : X3BusterWeapon
 {
     [field: XSharp.Serialization.NotSerializable]
     internal byte TrailSequence
@@ -95,8 +95,9 @@ public sealed class NativeX3Buster : BusterWeapon
         KillOnOffscreen = false;
         if (!suppliedOrigin)
         {
-            if(PlayerOwner.TryGetAirborneGunOrigin(Direction,out Vector sharedGun))Origin=sharedGun;
-            else if(X3BusterControl.TryGunOrigin(PlayerOwner.RequestedPhysicsOrigin,PlayerImage,Direction==Direction.RIGHT,out Vector gun))Origin=gun;
+            if (PlayerOwner.TryGetAirborneGunOrigin(Direction, out Vector gun) ||
+                X3BusterControl.TryGunOrigin(PlayerOwner.RequestedPhysicsOrigin, PlayerImage, Direction == Direction.RIGHT, out gun))
+                Origin = WithSlotFractions(gun);
         }
         control.Initialize(WeaponId, Direction == Direction.RIGHT, Origin);
         Sync();
@@ -148,6 +149,10 @@ public sealed class NativeX3Buster : BusterWeapon
         Velocity = control.Velocity;
         Damage = control.CanDamage ? Profile.GetDamage(Kind, IsDashBuster) : 0;
         var state = control.OriginalState;
+        // Only the two lemons initialize +20 to B7FB. The charged shots
+        // leave their predecessor's pointer intact until $01:8A49 / 90FD.
+        if (WeaponId is 0 or 6 || state.HitboxAddress != 0xB7FB)
+            PublishHitbox(state.HitboxAddress);
         string sequence = Kind switch
         {
             PlayerWeaponKind.Lemon => "LemonShot",

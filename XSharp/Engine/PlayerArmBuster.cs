@@ -8,9 +8,19 @@ namespace XSharp.Engine;
 
 public abstract partial class BaseEngine
 {
+    internal bool HasX3ShotCapacity
+    {
+        get
+        {
+            // The first query may itself create the controller in the last entity slot.
+            if (Entities.Count >= Consts.MAX_ENTITIES) return false;
+            return X3WeaponPool() is not { Pool.HasFree: false } && Entities.Count < Consts.MAX_ENTITIES;
+        }
+    }
+
     internal bool CanAllocateX3ArmPart(Player owner)
     {
-        return CanEmitPlayerWeaponFamily(owner, "buster") && Entities.Count < Consts.MAX_ENTITIES &&
+        return CanEmitPlayerWeaponFamily(owner, "buster") && HasX3ShotCapacity &&
         (!UseOriginalObjectSlots || Entities.OfType<Weapon>().Count(weapon =>
             weapon.Shooter == owner && !weapon.MarkedToRemove && (weapon.Alive || weapon.Spawning)) < 9);
     }
