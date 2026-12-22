@@ -67,6 +67,8 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         foreach (Type child in EntityAssetDependencies.For(actorType))
             if (child.Assembly == actorType.Assembly)
                 prepared.TryAdd(child.AssemblyQualifiedName!, new(child) { Called = true });
+        if (actorType == typeof(XSharp.Enemies.X3.SnowRider))
+            PrepareFacingSprite<XSharp.Enemies.X3.X3MovementTrail>("X Effects", "WallSlideEffect", 23);
         if (actorType == typeof(XSharp.Enemies.X3.Hangerter) &&
             !prepared.ContainsKey(typeof(XSharp.Engine.Entities.Objects.ChimeraRideArmor).AssemblyQualifiedName!))
             PrepareRideArmor();

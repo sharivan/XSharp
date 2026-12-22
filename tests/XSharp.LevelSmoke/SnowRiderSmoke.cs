@@ -54,7 +54,30 @@ internal static class SnowRiderSmoke
             BaseEngine.RunSingleFrame();
         if (pieces.Any(p => p.Alive))
             throw new InvalidOperationException("Snow Rider fragments outlived their camera range.");
-        Console.WriteLine("Snow Rider pellet froze X, released on the eighth press and retired all three fragments.");
+        // Exercise the emitter with the actual common sheet loaded by this level.
+        player.NoClip = true;
+        SnowRider rider = engine.Entities.Create<SnowRider>();
+        rider.Origin = player.Origin + (36, -48);
+        rider.Spawn();
+        X3MovementTrail? trail = null;
+        for (int tick = 0; tick < 155 && trail == null; tick++)
+        {
+            BaseEngine.RunSingleFrame();
+            trail = engine.Entities.OfType<X3MovementTrail>().FirstOrDefault(p => p.Alive);
+        }
+        if (trail == null || trail.SpriteSheetName != "X Effects" || trail.CurrentAnimationName != "WallSlideEffect")
+            throw new InvalidOperationException("The mounted Snow Rider failed to start a movement trail.");
+        int terminalTicks = 0;
+        for (int tick = 0; tick < 26 && trail.Alive; tick++)
+        {
+            // Sprite.Render skips pending removals one update before the resources are released.
+            if (!trail.MarkedToRemove && trail.Visible && trail.CurrentAnimation is { Mirrored: true, CurrentFrame: 20 })
+                terminalTicks++;
+            BaseEngine.RunSingleFrame();
+        }
+        if (trail.Alive || terminalTicks != 3)
+            throw new InvalidOperationException("The trail did not finish on the mirrored sparse smoke frame.");
+        Console.WriteLine("Snow Rider freeze, escape, three ice fragments and the vehicle trail passed.");
         return 0;
     }
 }

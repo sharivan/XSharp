@@ -31,6 +31,12 @@ public sealed class SnowRider : ContentEnemy
         internal set => SetConfigurationValue(nameof(ActiveIce), value);
     }
 
+    public int TrailDelay
+    {
+        get => GetConfigurationValue(nameof(TrailDelay), 16);
+        private set => SetConfigurationValue(nameof(TrailDelay), value);
+    }
+
     private enum Phase { Ride, Stop, Accelerate }
     private Phase phase;
     private int age, turnDelay, shotDelay;
@@ -40,6 +46,7 @@ public sealed class SnowRider : ContentEnemy
     {
         EnemyDefinition.Precache(Data);
         Engine.CallPrecacheAction<SnowRiderPellet>();
+        Engine.CallPrecacheAction<X3MovementTrail>();
         Engine.CallPrecacheAction<SnowRiderFragment>();
     }
 
@@ -67,6 +74,7 @@ public sealed class SnowRider : ContentEnemy
         age = turnDelay = 0;
         ActiveIce = null;
         shotDelay = 48;
+        TrailDelay = 16;
         phase = Phase.Ride;
         Velocity = (FixedSingle.FromSubpixels(Direction.GetHorizontalSignal() * 0x280), 0);
         SetCurrentAnimationByName("Original", 0);
@@ -91,6 +99,14 @@ public sealed class SnowRider : ContentEnemy
         {
             shotDelay = 48;
             Fire(Origin);
+        }
+
+        // $07:DFD4 and $07:E019 call $07:E168 after moving and firing.
+        // The countdown survives stops and restarts even if allocation fails.
+        if (phase != Phase.Stop && --TrailDelay == 0)
+        {
+            TrailDelay = 16;
+            X3MovementTrail.Emit(this, -28 * Direction.GetHorizontalSignal(), 16);
         }
 
         switch (phase)

@@ -67,5 +67,23 @@ in original-slot mode. Failed requests do not postpone escape or ejection.
 The packaged test also checks the setup tick, alternating fragment visibility
 and retirement. Unit tests cover 0, 1 and 2 remaining slots and retained
 fractional coordinates. The extra offset for $0A8E, reuse of the actual
-rider slot, dust, exact terrain and weapon response and full-scene timing
-remain open.
+rider slot, exact terrain and weapon response and full-scene timing remain open.
+
+## Movement trail
+
+$07:DECB sets a 16-update clock. $07:DFD4 and $07:E019 call $07:E168
+after movement and the weapon timer. The 129 stopped updates skip the dust
+clock. The zero-displacement acceleration tick counts. $07:E174 requests
+a puff 28 pixels behind and 16 below the moved origin. Allocation failure
+still restarts the clock. $02:DF8A uses group $17, selector 0, with no
+horizontal motion and a rise of 192 subpixels per update.
+
+The controller at $02:F35B samples the previous end marker before advancing
+$3F:A98E. The 24 submitted poses use images 3, 4, 5, 6, 7 and 31. The
+existing WallSlideEffect sequence stores the same six images as the
+Buffalo trail in the opposite direction. SnowRiderTrailTests checks the
+mirrored common sheet against each Buffalo crop. The last six pixels
+occupy a padded 14x14 cell and require a four-pixel vertical correction.
+No artwork is added. Tests cover the two directions, frozen timer,
+full pool, retained subpixels and the terminal update. This comparison is
+between repository sheets and does not certify live PPU output.

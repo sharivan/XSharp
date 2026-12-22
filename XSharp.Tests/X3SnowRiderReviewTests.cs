@@ -396,6 +396,69 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(available, pool.FreeCount);
     }
 
+    [Theory]
+    [InlineData(150, 1)]
+    [InlineData(50, -1)]
+    public void SnowRiderTrailCountsMovingUpdatesAcrossTheStop(int targetX, int sign)
+    {
+        var rider = StartSnowRider(targetX);
+        // The first move misses both terrain probes. Stop for 129 updates,
+        // then the acceleration phase resumes the same 16-move clock.
+        StepSnowRider(rider, 129 + 15);
+        Assert.Empty(engine.Entities.OfType<X3MovementTrail>());
+        Assert.Equal(1, rider.TrailDelay);
+        StepSnowRider(rider);
+        Assert.Equal(16, rider.TrailDelay);
+        var puff = Assert.Single(engine.Entities.OfType<X3MovementTrail>());
+        var start = rider.Origin.RoundToFloor() + (28 * sign, 16);
+        Assert.Equal(start, puff.Origin);
+        puff.NotifySpawn();
+        puff.PostSpawn();
+        Assert.False(puff.Visible);
+        for (int i = 1; i <= 24; i++)
+        {
+            StepSnowRider(puff);
+            Assert.True(puff.Visible);
+            Assert.True(puff.CurrentAnimation.Mirrored);
+            Assert.Equal(i < 6 ? 0 : i < 11 ? 4 : i < 16 ? 9 : i < 19 ? 14 : i < 22 ? 17 : 20,
+                puff.CurrentAnimation.CurrentFrame);
+            Assert.Equal(i switch
+            {
+                >= 6 and < 11 => new Vector(0, 0.5),
+                >= 11 and < 16 => new Vector(-0.5, 0.5),
+                >= 22 => new Vector(0, -4),
+                _ => Vector.NULL_VECTOR
+            }, puff.CurrentAnimation.Offset);
+            Assert.Equal(start + new Vector(0, -0.75 * i), puff.Origin);
+            Assert.False(puff.MarkedToRemove);
+        }
+        StepSnowRider(puff);
+        Assert.True(puff.MarkedToRemove);
+    }
+
+    [Fact]
+    public void SnowRiderTrailRestartsItsClockWhenAllSmallSlotsAreBusy()
+    {
+        var rider = StartSnowRider();
+        engine.UseOriginalObjectSlots = true;
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        for (int i = 0; i < 40; i++) Assert.True(pool.TryAllocate(1000 + i, out _));
+        StepSnowRider(rider, 129 + 16);
+        Assert.Empty(engine.Entities.OfType<X3MovementTrail>());
+        Assert.Equal(16, rider.TrailDelay);
+        pool.Release(1000, (0.25, 0.5));
+        StepSnowRider(rider, 15);
+        Assert.Empty(engine.Entities.OfType<X3MovementTrail>());
+        StepSnowRider(rider);
+        var trail = Assert.Single(engine.Entities.OfType<X3MovementTrail>());
+        Assert.Equal(rider.Origin.RoundToFloor() + new Vector(28.25, 16.5), trail.Origin);
+        trail.NotifySpawn();
+        trail.PostSpawn();
+        Assert.Equal(0, pool.FreeCount);
+        StepSnowRider(trail, 25);
+        Assert.Equal(1, pool.FreeCount);
+    }
+
     [Fact]
     public void X3SnowRiderEjectsOnlyOnePilotAtVehicleBreak()
     {
@@ -425,6 +488,11 @@ public partial class LadderGapPhysicsTests
 
         Check(0x08BD45, 48, "1B90FF02049EFF303FB6FC8FB90E5865221B2EFA11E8B2752EADE76D73ECB9ED");
         Check(0x08BD75, 71, "0B55E64D75FD5B3BE3B4460B3280A401E0CDBD5AEE51385BBDB59CE9E58628FE");
+        Check(0x07DFD4, 111, "9884A4400AE71B7AECE612A64C7017307BCA88C0D4503DB4E0CD0F574211AAA0");
+        Check(0x07E168, 42, "2650EE485B25C04D0C9090421705F1DBAFC7EC8AC15A9A4A5ECA54CBC6B1EC84");
+        Check(0x02DF8A, 112, "C18CFCA326EDAF912DA5FAAD46E4557C3174CB6C5851E5A06B4E18ABA3EAF088");
+        Check(0x02F35B, 34, "5CF30047555505F0573EEDFF56F7AE403FF759B2D23B183445A5759FEE7A6949");
+        Check(0x3FA98E, 21, "76FBA217F93E30FD7F55C8E858699292CF0B04159924EE893E6948C827D6305E");
         Check(0x07DF91, 67, "F0A35BDDC47B66AA9F2C2F657BEAAC8EDFE202098E17E158ECADEC92C5E46367");
         Check(0x07E0B6, 38, "7C6D04FE33397823B57C46F95D700CC48997BBCFD01BE4B01EF888C7A3FACC77");
         Check(0x08BDBC, 35, "254C6D2C2FB297C6DD9EBFFA939D40425B80B26A470EF56E4BC47AF582A4AB71");
