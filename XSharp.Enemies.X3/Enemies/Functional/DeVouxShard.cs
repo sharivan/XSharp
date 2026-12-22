@@ -16,6 +16,7 @@ public sealed class DeVouxShard : Enemy, INativeProjectileContact
     private int settle;
     private bool detached, retiring;
 
+    public override bool OwnsPlayerCollisionPass => true;
     public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
     protected override bool AutomaticallyRetireOffscreen => CameraEventSlotAddress == 0;
 
@@ -80,8 +81,7 @@ public sealed class DeVouxShard : Enemy, INativeProjectileContact
         if (!X3ProjectileSlots.BeginPass(this, CameraEventSlotAddress, retiring)) return;
         // $08:C1FF submits before moving. Incoming pieces deliberately start
         // outside the window. Only the detached state culls on a missed draw.
-        if (CameraEventSlotAddress != 0)
-            Visible = X3ProjectileSlots.InDrawWindow(Origin);
+        Visible = X3ProjectileSlots.InDrawWindow(Origin);
         if (settle != 0)
         {
             if (--settle == 0)
@@ -103,14 +103,16 @@ public sealed class DeVouxShard : Enemy, INativeProjectileContact
             return;
         }
         Origin += Velocity;
-        if (owner?.Target is not { Alive: true, MarkedToRemove: false } body)
+        if (owner?.Target is not { Alive: true, MarkedToRemove: false, Retiring: false } body)
         {
             detached = true;
             KillOnOffscreen = true;
             ContactDamage = 0;
             Velocity = Vector.NULL_VECTOR;
+            return;
         }
-        else if (System.Math.Abs(Origin.X.Floor() - body.Origin.X.Floor()) < 10)
+        if (Visible) X3EnemyContact.CheckPlayer(this, Hitbox);
+        if (System.Math.Abs(Origin.X.Floor() - body.Origin.X.Floor()) < 10)
         {
             settle = 16;
             ContactDamage = 0;

@@ -35,9 +35,15 @@ public abstract class DeVoux : ContentEnemy
     private int age, acceleration, rebuildPhase;
     private FixedSingle hangingY, coreHealth;
     private bool shellActive;
-    private bool nativeShell, failedShell;
+    private bool nativeShell, failedShell, leaving;
     private EntityReference<DeVouxShell> shell;
-    private int corePoseTicks;
+    private int corePoseTicks, shellPoseTicks;
+    private bool defeated;
+    internal bool Retiring => failedShell || defeated || leaving;
+
+    public override bool OwnsPlayerCollisionPass => true;
+    public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
+    protected override bool AutomaticallyRetireOffscreen => false;
 
     protected override void OnCreate()
     {
@@ -68,7 +74,9 @@ public abstract class DeVoux : ContentEnemy
         HitResponse = HitResponse.IGNORE;
         shell = null;
         nativeShell = Engine.UseOriginalObjectSlots;
-        corePoseTicks = 0;
+        leaving = defeated = false;
+        corePoseTicks = shellPoseTicks = 0;
+        Animating = false;
         failedShell = nativeShell && !TryCreateShell();
         if (failedShell)
         {
@@ -100,7 +108,9 @@ public abstract class DeVoux : ContentEnemy
         Health = 9;
         ContactDamage = 6;
         HitResponse = HitResponse.ACCEPT;
-        CurrentAnimationName = "Move";
+        shellPoseTicks = 0;
+        SetCurrentAnimationByName("Move", 0);
+        Animating = false;
     }
 
     protected override Box GetHitbox() => shellActive ? new(-16, -16, 32, 32) : new(-13, -10, 26, 26);
@@ -113,13 +123,29 @@ public abstract class DeVoux : ContentEnemy
     protected override void UpdateController()
     {
         age++;
-        if (failedShell)
+        if (Retiring)
         {
             // $07:EA40 selects silent removal, $07:ECCD selects destruction.
-            if (State == DeVouxState.Shattering) Break();
+            if (defeated || (failedShell && State == DeVouxState.Shattering))
+            {
+                defeated = false;
+                Break();
+            }
             else RetireForProximity();
             return;
         }
+
+        // $07:EA90 tests retention and submits the old position before motion.
+        if (KillOnOffscreen && !X3ProjectileSlots.InDrawWindow(Origin, 64))
+        {
+            leaving = true;
+            Visible = CheckTouchingEntities = false;
+            HitResponse = HitResponse.IGNORE;
+            ContactDamage = 0;
+            return;
+        }
+
+        Visible = X3ProjectileSlots.InDrawWindow(Origin);
         switch (State)
         {
             case DeVouxState.Hanging:
@@ -165,27 +191,43 @@ public abstract class DeVoux : ContentEnemy
 
             case DeVouxState.OnSpikes:
                 // $07:EC62 dispatches once more at zero before retiring without a drop.
+                EmitX3DestructionBurst(-4, -4, 0x20, 0x0F);
                 if (Timer == 0)
                 {
-                    Kill();
-                    break;
+                    Visible = false;
+                    leaving = true;
+                    return;
                 }
-                Visible = Timer % (Timer >= 32 ? 2 : Timer >= 16 ? 4 : 8) == 0;
+                Visible = Visible && Timer % (Timer >= 32 ? 2 : Timer >= 16 ? 4 : 8) == 0;
                 Timer--;
                 break;
 
             case DeVouxState.Shattering:
                 if (Timer != 0 && --Timer == 0)
                     Rebuild();
-                if (nativeShell && rebuildPhase != 0 && State == DeVouxState.Shattering && !failedShell)
-                {
-                    // $3F:9ECE selector 02 advances once on the selection pass.
-                    int pose = (++corePoseTicks & 3) switch { 1 => 3, 3 => 4, _ => 2 };
-                    SetCurrentAnimationByName("Original", pose);
-                    Animating = false;
-                }
                 break;
         }
+
+        // $07:EAA8. A separate shell owns both contacts until it breaks.
+        if (Retiring || MarkedToRemove || HitResponse == HitResponse.IGNORE) return;
+        if (Visible)
+        {
+            X3EnemyContact.CheckPlayer(this, Hitbox);
+            if (OwnsWeaponCollisionPass) CheckOriginalWeapons(stopAfterContact: true);
+        }
+        if (Retiring || MarkedToRemove) return;
+
+        // Move and Attack store six copies per assembly. Original stores one.
+        if (shellActive)
+            SetCurrentAnimationByName("Move", 6 * DeVouxShell.AdvancePose(ref shellPoseTicks));
+        else if (rebuildPhase != 0 && State == DeVouxState.Shattering)
+        {
+            // $3F:9ECE selector 02 advances once on the selection pass.
+            int pose = (++corePoseTicks & 3) switch { 1 => 3, 3 => 4, _ => 2 };
+            if (nativeShell) SetCurrentAnimationByName("Original", pose);
+            else SetCurrentAnimationByName("Attack", (pose - 2) * 6);
+        }
+        Animating = false;
     }
 
     // $07:ED53 writes the integer words before shaking, but after movement
@@ -252,8 +294,17 @@ public abstract class DeVoux : ContentEnemy
     protected override void OnTakeDamagePost(Sprite attacker, FixedSingle damage)
     {
         base.OnTakeDamagePost(attacker, damage);
-        if (Health > 0 || !shellActive)
+        if (Health > 0) return;
+        if (!shellActive)
+        {
+            // $07:EACD selects the defeat handler for the next dispatch.
+            defeated = true;
+            ContactDamage = 0;
+            CheckTouchingEntities = false;
+            HitResponse = HitResponse.IGNORE;
             return;
+        }
+        DeVouxFragment.EmitShell(this);
         // $08:C19B clears the shell flag, exposing the core. Excess damage
         // belongs to the shell and cannot carry through to the body.
         shellActive = false;
@@ -264,6 +315,8 @@ public abstract class DeVoux : ContentEnemy
     internal void ExposeCore()
     {
         shell = null;
+        SetCurrentAnimationByName("Original", 2);
+        Animating = false;
         HitResponse = HitResponse.ACCEPT;
         ContactDamage = Definition.Profile.Damage;
         State = DeVouxState.Shattering;
@@ -273,6 +326,17 @@ public abstract class DeVoux : ContentEnemy
         Timer = nativeShell ? 0 : 48;
         corePoseTicks = rebuildPhase = 0;
     }
+
+    protected override bool OnBreak() => !defeated && base.OnBreak();
+
+    protected override void OnBroke()
+    {
+        DeVouxFragment.EmitCore(this);
+        base.OnBroke();
+    }
+
+    protected override void OnExplode() => Engine.EmitX3SmallExplosion(Origin, GetType().FullName);
+    protected override void DropItems() => X3WeaponDrops.Roll(Engine, Origin, 0);
 
     internal void StartRebuild()
     {
@@ -286,7 +350,6 @@ public abstract class DeVoux : ContentEnemy
         switch (rebuildPhase++)
         {
             case 0:
-                if (!nativeShell) CurrentAnimationName = "Attack";
                 Timer = 32;
                 break;
             case 1:

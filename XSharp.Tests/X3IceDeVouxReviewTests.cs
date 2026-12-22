@@ -4,6 +4,7 @@ using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -88,7 +89,7 @@ public partial class CommonEnemyIntegrationTests
     {
         var pool = EnableX3ProjectileSlots(free);
         var body = SpawnIceDeVoux(0x80);
-        PrepareEnemyExplosion();
+        PrepareVictoroidEffects();
         body.NothingDropOdd = 100;
         body.SmallHealthDropOdd = body.SmallAmmoDropOdd = 0;
         CompleteSpawns();
@@ -163,6 +164,7 @@ public partial class CommonEnemyIntegrationTests
         engine.World.ForegroundLayout.AddMap((96, 160), CollisionData.LETHAL_SPIKE);
         var pool = EnableX3ProjectileSlots(1);
         var body = SpawnIceDeVoux(0x80);
+        PrepareVictoroidEffects();
         CompleteSpawns();
         var shell = DeVouxShellActor();
         TickIceDeVoux(shell);
@@ -306,7 +308,7 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
-    public void IceDeVouxSpikeLandingSkipsTheReboundAndRetiresOnTheZeroDispatch()
+    public void IceDeVouxSpikeLandingChecksTheBurstAtZeroThenReleasesWithoutDrops()
     {
         Floor();
         engine.World.ForegroundLayout.AddMap((96, 160), CollisionData.LETHAL_SPIKE);
@@ -318,12 +320,36 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(body.IgnoreShots);
         Assert.Equal(0, body.ContactDamage.Floor());
         var impact = body.Origin;
-        TickIceDeVoux(body, 120);
+        PrepareVictoroidEffects();
+        int draws = 0;
+        engine.RNG.Advanced += (_, _) => draws++;
+        for (int i = 8; i < 128; i++)
+        {
+            typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, (long) i);
+            TickIceDeVoux(body);
+        }
+        Assert.Equal(7 * 3, draws);
+        Assert.Equal(7, engine.Entities.OfType<X3SmallExplosionEffect>().Count());
         Assert.Equal(impact, body.Origin);
         Assert.Equal(0, body.Timer);
         Assert.False(body.MarkedToRemove);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, 128L);
+        TickIceDeVoux(body);
+        Assert.Equal(8 * 3, draws);
+        Assert.False(body.MarkedToRemove);
+        Assert.False(body.Visible);
+        var effects = engine.Entities.OfType<X3SmallExplosionEffect>().ToArray();
+        Assert.Equal(8, effects.Length);
+        Assert.All(effects, effect =>
+        {
+            var delta = effect.Origin - impact.RoundToFloor();
+            Assert.True(delta.X == -4 || delta.X == 28);
+            Assert.True(delta.Y == -4 || delta.Y == 28);
+        });
         TickIceDeVoux(body);
         Assert.True(body.MarkedToRemove);
+        Assert.Equal(8 * 3, draws);
+        Assert.Empty(engine.Entities.OfType<DeVouxFragment>());
     }
 
     [Fact]

@@ -122,8 +122,8 @@ See [placement and Tubamail routing](X2-SemanticPlacement.md) for the import rul
 | [HeadGunnerCustomer](X3-HeadGunnerCustomer.md) | Steering shots, three-round volley, mortar smoke, ceiling contact and drops. | Live timing and simultaneous contacts. |
 | [Helit](X3-Helit.md) | Approaches, reloads, missile slots and damage, rotor, smoke and debris. | Terrain snapping, weapon stun, defeat timing and final pixels. |
 | [Hotareeca](X3-Hotareeca.md) | Stage 04 entrance, terrain, contact order, volleys, receiver 1A and staged defeat. | Helper 1E, palette effects, room restoration and live timing. |
-| [IceDeVoux](X3-IceDeVoux.md) | Hanging, shake, fall, bounce, shell and core behavior. | Pose timing, shell flicker and simultaneous hits. |
-| [IwanDeVoux](X3-IwanDeVoux.md) | Stage-dependent variant, proximity shake and direct or delayed fall. | Animation timing and child lifetimes lack capture checks. |
+| [IceDeVoux](X3-IceDeVoux.md) | Hanging, shake, fall, bounce, shell and core timing, contact, defeat and spike bursts. | Hanging and impact effects, captured pose composition and simultaneous hits. |
+| [IwanDeVoux](X3-IwanDeVoux.md) | Stage variant, proximity shake, both falls and shared shell and core poses. | Captured animation timing and child lifetimes. |
 | [MetaCapsule](X3-MetaCapsule.md) | Mount, damage rows, spark split and wall turns, debris and drops. | Weapon link 84, event bits and special terrain. |
 | [MineTortoise](X3-MineTortoise.md) | Steering, drift, bubbles and conversion into a floating mine. | Waterline variants, splash and weapon damage. |
 | [MudPourer](X3-MudPourer.md) | Warning drops, growth, descent, spreading and contact. | Ride armor contact, immunity and concurrent owners. |

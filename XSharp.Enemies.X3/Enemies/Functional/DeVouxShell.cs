@@ -28,6 +28,9 @@ public sealed class DeVouxShell : Enemy, INativeProjectileContact
         return true;
     }
 
+    public override bool OwnsPlayerCollisionPass => true;
+    public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
+
     private int poseTicks, blink;
     private bool broken, retiring;
 
@@ -76,7 +79,7 @@ public sealed class DeVouxShell : Enemy, INativeProjectileContact
 
     protected override void OnDeath()
     {
-        if (owner?.Target is { Alive: true, MarkedToRemove: false } body && body.State != DeVouxState.OnSpikes)
+        if (owner?.Target is { Alive: true, MarkedToRemove: false, Retiring: false } body && body.State != DeVouxState.OnSpikes)
         {
             if (!broken) body.ExposeCore();
             body.StartRebuild();
@@ -88,9 +91,10 @@ public sealed class DeVouxShell : Enemy, INativeProjectileContact
     {
         base.OnThink();
         if (!X3ProjectileSlots.BeginPass(this, CameraEventSlotAddress, retiring)) return;
-        if (broken || owner?.Target is not { Alive: true, MarkedToRemove: false } body)
+        if (broken || owner?.Target is not { Alive: true, MarkedToRemove: false, Retiring: false } body)
         {
             // $08:C1AC handles debris before the mode-four release at $08:C12D.
+            if (broken) DeVouxFragment.EmitShell(this);
             DisableContact();
             X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
             return;
@@ -119,9 +123,29 @@ public sealed class DeVouxShell : Enemy, INativeProjectileContact
 
         ContactDamage = 6;
         HitResponse = HitResponse.ACCEPT;
-        // $3F:9EA9 alternates eight six-tick poses and two two-tick poses.
-        poseTicks = (poseTicks + 1) % 52;
-        SetCurrentAnimationByName("Original", poseTicks < 48 ? poseTicks / 6 % 2 : (poseTicks - 48) / 2);
+        if (Visible)
+        {
+            X3EnemyContact.CheckPlayer(this, Hitbox);
+            if (OwnsWeaponCollisionPass) CheckOriginalWeapons(stopAfterContact: true);
+            if (broken) return;
+        }
+        SetCurrentAnimationByName("Original", AdvancePose(ref poseTicks));
         Animating = false;
     }
+
+    internal static int AdvancePose(ref int ticks)
+    {
+        // $3F:9EA9 alternates eight six-tick poses and two two-tick poses.
+        ticks = (ticks + 1) % 52;
+        return ticks < 48 ? ticks / 6 % 2 : (ticks - 48) / 2;
+    }
+}
+
+public sealed class DeVouxFragment : X3ShatterPiece
+{
+    [Precache]
+    internal static void Precache() { }
+
+    internal static void EmitShell(Sprite shell) => EmitPieces<DeVouxFragment>(shell, [5, 5, 6, 7]);
+    internal static void EmitCore(DeVoux core) => EmitPieces<DeVouxFragment>(core, [8, 8, 8, 8], randomOrientation: true);
 }

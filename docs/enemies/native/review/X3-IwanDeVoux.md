@@ -18,5 +18,8 @@ The shared dispatch has no stage check in the reviewed body paths.
 the trigger, shake timing and both initial falls. The former generic idle
 path remained stationary for both placements. The shared [shell and shard tests](X3-IceDeVoux.md#original-projectile-slots)
 also exercise Iwan's hanging shell, shake ordering, animation cycle and
-release after owner removal. These are controller regressions. Animation timing, dependent actor lifetimes and complete
+release after owner removal. [The shared contact and destruction paths](X3-IceDeVoux.md#contact-order-and-destruction)
+also apply to Iwan. The combined actor test checks all 52 shell updates
+and the exposed and rebuilding poses with Iwan's stage resources.
+These are controller regressions. Animation timing, dependent actor lifetimes and complete
 stage parity have no capture-based verification here.

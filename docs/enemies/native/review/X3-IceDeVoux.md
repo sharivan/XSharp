@@ -26,9 +26,37 @@ aim boundaries, bounce, spike retirement, shell damage and regeneration,
 and returning pieces. The Iwan tests cover the other stage selection and
 initial speed overshoot. The previous generic controller held both variants idle.
 
-This is a functional translation. Engine collision sweeps, damage callbacks,
-offscreen lifetime and core destruction remain adapters. Concurrent hits, hanging decoration, impact debris, and exact drop behavior
-remain open. No scene replay or visual parity is claimed.
+The terrain sweep still uses the engine collider. Concurrent hits, hanging
+decoration and landing debris need further review. No scene replay or visual
+parity is claimed.
+
+## Contact order and destruction
+
+- `$07:EA90` checks the 64-pixel retention margin before movement. Within
+  that margin the 32-pixel submission test gates contact. Losing the owner
+  releases the attached shell without debris. A hit on a live shell runs the
+  player pass before the weapon pass at `$08:C149`.
+- `$08:C1AC` requests direct selectors 03, 03, 04, 05. The indexed frames
+  are 5, 5, 6, 7. At `$08:C1FF` a returning piece still checks contact on
+  the update that enters the 16-count settle. No later settle update hits.
+- `$07:EACD` defers lethal core damage handling to the next dispatch.
+  `$07:EAE2` requests four pieces through `$02:D96D`. Entry `$06:A743`
+  selects script 06 (pose 8). Each request consumes an orientation draw
+  even if the pool is full. The explosion precedes the row-zero item roll
+  at `$06:B473`, independent of the lethal weapon. Rolls 0–190 leave
+  nothing, 191–230 give small health, 231–254 small ammo and 255 a life.
+- `$07:EC62` checks `$04:D6FB` even at zero. Every 16 logic ticks a
+  sound and a small explosion use three random draws. Each axis uses
+  offset -4 with mask 0x20. The next dispatch releases without a drop.
+- `$07:EDBC` and `$06:C309` describe four hanging effect requests.
+  `$07:EE2E` adds 22 to the low Y byte for two impact requests with
+  caller-supplied velocity. Both paths are catalogued only.
+
+`X3DeVouxCombatTests.cs` checks both combined variants through all 52 shell
+updates, the exposed pose and the first rebuild cycle. It also checks the
+slotted receiver, direct fragment poses, final arrival contact, offscreen
+release and both sides of all three drop thresholds under pool pressure.
+`X3IceDeVouxReviewTests.cs` checks the spike countdown and burst positions.
 
 ## Original projectile slots
 
