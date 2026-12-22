@@ -16,6 +16,8 @@ public sealed class WildTankShell : ContentEnemy, INativeProjectileContact
     public override bool UsesGenericController => false;
     public OriginalGame ProjectileGame => OriginalGame.X3;
     public byte NativeProjectileId => 0x0D;
+    public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
+    private bool retiring;
     public EntityReference<WildTank> Tank { get; set; }
     public Direction Facing { get; set; }
     public override int ControllerAge => age;
@@ -80,10 +82,11 @@ public sealed class WildTankShell : ContentEnemy, INativeProjectileContact
 
     protected override void UpdateController()
     {
+        if (!X3ProjectileSlots.BeginPass(this, CameraEventSlotAddress, retiring)) return;
         age++;
         if (Tank?.Target is not { Alive: true, MarkedToRemove: false } tank)
         {
-            Kill();
+            X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
             return;
         }
 
@@ -114,12 +117,12 @@ public sealed class WildTankShell : ContentEnemy, INativeProjectileContact
                 {
                     if (activated)
                         Hurt(tank, 3);
-                    Kill();
+                    X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
                 }
                 break;
             case Phase.Expire:
                 if (--countdown == 0)
-                    Kill();
+                    X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
                 else
                     Visible = (countdown & 1) != 0;
                 break;
@@ -131,6 +134,11 @@ public sealed class WildTankShell : ContentEnemy, INativeProjectileContact
         // $02:D7C2 updates the stored velocity before moving, Y inverted here.
         Velocity += (0, FixedSingle.FromSubpixels(64));
         base.DoPhysics();
+        if (CameraEventSlotAddress != 0 && !X3ProjectileSlots.InDrawWindow(Origin))
+        {
+            X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
+            return;
+        }
         if (Landed && Velocity.Y >= 0)
         {
             Velocity = Vector.NULL_VECTOR;
@@ -142,7 +150,7 @@ public sealed class WildTankShell : ContentEnemy, INativeProjectileContact
         }
         if (BlockedUp || (Velocity.X < 0 ? BlockedLeft : BlockedRight))
         {
-            Kill();
+            X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
             return;
         }
 

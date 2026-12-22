@@ -1,10 +1,8 @@
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
-using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
-using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -34,17 +32,8 @@ public sealed class MetaCapsuleShot : ContentEnemy, INativeProjectileContact
 
     internal static bool TryAllocate(Vector origin, out MetaCapsuleShot shot)
     {
-        shot = null;
-        var pool = SnesObjectPoolController.X3EnemyProjectiles(Engine);
-        if (pool is { Pool.HasFree: false } || Engine.Entities.Count >= Consts.MAX_ENTITIES - 8 ||
-            !Engine.Entities.TryCreate<MetaCapsuleShot>(out var reference))
-            return false;
-
-        shot = reference.Target;
-        shot.Origin = origin;
-        // Both $07:C24E and $04:F44E replace only the integer coordinates.
-        pool?.ReserveX3Projectile(shot);
-        shot.initializeNextPass = pool != null;
+        if (!X3ProjectileSlots.TryCreate(origin, out shot)) return false;
+        shot.initializeNextPass = shot.CameraEventSlotAddress != 0;
         return true;
     }
 
@@ -77,7 +66,7 @@ public sealed class MetaCapsuleShot : ContentEnemy, INativeProjectileContact
         SetCurrentAnimationByName("Original", 20);
         Animating = false;
         if (CameraEventSlotAddress != 0)
-            Visible = initialMotion != Motion.Suspended && InDrawWindow();
+            Visible = initialMotion != Motion.Suspended && X3ProjectileSlots.InDrawWindow(Origin);
     }
 
     protected override void UpdateController()
@@ -137,14 +126,11 @@ public sealed class MetaCapsuleShot : ContentEnemy, INativeProjectileContact
         int frame = (age / 2 % 4) switch { 1 => 21, 3 => 22, _ => 20 };
         SetCurrentAnimationByName("Original", frame);
         Animating = false;
-        bool visible = submit && (CameraEventSlotAddress == 0 || InDrawWindow());
+        bool visible = submit && (CameraEventSlotAddress == 0 || X3ProjectileSlots.InDrawWindow(Origin));
         if (Visible != visible) Visible = visible;
         if (Remaining == 0 || KillOnOffscreen && Origin.Y.Floor() - Engine.WorldCameraLeftTop.Y.Floor() < 8)
             Retire();
     }
-
-    private bool InDrawWindow() => X3WeaponArea.Contains(Origin, Engine.WorldCameraLeftTop,
-        Engine.Camera.Width.Floor(), Engine.Camera.Height.Floor());
 
     private void Retire()
     {

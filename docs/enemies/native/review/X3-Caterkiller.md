@@ -28,8 +28,14 @@ wall probes, dive/recovery, paired launch and facing, stored velocity and
 two-tick frame geometry, return, draw bounds, death cleanup, sound and
 the special damage countdown. These are focused regressions only.
 
+With original slots enabled, `$07:A51B..A570` requests the lower shot
+before the upper one. `$04:ED9F` initializes without advancing the charge.
+`$04:EEAA` copies integer coordinates only. The retained fractions come from
+the reused record. `X3EnemyVolleySlotTests` checks both orientations with
+one free record, the first moving pose and delayed release on owner loss.
+
 Remaining differences include native terrain correction on slopes and
-special tiles, pool allocation and helper draw ordering, weapon service
+special tiles, helper draw ordering, weapon service
 ordering, the high-bit reaction in receiver column 08, charge hit feedback,
 drill stun, debris and exact death timing. The engine supplies general
 retirement, explosion and item services. No whole-scene parity claim.

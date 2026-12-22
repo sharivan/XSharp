@@ -245,11 +245,9 @@ public sealed class Caterkiller : ContentEnemy
 
     private void SpawnCharge(bool lower)
     {
-        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8) return;
-        CaterkillerShot shot = Engine.Entities.Create<CaterkillerShot>();
+        if (!X3ProjectileSlots.TryCreate(Origin.RoundToFloor(), out CaterkillerShot shot)) return;
         shot.Owner = Engine.Entities.GetReferenceTo(this);
         shot.Lower = lower;
-        shot.Origin = (Origin.X.Floor(), Origin.Y.Floor());
         shot.Spawn();
     }
 

@@ -386,7 +386,7 @@ public partial class CommonEnemyIntegrationTests
     public void CarryArmStagesTwoVisiblePayloadsAndOneCeilingCapsuleBeforeUnlocking(bool nativeSlots)
     {
         var (arm, player) = SpawnCarryArmArena();
-        var slots = nativeSlots ? MetaCapsuleSlots() : null;
+        var slots = nativeSlots ? EnableX3ProjectileSlots() : null;
         var encounter = Assert.IsType<CarryArmEncounter>(arm.Encounter);
         engine.Camera.SetOrigin((0x1480, 0x580), false);
         TickCarryArm(arm, 241);

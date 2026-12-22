@@ -208,12 +208,10 @@ public sealed class WildTank : ContentEnemy
 
     protected override void Fire(Vector target)
     {
-        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
-            return;
-        WildTankShell shell = Engine.Entities.Create<WildTankShell>();
+        var muzzle = new Vector(Origin.X.Floor() + (Direction == Direction.RIGHT ? -4 : 3), Origin.Y.Floor() - 33);
+        if (!X3ProjectileSlots.TryCreate(muzzle, out WildTankShell shell)) return;
         shell.Tank = Engine.Entities.GetReferenceTo(this);
         shell.Facing = Direction;
-        shell.Origin = (Origin.X.Floor() + (Direction == Direction.RIGHT ? -4 : 3), Origin.Y.Floor() - 33);
         // $06:D28F is indexed by the rounds left before recoil completes.
         int vx = RoundsRemaining switch { 3 => 672, 2 => 592, _ => 512 };
         shell.LaunchVelocity = (FixedSingle.FromSubpixels(Direction == Direction.RIGHT ? vx : ~vx), -5);

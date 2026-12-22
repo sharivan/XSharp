@@ -151,10 +151,8 @@ public sealed class Tombort : ContentEnemy
 
         void Launch(int x, int y)
         {
-            if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
-                return;
-            TombortShot shot = Engine.Entities.Create<TombortShot>();
-            shot.Origin = (Origin.X.Floor() - 12 * sign, Origin.Y.Floor() + 12);
+            var muzzle = new Vector(Origin.X.Floor() - 12 * sign, Origin.Y.Floor() + 12);
+            if (!X3ProjectileSlots.TryCreate(muzzle, out TombortShot shot)) return;
             shot.LaunchVelocity = (FixedSingle.FromSubpixels(sign * x), FixedSingle.FromSubpixels(y));
             shot.Spawn();
         }
@@ -168,6 +166,8 @@ public sealed class TombortShot : ContentEnemy, INativeProjectileContact
     public override bool UsesGenericController => false;
     public OriginalGame ProjectileGame => OriginalGame.X3;
     public byte NativeProjectileId => 0x0F;
+    public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
+    private bool retiring;
     public override int ControllerAge => (int) FrameCounter;
 
     [Precache]
@@ -197,10 +197,17 @@ public sealed class TombortShot : ContentEnemy, INativeProjectileContact
 
     protected override void UpdateController()
     {
+        if (!X3ProjectileSlots.BeginPass(this, CameraEventSlotAddress, retiring)) return;
+        // $05:CAE7 submits the previous position before integrating.
+        if (CameraEventSlotAddress != 0 && !X3ProjectileSlots.InDrawWindow(Origin))
+        {
+            X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
+            return;
+        }
         Origin += Velocity;
         var map = Engine.World.ForegroundLayout.GetMapFrom(Origin + Consts.WORLD_OFFSET);
         if (((byte) (map?.CollisionData ?? 0) & 15) != 0)
-            Kill();
+            X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
     }
 
     protected override void DoPhysics()

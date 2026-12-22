@@ -22,19 +22,11 @@ public partial class CommonEnemyIntegrationTests
         }
     }
 
-    private XSharp.Engine.Parity.ContentObjectSlotPool MetaCapsuleSlots()
-    {
-        var type = typeof(SnesObjectPoolController);
-        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
-        engine.UseOriginalObjectSlots = true;
-        return SnesObjectPoolController.X3EnemyProjectiles(engine).Pool;
-    }
-
     [Fact]
     public void MetaCapsuleMissesTheShotAndSoundWhenAllEightRecordsAreBusy()
     {
         var body = PlaceMetaCapsule(3);
-        var pool = MetaCapsuleSlots();
+        var pool = EnableX3ProjectileSlots();
         for (int i = 0; i < 8; i++) Assert.True(pool.TryAllocate(2000 + i, out _));
         var cues = new List<NativeSoundRequest>();
         engine.NativeSoundRequested += cues.Add;
@@ -58,7 +50,7 @@ public partial class CommonEnemyIntegrationTests
         var player = Target();
         var body = PlaceMetaCapsule(1);
         player.Origin = body.Origin + (0, 72);
-        var pool = MetaCapsuleSlots();
+        var pool = EnableX3ProjectileSlots();
         for (int i = 0; i < 8; i++) Assert.True(pool.TryAllocate(2000 + i, out _));
         int parent = copyOrder < 0 ? 1 : 0;
         pool.Release(2000 + parent, (0.25, 0));
@@ -128,7 +120,7 @@ public partial class CommonEnemyIntegrationTests
     public void CarryArmPayloadConsumesTheLastSparkSlotAndKeepsItsOwnFractions()
     {
         var (arm, _) = SpawnCarryArmArena();
-        var pool = MetaCapsuleSlots();
+        var pool = EnableX3ProjectileSlots();
         for (int i = 0; i < 8; i++) Assert.True(pool.TryAllocate(2000 + i, out _));
         engine.Camera.SetOrigin((0x1480, 0x580), false);
         TickCarryArm(arm, 241);
@@ -164,7 +156,7 @@ public partial class CommonEnemyIntegrationTests
         Floor();
         var player = Target();
         var body = PlaceMetaCapsule(0);
-        var pool = MetaCapsuleSlots();
+        var pool = EnableX3ProjectileSlots();
         for (int i = 0; i < 7; i++) Assert.True(pool.TryAllocate(2000 + i, out _));
         player.Origin = body.Origin + (100, -8);
         AdvanceMetaCapsule(body, 36);

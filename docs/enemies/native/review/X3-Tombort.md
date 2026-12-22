@@ -19,6 +19,13 @@ generic pose and could only produce a lob through the common fire helper.
   The ordinary branch at `$05:CAE7` tests terrain after movement.
   Selector 10 uses existing frame 15.
 
+With original slots enabled, each request scans the same eight records at
+`$02:D8DE`. Two free records admit the first two angles. Failure never defers
+a shot to recovery. `$05:CA27` initializes without moving, `$05:CAE7` submits
+the old position, and `$05:CADA` releases on the next pass after retirement.
+`X3EnemyVolleySlotTests` checks zero through three available records, muzzle
+fractions, motion, visibility and release.
+
 `X3TombortReviewTests` checks placement, adjacent hover and reversal ticks,
 position and stored velocity, script boundaries, both volley directions,
 child frames, contact damage, movement, and rearming after a shot disappears.
@@ -27,5 +34,5 @@ The shared factory test provides the required player shot.
 The engine counts live or spawning player weapons that block switching as an
 adapter for `$0A0D`. Unrecognized placements default to the longest flight.
 The two linked visual helpers, death debris and weapon-specific falling death
-are pending. Host collision, offscreen lifetime, slot limits and death handling
+are pending. Host collision, body lifetime and death handling
 remain in use. Static review provides no replay or rendering validation.

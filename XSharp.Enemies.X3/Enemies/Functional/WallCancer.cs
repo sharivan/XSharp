@@ -226,14 +226,13 @@ public sealed class WallCancer : WallCancerSprite
     {
         for (int i = 0; i < 2; i++)
         {
-            if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8) return;
-            WallCancerShot shot = Engine.Entities.Create<WallCancerShot>();
+            var muzzle = pattern == WallCancerShot.Pattern.Vertical
+                ? Origin : Origin + (Direction.GetHorizontalSignal() * 23, i == 0 ? -8 : 9);
+            if (!X3ProjectileSlots.TryCreate(muzzle, out WallCancerShot shot)) return;
             shot.Owner = Engine.Entities.GetReferenceTo(this);
             shot.Facing = Direction;
             shot.Attack = pattern;
             shot.Second = i != 0;
-            shot.Origin = pattern == WallCancerShot.Pattern.Vertical
-                ? Origin : Origin + (Direction.GetHorizontalSignal() * 23, i == 0 ? -8 : 9);
             shot.Spawn();
         }
     }
@@ -250,6 +249,8 @@ public sealed class WallCancerShot : WallCancerSprite, INativeProjectileContact
     public EntityReference<WallCancer> Owner { get; set; }
     public OriginalGame ProjectileGame => OriginalGame.X3;
     public byte NativeProjectileId => 6;
+    public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
+    private bool retiring;
 
     private enum State { Waiting, Armed, Flying, Fading }
     private State state;
@@ -278,12 +279,19 @@ public sealed class WallCancerShot : WallCancerSprite, INativeProjectileContact
 
     protected override void UpdateController()
     {
+        if (!X3ProjectileSlots.BeginPass(this, CameraEventSlotAddress, retiring)) return;
+        // $13:D33E checks the draw window before motion except during fade.
+        if (CameraEventSlotAddress != 0 && state != State.Fading && !X3ProjectileSlots.InDrawWindow(Origin))
+        {
+            X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
+            return;
+        }
         switch (state)
         {
             case State.Waiting:
                 if (Owner?.Target is not { Alive: true, MarkedToRemove: false } owner)
                 {
-                    Kill();
+                    X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
                     return;
                 }
                 WaitForRelease(owner.AttackStage);
@@ -298,7 +306,7 @@ public sealed class WallCancerShot : WallCancerSprite, INativeProjectileContact
             case State.Fading:
                 if (timer == 0)
                 {
-                    Kill();
+                    X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
                     return;
                 }
                 Visible = timer % (timer >= 32 ? 2 : timer >= 16 ? 4 : 8) == 0;
@@ -372,7 +380,7 @@ public sealed class WallCancerShot : WallCancerSprite, INativeProjectileContact
         }
         else
             Velocity = vertical ? new Vector(before.X, -before.Y) : new Vector(-before.X, before.Y);
-        if (--bounces == 0) Kill();
+        if (--bounces == 0) X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
     }
 
     protected override Box GetHitbox() => new(-7, -7, 14, 14);

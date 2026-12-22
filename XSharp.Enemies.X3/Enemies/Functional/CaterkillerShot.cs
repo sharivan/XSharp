@@ -16,6 +16,8 @@ public sealed class CaterkillerShot : OriginalAnimatedEnemy, INativeProjectileCo
     public override EnemyDefinition Definition => Caterkiller.Data;
     public OriginalGame ProjectileGame => OriginalGame.X3;
     public byte NativeProjectileId => 5;
+    public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
+    private bool retiring;
     public EntityReference<Caterkiller> Owner { get; set; }
     public bool Lower { get; set; }
     public int RemainingTicks { get; private set; }
@@ -49,15 +51,17 @@ public sealed class CaterkillerShot : OriginalAnimatedEnemy, INativeProjectileCo
 
     protected override void ThinkOriginalControl()
     {
+        if (!X3ProjectileSlots.BeginPass(this, CameraEventSlotAddress, retiring)) return;
         if (Owner?.Target is not { Alive: true, MarkedToRemove: false } body)
         {
-            Kill();
+            X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
             return;
         }
         switch (phase)
         {
             case Phase.Charge:
-                Origin = (body.Origin.X.Floor(), body.Origin.Y.Floor());
+                // $04:EEAA copies only the integer words from the owner.
+                Origin = body.Origin.RoundToFloor() + (Origin - Origin.RoundToFloor());
                 if ((OriginalAnimation.Flags & 0x80) != 0)
                     Release();
                 break;
@@ -80,17 +84,15 @@ public sealed class CaterkillerShot : OriginalAnimatedEnemy, INativeProjectileCo
                 Origin += Velocity;
                 if (Direction == Direction.LEFT ? Origin.X.Floor() >= anchorX : Origin.X.Floor() < anchorX)
                 {
-                    Kill();
+                    X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
                     return;
                 }
                 break;
         }
         AdvanceOriginalAnimation();
         // $02:D636 also retires shots outside the draw window after movement.
-        if (KillOnOffscreen && Engine.Camera is { } camera &&
-            (Origin.X.Floor() - camera.Left.Floor() is < -32 or >= 288 ||
-             Origin.Y.Floor() - camera.Top.Floor() is < -32 or >= 256))
-            Kill();
+        if (KillOnOffscreen && !X3ProjectileSlots.InDrawWindow(Origin))
+            X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
     }
 
     private void Release()
