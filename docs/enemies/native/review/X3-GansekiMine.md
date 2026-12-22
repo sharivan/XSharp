@@ -25,15 +25,38 @@ revision and the existing GansekiMine art. No new media is needed.
   placed vertical drop waits 120 ticks and creates a new mine at its saved
   position ($07:CB0C). Its replacement receives the old placement.
 
+## Terrain, impact and defeat
+
+- $07:C83F checks the live area ($02:D58A) before motion. The draw and
+  contact window has a 32-pixel margin, the live area has 64. The terrain
+  descriptor at $06:C0D0 uses 17-pixel half extents with a four-pixel
+  vertical inset on the side samples. Flight and rolling resolve the wall
+  response first. A drop checks the floor. The two samples at $07:CAC9
+  use (-11,+18) for classes 1/2 and (+17,+18) for 3/4.
+- Wall contact calls $04:D577 and spawns effect 21 at horizontal offset
+  +18 or -13. $02:F873 raises the smoke by half a pixel per update.
+  A strong landing emits selectors 04..06 and calls $04:D599. The two
+  independent shake clocks ($00:E317 and $00:E348) restart on impact and
+  affect display scroll only. A new impact on one axis leaves the other
+  running.
+- Receiver 0C ignores columns 8, 12, 17, 21 and 30 without a hit sound.
+  Columns 25, 26, 34, 35 and 36 deal 16. All remaining entries in the
+  38-byte row reflect. A lethal throw resolves on the next dispatch
+  ($07:C8B8), emitting selectors 07,08,09,09 and requesting drop row 06
+  ($06:B4A3, 160/256 empty and 96/256 health). A destroyed placed drop
+  shatters immediately and waits for replacement without a pickup.
+
 ## Coverage and limits
 
-The `GansekiMine` cases in `X3GansekiMineReviewTests.cs` exercise placement,
-stored speed, spin boundaries, held release, both flat-ground outcomes, wall
-reversal, the right retirement boundary, the 119/120 replacement boundary
-and receiver HP effects. These tests have not run in this isolated candidate.
+The Ganseki Mine review tests include deployment, carrier release, spin,
+terrain, wall reversals, both shake axes, debris, smoke, receiver responses,
+drop boundaries and replacement. The muted X3/10 smoke test approaches the
+first placed drop through camera movement, with both ordinary and original
+object slots. It checks activation, fall, rebound at age 27, three pieces,
+display displacement, roll and exit from the slope. These are engine
+regression checks. No full original movie comparison is claimed.
 
-Collision uses the engine world sweep. Per-pixel slope correction, unsupported
-placement values, slot exhaustion, frame-by-frame carrier order, original
-projectile rejection effects for response 80, impact debris, screen shake,
-drop-table and death timing for thrown mines remain unverified. Unrecognized
-placements are inert. No integrated run or whole-scene parity is claimed.
+Open items include original slot exhaustion, exact carrier update order,
+motion of the hidden replacement record, conveyors, the global impact
+flag at $7F:CD90, overlapping terrain shake sources and PPU timing.
+Unrecognized placements remain inert.

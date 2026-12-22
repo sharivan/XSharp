@@ -375,6 +375,7 @@ try {
                 'X3/07 0 drimole-w'
                 'X3/08 0 room-doors'
                 'X3/08 0 wild-tank'
+                'X3/10 0 ganseki-mine'
                 'X3/11 0 mine-tortoise'
                 'X2/00 0 slidame-encounter'
                 'X2/09 0 slidame-encounter'
@@ -384,11 +385,11 @@ try {
                 $stage, $checkpoint, $option = $case.Split(' ')
                 $env:XSHARP_BUSTER = $stage.Split('/')[0].ToLowerInvariant()
                 $level = Join-Path $repo "XSharp.LevelSandbox/Assets/Levels/$stage.xlevel"
-                if ($option -in 'room-doors','disk-boy','hanged-reploid','hanged-head','current-field','terrain-blocks','de-voux','mine-tortoise','mud-pourer','drimole-w','wild-tank','wind-turbine','ride-armor-module','chimera','ride-armor-station') {
+                if ($option -in 'room-doors','disk-boy','hanged-reploid','hanged-head','current-field','terrain-blocks','de-voux','mine-tortoise','mud-pourer','drimole-w','ganseki-mine','wild-tank','wind-turbine','ride-armor-module','chimera','ride-armor-station') {
                     $options = @($level, $checkpoint, "--$option") + $enemyAssets
                     $name = "enemy-$($stage.Replace('/','-'))-$option"
                     Invoke-PlayerStartupTest $name $options @{ XSHARP_PLAYER = $env:XSHARP_BUSTER }
-                    if ($option -in 'terrain-blocks','de-voux','mine-tortoise','mud-pourer','drimole-w','wild-tank','wind-turbine','current-field','ride-armor-module','chimera','ride-armor-station') {
+                    if ($option -in 'terrain-blocks','de-voux','mine-tortoise','mud-pourer','drimole-w','ganseki-mine','wild-tank','wind-turbine','current-field','ride-armor-module','chimera','ride-armor-station') {
                         Invoke-PlayerStartupTest "$name-slots" ($options + '--original-object-slots') @{ XSHARP_PLAYER = 'x3' }
                     }
                     if ($stage -eq 'X2/00') {

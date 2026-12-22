@@ -13,8 +13,20 @@ internal sealed class X3MovieShake : LogicalEntity, ICameraShakeSource
 {
     private SteppedShakeControl horizontal = new();
     private SteppedShakeControl vertical = new();
+    private long horizontalStart = -1, verticalStart = -1;
     public bool CameraShakeActive => horizontal.Active || vertical.Active;
     public Vector CameraShakeOffset => new(horizontal.Offset, vertical.Offset);
+
+    // $04:D577/$04:D599 overwrite just one clock. The camera consumes
+    // its first tick on this update, independent of actor dispatch order.
+    internal void StartImpact(bool horizontalAxis)
+    {
+        var clock = horizontalAxis ? horizontal : vertical;
+        clock.Begin(32, 3, 1);
+        clock.Advance();
+        if (horizontalAxis) horizontalStart = Engine.FrameCounter;
+        else verticalStart = Engine.FrameCounter;
+    }
 
     internal void Restore(int axis, ReadOnlySpan<byte> ram)
     {
@@ -28,19 +40,32 @@ internal sealed class X3MovieShake : LogicalEntity, ICameraShakeSource
     protected override void OnThink()
     {
         base.OnThink();
-        AdvancePulse();
+        AdvancePulse(skipStartedAxes: true);
     }
 
-    internal void AdvancePulse()
+    internal void AdvancePulse(bool skipStartedAxes = false)
     {
-        horizontal.Advance();
-        vertical.Advance();
+        if (!skipStartedAxes || Engine.FrameCounter != horizontalStart) horizontal.Advance();
+        if (!skipStartedAxes || Engine.FrameCounter != verticalStart) vertical.Advance();
         if (!horizontal.Active && !vertical.Active) Kill();
     }
 }
 
 public abstract partial class BaseEngine
 {
+    public void BeginX3ImpactShake(bool horizontal)
+    {
+        var shake = Entities.OfType<X3MovieShake>().FirstOrDefault(e =>
+            (e.Alive || e.Spawning) && !e.MarkedToRemove && !IsInterfaceEntity(e));
+        if (shake == null)
+        {
+            if (!Entities.TryCreate<X3MovieShake>(out var reference)) return;
+            shake = reference.Target;
+            shake.Spawn();
+        }
+        shake.StartImpact(horizontal);
+    }
+
     // $00:DFC6 runs $00:E317 and $00:E348 before saving scroll. Keep the
     // already shifted foreground position for display only, not collision.
     internal Vector RestoreX3CameraShake(ReadOnlySpan<byte> ram)

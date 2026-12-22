@@ -41,6 +41,8 @@ internal static class X3WeaponDrops
             // Wall Cancer uses row 0A at $06:B4C3 independent of the lethal weapon.
             10 when roll < 190 => null,
             10 => roll < 223 ? typeof(SmallHealthRecover) : typeof(SmallAmmoRecover),
+            // $06:B4A3: thrown mines drop a life on the upper 96 rolls.
+            6 => roll < 160 ? null : typeof(LifeUp),
             7 => roll < 128 ? typeof(SmallHealthRecover) : typeof(BigHealthRecover),
             8 => roll < 128 ? typeof(SmallAmmoRecover) : typeof(BigAmmoRecover),
             _ when roll < 191 => null,

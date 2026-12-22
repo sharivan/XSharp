@@ -12,8 +12,8 @@ overlapping file offsets once per game. Results include code and data.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | X1 | 1,075 | 1,064 | 558 | 114,920 | 1,572,864 | 7.306% |
 | X2 | 1,280 | 1,208 | 573 | 102,115 | 1,572,864 | 6.492% |
-| X3 | 966 | 966 | 300 | 80,499 | 2,097,152 | 3.838% |
-| Total | 3,321 | 3,238 | 1,431 | 297,534 | 5,242,880 | 5.675% |
+| X3 | 997 | 997 | 300 | 81,762 | 2,097,152 | 3.899% |
+| Total | 3,352 | 3,269 | 1,431 | 298,797 | 5,242,880 | 5.699% |
 
 The earlier 222,378-byte result used a smaller set of receipt formats.
 Reading previously recorded data accounts for 63,338 additional unique bytes.
@@ -46,6 +46,8 @@ Tracing the two drilling effects through their dispatch entries, motion,
 frame clock and RNG adds 10 symbols and another 100 unique bytes.
 The level binding, graphics descriptor, frame pointers and two effect
 part lists add five symbols and 103 unique bytes.
+Ganseki Mine adds 31 symbols and 1,263 unique bytes including the terrain
+response, shake clocks, smoke dispatch, receiver and replacement paths.
 
 The Studio input covers top-level `symbols` arrays in the three games'
 Research JSON directories. Only entries with SHA-256 contribute bytes.

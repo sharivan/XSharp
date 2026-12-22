@@ -1,5 +1,6 @@
 using XSharp.Enemies.Common;
 using XSharp.Engine;
+using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
@@ -13,7 +14,7 @@ namespace XSharp.Enemies.X3;
 public enum GansekiMineDeployment { ThrowLeft, ThrowRight, Drop, CarriedLeft, CarriedRight, CarriedDrop, Inactive }
 
 /// <summary>X3 USA $07:C777..CB65. The carrier owns the held position and signals release.</summary>
-public sealed class GansekiMine : ContentEnemy
+public sealed class GansekiMine : ContentEnemy, IX3WeaponTarget
 {
     public static EnemyDefinition Data { get; } = new(typeof(GansekiMine),
         new(EnemyMotion.Hop, Health: 5, Damage: 2, Speed: 2.5), nativeAnimation: true)
@@ -42,13 +43,23 @@ public sealed class GansekiMine : ContentEnemy
     private enum Phase { Flight, Rolling, Dropping, StartRoll, Held, Rest, Replace }
     private Phase phase;
     private Vector placement;
-    private bool released, gravity;
+    private bool released, gravity, pendingDeath, floorContact;
+    public override bool Landed => floorContact && speedY <= 0;
+    public override bool OwnsPlayerCollisionPass => true;
+    public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
+    bool IX3WeaponTarget.Submitted => Visible;
+    bool IX3WeaponTarget.ActiveForTargeting => Visible && !pendingDeath && phase != Phase.Replace;
     private int age, remaining, spin, animationAge;
     private short speedX, speedY; // Signed 8.8, positive Y points up.
     private sbyte drag; // $02:D7C2 subtracts both signed acceleration bytes.
 
     [Precache]
-    internal static void Precache() => EnemyDefinition.Precache(Data);
+    internal static void Precache()
+    {
+        EnemyDefinition.Precache(Data);
+        Engine.CallPrecacheAction<GansekiMineSmoke>();
+        Engine.CallPrecacheAction<GansekiMineFragment>();
+    }
 
     public void Release() => released = true;
 
@@ -65,7 +76,7 @@ public sealed class GansekiMine : ContentEnemy
         age = remaining = animationAge = spin = 0;
         speedX = speedY = 0;
         drag = 0;
-        gravity = false;
+        gravity = pendingDeath = floorContact = false;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         switch (Deployment)
         {
@@ -92,8 +103,6 @@ public sealed class GansekiMine : ContentEnemy
     // The dispatch owns both the acceleration and the timing of the collision sweep.
     public override FixedSingle GetGravity() => 0;
     protected override void DoPhysics() { }
-    protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp) => Velocity;
-    protected override bool ClearHorizontalVelocityOnBlockedMotion => false;
     protected override bool AutomaticallyRetireOffscreen => false;
     protected override Box GetHitbox() => new(-17, -17, 34, 34);
     protected override Box GetCollisionBox() => GetHitbox();
@@ -101,12 +110,30 @@ public sealed class GansekiMine : ContentEnemy
     protected override void UpdateController()
     {
         age++;
+        if (pendingDeath)
+        {
+            pendingDeath = false;
+            Break();
+            return;
+        }
         if (phase == Phase.Replace)
         {
             if (--remaining == 0)
                 Replace();
             return;
         }
+
+        // $07:C83F tests the wider live area and submits before motion.
+        if (phase != Phase.Held && KillOnOffscreen && !X3ProjectileSlots.InDrawWindow(Origin, 64))
+        {
+            if (Deployment == GansekiMineDeployment.Drop)
+                BeginReplacement();
+            else
+                RetireForProximity();
+            return;
+        }
+        Visible = X3ProjectileSlots.InDrawWindow(Origin);
+        if (Deployment == GansekiMineDeployment.Inactive) return;
 
         if (phase == Phase.Held)
         {
@@ -127,14 +154,6 @@ public sealed class GansekiMine : ContentEnemy
                 }
             }
         }
-        else if (KillOnOffscreen && OutsideLiveArea())
-        {
-            if (Deployment == GansekiMineDeployment.Drop)
-                BeginReplacement();
-            else
-                RetireForProximity();
-            return;
-        }
         else if (phase == Phase.StartRoll)
             StartRoll(right: false);
         else if (phase != Phase.Rest)
@@ -142,10 +161,15 @@ public sealed class GansekiMine : ContentEnemy
             speedX = (short) (speedX - drag);
             if (gravity) speedY -= 0x40;
             UpdateVelocity();
-            base.DoPhysics();
+            // $06:C0D0 uses a four-pixel inset for the upper and lower
+            // side samples. Wall response precedes rebound on a corner.
+            var hit = X3ProjectileTerrain.ProbeBothAxes(Engine.World.ForegroundLayout,
+                Origin, Velocity, GetCollisionBox(), inset: 4);
+            Origin = hit.Position;
+            floorContact = (hit.Flags & 4) != 0;
             if (phase == Phase.Dropping)
                 CheckDrop();
-            else if ((speedX < 0 && BlockedLeft) || (speedX > 0 && BlockedRight))
+            else if ((hit.Flags & 3) != 0)
                 ReverseAtWall();
             else if (phase == Phase.Flight)
                 CheckFlight();
@@ -153,15 +177,11 @@ public sealed class GansekiMine : ContentEnemy
                 CheckRolling();
         }
         UpdateVelocity();
+        if (Visible && OwnsWeaponCollisionPass) CheckOriginalWeapons();
+        if (pendingDeath || MarkedToRemove || phase == Phase.Replace) return;
         animationAge++;
         ShowPose();
-    }
-
-    private bool OutsideLiveArea()
-    {
-        int x = Origin.X.Floor() - Engine.Camera.Left.Floor();
-        int y = Origin.Y.Floor() - Engine.Camera.Top.Floor();
-        return x is < -64 or >= 320 || y is < -64 or >= 288;
+        if (Visible) X3EnemyContact.CheckPlayer(this, Hitbox);
     }
 
     private void Throw(bool right)
@@ -183,9 +203,13 @@ public sealed class GansekiMine : ContentEnemy
             return;
         }
 
+        Engine.BeginX3ImpactShake(horizontal: false);
         // $07:C8FD complements the incoming speed before the arithmetic shift.
         if (speedY <= -0x80)
+        {
             speedY = (short) (~speedY >> 1);
+            GansekiMineFragment.Bounce(this);
+        }
         else
         {
             gravity = false;
@@ -196,6 +220,8 @@ public sealed class GansekiMine : ContentEnemy
 
     private void ReverseAtWall()
     {
+        Engine.BeginX3ImpactShake(horizontal: true);
+        GansekiMineSmoke.Emit(this, spin == 1);
         // $07:C93B uses EOR, without the increment of a two's-complement negate.
         if (drag != 0) drag = (sbyte) ~drag;
         speedX = (short) ~speedX;
@@ -223,6 +249,8 @@ public sealed class GansekiMine : ContentEnemy
         if (!Landed) return;
         if (!gravity)
         {
+            Engine.BeginX3ImpactShake(horizontal: false);
+            GansekiMineFragment.Bounce(this);
             // Only the placed drop starts with a fixed fall and gets this rebound.
             speedY = (short) ((ushort) ~speedY >> 1);
             gravity = true;
@@ -274,18 +302,58 @@ public sealed class GansekiMine : ContentEnemy
     private void UpdateVelocity() =>
         Velocity = (FixedSingle.FromSubpixels(speedX), FixedSingle.FromSubpixels(-speedY));
 
-    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
+    // $06:E9D1. A zero ignores the shot entirely, whereas 80 deflects it.
+    private static int ReceiverResponse(Sprite attacker) => attacker is INativeWeaponAttack
+        { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X3, NativeWeaponIndex: < 38 } attack
+        ? attack.NativeWeaponIndex switch
+        {
+            8 or 12 or 17 or 21 or 30 => 0,
+            25 or 26 or 34 or 35 or 36 => 16,
+            _ => 0x80
+        }
+        : -1;
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        damage > 0 && ReceiverResponse(attacker) is >= 0 and var response
+            ? response == 0x80 ? 0 : response
+            : base.GetWeaponDamage(attacker, damage);
+
+    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {
-        // $06:E9D1 receiver 0C. Both special handler 80 and zero leave HP unchanged.
-        if (damage > 0 && attacker is INativeWeaponAttack
-            { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X3, NativeWeaponIndex: < 38 } attack)
-            return attack.NativeWeaponIndex is 25 or 26 or 34 or 35 or 36 ? 16 : 0;
-        return base.GetWeaponDamage(attacker, damage);
+        int response = ReceiverResponse(attacker);
+        if (damage <= 0 || response is not (0 or 0x80))
+            return base.OnTakeDamage(attacker, ref damage);
+        if (response == 0x80 && !IgnoreShots && !IsCrystallized && attacker is Weapon weapon)
+        {
+            weapon.ReflectionSoundGame = OriginalGame.X3;
+            weapon.Reflect();
+        }
+        damage = 0;
+        return false;
     }
+
+    protected override void OnTakeDamagePost(Sprite attacker, FixedSingle damage)
+    {
+        base.OnTakeDamagePost(attacker, damage);
+        if (damage > 0 && Health <= 0 && Deployment != GansekiMineDeployment.Drop)
+        {
+            pendingDeath = true;
+            ContactDamage = 0;
+            HitResponse = HitResponse.IGNORE;
+        }
+    }
+
+    protected override void OnExplode()
+    {
+        GansekiMineFragment.Destroyed(this);
+        base.OnExplode();
+    }
+
+    protected override void DropItems() => X3WeaponDrops.Roll(Engine, Origin, 6);
 
     protected override bool OnBreak()
     {
-        if (phase == Phase.Replace) return false;
+        if (pendingDeath || phase == Phase.Replace) return false;
         if (Deployment != GansekiMineDeployment.Drop) return base.OnBreak();
         BeginReplacement();
         OnExplode();
@@ -295,6 +363,7 @@ public sealed class GansekiMine : ContentEnemy
     private void BeginReplacement()
     {
         phase = Phase.Replace;
+        floorContact = false;
         remaining = 120;
         HitResponse = HitResponse.IGNORE;
         ContactDamage = 0;

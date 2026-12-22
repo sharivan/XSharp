@@ -471,6 +471,58 @@ internal static class LevelAnimationSmoke
         return 0;
     }
 
+    internal static int RunGansekiMine(BaseEngine engine)
+    {
+        for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
+        engine.Camera.FocusOn = null!;
+        engine.NoCameraConstraints = true;
+        var player = engine.Player;
+        player.NoClip = player.GodMode = true;
+        // Approach the first placed drop in X3/10 without forcing its activation.
+        for (int i = 0; i < 130; i++)
+        {
+            int cx = System.Math.Min(4096, 3792 + 8 * i);
+            engine.Camera.SetOrigin((cx, 1352), false);
+            player.Origin = (cx, 1352);
+            BaseEngine.RunSingleFrame();
+            var mine = engine.Entities.OfType<XSharp.Enemies.X3.GansekiMine>().SingleOrDefault(m => m.Alive);
+            if (i < 23)
+            {
+                Require(mine == null, $"Early mine at tick {i}.");
+                continue;
+            }
+
+            int age = i - 22;
+            Require(mine != null && mine.ControllerAge == age && mine.Visible
+                && mine.Deployment == XSharp.Enemies.X3.GansekiMineDeployment.Drop,
+                $"Expected a visible mine of age {age} at tick {i}.");
+            var shake = engine.WorldCameraLeftTop - engine.Camera.LeftTop;
+            int offset = age is >= 28 and <= 56 && age % 2 == 0 ? 3 : 0;
+            Require(shake == new Vector(0, offset), $"Unexpected mine shake {shake} at age {age}.");
+            if (age is 26 or 27 or 107)
+            {
+                int pieces = engine.Entities.OfType<XSharp.Enemies.X3.GansekiMineFragment>().Count(p => p.Alive);
+                Require(pieces == (age == 27 ? 3 : 0), $"Unexpected {pieces} pieces at age {age}.");
+            }
+
+            bool matches = age switch
+            {
+                <= 26 => mine!.Origin == new Vector(4096, 1296 + age * 4) && mine.Velocity == new Vector(0, 4),
+                27 => mine!.Origin == new Vector(4096, 1406) && mine.Velocity == new Vector(0, -1.99609375),
+                41 => mine!.Origin == new Vector(4096, 1406.3046875) && mine.Velocity == new Vector(0, 0),
+                43 => mine!.Origin == new Vector(4095.75, 1406.3046875) && mine.Velocity == new Vector(-0.25, 0),
+                53 => mine!.Origin == new Vector(4079.5, 1410.3046875) && mine.Velocity == new Vector(-2.5, 0)
+                    && mine.CurrentAnimation.CurrentFrame == 3,
+                107 => mine!.Origin == new Vector(3944.5, 1440.0546875) && mine.Velocity == new Vector(-2.5, 1)
+                    && mine.CurrentAnimation.CurrentFrame == 0,
+                _ => true
+            };
+            Require(matches, $"Unexpected drop at {mine!.Origin}, speed {mine.Velocity}, age {age}.");
+        }
+        Console.WriteLine("Ganseki Mine: fall, impact, fragments, shake, roll and ledge verified.");
+        return 0;
+    }
+
     internal static int RunDrimoleW(BaseEngine engine)
     {
         for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
