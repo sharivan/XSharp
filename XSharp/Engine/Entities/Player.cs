@@ -1413,6 +1413,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnSpawn()
     {
+        waterMarker = dynamicImmersion = false;
+        sprayTicks = breathTicks = 0;
         encounterHoldOwner = null;
         updraftSource = null;
         triadCast = null;
@@ -3878,6 +3880,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (Origin == before && RequestedPhysicsOrigin == before)
             ResolveRestingSlopeSupport();
         ApplyFloorMotion(before);
+        AdvanceWaterEffects(before);
         x1GunBeforeLanding = fallingBeforeMove && RequestedPhysicsOrigin.Y > before.Y &&
             RequestedPhysicsOrigin.Y > Origin.Y;
         armMotionIntegrated = true;

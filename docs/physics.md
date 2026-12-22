@@ -116,6 +116,26 @@ This native integration probe explicitly loads X1 Chill Penguin geometry/resourc
 
 User-recorded BizHawk X2 movies now supply additional original-runtime evidence. The X2 profile also prepares wall-kick speed on update 6 and preserves the original exit-substate pause. Three final-ladder clips compare 48 vertical position/speed observations in the production player/collision code without video or audio devices. Continuous `Gap Jumps` playback now runs all 4,186 inputs on the ROM-loaded Sponge stage. It exposed and corrected a stored-speed walking-transition mismatch and unwanted horizontal movement on the ground-jump preparation update. `PreserveWalkingTransitionVelocity` pauses transition displacement while retaining the old walking speed; X2 ground-jump preparation clears VX and pauses both axes. The current exact X/Y/VX/VY prefix reaches frame 103; landing/contact behavior still diverges from frame 104. See [movie calibration](physics-movies.md) for capture commands, provenance, the RUNASADMIN-free portable workflow and precise coverage limits.
 
+## Player water effects
+
+The X1, X2 and X3 USA routines at `81:9AC2`, `08:C051` and `04:B1A8` sample
+the surface marker at Y+8 and latch it. The first contact chooses splash 0
+or 1 from the integer vertical displacement. The respective sound IDs are
+2E, 14 and 14. Entry sets a 32-tick counter. At `81:9B23`, `08:C0DF` and
+`04:B332` each fourth tick requests three selector-2 bubbles, with separate
+random X and Y offsets. The next routine requests selector 3 every 60
+submerged updates. The shared player implementation also accepts a dynamic
+water source. That crossing uses the player probe as a surface estimate.
+
+The existing AmenhopperSplash atlas supplies the common effect. All 16
+normalized group 1A assemblies match, as do the decompressed 1024 GFX 18
+bytes and the palette colors used by the image. The animation scripts start
+at `2F:AFCE`, `2F:C829` and `3F:AB1C`. X3 `01:F658` and `01:F6DD` supply
+the rise rates and removal probe used here. PlayerWaterEffectTests exercises
+the marker latch, separate exit, burst and breath with device-free animation
+sequences. These checks do not establish PPU parity, stage-specific water
+color math or exact effect slot ordering in a movie.
+
 ## Player terrain motion
 
 The live collision bytes drive [surface motion](../XSharp/Engine/Entities/PlayerTerrainMotion.cs).

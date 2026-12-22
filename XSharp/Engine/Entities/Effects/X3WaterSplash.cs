@@ -1,12 +1,14 @@
 using System;
 using System.Buffers.Binary;
+using System.Text.Json;
+using XSharp.Math.Fixed;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Effects;
 
-/// <summary>X3 effect 0C, selector zero. Its slot and clock also run without a presentation sheet.</summary>
+/// <summary>Shared effect 0C. Selector zero retains the X3 import contract. Its slot and clock also run without a presentation sheet.</summary>
 internal sealed class X3WaterSplash : SpriteEffect
 {
     internal const string Sheet = "X3 Water Splash";
@@ -18,7 +20,35 @@ internal sealed class X3WaterSplash : SpriteEffect
     public override bool InitializeInCurrentUpdate => true;
     public override bool UpdateAfterCamera => true;
 
-    [Precache] internal new static void Precache() { }
+    internal int Selector { get; set; }
+
+    [Precache]
+    internal new static void Precache()
+    {
+        if (Engine.GetSpriteSheetByName(Sheet) != null) return;
+        using var stream = Engine.OpenAssetForPrecache("Sprites.Water.json");
+        using var doc = JsonDocument.Parse(stream);
+        var frames = doc.RootElement.GetProperty("Frames");
+        var sheet = Engine.CreateSpriteSheet(Sheet, true, true);
+        sheet.CurrentTexture = Engine.CreateImageTextureFromAsset("Sprites.Water.png");
+        // Group $1A has the same pivots, tiles and visible colors in all three games.
+        Add("Original", [0, 1, 2, 3, 4, 5, 6]);
+        Add("Exit", [0, 1, 13, 14, 15, 5, 6]);
+        Add("Bubble", [7, 8, 9, 10, 11, 12]);
+        sheet.ReleaseCurrentTexture();
+
+        void Add(string name, ReadOnlySpan<int> indexes)
+        {
+            var sequence = sheet.AddFrameSquence(name);
+            foreach (int index in indexes)
+            {
+                var f = frames[index];
+                sequence.AddFrame((FixedSingle)f.GetProperty("OriginX").GetInt32(), f.GetProperty("OriginY").GetInt32(),
+                    f.GetProperty("Left").GetInt32(), f.GetProperty("Top").GetInt32(),
+                    f.GetProperty("Width").GetInt32(), f.GetProperty("Height").GetInt32());
+            }
+        }
+    }
 
     protected override void OnCreate()
     {
@@ -29,7 +59,10 @@ internal sealed class X3WaterSplash : SpriteEffect
         if (Engine.GetSpriteSheetByName(Sheet)?.GetFrameSequence("Original")?.Count == Durations.Length)
         {
             SpriteSheetName = Sheet;
-            SetAnimationNames("Original");
+            if (Engine.GetSpriteSheetByName(Sheet).GetFrameSequence("Exit") != null)
+                SetAnimationNames("Original", "Exit", "Bubble");
+            else
+                SetAnimationNames("Original");
         }
     }
 
@@ -39,6 +72,8 @@ internal sealed class X3WaterSplash : SpriteEffect
         initialized = Engine.FrameCounter;
         Animating = KillOnOffscreen = CheckCollisionWithSolidSprites = false;
         // $01:F64F branches directly to $01:F677 on initialization.
+        if (Selector != 0 && CurrentAnimation != null)
+            SetCurrentAnimationByName(Selector == 1 ? "Exit" : "Bubble", 0);
         elapsed = 0;
         AdvanceSplash();
     }
@@ -62,6 +97,22 @@ internal sealed class X3WaterSplash : SpriteEffect
 
     internal void AdvanceSplash()
     {
+        if (Selector >= 2)
+        {
+            // $01:F658 picks $0200 for entry spray and $0140 for breath.
+            Velocity = (0, FixedSingle.FromSubpixels(Selector == 2 ? -512 : -320));
+            Origin += Velocity;
+            var probe = Origin + (0, -3);
+            if (!(Engine.World.ForegroundLayout.GetMapAtCell(probe.Y.Floor() >> 4, probe.X.Floor() >> 4)?.CollisionData
+                    is Collision.CollisionData.WATER or Collision.CollisionData.WATER_SURFACE || InDynamicWater(probe)) ||
+                Engine.Camera is { } view && !CurrentParticle.InView(Origin, view, 32))
+            {
+                Kill();
+                return;
+            }
+            Present(CurrentParticle.Image(++elapsed) - 7, true);
+            return;
+        }
         int image = Image(++elapsed);
         if (image < 0 || Engine.Camera is { } camera &&
             !X3WeaponArea.Contains(Origin, Engine.EffectCameraLeftTop, camera.Width.Floor(), camera.Height.Floor(), 32))
