@@ -167,6 +167,11 @@ public abstract partial class BaseEngine
         UploadObjectGroup(bubbles, groups[2]);
         var sequence = bubbles.GetFrameSequence("Original");
         var poses = Enumerable.Range(0, 6).Select(i => sequence[i]).ToArray();
+        // $06:D91E uses the same GFX $18, group $1A, selector 2. The
+        // current controller selects a pose by age instead of playing a loop.
+        var spray = CreateSpriteSheet(XSharp.Engine.Entities.Effects.CurrentParticle.Sheet, true, true)
+            .AddFrameSquence("Original");
+        foreach (var pose in poses) spray.Add(pose);
         sequence.Clear();
         foreach (int pose in new[] { 3, 4, 5, 4, 0, 1, 2, 1 })
             sequence.AddRepeated(poses[pose], 5);

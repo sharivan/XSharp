@@ -9,7 +9,7 @@ namespace XSharp.Engine.Entities.Effects;
 /// <summary>Rising or falling scrap continues beyond the field owner's lifetime.</summary>
 public sealed class MagneticScrap : SpriteEffect
 {
-    private const string Sheet = "Magnetic scrap";
+    internal const string Sheet = "Magnetic scrap";
     private MagneticDebrisMotion motion = new();
     private EntityReference<MagneticField> emitter;
     private Box bounds;
@@ -21,21 +21,7 @@ public sealed class MagneticScrap : SpriteEffect
     public override int ControllerPriority => IsSmallEffect ? 201 : -100;
 
     [Precache]
-    internal new static void Precache()
-    {
-        if (Engine.GetSpriteSheetByName(Sheet) == null)
-            Engine.CreateGeneratedSpriteSheet(Sheet, 3, 16, Pixel);
-    }
-
-    // Procedural metal chips, with a dark bevel and a highlighted edge.
-    private static int Pixel(int image, int x, int y)
-    {
-        int size = image switch { 0 => 7, 1 => 2, 2 => 4, _ => 0 };
-        int u = System.Math.Abs(x + y / 3), v = System.Math.Abs(y);
-        if (u > size || v > size || u + v > size + size / 2) return 0;
-        return unchecked((int)(u == size || v == size || u + v == size + size / 2 ? 0xFF203040 :
-            y < 0 && x < 1 ? 0xFFC0E0E8 : x + y > 0 ? 0xFF405870 : 0xFF8098A0));
-    }
+    internal new static void Precache() => Engine.PrecacheMagneticScrap();
 
     internal void Begin(MagneticField field, MagneticDebris kind, Vector origin, bool up)
     {
@@ -59,6 +45,7 @@ public sealed class MagneticScrap : SpriteEffect
     protected override void OnCreate()
     {
         base.OnCreate();
+        MirrorAnimationFromDirection = false;
         SpriteSheetName = Sheet;
         SetAnimationNames("Original");
     }

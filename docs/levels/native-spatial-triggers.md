@@ -917,9 +917,10 @@ most 255 moves. No additional velocity lookup occurs on strip changes.
 
 The regeneration hook links a single env_current_particles to both
 sets of trigger_push volumes. XSharp uses the actual viewport center and
-right edge + 16 on non-native viewports. Its six generated water highlights
-are an approximation. No pixel, palette or uninterrupted movie equivalence
-is claimed. The emitter uses the player interval and enabled rows, without
+right edge + 16 on non-native viewports. The table at $06:D91E selects
+GFX $18, group $1A, script 2. All six poses share the existing X3 bubble
+frames. Full scene and uninterrupted movie equivalence remain unverified.
+The emitter uses the player interval and enabled rows, without
 emulating contention for the original type-2 activation marker slot.
 CurrentParticleTests covers pool pressure, RNG consumption, fractional
 reuse, the full pose cycle and expiry. LevelSmoke exercises the two motor

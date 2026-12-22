@@ -16,25 +16,7 @@ public sealed class VerticalLiftMotor : SpriteEffect
     public int Remaining { get; private set; }
 
     [Precache]
-    internal new static void Precache()
-    {
-        if (Engine.GetSpriteSheetByName(nameof(VerticalLiftMotor)) == null)
-            Engine.CreateGeneratedSpriteSheet(nameof(VerticalLiftMotor), 5, 64, ExhaustPixel);
-    }
-
-    // Procedural exhaust below the deck. The rising cycle expands to 32 pixels.
-    private static int ExhaustPixel(int pose, int x, int y)
-    {
-        int height = pose is 1 or 2 ? 24 : 8;
-        int half = pose == 1 && y < 24 ? 16 : 8;
-        if (pose >= 5 || y < 8 || y >= height + 8 || x < -half || x >= half) return 0;
-        int depth = y - 8;
-        int distance = System.Math.Abs(2 * x + 1);
-        int edge = 2 * half - depth * half / height - (pose == 4 ? 4 : 0);
-        if (distance > edge || depth + ((x + pose) & 3) >= height + 1) return 0;
-        return unchecked((int)(distance >= edge - 3 ? 0xFF1979BF :
-            distance * 2 + depth < edge ? 0xFFEEFFFF : 0xFF51E0EF));
-    }
+    internal new static void Precache() => Engine.PrecacheX3VerticalLift();
 
     internal static void Start(VerticalLift owner, bool descending)
     {
@@ -69,6 +51,7 @@ public sealed class VerticalLiftMotor : SpriteEffect
     protected override void OnCreate()
     {
         base.OnCreate();
+        MirrorAnimationFromDirection = false;
         SpriteSheetName = nameof(VerticalLiftMotor);
         SetAnimationNames("Original");
     }

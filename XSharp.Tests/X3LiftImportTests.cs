@@ -10,18 +10,38 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
-    private VerticalLift PrepareLiftImport(bool bounded, Vector? origin = null)
+    private VerticalLift PrepareLiftImport(bool bounded, Vector? origin = null, int travel = 280)
     {
         PrepareTerrainGroup(bounded, 0);
-        PrepareFacingSprite<VerticalLift>(nameof(VerticalLift), "Wide", 1);
+        PrepareFacingSprite<VerticalLift>(nameof(VerticalLift), "Wide", 4);
         var sheet = Get<List<SpriteSheet>>("spriteSheets").Last();
         sheet.AddFrameSquence("Narrow").AddFrame(new Box(0, 0, 8, 8), new Box(-4, -4, 8, 8));
         var lift = engine.Entities.Create<VerticalLift>(new
         {
-            Origin = origin ?? new Vector(1224, 2736), Travel = 280, RequiresProgress = true, KillOnOffscreen = false
+            Origin = origin ?? new Vector(1224, 2736), Travel = travel, RequiresProgress = true, KillOnOffscreen = false
         }).Target;
         lift.Place();
         return lift;
+    }
+
+    [Theory]
+    [InlineData(280, 1, 3, 0, 2)]
+    [InlineData(-280, 0, 2, 1, 3)]
+    public void LiftDeckSelectsTheDirectionAndMotionPose(int travel, int idle, int outgoing, int waiting, int returning)
+    {
+        var lift = PrepareLiftImport(false, travel: travel);
+        lift.Spawn();
+        FinishSpawn(lift);
+        Assert.Equal(travel, lift.Travel);
+        Assert.Equal(idle, lift.CurrentAnimation.CurrentFrame);
+        lift.RestoreTrip(true, false, 0, false, false);
+        Assert.Equal(outgoing, lift.CurrentAnimation.CurrentFrame);
+        lift.RestoreTrip(false, true, 144, false, false);
+        Assert.Equal(waiting, lift.CurrentAnimation.CurrentFrame);
+        lift.RestoreTrip(true, true, 0, false, false);
+        Assert.Equal(returning, lift.CurrentAnimation.CurrentFrame);
+        Assert.False(lift.Animating);
+        Assert.Equal(64, lift.Hitbox.Width.Floor());
     }
 
     private static byte[] LiftRam()
@@ -81,6 +101,7 @@ public partial class CommonEnemyIntegrationTests
             engine.RestoreX3Terrain(ram);
             Assert.Equal(i == 495, lift.Spawning);
             Assert.Equal(i is >= 496 and <= 602, lift.Alive);
+            if (lift.Alive) Assert.Equal(ram[0xD6F] & 127, lift.CurrentAnimation.CurrentFrame);
             Assert.Equal(bounded && i < 603 ? 0xD58 : 0, lift.CameraEventSlotAddress);
             if (i == 603) continue;
             Assert.Equal(i is >= 541 and <= 601, lift.InTransit);

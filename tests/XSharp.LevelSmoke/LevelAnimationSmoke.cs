@@ -1217,6 +1217,8 @@ internal static class LevelAnimationSmoke
             BaseEngine.RunSingleFrame();
             Require(engine.Demo.Position == i, $"Lift input count mismatch at {i}.");
             Require(lift.InTransit == (i >= 540), $"Unexpected departure at {i}.");
+            Require(lift.CurrentAnimation.CurrentFrame == (scene[(i + 1) * 8192 + 0xD6F] & 127),
+                $"Unexpected deck pose at {i}.");
             Require(lift.GetPlayerSolidContact(player).BlockingSides ==
                 (i is >= 540 and <= 545 ? Direction.DOWN : Direction.NONE), $"Lift contact at {i}.");
             if (i >= 540)
@@ -1342,6 +1344,8 @@ internal static class LevelAnimationSmoke
         var lift = engine.Entities.OfType<VerticalLift>().Single(s => s.Alive);
         Require(lift.InTransit && lift.Origin == new Vector(1224, 2736.9375), $"Lift at import: {lift.Origin}.");
         var motor = engine.Entities.OfType<VerticalLiftMotor>().SingleOrDefault(s => s.Alive);
+        Require(lift.CurrentAnimation.CurrentFrame == 3 && motor?.CurrentAnimation.CurrentFrame == 3,
+            "Unexpected deck or exhaust pose after import.");
         Require(motor is { Visible: true, Image: 7, Remaining: 2 } && motor.PixelOrigin == lift.PixelOrigin,
             "Missing or restarted motor after import.");
         Require(lift.GetPlayerSolidContact(engine.Player).BlockingSides == Direction.DOWN, "No support at import.");
@@ -1795,6 +1799,12 @@ internal static class LevelAnimationSmoke
     internal static int RunCurrentField(BaseEngine engine)
     {
         for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
+        var spray = engine.GetSpriteSheetByName("Current spray").GetFrameSequence("Original");
+        var bubbles = engine.GetSpriteSheetByName("X3 Frost Bubble").GetFrameSequence("Original");
+        Require(spray.Count == 6 && bubbles.Count == 40, "Expected both views of the six native water poses.");
+        int[] bubbleTicks = [20, 25, 30, 0, 5, 10];
+        for (int i = 0; i < spray.Count; i++)
+            Require(ReferenceEquals(spray[i], bubbles[bubbleTicks[i]]), $"Current image {i + 7} differs from group $1A.");
         var emitter = engine.Entities.OfType<CurrentParticles>().Single();
         Require(emitter.Alive && emitter.Enabled && emitter.UpdateAfterCamera, "Inactive current particle source.");
         var fields = engine.Entities.OfType<TriggerPush>().ToArray();

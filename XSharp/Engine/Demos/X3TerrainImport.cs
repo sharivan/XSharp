@@ -112,7 +112,11 @@ public abstract partial class BaseEngine
             else EnsureImportedSpawn(lift);
             lift.Origin = (Coordinate(row[4..]), Coordinate(row[7..]));
             lift.LastOrigin = lift.Origin;
-            lift.RestoreTrip(state.Moving, state.Returning, state.Delay, state.SupportingPlayer, state.Retiring);
+            // $07:E460 hides the deck without selecting another image. The
+            // retiring routine no longer encodes the previous travel phase.
+            int image = row[0x17] & 0x7F;
+            lift.RestoreTrip(state.Moving, state.Returning, state.Delay, state.SupportingPlayer, state.Retiring,
+                state.Retiring && image < 4 ? image : null);
         }
     }
 

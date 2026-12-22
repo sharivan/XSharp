@@ -540,8 +540,34 @@ A large camera teleport can jump over a column without scanning it.
 Keep the consecutive reference comparison at 537. No timer, movie or
 position correction is used in gameplay.
 
-The deck still uses temporary art. The motor uses procedural exhaust.
-Original graphics and prediction of the video hold remain open.
+### Stage effect graphics in X3 and X2
+
+X3 event $26 uses descriptor $06:E347, group $41, GFX $3F and palette
+$9C ($06:84FE to $0C:E888). The compressed stream at $21:9F76 supplies
+29 tiles. $07:E3F0 selects scripts at $3F:9824. The stationary deck
+uses images 0 and 1 for up and down respectively. In motion it uses 2
+and 3. $07:E60C shares the deck graphics with the motor. Its scripts
+at $3F:9844 and $3F:984F use images 4 through 6 and 7 through 8.
+Catfish sample 540 has deck image 1. Sample 541 has deck image 3 and
+motor image 7. The hidden deck retains image 3 at 602 until its slot
+is freed. Predicting the video hold remains open.
+
+X3 water at $39:BBF2 uses effect $10, motion $08. The entry at
+$06:D91E selects GFX $18, group $1A and script 2. The six images
+are the same ones used by Frost Shield bubbles.
+
+X2 Moth uses GFX $3A ($20:EA8C), palette $9A ($06:84F7 to $05:B740)
+and group $3B. The transfer program at $2A:FD8B places six tiles in
+the first row and two at tile 16. $02:D92B selects image 0 for heavy
+scrap and $04:D859 selects images 1 and 2 for small effects. In the
+burner recording, $18B8 at 456 and $18D8 at 461 hold images 1 and 2.
+The capsule recording has image 0 at $1318 at 1194.
+
+The optional asset projects package the original palettes, tiles and
+OBJ lists at build time. StageEffectArtTests checks their digests and
+each decoded pose on a common origin against independent 4bpp decoding.
+This covers the source images. It does not establish full rendered
+scene parity or prediction of video holds.
 
 ### X3 lift contact with a vehicle
 

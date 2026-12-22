@@ -20,8 +20,10 @@
   </PropertyGroup>
   <ItemGroup>
     <DashGame Include="X2" />
+    <StageEffectGame Include="X2" />
   </ItemGroup>
   <Import Project="../build/HorizontalDashResources.targets" />
+  <Import Project="../build/StageEffectResources.targets" />
   <Import Project="../build/NativeAudioAssets.targets" />
   <Target Name="RequireExtractedAudio" BeforeTargets="PrepareForBuild" Condition="!Exists('../XSharp/Assets/Sounds/Native/X2/Sfx/Common/manifest.json')">
     <Error Text="Regenerate the ignored native X2 audio collection with AudioExtractor before building this optional asset package." />

@@ -255,9 +255,10 @@ reaching-the-capsule capture $1358 is allocated at 190. $02:D92B samples
 $B0E0 at 191 and sets target 416. The first motion at 192 moves upward
 by 8/256 pixel. A motion test covers this sequence independently of
 continuous playback. Alternation and reversal have isolated tests.
-The scrap art is procedural. The secondary $02/07 effect, exact visual
-composition, heavy impact behavior and full alternating-room playback
-remain unverified.
+Scrap uses the three images of group $3B and palette $9A. The transfer
+list at $2A:FD8B splits the eight tiles between indices 0-5 and 16-17.
+The secondary $02/07 effect, full scene composition, heavy impact behavior
+and full alternating-room playback remain unverified.
 
 These are partial logical regressions. The checks do not establish
 rendered pixels, all entity states or whole-scene parity.

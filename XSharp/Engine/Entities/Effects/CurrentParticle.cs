@@ -7,31 +7,17 @@ namespace XSharp.Engine.Entities.Effects;
 /// <summary>Water at $39:BBF2 uses small effect $10, motion $08, script 2.</summary>
 public sealed class CurrentParticle : SpriteEffect
 {
-    private const string Sheet = "Current spray";
+    internal const string Sheet = "Current spray";
     public FixedSingle Drift { get; set; }
     public override bool UpdateAfterCamera => true;
 
     [Precache]
-    internal new static void Precache()
-    {
-        if (Engine.GetSpriteSheetByName(Sheet) == null)
-            Engine.CreateGeneratedSpriteSheet(Sheet, 6, 8, BubblePixel);
-    }
-
-    // Procedural water highlights. The six poses correspond to images 7..12.
-    private static int BubblePixel(int pose, int x, int y)
-    {
-        int radius = pose switch { 0 => 3, 2 or 5 => 2, 3 => 1, _ => 2 };
-        int dx = 2 * x + 1, dy = 2 * y + 1;
-        if (pose == 2 || pose == 5) dx = dx * 2 / 3;
-        int distance = dx * dx + dy * dy;
-        if (distance > 4 * radius * radius || distance < 4 * (radius - 1) * (radius - 1)) return 0;
-        return unchecked((int)(dx + dy < 0 ? 0xFFEAFFFF : 0xFF56C9EC));
-    }
+    internal new static void Precache() => Engine.PrecacheX3WeaponEffects();
 
     protected override void OnCreate()
     {
         base.OnCreate();
+        MirrorAnimationFromDirection = false;
         SpriteSheetName = Sheet;
         SetAnimationNames("Original");
     }

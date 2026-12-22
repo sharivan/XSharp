@@ -31,24 +31,20 @@ public sealed class VerticalLift : Sprite, IPlayerSolidContactSource
     protected override bool AutomaticallyRetireOffscreen => false;
 
     [Precache]
-    internal static void Precache()
+    internal static void Precache() => Engine.PrecacheEntityAssets<VerticalLiftMotor>();
+
+    // $07:E3F0 selects one of four static deck poses from group $41.
+    private void PresentDeck(int? retainedPose = null)
     {
-        Engine.PrecacheEntityAssets<VerticalLiftMotor>();
-        // Reuse a deck from the engine's existing elevator sheet.
-        var sheet = Engine.CreateSpriteSheet(nameof(VerticalLift), true, true);
-        sheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource("Sprites.Objects.Boomer Kuwanger Elevator.png");
-        foreach (int half in new[] { 18, 32 })
-        {
-            var sequence = sheet.AddFrameSquence(half == 18 ? "Narrow" : "Wide");
-            sequence.Hitbox = new Box(-half, -8, 2 * half, 16);
-            sequence.AddFrame(80 - half, 0, 2 * half, 16, 1, true, OriginPosition.CENTER);
-        }
-        sheet.ReleaseCurrentTexture();
+        bool descending = (Travel > 0) != Returning;
+        SetCurrentAnimationByName(Narrow ? "Narrow" : "Wide", retainedPose ?? ((InTransit ? 2 : 0) + (descending ? 1 : 0)));
+        Animating = false;
     }
 
     protected override void OnCreate()
     {
         base.OnCreate();
+        MirrorAnimationFromDirection = false;
         SpriteSheetName = nameof(VerticalLift);
         SetAnimationNames("Narrow", "Wide");
         InitialAnimationName = "Wide";
@@ -62,6 +58,7 @@ public sealed class VerticalLift : Sprite, IPlayerSolidContactSource
         home = ProximitySpawnOrigin.Y.Floor();
         InTransit = Returning = retiring = false;
         Delay = 0;
+        PresentDeck();
         ClearContacts();
         Invincible = true;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
@@ -78,13 +75,14 @@ public sealed class VerticalLift : Sprite, IPlayerSolidContactSource
 
     internal void RetireImportedLift() => RetireForProximity();
 
-    internal void RestoreTrip(bool moving, bool returning, int delay, bool supportingPlayer, bool exiting)
+    internal void RestoreTrip(bool moving, bool returning, int delay, bool supportingPlayer, bool exiting, int? retainedPose = null)
     {
         retiring = exiting;
         Visible = !retiring;
         InTransit = moving;
         Returning = returning;
         Delay = delay;
+        PresentDeck(retainedPose);
         ClearContacts();
         contact = supportingPlayer ? Direction.DOWN : Direction.NONE;
     }
@@ -183,6 +181,7 @@ public sealed class VerticalLift : Sprite, IPlayerSolidContactSource
             else if ((contact == Direction.DOWN || vehicleContact == Direction.DOWN) && Travel != 0 && MayDepart())
             {
                 InTransit = true;
+                PresentDeck();
                 VerticalLiftMotor.Start(this, (Travel > 0) != Returning);
             }
             return;
@@ -193,6 +192,7 @@ public sealed class VerticalLift : Sprite, IPlayerSolidContactSource
             InTransit = false;
             Returning = !Returning;
             Delay = X3VerticalLiftControl.EndpointDelay;
+            PresentDeck();
             return;
         }
 

@@ -1,0 +1,45 @@
+using System.Security.Cryptography;
+using XSharp.Engine;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public sealed class StageEffectArtTests
+{
+    [Theory]
+    [InlineData("Objects/X2/MagneticScrap.bin", "27880CB76470E77693E242BE3A46333D40C9006850F2E7947C68E93728838DBF")]
+    [InlineData("Objects/X3/VerticalLift.bin", "619A0BE73E2270FD246E8DE1A16F56C9849F25A554A190F1DE20301016A21F9C")]
+    public void PackageContainsOriginalEffectData(string path, string expected)
+    {
+        using var stream = typeof(StageEffectArtTests).Assembly.GetManifestResourceStream(path);
+        Assert.NotNull(stream);
+        Assert.Equal(expected, Convert.ToHexString(SHA256.HashData(stream)));
+    }
+
+    // Independent 4bpp and OBJ decode, including origin, palette and overlap priority.
+    [Theory]
+    [InlineData(true, 0, "C1C460C813149E0F28D07C2A9A3CEAD3288BF38E25F2F6A7050A1D88F484C250")]
+    [InlineData(true, 1, "B2646AAA6E502A465EFEC04F163A92269415843B12381C5EBA5B57F69DB1075A")]
+    [InlineData(true, 2, "C763E92288386D606FC755193C746B32058682C3AA2A226F89F8A9873F23503C")]
+    [InlineData(true, 3, "6115B7AD4C55CB9C8D2ACB7091BA31168B9CC3148E43C7D8DE291B5CF4E114AB")]
+    [InlineData(true, 4, "C0A01F820CD7E65DDC7D8E6904C3D2BA92A57C7827D1C9566340970BA26CDC5F")]
+    [InlineData(true, 5, "F9182EB3AB4F5186A7F2353D8235E4C1B5844EA72E3353995386EAA5AD223433")]
+    [InlineData(true, 6, "AA666220211225A01D9A1EC1303C258D50D8EE9B8D00677B3071FF29A9983965")]
+    [InlineData(true, 7, "EAC87AE1A0F6C88C12C005734081B897406E56766D70D0AE15EE3A3E451DE780")]
+    [InlineData(true, 8, "0E184B576B7A20FC11B51B181652F730330E6A4DB183C434E0C7ED6B89C8BA8E")]
+    [InlineData(false, 0, "DA5BE7D0441A51DC35A5ECAF316A936556077F27483E0BD559AA82A3C9429341")]
+    [InlineData(false, 1, "5CB7AC162B4B1FAF8F5AA5CF6481940D3C38FE5C29D24E22654F5D6D8FFD6321")]
+    [InlineData(false, 2, "11D0E8A9A5EBC9FFFEC3EDE841FFE1DDA768DD4DFA1E81C9A46A60935F407C52")]
+    public void EachPoseMatchesTheOriginalTiles(bool lift, int pose, string expected)
+    {
+        string path = lift ? "Objects/X3/VerticalLift.bin" : "Objects/X2/MagneticScrap.bin";
+        using var stream = typeof(StageEffectArtTests).Assembly.GetManifestResourceStream(path);
+        Assert.NotNull(stream);
+        var frame = BaseEngine.ReadStageEffect(stream, lift).Frames[pose];
+        var canvas = new int[192 * 192];
+        for (int y = 0; y < frame.Height; y++)
+            Array.Copy(frame.Pixels, y * frame.Width, canvas, (96 - frame.Y + y) * 192 + 96 - frame.X, frame.Width);
+        var bytes = System.Runtime.InteropServices.MemoryMarshal.AsBytes(canvas.AsSpan());
+        Assert.Equal(expected, Convert.ToHexString(SHA256.HashData(bytes)));
+    }
+}
