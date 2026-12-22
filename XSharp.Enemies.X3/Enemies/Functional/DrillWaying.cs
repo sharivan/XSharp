@@ -54,22 +54,32 @@ public sealed class DrillWaying : ContentEnemy
             StartCollapse(1);
             return;
         }
-        homeY = Origin.Y - 5;
         hub = Attach(DrillWayingPart.Kind.Hub, Origin - (0, 5));
+        if (hub is null)
+        {
+            StartCollapse(1);
+            return;
+        }
+        homeY = hub.Target.Origin.Y;
         Origin += (0, 8);
     }
 
-    private bool HasRoom(int count) =>
-        Engine.Entities.Count <= Consts.MAX_ENTITIES - count &&
-        Engine.Entities.OfType<IEnemyProjectile>().Count(p =>
-            p is Entity { MarkedToRemove: false } e && (e.Alive || e.Spawning)) <= 8 - count;
+    private bool HasRoom(int count)
+    {
+        // $07:F184 unwinds the temporary marks without changing the slots.
+        // Imported occupants can exist even without a live managed projectile.
+        if (SnesObjectPoolController.X3EnemyProjectiles(Engine) is { } slots)
+            return slots.Pool.FreeCount >= count;
+        return Engine.Entities.Count <= Consts.MAX_ENTITIES - count &&
+            Engine.Entities.OfType<IEnemyProjectile>().Count(p =>
+                p is Entity { MarkedToRemove: false } e && (e.Alive || e.Spawning)) <= 8 - count;
+    }
 
     private EntityReference<DrillWayingPart> Attach(DrillWayingPart.Kind role, Vector origin)
     {
-        DrillWayingPart part = Engine.Entities.Create<DrillWayingPart>();
+        if (!X3ProjectileSlots.TryCreate(origin, out DrillWayingPart part)) return null;
         part.Owner = Engine.Entities.GetReferenceTo(this);
         part.Role = role;
-        part.Origin = origin;
         part.Spawn();
         return Engine.Entities.GetReferenceTo(part);
     }
@@ -101,14 +111,16 @@ public sealed class DrillWaying : ContentEnemy
         if (phase == Phase.Attach)
         {
             // $08:C3A7, C61E and C65C. Allocation follows the body handshake.
-            if (!HasRoom(2))
+            if (!head.HasNativeSlot && !HasRoom(2))
             {
                 StartCollapse(1);
                 return;
             }
             bit = Attach(DrillWayingPart.Kind.Bit, head.Origin);
             shaft = Attach(DrillWayingPart.Kind.Shaft, head.Origin - (0, 59));
-            phase = Phase.Spin;
+            // $08:C3A7 advances without retrying either allocation. A missing
+            // bit cannot signal a release. A bit without a shaft can still bore.
+            phase = bit is null ? Phase.Rest : Phase.Spin;
             remaining = 8;
             return;
         }
@@ -116,6 +128,8 @@ public sealed class DrillWaying : ContentEnemy
         if (phase == Phase.Detached)
         {
             // $08:C3ED stores the velocity even during the initial hold.
+            bit?.Target?.Kill();
+            bit = null;
             phase = Phase.Return;
             remaining = 48;
             head.Velocity = (0, FixedSingle.FromSubpixels(96));
@@ -130,20 +144,25 @@ public sealed class DrillWaying : ContentEnemy
             head.Pose(pose == 0 ? 1 : 20 + pose);
             if (head.Origin.Y.Floor() >= homeY.Floor())
             {
-                head.Origin = (head.Origin.X, homeY);
+                // $08:C41B stores +08 only, leaving the last fraction at +07.
+                if (!head.HasNativeSlot)
+                    head.Origin = (head.Origin.X, homeY);
+                else
+                    head.Origin += (0, homeY.Floor() - head.Origin.Y.Floor());
                 head.Pose(1);
                 phase = Phase.Rest;
             }
             return;
         }
 
+        var post = shaft?.Target;
         if (bit?.Target is not { MarkedToRemove: false } tip ||
-            shaft?.Target is not { MarkedToRemove: false } post)
+            shaft is not null && post is not { MarkedToRemove: false })
         {
             StartCollapse(1);
             return;
         }
-        if (!tip.Alive || !post.Alive) return;
+        if (!tip.Alive || post is { Alive: false }) return;
         // Script 03 cycles frames 2..4 every update except during the pause.
         if (phase != Phase.Pause)
         {
@@ -166,28 +185,45 @@ public sealed class DrillWaying : ContentEnemy
                 return;
             case Phase.Bore:
                 AdvanceBit(tip, head);
-                post.Extend(++shaftTicks);
+                post?.Extend(++shaftTicks);
                 return;
             case Phase.Vibrate:
                 if (--remaining == 0)
                 {
-                    tip.Kill();
-                    bit = null;
+                    if (!tip.HasNativeSlot)
+                    {
+                        tip.Kill();
+                        bit = null;
+                    }
+                    else
+                    {
+                        // $08:C51F sets mode 4. $08:C349 releases next pass.
+                        tip.Visible = tip.CheckTouchingEntities = false;
+                    }
                     phase = Phase.Detached;
                     return;
                 }
                 tip.Origin += (0, (tip.Origin.Y.Floor() & 2) == 0 ? 2 : -2);
-                head.Origin = tip.Origin + (0, 16);
+                FollowBit(tip, head);
                 PlayNativeSound(0x45, "Drill Waying vibration");
                 return;
         }
+    }
+
+    private static void FollowBit(DrillWayingPart tip, DrillWayingPart head)
+    {
+        // $08:C71E writes only the integer Y of the hub.
+        if (!head.HasNativeSlot)
+            head.Origin = tip.Origin + (0, 16);
+        else
+            head.Origin += (0, tip.Origin.Y.Floor() + 16 - head.Origin.Y.Floor());
     }
 
     private void AdvanceBit(DrillWayingPart tip, DrillWayingPart head)
     {
         // $08:C4A7 and C71E move the hub before testing the bit's upper edge.
         tip.Origin -= (0, step);
-        head.Origin = tip.Origin + (0, 16);
+        FollowBit(tip, head);
         if (step == 4)
         {
             var probe = tip.Origin + (0, -7) + Consts.WORLD_OFFSET;
@@ -240,6 +276,8 @@ public sealed class DrillWayingPart : ContentEnemy, INativeProjectileContact
     public override bool UsesGenericController => false;
     public OriginalGame ProjectileGame => OriginalGame.X3;
     public byte NativeProjectileId => 0x14;
+    public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
+    internal bool HasNativeSlot => CameraEventSlotAddress != 0;
     public bool ExcludeFromShieldScan => true;
     private int extent;
 
