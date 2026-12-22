@@ -104,11 +104,16 @@ dispatches through `$80:F768` to `$81:A751`, copying the parent's position,
 speed and flags. It is a separate combat helper.
 
 `MineCartRailTests` covers the first incline, a real wall, a shaft and
-jump detachment. LevelSmoke `--mine-cart` boards all three X1/03 events
+jump detachment. The player and cart tests in `MineCartMomentumTests.cs`
+cover reboarding, airborne motion in both directions, steering, landing and
+the source instructions for the [momentum transfer](../physics-moving-support.md#mine-cart-momentum).
+LevelSmoke `--mine-cart` boards all three X1/03 events
 with repositioned camera and verifies rider contact, rolling pose, direction
 outside the shaft and capped velocity through the tested track sections.
+At the first endpoint it also presses jump without steering and verifies
+the airborne pose, upward movement and four ticks of inherited speed.
 Camera automation, exact timing against a movie, the combat helper,
-jump momentum and end-of-track crash debris remain separate work.
+and end-of-track crash debris remain separate work.
 
 ## Standard Ride Armor, X1 event 2F/01
 

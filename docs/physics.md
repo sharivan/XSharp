@@ -167,7 +167,11 @@ describe layout cells, including cells that may not be reachable.
 `PlayerTerrainMotionTests` runs the player against controlled terrain with
 fractional starting coordinates. It covers wall stops, jumping, signed
 displacements, ice deceleration, mud side resistance and the solid floor
-beneath mud. Mixed edges, side contacts during a dash and frame-exact
+beneath mud. LevelSmoke `--player-terrain` checks a fixed exposed cell in
+each of X1/02, X1/04, X2/06, X3/01 and X3/02 at checkpoint zero. It checks
+the packaged collision material and player displacement, including deceleration
+after releasing right on X3 flat ice. The fixture places the player at the
+contact point after startup. Mixed edges, side contacts during a dash and frame-exact
 playback on the original maps still require independent comparison.
 
 Remaining physics work includes horizontal start/stop and reversal timing, dash transitions, full wall-jump/contact equivalence, the intermittent ladder-gap failure, slopes, water, ladders, surface transitions and controlled traces for X1/X3. Each needs its own original-runtime evidence and regression coverage.

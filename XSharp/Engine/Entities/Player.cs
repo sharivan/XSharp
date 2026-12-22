@@ -1321,6 +1321,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (Velocity.Y < 0)
             return;
 
+        supportMomentumX = 0;
         WallJumping = false;
         jumping = false;
         baseHSpeed = Physics.WalkingSpeed;
@@ -1413,6 +1414,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnSpawn()
     {
+        supportMomentumX = 0;
+        carriedBySupport = false;
         waterMarker = dynamicImmersion = false;
         sprayTicks = breathTicks = 0;
         encounterHoldOwner = null;
@@ -3796,6 +3799,17 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         !(Physics.UseOriginalWallSlideTiming && !spawning && !teleporting && !CrossingBossDoor &&
           !NoClip && !TakingDamage && !Dying && !Landed && !OnLadder);
 
+    private FixedSingle supportMomentumX;
+    private bool carriedBySupport;
+
+    /// <summary>Moves a rider with a support that transfers its horizontal speed on takeoff.</summary>
+    public void CarryWithMomentum(Vector displacement, FixedSingle speedX)
+    {
+        Origin += displacement;
+        supportMomentumX = speedX;
+        carriedBySupport = true;
+    }
+
     [XSharp.Serialization.NotSerializable] private FixedSingle x1ExternalMotionX;
 
     [XSharp.Serialization.NotSerializable] private bool x1GunBeforeLanding;
@@ -3810,6 +3824,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     {
         x1ExternalMotionX = 0;
         x1GunBeforeLanding = false;
+        if (supportMomentumX != 0 && (NoClip || Static || CrossingBossDoor || EncounterHeld ||
+            !(NormalJumping || GoingUp || Falling || carriedBySupport && (Standing || Walking || Dashing || Landing))))
+            supportMomentumX = 0;
+        carriedBySupport = false;
         if (X1VictoryActive && victoryPhase != X1VictoryPhase.AwaitLanding)
             return;
         if (EncounterHeld || HoldDoorLanding || resumeDoorIdle) return;
@@ -4083,6 +4101,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // so its previous floor contact must not suppress this update's gravity.
         PrepareNativeArmFallMotion();
         var motion = base.IntegratePhysicsVelocity(immediateWalkingJump && jumping && jumpingFrames == 1 ? false : landed, blockedUp);
+        // X1 $81:9D00 adds the signed support speed after input integration.
+        // Keep it out of Velocity.X so steering and collision retain their own speed.
+        if (supportMomentumX != 0 && (NormalJumping || GoingUp || Falling) && (!landed || motion.Y < 0))
+            motion += (supportMomentumX, 0);
         return skipWalking ? motion.YVector : motion;
     }
 

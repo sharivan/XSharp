@@ -1237,7 +1237,7 @@ internal static class LevelAnimationSmoke
         return 0;
     }
 
-    internal static int RunMineCart(BaseEngine engine)
+    internal static int RunMineCart(BaseEngine engine, Action<XSharp.Engine.Keys> input)
     {
         Require(engine.CurrentStage == 3, "Use X1/03 at checkpoint 0.");
         for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
@@ -1278,6 +1278,21 @@ internal static class LevelAnimationSmoke
             Require(reachedSpeedCap, $"Cart from {x} never reached full speed.");
             Require(cart.Origin.X >= end, $"Cart did not reach {end}.");
             Console.WriteLine($"Cart from {x} reached {cart.Origin} with rider {player.Origin}.");
+            if (x == 282)
+            {
+                input(XSharp.Engine.Keys.JUMP);
+                for (int frame = 0; frame < 3; frame++)
+                    BaseEngine.RunSingleFrame();
+                var launch = player.Origin;
+                var speed = cart.Velocity.X;
+                Require(player.GoingUp || player.NormalJumping, $"Missing jump pose at {launch}.");
+                for (int frame = 0; frame < 4; frame++)
+                    BaseEngine.RunSingleFrame();
+                input(XSharp.Engine.Keys.NONE);
+                Require(speed > 0 && player.Origin.X == launch.X + 4 * speed && player.Origin.Y < launch.Y &&
+                    player.Velocity.X == 0, $"Cart jump from {launch} at {speed} reached {player.Origin}, velocity {player.Velocity}.");
+                Console.WriteLine($"Cart jump from {launch} at {speed} reached {player.Origin}.");
+            }
         }
         Console.WriteLine("PASS X1/03 mine cart tracks and rider transport");
         return 0;

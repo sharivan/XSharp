@@ -19,6 +19,7 @@ public sealed class MineCart : OriginalObjectSprite
     private FixedSingle[] historyY = new FixedSingle[8];
     private byte historyIndex, mode, animationTick, bodyFrame, crashTimer;
     private short vx, vy;
+    private bool hadRider;
     private CollisionData floor;
     [Precache]
     internal static void Precache()
@@ -33,6 +34,7 @@ public sealed class MineCart : OriginalObjectSprite
         animationTick = 3;
         crashTimer = 0;
         vx = vy = 0;
+        hadRider = false;
         historyY = Enumerable.Repeat(Origin.Y, 8).ToArray();
         CollisionData = CollisionData.SOLID;
         floor = CollisionData.NONE;
@@ -58,6 +60,7 @@ public sealed class MineCart : OriginalObjectSprite
             {
                 vx = (short) (StartDirection.GetHorizontalSignal() * 0x100);
                 mode = 1;
+                hadRider = true;
                 if (FindRail(Origin.X.Floor(), Origin.Y.Floor() + RailFoot, 4, Origin.Y.Floor() + RailFoot, out floor, out int height))
                 {
                     var old = Origin;
@@ -211,7 +214,13 @@ public sealed class MineCart : OriginalObjectSprite
         // $88:982C..984F adds the resolved cart delta to the rider.
         // Sweeping X independently against a low overhang can strand the
         // player behind the deck while the cart clears the shaft.
-        if (riding) Engine.Player.Origin += next - old;
+        // First contact only aligns the feet. Sustained contact also writes
+        // the signed cart speed to the player's independent $0C21 field.
+        if (riding && hadRider)
+            Engine.Player.CarryWithMomentum(next - old, Velocity.X);
+        else if (riding)
+            Engine.Player.Origin += (next - old).YVector;
+        hadRider = riding;
         return grounded;
     }
 

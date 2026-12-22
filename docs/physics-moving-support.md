@@ -26,6 +26,23 @@ Log $81:B2B6..B331 separates overlap correction from supported X displacement.
 These findings guide the host repair; they do not certify all moving object
 collisions, native scheduler phase order, or frame-perfect trajectories.
 
+## Mine cart momentum
+
+X1 USA object 2B supplies an additional speed on sustained contact. At
+`$88:982C` the cart compares current and previous contact flags. The first
+top contact applies the vertical correction only. On continuing contact,
+`$88:9832` writes the signed 8.8 horizontal speed to player `$0C21` and the
+cart adds its resolved displacement to the rider. This distinction matters
+on a reversal, where the wall limits travel before the next jump.
+
+The jump and fall paths at `$81:8508` and `$81:85D6` call `$81:9D00` after
+ordinary movement. It sign-extends player field `$79` and adds it directly to
+the horizontal position. The player can steer against this speed without
+losing it. The terrain contact path at `$84:994C` clears the field.
+`Player.CarryWithMomentum` opts into this behavior. The player integrates
+the extra displacement before collision resolution and keeps controller
+velocity independent. The ordinary support path remains unchanged.
+
 The device-free tests run production player input/vertical physics and sprite
 transport for custom/X1/X2/X3 profiles, elevator-like upward motion and log-like
 horizontal motion. All 15 original cases pass after the repair; nine failed

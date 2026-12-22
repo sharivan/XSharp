@@ -272,8 +272,9 @@ internal static class Program
                 return LevelAnimationSmoke.RunMudPourer(engine);
             if (args.Contains("--mine-tortoise"))
                 return LevelAnimationSmoke.RunMineTortoise(engine);
+            if (args.Contains("--player-terrain")) return PlayerTerrainSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--player-water")) return LevelAnimationSmoke.RunPlayerWater(engine);
-            if (args.Contains("--mine-cart")) return LevelAnimationSmoke.RunMineCart(engine);
+            if (args.Contains("--mine-cart")) return LevelAnimationSmoke.RunMineCart(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--escanail"))
                 return LevelAnimationSmoke.RunEscanail(engine);
             if (args.Contains("--atareeter"))
