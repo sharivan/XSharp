@@ -136,6 +136,98 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(0, pool.FreeCount);
     }
 
+    [Theory]
+    [InlineData("camera")]
+    [InlineData("terrain")]
+    [InlineData("shatter")]
+    public void SnowRiderPelletKeepsItsSlotThroughTheTerminalUpdate(string exit)
+    {
+        PrepareTerrainGroup(true, 0);
+        var pellet = StartRiderPellet();
+        var pool = SnesObjectPoolController.X3EnemyProjectiles(engine).Pool;
+        Assert.Equal(7, pool.FreeCount);
+        if (exit == "shatter")
+        {
+            TouchRiderPellet(pellet);
+            engine.Player.EndEncounterHold(pellet);
+            StepSnowRider(pellet);
+            Assert.Empty(engine.Entities.OfType<SnowRiderFragment>());
+        }
+        else if (exit == "terrain")
+        {
+            engine.World.ForegroundLayout.AddMap((96, 112), CollisionData.SOLID);
+            pellet.Origin = (100, 104);
+            pellet.Velocity = (0, 1);
+            StepSnowRider(pellet);
+        }
+        else
+            pellet.Origin = (engine.Camera.Left + 288, 100);
+
+        var position = pellet.Origin;
+        StepSnowRider(pellet);
+        Assert.False(pellet.MarkedToRemove);
+        Assert.False(pellet.Visible);
+        Assert.False(pellet.CheckTouchingEntities);
+        Assert.Equal(position, pellet.Origin);
+        Assert.Equal(exit == "shatter" ? 3 : 0, engine.Entities.OfType<SnowRiderFragment>().Count());
+        Assert.Equal(7, pool.FreeCount);
+        Assert.True(pool.TryGetOwnedSlot(pellet.Index, out _));
+        StepSnowRider(pellet);
+        Assert.True(pellet.MarkedToRemove);
+        Assert.Equal(8, pool.FreeCount);
+        Assert.Equal(exit == "shatter" ? 3 : 0, engine.Entities.OfType<SnowRiderFragment>().Count());
+    }
+
+    [Fact]
+    public void SnowRiderPilotBulletMovesBeforeContactAndSurvivesAnImmunePlayer()
+    {
+        Prepare(typeof(SnowRiderPilot));
+        var target = Target();
+        var pilot = Spawn(typeof(SnowRiderPilot));
+        StepSnowRiderPilot(pilot, 77);
+        var shot = Assert.Single(engine.Entities.OfType<EnemyShot>());
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        target.Invincible = target.CheckTouchingEntities = true;
+        target.Origin = shot.Origin;
+        target.UpdatePartition(true);
+        Vector? contact = null;
+        shot.StartTouchEvent += (_, other) => { if (other == target) contact = shot.Origin; };
+        StepSnowRiderPilot(shot, 1);
+        Assert.Equal(new Vector(125, 96), contact);
+        StepSnowRiderPilot(shot, 1);
+        Assert.Equal(new Vector(128, 96), shot.Origin);
+        Assert.False(shot.MarkedToRemove);
+        Assert.Equal(32, target.Health.Floor());
+    }
+
+    [Fact]
+    public void SnowRiderPilotBulletSkipsMove66AndReleasesItsSlotOnTheNextDispatch()
+    {
+        PrepareTerrainGroup(true, 0);
+        Prepare(typeof(SnowRiderPilot));
+        Target();
+        var pilot = Spawn(typeof(SnowRiderPilot));
+        StepSnowRiderPilot(pilot, 77);
+        var shot = Assert.Single(engine.Entities.OfType<EnemyShot>());
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        var pool = SnesObjectPoolController.X3EnemyProjectiles(engine).Pool;
+        StepSnowRiderPilot(shot, 65);
+        Assert.Equal(new Vector(317, 96), shot.Origin);
+        Assert.True(shot.Visible);
+        Assert.False(shot.MarkedToRemove);
+        StepSnowRiderPilot(shot, 1);
+        Assert.False(shot.MarkedToRemove);
+        Assert.False(shot.Visible);
+        Assert.False(shot.CheckTouchingEntities);
+        Assert.Equal(new Vector(317, 96), shot.Origin);
+        Assert.Equal(7, pool.FreeCount);
+        StepSnowRiderPilot(shot, 1);
+        Assert.True(shot.MarkedToRemove);
+        Assert.Equal(8, pool.FreeCount);
+    }
+
     private SnowRiderPellet StartRiderPellet()
     {
         var rider = StartSnowRider();
@@ -743,6 +835,13 @@ public partial class LadderGapPhysicsTests
         Check(0x07DE93, 54, "27D0B22B349366F788E591FCB8B5DE57D1AB96C0930CB2ADA5F131AE924C56D1");
         Check(0x07E10A, 94, "595A1E8DBC2B41BB2C98B18508AA6F21F5967105D8E69FAFA1408F446B210AF0");
         Check(0x02D8DE, 31, "3B81D2B460CF68FDB9E01EC46AAE9CF303CBC406B3875E515B270A28A41673C8");
+        Check(0x08BC6B, 17, "023F7EFBB74290187E50A429C9B99E73758208296496077074F0C1CC82DA40FE");
+        Check(0x08BCFD, 34, "8633562678C94C28344276B34B861C8BBFDB58CD69321031FE8FD843DBE6FD72");
+        Check(0x02D933, 13, "D500562E2FD0BAA71D04CAA7212E787FDFDA1B4FE656A8F9B41A0DF65CCDF3A0");
+        Check(0x02D636, 41, "1C5A0CE581DBCF8C2BDF28A009DAB6D5F16C1D8E3092DEDF42C7B68519890648");
+        Check(0x02D7F3, 30, "3C2672748C66388C14D6CF85342612C189ECB708646E6F45E0BB060F0BED42CB");
+        Check(0x04CB31, 57, "63AB801D460D92C984F9B364742C17B0852B354A0B624A29DDCB95313E78D82A");
+        Check(0x04CD6A, 210, "F5F1FB65ACC6BCB02A8814061A4674D793B0A767DD0A6F2026A71F58A04D89BB");
         Check(0x08BC7C, 107, "C8412367EF8F1DFB22D14AB53B5DC517E8A74A904BF563D396E405041A8CE24A");
         Check(0x08BDDF, 20, "83FE41594A583D36B2F51F7F0270D8AC951F660C25A6FDE8A8131E47AFEEAFFB");
         Check(0x04C0F7, 37, "792887F9C4423A186D3138362EEEF8817AF51A895E2607D130968259D62B7EAF");

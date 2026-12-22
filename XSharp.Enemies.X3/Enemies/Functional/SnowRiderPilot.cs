@@ -184,16 +184,55 @@ public sealed class SnowRiderPilot : ContentEnemy
     // $08:BCC9 points to $06:D109. Frame 14 is narrower than its damage box.
     protected override Box GetProjectileHitbox(EnemyFrame frame) => new(-6, -4, 12, 8);
 
-    protected override void OnProjectileCreated(EnemyShot projectile)
-    {
-        projectile.ContactDamage = 2;
-        projectile.PreThinkEvent += CheckBulletLifetime;
-    }
+    protected override EnemyShot CreateShot(object settings) => Engine.Entities.Create<SnowRiderPilotBullet>(settings);
 
+    protected override void OnProjectileCreated(EnemyShot projectile) => projectile.ContactDamage = 2;
+
+    // Older snapshots can still bind this event to an ordinary EnemyShot.
     private static void CheckBulletLifetime(Entity bullet)
     {
         // $08:BDDF pre-decrements $42 before moving. Expire before displacement 66.
         if (bullet.FrameCounter >= 65)
             bullet.Kill();
     }
+}
+
+/// <summary>Projectile 01, pilot branch. $08:BDDF advances X before player contact.</summary>
+public sealed class SnowRiderPilotBullet : EnemyShot
+{
+    // $02:D636 gates contact, but the flight timer continues outside the camera.
+    protected override bool AutomaticallyRetireOffscreen => false;
+
+    protected override bool OnPreThink()
+    {
+        if (!base.OnPreThink()) return false;
+        if (Engine.Paused || MarkedToRemove) return false;
+
+        if (FrameCounter >= 65)
+        {
+            // The 66th dispatch sets +01 to 04. $08:BD09 frees the record next time.
+            if (FrameCounter == 65 && CameraEventSlotAddress != 0)
+                Visible = CheckTouchingEntities = false;
+            else
+                Kill();
+            return false;
+        }
+
+        bool inRange = SnowRiderPellet.InProjectileRange(Engine.Camera, Origin);
+        if (CheckTouchingEntities != inRange) CheckTouchingEntities = inRange;
+        PlaceWithoutCollision(Origin + Velocity);
+        return true;
+    }
+
+    protected override void DoPhysics() { }
+
+    protected override void OnStartTouch(Entity entity)
+    {
+        base.OnStartTouch(entity);
+        if (entity is Player player) OnContactDamage(player);
+    }
+
+    // $04:CD6A reports damage to the player. $08:BDEE ignores the result
+    // and advances animation even when the hit was accepted.
+    protected override void OnContactDamage(Player player) => Hurt(player, ContactDamage);
 }

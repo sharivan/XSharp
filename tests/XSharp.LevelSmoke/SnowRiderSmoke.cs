@@ -1,5 +1,6 @@
 using XSharp.Enemies.X3;
 using XSharp.Engine;
+using XSharp.Engine.Entities;
 using Keys = XSharp.Engine.Keys;
 
 internal static class SnowRiderSmoke
@@ -17,6 +18,9 @@ internal static class SnowRiderSmoke
         var health = player.Health;
         SnowRiderPellet pellet = engine.Entities.Create<SnowRiderPellet>();
         pellet.Origin = origin;
+        var pool = SnesObjectPoolController.X3EnemyProjectiles(engine);
+        int iceIndex = pellet.Index;
+        pool?.ReserveX3Projectile(pellet);
         pellet.Spawn();
         BaseEngine.RunSingleFrame();
         if (!player.IsEncounterHeldBy(pellet) || pellet.CurrentAnimation.CurrentFrame != 3 || pellet.IceTimer != 30)
@@ -40,12 +44,16 @@ internal static class SnowRiderSmoke
         input(Keys.NONE);
         BaseEngine.RunSingleFrame();
         var pieces = engine.Entities.OfType<SnowRiderFragment>().ToArray();
-        if (player.InputLocked || pellet.Alive || pieces.Length != 3 ||
+        if (player.InputLocked || pellet.Alive != engine.UseOriginalObjectSlots || pieces.Length != 3 ||
             pieces.Any(p => !p.Alive || p.Visible || p.CurrentAnimation.CurrentFrame != 7))
             throw new InvalidOperationException("The release did not initialize three ice fragments.");
+        if (pool != null && (pellet.Visible || !pool.Pool.TryGetOwnedSlot(pellet.Index, out _)))
+            throw new InvalidOperationException("The hidden pellet must still occupy its slot during shattering.");
         for (int tick = 1; tick <= 2; tick++)
         {
             BaseEngine.RunSingleFrame();
+            if (tick == 1 && (pellet.Alive && !pellet.MarkedToRemove || pool?.Pool.TryGetOwnedSlot(iceIndex, out _) == true))
+                throw new InvalidOperationException("The next dispatch did not release the ice slot.");
             if (pieces.Count(p => p.Visible) != (tick == 1 ? 2 : 1) ||
                 pieces.Any(p => p.CurrentAnimation.CurrentFrame != 7))
                 throw new InvalidOperationException($"Unexpected shatter display on tick {tick}.");
@@ -54,6 +62,7 @@ internal static class SnowRiderSmoke
             BaseEngine.RunSingleFrame();
         if (pieces.Any(p => p.Alive))
             throw new InvalidOperationException("Snow Rider fragments outlived their camera range.");
+        CheckPilotHit(engine);
         // Exercise the emitter with the actual common sheet loaded by this level.
         player.NoClip = true;
         SnowRider rider = engine.Entities.Create<SnowRider>();
@@ -77,7 +86,41 @@ internal static class SnowRiderSmoke
         }
         if (trail.Alive || terminalTicks != 3)
             throw new InvalidOperationException("The trail did not finish on the mirrored sparse smoke frame.");
-        Console.WriteLine("Snow Rider freeze, escape, three ice fragments and the vehicle trail passed.");
+        Console.WriteLine($"Snow Rider freeze, release, fragments, pilot hit, continuing flight and trail passed (native slots {engine.UseOriginalObjectSlots}).");
         return 0;
+    }
+
+    private static void CheckPilotHit(BaseEngine engine)
+    {
+        var player = engine.Player;
+        var health = player.Health;
+        SnowRiderPilot pilot = engine.Entities.Create<SnowRiderPilot>();
+        pilot.Origin = player.Origin + (52, 4);
+        pilot.Spawn();
+        for (int tick = 0; tick < 100 && player.Health == health; tick++)
+            BaseEngine.RunSingleFrame();
+        var bullet = engine.Entities.OfType<SnowRiderPilotBullet>().SingleOrDefault();
+        if (player.Health != health - 2 || bullet is not { Alive: true, MarkedToRemove: false })
+            throw new InvalidOperationException($"Expected a 2 HP pilot hit with a surviving bullet. HP {health} -> {player.Health}, pilot age {pilot.ControllerAge}, bullet {bullet?.Origin}.");
+        var impact = bullet.Origin;
+        BaseEngine.RunSingleFrame();
+        if (player.Health != health - 2 || !bullet.Alive || bullet.MarkedToRemove || bullet.Origin != impact + (-3, 0))
+            throw new InvalidOperationException("The pilot bullet did not continue through player immunity.");
+        pilot.Kill();
+
+        var pool = SnesObjectPoolController.X3EnemyProjectiles(engine);
+        if (pool == null) return;
+        int bulletIndex = bullet.Index;
+        for (int tick = 0; tick < 66 && bullet.Alive && bullet.FrameCounter < 65; tick++)
+            BaseEngine.RunSingleFrame();
+        if (!bullet.Alive || bullet.MarkedToRemove || bullet.FrameCounter != 65)
+            throw new InvalidOperationException("The pilot bullet disappeared before its last movement.");
+        var last = bullet.Origin;
+        BaseEngine.RunSingleFrame();
+        if (bullet.Visible || bullet.Origin != last || !pool.Pool.TryGetOwnedSlot(bulletIndex, out _))
+            throw new InvalidOperationException("Expected an invisible stationary bullet in the terminal slot.");
+        BaseEngine.RunSingleFrame();
+        if (pool.Pool.TryGetOwnedSlot(bulletIndex, out _))
+            throw new InvalidOperationException("The bullet slot was not freed after the terminal update.");
     }
 }

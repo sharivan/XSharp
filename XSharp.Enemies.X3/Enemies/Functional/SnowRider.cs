@@ -232,6 +232,7 @@ public sealed class SnowRiderPellet : ContentEnemy, IEnemyProjectile
 
     private const int Impact = -1;
     private const int Shatter = -2;
+    private const int Retiring = -3;
     public int IceTimer
     {
         get => GetConfigurationValue(nameof(IceTimer), 0);
@@ -277,26 +278,39 @@ public sealed class SnowRiderPellet : ContentEnemy, IEnemyProjectile
         {
             // $08:BD19 dispatches state 04 on the update after release.
             SnowRiderFragment.Emit(this);
-            Kill();
+            Retire();
             return;
         }
-        if (IceTimer != 0) AdvanceIce();
+        if (IceTimer > 0 || IceTimer == Impact) AdvanceIce();
     }
+
+    private void Retire()
+    {
+        if (CameraEventSlotAddress == 0) { Kill(); return; }
+        // $08:BD2D and $08:BDBC finish by selecting +01 = 04.
+        // The following dispatch at $08:BD09 releases the projectile slot.
+        IceTimer = Retiring;
+        Visible = CheckTouchingEntities = false;
+    }
+
+    internal static bool InProjectileRange(Camera camera, Vector origin) =>
+        origin.X.Floor() - camera.Left.Floor() is >= -32 and < 288 &&
+        origin.Y.Floor() - camera.Top.Floor() is >= -32 and < 256;
 
     // $08:BD1F checks the preceding movement before gravity and before player
     // overlap. Keep the flight step ahead of Entity.OnFrame's contact pass.
     protected override bool OnPreThink()
     {
         if (!base.OnPreThink()) return false;
-        if (IceTimer != 0 || Engine.Paused || MarkedToRemove) return true;
+        if (Engine.Paused || MarkedToRemove) return false;
+        if (IceTimer == Retiring) { Kill(); return false; }
+        if (IceTimer != 0) return true;
 
-        var camera = Engine.Camera;
-        int x = Origin.X.Floor() - camera.Left.Floor(), y = Origin.Y.Floor() - camera.Top.Floor();
-        if (x is < -32 or >= 288 || y is < -32 or >= 256 ||
+        if (!InProjectileRange(Engine.Camera, Origin) ||
             age > 0 && X3ProjectileTerrain.Probe(Engine.World.ForegroundLayout, LastOrigin, Origin,
                 GetCollisionBox(), 0, risingOnEqualY: Velocity.Y < 0).Flags != 0)
         {
-            Kill();
+            Retire();
             return false;
         }
 
@@ -385,7 +399,7 @@ public sealed class SnowRiderPellet : ContentEnemy, IEnemyProjectile
 
     protected override void OnDeath()
     {
-        if (IceTimer != 0 && IceTimer != Shatter) ReleaseIce();
+        if (IceTimer > 0 || IceTimer == Impact) ReleaseIce();
         base.OnDeath();
     }
 

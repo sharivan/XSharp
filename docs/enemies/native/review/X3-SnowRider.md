@@ -46,8 +46,25 @@ offsets to those words. The old +04 and +07 fractions survive spawn and
 the +05 and +08 writes during capture at $08:BD95. $08:BC90 sets +28
 to 2 for both forms. The Frost Shield sees this value in slot order even
 though the rear pellet freezes X without direct damage. The tests cover
-the last free slot, its reuse by the other form, and a full list. They
-do not establish the exact final dispatcher tick for every retirement path.
+the last free slot, its reuse by the other form, and a full list.
+
+## Projectile retirement
+
+$08:BC6B selects the main handler by +01. The flight handler at
+$08:BCFD calls $02:D636 and then dispatches by projectile type. A rear
+pellet outside the camera margin or blocked by terrain sets +01 to 04
+at $08:BD2D before moving or checking player contact. After capture,
++02 = 04 selects the shatter handler at $08:BDBC instead. It requests
+three fragments and then sets +01 to 04. The next main dispatch runs
+$08:BD09 and $02:D933, clearing words +00, +02, +0E and +2C.
+
+In original-slot mode the terminal actor is hidden and stops contacting
+the player. Its record stays occupied until that next update. The
+unbounded mode removes it on the terminal update. Direct removal by a
+shield or cleanup still bypasses the extra update. Unit tests cover both
+flight exits and shattering, including the fragment count after release.
+See the [pilot bullet](X3-SnowRiderPilot.md#bullet-flight) for the timer
+branch of the same dispatcher.
 
 ## Weapon damage
 
@@ -85,9 +102,8 @@ on correction. The shield retains its tested floor sampling on equal Y.
 The tests cover flat and slippery floors, the top of a ladder, water,
 center versus corner slope samples, fractional movement near the apex,
 and both leading corners against a simultaneous player contact.
-Special material responses such as mud and slope bases, the exact
-retirement tick of the native slot, and the shield's upward equal-Y
-case still need separate reference checks.
+Special material responses such as mud and slope bases and the shield's
+upward equal-Y case still need separate reference checks.
 
 ## Rear pellet contact
 
@@ -119,7 +135,7 @@ owner reference instead of a raw slot address. A second pellet cannot steal
 the hold. Removing an older pellet cannot release a newer capture. The
 references survive the named snapshot test. Cleanup and cheats release X
 without creating fragments. Loss of the player action and normal escape
-both select state 04, which emits the fragments on the next dispatch.
+both select substate +02 = 04, which emits the fragments on the next dispatch.
 
 $08:BDBC requests selector 3 three times. $07:DF91 and $07:E0B6 request
 selectors 4..7 for the vehicle and 13..16 for the pilot. Reading the pointers

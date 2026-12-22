@@ -221,13 +221,15 @@ public abstract class ContentEnemy : Enemy
         base.OnBroke();
     }
 
+    protected virtual EnemyShot CreateShot(object settings) => Engine.Entities.Create<EnemyShot>(settings);
+
     protected void Emit(Vector origin, Vector velocity, FixedSingle gravity) => Emit(origin, velocity, gravity, null);
 
     protected void Emit(Vector origin, Vector velocity, FixedSingle gravity, SnesObjectPoolController x3ProjectilePool)
     {
         if (Engine.Entities.Count >= XSharp.Engine.Consts.MAX_ENTITIES - 8 || x3ProjectilePool is { Pool.HasFree: false })
             return;
-        EnemyShot shot = Engine.Entities.Create<EnemyShot>(new
+        EnemyShot shot = CreateShot(new
         {
             LaunchVelocity = velocity,
             Source = Engine.Entities.GetReferenceTo(this),
@@ -300,7 +302,7 @@ public abstract class ContentEnemy : Enemy
 }
 
 /// <summary>Finite-lifetime hostile shot using the firing actor's extracted projectile frames.</summary>
-public sealed class EnemyShot : Enemy, IEnemyProjectile
+public class EnemyShot : Enemy, IEnemyProjectile
 {
     public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
     public OriginalGame ProjectileSoundGame
