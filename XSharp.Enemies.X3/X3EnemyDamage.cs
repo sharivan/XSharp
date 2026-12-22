@@ -1,4 +1,6 @@
+using XSharp.Engine;
 using XSharp.Engine.Content;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities;
 using XSharp.Math.Fixed;
 
@@ -6,6 +8,19 @@ namespace XSharp.Enemies.X3;
 
 internal static class X3EnemyDamage
 {
+    internal static bool IsDrill(Sprite attacker) => attacker is INativeWeaponAttack
+        { WeaponGame: OriginalGame.X3, UsesOriginalWeaponDamage: true, NativeWeaponIndex: 0x0E or 0x17 };
+
+    // $04:CF91 stores 16. Mode 0A calls $02:DDF6.
+    // Count the zero tick too, except when $02:DE0A selects the Tornado
+    // Fang path ($10), which resumes on zero instead of underflow.
+    internal static bool AdvanceDrillStun(Enemy actor, ref int ticks, out bool visible)
+    {
+        if (--ticks == 1 && Entity.Engine.SelectedSpecialWeapon?.Id == BaseEngine.TornadoFangWeaponId)
+            ticks = 0;
+        return X3EnemyVisibility.BeginRetirement(actor, Entity.Engine.Camera, 64, out visible);
+    }
+
     internal static bool TryReceiver03(Sprite attacker, FixedSingle damage, out byte value)
     {
         if (damage > 0 && attacker is INativeWeaponAttack

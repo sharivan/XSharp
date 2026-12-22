@@ -127,7 +127,7 @@ internal static class Program
                 }
                 if (args.Contains("--room-doors"))
                     host.PlayerProfile = Environment.GetEnvironmentVariable("XSHARP_BUSTER") == "x2" ? XSharp.Engine.Players.PlayerProfile.X2 : XSharp.Engine.Players.PlayerProfile.X3;
-                if(args.Contains("--helit") || args.Contains("--neon-tiger") || args.Contains("--tunnel-rhino") || args.Contains("--crush-crawfish") || args.Contains("--volt-catfish") || args.Contains("--toxic-seahorse") || args.Contains("--gravity-beetle") || args.Contains("--blast-hornet") || args.Contains("--blizzard-buffalo") || args.Contains("--snow-rider") || args.Contains("--wind-turbine") || args.Contains("--player-techniques") || args.Contains("--saber-contact") || args.Contains("--saber-neon") || args.Contains("--tornado-fang") || args.Contains("--frost-shield") || args.Contains("--gravity-well") || args.Contains("--triad-thunder") || args.Contains("--rhino-rocks"))host.PlayerProfile=XSharp.Engine.Players.PlayerProfile.X3;
+                if(args.Contains("--earth-commander") || args.Contains("--helit") || args.Contains("--neon-tiger") || args.Contains("--tunnel-rhino") || args.Contains("--crush-crawfish") || args.Contains("--volt-catfish") || args.Contains("--toxic-seahorse") || args.Contains("--gravity-beetle") || args.Contains("--blast-hornet") || args.Contains("--blizzard-buffalo") || args.Contains("--snow-rider") || args.Contains("--wind-turbine") || args.Contains("--player-techniques") || args.Contains("--saber-contact") || args.Contains("--saber-neon") || args.Contains("--tornado-fang") || args.Contains("--frost-shield") || args.Contains("--gravity-well") || args.Contains("--triad-thunder") || args.Contains("--rhino-rocks"))host.PlayerProfile=XSharp.Engine.Players.PlayerProfile.X3;
                 if(args.Contains("--tornado-fang") || args.Contains("--frost-shield") || args.Contains("--gravity-well") || args.Contains("--triad-thunder") || args.Contains("--rhino-rocks"))host.EquipArmor(ArmorParts.Arms,new(OriginalGame.X3));
                 if (args.Contains("--saber-neon"))
                     host.RegisterSpecialWeapon(new("saber-smoke", "Saber cancellation fixture", 28, 1), _ => true);
@@ -272,6 +272,8 @@ internal static class Program
                 return LevelAnimationSmoke.RunMudPourer(engine);
             if (args.Contains("--mine-tortoise"))
                 return LevelAnimationSmoke.RunMineTortoise(engine);
+            if (args.Contains("--earth-commander"))
+                return LevelAnimationSmoke.RunEarthCommander(engine);
             if (args.Contains("--helit"))
                 return LevelAnimationSmoke.RunHelit(engine);
             if (args.Contains("--de-voux"))

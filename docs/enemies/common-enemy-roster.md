@@ -148,7 +148,7 @@ entity factory; they are not additional original object-event IDs.
 | Crablaster | `11` | Native volley, shell loss, linked discharge and step controller. Terrain and damage adapters pending full parity |
 | DrillWaying | `2B` | Extend / None; native composite drill mechanism pending |
 | DrimoleW | `0C` | Charge / Horizontal |
-| EarthCommander | `06` | Fly / Horizontal |
+| EarthCommander | `06` | Flight, rotor 03, electrical arcs 04, ground pursuit, receiver 03 and staged defeat |
 | Escanail | `09` | Patrol / Horizontal |
 | GansekiCarrier | `35` | Fly / Spawn |
 | GansekiMine | `1B` | Hop / None |

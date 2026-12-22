@@ -3,6 +3,7 @@ using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -13,6 +14,8 @@ namespace XSharp.Enemies.X3;
 /// the body sheet using the selector periods at $3F:85B8.</summary>
 public abstract class EarthCommanderSprite : ContentEnemy
 {
+    public sealed override bool OwnsPlayerCollisionPass => true;
+    protected override bool AutomaticallyRetireOffscreen => !Engine.UseOriginalObjectSlots;
     public sealed override EnemyDefinition Definition => EarthCommander.Data;
     public sealed override bool UsesGenericController => false;
     public override int ControllerAge => age;
@@ -82,8 +85,78 @@ public abstract class EarthCommanderSprite : ContentEnemy
     protected override bool ClearHorizontalVelocityOnBlockedMotion => false;
 }
 
+// Both damageable parts use receiver 03, but each has its own submission
+// flag, weapon scan and mode 0A timer. Arcs only test player contact.
+public abstract class EarthCommanderReceiver : EarthCommanderSprite, IX3WeaponTarget
+{
+    private int drillTicks;
+    internal bool Submitted { get; private set; }
+    internal abstract bool Retiring { get; }
+    protected bool Stunned => drillTicks != 0;
+    bool IX3WeaponTarget.Submitted => Submitted;
+    bool IX3WeaponTarget.ActiveForTargeting => Submitted && !Retiring && !Stunned;
+    public sealed override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        drillTicks = 0;
+        Submitted = false;
+    }
+
+    protected bool AdvanceStun()
+    {
+        bool retire = X3EnemyDamage.AdvanceDrillStun(this, ref drillTicks, out bool submitted);
+        Submitted = submitted;
+        return retire;
+    }
+
+    protected void CheckContacts()
+    {
+        if (Submitted)
+        {
+            if (OwnsWeaponCollisionPass) CheckFirstX3Weapon();
+            if (Retiring || MarkedToRemove) return;
+            X3EnemyContact.CheckPlayer(this, Hitbox);
+        }
+        Submitted = X3ProjectileSlots.InDrawWindow(Origin);
+    }
+
+    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage) =>
+        !Stunned && !Retiring && base.OnTakeDamage(attacker, ref damage);
+
+    protected override void OnDamaged(Sprite attacker, FixedSingle damage)
+    {
+        base.OnDamaged(attacker, damage);
+        if (damage <= 0) return;
+        if (Health <= 0)
+        {
+            HitResponse = HitResponse.IGNORE;
+            CheckTouchingEntities = false;
+            QueueDefeat();
+        }
+        else if (X3EnemyDamage.IsDrill(attacker))
+            drillTicks = 17;
+    }
+
+    protected abstract void QueueDefeat();
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        X3EnemyDamage.TryReceiver03(attacker, damage, out var value) ? value : base.GetWeaponDamage(attacker, damage);
+}
+
+public sealed class EarthCommanderFragment : X3ShatterPiece
+{
+    [Precache]
+    internal static void Precache() { }
+
+    // $3F:864B and $3F:8650 select existing assembly 09 frames 25 and 26.
+    internal static void Emit(EarthCommander body) => EmitPieces<EarthCommanderFragment>(body, [25, 25, 26, 26]);
+    internal static void Emit(EarthCommanderRotor rotor) => EmitPieces<EarthCommanderFragment>(rotor, [25, 26]);
+}
+
 /// <summary>Projectile 03, $04:EB26. Its owner copies the body position each flight tick.</summary>
-public sealed class EarthCommanderRotor : EarthCommanderSprite, INativeProjectileContact
+public sealed class EarthCommanderRotor : EarthCommanderReceiver, INativeProjectileContact
 {
     // $04:EB4A
     public override bool IgnoresTriadThunderField => true;
@@ -92,7 +165,8 @@ public sealed class EarthCommanderRotor : EarthCommanderSprite, INativeProjectil
     public byte NativeProjectileId => 3;
     public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
     private bool retiring, pendingExplosion;
-    internal bool Detached => retiring || pendingExplosion;
+    internal override bool Retiring => retiring || pendingExplosion;
+    protected override void QueueDefeat() => pendingExplosion = true;
     public EntityReference<EarthCommander> Owner { get; set; }
 
     [Precache]
@@ -116,13 +190,10 @@ public sealed class EarthCommanderRotor : EarthCommanderSprite, INativeProjectil
         Origin = CameraEventSlotAddress == 0 ? origin : origin.RoundToFloor() + (Origin - Origin.RoundToFloor());
     }
 
-    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
-        X3EnemyDamage.TryReceiver03(attacker, damage, out var value) ? value : base.GetWeaponDamage(attacker, damage);
-
     protected override bool OnBreak()
     {
-        if (CameraEventSlotAddress == 0) return base.OnBreak();
-        if (!Detached)
+        if (CameraEventSlotAddress == 0 && !Retiring) return base.OnBreak();
+        if (!Retiring)
         {
             pendingExplosion = true;
             HitResponse = HitResponse.IGNORE;
@@ -137,19 +208,31 @@ public sealed class EarthCommanderRotor : EarthCommanderSprite, INativeProjectil
         if (pendingExplosion)
         {
             // $04:EBD2 queues the explosion one dispatch before releasing the record.
-            OnExplode();
+            Visible = false;
+            EarthCommanderFragment.Emit(this);
+            Engine.EmitX3SmallExplosion(Origin, GetType().FullName);
             retiring = true;
             return;
         }
-        AdvancePose();
-        if (Owner?.Target is not { Alive: true, MarkedToRemove: false } body ||
-            CameraEventSlotAddress != 0 && !X3ProjectileSlots.InDrawWindow(Origin))
+        bool native = CameraEventSlotAddress != 0;
+        if (!Stunned) AdvancePose();
+        if (Owner?.Target is not { Alive: true, MarkedToRemove: false, Retiring: false } body ||
+            native && !X3ProjectileSlots.InDrawWindow(Origin, 64))
         {
             X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
             return;
         }
-        if (CameraEventSlotAddress == 0) Origin = body.Origin;
-        else CheckTouchingEntities = true; // $04:CB74 reads the last submission flag.
+        if (!native) Origin = body.Origin;
+        if (Stunned)
+        {
+            if (AdvanceStun()) X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
+            return;
+        }
+        // $04:EBB0 precedes the 32-pixel submission test at $04:EBBC.
+        CheckContacts();
+        if (!native || Retiring || MarkedToRemove) return;
+        if (!Submitted) X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
+        else CheckTouchingEntities = true;
     }
 
     protected override Box GetHitbox() => new(-12, -16, 24, 8);
@@ -163,7 +246,7 @@ public sealed class EarthCommanderArc : EarthCommanderSprite, INativeProjectileC
     public OriginalGame ProjectileGame => OriginalGame.X3;
     public byte NativeProjectileId => 4;
     public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
-    private bool retiring;
+    private bool retiring, submitted;
     public EntityReference<EarthCommander> Owner { get; set; }
     public bool Mirrored { get; set; }
     public bool Rotating { get; set; }
@@ -175,7 +258,7 @@ public sealed class EarthCommanderArc : EarthCommanderSprite, INativeProjectileC
     protected override void OnSpawn()
     {
         base.OnSpawn();
-        retiring = false;
+        retiring = submitted = false;
         if (CameraEventSlotAddress != 0) Visible = CheckTouchingEntities = false;
         KillOnOffscreen = CameraEventSlotAddress == 0;
         Health = 1;
@@ -198,8 +281,8 @@ public sealed class EarthCommanderArc : EarthCommanderSprite, INativeProjectileC
     {
         if (!X3ProjectileSlots.BeginPass(this, CameraEventSlotAddress, retiring)) return;
         bool native = CameraEventSlotAddress != 0;
-        if (Owner?.Target is not { Alive: true, MarkedToRemove: false } body ||
-            native && !X3ProjectileSlots.InDrawWindow(body.Origin))
+        if (Owner?.Target is not { Alive: true, MarkedToRemove: false, Retiring: false } body ||
+            native && !body.Submitted)
         {
             X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
             return;
@@ -229,25 +312,26 @@ public sealed class EarthCommanderArc : EarthCommanderSprite, INativeProjectileC
         }
         Origin = body.Origin + body.Velocity;
         AdvancePose();
-        if (!native) return;
-        if (!X3ProjectileSlots.InDrawWindow(Origin, 64))
-            X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
-        else
+        if (native && !X3ProjectileSlots.InDrawWindow(Origin, 64))
         {
-            Visible = X3ProjectileSlots.InDrawWindow(Origin);
-            CheckTouchingEntities = Visible && !retiring;
+            X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
+            return;
+        }
+        if (submitted) X3EnemyContact.CheckPlayer(this, Hitbox);
+        submitted = X3ProjectileSlots.InDrawWindow(Origin);
+        if (native)
+        {
+            Visible = submitted;
+            CheckTouchingEntities = submitted && !retiring;
         }
     }
 
     protected override Box GetHitbox()
     {
         if (!Rotating) return new(-24, -6, 24, 12);
-        return segment switch
-        {
-            0 => new(-32, -6, 32, 12),
-            2 => new(-6, 0, 12, 32),
-            _ => new(-24, 0, 24, 24)
-        };
+        // $04:ED33 indexes the pose with +3A, but the box with twice
+        // the variant in an 8-bit X register (80 -> 00, 81 -> 02).
+        return Mirrored ? new(-32, -6, 32, 12) : new(-24, 0, 24, 24);
     }
 
     protected override void DropItems() { }

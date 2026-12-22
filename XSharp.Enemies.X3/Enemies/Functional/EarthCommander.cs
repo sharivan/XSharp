@@ -1,6 +1,7 @@
 using XSharp.Enemies.Common;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -8,7 +9,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X3;
 
 /// <summary>X3 event 06, $07:995D. The rotor is an independent damage receiver.</summary>
-public sealed class EarthCommander : EarthCommanderSprite
+public sealed class EarthCommander : EarthCommanderReceiver
 {
     // $07:9983, $07:9B18 and $07:9B46..9B51
     public override bool IgnoresTriadThunderField => phase != Phase.Run || !Landed;
@@ -22,6 +23,7 @@ public sealed class EarthCommander : EarthCommanderSprite
         EnemyDefinition.Precache(Data);
         Engine.CallPrecacheAction<EarthCommanderRotor>();
         Engine.CallPrecacheAction<EarthCommanderArc>();
+        Engine.CallPrecacheAction<EarthCommanderFragment>();
     }
 
     private enum Phase { Hover, Sweep, Brake, Wait, Rise, Fall, Run }
@@ -29,12 +31,16 @@ public sealed class EarthCommander : EarthCommanderSprite
     private EntityReference<EarthCommanderRotor> rotor;
     private int homeY, vx, vy, volley, angle, turnDelay, wait, wallDelay;
     private bool clockwise;
+    private enum Exit { None, Shatter, Blast, Release, Offscreen }
+    private Exit exit;
+    internal override bool Retiring => exit != Exit.None;
     internal bool Flying => phase is not (Phase.Fall or Phase.Run);
 
     protected override void OnSpawn()
     {
         base.OnSpawn();
         phase = Phase.Hover;
+        exit = Exit.None;
         homeY = Origin.Y.Floor();
         vx = angle = turnDelay = wait = wallDelay = 0;
         vy = -0xD0;
@@ -51,15 +57,50 @@ public sealed class EarthCommander : EarthCommanderSprite
 
     private Vector Speed() => new(FixedSingle.FromSubpixels(vx), FixedSingle.FromSubpixels(vy));
 
+    protected override void QueueDefeat() => exit = Exit.Shatter;
+    protected override bool OnBreak() => exit is Exit.None or Exit.Release && base.OnBreak();
+
+    protected override void OnExplode()
+    {
+        if (exit != Exit.Release) base.OnExplode();
+    }
+
+    protected override void DropItems()
+    {
+        if (exit != Exit.Release) base.DropItems();
+    }
+
     protected override void UpdateController()
     {
+        // $07:9B5E distinguishes weapon defeat, the end of the run and
+        // silent retirement. The blast and release never share a dispatch.
+        if (Retiring)
+        {
+            if (exit == Exit.Offscreen) RetireForProximity();
+            else if (exit == Exit.Release) Break();
+            else
+            {
+                Visible = false;
+                if (exit == Exit.Shatter) EarthCommanderFragment.Emit(this);
+                Engine.EmitX3SmallExplosion(Origin, GetType().FullName);
+                exit = Exit.Release;
+            }
+            return;
+        }
+        if (Stunned)
+        {
+            if (rotor?.Target is { MarkedToRemove: false, Retiring: false } attached)
+                attached.FollowBody(Origin);
+            if (AdvanceStun()) exit = Exit.Offscreen;
+            return;
+        }
         if (Flying)
         {
             Fly();
             if (rotor?.Target is { MarkedToRemove: false } propeller)
             {
                 propeller.FollowBody(Origin);
-                if (propeller.Detached) LoseRotor();
+                if (propeller.Retiring) LoseRotor();
             }
             else if (rotor is not null)
                 LoseRotor();
@@ -78,6 +119,13 @@ public sealed class EarthCommander : EarthCommanderSprite
         else
             volley--;
         AdvancePose();
+        CheckContacts();
+        if (!Retiring && Engine.UseOriginalObjectSlots && KillOnOffscreen && !Submitted)
+        {
+            exit = Exit.Offscreen;
+            Visible = CheckTouchingEntities = false;
+            HitResponse = HitResponse.IGNORE;
+        }
     }
 
     private void Fly()
@@ -173,7 +221,13 @@ public sealed class EarthCommander : EarthCommanderSprite
         {
             if (wallDelay < 0 || --wait == 0 || homeY - Origin.Y.Floor() is < -128 or >= 128)
             {
-                Break();
+                if (Engine.UseOriginalObjectSlots)
+                {
+                    exit = Exit.Blast;
+                    CheckTouchingEntities = false;
+                    HitResponse = HitResponse.IGNORE;
+                }
+                else Break();
                 return;
             }
             if (wallDelay > 0) wallDelay--;

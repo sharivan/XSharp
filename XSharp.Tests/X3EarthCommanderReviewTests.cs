@@ -1,6 +1,8 @@
 using XSharp.Enemies.X3;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Sound;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -127,7 +129,7 @@ public partial class CommonEnemyIntegrationTests
     public void EarthCommanderRotorLossKeepsItsRecordThroughTheExplosionAndLimitsTheSparkPair()
     {
         Prepare(typeof(EarthCommander));
-        PrepareEnemyExplosion();
+        PrepareVictoroidEffects();
         engine.Camera.SetOrigin((128, 112), false);
         var pool = EnableX3ProjectileSlots(2);
         var body = (EarthCommander) Spawn(typeof(EarthCommander));
@@ -205,6 +207,161 @@ public partial class CommonEnemyIntegrationTests
             new Receiver02Shot(XSharp.Engine.Content.OriginalGame.X3, column, true), 1));
         Assert.Equal((FixedSingle) 1, rotor.ResolvePersistentWeaponDamage(
             new Receiver02Shot(XSharp.Engine.Content.OriginalGame.X2, column, true), 1));
+    }
+
+    private EarthCommander SpawnEarthCommanderForContact()
+    {
+        Prepare(typeof(EarthCommander));
+        engine.Camera.SetOrigin((128, 112), false);
+        EnableX3ProjectileSlots(5);
+        engine.UpdatePlayerPhysicsBeforeActors = true;
+        var body = (EarthCommander)Spawn(typeof(EarthCommander));
+        CompleteSpawns();
+        PrepareVictoroidEffects();
+        return body;
+    }
+
+    [Fact]
+    public void EarthCommanderContactChecksOneShotBeforeThePlayerAndDefersTheBlast()
+    {
+        var body = SpawnEarthCommanderForContact();
+        var player = CreateX3ContactTarget();
+        player.Origin = body.Origin;
+        var later = ArmNotorProbe(body.Origin, 3);
+        var first = ArmNotorProbe(body.Origin);
+        Assert.True(engine.X3WeaponPool().Pool.TryAllocateAt(first.Index, 0, out _));
+        TickEarthCommander(body);
+        Assert.Empty(player.Contacts);
+        Assert.Equal(0, first.Hits);
+        TickEarthCommander(body);
+        Assert.Equal(1, first.Hits);
+        Assert.Equal(0, later.Hits);
+        Assert.Equal(2, body.Health.Floor());
+        Assert.Equal(2, Assert.Single(player.Contacts));
+        player.Contacts.Clear();
+        first.Kill();
+        TickEarthCommander(body);
+        Assert.Equal(1, later.Hits);
+        Assert.Empty(player.Contacts);
+        Assert.Empty(engine.Entities.OfType<X3ShatterPiece>());
+        var seed = engine.RNG.Value;
+        TickEarthCommander(body);
+        Assert.False(body.Visible);
+        Assert.False(body.MarkedToRemove);
+        Assert.Equal(4, engine.Entities.OfType<X3ShatterPiece>().Count());
+        Assert.Single(engine.Entities.OfType<X3SmallExplosionEffect>());
+        TickEarthCommander(body);
+        Assert.True(body.MarkedToRemove);
+        Assert.Equal(seed, engine.RNG.Value);
+        Assert.Single(engine.Entities.OfType<X3SmallExplosionEffect>());
+    }
+
+    [Theory]
+    [InlineData(287, true)]
+    [InlineData(288, true)]
+    [InlineData(319, true)]
+    [InlineData(320, false)]
+    public void EarthCommanderContactRotorTestsRangeBeforeShotsAndSubmissionAfter(int edge, bool hit)
+    {
+        var body = SpawnEarthCommanderForContact();
+        CreateX3ContactTarget().Origin = (180, 100);
+        var rotor = Assert.Single(engine.Entities.OfType<EarthCommanderRotor>());
+        TickEarthCommander(body);
+        TickEarthCommander(rotor);
+        var shot = ArmNotorProbe(rotor.Origin - (0, 12), 2);
+        TickEarthCommander(rotor);
+        Assert.Equal(0, shot.Hits);
+        rotor.Origin = engine.WorldCameraLeftTop + (edge, 100);
+        shot.Origin = rotor.Origin - (0, 12);
+        TickEarthCommander(rotor);
+        Assert.Equal(hit ? 1 : 0, shot.Hits);
+        TickEarthCommander(body);
+        Assert.Equal(3, body.ContactDamage.Floor());
+        TickEarthCommander(rotor);
+        Assert.Equal(!hit, rotor.MarkedToRemove);
+        Assert.Equal(hit ? 2 : 0, engine.Entities.OfType<X3ShatterPiece>().Count());
+        Assert.Equal(hit ? 1 : 0, engine.Entities.OfType<X3SmallExplosionEffect>().Count());
+        TickEarthCommander(rotor);
+        Assert.True(rotor.MarkedToRemove);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void EarthCommanderContactDrillStopsOnlyTheStruckReceiver(bool propeller)
+    {
+        var body = SpawnEarthCommanderForContact();
+        CreateX3ContactTarget().Origin = (180, 100);
+        var rotor = Assert.Single(engine.Entities.OfType<EarthCommanderRotor>());
+        TickEarthCommander(body);
+        TickEarthCommander(rotor, 2);
+        EarthCommanderSprite target = propeller ? rotor : body;
+        var shot = ArmNotorProbe(target.Origin - (0, propeller ? 12 : 0), 0x0E);
+        TickEarthCommander(target);
+        Assert.Equal(1, shot.Hits);
+        Assert.Equal(propeller ? 10 : 3, target.Health.Floor());
+        var age = target.ControllerAge;
+        var receiver = Assert.IsAssignableFrom<IX3WeaponTarget>(target);
+        for (int i = 0; i < 17; i++)
+        {
+            Assert.False(receiver.ActiveForTargeting);
+            TickEarthCommander(target);
+            Assert.Equal(age, target.ControllerAge);
+        }
+        Assert.True(receiver.ActiveForTargeting);
+        TickEarthCommander(target);
+        Assert.Equal(age + 1, target.ControllerAge);
+    }
+
+    [Fact]
+    public void EarthCommanderContactArcsUsePriorSubmissionIncludingLastProjection()
+    {
+        var body = SpawnEarthCommanderForContact();
+        TickEarthCommander(body, 9);
+        CompleteSpawns();
+        var player = CreateX3ContactTarget();
+        player.Origin = body.Origin;
+        var arc = engine.Entities.OfType<EarthCommanderArc>().First();
+        TickEarthCommander(arc, 2);
+        Assert.Empty(player.Contacts);
+        for (int pass = 2; pass <= 7; pass++)
+        {
+            TickEarthCommander(arc);
+            Assert.Equal(3, Assert.Single(player.Contacts));
+            player.Contacts.Clear();
+        }
+        TickEarthCommander(arc);
+        Assert.True(arc.MarkedToRemove);
+        Assert.Empty(player.Contacts);
+    }
+
+    [Fact]
+    public void EarthCommanderContactSparkBoxesFollowTheVariantAcrossPoseChanges()
+    {
+        var body = SpawnEarthCommanderForContact();
+        TickEarthCommander(body);
+        var rotor = Assert.Single(engine.Entities.OfType<EarthCommanderRotor>());
+        TickEarthCommander(rotor, 2);
+        rotor.Break();
+        TickEarthCommander(body);
+        CompleteSpawns();
+        var sparks = engine.Entities.OfType<EarthCommanderArc>().ToArray();
+        Assert.Equal(2, sparks.Length);
+        foreach (var spark in sparks)
+        {
+            TickEarthCommander(spark);
+            for (int pass = 1; pass <= 24; pass++)
+            {
+                body.Direction = pass % 2 == 0 ? Direction.RIGHT : Direction.LEFT;
+                TickEarthCommander(spark);
+                var box = spark.Hitbox;
+                int width = spark.Mirrored ? 32 : 24;
+                Assert.Equal((FixedSingle)width, box.Width);
+                Assert.Equal((FixedSingle)(spark.Mirrored ? 12 : 24), box.Height);
+                Assert.Equal(spark.Origin.Y - (spark.Mirrored ? 6 : 24), box.Top);
+                Assert.Equal(spark.Origin.X, spark.Direction == Direction.LEFT ? box.Right : box.Left);
+            }
+        }
     }
 
     private static void TickEarthCommander(Sprite actor, int count = 1)

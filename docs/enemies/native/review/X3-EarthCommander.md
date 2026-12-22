@@ -55,7 +55,32 @@ expiry, damage selection and both rotor removal paths.
 No stale pointer is followed when the initial rotor request fails.
 The managed body keeps flying. The original leaves +3C untouched in
 this case, so the effect of earlier occupants remains unverified.
-The owner submission check for arcs uses the camera window as an
-approximation. Rotating collision geometry, special attack linkage,
-debris, terrain, drops and exact live ordering still require review.
-No whole-scene parity claim.
+
+## Receiver and contact order
+
+- $06:E2A7 assigns the body 5 HP, contact 2 and receiver 03. $04:EB3E
+  gives the rotor 12 HP, no player contact and the same damage row.
+  Each stores its own previous submission. The body scans weapons at
+  $07:99DE and skips $07:99EA player contact on a lethal hit. The rotor
+  checks the 64-pixel window before $04:EBB0 and submits at $04:EBBC.
+- The two mode 0A entries ($07:99C6 and $04:EB83) call $02:DDF6.
+  A surviving drill target skips 16 updates with Tornado Fang selected
+  or 17 on the ordinary countdown. The body still copies its position.
+- $07:9B5E requests selectors 8,8,9,9 for weapon defeat. $04:EBD2
+  requests 8,9 for the rotor. $3F:864B and $3F:8650 hold existing poses
+  25 and 26. The next dispatch releases the record without rolling a drop.
+  With native slots the run limit enters 04/02 (blast alone) and a missed
+  body submission enters 04/04 (release alone).
+- At $04:EC85 an arc requires its owner outside mode 04 and the last owner
+  submission flag. After the 64-pixel test it can hit the player even on
+  the seventh projection, using its own prior submission. $04:ED33 uses
+  +3A for the pose, then doubles +0B into an eight-bit index. Variants
+  80 and 81 read $06:D157 and $06:D159, giving $06:D15F (32 by 12)
+  and $06:D173 (24 by 24, vertically flipped). Changing the pose leaves
+  this geometry intact. Ordinary arcs use $06:D17D (24 by 12).
+
+X3EarthCommanderReviewTests covers slot order, two damage receivers,
+range boundaries, drill recovery, last projection and a complete rotation.
+The X3/04 level smoke uses placement 18 and two X3 Buster shots. It
+checks the body, rotor, fragment poses and release in both slot modes.
+Terrain, special attack linkage and whole-scene frame parity remain open.

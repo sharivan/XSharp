@@ -119,7 +119,7 @@ public sealed class Helit : OriginalAnimatedEnemy, IX3WeaponTarget
         }
         if (drillTicks > 0)
         {
-            if (AdvanceDrillStun(this, ref drillTicks, out submitted)) Retiring = true;
+            if (X3EnemyDamage.AdvanceDrillStun(this, ref drillTicks, out submitted)) Retiring = true;
             return;
         }
         switch (phase)
@@ -247,25 +247,12 @@ public sealed class Helit : OriginalAnimatedEnemy, IX3WeaponTarget
         if (damage <= 0) return;
         if (Health > 0)
         {
-            if (IsDrill(attacker)) drillTicks = 17;
+            if (X3EnemyDamage.IsDrill(attacker)) drillTicks = 17;
             return;
         }
         Retiring = pendingExplosion = true;
         CheckTouchingEntities = false;
         HitResponse = HitResponse.IGNORE;
-    }
-
-    internal static bool IsDrill(Sprite attacker) => attacker is INativeWeaponAttack
-        { WeaponGame: OriginalGame.X3, UsesOriginalWeaponDamage: true, NativeWeaponIndex: 0x0E or 0x17 };
-
-    // $04:CF91 stores 16. Both dispatch tables call $02:DDF6 in mode 0A.
-    // Count the zero tick too, except when $02:DE0A selects the Tornado
-    // Fang path ($10), which resumes on zero instead of underflow.
-    internal static bool AdvanceDrillStun(Enemy actor, ref int ticks, out bool visible)
-    {
-        if (--ticks == 1 && Engine.SelectedSpecialWeapon?.Id == BaseEngine.TornadoFangWeaponId)
-            ticks = 0;
-        return X3EnemyVisibility.BeginRetirement(actor, Engine.Camera, 64, out visible);
     }
 
     protected override bool OnBreak() => !pendingExplosion && base.OnBreak();
@@ -407,7 +394,7 @@ internal sealed class HelitMissile : OriginalAnimatedEnemy, INativeProjectileCon
 
         if (drillTicks > 0)
         {
-            if (Helit.AdvanceDrillStun(this, ref drillTicks, out submitted)) RetireSilently();
+            if (X3EnemyDamage.AdvanceDrillStun(this, ref drillTicks, out submitted)) RetireSilently();
             return;
         }
         if (lateral)
@@ -461,7 +448,7 @@ internal sealed class HelitMissile : OriginalAnimatedEnemy, INativeProjectileCon
     protected override void OnDamaged(Sprite attacker, FixedSingle damage)
     {
         base.OnDamaged(attacker, damage);
-        if (Health > 0 && damage > 0 && Helit.IsDrill(attacker)) drillTicks = 17;
+        if (Health > 0 && damage > 0 && X3EnemyDamage.IsDrill(attacker)) drillTicks = 17;
     }
 
     private void RetireSilently()

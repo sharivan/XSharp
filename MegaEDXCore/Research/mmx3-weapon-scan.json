@@ -2,7 +2,7 @@
   "schema": "mmx3-weapon-scan-research-v1",
   "rom_sha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
   "rom_sha256": "65B03268AFAC296330E8FF8D60DD0825879E13ED658B37713C034A3BD074F1D7",
-  "scope": "X3 USA player weapon contact routine, 38 calls in 31 enemy controllers, eight boss body calls, ten boss projectile calls, Triad Thunder receiver flags Gravity Well inhibition and Helit contact timing. Each hash covers the listed span of the headerless LoROM.",
+  "scope": "X3 USA player weapon contact routine, 40 calls in 33 enemy controllers, eight boss body calls, ten boss projectile calls, Triad Thunder receiver flags, Gravity Well inhibition, Helit and Earth Commander contact timing. Each hash covers the listed span of the headerless LoROM.",
   "evidence": [
     "docs/enemies/native/x3-weapon-scan.md",
     "XSharp/Engine/Entities/Enemies/Enemy.cs",
@@ -16,7 +16,11 @@
     "docs/parity/x3-gravity-well/native/charged.asm",
     "docs/enemies/native/review/X3-Helit.md",
     "XSharp.Enemies.X3/Enemies/Functional/Helit.cs",
-    "XSharp.Tests/X3HelitReviewTests.cs"
+    "XSharp.Tests/X3HelitReviewTests.cs",
+    "docs/enemies/native/review/X3-EarthCommander.md",
+    "XSharp.Enemies.X3/Enemies/Functional/EarthCommander.cs",
+    "XSharp.Enemies.X3/Enemies/Functional/EarthCommanderParts.cs",
+    "XSharp.Tests/X3EarthCommanderReviewTests.cs"
   ],
   "symbols": [
     {
@@ -1107,6 +1111,114 @@
       "encoding": "65816",
       "description": "Selection 10 restores the surviving receiver to routine 02 at zero.",
       "sha256": "898D468D515F1679259D7D95D0666429902AD5665E76C56EEDE5B96D26B7C8FF"
+    },
+    {
+      "name": "WeaponScan.EarthCommander.BodyContact",
+      "address": "07:99DE",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Scan after movement, volley and animation. A lethal hit bypasses player contact.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.EarthCommander.RotorContact",
+      "address": "04:EBB0",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Use the previous rotor submission between the outer and inner window checks.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.EarthCommander.Parameters",
+      "address": "06:E2A7",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "enemy parameters",
+      "description": "Event 06 loads contact damage 2, HP 5 and receiver 03.",
+      "sha256": "E4992B8160C29F163DE371B49287E7F2F94972238B06976C8EB8AA5277A11858"
+    },
+    {
+      "name": "WeaponScan.EarthCommander.RotorSetup",
+      "address": "04:EB3E",
+      "kind": "Code",
+      "bytes": 10,
+      "encoding": "65816",
+      "description": "Projectile 03 has HP 12, no player contact damage and receiver 03.",
+      "sha256": "89D5F7EF84332D37E4C117C15EEC0DA776F8F0DBD68F59BE29E7BBA40323361A"
+    },
+    {
+      "name": "WeaponScan.EarthCommander.BodyHurt",
+      "address": "07:99C6",
+      "kind": "Code",
+      "bytes": 8,
+      "encoding": "65816",
+      "description": "Synchronize the rotor before advancing the shared hurt state.",
+      "sha256": "68DD4E9EC4B5C8D72C75699B4513169E6669ED019C87948146761B48FE3DAAA6"
+    },
+    {
+      "name": "WeaponScan.EarthCommander.BodyDefeat",
+      "address": "07:9B5E",
+      "kind": "Code",
+      "bytes": 59,
+      "encoding": "65816",
+      "description": "Request four pieces on weapon defeat, only a blast on timeout and neither on silent release.",
+      "sha256": "558E097BF2C67295FB5A4DCCB84C091A829D88A4EC1647846E641C4ADBF5C2C5"
+    },
+    {
+      "name": "WeaponScan.EarthCommander.RotorDefeat",
+      "address": "04:EBD2",
+      "kind": "Code",
+      "bytes": 39,
+      "encoding": "65816",
+      "description": "Request one piece of each type and blast before freeing the rotor.",
+      "sha256": "CBE58C3851CC0808B15D2AD68FB9EA0EB18374562DF4A8D8181ABD162E915AC1"
+    },
+    {
+      "name": "WeaponScan.EarthCommander.ArcContact",
+      "address": "04:EC85",
+      "kind": "Code",
+      "bytes": 30,
+      "encoding": "65816",
+      "description": "Require a live submitted owner, advance animation and check range before player contact.",
+      "sha256": "70AF083824A517E3297B1D76873842D966027D44534DF60FDABABFC399040C93"
+    },
+    {
+      "name": "WeaponScan.EarthCommander.SparkSelection",
+      "address": "04:ED33",
+      "kind": "Code",
+      "bytes": 28,
+      "encoding": "65816",
+      "description": "Use segment for animation but twice the variant truncated to eight bits for the contact pointer.",
+      "sha256": "0D729E3BA08220DEDFA9BC3CC0EBB58EF41493249A1D8C157DB75D410F46166F"
+    },
+    {
+      "name": "WeaponScan.EarthCommander.SparkPointers",
+      "address": "06:D157",
+      "kind": "Data",
+      "bytes": 8,
+      "encoding": "four little-endian words",
+      "description": "Variants 80 and 81 select D15F and D173 respectively.",
+      "sha256": "F91B7E3559E1E2122386DF118F004C608A3EBDD6A87942437F07CA5ACBB7FB11"
+    },
+    {
+      "name": "WeaponScan.EarthCommander.Boxes",
+      "address": "06:D15F",
+      "kind": "Data",
+      "bytes": 40,
+      "encoding": "paired five-byte boxes",
+      "description": "Horizontal, vertical and diagonal spark descriptors followed by regular arc geometry.",
+      "sha256": "790FA389A4E8EC7422B4EEC5252F98AAABDBB1F4BE6DA5C4348E3E020ABBF1D4"
+    },
+    {
+      "name": "WeaponScan.EarthCommander.Pieces",
+      "address": "3F:864B",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "animation scripts",
+      "description": "Assembly 09 selectors 8 and 9 hold poses 25 and 26.",
+      "sha256": "C83A046A61C693480D0F960EC81495E47A1237C6DF4CD7BD4963B561FD573EA2"
     }
   ]
 }

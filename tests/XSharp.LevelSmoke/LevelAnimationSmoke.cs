@@ -1195,7 +1195,38 @@ internal static class LevelAnimationSmoke
         }
         var body = engine.Entities.OfType<XSharp.Enemies.X3.Helit>().Single(e => e.Alive && e.PixelOrigin.X == 720);
         Require(body.Health == 5 && ((IX3WeaponTarget)body).ActiveForTargeting, "Helit is not ready at event 3.");
-        var fragments = engine.Entities.OfType<XSharp.Enemies.X3.HelitFragment>().Count();
+        return CheckReceiver03Defeat<XSharp.Enemies.X3.HelitFragment>(engine, body, [10, 11, 12]);
+    }
+
+    internal static int RunEarthCommander(BaseEngine engine)
+    {
+        Require(engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && engine.CurrentStage == 4,
+            "Use X3/04 at checkpoint 0.");
+        for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
+        var player = engine.Player;
+        player.GodMode = player.NoClip = true;
+        engine.Camera.FocusOn = null!;
+        engine.NoCameraConstraints = true;
+        // Enter event 18 (1664,1237) through the placement window.
+        for (int cx = 1360; cx <= 1600; cx += 8)
+        {
+            engine.Camera.SetOrigin((cx, 1232), false);
+            player.Origin = (1549, 1272);
+            BaseEngine.RunSingleFrame();
+        }
+        var body = engine.Entities.OfType<XSharp.Enemies.X3.EarthCommander>().Single(e => e.Alive && e.PixelOrigin.X == 1664);
+        Require(body.Health == 5 && ((IX3WeaponTarget)body).ActiveForTargeting, "Earth Commander is not ready at event 18.");
+        var rotor = engine.Entities.OfType<XSharp.Enemies.X3.EarthCommanderRotor>().Single(r => r.Alive && r.Owner.Target == body);
+        Require(rotor.Health == 12 && rotor.Visible, "Missing rotor at event 18.");
+        return CheckReceiver03Defeat<XSharp.Enemies.X3.EarthCommanderFragment>(engine, body, [25, 25, 26, 26]);
+    }
+
+    private static int CheckReceiver03Defeat<T>(BaseEngine engine, Enemy body, int[] frames)
+        where T : XSharp.Enemies.X3.X3ShatterPiece
+    {
+        var player = engine.Player;
+        var name = body.GetType().Name;
+        var fragments = engine.Entities.OfType<T>().Count();
         foreach (int hp in new[] { 2, 0 })
         {
             int before = body.Health.Floor();
@@ -1207,17 +1238,19 @@ internal static class LevelAnimationSmoke
             shot.Spawn();
             for (int tick = 0; tick < 12 && body.Health == before; tick++) BaseEngine.RunSingleFrame();
             Require(body.Health == hp && body.Alive && !body.MarkedToRemove,
-                $"Expected Helit at {hp} HP after a lemon, got {body.Health} at {body.Origin}.");
+                $"Expected {name} at {hp} HP after a lemon, got {body.Health} at {body.Origin}.");
         }
-        Require(engine.Entities.OfType<XSharp.Enemies.X3.HelitFragment>().Count() == fragments,
+        Require(engine.Entities.OfType<T>().Count() == fragments,
             "Fragments were spawned on the lethal frame.");
         BaseEngine.RunSingleFrame();
         Require(body.Alive && !body.Visible &&
-            engine.Entities.OfType<XSharp.Enemies.X3.HelitFragment>().Count() == fragments + 3,
-            "Expected three fragments on the first defeat update.");
+            engine.Entities.OfType<T>().Count() == fragments + frames.Length,
+            $"Expected {frames.Length} fragments on the first defeat update.");
+        Require(engine.Entities.OfType<T>().Skip(fragments).Select(e => e.CurrentAnimation.CurrentFrame).Order().SequenceEqual(frames),
+            $"Unexpected {name} fragment poses.");
         BaseEngine.RunSingleFrame();
-        Require(!body.Alive || body.MarkedToRemove, "Helit did not release after its explosion.");
-        Console.WriteLine("PASS X3/02 event 3, Helit HP 5/2/0, three fragments, delayed release");
+        Require(!body.Alive || body.MarkedToRemove, $"{name} did not release after its explosion.");
+        Console.WriteLine($"PASS X3/{engine.CurrentStage:D2} {name} HP 5/2/0, {frames.Length} fragments, delayed release");
         return 0;
     }
 
