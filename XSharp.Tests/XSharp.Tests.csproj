@@ -228,4 +228,5 @@
     <DashGame Include="X2;X3" />
   </ItemGroup>
   <Import Project="../build/HorizontalDashResources.targets" />
+  <Import Project="../build/TriadCastResources.targets" />
 </Project>

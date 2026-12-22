@@ -1,0 +1,59 @@
+<Project>
+  <!-- Preserve the original transfer descriptors, planar tiles and OBJ lists. -->
+  <UsingTask TaskName="ReadTriadCastResources" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Source ParameterType="System.String" Required="true" />
+      <Destination ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Security.Cryptography" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var rom = File.ReadAllBytes(Source);
+        int header = rom.Length % 32768;
+        Func<int,int> offset = a => header + ((a >> 16) & 127) * 32768 + (a & 32767);
+        Func<int,int> pointer = a => BitConverter.ToInt32(rom, offset(a)) & 0xFFFFFF;
+        using (var data = new MemoryStream())
+        {
+            int table = 0x050000 + BitConverter.ToUInt16(rom, offset(0x06B26C));
+            foreach (int image in new[] { 29, 30, 31, 32, 33, 34, 39, 41 })
+            {
+                int record = table + BitConverter.ToInt16(rom, offset(table + image * 2));
+                for (int row = 0; row < 3; row++, record += 6)
+                {
+                    int at = offset(record);
+                    data.Write(rom, at, 6);
+                    data.Write(rom, offset(pointer(record + 1)), rom[at] * 16);
+                    if ((rom[at + 5] & 128) != 0) break;
+                }
+                foreach (int sheet in new[] { 0x33, 0x34, 0x35, 0x37, 0x36 })
+                {
+                    int at = offset(pointer(pointer(0x0D8000 + sheet * 3) + image * 3));
+                    data.Write(rom, at, 1 + rom[at] * 4);
+                }
+            }
+            var payload = data.ToArray();
+            using (var sha = SHA256.Create())
+                if (BitConverter.ToString(sha.ComputeHash(payload)).Replace("-", "") !=
+                    "249C53CF4A0D53029C623C2040748676F9967F9174A544BF2A5E7205A8D423BD")
+                    throw new InvalidDataException("Unexpected X3 Triad Thunder transfers or assemblies.");
+            Directory.CreateDirectory(Path.GetDirectoryName(Destination));
+            File.WriteAllBytes(Destination, payload);
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <PropertyGroup>
+    <TriadSource>$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx</TriadSource>
+  </PropertyGroup>
+  <Target Name="IncludeTriadCastResources" BeforeTargets="PrepareForBuild" DependsOnTargets="ReadTriadCastData">
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)TriadCast.bin" LogicalName="Players/X3/TriadCast.bin" />
+      <FileWrites Include="$(IntermediateOutputPath)TriadCast.bin" />
+    </ItemGroup>
+  </Target>
+  <Target Name="ReadTriadCastData" Inputs="$(TriadSource);$(MSBuildThisFileFullPath)" Outputs="$(IntermediateOutputPath)TriadCast.bin">
+    <ReadTriadCastResources Source="$(TriadSource)" Destination="$(IntermediateOutputPath)TriadCast.bin" />
+  </Target>
+</Project>

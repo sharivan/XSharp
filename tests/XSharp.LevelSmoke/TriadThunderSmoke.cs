@@ -47,14 +47,14 @@ internal static class TriadThunderSmoke
         Tick();
         Require(Shots(18).Length == 1 && Shots(15).Length == 2, "Missing charged cast.");
         using var saved = new MemoryStream();
-        for (int i = 1; i <= 211; i++)
+        for (int i = 1; i <= 212; i++)
         {
             Tick(Keys.RIGHT);
-            if (i == 211) break;
+            if (i == 212) break;
             var field = Shots(18).Single();
-            Require((field.Damage > 0) == (i >= 25 && i < 210), $"Field contact at {i}.");
+            Require((field.Damage > 0) == (i >= 25 && i <= 210), $"Field contact at {i}.");
             // SteppedShakeControl toggles on the request tick, then displays on the following tick.
-            if (i >= 25 && i < 210)
+            if (i >= 25 && i <= 210)
                 Require(field.CameraShakeOffset.Y == ((i - 25) % 8 is 1 or 3 ? 3 : 0), $"Camera pulse at {i}.");
             if (i == 70)
                 using (var writer = new BinaryWriter(saved, System.Text.Encoding.UTF8, true))

@@ -60,7 +60,28 @@ assembly $33 or $34, the table at $3F:D09E resolves this to $3F:D2B9.
 Its first seven entries take 3+3+3+3+8+2+2 ticks. Flag $20 then lasts
 60 ticks, flag $40 lasts 120 ticks, and the closing frames have durations
 3, 3 and 3 with the last marked $80. Player state exit must be checked
-against the marker, not inferred from the sum of all frame durations.
+against the marker. $04:A305 reads bit 7 before $04:B8FB advances
+the animation. The first tick with $80 still belongs to state $72.
+On the following update $04:A6EA returns to the regular player control.
+
+An airborne request selects $57 ($3F:CF2A, image $1B) and calls
+$04:AF72 with X=$AE. The entry at $06:B320 clears both speeds and
+sets acceleration to $40. $04:A2ED clamps the previous downward speed
+to $0580 before $04:B86C calls $02:D6F8. Consequently the actual
+per-tick displacement reaches $05C0. In XSharp the waiting phase
+uses the shared falling cell and keeps ordinary world collision active.
+
+## Player graphics
+
+The X3 package and test assembly embed the raw transfers for the eight
+images of $22. The input is the tracked USA image. $06:B26C selects
+$05:D334, whose signed offsets lead to the transfer descriptors. The
+destination rows at VRAM $6000, $6100 and $6200 have a 512-byte stride
+even for short transfers. The OBJ pointer table at $0D:8000 supplies
+sheets $33 (blue), $34 (helmet), $35 (arms), $37 (legs) and $36 (body).
+Only the matching X3 pieces are drawn during this action. Equipping
+parts from other games does not create a corresponding X3 pose.
+The X1 demo has no dependency on this optional resource.
 
 $01:B1AF waits for player state $72 and marker $20. The next update
 centers the field on the camera, enables contact and calls $04:D5A2
@@ -85,8 +106,10 @@ Well. The scatter test covers images 10 through 39, including empty runs.
 ## Runtime and regression checks
 
 The optional X3 profile registers `triad_thunder`. The player waits for
-landing, then the field drives the cast clock. The host uses ticks 24, 84
-and 210 as the start of the three animation flags above. Its camera clock
+landing, then the field drives the cast clock. Both the player and the
+actors read the same script. The markers start at ticks 24, 84 and 210.
+Field contact runs from 25 through 210 inclusive. Tick 211 disables
+contact and tick 212 releases the actor. The camera clock
 toggles on the request tick. The first displacement occurs on tick 26.
 The normal leader alone debits each repeat. Each arc has a separate slot.
 
@@ -135,8 +158,10 @@ TriadThunderArcTests and TriadThunderChargedTests cover the controllers.
 
 The smoke also removes one satellite while three arcs are connected,
 checks the nine resulting particles and tests air release, landing and
-interruption. Remaining work includes the player slam animation,
-composed projectile graphics (the fallback is procedural), detailed
+interruption. TriadThunderPlayerTests.cs checks the airborne trajectory,
+every grounded pose and marker, the exit, and indexed texture hashes for
+all eight images across five layers. Remaining work includes composed
+projectile graphics (the fallback is procedural), detailed
 contact reactions, terrain edge cases and movie comparison.
 The clock and shake checks describe the current integration. They do not
 establish frame parity with the original.

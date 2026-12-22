@@ -6,6 +6,30 @@ using static XSharp.Engine.Players.X3TriadThunderData;
 
 namespace XSharp.Engine.Players;
 
+// $3F:D2B9 entries are duration, flags, image. $04:A305 checks the end
+// flag before the next animation update, so only the first end tick is shown.
+internal readonly record struct X3TriadCastPose(byte Image, byte Flags)
+{
+    internal static ReadOnlySpan<byte> Script =>
+    [
+        3, 0, 39, 3, 0, 41, 3, 0, 29, 3, 0, 30, 8, 0, 31, 2, 0, 32, 2, 0, 33,
+        60, 0x20, 34, 120, 0x40, 34, 3, 0, 29, 3, 0, 41, 3, 0x80, 39
+    ];
+
+    public static X3TriadCastPose? At(int tick)
+    {
+        var script = Script;
+        for (int i = 0; i < script.Length; i += 3)
+        {
+            byte flags = script[i + 1];
+            if (tick < script[i])
+                return (flags & 0x80) != 0 && tick > 0 ? null : new(script[i + 2], flags);
+            tick -= script[i];
+        }
+        return null;
+    }
+}
+
 /// <summary>X3 $01:B167 actor 12. The parent follows the camera, not the two ground arcs.</summary>
 [Serializable]
 internal sealed class X3TriadField

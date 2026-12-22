@@ -35,6 +35,12 @@ public abstract partial class BaseEngine
         BuildGigaCrushPlayerGraphics(armor);
         armor.ReleaseCurrentTexture();
         PrecacheHorizontalDashGraphics(armor);
+        triadCastFrames.Clear();
+        if (AssetExistsForPrecache(TriadCastResource))
+        {
+            using var stream = OpenAssetForPrecache(TriadCastResource);
+            BuildTriadCastGraphics(armor, stream);
+        }
     }
 
     internal void BuildGigaCrushPlayerGraphics(SpriteSheet armor)

@@ -40,27 +40,29 @@ public abstract partial class BaseEngine
     {
         var layers = new SpriteSheet.Frame[6, DashSlots.Length];
         ReadDashLayers(game, stream, (image, part, indices) =>
+            layers[image - 54, Array.IndexOf(DashSlots, part)] = AddIndexedPlayerFrame(armor, indices, 26, 16));
+        dashLayers[game] = layers;
+    }
+
+    private SpriteSheet.Frame AddIndexedPlayerFrame(SpriteSheet armor, byte[] indices, int originX, int originY)
+    {
+        var texture = CreateEmptyTexture(64, 64);
+        try
         {
-            var texture = CreateEmptyTexture(64, 64);
+            var row = texture.LockRectangle();
             try
             {
-                var row = texture.LockRectangle();
-                try
-                {
-                    for (int y = 0; y < 64; y++)
-                        Marshal.Copy(indices, y * 64, IntPtr.Add(row.DataPointer, y * row.Pitch), 64);
-                }
-                finally { texture.UnlockRectangle(); }
-                layers[image - 54, Array.IndexOf(DashSlots, part)] =
-                    armor.AddPreparedFrame(texture, new Box(26, 16, 0, 0, 64, 64));
+                for (int y = 0; y < 64; y++)
+                    Marshal.Copy(indices, y * 64, IntPtr.Add(row.DataPointer, y * row.Pitch), 64);
             }
-            catch
-            {
-                texture.Dispose();
-                throw;
-            }
-        });
-        dashLayers[game] = layers;
+            finally { texture.UnlockRectangle(); }
+            return armor.AddPreparedFrame(texture, new Box(originX, originY, 0, 0, 64, 64));
+        }
+        catch
+        {
+            texture.Dispose();
+            throw;
+        }
     }
 
     // The same DMA payload backs 54/55/57/58. Only the OBJ lists change.
@@ -81,21 +83,25 @@ public abstract partial class BaseEngine
                 _ => tiles.AsSpan(0, startup)
             };
             foreach (var part in DashSlots)
-            {
-                int count = stream.ReadByte();
-                if (count is < 1 or > 32)
-                    throw new InvalidDataException($"Invalid {game} dash assembly.");
-                var objects = entries[..(4 * count)];
-                stream.ReadExactly(objects);
-                byte[] indices = new byte[64 * 64];
-                SnesTileRenderer.DrawSpriteAssembly(indices, 64, 26, 16, source, objects, mirror: true);
-                // X3's native palette reverses the two white slots in Player.PALETTE.
-                if (x3)
-                    for (int i = 0; i < indices.Length; i++)
-                        indices[i] = indices[i] switch { 1 => 13, 13 => 1, _ => indices[i] };
-                accept(image, part, indices);
-            }
+                accept(image, part, ReadPlayerLayer(stream, source, entries, x3, 26, 16));
         }
+    }
+
+    private static byte[] ReadPlayerLayer(Stream stream, ReadOnlySpan<byte> source, Span<byte> entries,
+        bool x3, int originX, int originY)
+    {
+        int count = stream.ReadByte();
+        if (count is < 1 or > 32)
+            throw new InvalidDataException("Invalid player sprite assembly.");
+        var objects = entries[..(4 * count)];
+        stream.ReadExactly(objects);
+        byte[] indices = new byte[64 * 64];
+        SnesTileRenderer.DrawSpriteAssembly(indices, 64, originX, originY, source, objects, mirror: true);
+        // X3's native palette reverses the two white slots in Player.PALETTE.
+        if (x3)
+            for (int i = 0; i < indices.Length; i++)
+                indices[i] = indices[i] switch { 1 => 13, 13 => 1, _ => indices[i] };
+        return indices;
     }
 
     internal void RenderHorizontalDash(Animation animation, IRenderTarget target, OriginalGame profile, byte image, SpriteSheet.Frame fallback)

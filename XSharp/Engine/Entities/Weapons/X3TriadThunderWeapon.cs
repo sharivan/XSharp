@@ -32,7 +32,11 @@ public sealed class X3TriadThunderWeapon : X3SpecialWeapon, INativeWeaponAttack,
     public int PartIndex { get; set; }
     public bool FlippedShot { get; set; }
     public bool Charged => Actor is 0x12 or 0x0F;
-    public bool Casting => Actor == 0x12 && this.field?.Routine == 2 && castTicks < 210 && !MarkedToRemove;
+    internal X3TriadCastPose? CastPose => Actor == 0x12 && this.field?.Routine == 2 && !MarkedToRemove
+        ? started ? X3TriadCastPose.At(castTicks) : new X3TriadCastPose(27, 0)
+        : null;
+    public bool Casting => CastPose.HasValue;
+    internal bool WaitingForFloor => !started && Casting;
     public bool CameraShakeActive => shake?.Active == true;
     public Vector CameraShakeOffset => shake?.Offset is > 0 ? new(0, 3) : Vector.NULL_VECTOR;
     public OriginalGame WeaponGame => OriginalGame.X3;
@@ -139,9 +143,10 @@ public sealed class X3TriadThunderWeapon : X3SpecialWeapon, INativeWeaponAttack,
                 bool interrupted = !started && player.InUpdraft;
                 if (started) castTicks++;
                 else started = player.Landed;
-                bool valid = !interrupted && Casting && !player.TakingDamage && !player.Teleporting && !player.NoClip &&
+                var pose = CastPose;
+                bool valid = !interrupted && pose.HasValue && !player.TakingDamage && !player.Teleporting && !player.NoClip &&
                     !player.CrossingBossDoor && !player.IsCaptured && Engine.SelectedSpecialWeapon?.Id == BaseEngine.TriadThunderWeaponId;
-                field.Step(valid, castTicks >= 24, camera.Center);
+                field.Step(valid, pose?.Flags == 0x20, camera.Center);
                 Play(field.Sound);
                 if (field.Routine == 0) { Kill(); return; }
                 if (field.ShakeRequested) shake.Begin(6, 1, 1);
@@ -149,7 +154,7 @@ public sealed class X3TriadThunderWeapon : X3SpecialWeapon, INativeWeaponAttack,
                 break;
             case 0x0F:
                 var parent = Leader;
-                bool release = parent?.castTicks >= 84;
+                bool release = parent?.CastPose?.Flags == 0x40;
                 // $01:B2E0 resolves the 4x4 probe immediately. Sweep down from
                 // X to the requested Y+16 so Move starts outside solid terrain.
                 if (ground.Phase == 2 && release) Origin = player.PixelOrigin;

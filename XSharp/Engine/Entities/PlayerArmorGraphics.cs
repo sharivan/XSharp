@@ -103,6 +103,9 @@ public partial class Player
         if(shoryukenMotionPrepared && Engine.RenderShoryuken(animation,target,shoryukenImage))return;
         // Presentation reads the accepted simulation pose. Render calls never
         // advance the native controller or replace the player's hitbox/animation.
+        if (animation == CurrentAnimation && TriadCastImage is byte image &&
+            (image == 27 ? RenderX1Cell(animation, target, "Falling", 4) : Engine.RenderTriadCastPlayer(animation, target, image)))
+            return;
         if (GigaCrushInvulnerable && Engine.RenderGigaCrushPlayer(animation, target, GigaCrush.Image))
             return;
         if (TryGetNativeArmorPose(out var pose) && Engine.RenderNativePlayerArmor(animation, target, pose))

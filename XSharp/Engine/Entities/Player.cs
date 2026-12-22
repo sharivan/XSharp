@@ -4013,6 +4013,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // (e.g. blizzard wind) still goes through normal world collision.
         if (InputLocked && ForcedState == PlayerState.STAND && Standing && landed)
             return Vector.NULL_VECTOR;
+        if (!landed && triadCast?.Target is { WaitingForFloor: true } cast && cast.PlayerOwner == this && !InUpdraft)
+        {
+            // $04:A2ED clamps the previous speed before $02:D6F8 adds $40.
+            Velocity = (0, FixedSingle.Min(Velocity.Y, FixedSingle.FromSubpixels(0x580)) + FixedSingle.FromSubpixels(0x40));
+            return Velocity;
+        }
         if(saberMotionPrepared)return saberMotion;
         if(shoryukenMotionPrepared)return shoryukenMotion;
         if (hadoukenMotionPrepared)
