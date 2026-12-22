@@ -59,5 +59,15 @@ public static class X3EnemyRoster
             subtype == 1 ? VictoroidCustomer.Data : Victoroid.Data, subtype, origin));
         registry.Register(OriginalGame.X3, 0x29, (engine, subtype, origin) => ContentEnemyRegistration.Create(engine,
             engine.CurrentLevel is 1 or 2 ? IceDeVoux.Data : IwanDeVoux.Data, subtype, origin));
+        registry.Register(OriginalGame.X3, 0x34, (engine, subtype, origin) =>
+        {
+            var rock = engine.Entities.Create<HangingRock>(new
+            {
+                Origin = origin,
+                Backdrop = subtype == 1 ? RockBackdrop.Cavern : RockBackdrop.Empty
+            }).Target;
+            rock.Place();
+            return rock;
+        }, typeof(HangingRock));
     }
 }

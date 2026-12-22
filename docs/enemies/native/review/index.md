@@ -114,7 +114,8 @@ See [placement and Tubamail routing](X2-SemanticPlacement.md) for the import rul
 | [DrimoleW](X3-DrimoleW.md) | Patrol, separate drill bounds, lob impact, slots, debris, drops, wall impact and flying chips in X3/07. | PPU timing and full-scene comparison. |
 | [EarthCommander](X3-EarthCommander.md) | Flight sweep, rotor loss, fall and ground pursuit. | Terrain and allocation pressure. A failed rotor spawn leaves flight active. |
 | [Escanail](X3-Escanail.md) | Shell loss, hit delays, wall orientation and shatter pieces. | Special weapon stun and rider transfer. |
-| [GansekiCarrier](X3-GansekiCarrier.md) | Patrol, gun, cargo, exhaust, damage, fragments, drops and X3/00 dive through replacement. | Reused slot order, terrain, PPU comparison and independent rock/rider controllers. |
+| [GansekiCarrier](X3-GansekiCarrier.md) | Patrol, gun, cargo, exhaust, damage, fragments, drops and X3/00 dive through replacement. | Reused slot order, terrain, PPU comparison and independent rolling rocks. |
+| [HangingRock](X3-HangingRock.md) | Triad Thunder field, two supports, projectile, landing patches and fragments on X3/07. | Falling pose, impact submission and synchronized movie. |
 | [GansekiMine](X3-GansekiMine.md) | Held, thrown and placed mines, terrain, receiver, drops, smoke, debris and shake in X3/10. | Carrier order, allocation, hidden replacement motion and complete movie comparison. |
 | [HammaHamma](X3-HammaHamma.md) | Guard wake, paired throws, chain movement, projectile and effect slots, ordered recalls and stage 06 entrance. | Flat entrance terrain, detached links and alternate defeat. |
 | [Hangerter](X3-Hangerter.md) | Chimera suspension, retreat and unlock, linked health, receiver 02, debris and explosion. | Linked scene orchestration, audio commands and contextual graphics loads. |

@@ -471,6 +471,83 @@ internal static class LevelAnimationSmoke
         return 0;
     }
 
+    internal static int RunRhinoRocks(BaseEngine engine, Action<XSharp.Engine.Keys> input)
+    {
+        for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
+        engine.Camera.FocusOn = null!;
+        engine.NoCameraConstraints = true;
+        var player = engine.Player;
+        player.GodMode = true;
+        var layout = engine.World.ForegroundLayout;
+        Require(engine.TrySelectWeapon(BaseEngine.TriadThunderWeaponId), "Triad Thunder unavailable.");
+        foreach (var (x, y, floor) in new[] { (1912, 1864, 1968), (3464, 888, 928) })
+        {
+            int Cell(int dx, int dy) => layout.GetMapFrom(new Vector(x + dx, y + dy) + Consts.WORLD_OFFSET)?.ID ?? -1;
+            player.NoClip = true;
+            for (int i = 0; i <= 24; i++)
+            {
+                int cx = x - 192 + i * 8;
+                engine.Camera.SetOrigin((cx, y + 40), false);
+                player.Origin = (cx - 64, floor - 24);
+                BaseEngine.RunSingleFrame();
+            }
+            player.NoClip = false;
+            for (int i = 0; i < 30; i++) BaseEngine.RunSingleFrame();
+            var receiver = engine.Entities.OfType<XSharp.Enemies.X3.HangingRock>().SingleOrDefault(a => a.Alive);
+            Require(receiver != null && !receiver.Visible && receiver.Health == 5, $"Missing rock at {x}, {player.Origin}.");
+            Require(player.Landed, $"Not grounded at {player.Origin}");
+            input(XSharp.Engine.Keys.SHOT);
+            for (int i = 0; i < 190; i++) BaseEngine.RunSingleFrame();
+            Require(receiver!.Health == 5 && Cell(0, 0) == 0x11, "Normal attack released a rock.");
+            input(XSharp.Engine.Keys.NONE);
+            bool cavern = x == 3464;
+            int[] ceiling = cavern ? [0x95, 0x2A, 0x96, 0x32, 0x0E, 0x33, 0x1B, 0x11, 0x34, 0x35, 0x14, 0x36]
+                                   : [0x16, 0, 0x17, 0x18, 0x19, 0x1A, 0x1B, 0x11, 0x1C, 0x1D, 0x1E, 0x1F];
+            int[] landing = cavern ? [0x37, 0x0E, 0x38, 0x10, 0x11, 0x12, 0x39, 0x14, 0x3A]
+                                   : [0x26, 0x19, 0x27, 0x10, 0x11, 0x12, 0x28, 0x1E, 0x29];
+            // The second projectile reuses Y fraction $C0 in original-slot mode.
+            int impact = cavern ? 56 : engine.UseOriginalObjectSlots ? 62 : 61;
+            for (int i = 0; i <= 220; i++)
+            {
+                BaseEngine.RunSingleFrame();
+                var shot = engine.Entities.OfType<XSharp.Enemies.X3.FallingRock>().SingleOrDefault(a => a.Alive || a.Spawning);
+                Require(receiver.Alive == (i < 90), $"Receiver lifetime at {x}, tick {i}.");
+                if (receiver.Alive)
+                    Require(receiver.Health == (i < 25 ? 5 : 4), $"Field contact at {x}, tick {i}.");
+                for (int k = 0; k < ceiling.Length; k++)
+                {
+                    int row = k / 3;
+                    int expected = i < 74 - 16 * row ? ceiling[k] : !cavern ? 0 : row == 0 ? 0x2C : 0x2D;
+                    Require(Cell(16 * (k % 3 - 1), 16 * (row - 2)) == expected, $"Support {x}, tick {i}, tile {k}.");
+                }
+                if (i < 32) Require(shot == null, "Early falling body.");
+                if (i >= 32 && i < impact)
+                {
+                    int age = System.Math.Max(0, i - (engine.UseOriginalObjectSlots ? 33 : 32));
+                    int fraction = cavern && engine.UseOriginalObjectSlots ? 192 : 0;
+                    int offset = fraction + 32 * age * (age + 1);
+                    if (i == impact - 1) offset = (cavern ? 67 : 99) * 256 + (offset & 255);
+                    Require(shot != null && shot.Origin == new Vector(x, y + FixedSingle.FromSubpixels(offset)) &&
+                        shot.Velocity == new Vector(0, FixedSingle.FromSubpixels(64 * age)), $"Rock trajectory {x}, tick {i}.");
+                }
+                int dy = cavern ? 48 : 80;
+                if (i < impact) Require(Cell(0, dy) != landing[1], "Premature landing patch.");
+                else
+                    for (int k = 0; k < landing.Length; k++)
+                        Require(Cell(16 * (k % 3 - 1), dy + 16 * (k / 3)) == landing[k], $"Landing {x}, tick {i}, tile {k}.");
+                if (i == impact + 1)
+                {
+                    var pieces = engine.Entities.OfType<XSharp.Enemies.X3.RockFragment>().Where(p => p.Alive).ToArray();
+                    Require(pieces.Length == 8 && pieces.All(p => p.UpsideDown == (p.CurrentAnimation.CurrentFrame < 2)) &&
+                        pieces.Select(p => p.CurrentAnimation.CurrentFrame).Order().SequenceEqual(new[] { 0, 0, 1, 1, 2, 2, 3, 3 }),
+                        $"Fragment poses at {x}.");
+                }
+            }
+        }
+        Console.WriteLine("Tunnel Rhino hanging rocks: normal and charged Triad Thunder, both supports, falls and landings passed.");
+        return 0;
+    }
+
     internal static int RunGansekiCarrier(BaseEngine engine)
     {
         for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();

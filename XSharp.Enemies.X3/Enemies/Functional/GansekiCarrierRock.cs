@@ -44,6 +44,11 @@ public sealed class GansekiCarrierRock : Enemy
         var pose = sheet.AddFrameSquence("Rock");
         pose.Hitbox = new Box(-23, -23, 46, 46);
         pose.AddFrame(24, 24, 2, 789, 48, 48, 1, true);
+        var pieces = sheet.AddFrameSquence("Original");
+        pieces.AddFrame(6, 5, 59, 805, 11, 8, 1, false);
+        pieces.AddFrame(4, 5, 126, 801, 8, 8, 1, false);
+        pieces.AddFrame(2, 3, 77, 805, 4, 6, 1, false);
+        pieces.AddFrame(8, 8, 140, 797, 16, 16, 1, false);
         sheet.ReleaseCurrentTexture();
     }
 

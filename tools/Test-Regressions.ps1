@@ -375,6 +375,7 @@ try {
                 'X3/07 0 drimole-w'
                 'X3/08 0 room-doors'
                 'X3/08 0 wild-tank'
+                'X3/07 0 rhino-rocks'
                 'X3/00 2 ganseki-carrier'
                 'X3/10 0 ganseki-mine'
                 'X3/11 0 mine-tortoise'
@@ -386,12 +387,14 @@ try {
                 $stage, $checkpoint, $option = $case.Split(' ')
                 $env:XSHARP_BUSTER = $stage.Split('/')[0].ToLowerInvariant()
                 $level = Join-Path $repo "XSharp.LevelSandbox/Assets/Levels/$stage.xlevel"
-                if ($option -in 'room-doors','disk-boy','hanged-reploid','hanged-head','current-field','terrain-blocks','de-voux','mine-tortoise','mud-pourer','drimole-w','ganseki-carrier','ganseki-mine','wild-tank','wind-turbine','ride-armor-module','chimera','ride-armor-station') {
+                if ($option -in 'rhino-rocks','room-doors','disk-boy','hanged-reploid','hanged-head','current-field','terrain-blocks','de-voux','mine-tortoise','mud-pourer','drimole-w','ganseki-carrier','ganseki-mine','wild-tank','wind-turbine','ride-armor-module','chimera','ride-armor-station') {
                     $options = @($level, $checkpoint, "--$option") + $enemyAssets
                     $name = "enemy-$($stage.Replace('/','-'))-$option"
-                    Invoke-PlayerStartupTest $name $options @{ XSHARP_PLAYER = $env:XSHARP_BUSTER }
-                    if ($option -in 'terrain-blocks','de-voux','mine-tortoise','mud-pourer','drimole-w','ganseki-carrier','ganseki-mine','wild-tank','wind-turbine','current-field','ride-armor-module','chimera','ride-armor-station') {
-                        Invoke-PlayerStartupTest "$name-slots" ($options + '--original-object-slots') @{ XSHARP_PLAYER = 'x3' }
+                    $actorSettings = @{ XSHARP_PLAYER = $env:XSHARP_BUSTER }
+                    if ($option -eq 'rhino-rocks') { $actorSettings.XSHARP_WEAPONS = 'x3' }
+                    Invoke-PlayerStartupTest $name $options $actorSettings
+                    if ($option -in 'rhino-rocks','terrain-blocks','de-voux','mine-tortoise','mud-pourer','drimole-w','ganseki-carrier','ganseki-mine','wild-tank','wind-turbine','current-field','ride-armor-module','chimera','ride-armor-station') {
+                        Invoke-PlayerStartupTest "$name-slots" ($options + '--original-object-slots') $actorSettings
                     }
                     if ($stage -eq 'X2/00') {
                         Invoke-PlayerStartupTest "$name-native-camera" ($options + '--native-camera-bounds') @{ XSHARP_PLAYER = 'x2' }

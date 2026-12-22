@@ -12,8 +12,8 @@ The supplied stage 00 uses the dive and stage 13 uses stationary guns. Unknown p
 
 - Stage 07 places two carriers at (640, 1840) and (896, 1840). $3C:ABB9 and $3C:AF1B spawn event $33 with the carried-drop setting $82. At $3C:AD30 the carrier releases the rock at an absolute horizontal distance below 72 pixels, after movement and reversal checks but before firing. $3C:B136 selects script 3 starting on frame 1, with 18 ticks to the retracted pose.
 - $02:E28B and $06:E388 identify a 32 HP, 4 contact damage actor using receiver 2. $02:E549 releases it when signaled or when its owner is destroyed. Ordinary owner removal clears the rock instead. $02:E65E sets downward acceleration to 32/256 per update. $02:E482 queues $49 on landing and branches on the carried flag directly to a 64-count expiration, bypassing the placed rock's rolling path. $02:E514 tests visibility before decrementing, and retires the rock on the next zero check.
-- Stage 07 load set 0 lists graphics $AC and palette $014C at $08:8D0A. Events $33 and $34 share assembly $84 and graphics $AC. The separately catalogued Boulder event $39 uses $97 and $BD. The standalone rock below the rider on the supplied XSharp/Assets/Sprites/Enemies/X3/enemies1.png sheet occupies a 48 by 48 rectangle beginning at (2, 789). The child uses that existing pose and its eight foreground colors. No additional graphics were generated. The association is based on the shared resource, dimensions and appearance, without a pixel comparison to the original.
-- The carrier takes the empty branch at $3C:ABE8 if the sheet is missing or allocation fails. The new child is only for this carried form. Independently placed $33 objects and the $34 rider require their own controllers and registration.
+- Stage 07 load set 0 lists graphics $AC and palette $014C at $08:8D0A. Events $33 and $34 share assembly $84 and graphics $AC. The separately catalogued Boulder event $39 uses $97 and $BD. The standalone rock below the rider on the supplied XSharp/Assets/Sprites/Enemies/X3/enemies1.png sheet occupies a 48 by 48 rectangle beginning at (2, 789). The child uses that existing pose and its eight foreground colors. No additional graphics were generated. The [hanging rock review](X3-HangingRock.md) confirms that this crop matches frame 1 of assembly $84.
+- The carrier takes the empty branch at $3C:ABE8 if the sheet is missing or allocation fails. The new child is only for this carried form. Independently placed $33 objects still need a controller. Event $34 is a hanging rock with a separate terrain receiver.
 
 ## Shared projectile records
 
@@ -83,5 +83,4 @@ Both normal and original-slot modes are exercised.
 These counts are regression expectations in XSharp. A synchronized original
 movie including invisible entities, reused low-slot scheduling, rendered
 attachment alignment and exhaust timing has yet to be compared. Patrol
-terrain still uses engine point probes. The rock sheet has not been
-pixel-checked against the original.
+terrain still uses engine point probes. The carrier load still uses a single pose.
