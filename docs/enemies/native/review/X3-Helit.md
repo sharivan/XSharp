@@ -10,4 +10,37 @@ The supplied X3 USA image matches the SHA-1 in `x3/0d-helit` and the existing He
 
 `X3HelitReviewTests.cs` covers both sides of the height and distance windows, the first motion change, held position and animation frames, both real missile launches, the second turn height, escape and stored versus applied velocity. Existing missile tests cover facing, lifetime and both speeds independently.
 
-The engine supplies world sweeps, damage, cleanup, sounds and entity allocation. Terrain snapping, slot limits, the rotor and muzzle helpers, destruction fragments, weapon-specific reactions and whole-scene parity remain unverified. No animation assets were changed.
+## Missile allocation and removal
+
+Both $07:AA07 and $07:AA70 request projectile 08, a separate small effect
+and sound 13 before starting the reload. A failed projectile request
+still consumes the attempt. $07:ABEC writes integer X and Y + 10. With
+native slots enabled, the record at $1318 + 64 * index retains its
+fractions. The first dispatch initializes without integrating. $04:EF09
+sets receiver 03, HP 6 at +27, contact damage 3 at +26 and counter 120.
+The $82 receiver response links a weapon without a direct HP debit.
+
+$04:EF5E dispatches the action before testing the 64-pixel lifetime and
+32-pixel submission windows. Either outside path reaches 04/04. The
+adapter uses the narrower window for silent removal. It does not model
+the intervening weapon and player scans in native order. Normal expiry
+after 119 lateral integrations and terrain impacts enter 04/00. $04:F004
+requests one explosion on the next dispatch, then frees the record one
+dispatch later. Leaving the viewport on the expiry tick overrides the blast.
+
+## Attached and independent effects
+
+$07:AC34 requests effect 05 once. $00:F5C8 routes it to $02:F07C.
+The five rotor images (4 through 8) advance every two updates independently
+of the body. $02:F09B tracks integer coordinates without changing fractions
+or recopying facing. The first owner mode 04 still advances the rotor.
+An absent owner releases the effect immediately. $07:AC74 requests effect
+10 in stationary mode with assembly 17 selector zero, using the existing
+smoke animation. $07:AB02 requests selectors 3, 4 and 5 from $02:D9C0
+before the explosion. They use frames 10 to 12 of the existing sheet.
+
+Tests cover slot starvation, partial debris, simultaneous reload and smoke,
+signed facing, slot fractions, rotor pose changes, both viewport margins,
+receiver damage, delayed release and camera exit on the expiry tick.
+Terrain snapping, special weapon stun, exact lethal body timing, render
+order, final pixels and whole-scene parity remain unverified. No animation assets were changed.

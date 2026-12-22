@@ -1,14 +1,16 @@
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X3;
 
-/// <summary>X3 USA $07:A90A..AC33. Height crossings or a horizontal approach lead
+/// <summary>X3 USA $07:A90A..ACC0. Height crossings or a horizontal approach lead
 /// to two missile releases, animation-driven reloading and an accelerating exit.</summary>
 public sealed class Helit : OriginalAnimatedEnemy
 {
@@ -27,12 +29,17 @@ public sealed class Helit : OriginalAnimatedEnemy
     private byte accelerationY;
     private int accelerationX;
     private bool braking;
+    internal bool Retiring { get; private set; }
+    protected override bool AutomaticallyRetireOffscreen => !Engine.UseOriginalObjectSlots;
 
     [Precache]
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
         Engine.CallPrecacheAction<HelitMissile>();
+        Engine.CallPrecacheAction<HelitRotor>();
+        Engine.CallPrecacheAction<HelitFragment>();
+        Engine.CallPrecacheAction<X3MovementTrail>();
     }
 
     protected override void InitializeOriginalControl()
@@ -49,6 +56,8 @@ public sealed class Helit : OriginalAnimatedEnemy
         FaceTarget();
         StoreVelocity();
         SetOriginalAnimation(6);
+        Retiring = false;
+        HelitRotor.Attach(this);
     }
 
     protected override Box GetHitbox() => new(0, 0, -16, -16, 32, 32); // $06:BD47
@@ -73,6 +82,11 @@ public sealed class Helit : OriginalAnimatedEnemy
             OriginalAnimation = new();
             InitializeOriginalControl();
         }
+        if (Retiring)
+        {
+            RetireForProximity();
+            return;
+        }
         switch (phase)
         {
             case Phase.Approach:
@@ -90,6 +104,13 @@ public sealed class Helit : OriginalAnimatedEnemy
         }
         StoreVelocity();
         AdvanceOriginalAnimation();
+        // $07:A9A5 checks the new position after this update's action.
+        if (Engine.UseOriginalObjectSlots && KillOnOffscreen && !X3ProjectileSlots.InDrawWindow(Origin))
+        {
+            Retiring = true;
+            Visible = CheckTouchingEntities = false;
+            HitResponse = HitResponse.IGNORE;
+        }
     }
 
     private void MoveApproach()
@@ -160,16 +181,23 @@ public sealed class Helit : OriginalAnimatedEnemy
 
     protected override void Fire(Vector target)
     {
+        // Both approach routines request the effect and cue even if $07:ABEC fails.
+        var pivot = Origin.RoundToFloor() + (0, 10);
+        if (X3ProjectileSlots.TryCreate(pivot, out HelitMissile shot))
+        {
+            shot.DropBeforeTurn = HorizontalApproach;
+            shot.HeightVariant = (byte)(HorizontalApproach && shots == 2 ? 1 : 0);
+            shot.Facing = Direction;
+            shot.Spawn();
+        }
+        X3MovementTrail.Emit(this, 0, 10, stationary: true);
         PlayNativeSound(0x13, "Helit missile shot");
-        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
-            return;
-        HelitMissile shot = Engine.Entities.Create<HelitMissile>();
-        // $07:ABEC copies the integer coordinates, facing and separate turn-height byte.
-        shot.Origin = (Origin.X.Floor(), Origin.Y.Floor() + 10);
-        shot.DropBeforeTurn = HorizontalApproach;
-        shot.HeightVariant = (byte)(HorizontalApproach && shots == 2 ? 1 : 0);
-        shot.Facing = Direction;
-        shot.Spawn();
+    }
+
+    protected override void OnExplode()
+    {
+        HelitFragment.Emit(this);
+        base.OnExplode();
     }
 
     private void Reload()
@@ -226,10 +254,14 @@ public sealed class Helit : OriginalAnimatedEnemy
 }
 
 /// <summary>X3 USA $04:EEF5..F02D. The missile falls before turning in the high-bit
-/// variant; normal missiles select lateral motion without a preceding movement tick.
-/// Weapon damage tables, native slot limits and explosion helpers remain engine adapters.</summary>
-internal sealed class HelitMissile : OriginalAnimatedEnemy
+/// variant. Normal missiles select lateral motion without moving on the turn tick.</summary>
+internal sealed class HelitMissile : OriginalAnimatedEnemy, INativeProjectileContact
 {
+    public OriginalGame ProjectileGame => OriginalGame.X3;
+    public byte NativeProjectileId => 8;
+    public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
+    protected override bool AutomaticallyRetireOffscreen => CameraEventSlotAddress == 0;
+    private bool pendingExplosion, retiring;
     public HelitMissile()
     {
     }
@@ -253,7 +285,9 @@ internal sealed class HelitMissile : OriginalAnimatedEnemy
     }
     protected override void InitializeOriginalControl()
     {
-        Health = ContactDamage = 3;
+        pendingExplosion = retiring = false;
+        Health = 6;
+        ContactDamage = 3;
         Direction = Facing;
         CheckCollisionWithWorld = true;
         CheckCollisionWithSolidSprites = false;
@@ -265,15 +299,26 @@ internal sealed class HelitMissile : OriginalAnimatedEnemy
     }
     protected override void ThinkOriginalControl()
     {
+        if (!X3ProjectileSlots.BeginPass(this, CameraEventSlotAddress, retiring)) return;
+        if (pendingExplosion)
+        {
+            // $04:F004 keeps the record occupied until the next dispatch.
+            Visible = false;
+            OnExplode();
+            pendingExplosion = false;
+            retiring = true;
+            return;
+        }
+
         if (lateral)
         {
             if (--lifetime == 0)
+                Impact();
+            else
             {
-                Kill();
-                return;
+                MoveOriginal(vx, 0);
+                CheckTerrainContact();
             }
-            MoveOriginal(vx, 0);
-            CheckTerrainContact();
         }
         else
         {
@@ -281,26 +326,60 @@ internal sealed class HelitMissile : OriginalAnimatedEnemy
             {
                 MoveOriginal(0, -0x100);
                 CheckTerrainContact();
-                if (MarkedToRemove)
-                    return;
-                // $04:EF9E..EFEF: unsigned native Y comparison, after this tick's descent.
-                if (Engine.Player is not { } player || (ushort)(Origin.Y.Floor() + (HeightVariant == 0 ? 0 : 24)) < (ushort)player.Origin.Y.Floor())
-                {
-                    AdvanceOriginalAnimation();
-                    return;
-                }
             }
-            vx = (short) (Direction.GetHorizontalSignal() * (HeightVariant == 0 ? 0x260 : 0x240));
-            lateral = true;
-            Velocity = (FixedSingle.FromSubpixels(vx), 0);
+            // $04:EF9E compares unsigned integer Y after this tick's descent.
+            if (!DropBeforeTurn || Engine.Player is { } player &&
+                (ushort)(Origin.Y.Floor() + (HeightVariant == 0 ? 0 : 24)) >= (ushort)player.Origin.Y.Floor())
+            {
+                vx = (short)(Direction.GetHorizontalSignal() * (HeightVariant == 0 ? 0x260 : 0x240));
+                lateral = true;
+                Velocity = (FixedSingle.FromSubpixels(vx), 0);
+            }
         }
+        if (MarkedToRemove) return;
         AdvanceOriginalAnimation();
+        if (CameraEventSlotAddress == 0) return;
+
+        // $04:EF6B and $04:EF83 run after either action. Leaving the
+        // submission window goes directly to removal, without an explosion.
+        if (!X3ProjectileSlots.InDrawWindow(Origin))
+        {
+            pendingExplosion = false;
+            HitResponse = HitResponse.IGNORE;
+            X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
+        }
     }
+
     private void CheckTerrainContact()
     {
         if (Landed || BlockedUp || BlockedLeft || BlockedRight)
-            Kill();
+            Impact();
     }
+
+    private void Impact()
+    {
+        if (CameraEventSlotAddress == 0)
+        {
+            Kill();
+            return;
+        }
+        pendingExplosion = true;
+        CheckTouchingEntities = false;
+        HitResponse = HitResponse.IGNORE;
+    }
+
+    protected override bool OnBreak()
+    {
+        if (CameraEventSlotAddress == 0) return base.OnBreak();
+        Impact();
+        return false;
+    }
+
+    protected override void DropItems() { }
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        X3EnemyDamage.TryReceiver03(attacker, damage, out var value) ? value : base.GetWeaponDamage(attacker, damage);
+
     protected override Box GetHitbox()
     {
         return new(-6, -6, 12, 12); // $06:D1EF: center (0,0), half-extents (6,6).
@@ -311,9 +390,9 @@ internal sealed class HelitMissile : OriginalAnimatedEnemy
         return GetHitbox();
     }
 
-    protected override void OnContactDamage(Player player)
+    protected override void OnHurt(Sprite victim, FixedSingle damage)
     {
-        base.OnContactDamage(player);
-        Kill();
+        base.OnHurt(victim, damage);
+        if (victim is Player && damage > 0) Impact();
     }
 }

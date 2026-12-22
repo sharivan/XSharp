@@ -6,6 +6,21 @@ namespace XSharp.Enemies.X3;
 
 internal static class X3EnemyDamage
 {
+    internal static bool TryReceiver03(Sprite attacker, FixedSingle damage, out byte value)
+    {
+        if (damage > 0 && attacker is INativeWeaponAttack
+            { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X3, NativeWeaponIndex: var column } &&
+            column < X3EnemyDamageData.Receiver03.Length)
+        {
+            // $04:D00E links the special attack without subtracting HP.
+            value = X3EnemyDamageData.Receiver03[column];
+            if (value == 0x82) value = 0;
+            return true;
+        }
+        value = 0;
+        return false;
+    }
+
     internal static bool TryReceiver0D(Sprite attacker, FixedSingle damage, out bool reflect)
     {
         if (damage > 0 && attacker is INativeWeaponAttack

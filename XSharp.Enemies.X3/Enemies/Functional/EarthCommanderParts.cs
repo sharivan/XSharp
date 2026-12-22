@@ -113,18 +113,8 @@ public sealed class EarthCommanderRotor : EarthCommanderSprite, INativeProjectil
         Origin = CameraEventSlotAddress == 0 ? origin : origin.RoundToFloor() + (Origin - Origin.RoundToFloor());
     }
 
-    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
-    {
-        if (damage > 0 && attacker is INativeWeaponAttack
-            { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X3, NativeWeaponIndex: var column } &&
-            column < X3EnemyDamageData.Receiver03.Length)
-        {
-            // $04:D00E links the special attack to its receiver without subtracting HP.
-            byte value = X3EnemyDamageData.Receiver03[column];
-            return value == 0x82 ? 0 : value;
-        }
-        return base.GetWeaponDamage(attacker, damage);
-    }
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        X3EnemyDamage.TryReceiver03(attacker, damage, out var value) ? value : base.GetWeaponDamage(attacker, damage);
 
     protected override bool OnBreak()
     {

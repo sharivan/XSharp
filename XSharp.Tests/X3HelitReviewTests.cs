@@ -1,6 +1,9 @@
 using XSharp.Enemies.Common;
 using XSharp.Enemies.X3;
 using XSharp.Engine;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Sound;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
@@ -9,6 +12,224 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(0, 2)]
+    [InlineData(1, 0)]
+    [InlineData(1, 1)]
+    [InlineData(1, 2)]
+    public void HelitReloadsAndRequestsSmokeAndSoundEvenIfNoMissileFits(int free, int freeEffects)
+    {
+        Target().Origin = (145, 114);
+        var pool = EnableX3ProjectileSlots(free);
+        var effects = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        for (int i = 0; i < 40 - freeEffects; i++) Assert.True(effects.TryAllocate(3000 + i, out _));
+        var body = CreateReviewHelit(0);
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
+        Assert.Equal(System.Math.Max(0, freeEffects - 1), effects.FreeCount);
+        AdvanceReviewHelit(body);
+        CompleteSpawns();
+        Assert.Equal(0x13, Assert.Single(cues).Command);
+        Assert.Equal(0, pool.FreeCount);
+        Assert.Equal(0, effects.FreeCount);
+        Assert.Equal(free, ReviewHelitShots().Length);
+        var smoke = engine.Entities.OfType<X3MovementTrail>();
+        if (freeEffects < 2) Assert.Empty(smoke);
+        else
+        {
+            var puff = Assert.Single(smoke);
+            AdvanceReviewHelit(puff, 24);
+            Assert.Equal(new Vector(100, 111), puff.Origin);
+            Assert.Equal(Vector.NULL_VECTOR, puff.Velocity);
+            AdvanceReviewHelit(puff);
+            Assert.Equal(1, effects.FreeCount);
+        }
+        AdvanceReviewHelit(body, 2);
+        Assert.Equal(1, body.CurrentAnimation.CurrentFrame);
+        if (free == 0) pool.Release(2000, (0.25, 0.75));
+        AdvanceReviewHelit(body, 24);
+        Assert.Single(cues);
+        AdvanceReviewHelit(body);
+        Assert.Equal(2, cues.Count);
+        var missile = Assert.Single(ReviewHelitShots());
+        Assert.Equal(free == 0 ? 112.75 : 111.75, (double)missile.Origin.Y);
+        Assert.Equal(100.25, (double)missile.Origin.X);
+        Assert.Equal(free == 0 ? -100 : -93, missile.ControllerPriority);
+        Assert.Equal(8, Assert.IsAssignableFrom<INativeProjectileContact>(missile).NativeProjectileId);
+    }
+
+    [Theory]
+    [InlineData(false, 288)]
+    [InlineData(true, 288)]
+    [InlineData(false, 320)]
+    [InlineData(true, 320)]
+    public void HelitMissileChecksBothBoundsAfterMovementAndFreesSilently(bool descending, int outside)
+    {
+        Target().Origin = (170, descending ? 210 : 114);
+        engine.Camera.SetOrigin((128, 112), false);
+        var pool = EnableX3ProjectileSlots(1);
+        var body = CreateReviewHelit((ushort)(descending ? 128 : 0));
+        AdvanceReviewHelit(body, descending ? 65 : 1);
+        CompleteSpawns();
+        var missile = Assert.Single(ReviewHelitShots());
+        var launch = missile.Origin;
+        AdvanceReviewHelit(missile);
+        Assert.False(missile.Visible);
+        Assert.Equal(launch, missile.Origin);
+        AdvanceReviewHelit(missile);
+        Assert.True(missile.Visible);
+        Assert.Equal(launch + (0, descending ? 1 : 0), missile.Origin);
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
+        foreach (int edge in new[] { 287, outside })
+        {
+            missile.Origin = engine.WorldCameraLeftTop + (edge, 100) - missile.Velocity;
+            AdvanceReviewHelit(missile);
+            Assert.Equal(engine.WorldCameraLeftTop + (edge, 100), missile.Origin);
+            Assert.Equal(edge < 288, missile.Visible);
+            Assert.False(missile.MarkedToRemove);
+            Assert.Equal(0, pool.FreeCount);
+        }
+        AdvanceReviewHelit(missile);
+        Assert.True(missile.MarkedToRemove);
+        Assert.Equal(1, pool.FreeCount);
+        Assert.Empty(cues);
+    }
+
+    [Fact]
+    public void HelitMissileUsesReceiverThreeAndExplodesOnePassBeforeFreeingItsRecord()
+    {
+        Target().Origin = (170, 114);
+        var pool = EnableX3ProjectileSlots(1);
+        var body = CreateReviewHelit(0);
+        PrepareEnemyExplosion();
+        AdvanceReviewHelit(body);
+        CompleteSpawns();
+        var missile = Assert.Single(ReviewHelitShots());
+        AdvanceReviewHelit(missile, 2);
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
+        Assert.Equal((FixedSingle)2, missile.ResolvePersistentWeaponDamage(new Receiver02Shot(OriginalGame.X3, 12, true), 1));
+        Assert.Equal((FixedSingle)0, missile.ResolvePersistentWeaponDamage(new Receiver02Shot(OriginalGame.X3, 8, true), 1));
+        body.Hurt(missile, 3);
+        Assert.Equal((FixedSingle)3, missile.Health);
+        body.Hurt(missile, 3);
+        Assert.False(missile.MarkedToRemove);
+        AdvanceReviewHelit(missile);
+        Assert.Equal(0x23, Assert.Single(cues).Command);
+        Assert.Equal(0, pool.FreeCount);
+        AdvanceReviewHelit(missile);
+        Assert.Equal(1, pool.FreeCount);
+        Assert.Single(cues);
+    }
+
+    [Fact]
+    public void HelitRotorTracksIntegerCoordinatesWithItsOwnPhaseAndFreesOnExit()
+    {
+        Target().Origin = (170, 50);
+        engine.Camera.SetOrigin((128, 112), false);
+        EnableX3ProjectileSlots();
+        var effects = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        Assert.True(effects.TryAllocate(3000, out _));
+        effects.Release(3000, (0.25, 0.75));
+        var body = CreateReviewHelit(0);
+        CompleteSpawns();
+        var rotor = Assert.Single(engine.Entities.OfType<HelitRotor>());
+        Assert.Equal(39, effects.FreeCount);
+        for (int i = 0; i < 21; i++)
+        {
+            Assert.Equal(4 + (i / 2) % 5, rotor.CurrentAnimation.CurrentFrame);
+            Assert.Equal(body.Origin.RoundToFloor() + (0.25, 0.75), rotor.Origin);
+            Assert.True(rotor.Visible);
+            AdvanceReviewHelit(body);
+            AdvanceReviewHelit(rotor);
+        }
+        body.KillOnOffscreen = true;
+        body.Origin = engine.WorldCameraLeftTop + (288, 100);
+        AdvanceReviewHelit(body);
+        AdvanceReviewHelit(rotor);
+        Assert.False(body.Visible);
+        Assert.False(rotor.Visible);
+        Assert.Equal(39, effects.FreeCount);
+        AdvanceReviewHelit(rotor);
+        Assert.Equal(40, effects.FreeCount);
+        AdvanceReviewHelit(body);
+        Assert.True(body.MarkedToRemove);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void HelitRequestsThreeDistinctFragmentsBeforeItsRotorReleases(int available)
+    {
+        Target().Origin = (150, 100);
+        EnableX3ProjectileSlots();
+        var body = CreateReviewHelit(0);
+        PrepareEnemyExplosion();
+        CompleteSpawns();
+        var effects = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        var rotor = Assert.Single(engine.Entities.OfType<HelitRotor>());
+        for (int i = 0; i < 39 - available; i++) Assert.True(effects.TryAllocate(3000 + i, out _));
+        body.SmallHealthDropOdd = body.SmallAmmoDropOdd = 0;
+        body.NothingDropOdd = 100;
+        body.Break();
+        var pieces = engine.Entities.OfType<X3ShatterPiece>().OrderBy(p => p.Index).ToArray();
+        Assert.Equal(available, pieces.Length);
+        for (int i = 0; i < available; i++)
+        {
+            pieces[i].NotifySpawn();
+            pieces[i].PostSpawn();
+            Assert.Equal(body.SpriteSheetName, pieces[i].SpriteSheetName);
+            Assert.Equal(10 + i, pieces[i].CurrentAnimation.CurrentFrame);
+            Assert.Equal(body.Direction, pieces[i].Direction);
+        }
+        Assert.Equal(0, effects.FreeCount);
+        AdvanceReviewHelit(rotor);
+        Assert.True(rotor.MarkedToRemove);
+        Assert.Equal(1, effects.FreeCount);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void HelitMissileSkipsTheExplosionWhenTheCameraLeavesOnItsLastTick(bool outside)
+    {
+        Target().Origin = (170, 114);
+        engine.Camera.SetOrigin((128, 112), false);
+        var pool = EnableX3ProjectileSlots(1);
+        var body = CreateReviewHelit(0);
+        PrepareEnemyExplosion();
+        AdvanceReviewHelit(body);
+        CompleteSpawns();
+        var missile = Assert.Single(ReviewHelitShots());
+        AdvanceReviewHelit(missile, 2);
+        missile.Origin = engine.WorldCameraLeftTop + (0, 100);
+        AdvanceReviewHelit(missile, 119);
+        Assert.Equal(engine.WorldCameraLeftTop + (282.625, 100), missile.Origin);
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
+        if (outside) missile.Origin = engine.WorldCameraLeftTop + (288, 100);
+        var final = missile.Origin;
+        AdvanceReviewHelit(missile);
+        Assert.Equal(final, missile.Origin);
+        Assert.Empty(cues);
+        Assert.Equal(0, pool.FreeCount);
+        AdvanceReviewHelit(missile);
+        if (outside) Assert.Empty(cues);
+        else
+        {
+            Assert.Equal(0x23, Assert.Single(cues).Command);
+            Assert.False(missile.Visible);
+            Assert.Equal(0, pool.FreeCount);
+            AdvanceReviewHelit(missile);
+        }
+        Assert.Equal(1, pool.FreeCount);
+        Assert.True(missile.MarkedToRemove);
+    }
+
     private Helit CreateReviewHelit(ushort placement)
     {
         Prepare(typeof(Helit));
@@ -26,7 +247,7 @@ public partial class CommonEnemyIntegrationTests
         return body;
     }
 
-    private static void AdvanceReviewHelit(ContentEnemy actor, int ticks = 1)
+    private static void AdvanceReviewHelit(Sprite actor, int ticks = 1)
     {
         while (ticks-- > 0)
         {

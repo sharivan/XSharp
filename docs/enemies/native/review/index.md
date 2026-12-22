@@ -120,7 +120,7 @@ See [placement and Tubamail routing](X2-SemanticPlacement.md) for the import rul
 | [Hangerter](X3-Hangerter.md) | Suspension, Chimera release and unlock, linked health and explosion. | The host supplies the link. Chimera supports punches, recoil and ejection. Graphics and slot parity remain open. |
 | [HeadGunner](X3-HeadGunner.md) | Alternating shot heights, release markers and projectile lifetime. | Collision order, muzzle effect and drops. |
 | [HeadGunnerCustomer](X3-HeadGunnerCustomer.md) | Steering shots, three-round mortar volley and ballistic aiming. | Slot reuse and collision order. |
-| [Helit](X3-Helit.md) | Horizontal and descending approaches, reloads and repeat fire. | Terrain snapping, rotor, muzzle and debris. |
+| [Helit](X3-Helit.md) | Approaches, reloads, missile slots and damage, rotor, smoke and debris. | Terrain snapping, weapon stun, defeat timing and final pixels. |
 | [Hotareeca](X3-Hotareeca.md) | Hovering, turning and alternating guided and ballistic volleys. | Starts after the rise. Room setup and defeat are outside scope. |
 | [IceDeVoux](X3-IceDeVoux.md) | Hanging, shake, fall, bounce, shell and core behavior. | Pose timing, shell flicker and simultaneous hits. |
 | [IwanDeVoux](X3-IwanDeVoux.md) | Stage-dependent variant, proximity shake and direct or delayed fall. | Animation timing and child lifetimes lack capture checks. |

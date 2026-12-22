@@ -67,7 +67,8 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         foreach (Type child in EntityAssetDependencies.For(actorType))
             if (child.Assembly == actorType.Assembly)
                 prepared.TryAdd(child.AssemblyQualifiedName!, new(child) { Called = true });
-        if (actorType == typeof(XSharp.Enemies.X3.SnowRider) || actorType == typeof(XSharp.Enemies.X3.NotorBanger))
+        if (actorType == typeof(XSharp.Enemies.X3.SnowRider) || actorType == typeof(XSharp.Enemies.X3.NotorBanger) ||
+            actorType == typeof(XSharp.Enemies.X3.Helit))
             PrepareFacingSprite<XSharp.Enemies.X3.X3MovementTrail>("X Effects", "WallSlideEffect", 23);
         if (actorType == typeof(XSharp.Enemies.X3.Hangerter) &&
             !prepared.ContainsKey(typeof(XSharp.Engine.Entities.Objects.ChimeraRideArmor).AssemblyQualifiedName!))
@@ -804,7 +805,7 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         // muzzle puff was allocated first.
         bool IsAttack(Sprite candidate) => candidate != enemy &&
             candidate is not (Player or XSharp.Enemies.X3.GansekiCarrierAttachment or
-                XSharp.Enemies.X3.VictoroidArmor or XSharp.Enemies.X3.X3MovementTrail);
+                XSharp.Enemies.X3.VictoroidArmor or XSharp.Enemies.X3.HelitRotor or XSharp.Enemies.X3.X3MovementTrail);
         for (int i = 0; i < 360 && !engine.Entities.OfType<Sprite>().Any(IsAttack); i++)
         {
             enemy.PreThink();
@@ -1545,7 +1546,7 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         Assert.Equal((ushort) 0, shot.Subtype);
         Assert.Equal(facing, shot.Direction);
         Assert.Equal(new Vector(500, 110), shot.Origin);
-        Assert.Equal((FixedSingle) 3, shot.Health);
+        Assert.Equal((FixedSingle) 6, shot.Health); // $04:EF13 writes HP to +27, damage to +26.
         Assert.Equal((FixedSingle) 3, shot.ContactDamage);
         Assert.Equal(9, shot.CurrentAnimation.CurrentFrame);
         Assert.Equal((FixedSingle) 16, shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
