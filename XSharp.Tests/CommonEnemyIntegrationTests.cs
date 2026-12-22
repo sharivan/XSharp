@@ -69,6 +69,7 @@ public partial class CommonEnemyIntegrationTests : IDisposable
                 prepared.TryAdd(child.AssemblyQualifiedName!, new(child) { Called = true });
         if (actorType == typeof(XSharp.Enemies.X3.SnowRider) || actorType == typeof(XSharp.Enemies.X3.NotorBanger) ||
             actorType == typeof(XSharp.Enemies.X3.WalkBlaster) || actorType == typeof(XSharp.Enemies.X3.WildTank) ||
+            actorType == typeof(XSharp.Enemies.X3.Atareeter) ||
             actorType == typeof(XSharp.Enemies.X3.Helit) || typeof(XSharp.Enemies.X3.HeadGunnerBase).IsAssignableFrom(actorType))
             PrepareFacingSprite<XSharp.Enemies.X3.X3MovementTrail>("X Effects", "WallSlideEffect", 23);
         if (actorType == typeof(XSharp.Enemies.X3.Hangerter) &&

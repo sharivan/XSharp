@@ -105,7 +105,7 @@ See [placement and Tubamail routing](X2-SemanticPlacement.md) for the import rul
 
 | Actor | Behavior reviewed | Main limits |
 | --- | --- | --- |
-| [Atareeter](X3-Atareeter.md) | Jaw movement, terrain checks, stage 8 map changes and weapon damage. | Package loading, special weapon transfer and debris. |
+| [Atareeter](X3-Atareeter.md) | Five stage 8 placements, jaw, terrain, effects, receiver 04 and defeat. | Linked weapon response and exact rendering. |
 | [Blady](X3-Blady.md) | Receiver 06, grounded deployment, dust, wall probes, defeat effects and drops. | Linked attack, special surfaces and final rendering. |
 | [CarryArm](X3-CarryArm.md) | Stage 01 arena, payloads, capsule requests, camera and input release. | Other placements require explicit binding. Ride timing and effects are unverified. |
 | [Caterkiller](X3-Caterkiller.md) | Wall patrol, dive, twin charges, contact order, stun and defeat timing. | Linked attack, terrain, hit visuals and helper ordering. |

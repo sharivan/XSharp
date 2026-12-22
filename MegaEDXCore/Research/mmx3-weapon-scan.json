@@ -2,7 +2,7 @@
   "schema": "mmx3-weapon-scan-research-v1",
   "rom_sha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
   "rom_sha256": "65B03268AFAC296330E8FF8D60DD0825879E13ED658B37713C034A3BD074F1D7",
-  "scope": "X3 USA player weapon contact routine, 43 calls in 36 enemy controllers, eight boss body calls, ten boss projectile calls, Triad Thunder receiver flags, Gravity Well inhibition, Helit, Earth Commander, Blady and Caterkiller contact timing. Each hash covers the listed span of the headerless LoROM.",
+  "scope": "X3 USA player weapon contact routine, 44 calls in 37 enemy controllers, eight boss body calls, ten boss projectile calls, Triad Thunder receiver flags, Gravity Well inhibition, Helit, Earth Commander, Blady, Caterkiller and Atareeter contact timing. Each hash covers the listed span of the headerless LoROM.",
   "evidence": [
     "docs/enemies/native/x3-weapon-scan.md",
     "XSharp/Engine/Entities/Enemies/Enemy.cs",
@@ -28,7 +28,10 @@
     "docs/enemies/native/review/X3-Caterkiller.md",
     "XSharp.Enemies.X3/Enemies/Functional/Caterkiller.cs",
     "XSharp.Enemies.X3/Enemies/Functional/CaterkillerShot.cs",
-    "XSharp.Tests/X3CaterkillerReviewTests.cs"
+    "XSharp.Tests/X3CaterkillerReviewTests.cs",
+    "docs/enemies/native/review/X3-Atareeter.md",
+    "XSharp.Enemies.X3/Enemies/Functional/Atareeter.cs",
+    "XSharp.Tests/X3AtareeterReviewTests.cs"
   ],
   "symbols": [
     {
@@ -1479,6 +1482,132 @@
       "encoding": "65816",
       "description": "Follow the owner until the charge ends, switch to script 04 and inhibit further weapon contacts.",
       "sha256": "CE6B3DF83B643E639F57657DC47F41E86238BACE952617C3CBB459D482BC1E55"
+    },
+    {
+      "name": "WeaponScan.Atareeter.BodyContact",
+      "address": "07:DC6B",
+      "kind": "Code",
+      "bytes": 4,
+      "encoding": "65816",
+      "description": "Scan after motion, submission, animation and the jaw update.",
+      "sha256": "65A64809FC41473F2C32BF00E314ADFB62E171E2C77F4CE0E69C19119303BE0E"
+    },
+    {
+      "name": "WeaponScan.Atareeter.Parameters",
+      "address": "06:E333",
+      "kind": "Data",
+      "bytes": 5,
+      "encoding": "enemy parameters",
+      "description": "Event 22 uses assembly 48, contact 8, HP 30 and receiver 04.",
+      "sha256": "1778EAC999FA9D2F62B3CB94D6CFEDCF9603C005BB37BB398A5AC0DA0A3E893B"
+    },
+    {
+      "name": "WeaponScan.Atareeter.Boxes",
+      "address": "06:C184",
+      "kind": "Data",
+      "bytes": 10,
+      "encoding": "collision boxes",
+      "description": "Identical player and weapon boxes centered one pixel forward and nine above the origin.",
+      "sha256": "7765506B904369BB1FBA2B7A541E52C5319B8C30219FAA2B34F3431EE2E1E35F"
+    },
+    {
+      "name": "WeaponScan.Atareeter.Submission",
+      "address": "07:DC52",
+      "kind": "Code",
+      "bytes": 25,
+      "encoding": "65816",
+      "description": "Move before testing the current draw window. Only submitted bodies advance their animation and jaw.",
+      "sha256": "64347F015A304E579F00BF0BD26974AC654D826B8A646041C61A4D5C57630724"
+    },
+    {
+      "name": "WeaponScan.Atareeter.Survival",
+      "address": "07:DC6F",
+      "kind": "Code",
+      "bytes": 35,
+      "encoding": "65816",
+      "description": "Clear the eating flag after a surviving column 09 hit. Exclude lethal hits from player contact.",
+      "sha256": "35B47E55BF6C85E7C9C827384A9682B2D063FCBDBBBCCEBD1B2952CE0AF2C913"
+    },
+    {
+      "name": "WeaponScan.Atareeter.Defeat",
+      "address": "07:DC9C",
+      "kind": "Code",
+      "bytes": 53,
+      "encoding": "65816",
+      "description": "On defeat request four indexed pieces, explosion and row zero. Offscreen retirement jumps directly to release.",
+      "sha256": "0A8B7B74237403EA1F4ECDBEB004F1BE302697FA76FF7DE12C95C09B91AF6C8E"
+    },
+    {
+      "name": "WeaponScan.Atareeter.PieceLookup",
+      "address": "02:D96D",
+      "kind": "Code",
+      "bytes": 54,
+      "encoding": "65816",
+      "description": "Draw orientation before rejecting negative selector bytes indexed by event ID and piece number.",
+      "sha256": "8286883ABA11F4955CE891F7FA412214121729CD09FBE5691056468792D6D220"
+    },
+    {
+      "name": "WeaponScan.Atareeter.EmptySelectors",
+      "address": "06:A727",
+      "kind": "Data",
+      "bytes": 4,
+      "encoding": "effect selectors",
+      "description": "All four defeat selectors for event 22 reject allocation after drawing orientation.",
+      "sha256": "AD95131BC0B799C0B1AF477FB14FCF26A6A9F76079E48BF090ACB7E8367BFD0E"
+    },
+    {
+      "name": "WeaponScan.Atareeter.Chew",
+      "address": "07:DD03",
+      "kind": "Code",
+      "bytes": 35,
+      "encoding": "65816",
+      "description": "Request two rising trails every eighth global tick before testing the eating flag and terrain.",
+      "sha256": "E0C0A21FCBCA292613E8179F67DAF5340AFE96FF7E26BCDD7CD45153DF231F93"
+    },
+    {
+      "name": "WeaponScan.Atareeter.MapGate",
+      "address": "07:DD8A",
+      "kind": "Code",
+      "bytes": 67,
+      "encoding": "65816",
+      "description": "Apply patch 1 at Y plus eight only for map IDs 15, 16, 18 and 19.",
+      "sha256": "3D6A048E8CBBBE7ADF9B555B5219762213D48AABCFB78453CDA1BB63121B995C"
+    },
+    {
+      "name": "WeaponScan.Atareeter.MapPieces",
+      "address": "07:DDCD",
+      "kind": "Code",
+      "bytes": 64,
+      "encoding": "65816",
+      "description": "Draw three selectors independently and request effect 2B for each changed cell.",
+      "sha256": "041A09FED9BFB78D4358411A365ACA698672ABEC79EAD76F9032F963F04F8890"
+    },
+    {
+      "name": "WeaponScan.Atareeter.Selectors",
+      "address": "06:C18E",
+      "kind": "Data",
+      "bytes": 4,
+      "encoding": "effect selectors",
+      "description": "Selectors for terrain pieces in assembly 48.",
+      "sha256": "209DCF275E59AB396A3BDF6BB667D16292BACEF9DF1CC7C5B30EFC892DF86ECF"
+    },
+    {
+      "name": "WeaponScan.Atareeter.Poses",
+      "address": "3F:99D3",
+      "kind": "Data",
+      "bytes": 20,
+      "encoding": "animation scripts",
+      "description": "Assembly 48 scripts 5 through 8 hold frames 4 through 7.",
+      "sha256": "F625BF936BD490E1275BA17004A60F71D619E2232DF408C2DFEF78A5DAF50717"
+    },
+    {
+      "name": "WeaponScan.Atareeter.Trail",
+      "address": "07:DE18",
+      "kind": "Code",
+      "bytes": 105,
+      "encoding": "65816",
+      "description": "Request effect 10 with a signed horizontal offset, Y plus four and upward velocity 0040.",
+      "sha256": "352C712F1414D6ECBE2DFBA46D8B48F9A0D6E8EA3A11672557664F9F368196D1"
     }
   ]
 }

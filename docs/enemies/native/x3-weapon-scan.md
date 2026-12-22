@@ -4,7 +4,7 @@
 
 X3 USA, SHA-1 `B226F7EC59283B05C1E276E2F433893F45027CAC`. The catalog in
 `MegaEDXCore/Research/mmx3-weapon-scan.json` records the dispatch, the damage
-entry, the track descriptors, 43 calls from 36 reviewed enemy controllers,
+entry, the track descriptors, 44 calls from 37 reviewed enemy controllers,
 eight boss calls, ten projectile calls, five Gravity Well phase writes
 and 49 references for the charged Triad Thunder field.
 `tools/parity/test_sync_studio_research.py` checks each span against the supplied
@@ -22,6 +22,13 @@ image and checks the destination of each four-byte call.
 - $04:CBAA calls $04:CC5C. An overlap jumps from $04:CBB0 to $04:CEDC.
   A reflected shot also ends this scan. A second overlapping shot cannot
   damage the same box on that pass.
+
+## Atareeter contact timing
+
+$07:DC5A submits the current position before animation and terrain updates.
+$07:DC6B then scans weapons, so a surviving column 09 hit inhibits future
+bites without undoing a change from this update. See
+[Atareeter](review/X3-Atareeter.md) for defeat and terrain effect ordering.
 
 ## Caterkiller contact timing
 

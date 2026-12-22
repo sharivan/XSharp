@@ -141,7 +141,7 @@ entity factory; they are not additional original object-event IDs.
 
 | Actor | Original event | Movement / attack |
 |---|---|---|
-| Atareeter | `22` | Hop / Horizontal |
+| Atareeter | `22` | Jaw, terrain removal, rising trails, floor pieces, receiver 04 and defeat drops |
 | Blady | `03` | Rolling, receiver 06, grounded blade deployment, dust, fragments and weapon-dependent drops |
 | CarryArm | `0F` | Fly / None |
 | Caterkiller | `0B` | Wall patrol, twin charges, receiver 05, stun, drops and fragments |

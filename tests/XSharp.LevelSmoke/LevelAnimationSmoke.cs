@@ -1198,6 +1198,59 @@ internal static class LevelAnimationSmoke
         return CheckTwoLemonDefeat<XSharp.Enemies.X3.HelitFragment>(engine, body, [10, 11, 12]);
     }
 
+    internal static int RunAtareeter(BaseEngine engine)
+    {
+        Require(engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && engine.CurrentStage == 8,
+            "Use X3/08 at checkpoint 0.");
+        for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
+        var player = engine.Player;
+        player.GodMode = player.NoClip = true;
+        engine.Camera.FocusOn = null!;
+        engine.NoCameraConstraints = true;
+        var layout = engine.World.ForegroundLayout;
+        var original = engine.ResolveLevelMap("ForegroundTilemap", 0x15);
+        var replacement = engine.ResolveLevelMap("ForegroundTilemap", 0x17);
+        int cx = 5600;
+        foreach (var (x, y) in new[] { (5904, 1184), (6096, 1184), (6192, 1200), (6416, 1152), (6576, 1200) })
+        {
+            Vector cell = new Vector(x - 1, y + 8) + Consts.WORLD_OFFSET;
+            Require(layout.GetMapFrom(cell) == original, $"Unexpected starting floor at {cell}.");
+            for (; cx <= x - 80; cx += 8)
+            {
+                engine.Camera.SetOrigin((cx, y), false);
+                player.Origin = (cx - 40, y - 48);
+                BaseEngine.RunSingleFrame();
+            }
+            var bodies = engine.Entities.OfType<XSharp.Enemies.X3.Atareeter>().Where(e => e.Alive).ToArray();
+            var body = bodies.SingleOrDefault(e => e.PixelOrigin == new Vector(x, y))
+                ?? throw new InvalidOperationException($"Expected Atareeter at {x},{y} with camera {engine.Camera.Origin}, found {string.Join(", ", bodies.Select(e => e.Origin))}.");
+            // A reused slot retains its fractions. The first leftward step can
+            // eat the starting cell before reaching the adjacent column.
+            var start = body.Origin;
+            var next = start - (FixedSingle.FromSubpixels(32), 0);
+            var firstCell = next.RoundToFloor() + (0, 8) + Consts.WORLD_OFFSET;
+            var firstMap = layout.GetMapFrom(firstCell);
+            var neighbor = firstCell - (16, 0);
+            var neighborMap = layout.GetMapFrom(neighbor);
+            Require(firstMap != replacement && neighborMap != replacement, $"Unexpected floor at {start}.");
+            for (int i = 0; i < 40 && body.Origin == start; i++)
+            {
+                Require(layout.GetMapFrom(firstCell) == firstMap, $"Premature terrain edit at {firstCell}.");
+                BaseEngine.RunSingleFrame();
+            }
+            Require(body.Direction == Direction.LEFT && body.Origin == next &&
+                layout.GetMapFrom(firstCell) == replacement && layout.GetMapFrom(neighbor) == neighborMap,
+                $"Unexpected first bite at {body.Origin} from {start} facing {body.Direction}, map {layout.GetMapFrom(firstCell)?.ID}.");
+            var chips = engine.Entities.OfType<XSharp.Enemies.X3.AtareeterFragment>()
+                .Where(e => e.Alive && e.PixelOrigin == body.PixelOrigin).ToArray();
+            Require(chips.Length == 3 && chips.All(e => e.CurrentAnimation.CurrentFrame is >= 4 and <= 7),
+                $"Expected three floor pieces at {body.Origin}, got {chips.Length}.");
+            Console.WriteLine($"Atareeter {start} -> {body.Origin}, floor {firstMap?.ID} -> {replacement.ID}.");
+        }
+        Console.WriteLine("PASS X3/08 Atareeter five placements, first bite, adjacent terrain and fragment poses");
+        return 0;
+    }
+
     internal static int RunCaterkiller(BaseEngine engine)
     {
         Require(engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && engine.CurrentStage == 5,
