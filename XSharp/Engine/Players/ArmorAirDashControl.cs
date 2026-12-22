@@ -29,6 +29,15 @@ public sealed class ArmorAirDashControl
     public bool UsesDashPose => !Snapshot.Upward && (Phase == ArmorAirDashPhase.Dash || Phase == ArmorAirDashPhase.Recovery && !Snapshot.Initialized);
     public bool UsesUpwardPose => Snapshot.Upward && (Phase == ArmorAirDashPhase.Dash || Phase == ArmorAirDashPhase.Recovery && !Snapshot.Initialized);
     public byte UpwardImage => X3ArmorDashData.Images[Snapshot.AnimationEntry];
+    // $04:8BCA selects $3F:D25F on the first recovery update. Steering
+    // or expiry exits before advancing that script, retaining its last image.
+    internal byte UpwardGunImage => UsesUpwardPose ? UpwardImage :
+        (Snapshot.RecoveryRemaining + (Active ? 0 : 1)) switch
+        {
+            >= 6 => (byte)27,
+            >= 3 => (byte)26,
+            _ => (byte)40
+        };
     public bool Upward => Snapshot.Upward;
     public OriginalGame Game => Snapshot.Game;
     public bool ExtraDashReady => !Snapshot.BudgetInitialized || Snapshot.ExtraReady;

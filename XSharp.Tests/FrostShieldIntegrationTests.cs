@@ -516,6 +516,107 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(landed ? 0 : -0.875, (double)child.Velocity.Y);
     }
 
+    [Theory]
+    [InlineData(Direction.LEFT, false)]
+    [InlineData(Direction.RIGHT, false)]
+    [InlineData(Direction.LEFT, true)]
+    [InlineData(Direction.RIGHT, true)]
+    public void X3ShieldDashLosesTheGunOnTheThirdVerticalTick(Direction facing, bool formed)
+    {
+        var player = PrepareX3WeaponLaunch(BaseEngine.FrostShieldWeaponId);
+        engine.EquipArmor(ArmorParts.Legs, new(OriginalGame.X3));
+        player.ClearFloorContact();
+        player.Fall();
+        player.Direction = facing;
+        player.Origin = (128.875, 160.75);
+        player.Velocity = (1, -3);
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var actions = (Dictionary<string, PrecacheAction>)typeof(BaseEngine).GetField("precacheActions", flags)!.GetValue(engine)!;
+        actions[typeof(X3FrostFragment).AssemblyQualifiedName!] = new(typeof(X3FrostFragment)) { Called = true };
+        Assert.True(engine.TryFireSelectedWeapon(player, true));
+        var shot = Assert.Single(FrostShots());
+        shot.CreateResources();
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        var clock = typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!;
+        var charge = (X3ChargedFrostShieldControl)typeof(X3FrostShieldWeapon).GetField("charge", flags)!.GetValue(shot)!;
+        void Step()
+        {
+            clock.SetValue(engine, engine.FrameCounter + 1);
+            shot.PreThink();
+            shot.DoFrame();
+            shot.PostThink();
+        }
+        if (formed)
+        {
+            for (int i = 0; i < 120 && charge.Phase != 4; ++i) Step();
+            Assert.Equal(4, charge.Phase);
+        }
+        bool previous = false;
+        var start = player.Origin;
+        for (int i = 1; i <= 3; ++i)
+        {
+            player.Tick(Keys.UP | Keys.DASH);
+            Assert.Equal(start - new Vector(0, FixedSingle.FromSubpixels(i * 120)), player.Origin);
+            Assert.True(player.TryGetNativeArmorPose(out var pose));
+            byte image = (byte)(i < 3 ? 22 : 23);
+            Assert.Equal(new NativeArmorPose(OriginalGame.X3, true, image), pose);
+            Assert.Equal(image, player.FrostShieldGunPose(ref previous));
+            Step();
+            if (i == 3) break;
+            Assert.True(shot.HoldsFiringPose(player));
+            Assert.Equal(player.RequestedPhysicsOrigin.RoundToFloor() +
+                new Vector(facing == Direction.RIGHT ? 26 : -26, -5) + new Vector(0.5, 0.25), shot.Origin);
+        }
+        Assert.Equal(10, charge.Routine);
+        Assert.False(shot.HoldsFiringPose(player));
+        Assert.False(charge.CanDamage);
+        Assert.False(charge.Visible);
+        Assert.False(charge.ChildRequested);
+        Assert.Equal(formed ? 4 : 0, engine.Entities.OfType<X3FrostFragment>().Count());
+    }
+
+    [Theory]
+    [InlineData(1, 27)]
+    [InlineData(3, 27)]
+    [InlineData(6, 26)]
+    [InlineData(8, 40)]
+    public void X3ShieldDashRecoveryKeepsTheOutgoingImageOnExit(int exitTick, int expected)
+    {
+        var player = PrepareX3WeaponLaunch(BaseEngine.FrostShieldWeaponId);
+        engine.EquipArmor(ArmorParts.Legs, new(OriginalGame.X3));
+        player.ClearFloorContact();
+        player.Fall();
+        player.Origin = (128, 160);
+        bool previous = false;
+        player.Tick(Keys.UP | Keys.DASH);
+        player.Tick(Keys.NONE);
+        Assert.Equal(22, player.FrostShieldGunPose(ref previous));
+        for (int i = 1; i <= exitTick; ++i)
+        {
+            bool exit = i == exitTick;
+            player.Tick(exit && i < 8 ? Keys.RIGHT : Keys.NONE);
+            Assert.Equal(exit ? expected : i < 3 ? 27 : i < 6 ? 26 : 40, player.FrostShieldGunPose(ref previous));
+            Assert.Equal(!exit, player.RecoveringAirDash);
+        }
+    }
+
+    [ContactSourceFact]
+    public void X3ShieldDashUsesVerticalScriptsAndOnlyTheEntryGunSocket()
+    {
+        var rom = XSharp.Tools.Enemies.RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        void CheckRow(int selector, byte[] row)
+        {
+            const int table = 0x3FD09E;
+            var offset = rom.Read(table + 2 * selector, 2);
+            Assert.Equal(row, rom.Read(table + offset[0] + 256 * offset[1], row.Length));
+        }
+        CheckRow(0x20, [3, 0, 22, 3, 1, 23, 3, 2, 24, 8, 3, 25, 2, 0x44, 26, 2, 5, 27, 2, 0x86, 28, 0xFD, 0xFF]);
+        CheckRow(0x21, [3, 0, 27, 3, 0, 26, 3, 0x80, 40, 0xFD, 0xFF]);
+        Assert.Equal(new byte[] { 20, 0, 0, 0, 0, 0, 0 }, rom.Read(0x399000 + 22, 7));
+        Assert.Equal(0, rom.Read(0x399000 + 40, 1)[0]);
+    }
+
     private Probe PrepareFrostShield()
     {
         var player=PrepareNativeChargeHost();player.Origin=(100,100);

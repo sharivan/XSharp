@@ -246,6 +246,33 @@ The XSharp player tests cover both a directional exit and all eight
 recovery ticks without steering. Absolute OAM positions across all poses
 and reproduction of the original damage freeze remain separate checks.
 
+### Vertical dash
+
+The X3 USA air-dash dispatcher at $04:A95B and $04:A9D4 admits the
+upward branch with a held shield. State $68 selects $20 at $04:8C05.
+The animation table at $3F:D09E resolves that row to $3F:D248.
+The entry update consumes the first tick of image 22. Only two visible
+updates retain the gun offset (+/-26, -5) before image 23. The gun
+lookup at $01:8C24 masks $09EF with $7F. Table $39:9000 has no socket
+for images 23 through 28 or 40. Losing it during formation ($01:BB6E)
+retires the shield without debris. After formation ($01:BBDF/$01:BBF4)
+the failure reaches $01:BD9E and requests four ice fragments. Neither
+path launches the detached child used on timer expiry.
+
+The transition request to $6A keeps the outgoing image. The first
+recovery update selects $21 ($3F:D25F) at $04:8BCA. The recovery
+countdown starts at eight. Steering or expiry at $04:8BED exits
+before the animation advance. The unsteered gun lookup therefore
+sees images 27, 26 and 40 for two, three and three updates respectively.
+
+The Catfish scene-memory captures confirm the player image and timer
+at six entries, starting at 348, 406, 504 and 562 in *neons to heart tank*
+and 802 and 860 in *climbing to body armor*. These recordings establish
+the dash timing alone. The combined shield interaction is covered by
+X3ShieldDash integration tests against the ROM tables, including both
+directions, formation, active ice and recovery exits. Full scene and
+recovery artwork parity remain unverified.
+
 ## Projectile interception in Frost Shield.bk2
 
 The held, dry shield scans before reattachment ($01:BC29, $04:CC0E).

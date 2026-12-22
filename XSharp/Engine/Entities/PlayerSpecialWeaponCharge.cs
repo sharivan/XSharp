@@ -45,6 +45,10 @@ public partial class Player
         bool lostArm = previousAirDash && !horizontal && (Falling || GoingUp && Velocity.Y >= 0);
         previousAirDash = horizontal;
         if (TakingDamage) return 51;
+        // $01:8C24 reads the vertical dash image, even though the generic
+        // movement state projects the dash as FALL. Only image 22 has a gun.
+        if (armorAirDashMotionPrepared && armorAirDashEntryUpward)
+            return ArmorAirDash.UpwardGunImage;
         if (lostArm) return 27;
         if (!horizontal || Physics is MegaManX3PhysicsProfile && Engine.PlayerProfile.UsesLegacyVisualProjection)
             return X3ArmGunPose;

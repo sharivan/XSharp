@@ -71,6 +71,39 @@ public class X3MovieProjectileTests
         Assert.False(shield.Alive);
     }
 
+    private sealed class CatfishCaptureTheoryAttribute : TheoryAttribute
+    {
+        public CatfishCaptureTheoryAttribute()
+        {
+            if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("XSHARP_TEST_X3_CAPTURES")))
+                Skip = "Set XSHARP_TEST_X3_CAPTURES to the Catfish scene captures.";
+        }
+    }
+
+    [CatfishCaptureTheory]
+    [InlineData("neons to heart tank", 348)]
+    [InlineData("neons to heart tank", 406)]
+    [InlineData("neons to heart tank", 504)]
+    [InlineData("neons to heart tank", 562)]
+    [InlineData("climbing to body armor", 802)]
+    [InlineData("climbing to body armor", 860)]
+    public void X3ShieldDashCatfishEntryConfirmsWhenTheGunSocketIsLost(string section, int start)
+    {
+        string root = Environment.GetEnvironmentVariable("XSHARP_TEST_X3_CAPTURES")!;
+        using var file = File.OpenRead(Path.Combine(root, $"Catfish Stage ({section})", "scene-memory.bin"));
+        Span<byte> frame = stackalloc byte[8192];
+        file.Position = start * frame.Length;
+        for (int tick = 0; tick < 3; tick++)
+        {
+            file.ReadExactly(frame);
+            Assert.Equal(0x68, frame[0x9DA]);
+            Assert.Equal(tick < 2 ? 2 - tick : 3, frame[0x9EB]);
+            byte image = (byte)(frame[0x9EF] & 0x7F);
+            Assert.Equal(tick < 2 ? 22 : 23, image);
+            Assert.Equal(tick < 2, X3BusterControl.TryGunOrigin(Vector.NULL_VECTOR, image, true, out _));
+        }
+    }
+
     [Theory]
     [InlineData(1202)]
     [InlineData(1884)]
