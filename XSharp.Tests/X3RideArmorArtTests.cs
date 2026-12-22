@@ -181,7 +181,7 @@ public sealed class X3RideArmorArtTests
                 rom.Offset(rom.Number(descriptor + 2, 3)), rom.Number(descriptor + 5, 2), "x3").Bytes);
         }
 
-        void Compare(RideArmorArt.Group actual, int group, int palette, byte[][] tiles, int[]? indices = null)
+        void Compare(NativeObjectArt.Group actual, int group, int palette, byte[][] tiles, int[]? indices = null)
         {
             var colors = GraphicsDecoder.Palette(SpriteExtractor.ReadPalette(rom, palette).Raw);
             var (_, frames) = SpriteExtractor.Frames(rom, group);

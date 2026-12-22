@@ -1,0 +1,74 @@
+using System;
+using System.IO;
+
+namespace XSharp.Engine;
+
+internal static class NativeObjectArt
+{
+    internal sealed record Frame(int X, int Y, int Width, int Height, int[] Pixels);
+    internal sealed record Group(string Name, Frame[] Frames);
+
+    internal static int[] ReadColors(BinaryReader reader)
+    {
+        var colors = new int[16];
+        for (int i = 0; i < colors.Length; i++)
+        {
+            int c = reader.ReadUInt16();
+            colors[i] = unchecked((int)0xFF000000) | (c & 31) << 19 | (c >> 5 & 31) << 11 | (c >> 10 & 31) << 3;
+        }
+        return colors;
+    }
+
+    internal static Group ReadGroup(BinaryReader reader, string name, int count, byte[] tiles, int[] colors = null)
+    {
+        colors ??= ReadColors(reader);
+        var frames = new Frame[count];
+        for (int i = 0; i < count; i++)
+            frames[i] = ReadFrame(reader, tiles, colors);
+        return new(name, frames);
+    }
+
+    internal static Frame ReadFrame(BinaryReader reader, byte[] tiles, int[] colors, int maxWidth = 96, int maxHeight = 64)
+    {
+        int count = reader.ReadByte();
+        if (count is 0 or > 128)
+            throw new InvalidDataException("Invalid OBJ assembly.");
+        Span<(int Flags, int X, int Y, int Tile, int Size)> parts = stackalloc (int, int, int, int, int)[count];
+        int left = 128, top = 128, right = -128, bottom = -128;
+        for (int i = 0; i < count; i++)
+        {
+            int flags = reader.ReadByte(), x = reader.ReadSByte(), y = reader.ReadSByte();
+            int size = (flags & 32) == 0 ? 8 : 16;
+            parts[i] = (flags, x, y, reader.ReadByte(), size);
+            left = System.Math.Min(left, x);
+            top = System.Math.Min(top, y);
+            right = System.Math.Max(right, x + size);
+            bottom = System.Math.Max(bottom, y + size);
+        }
+
+        int width = right - left, height = bottom - top;
+        if (width > maxWidth || height > maxHeight)
+            throw new InvalidDataException("Invalid OBJ frame bounds.");
+        int[] pixels = new int[width * height];
+        // Lower OBJ numbers win. Color zero lets the previous part show through.
+        for (int i = count - 1; i >= 0; i--)
+        {
+            var part = parts[i];
+            for (int y = 0; y < part.Size; y++)
+            for (int x = 0; x < part.Size; x++)
+            {
+                int sx = (part.Flags & 64) == 0 ? x : part.Size - 1 - x;
+                int sy = (part.Flags & 128) == 0 ? y : part.Size - 1 - y;
+                int tile = part.Tile + sx / 8 + sy / 8 * 16;
+                if (tile >= tiles.Length / 32)
+                    throw new InvalidDataException("OBJ references an unavailable tile.");
+                int row = 32 * tile + (sy & 7) * 2, shift = 7 - (sx & 7);
+                int index = (tiles[row] >> shift & 1) | (tiles[row + 1] >> shift & 1) << 1 |
+                    (tiles[row + 16] >> shift & 1) << 2 | (tiles[row + 17] >> shift & 1) << 3;
+                if (index != 0)
+                    pixels[(part.Y - top + y) * width + part.X - left + x] = colors[index];
+            }
+        }
+        return new(-left, -top, width, height, pixels);
+    }
+}

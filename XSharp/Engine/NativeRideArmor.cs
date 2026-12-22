@@ -6,6 +6,7 @@ using System.Runtime.InteropServices;
 using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
+using static XSharp.Engine.NativeObjectArt;
 
 namespace XSharp.Engine;
 
@@ -18,8 +19,6 @@ internal enum RidePose
 
 internal sealed class RideArmorArt
 {
-    internal sealed record Frame(int X, int Y, int Width, int Height, int[] Pixels);
-    internal sealed record Group(string Name, Frame[] Frames);
     internal sealed record SelectorRow(int Y, int Icon, int[] Cursor);
     internal Group Selector { get; }
     internal SelectorRow[] Rows { get; }
@@ -99,68 +98,6 @@ internal sealed class RideArmorArt
         return [impact, vapor, ReadGroup(reader, "Original", 6, bubbles, colors)];
     }
 
-    private static int[] ReadColors(BinaryReader reader)
-    {
-        var colors = new int[16];
-        for (int i = 0; i < colors.Length; i++)
-        {
-            int c = reader.ReadUInt16();
-            colors[i] = unchecked((int)0xFF000000) | (c & 31) << 19 | (c >> 5 & 31) << 11 | (c >> 10 & 31) << 3;
-        }
-        return colors;
-    }
-
-    private static Group ReadGroup(BinaryReader reader, string name, int count, byte[] tiles, int[] colors = null)
-    {
-        colors ??= ReadColors(reader);
-        var frames = new Frame[count];
-        for (int i = 0; i < count; i++)
-            frames[i] = ReadFrame(reader, tiles, colors);
-        return new(name, frames);
-    }
-
-    private static Frame ReadFrame(BinaryReader reader, byte[] tiles, int[] colors)
-    {
-        int count = reader.ReadByte();
-        if (count is 0 or > 128)
-            throw new InvalidDataException("Invalid Ride Armor assembly.");
-        Span<(int Flags, int X, int Y, int Tile, int Size)> parts = stackalloc (int, int, int, int, int)[count];
-        int left = 128, top = 128, right = -128, bottom = -128;
-        for (int i = 0; i < count; i++)
-        {
-            int flags = reader.ReadByte(), x = reader.ReadSByte(), y = reader.ReadSByte();
-            int size = (flags & 32) == 0 ? 8 : 16;
-            parts[i] = (flags, x, y, reader.ReadByte(), size);
-            left = System.Math.Min(left, x);
-            top = System.Math.Min(top, y);
-            right = System.Math.Max(right, x + size);
-            bottom = System.Math.Max(bottom, y + size);
-        }
-
-        int width = right - left, height = bottom - top;
-        if (width > 96 || height > 64)
-            throw new InvalidDataException("Invalid Ride Armor frame bounds.");
-        int[] pixels = new int[width * height];
-        // Lower OBJ numbers win. Color zero lets the previous part show through.
-        for (int i = count - 1; i >= 0; i--)
-        {
-            var part = parts[i];
-            for (int y = 0; y < part.Size; y++)
-            for (int x = 0; x < part.Size; x++)
-            {
-                int sx = (part.Flags & 64) == 0 ? x : part.Size - 1 - x;
-                int sy = (part.Flags & 128) == 0 ? y : part.Size - 1 - y;
-                int tile = part.Tile + sx / 8 + sy / 8 * 16;
-                int row = 32 * tile + (sy & 7) * 2, shift = 7 - (sx & 7);
-                int index = (tiles[row] >> shift & 1) | (tiles[row + 1] >> shift & 1) << 1 |
-                    (tiles[row + 16] >> shift & 1) << 2 | (tiles[row + 17] >> shift & 1) << 3;
-                if (index != 0)
-                    pixels[(part.Y - top + y) * width + part.X - left + x] = colors[index];
-            }
-        }
-        return new(-left, -top, width, height, pixels);
-    }
-
     internal static int Image(ReadOnlySpan<byte> scripts, RidePose selector, int age) =>
         Image(scripts, (int)selector, age);
 
@@ -204,7 +141,7 @@ public abstract partial class BaseEngine
         Register(nameof(X3KangarooDrill), art.Drill);
         Register(nameof(X3RideArmorShot), art.Shots);
 
-        void Register(string name, RideArmorArt.Group[] groups)
+        void Register(string name, Group[] groups)
         {
             if (GetSpriteSheetByName(name) != null) return;
             var sheet = CreateSpriteSheet(name, true, true);
@@ -236,7 +173,7 @@ public abstract partial class BaseEngine
         sequence.LoopFromFrame = 20;
     }
 
-    private void UploadObjectGroup(SpriteSheet sheet, RideArmorArt.Group group, ReadOnlySpan<int> durations = default)
+    private void UploadObjectGroup(SpriteSheet sheet, Group group, ReadOnlySpan<int> durations = default)
     {
         int columns = System.Math.Min(group.Frames.Length, 8);
         int stride = group.Frames.Max(f => f.Width) + 2, rows = group.Frames.Max(f => f.Height) + 2;

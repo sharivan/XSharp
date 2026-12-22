@@ -5,6 +5,7 @@
     <ParameterGroup>
       <Source ParameterType="System.String" Required="true" />
       <Destination ParameterType="System.String" Required="true" />
+      <ProjectileDestination ParameterType="System.String" Required="true" />
     </ParameterGroup>
     <Task>
       <Using Namespace="System.IO" />
@@ -41,6 +42,34 @@
             Directory.CreateDirectory(Path.GetDirectoryName(Destination));
             File.WriteAllBytes(Destination, payload);
         }
+        // $04:DCD4 loads the selection program. The ordinary and charged
+        // actors then replace OBJ tiles starting at $30 with different data.
+        using (var data = new MemoryStream())
+        {
+            int palette = 0x060000 | BitConverter.ToUInt16(rom, offset(0x068180 + 0x46));
+            data.Write(rom, offset(0x0C0000 | BitConverter.ToUInt16(rom, offset(palette + 1))), 32);
+            Action<int,int> transfer = (request, rows) =>
+            {
+                int at = offset(0x060000 | BitConverter.ToUInt16(rom, offset(0x0697AD + request)));
+                for (int i = 0; i < rows; i++, at += 7)
+                    data.Write(rom, offset(BitConverter.ToInt32(rom, at + 4) & 0xFFFFFF), BitConverter.ToUInt16(rom, at));
+            };
+            transfer(0x44, 2);
+            transfer(0x38, 1);
+            int objects = pointer(0x0D8000 + 11 * 3);
+            for (int image = 0; image < 48; image++)
+            {
+                if (image == 44) transfer(0x3A, 2);
+                int at = offset(pointer(objects + 3 * image));
+                data.Write(rom, at, 1 + rom[at] * 4);
+            }
+            var payload = data.ToArray();
+            using (var sha = SHA256.Create())
+                if (BitConverter.ToString(sha.ComputeHash(payload)).Replace("-", "") !=
+                    "A46592C7F8864D8F7A471843AA29BEAFAA08BDD1691B782410C3433032AA3201")
+                    throw new InvalidDataException("Unexpected X3 Triad Thunder projectile assets.");
+            File.WriteAllBytes(ProjectileDestination, payload);
+        }
       ]]></Code>
     </Task>
   </UsingTask>
@@ -50,10 +79,12 @@
   <Target Name="IncludeTriadCastResources" BeforeTargets="PrepareForBuild" DependsOnTargets="ReadTriadCastData">
     <ItemGroup>
       <EmbeddedResource Include="$(IntermediateOutputPath)TriadCast.bin" LogicalName="Players/X3/TriadCast.bin" />
-      <FileWrites Include="$(IntermediateOutputPath)TriadCast.bin" />
+      <EmbeddedResource Include="$(IntermediateOutputPath)TriadThunder.bin" LogicalName="Weapons/X3/TriadThunder.bin" />
+      <FileWrites Include="$(IntermediateOutputPath)TriadCast.bin;$(IntermediateOutputPath)TriadThunder.bin" />
     </ItemGroup>
   </Target>
-  <Target Name="ReadTriadCastData" Inputs="$(TriadSource);$(MSBuildThisFileFullPath)" Outputs="$(IntermediateOutputPath)TriadCast.bin">
-    <ReadTriadCastResources Source="$(TriadSource)" Destination="$(IntermediateOutputPath)TriadCast.bin" />
+  <Target Name="ReadTriadCastData" Inputs="$(TriadSource);$(MSBuildThisFileFullPath)" Outputs="$(IntermediateOutputPath)TriadCast.bin;$(IntermediateOutputPath)TriadThunder.bin">
+    <ReadTriadCastResources Source="$(TriadSource)" Destination="$(IntermediateOutputPath)TriadCast.bin"
+                            ProjectileDestination="$(IntermediateOutputPath)TriadThunder.bin" />
   </Target>
 </Project>

@@ -103,6 +103,36 @@ $11 maps to assembly $0B selector 9 at $06:D922. These particles share
 movement service $1C, the effect pool and retirement checks with Gravity
 Well. The scatter test covers images 10 through 39, including empty runs.
 
+## Projectile graphics
+
+The X3 package embeds 3,164 bytes from the original USA image in
+`Weapons/X3/TriadThunder.bin`. All 48 images use the OBJ directory
+at $0D:8021 (assembly $0B). The palette loader at $00:D66E takes
+selection $06 plus $40 and a destination offset of $30. Resource $46
+at $06:842D supplies the 16 colors at $0C:AFE0 for CGRAM $B0.
+
+| Request in Y | Call site | Source bytes | VRAM word destination |
+| --- | --- | --- | --- |
+| $44 | $04:DCD4 selection | $2C:AB00 ($300), $2C:AE00 ($40) | $6500, $6700 |
+| $38 | $01:9A56 ordinary leader | $2C:A700 ($400) | $6300 |
+| $3A | $01:B18D charged field | $2C:AE40 ($E0), $2C:AF20 ($80) | $6300, $6400 |
+
+$00:872F indexes $06:97AD by byte offset. The first two selection
+transfers supply all resident tiles sampled by this weapon. The last two
+selection writes refer to other graphics. Images 0..43 use the resident
+tiles and the ordinary transfer. Selector 10 uses images 44..47 with
+the charged transfers in the same rows. The engine keeps each native
+pivot, including negative offsets for arcs extending away from the actor.
+Explicit atlas overrides still take priority. Without either asset the
+profile is unavailable, preventing accidental precache in the X1 demo.
+
+TriadThunderSpriteTests.cs checks the raw packet, source instructions
+and four pixel digests from an independent decode on actor-centered
+canvases. This covers shape, pivot, tile flips, overlap and colors
+before the runtime mirror and flip applied by individual actors.
+The player palette for weapon selection is separate ($106 at $06:85BE,
+colors at $0C:A4C0) and still needs binding in the weapon profile.
+
 ## Runtime and regression checks
 
 The optional X3 profile registers `triad_thunder`. The player waits for
@@ -160,8 +190,7 @@ The smoke also removes one satellite while three arcs are connected,
 checks the nine resulting particles and tests air release, landing and
 interruption. TriadThunderPlayerTests.cs checks the airborne trajectory,
 every grounded pose and marker, the exit, and indexed texture hashes for
-all eight images across five layers. Remaining work includes composed
-projectile graphics (the fallback is procedural), detailed
+all eight images across five layers. Remaining work includes detailed
 contact reactions, terrain edge cases and movie comparison.
 The clock and shake checks describe the current integration. They do not
 establish frame parity with the original.

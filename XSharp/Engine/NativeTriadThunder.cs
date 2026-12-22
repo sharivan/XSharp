@@ -1,3 +1,5 @@
+using System;
+using System.IO;
 using System.Linq;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
@@ -17,6 +19,7 @@ public abstract partial class BaseEngine
     {
         const string profile = "Profiles/X3/triad-thunder.json";
         if (specialWeapons.ContainsKey(TriadThunderWeaponId) || !AssetExistsForPrecache(profile)) return;
+        if (!AssetExistsForPrecache(TriadThunderResource) && !AssetExistsForPrecache("Weapons/X3/TriadThunderX3.json")) return;
         RegisterSpecialWeapon(LoadSpecialWeaponAsset(profile), new SpecialWeaponController(
             p => FireTriad(p, false), e => e.PrecacheEntityAssets<X3TriadThunderWeapon>())
             { ChargedFire = p => FireTriad(p, true) });
@@ -97,28 +100,36 @@ public abstract partial class BaseEngine
         if (AssetExistsForPrecache("Weapons/X3/TriadThunderX3.json"))
             CapsuleAtlasPresentation.Precache(this, "TriadThunderX3", TriadThunderSheet, 11, 48, category: "Weapons");
         else
-            CreateGeneratedSpriteSheet(TriadThunderSheet, 48, 192, TriadPixel);
+        {
+            using var stream = OpenAssetForPrecache(TriadThunderResource);
+            var frames = ReadTriadThunderFrames(stream);
+            UploadObjectGroup(CreateSpriteSheet(TriadThunderSheet, true, true), frames);
+        }
     }
 
-    private static int TriadPixel(int frame, int x, int y)
+    internal const string TriadThunderResource = "Weapons/X3/TriadThunder.bin";
+
+    internal static NativeObjectArt.Group ReadTriadThunderFrames(Stream stream)
     {
-        // Temporary lightning projection until a composed OAM atlas is available.
-        double d;
-        if (frame < 10 || frame >= 44)
+        using var reader = new BinaryReader(stream, System.Text.Encoding.UTF8, true);
+        var colors = NativeObjectArt.ReadColors(reader);
+        byte[] tiles = new byte[0x72 * 32];
+        // $04:DCD4 selection 06. Retain the gap between the two transfers.
+        stream.ReadExactly(tiles.AsSpan(0x50 * 32, 0x300));
+        stream.ReadExactly(tiles.AsSpan(0x70 * 32, 0x40));
+        // $01:9A56 loads the ordinary arcs at $6300.
+        stream.ReadExactly(tiles.AsSpan(0x30 * 32, 0x400));
+        var frames = new NativeObjectArt.Frame[48];
+        for (int image = 0; image < frames.Length; image++)
         {
-            int radius = frame switch { < 3 => 3 + frame, 9 => 3, >= 44 => 12, _ => 9 + frame % 3 };
-            d = Abs(Sqrt(x * x + y * y) - radius * .7) - (radius * .3 - 2);
+            if (image == 44)
+            {
+                // $01:B18D replaces the two rows for the ground discharges.
+                stream.ReadExactly(tiles.AsSpan(0x30 * 32, 0xE0));
+                stream.ReadExactly(tiles.AsSpan(0x40 * 32, 0x80));
+            }
+            frames[image] = NativeObjectArt.ReadFrame(reader, tiles, colors, 192, 192);
         }
-        else
-        {
-            bool side = frame is >= 10 and < 16 or >= 31 and < 40;
-            bool vertical = frame is >= 22 and < 31;
-            int length = frame switch { < 22 => 16, < 31 => Min(80, (frame - 21) * 14), _ => Min(80, (frame - 30) * 14) };
-            int t = side || vertical ? -y : x;
-            if (t < (frame < 22 ? -length : 0) || t > length) return 0;
-            int offset = side ? (frame < 16 ? -t / 2 : -t) : 0;
-            d = Abs((vertical || side ? x : y) - offset - ((t * 13 + frame * 31) & 7) + 3);
-        }
-        return unchecked((int)(d < 1 ? 0xffffffffu : d < 2 ? 0xff9ffaffu : d < 3 ? 0xff4857dfu : 0u));
+        return new("Original", frames);
     }
 }
