@@ -83,8 +83,7 @@ public abstract partial class BaseEngine
         if(crystals.Length>=3||crystals.Any(e=>e.CountsAsOutgoing))return false;
         // X2 $00:DB02 scans nine 64-byte weapon records. Integer launch
         // and capture writes retain the previous occupant's subpixels.
-        var pool = UseOriginalObjectSlots
-            ? SnesObjectPoolController.GetOrCreate(this, 0x10D8, 64, 9, OriginalGame.X2) : null;
+        var pool = X2WeaponPool();
         if (pool is { Pool.HasFree: false } || Entities.Count >= Consts.MAX_ENTITIES) return false;
         X2CrystalHunterWeapon shot=Entities.Create<X2CrystalHunterWeapon>(new{PlayerOwner=player,
             Origin=player.SpecialWeaponGunOrigin,Upward=player.Keys.HasFlag(Keys.UP),

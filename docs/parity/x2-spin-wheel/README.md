@@ -151,10 +151,10 @@ Active charge now follows the configurable shared selection policy, preserving
 progress by default. `sv_weapon_preserve_charge 0` selects cancellation; see
 [charge on selection](../../player-weapon-switching.md#charge-on-selection).
 
-Ordinary cost is1 point, charged cost2. X2 helmet plus X2 body halves either
-cost. Admission still requires a whole point; a charged shot accepted with only
-one remaining point clamps to zero. A second root cannot be fired while another
-wheel root is alive. Root and fragments use native weapon-table columns0A/13
+Ordinary fire costs one point. Charged fire adds two points to that base.
+The X2 helmet halves the surcharge. With both X2 helmet and X2 body, the base
+also drops to half a point. Admission still requires a whole point, and spending
+clamps at zero. A second root cannot be fired while another wheel root is alive. Root and fragments use native weapon-table columns0A/13
 for reviewed receivers, with the general receiver's fallback for other content.
 
 Native resistance checks confirm DiskBoy08 row06:F40A columns0A/13 yield5/10
@@ -174,12 +174,28 @@ cache counts, full-state continuation and XSharp BK2 continuation. Captures
 `host-ordinary.png` and `host-charged.png` show the actual rendered atlas.
 This is XSharp recording/playback equivalence, not BizHawk movie equivalence.
 
-Remaining fidelity work: reproduce the native08:CD5E terrain probe protocol and
-scratch reference coordinate rather than the shared engine collision adapter;
-retain source slot fractions/first-free small-effect allocation in optional
-original-object-limit mode; project every gun-bearing player pose through native
-placement; verify wheel-specific breakable terrain interactions; compare an
-original-game trace across slopes, walls and target resistance rows. The source
+## Optional native object limits
+
+The X2 allocator at `$00:DB02` scans nine 64-byte records from `$10D8` to
+`$1318` (exclusive). Spin Wheel and Crystal Hunter share these records.
+`$00:DB67` leaves the fractional bytes at +04/+07 intact, and gun placement
+at `$01:892B` writes the integer coordinates. A full table rejects a new
+root before energy is spent. The charged burst at `$07:8A13` assigns free
+records to fragments in descending order from 8 to 1. Each fragment retains
+its own fractions. Missing fragments are never queued for a later frame.
+
+Landing at `$07:85C1` requests a separate record from `$00:DAB1` (twelve
+32-byte entries starting at `$0B48`). Failure leaves the wheel running without
+dust. The effect keeps its own fractions across the integer position updates
+at `$07:88D3`. The wheel releases the effect when it retires (`$07:8832`).
+`X2SpinWheelSlotTests` covers allocation, exhaustion, fractional reuse and
+cleanup. Unrestricted mode uses neither pool for the wheel.
+
+## Remaining checks
+
+Review the native `$08:CD5E` terrain probes and scratch coordinate, cover
+every gun-bearing player pose, verify weapon-specific breakable terrain and
+compare an original trace over slopes, walls and resistance rows. The source
 stage0E floor override remains explicit in the controller and is not inferred
 by the general terrain adapter. No new BizHawk session was required here.
 

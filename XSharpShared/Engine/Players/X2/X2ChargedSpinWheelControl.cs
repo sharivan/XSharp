@@ -37,9 +37,12 @@ public sealed class X2ChargedSpinWheelControl
 
     /// <param name="gunOrigin">Integer gun position supplied by player gun
     /// placement ($01:892B), not the center of the player's collision box.</param>
-    public void Begin(Vector gunOrigin)
+    public void Begin(Vector gunOrigin) => Begin(gunOrigin, 0, 0);
+
+    public void Begin(Vector gunOrigin, byte retainedX, byte retainedY)
     {
-        Initialize(0,new(gunOrigin.X.Floor(),gunOrigin.Y.Floor()),0,0,10);
+        Initialize(0, new(FixedSingle.FromPixelsAndSubPixels(gunOrigin.X.Floor(), retainedX),
+            FixedSingle.FromPixelsAndSubPixels(gunOrigin.Y.Floor(), retainedY)), 0, 0, 10);
         SoundRequested=0x4F;
     }
     /// <summary>Native child XY copies overwrite only the integer coordinate.

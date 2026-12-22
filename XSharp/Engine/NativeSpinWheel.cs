@@ -26,6 +26,7 @@ public abstract partial class BaseEngine
     internal void PrecacheSpinWheelArt()
     {
         CapsuleAtlasPresentation.Precache(this, "SpinWheelX2", SpinWheelSheet, 0x46, 27, game: "X2", category: "Weapons");
+        PrecacheEntityAssets<SnesObjectPoolController>();
         PrecacheNativeWeaponPlayerPalette("Weapons/X2/SpinWheelX2.json", "X2 Spin Wheel Player");
     }
     internal void PrecacheNativeWeaponPlayerPalette(string asset, string name, string role = "Player")
@@ -59,6 +60,8 @@ public abstract partial class BaseEngine
     {
         if (player == null || player.Dying || player.NoClip || player.IsCaptured || player.MountedVehicle != null || !CanAllocateSpinPart(player) ||
             Entities.OfType<X2SpinWheelWeapon>().Any(w => w.Shooter == player && w.FragmentNumber == 0 && !w.MarkedToRemove && (w.Alive || w.Spawning))) return false;
+        var slots = X2WeaponPool();
+        if (slots is { Pool.HasFree: false } || Entities.Count >= Consts.MAX_ENTITIES) return false;
         var wheel = Entities.Create<X2SpinWheelWeapon>(new
         {
             PlayerOwner = player,
@@ -66,15 +69,18 @@ public abstract partial class BaseEngine
             Origin = player.SpecialWeaponGunOrigin,
             InitialDirection = player.WallSliding ? player.Direction.Oposite() : player.Direction
         });
-        wheel.Target.Spawn(); return true;
+        wheel.Target.SpawnInSlot(slots);
+        return true;
     }
     internal void EmitSpinFragments(X2SpinWheelWeapon parent)
     {
+        if (Entities.Count >= Consts.MAX_ENTITIES) return;
+        var slots = X2WeaponPool();
         foreach (byte number in XSharp.Gameplay.X2.X2ChargedSpinWheelControl.BurstOrder)
         {
-            if (!CanAllocateSpinPart(parent.PlayerOwner)) continue;
+            if (slots is { Pool.HasFree: false } || !CanAllocateSpinPart(parent.PlayerOwner)) break;
             var part = Entities.Create<X2SpinWheelWeapon>(new { PlayerOwner = parent.PlayerOwner, Charged = true, FragmentNumber = (int)number, Origin = parent.Origin });
-            part.Target.Spawn();
+            part.Target.SpawnInSlot(slots);
         }
     }
 }

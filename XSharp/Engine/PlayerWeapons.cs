@@ -30,6 +30,10 @@ public abstract partial class BaseEngine
         return player.SpecialWeaponGunOrigin;
     }
 
+    // X2 $00:DB02 uses the same addresses as X3 in its own address space.
+    internal SnesObjectPoolController X2WeaponPool() => UseOriginalObjectSlots
+        ? SnesObjectPoolController.GetOrCreate(this, 0x10D8, 64, 9, OriginalGame.X2) : null;
+
     // $02:D8C6 scans nine 64-byte records. X1 uses part of this range for enemies.
     internal SnesObjectPoolController X3WeaponPool() => UseOriginalObjectSlots
         ? SnesObjectPoolController.GetOrCreate(this, 0x10D8, 64, 9, OriginalGame.X3) : null;

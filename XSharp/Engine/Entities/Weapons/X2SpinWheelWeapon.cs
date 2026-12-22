@@ -5,6 +5,7 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Parity;
 using XSharp.Engine.Sound;
 using XSharp.Gameplay.X2;
 using XSharp.Math.Fixed;
@@ -24,7 +25,21 @@ public sealed class X2SpinWheelWeapon : Weapon, INativeWeaponAttack, IX2SpinWhee
     private X2SpinWheelControl wheel = new();
     private X2ChargedSpinWheelControl charge = new();
     private EntityReference<X2SpinWheelDust> dust;
+    private SnesObjectSlot weaponSlot;
+    private SnesObjectSlot dustSlot;
     private long initializedFrame;
+
+    internal void SpawnInSlot(SnesObjectPoolController slots)
+    {
+        if (slots != null)
+        {
+            if (!slots.TryReserveUntilDeath(this, out weaponSlot))
+                throw new InvalidOperationException("Spin Wheel slot changed during allocation.");
+            Origin = weaponSlot.ApplyFractions(Origin);
+        }
+        Spawn();
+    }
+
     private byte floorMaterial;
     public Player PlayerOwner { get => (Player)Shooter; set => Shooter = value; }
     public bool Charged { get; set; }
@@ -52,10 +67,11 @@ public sealed class X2SpinWheelWeapon : Weapon, INativeWeaponAttack, IX2SpinWhee
         ReflectionSoundGame = OriginalGame.X2;
         if (Charged)
         {
-            if (FragmentNumber == 0) charge.Begin(Origin); else charge.BeginFragment(FragmentNumber, Origin);
+            if (FragmentNumber == 0) charge.Begin(Origin, weaponSlot.FractionX, weaponSlot.FractionY);
+            else charge.BeginFragment(FragmentNumber, Origin, weaponSlot.FractionX, weaponSlot.FractionY);
             if (charge.SoundRequested is { } cue) PlayCue(cue);
         }
-        else wheel.Begin(Origin, Direction == Direction.RIGHT);
+        else wheel.Begin(Origin, Direction == Direction.RIGHT, weaponSlot.FractionX, weaponSlot.FractionY);
         Sync();
     }
     protected override void OnPostSpawn() { base.OnPostSpawn(); Sync(); }
@@ -134,12 +150,19 @@ public sealed class X2SpinWheelWeapon : Weapon, INativeWeaponAttack, IX2SpinWhee
     {
         if (wheel.GroundEffectRequested && Engine.Entities.Count < Consts.MAX_ENTITIES)
         {
-            var effect = Engine.Entities.Create<X2SpinWheelDust>(new { Origin = wheel.GroundEffectSpawnOrigin, Direction = Direction, Layer = Layer });
-            effect.Target.Spawn(); dust = effect;
+            // $07:85C1 attempts a small actor only on landing. A full effects
+            // list must not block the wheel or defer the dust until a later frame.
+            var slots = Engine.UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(Engine, 0xB48, 32, 12) : null;
+            if (slots is { Pool.HasFree: false } || Engine.Entities.Count >= Consts.MAX_ENTITIES) return;
+            dust = Engine.Entities.Create<X2SpinWheelDust>(new { Direction = Direction, Layer = Layer });
+            if (slots != null && !slots.TryReserveUntilDeath(dust.Target, out dustSlot))
+                throw new InvalidOperationException("Spin Wheel dust slot changed during allocation.");
+            dust.Target.Origin = dustSlot.ApplyFractions(wheel.GroundEffectSpawnOrigin);
+            dust.Target.Spawn();
         }
         if (dust?.Target is not { } current) return;
         if (wheel.GroundEffectReleaseRequested) { current.Kill(); dust = null; return; }
-        if (wheel.GroundEffectSyncRequested) current.Origin = wheel.GroundEffectOrigin;
+        if (wheel.GroundEffectSyncRequested) current.Origin = dustSlot.ApplyFractions(wheel.GroundEffectOrigin);
         current.Direction = wheel.FacingRight ? Direction.RIGHT : Direction.LEFT;
         current.DrawEnabled = wheel.GroundEffectVisible;
         if (wheel.GroundEffectAnimationRequested) current.RequestSelector(wheel.GroundEffectAnimation);
