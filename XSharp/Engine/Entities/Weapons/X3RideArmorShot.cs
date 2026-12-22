@@ -65,6 +65,7 @@ public sealed class X3RideArmorShot : Weapon, INativeWeaponAttack
             if (!slots.TryReserveUntilDeath(this, out var slot))
                 throw new System.InvalidOperationException("Ride Armor slot changed during allocation.");
             Origin = slot.ApplyFractions(armor.Origin);
+            slots.Pool.WriteRetainedWord(Index, 0x20, (ushort)(Model == RideArmorModels.Hawk ? 0xBBEA : 0xBBF2));
             // Neither launch nor $02:D933 clears the last acquired sector.
             initialAim = slots.Pool.ReadRetainedByte(Index, 0x3A);
         }

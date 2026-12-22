@@ -19,19 +19,110 @@ public sealed partial class LadderGapPhysicsTests
     {
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
         var actions = (Dictionary<string, PrecacheAction>)typeof(BaseEngine).GetField("precacheActions", flags)!.GetValue(engine)!;
-        foreach (var type in new[] { typeof(SnesObjectPoolController), typeof(ChimeraRideArmor), typeof(X3RideArmorShot) })
+        foreach (var type in new[] { typeof(SnesObjectPoolController), typeof(ChimeraRideArmor), typeof(X3KangarooDrill), typeof(X3RideArmorShot) })
             actions[type.AssemblyQualifiedName!] = new(type) { Called = true };
         var sheets = (List<SpriteSheet>)typeof(BaseEngine).GetField("spriteSheets", flags)!.GetValue(engine)!;
         var names = (Dictionary<string, int>)typeof(BaseEngine).GetField("spriteSheetsByName", flags)!.GetValue(engine)!;
         var sheet = new Sheet();
-        foreach (var name in new[] { "Frog", "Hawk", "Chimera", "Kangaroo" })
+        foreach (var name in new[] { "Frog", "Hawk", "Chimera", "Kangaroo", "Head", "Shaft" })
         {
             var sequence = sheet.AddFrameSquence(name);
             for (int i = 0; i < 16; i++)
                 sequence.AddFrame(new Box(0, 0, 8, 8), Box.EMPTY_BOX, 1, i == 0);
         }
-        names[nameof(X3RideArmorShot)] = names[nameof(ChimeraRideArmor)] = sheets.Count;
+        names[nameof(X3KangarooDrill)] = names[nameof(X3RideArmorShot)] = names[nameof(ChimeraRideArmor)] = sheets.Count;
         sheets.Add(sheet);
+    }
+
+    [Theory]
+    [InlineData(7, 2)]
+    [InlineData(8, 1)]
+    public void KangarooDrillRetiresShaftOneUpdateBeforeTheHead(int occupied, int available)
+    {
+        var pilot = PrepareFrostShield();
+        PrepareRideArmorSprites();
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        engine.UseOriginalObjectSlots = true;
+        var pool = engine.X3WeaponPool().Pool;
+        var memory = new byte[8192];
+        for (int i = 0; i < 9; i++)
+        {
+            int start = 0x10D8 + 64 * i;
+            if (i < occupied) memory[start] = 1;
+            memory[start + 4] = 64;
+            memory[start + 7] = 128;
+            memory[start + 0x20] = 0x0A;
+            memory[start + 0x21] = 0xBB;
+        }
+        pool.ImportInitialState(memory);
+        var armor = engine.Entities.Create<ChimeraRideArmor>().Target;
+        armor.Alive = true;
+        armor.Origin = (100.75, 100.25);
+        armor.Direction = Direction.RIGHT;
+        typeof(ChimeraRideArmor).GetField("rider", flags)!.SetValue(armor, engine.Entities.GetReferenceTo<Player>(pilot));
+        typeof(ChimeraRideArmor).GetProperty(nameof(ChimeraRideArmor.Model))!.SetValue(armor, RideArmorModels.Kangaroo);
+        X3KangarooDrill.TryLaunch(armor);
+        var drill = Assert.Single(engine.Entities.OfType<X3KangarooDrill>());
+        Assert.Equal(available - 1, engine.Entities.OfType<X3KangarooDrillShaft>().Count());
+        drill.CreateResources();
+        drill.NotifySpawn();
+        drill.PostSpawn();
+        Assert.Equal(0, pool.FreeCount);
+        Assert.Equal(new Vector(152.25, 105.5), drill.Origin);
+        Assert.Equal(42, drill.Hitbox.Width.Floor());
+        var advance = typeof(X3KangarooDrill).GetMethod("Advance", flags)!;
+        for (int age = 2; age <= 44; age++)
+        {
+            advance.Invoke(drill, null);
+            Assert.Equal(age < 43 ? 0 : age == 43 ? available - 1 : available, pool.FreeCount);
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void KangarooFistSamplesCapacityOnceAndLeavesItsLastBoxForTheHead(bool full)
+    {
+        PrepareFrostShield();
+        PrepareRideArmorSprites();
+        engine.UseOriginalObjectSlots = true;
+        var pool = engine.X3WeaponPool().Pool;
+        for (int i = 0; i < (full ? 9 : 8); i++)
+            Assert.True(pool.TryAllocate(1000 + i, out _));
+        var armor = engine.Entities.Create<ChimeraRideArmor>().Target;
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        void Enter(ChimeraState state) => typeof(ChimeraRideArmor).GetMethod("Enter", flags)!.Invoke(armor, [state]);
+        void Advance(int tick)
+        {
+            typeof(ChimeraRideArmor).GetField("ticks", flags)!.SetValue(armor, tick);
+            typeof(ChimeraRideArmor).GetMethod("UpdatePunchSlot", flags)!.Invoke(armor, null);
+        }
+
+        Enter(ChimeraState.Drilling);
+        Assert.Equal(0, pool.FreeCount);
+        if (full)
+        {
+            X3KangarooDrill.TryLaunch(armor);
+            Assert.Empty(engine.Entities.OfType<X3KangarooDrill>());
+            pool.Release(1008, Vector.NULL_VECTOR);
+        }
+        Advance(1);
+        Assert.Equal(!full, armor.PunchActive);
+        if (!full) Assert.Equal(0xBB16, pool.ReadRetainedWord(armor.Index, 0x20));
+        Enter(ChimeraState.DrillDash);
+        Advance(1);
+        Enter(ChimeraState.DrillRelease);
+        Advance(6);
+        Assert.Equal(!full, armor.PunchActive);
+        Advance(7);
+        Assert.False(armor.PunchActive);
+        Assert.Equal(1, pool.FreeCount);
+        X3KangarooDrill.TryLaunch(armor);
+        var head = Assert.Single(engine.Entities.OfType<X3KangarooDrill>());
+        Assert.Equal(full ? 0 : 0xBB0A, pool.ReadRetainedWord(head.Index, 0x20));
+        Assert.Equal(full ? 0 : 42, head.Hitbox.Width.Floor());
+        head.Kill();
+        Assert.Equal(1, pool.FreeCount);
     }
 
     [Fact]
@@ -165,6 +256,7 @@ public sealed partial class LadderGapPhysicsTests
             shot.PostSpawn();
             Assert.Equal(new Vector(i == 0 ? 102.25 : 128.25, 98.5), shot.Origin);
             Assert.Equal(12, pool.ReadRetainedByte(shot.Index, 0x3A));
+            Assert.Equal(0xBBF2, pool.ReadRetainedWord(shot.Index, 0x20));
             shot.Kill();
         }
         Assert.Equal(expected, pool.FreeCount);

@@ -14,6 +14,8 @@ namespace XSharp.Engine.Entities.Weapons;
 public sealed class X3KangarooDrill : Weapon, INativeWeaponAttack
 {
     private const string Sheet = nameof(X3KangarooDrill);
+    private EntityReference<X3KangarooDrillShaft> shaft;
+    private ushort boxPointer = 0xBB0A;
     private int tick;
     private long launched;
 
@@ -40,12 +42,47 @@ public sealed class X3KangarooDrill : Weapon, INativeWeaponAttack
         _ => -1
     };
 
-    internal void Launch(ChimeraRideArmor armor)
+    internal static void TryLaunch(ChimeraRideArmor armor)
+    {
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES) return;
+        var slots = Engine.X3WeaponPool();
+        if (slots is { Pool.HasFree: false } || !Engine.Entities.TryCreate<X3KangarooDrill>(out var drill)) return;
+        drill.Target.Launch(armor, slots);
+    }
+
+    private void Launch(ChimeraRideArmor armor, SnesObjectPoolController slots)
     {
         Shooter = armor;
-        Origin = armor.Origin;
+        Origin = armor.PixelOrigin;
+        if (slots != null)
+        {
+            if (!slots.TryReserveUntilDeath(this, out var slot))
+                throw new System.InvalidOperationException("Drill slot changed during allocation.");
+            Origin = slot.ApplyFractions(armor.Origin);
+            boxPointer = slots.Pool.ReadRetainedWord(Index, 0x20);
+        }
         Layer = armor.Layer;
         Spawn();
+
+        // $01:C792 makes a second independent allocation. Its failure
+        // suppresses only the shaft, never the already launched head.
+        if (slots is { Pool.HasFree: false } || !Engine.Entities.TryCreate(out shaft)) return;
+        var companion = shaft.Target;
+        companion.Origin = armor.PixelOrigin;
+        if (slots != null)
+        {
+            if (!slots.TryReserveUntilDeath(companion, out var slot))
+                throw new System.InvalidOperationException("Shaft slot changed during allocation.");
+            companion.Origin = slot.ApplyFractions(armor.Origin);
+        }
+        companion.Spawn();
+    }
+
+    protected override void OnDeath()
+    {
+        shaft?.Target?.Kill();
+        shaft = null;
+        base.OnDeath();
     }
 
     protected override void OnCreate()
@@ -58,8 +95,16 @@ public sealed class X3KangarooDrill : Weapon, INativeWeaponAttack
 
     protected override FixedSingle GetBaseDamage() => X3BusterDamageData.Common(NativeWeaponIndex);
 
-    // The leading slot reuses the last $19 punch box ($06:BB0A).
-    protected override Box GetHitbox() => ChimeraRideArmor.PunchBox(0, Vector.NULL_VECTOR, Direction.LEFT);
+    // $01:C772 leaves +20 untouched. $04:CC5C rejects an empty pointer.
+    protected override Box GetHitbox() => boxPointer switch
+    {
+        0xBB0A or 0xBB0E or 0xBB12 or 0xBB16 =>
+            ChimeraRideArmor.PunchBox((boxPointer - 0xBB0A) / 4, Vector.NULL_VECTOR, Direction.LEFT),
+        0xBBEA or 0xBBF2 => new(Vector.NULL_VECTOR, (-9, -5), (9, 5)),
+        _ => Box.EMPTY_BOX
+    };
+
+    public override bool CanHit(Enemy enemy) => GetHitbox().Width > 0 && base.CanHit(enemy);
     protected override void DoPhysics() { }
 
     protected override void OnSpawn()
@@ -87,7 +132,18 @@ public sealed class X3KangarooDrill : Weapon, INativeWeaponAttack
             return;
         }
         Direction = armor.Direction;
-        PlaceWithoutCollision(armor.Origin.RoundToFloor() + (Direction.GetHorizontalSignal() * (44 + length * 8), 5));
+        int facing = Direction.GetHorizontalSignal();
+        PlaceWithoutCollision(armor.PixelOrigin + (facing * (44 + length * 8), 5) + (Origin - PixelOrigin));
+        if (shaft?.Target is { } companion)
+        {
+            if (ShaftFrame(tick) < 0)
+            {
+                companion.Kill();
+                shaft = null;
+            }
+            else
+                companion.Origin = armor.PixelOrigin + (108 * facing, 6) + (companion.Origin - companion.Origin.RoundToFloor());
+        }
         // $01:C7E5 advances the one-tick head script before drawing.
         SetCurrentAnimationByName("Head", tick & 3);
         Animating = false;
@@ -106,11 +162,8 @@ public sealed class X3KangarooDrill : Weapon, INativeWeaponAttack
     protected override void RenderAnimation(IRenderTarget target, Animation animation)
     {
         int index = ShaftFrame(tick);
-        if (index >= 0 && Shooter is ChimeraRideArmor armor)
-        {
-            var origin = armor.PixelOrigin + (108 * Direction.GetHorizontalSignal(), 6);
-            animation.Render(target, animation.SpriteSheet.GetFrameSequence("Shaft")[index], origin);
-        }
+        if (index >= 0 && shaft?.Target is { MarkedToRemove: false } companion)
+            animation.Render(target, animation.SpriteSheet.GetFrameSequence("Shaft")[index], companion.Origin.RoundToFloor());
         base.RenderAnimation(target, animation);
     }
 
@@ -129,4 +182,13 @@ public sealed class X3KangarooDrill : Weapon, INativeWeaponAttack
     }
 
     public override void Reflect() => PlayReflectionSound();
+}
+
+// The head draws both pieces in order. The shaft has its own lifetime
+// and retained fractions, but $01:C7A7 disables its collision pass.
+public sealed class X3KangarooDrillShaft : Entity
+{
+    public override bool InitializeInCurrentUpdate => true;
+    protected override bool ContactsEnabledByDefault => false;
+    protected override Box GetHitbox() => Box.EMPTY_BOX;
 }

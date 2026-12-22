@@ -125,6 +125,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
 
     private void Enter(ChimeraState phase)
     {
+        SelectPunch(phase);
         Phase = phase;
         if (phase is ChimeraState.Suspended or ChimeraState.Opening or ChimeraState.Dismounting or ChimeraState.Exploding)
             drillCharge = 0;
@@ -218,6 +219,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
 
     protected override void OnDeath()
     {
+        ReleasePunch();
         Rider?.DismountVehicle((0, -FixedSingle.FromSubpixels(JumpSpeed)));
         base.OnDeath();
     }
@@ -276,6 +278,7 @@ public sealed partial class ChimeraRideArmor : Sprite, ILiftVehicle, ICameraShak
         // $00:E348 consumes the first countdown tick before presentation.
         landingShake.Advance();
         if (Overheating) UpdateWarning();
+        UpdatePunchSlot();
         pressed = Keys.NONE;
     }
 

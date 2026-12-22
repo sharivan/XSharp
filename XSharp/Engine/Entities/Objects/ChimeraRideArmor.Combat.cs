@@ -13,7 +13,48 @@ public sealed partial class ChimeraRideArmor : INativeWeaponAttack, IWeaponAttac
     private int warningInterval, warningTicks;
     public int DamageCooldown { get; private set; }
     public bool Overheating => warningInterval > 0;
-    public bool PunchActive => PunchStage(Phase, ticks) >= 0;
+    private EntityReference<SnesObjectPoolController> punchPool;
+    private bool punchDenied;
+    private int ActivePunchStage => punchDenied ? -1 : PunchStage(Phase, ticks);
+    public bool PunchActive => ActivePunchStage >= 0;
+
+    // $03:A5D4 tries once when selecting the attack. The pose still runs
+    // when the weapon pool is full. DrillDash and DrillRelease keep the fist.
+    private void SelectPunch(ChimeraState phase)
+    {
+        if (phase is ChimeraState.DrillDash or ChimeraState.DrillRelease ||
+            phase == ChimeraState.Drilling && Phase == ChimeraState.DrillDash)
+            return;
+
+        ReleasePunch();
+        punchDenied = false;
+        if (phase is ChimeraState.Punch or ChimeraState.AirPunch or ChimeraState.DashPunch or ChimeraState.Drilling &&
+            Engine.X3WeaponPool() is { } slots)
+        {
+            punchDenied = !slots.TryReserveUntilDeath(this, out _);
+            if (!punchDenied) punchPool = Engine.Entities.GetReferenceTo(slots);
+        }
+    }
+
+    private void UpdatePunchSlot()
+    {
+        if (punchPool?.Target is not { } slots) return;
+        int stage = ActivePunchStage;
+        if (stage < 0)
+        {
+            if (ticks > 0) ReleasePunch();
+            return;
+        }
+        // $01:C0AF writes the box even if no enemy is in range.
+        slots.Pool.WriteRetainedWord(Index, 0x20, (ushort)(0xBB0A + stage * 4));
+    }
+
+    private void ReleasePunch()
+    {
+        if (punchPool?.Target is { } slots && slots.Pool.TryGetOwnedSlot(Index, out var slot))
+            slots.ReleaseSlot(this, slot.ApplyFractions(Origin));
+        punchPool = null;
+    }
     public OriginalGame WeaponGame => OriginalGame.X3;
     // $01:C0B6 selects $1A only for flag $08. Selectors 02, 05 and 08
     // all publish $40/$50/$60 without that bit, including the dash strike.
@@ -115,7 +156,7 @@ public sealed partial class ChimeraRideArmor : INativeWeaponAttack, IWeaponAttac
     private void ResolveCombat()
     {
         if (Rider == null || Phase == ChimeraState.Exploding) return;
-        int stage = PunchStage(Phase, ticks);
+        int stage = ActivePunchStage;
         bool attacking = stage >= 0;
         if (!attacking && (DamageCooldown > 0 || Overheating)) return;
         var punch = attacking ? PunchBox(stage, Origin, Direction) : default;
@@ -145,7 +186,7 @@ public sealed partial class ChimeraRideArmor : INativeWeaponAttack, IWeaponAttac
 
     internal int PunchContactPart(Entity target)
     {
-        int stage = PunchStage(Phase, ticks);
+        int stage = ActivePunchStage;
         return stage < 0 ? -1 : ContactPart(PunchBox(stage, Origin, Direction), target);
     }
 

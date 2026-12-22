@@ -21,8 +21,7 @@ public sealed partial class ChimeraRideArmor
             case ChimeraState.DrillRelease:
                 // $03:9EDD. Selector 0D loses flag 40 for exactly one tick.
                 // $03:A78E stores speed 0600, but only substate 08 integrates X.
-                if (ticks == 8 && Engine.Entities.TryCreate<X3KangarooDrill>(out var drill))
-                    drill.Target.Launch(this);
+                if (ticks == 8) X3KangarooDrill.TryLaunch(this);
                 ShowPose(RidePose.DrillRelease, ticks);
                 if (ticks == 48) Enter(ChimeraState.DrillRecovery);
                 return;

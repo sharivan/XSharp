@@ -658,15 +658,26 @@ before completion is discarded.
   09 and 01:C894 places it at distance 108, Y+6.
 
 The X3/01 station test exercises the charge, turning, dash, release,
-damage and recovery with a deployed Kangaroo. The head and shaft use separate group 3D
-assemblies at different pivots. The shaft shares the drill entity's
-lifetime in XSharp. Native companion-slot exhaustion, the exact sound mix,
-knockback during the drill and slot reuse need live comparison. In
-particular, 01:C772 does not assign a fresh hitbox pointer and 02:D933
-does not clear offset 20. The engine assumes normal reuse of the slot
-vacated by attack 19 with its last box at 06:BB0A. The box on a different
-slot has not been verified. These are controller tests, not whole-scene
-parity.
+damage and recovery with a deployed Kangaroo. The head and shaft use
+separate group 3D assemblies at different pivots.
+
+With original slots enabled, 03:9E59 and 03:9EDD use 03:A5D4 to request
+attack 19 and then 22 from the nine player weapon records at 10D8.
+A failed allocation still allows the pose to play. 01:C792 independently
+requests the shaft via 02:D8C4. A single free record therefore gives a
+working head without a shaft. 01:C7A7 disables shaft contact. Counting
+the first extension as update 1, the shaft retires on 43 and the head
+on 44. The two pieces keep their own fractional coordinates.
+
+01:C0AF writes 06:BB0A + 4 * punch stage into the fist's +20 field.
+02:D933 leaves that field intact and 01:C772 does not replace it.
+Normally the head inherits BB0A after the release gap. 04:CC5C rejects
+a zero pointer. XSharp also recognizes the other three fist boxes and
+the Hawk and Frog pointers BBEA and BBF2. Other retained boxes remain
+unmapped and currently produce no contact. Without native slots the
+head uses the ordinary BB0A box. X3RideArmorSlotTests exercise capacity,
+reuse and retirement. Live comparisons of unusual slot histories, sound
+and knockback remain open.
 
 ### X3 Ride Armor weapon dispatch and steering
 
