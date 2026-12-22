@@ -70,14 +70,6 @@ try {
         }
         Invoke-RegressionPhase $name 'dotnet' $arguments
     }
-    if ($focused) {
-        Write-Host "Focused run only ($TestProject): $TestFilter"
-        $saved['XSHARP_MUTE_AUDIO'] = $env:XSHARP_MUTE_AUDIO
-        $env:XSHARP_MUTE_AUDIO = '1'
-        Set-Content -LiteralPath (Join-Path $output 'filter.txt') -Value $TestFilter -Encoding utf8
-        Invoke-ManagedTests (Get-Item -LiteralPath (Join-Path $repo "$TestProject/$TestProject.csproj"))
-        return
-    }
     function Invoke-PlayerStartupTest([string]$Name, [string[]]$Options, [hashtable]$Settings) {
         # Isolate launch overrides without changing the caller's environment.
         $prior = @{}
@@ -111,7 +103,8 @@ try {
         $saved[$key] = [Environment]::GetEnvironmentVariable($key, 'Process')
     }
     $graphicsHost = if ($saved['XSHARP_TEST_GRAPHICS_HOST']) { $saved['XSHARP_TEST_GRAPHICS_HOST'] } else {
-        Join-Path $repo 'XSharp.LevelSandbox/bin/Debug/net9.0-windows7.0'
+        $configuration = if ($focused) { 'Release' } else { 'Debug' }
+        Join-Path $repo "XSharp.LevelSandbox/bin/$configuration/net9.0-windows7.0"
     }
     $graphicsReady = (Test-Path -LiteralPath (Join-Path $graphicsHost 'Assets/Sounds/Native') -PathType Container)
     foreach ($game in 'X1','X2','X3') {
@@ -121,6 +114,20 @@ try {
         (Test-Path -LiteralPath (Join-Path $graphicsHost 'Assets/Sounds/Native/X1/Music/manifest.json')) -and
         (Get-ChildItem -LiteralPath (Join-Path $graphicsHost 'Assets/Sounds/Native/X1/Music') -Filter '*.mp3' -Recurse -File | Select-Object -First 1)) {
         $env:XSHARP_TEST_NATIVE_DISTRIBUTION_HOST = $graphicsHost
+    }
+    if ($focused) {
+        # Resolve optional fixtures without rebuilding hosts for a filtered test.
+        if ($graphicsReady) { $env:XSHARP_TEST_GRAPHICS_HOST = $graphicsHost }
+        $smoke = Join-Path $repo 'tests/XSharp.LevelSmoke/bin/Release/net9.0-windows7.0/XSharp.LevelSmoke.dll'
+        if (-not $saved['XSHARP_TEST_LEVEL_SMOKE'] -and (Test-Path -LiteralPath $smoke -PathType Leaf)) {
+            $env:XSHARP_TEST_LEVEL_SMOKE = $smoke
+        }
+        Write-Host "Focused run only ($TestProject): $TestFilter"
+        $saved['XSHARP_MUTE_AUDIO'] = $env:XSHARP_MUTE_AUDIO
+        $env:XSHARP_MUTE_AUDIO = '1'
+        Set-Content -LiteralPath (Join-Path $output 'filter.txt') -Value $TestFilter -Encoding utf8
+        Invoke-ManagedTests (Get-Item -LiteralPath (Join-Path $repo "$TestProject/$TestProject.csproj"))
+        return
     }
     $demoRoot = @('Debug', 'Release') | ForEach-Object {
         Join-Path $repo "XSharpDemo/bin/$_/net9.0-windows7.0"
@@ -568,7 +575,10 @@ try {
     }
 }
 finally {
-    foreach ($key in $saved.Keys) { [Environment]::SetEnvironmentVariable($key, $saved[$key], 'Process') }
+    foreach ($key in $saved.Keys) {
+        if ($null -eq $saved[$key]) { Remove-Item -LiteralPath "Env:$key" -ErrorAction SilentlyContinue }
+        else { [Environment]::SetEnvironmentVariable($key, $saved[$key], 'Process') }
+    }
     ConvertTo-Json -InputObject $results.ToArray() -Depth 5 | Set-Content -LiteralPath (Join-Path $output 'phases.json') -Encoding utf8
     Pop-Location
     Write-Host "Regression evidence: $output"

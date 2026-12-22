@@ -24,6 +24,10 @@ class RegressionRunnerTests(unittest.TestCase):
         # Exercise the PowerShell dispatcher without recursively running this suite.
         script = r"""
         function dotnet {
+            if ($args -contains 'NativePackages' -and
+                (!$env:XSHARP_TEST_GRAPHICS_HOST -or !$env:XSHARP_TEST_LEVEL_SMOKE -or !$env:XSHARP_TEST_NATIVE_DISTRIBUTION_HOST)) {
+                throw 'Missing local fixtures'
+            }
             $global:LASTEXITCODE = 0
             if ($args -contains '--filter') {
                 if ($env:XSHARP_MUTE_AUDIO -ne '1') { throw 'unmuted playback' }
@@ -39,6 +43,8 @@ class RegressionRunnerTests(unittest.TestCase):
         catch { Write-Host $_; exit 1 }
         finally {
             if ($env:XSHARP_MUTE_AUDIO -ne 'prior' -or $PWD.Path -ne $location) { exit 2 }
+            if ((Test-Path Env:XSHARP_TEST_NATIVE_DISTRIBUTION_HOST) -or
+                (Test-Path Env:XSHARP_TEST_LEVEL_SMOKE) -or (Test-Path Env:XSHARP_TEST_GRAPHICS_HOST)) { exit 3 }
         }
         exit 0
         """
@@ -63,3 +69,17 @@ class RegressionRunnerTests(unittest.TestCase):
     def test_failure_is_reported_and_propagated(self):
         results = self.run_checks("-TestFilter NoMatch", expected_failure=True)
         self.assertEqual(results[-1]["exitCode"], 1)
+
+    def test_focused_run_reuses_available_release_hosts(self):
+        host = self.root / "XSharp.LevelSandbox/bin/Release/net9.0-windows7.0"
+        music = host / "Assets/Sounds/Native/X1/Music"
+        music.mkdir(parents=True)
+        (music / "manifest.json").touch()
+        (music / "track.mp3").touch()
+        for game in ["X1", "X2", "X3"]:
+            (host / f"XSharp.Assets.{game}.dll").touch()
+        smoke = self.root / "tests/XSharp.LevelSmoke/bin/Release/net9.0-windows7.0"
+        smoke.mkdir(parents=True)
+        (smoke / "XSharp.LevelSmoke.dll").touch()
+        result = self.run_checks("-TestFilter NativePackages")
+        self.assertEqual(result[-1]["name"], "focused-dotnet-XSharp.Tests")
