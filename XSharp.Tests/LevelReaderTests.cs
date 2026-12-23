@@ -235,6 +235,28 @@ public class LevelReaderTests : IDisposable
         }
     }
 
+    [Theory]
+    [InlineData(true, 11)]
+    [InlineData(false, 14)]
+    public void FortressOutcomeSurvivesSessionRestoreAndExplicitRoutesWin(bool destroyed, int stage)
+    {
+        var path = ImportedResourceLevels().Select(row => (string)row[0])
+            .Single(file => file.EndsWith(Path.Combine("X3", "11.xlevel")));
+        var host = engine.Object;
+        var manager = new XSharp.Engine.Games.LevelTestGameManager(LevelDefinition.FromFile(path));
+        typeof(BaseEngine).GetProperty("GameManager")!.SetValue(host, manager);
+        var package = LevelPackage.Read(path);
+        Assert.Null(host.X3StoryProgress);
+        manager.Context.VileDestroyed = destroyed;
+        string state = manager.CaptureState();
+        manager.Context.VileDestroyed = null;
+        manager.RestoreState(state);
+        Assert.Equal(destroyed, manager.Context.VileDestroyed);
+        Assert.Equal(stage, package.ForStageVariant(StageVariant.Automatic, host.X3StoryProgress).Stage);
+        Assert.Equal(14, package.ForStageVariant(StageVariant.VileAlive, host.X3StoryProgress).Stage);
+        Assert.Equal(11, package.ForStageVariant(StageVariant.Original, host.X3StoryProgress).Stage);
+    }
+
     [Fact]
     public void DopplerIISelectsEventStreamAndLayoutInMemoryWithoutReplacingTheSource()
     {

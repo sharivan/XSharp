@@ -211,6 +211,19 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
             SetPanels(ResolvePanels(OpeningMaps));
     }
 
+    private bool passageOpen;
+
+    // A destroyed panel can still own the room transition. X3 $01:E095
+    // uses a separate contact box and $01:E145/$01:E20A suppress OBJ.
+    public void OpenPassage(Vector offset, Vector radius)
+    {
+        if (placementOrder != 0) RevealPanels();
+        passageOpen = true;
+        Locked = false;
+        if (Effect != null) Effect.Visible = false;
+        Hitbox = new Box(Origin, offset - radius, offset + radius + (1, 1));
+    }
+
     [Input("Lock")]
     public void Lock() => Locked = true;
 
@@ -359,6 +372,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
             x.Teleporting || x.IsCaptured || (x.TakingDamage && !x.Blinking) ||
             (RoomPanel && (x.WallSliding || x.Origin.Y.Floor() <= Origin.Y - 8))))
             return;
+        if (passageOpen && entity is Player passing && passing.Origin.Y <= Origin.Y - 8) return;
         if (entity is Player && Locked)
         {
             // Single panels retry admission every tick during one contact.
@@ -412,7 +426,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
             if (!Bidirectional)
                 Enabled = false;
 
-            if (!AwaysVisible)
+            if (!AwaysVisible && !passageOpen)
                 Effect.Visible = true;
 
             State = BossDoorState.OPENING;
@@ -421,7 +435,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
 
     internal void OnStartClosed(bool completedClosing)
     {
-        CoverPanels(completedClosing);
+        if (!passageOpen) CoverPanels(completedClosing);
         if (Effect != null && (ClosingMaps != null || !AwaysVisible))
             Effect.Visible = false;
 
@@ -437,11 +451,11 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
 
     internal void OnStartOpening()
     {
-        RevealPanels();
+        if (!passageOpen) RevealPanels();
         if (Effect != null)
         {
             Effect.Origin = EffectOrigin;
-            Effect.Visible = true;
+            Effect.Visible = !passageOpen;
         }
         if (SinglePanel)
             PlayDoorSound(false);

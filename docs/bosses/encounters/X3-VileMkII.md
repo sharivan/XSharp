@@ -2,8 +2,9 @@
 
 In LevelSandbox, press F8, select X3 stage 11 (Doppler II with Vile alive)
 and choose checkpoint 2 to approach the boss. Both variants use the same
-package. The Vile-alive route selects native event stream 14. The stage 09 encounter uses a separate vehicle and exit
-sequence. This controller registers only for stage 14, event $63.
+package. The Vile-alive route selects native event stream 14. The [stage 09 encounter](X3-VileFortress.md)
+uses a separate vehicle and exit sequence. The two encounters share
+the pilot controller. This page covers stage 14, event $63.
 
 ## Evidence from the supplied X3 USA image
 

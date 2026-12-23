@@ -7,16 +7,16 @@ namespace XSharp.Bosses.X3;
 public enum VilePhase
 {
     Arrival, Dialogue, Fill, Idle, Bombs, Ram, Impact, Brake, Shield, Pulse, Unshield,
-    Wreck, Change, PilotFill, Jump, Climb, Fire, Fall, Landing, Pursue, Grab, Release, Defeated
+    Wreck, Change, PilotFill, Jump, Climb, Fire, Fall, Landing, Pursue, Grab, Release, Defeated, Approach, BrakeKangaroo, Punch, Recover, Eject, Land, Reload, Retreat, Departure, Explosion, Exit
 }
 
-public enum VileAttack { None, Bomb, Pulse, Fireball, Bullet, Snare }
+public enum VileAttack { None, Bomb, Pulse, Fireball, Bullet, Snare, Punch }
 public readonly record struct VileStep(VileAttack Attack = VileAttack.None, int Index = 0,
     byte Sound = 0, bool Start = false, bool Shake = false, bool Strike = false);
 
 /// <summary>X3 Doppler II. $05:AB30 reuses its slot for $05:A44C at $05:B00E.</summary>
 [XSharp.Serialization.Serializable]
-public sealed class VileMkIIControl
+public sealed partial class VileMkIIControl
 {
     public const int ArmorScript = 0x3FC073, PilotScript = 0x3FBEE2;
     private NativeSpriteAnimation animation = new(), rider = new();
@@ -36,7 +36,7 @@ public sealed class VileMkIIControl
     public FixedSingle Y { get; private set; } = -88;
     public Vector Velocity => new(vx, vy);
     public bool Fighting => Phase is >= VilePhase.Idle and <= VilePhase.Unshield
-        or >= VilePhase.Jump and < VilePhase.Defeated;
+        or >= VilePhase.Jump and < VilePhase.Defeated or >= VilePhase.Approach and <= VilePhase.Recover;
     public bool RamContact => ramContact && Phase is VilePhase.Ram or VilePhase.Impact or VilePhase.Brake;
     public bool Protected => Phase == VilePhase.Shield;
     public bool Holding => Phase == VilePhase.Grab && Timer > 0;
@@ -51,6 +51,17 @@ public sealed class VileMkIIControl
     public void BreakArmor(Func<int, bool, int> read)
     {
         if (Pilot || !Fighting) return;
+        if (Fortress)
+        {
+            Fill = 0;
+            Phase = VilePhase.Eject;
+            WreckPosition = new(X, Y);
+            WreckTimer = 96;
+            vx = Right ? -1 : 1;
+            vy = -6;
+            rider.Set(RiderScript, 17, read);
+            return;
+        }
         Fill = 0;
         vx = vy = 0;
         Select(VilePhase.Wreck, 0, read, 256);
@@ -71,6 +82,8 @@ public sealed class VileMkIIControl
         bool speaking = false, bool snared = false, bool canGrab = false)
     {
         if (Phase == VilePhase.Defeated) return default;
+        if (Fortress && (!Pilot || Phase is VilePhase.Retreat or VilePhase.Departure or VilePhase.Explosion or VilePhase.Exit))
+            return AdvanceFortress(player, read, speaking);
         if (animation.ScriptAddress == 0) Select(VilePhase.Arrival, 0, read, 30);
         var step = default(VileStep);
         bool end = (animation.Flags & 128) != 0;
@@ -233,7 +246,7 @@ public sealed class VileMkIIControl
             case VilePhase.Landing:
                 if (!end) break;
                 Face();
-                if (airAttack == VileAttack.Fireball) Rest(30, (random() & 1) == 0 ? 2 : 6);
+                if (airAttack == VileAttack.Fireball) Rest(30, Fortress || (random() & 1) == 0 ? 2 : 6);
                 else if (snared)
                 {
                     vx = Facing * 4;

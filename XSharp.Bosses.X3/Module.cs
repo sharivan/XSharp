@@ -12,6 +12,11 @@ public sealed class X3BossesModule : IGameContentModule
             if (variant != 0 || engine.CurrentStage != 11) return null;
             return engine.CreateBoss<VoltKurageil>(origin)?.Target;
         }, typeof(VoltKurageil));
+        registry.Register(OriginalGame.X3, 0x49, (engine, variant, origin) =>
+        {
+            if (variant != 0 || engine.CurrentStage != 9) return null;
+            return engine.CreateBoss<VileMkII>(origin)?.Target;
+        }, typeof(VileMkII));
         registry.Register(OriginalGame.X3, 0x63, (engine, variant, origin) =>
         {
             if (variant != 0 || engine.CurrentStage != 14) return null;

@@ -2724,8 +2724,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     {
         ArgumentNullException.ThrowIfNull(definition);
         using var input = definition.OpenPackage();
-        var package = LevelPackage.Read(input).ForStageVariant(definition.Variant,
-            Demo.ImportedStart is { Game: XSharp.Engine.Content.OriginalGame.X3 } ? ImportedProgress : null);
+        var package = LevelPackage.Read(input).ForStageVariant(definition.Variant, X3StoryProgress);
         var prepared = new JsonLevelLoader(package);
         prepared.ValidateCheckpoint(checkpoint);
         var initialResources = prepared.ResourcesFor(checkpoint);
@@ -6840,6 +6839,15 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         actor.SuspendedBoss = null;
         player.InputLocked = false;
         player.Invincible = false;
+    }
+
+    // A mid-stage encounter can yield control to a playable escape instead of
+    // calling the stage victory handler. Only the current boss may release it.
+    public void FinishBossEncounter(Boss actor)
+    {
+        if (actor == null || Boss != actor || !BossBattle) return;
+        actor.BossDefeatedEvent -= OnBossDefeated;
+        OnRematchDefeated(actor, Player);
     }
 
     internal void StartBossBattle()

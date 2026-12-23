@@ -32,6 +32,11 @@ public abstract partial class BaseEngine
     private byte ImportedProgress => Demo.ImportedStart is { Game: OriginalGame.X3 } start
         ? start.LowRam.Span[0x1FD8] : (byte)0;
 
+    // Imported movies own the initial progress. Explicit F8 choices are
+    // applied separately by ForStageVariant and VileStageAccessible.
+    internal byte? X3StoryProgress => Demo.ImportedStart is { Game: OriginalGame.X3 } ? ImportedProgress :
+        GameManager?.Context.VileDestroyed switch { true => 0x30, false => 0x20, null => null };
+
     internal bool BitAndByteDestroyed => CurrentStageVariant == StageVariant.BitAndByteDestroyed ||
         CurrentStageVariant == StageVariant.Automatic && (ImportedProgress & 15) == 15;
 
@@ -56,6 +61,6 @@ public abstract partial class BaseEngine
         int acquired = 0;
         for (int stage = 1; stage <= 8; stage++)
             if (HasNativeStageExitWeapon(OriginalGame.X3, stage)) acquired++;
-        return X3VerticalLiftControl.CanStart(true, acquired, (ImportedProgress & 0x30) != 0);
+        return X3VerticalLiftControl.CanStart(true, acquired, (X3StoryProgress.GetValueOrDefault() & 0x30) != 0);
     }
 }

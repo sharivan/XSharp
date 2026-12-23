@@ -35,6 +35,10 @@ public enum X2ZeroParts
 /// <summary>Common session state. It does not imply a campaign or stage progression.</summary>
 public class SessionContext : IJsonOnDeserializing, IJsonOnDeserialized
 {
+    /// <summary>Null before the X3 fortress encounter. False means Vile fled.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? VileDestroyed { get; set; }
+
     /// <summary>Host/test capacity override; zero keeps normal heart-tank progression.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int PlayerMaxHealthOverride { get; set; }

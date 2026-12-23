@@ -1,0 +1,180 @@
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Bosses.X3;
+
+public sealed partial class VileMkIIControl
+{
+    public const int KangarooScript = 0x3FD589, RiderScript = 0x3FBDC0;
+    public bool Fortress { get; private set; }
+    public bool Destroyed { get; private set; }
+    public Vector WreckPosition { get; private set; }
+    public int WreckTimer { get; private set; }
+
+    public static VileMkIIControl InFortress() => new() { Fortress = true, Y = -80 };
+
+    public static int VehicleFrame(int pose) => pose switch
+    {
+        0 => 0,
+        >= 13 and <= 15 => pose - 12,
+        >= 45 and <= 50 => pose - 41,
+        _ => throw new InvalidDataException("Unexpected Kangaroo pose.")
+    };
+
+    // $05:A553 uses the final weapon column, independently of the first life bar.
+    public void FinishPilot(int column)
+    {
+        if (!Fortress || !Pilot || !Fighting) return;
+        Destroyed = column is 0x0A or 0x13 or 0x0B or 0x14 or 0x1C;
+        Phase = VilePhase.Retreat;
+        Timer = 30;
+        vx = vy = 0;
+    }
+
+    public void FinishExplosion()
+    {
+        if (Phase == VilePhase.Explosion) { Phase = VilePhase.Departure; Timer = 30; }
+    }
+
+    private VileStep AdvanceFortress(Vector player, Func<int, bool, int> read, bool speaking)
+    {
+        if (animation.ScriptAddress == 0) SetPair(VilePhase.Arrival, 0, 30);
+        var step = default(VileStep);
+        int delta = player.X.Floor() - X.Floor();
+        bool inRange = delta is >= -48 and < 48;
+        bool end = (animation.Flags & 128) != 0;
+        if (WreckTimer > 0) WreckTimer--;
+        switch (Phase)
+        {
+            case VilePhase.Arrival:
+                if (Timer > 0) { Timer--; break; }
+                // $07:94CC uses Y + 160 with the same oscillation as $05:98CA.
+                if ((++count & 7) == 0) speed >>= 1;
+                if ((count & 1) != 0) distance -= speed;
+                Y = 160 + ((count & 1) == 0 ? -distance : distance);
+                if (distance < 4 && (count & 1) == 0) { Y = 160; Phase = VilePhase.Dialogue; }
+                break;
+            case VilePhase.Dialogue:
+                if (!speaking) { Phase = VilePhase.Fill; Timer = 2; }
+                break;
+            case VilePhase.Fill:
+                if (--Timer != 0) break;
+                Timer = 2;
+                if (Fill < 32) { Fill++; step = new(Sound: 0x15); }
+                else { Phase = VilePhase.Idle; step = new(Start: true); }
+                break;
+            case VilePhase.Idle:
+                // $07:9624 deliberately uses different initial subpixel velocities.
+                Right = delta >= 0;
+                vx = FixedSingle.FromSubpixels(Right ? 40 : -64);
+                SetPair(VilePhase.Approach, 6);
+                step = new(Sound: 0x31);
+                break;
+            case VilePhase.Approach:
+                if (!inRange)
+                {
+                    X += vx;
+                    if (Right ? vx < 6 : vx >= -6) vx += FixedSingle.FromSubpixels(64 * Facing);
+                    if (X > 48 && X < 208) break;
+                    X = Right ? 208 : 48;
+                }
+                vx = 0;
+                SetPair(VilePhase.BrakeKangaroo, 7);
+                break;
+            case VilePhase.BrakeKangaroo:
+                if (end) Punch();
+                break;
+            case VilePhase.Punch:
+                if (!fired) { fired = true; step = new(VileAttack.Punch); }
+                if (end) SetPair(VilePhase.Recover, 0, 60);
+                break;
+            case VilePhase.Recover:
+                if (--Timer == 0)
+                {
+                    if (inRange) { Right = delta >= 0; Punch(); }
+                    else Phase = VilePhase.Idle;
+                }
+                break;
+            case VilePhase.Eject:
+                // The $61 child leaves the wreck while $49 continues flashing in place.
+                X += vx;
+                vy += FixedSingle.FromSubpixels(64);
+                Y += vy;
+                if (Y >= 168)
+                {
+                    Y = 168;
+                    vx = vy = 0;
+                    Phase = VilePhase.Land;
+                    rider.Set(RiderScript, 18, read);
+                }
+                break;
+            case VilePhase.Land:
+                if ((rider.Flags & 128) != 0) { Phase = VilePhase.Reload; Timer = 60; }
+                break;
+            case VilePhase.Reload:
+                if (--Timer == 0)
+                {
+                    Pilot = true;
+                    Right = delta >= 0;
+                    Select(VilePhase.PilotFill, 0, read, 2);
+                    return step;
+                }
+                break;
+            case VilePhase.Retreat:
+                if (Y < 168)
+                {
+                    vy += FixedSingle.FromSubpixels(64);
+                    Y = FixedSingle.Min(168, Y + vy);
+                    break;
+                }
+                if (--Timer == 0)
+                {
+                    Phase = VilePhase.Departure;
+                    Timer = Destroyed ? 0 : 80;
+                    distance = speed = 1;
+                    count = 0;
+                }
+                break;
+            case VilePhase.Departure:
+                if (Destroyed)
+                {
+                    if (Timer == 0)
+                    {
+                        if (!speaking) Phase = VilePhase.Explosion;
+                    }
+                    else if (--Timer == 0) Phase = VilePhase.Exit;
+                    break;
+                }
+                if (Timer > 0) { Timer--; break; }
+                if ((++count & 7) == 0) speed *= 2;
+                if ((count & 1) != 0) distance += speed;
+                Y = 168 + ((count & 1) == 0 ? -distance : distance);
+                if (Y < -48) Phase = VilePhase.Exit;
+                break;
+            case VilePhase.Explosion:
+            case VilePhase.Exit:
+                return default;
+        }
+        if (!Pilot)
+        {
+            if (Phase < VilePhase.Eject) animation.Advance(0x3F0000, read);
+            rider.Advance(0x3F0000, read);
+        }
+        return step;
+
+        void Punch()
+        {
+            SetPair(VilePhase.Punch, 2);
+            fired = false;
+            step = new(Sound: 0x34);
+        }
+
+        void SetPair(VilePhase phase, int selector, int delay = 0)
+        {
+            Phase = phase;
+            Timer = delay;
+            animation.Set(KangarooScript, selector, read);
+            rider.Set(RiderScript, selector, read);
+        }
+    }
+}

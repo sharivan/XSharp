@@ -11,6 +11,8 @@ namespace XSharp.Tests;
 public sealed class VileMkIITests
 {
     private static readonly byte[] Armor = Load("VileArmor", 0x2F8 + 244 + 101 + 166);
+    private static readonly byte[] Vehicle = Load("VileKangaroo", 0xBB);
+    private static readonly byte[] Rider = Load("VileRider", 0x11B);
     private static readonly byte[] Pilot = Load("VilePilot", 0x191);
 
     private static byte[] Load(string name, int length)
@@ -23,6 +25,13 @@ public sealed class VileMkIITests
 
     private static int Read(int address, bool single)
     {
+        if (address >= VileMkIIControl.KangarooScript || address < VileMkIIControl.PilotScript)
+        {
+            bool body = address >= VileMkIIControl.KangarooScript;
+            var bytes = body ? Vehicle : Rider;
+            int pos = address - (body ? VileMkIIControl.KangarooScript : VileMkIIControl.RiderScript);
+            return single ? bytes[pos] : bytes[pos] + (bytes[pos + 1] << 8);
+        }
         bool armor = address >= VileMkIIControl.ArmorScript;
         var data = armor ? Armor : Pilot;
         int i = address - (armor ? VileMkIIControl.ArmorScript : VileMkIIControl.PilotScript);
@@ -119,6 +128,88 @@ public sealed class VileMkIITests
         Assert.Equal(default, Tick());
     }
 
+    [Theory]
+    [InlineData(144, -64, 192)]
+    [InlineData(143, -64, 191)]
+    [InlineData(239, 40, 192)]
+    [InlineData(240, 40, 192)]
+    public void KangarooUsesHalfOpenRangeAndAsymmetricVelocity(int x, int velocity, int after)
+    {
+        var c = VileMkIIControl.InFortress();
+        VileStep Tick() => c.Advance(new Vector(x, 175), () => throw new InvalidOperationException(), Read);
+        for (int i = 0; i < 160 && c.Phase != VilePhase.Idle; i++) Tick();
+        Assert.Equal(VilePhase.Idle, c.Phase);
+        Assert.Equal(160, c.Y.Floor());
+        Assert.Equal(32, c.Fill);
+        Assert.Equal(0x31, Tick().Sound);
+        Assert.Equal(XSharp.Math.Fixed.FixedSingle.FromSubpixels(velocity), c.Velocity.X);
+        Tick();
+        Assert.Equal(after, c.X.Floor());
+        Assert.Equal(x is 144 or 239 ? VilePhase.BrakeKangaroo : VilePhase.Approach, c.Phase);
+        int hits = 0;
+        for (int i = 0; i < 110 && c.Phase != VilePhase.Recover; i++)
+        {
+            if (Tick().Attack == VileAttack.Punch) hits++;
+            Assert.InRange(VileMkIIControl.VehicleFrame(c.Pose), 0, 5);
+            Assert.InRange(VileMkIIControl.VehicleFrame(c.Rider), 0, 5);
+        }
+        Assert.Equal(1, hits);
+        Assert.Equal(60, c.Timer);
+    }
+
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(9, false)]
+    [InlineData(10, true)]
+    [InlineData(11, true)]
+    [InlineData(18, false)]
+    [InlineData(19, true)]
+    [InlineData(20, true)]
+    [InlineData(28, true)]
+    public void EjectionKeepsWreckStationaryAndPilotOmitsSnare(int weapon, bool destroyed)
+    {
+        var c = VileMkIIControl.InFortress();
+        VileStep Tick() => c.Advance(new Vector(50, 175), () => throw new InvalidOperationException(), Read);
+        for (int i = 0; i < 160 && c.Phase != VilePhase.Idle; i++) Tick();
+        c.BreakArmor(Read);
+        Tick();
+        Assert.Equal(new Vector(192, 160), c.WreckPosition);
+        Assert.Equal(193, c.X.Floor());
+        Assert.Equal(95, c.WreckTimer);
+        Assert.Equal(47, c.Rider);
+        for (int i = 0; i < 220 && !c.Fighting; i++) Tick();
+        Assert.True(c.Pilot);
+        Assert.Equal(0, c.WreckTimer);
+        Assert.Equal(32, c.Fill);
+        int fireballs = 0, shots = 0;
+        for (int i = 0; i < 480; i++)
+        {
+            var step = Tick();
+            if (step.Attack == VileAttack.Fireball) fireballs++;
+            if (step.Attack == VileAttack.Bullet) shots++;
+            Assert.NotEqual(VileAttack.Snare, step.Attack);
+            if (shots > 0 && c.Phase == VilePhase.Idle) break;
+        }
+        Assert.Equal(1, fireballs);
+        Assert.Equal(6, shots);
+        c.FinishPilot(weapon);
+        Assert.Equal(destroyed, c.Destroyed);
+        Assert.False(c.Fighting);
+        if (destroyed)
+        {
+            for (int i = 0; i < 30; i++) Tick();
+            Assert.Equal(VilePhase.Departure, c.Phase);
+            c.Advance(new Vector(50, 175), () => 0, Read, speaking: true);
+            Assert.Equal(VilePhase.Departure, c.Phase);
+            Tick();
+            Assert.Equal(VilePhase.Explosion, c.Phase);
+            c.FinishExplosion();
+            Assert.Equal(30, c.Timer);
+        }
+        for (int i = 0; i < 260 && c.Phase != VilePhase.Exit; i++) Tick();
+        Assert.Equal(VilePhase.Exit, c.Phase);
+    }
+
     private sealed class SourceFactAttribute : FactAttribute
     {
         public SourceFactAttribute()
@@ -132,6 +223,10 @@ public sealed class VileMkIITests
     public void DispatchAndReceiverMatchTheSuppliedGame()
     {
         var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        Assert.Equal(0x079474, rom.LogicEntry(0x49).Entry);
+        Check(0x079474, 0x32C, "A25DCC6456CAC7AC2D931BBADFD7B83985E4AE23A000D3D2639B2EE3CF7FC0C4");
+        Assert.True(rom.Read(VileMkIIControl.KangarooScript, Vehicle.Length).SequenceEqual(Vehicle));
+        Assert.True(rom.Read(VileMkIIControl.RiderScript, Rider.Length).SequenceEqual(Rider));
         Assert.Equal(0x05AB30, rom.LogicEntry(0x63).Entry);
         Assert.Equal(0x05A2D2, rom.LogicEntry(0x61).Entry);
         Assert.Equal(0x39AE36, rom.Number(rom.Number(0x00F8D8 + 2 * 0x2B, 2) + 1, 3));

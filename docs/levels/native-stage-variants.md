@@ -61,7 +61,10 @@ a ROM or another playable level file.
 
 In Doppler II the event number and layout directory differ. With imported
 X3 progress, bit 4 of $1FD8 clear selects event stream 14 and directory
-16. With that bit set or no imported progress, the default is stream 11.
+16. With that bit set the game uses stream 11. Outside movie playback
+the session remembers the result of the stage 09 battle. A retreat selects
+14 and destruction selects 11. Both close automatic access to the fortress.
+A fresh Sandbox session without progress defaults to stream 11.
 The explicit F8 choice takes precedence. For the live Vile route, the
 loader reads `events/vile-alive.json` for event and entity lists, palette
 programs, resource states and checkpoints before validating the spawn.
@@ -86,7 +89,35 @@ former allocates a separate $61 with subtype 0, which switches to subtype
 with subtype 2 at $05:B017. The shared dispatch at $05:A2D2 selects
 $05:A44C for this phase and checks the stage ID at $05:A47D. The stage
 9 and 14 introductions also request different messages ($1A and $1C).
-These are static dispatch findings for implementing the fights.
+See the [stage 09 encounter](../bosses/encounters/X3-VileFortress.md) for the attack and exit branches.
+
+## Vile transporters (X3 USA, static analysis)
+
+The native type 0 event $1A uses $00:F4CF -> $00:F522 -> $01:ECEC.
+The export preserves the source events. The live cross-stage transfer
+and timed escape are still pending.
+
+| Origin | Position | Destination | Return checkpoint |
+| --- | --- | --- | --- |
+| 02 Blizzard Buffalo | 3912, 1914 | 09 checkpoint 0 | 1 |
+| 05 Volt Catfish | 840, 2970 | 09 checkpoint 0 | 0 |
+| 06 Crush Crawfish | 3144, 1930 | 09 checkpoint 0 | 1 |
+| 09 Vile Stage | 5064, 378 | Saved origin | See above |
+
+* $01:EBBC initializes the box using $06:D846. Stage 09 bypasses
+  the access test. The other stages check the stage weapon count
+  ($01:F0E6) and bits $30 of $1FD8. The object also requests effect
+  $19 at its own coordinates via $01:F0C5.
+* $01:EC15 checks $0A60, contact and $0A8E. $01:EC3B centers the
+  player and locks input. $01:EC4C waits for $0A03 bit 2, then pins
+  both horizontal limits to the current scroll. $01:EC72 alternates
+  the sign of a growing horizontal offset, reaching counter 24 before
+  the second 24-update delay.
+* $01:ED00 saves the origin stage in $00E0 and requests stage 09
+  checkpoint 0 on entry. On return it restores $00E0 to $1FAE and
+  sets $1FB5 to 1 except for Volt Catfish. This requires a remembered
+  origin. A standalone F8 visit to stage 09 has no such origin.
+  The host still needs a defined return policy for that case.
 
 ## Regeneration and validation
 
@@ -102,7 +133,7 @@ The lower corridor includes [Godkarmachine](../bosses/encounters/X3-Godkarmachin
 Doppler II stage 14 includes [Vile Mk-II](../bosses/encounters/X3-VileMkII.md)
 with both armor and pilot. Stage 11 includes [Volt Kurageil](../bosses/encounters/X3-VoltKurageil.md)
 in the flooded chamber. Stage 09
-has its own vehicle and escape sequence, separate from the stage 14 boss.
+includes the Kangaroo, pilot and exit to the escape corridor. The rest of the escape is pending.
 Complete campaign event history and parity of all
 enemy, lighting, water and animation states remain separate work. No
 whole-movie parity is asserted by these tests.

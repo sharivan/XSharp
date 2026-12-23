@@ -60,6 +60,13 @@ public sealed class VileMkIIShot : Enemy, INativeProjectileContact
         int sign = Direction == Direction.RIGHT ? 1 : -1;
         switch (attack)
         {
+            case VileAttack.Punch:
+                // $39:AE7A: an invisible, ten-update punch at +/-60.
+                Visible = false;
+                ContactDamage = 4;
+                timer = 10;
+                InitializeHealth(4);
+                return;
             case VileAttack.Bomb:
                 ContactDamage = 16;
                 Velocity = (sign * (1 + 2 * index), -6);
@@ -132,6 +139,7 @@ public sealed class VileMkIIShot : Enemy, INativeProjectileContact
         },
         VileAttack.Fireball when phase == 2 => new(-12, -26, 24, 52),
         VileAttack.Fireball when phase == 3 => new(-10, -41, 20, 66),
+        VileAttack.Punch => new((Direction == Direction.RIGHT ? 60 : -60) - 20, -8, 40, 24),
         VileAttack.Snare => new(-6, -8, 12, 16),
         _ => new(-6, -6, 12, 12)
     };
@@ -147,6 +155,14 @@ public sealed class VileMkIIShot : Enemy, INativeProjectileContact
             return;
         }
         var player = Engine.Player;
+        if (attack == VileAttack.Punch)
+        {
+            var target = player.MountedVehicle ?? player;
+            if (!CheckFirstX3Weapon() && X3BusterControl.Intersects(Hitbox, target.Hitbox))
+                Hurt(target, ContactDamage);
+            if (--timer == 0) Kill();
+            return;
+        }
         var point = Origin - boss.Room;
         bool end = (animation.Flags & 128) != 0;
         switch (attack)
@@ -184,7 +200,8 @@ public sealed class VileMkIIShot : Enemy, INativeProjectileContact
                 {
                     int sign = player.Origin.X > Origin.X ? 1 : -1;
                     Direction = sign == 1 ? Direction.RIGHT : Direction.LEFT;
-                    Velocity = (4 * sign, 0);
+                    // $39:AFAD selects $0200 in the fortress and $0400 in Doppler II.
+                    Velocity = ((boss.Control.Fortress ? 2 : 4) * sign, 0);
                     trailOrigin = Origin;
                     phase = 2;
                     Select(2);

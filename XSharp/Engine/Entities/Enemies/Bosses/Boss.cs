@@ -489,7 +489,7 @@ public abstract class Boss : Enemy
 
     protected void EndPlacedIntroduction() => Engine.FinishBossIntroduction();
 
-    protected void NotifyDefeated() => BossDefeatedEvent?.Invoke(this, Engine.Player);
+    protected virtual void NotifyDefeated() => BossDefeatedEvent?.Invoke(this, Engine.Player);
 
     protected virtual bool ExplosionFinished =>
         ExplodingFrameCounter >= (UseX1DefeatSequence ? 443 : 78 * 5 + 32 + 2 * 60);

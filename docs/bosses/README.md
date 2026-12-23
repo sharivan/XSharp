@@ -58,8 +58,9 @@ parity requires separate evidence for every frame.
 The table describes coverage in the Sandbox. The single-stage demo retains
 its own content scope. Each inventory details missing actions or presentation
 work. See the [Intro handoff](../parity/x1-intro/handoff.md) for the separate
-Vile route. The X1 fortress encounter with Vile and the X3 stage 09 vehicle
-and escape sequence still need their own implementations.
+Vile route. The [X3 stage 09 fight](encounters/X3-VileFortress.md)
+includes the Kangaroo, ejection and passage to the escape corridor.
+The X1 fortress encounter with Vile and the rest of the X3 escape remain open.
 
 A module can be loaded while its registry is empty. Activation also requires the level and door
 handoff, presentation, collisions, child entities, audio, and defeat or
