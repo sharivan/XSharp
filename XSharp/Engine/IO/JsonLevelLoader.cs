@@ -148,7 +148,7 @@ internal sealed class JsonLevelLoader
             ReadForegroundVariants(variants);
     }
 
-    private readonly List<(string Weapon, string Condition, string Tilemap, int Col, int Row, int From, int To)> foregroundChanges = [];
+    private readonly List<(string Weapon, string Condition, string Tilemap, ForegroundVariant Source)> foregroundVariants = [];
 
     private void ReadForegroundVariants(JsonElement variants)
     {
@@ -167,36 +167,30 @@ internal sealed class JsonLevelLoader
                 !atlases["ForegroundLayout"].MapOffsets.ContainsKey(tilemap))
                 throw new System.IO.InvalidDataException("Invalid foreground variant weapon or tilemap.");
             int count = tilemaps[tilemap].GetProperty("maps").GetArrayLength();
-            var cells = new HashSet<(int, int)>();
-            foreach (var change in variant.GetProperty("changes").EnumerateArray())
-            {
-                int col = change.GetProperty("col").GetInt32(), row = change.GetProperty("row").GetInt32();
-                int from = change.GetProperty("from").GetInt32(), to = change.GetProperty("to").GetInt32();
-                if (col < 0 || col >= columns || row < 0 || row >= rows || !cells.Add((col, row)) ||
-                    from < 0 || from >= count || to < 0 || to >= count)
-                    throw new System.IO.InvalidDataException("Invalid foreground variant cell or map ID.");
-                foregroundChanges.Add((weapon, condition, tilemap, col, row, from, to));
-            }
+            foregroundVariants.Add((weapon, condition, tilemap, new ForegroundVariant(variant, columns, rows, count)));
         }
     }
 
     internal void ApplyForegroundVariants(BaseEngine engine)
     {
-        foreach (var change in foregroundChanges)
+        foreach (var variant in foregroundVariants)
         {
-            bool active = change.Condition switch
+            bool active = variant.Condition switch
             {
                 "VileAlive" => Game == Content.OriginalGame.X3 && Stage == 14,
                 "VileUnavailable" => !engine.VileStageAccessible(),
                 "BitAndByteDestroyed" => engine.BitAndByteDestroyed,
-                _ => engine.HasStageWeapon(change.Weapon)
+                _ => engine.HasStageWeapon(variant.Weapon)
             };
             if (!active)
                 continue;
             var layout = engine.World.ForegroundLayout;
-            Vector position = new(change.Col * MAP_SIZE, change.Row * MAP_SIZE);
-            if (ReferenceEquals(layout.GetUnderlyingMap(position), ResolveMap(engine, change.Tilemap, change.From, false)))
-                layout.SetMapLocal(position, ResolveMap(engine, change.Tilemap, change.To, false));
+            foreach (var change in variant.Source.Changes())
+            {
+                Vector position = new(change.Col * MAP_SIZE, change.Row * MAP_SIZE);
+                if (ReferenceEquals(layout.GetUnderlyingMap(position), ResolveMap(engine, variant.Tilemap, change.From, false)))
+                    layout.SetMapLocal(position, ResolveMap(engine, variant.Tilemap, change.To, false));
+            }
         }
     }
 

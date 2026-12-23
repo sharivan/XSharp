@@ -279,20 +279,13 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
                 4 => [(0x60, 0x40, 1)],
                 _ => [(0x80, 0x60, 1)]
             };
-            int Scene(int offset) => sceneLayout[(offset >> 5) * levelWidth + (offset & 31)];
-            var writes = new List<object>();
-            foreach (var (source, target, count) in copies)
-                for (int n = 0; n < count; n++)
-                    for (int cell = 0; cell < 256; cell++)
-                    {
-                        int from = mapping[Scene(target + n) * 256 + cell];
-                        int to = mapping[Scene(source + n) * 256 + cell];
-                        if (from == to) continue;
-                        int col = ((target + n) & 31) * 16 + cell % 16;
-                        int row = ((target + n) >> 5) * 16 + cell / 16;
-                        writes.Add(new { col, row, from, to });
-                    }
-            return [new { weapon = Level == 2 ? "homing_torpedo" : PaletteWeapon, tilemap = "ForegroundTilemap", changes = writes }];
+            return [new
+            {
+                weapon = Level == 2 ? "homing_torpedo" : PaletteWeapon,
+                tilemap = "ForegroundTilemap",
+                original = CaptureForegroundDirectory(),
+                copies = copies.Select(copy => new { source = copy.Source, target = copy.Target, count = copy.Count }).ToArray()
+            }];
         }
         if (Type == 2 && Level is 6 or 10)
         {
@@ -324,16 +317,14 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
             }
         }
         // $00:BE98 selects a scene directory independently of the event ID.
-        // Only the maps which differ need storing. Resolve them against the
-        // shared tileset and collisions at level load, including for directory 16.
         if (Type != 2 || Level is not (2 or 3 or 11))
             return [];
         int directory = Level == 11 ? 16 : Level + 12;
-        var changes = CompareForegroundLayout(directory)
-            .Select(cell => new { col = cell.Col, row = cell.Row, from = cell.Original, to = cell.Replacement }).ToArray();
+        var original = CaptureForegroundDirectory();
+        var alternate = ReadForegroundDirectory(directory);
         if (Level == 11)
-            return [new { condition = "VileAlive", directory, tilemap = "ForegroundTilemap", changes }];
-        return [new { weapon = Level == 2 ? "triad_thunder" : "parasitic_bomb", directory, tilemap = "ForegroundTilemap", changes }];
+            return [new { condition = "VileAlive", directory, tilemap = "ForegroundTilemap", original, alternate }];
+        return [new { weapon = Level == 2 ? "triad_thunder" : "parasitic_bomb", directory, tilemap = "ForegroundTilemap", original, alternate }];
     }
 
     public void LoadToWorld(bool background = false)

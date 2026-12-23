@@ -815,7 +815,7 @@ directory entry. Stage 02 uses entry 14 when bit 6 of `$1FC0` is set
 and collision definitions. The background directories are unchanged.
 
 Regenerate with `python tools/levels/regenerate_levels.py --game X3 --stage 2 --stage 3`.
-The exporter writes only changed cells to `layouts/variants.json`. The loader
+The exporter stores [both scene directories](native-stage-variants.md#runtime-assembly) in `layouts/variants.json`. The loader
 checks inventory after startup options and before tessellation. Zero ammo
 still counts as ownership. A cell edited away from its source ID is preserved.
 The regression compares row-major little-endian 16-bit foreground map IDs

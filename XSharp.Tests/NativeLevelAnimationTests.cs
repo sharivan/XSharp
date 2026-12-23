@@ -491,7 +491,8 @@ public sealed class NativeLevelAnimationTests
             using var json = JsonDocument.Parse(entry.Open());
             var variant = json.RootElement[0];
             Assert.Equal(weapon, variant.GetProperty("weapon").GetString());
-            Assert.Equal(count, variant.GetProperty("changes").GetArrayLength());
+            Assert.True(variant.TryGetProperty("copies", out _));
+            Assert.Equal(count, CountDirectoryChanges(variant));
         }
     }
 
@@ -510,6 +511,14 @@ public sealed class NativeLevelAnimationTests
         using var events = JsonDocument.Parse(archive.GetEntry("events/native.json")!.Open());
         Assert.Contains(events.RootElement.EnumerateArray(), e => e.GetProperty("type").GetInt32() == 3 &&
             e.GetProperty("id").GetInt32() == 0x63);
+    }
+
+    private static int CountDirectoryChanges(JsonElement data)
+    {
+        Assert.False(data.TryGetProperty("changes", out _));
+        var source = data.GetProperty("original");
+        return new XSharp.Engine.IO.ForegroundVariant(data, source.GetProperty("width").GetInt32() * 16,
+            source.GetProperty("height").GetInt32() * 16, 65536).Changes().Count();
     }
 
     [SupportedRomFact(2)]
@@ -531,7 +540,9 @@ public sealed class NativeLevelAnimationTests
             using var json = JsonDocument.Parse(entry.Open());
             var variant = json.RootElement[0];
             Assert.Equal(stage == 2 ? "triad_thunder" : "parasitic_bomb", variant.GetProperty("weapon").GetString());
-            Assert.Equal(stage == 2 ? 154 : 117, variant.GetProperty("changes").GetArrayLength());
+            Assert.Equal(stage + 12, variant.GetProperty("directory").GetInt32());
+            Assert.True(variant.TryGetProperty("alternate", out _));
+            Assert.Equal(stage == 2 ? 154 : 117, CountDirectoryChanges(variant));
         }
     }
 

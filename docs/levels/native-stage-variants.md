@@ -42,8 +42,8 @@ authored edit can take precedence.
 
 X3 checks two through seven acquired stage weapons and both $1FD8 bits
 $30 clear for access. Bit and Byte require the low nibble equal to $0F.
-Individual event flags in a future campaign still require campaign
-progress tracking. The Doppler I gate uses the live $3A:FA48 trampoline
+The session keeps the two [officer outcomes](#nightmare-police-and-doppler-i)
+separate from the fortress outcome. The Doppler I gate uses the live $3A:FA48 trampoline
 at $00:F7A2. The similar routine at $04:FF29 references different data.
 
 The Vile lift keeps the event column for proximity checks, then reads
@@ -64,12 +64,23 @@ removes the platform from both stage variants before X can board it.
 
 ## Runtime assembly
 
-The exporter compares X3 layout directories 14, 15 and 16 against 2, 3
-and 11 respectively. Each pair shares map and collision tables. Background
-data also matches. The exporter stores the source directory number and
-changed cells in `layouts/variants.json`. The loader applies replacements
-only to cells still holding the expected base map. The game does not need
-a ROM or another playable level file.
+For X3 the exporter keeps both foreground directories (2/14, 3/15 or
+11/16) in the same package. Each source in `layouts/variants.json` holds
+the grid of scene references and one 16-by-16 table of map IDs per used
+scene. The decoder expands native blocks into these IDs. Map art and
+collision data are shared by each pair. The background pointers also
+match. For X1 the package holds one grid plus the ordered scene copy
+operations. The loader executes these operations with the original
+32-column address pitch, including on the 31-column Mandrill map.
+
+The initial loader selects the active source from session progress or the
+explicit Sandbox choice before tessellation. It resolves changed map IDs
+against the shared tilemap, preserving authored edits and temporary
+overlays. Each load uses the unmodified original source. No additional
+playable level, ROM, or precomputed list of layout differences is required.
+Native patch operations in Crawfish and Doppler I and older packages with
+cell lists remain supported. The automated comparison checks all 4,505
+positions and pairs of map IDs across the six source-based variants.
 
 In Doppler II the event number and layout directory differ. With imported
 X3 progress, bit 4 of $1FD8 clear selects event stream 14 and directory
@@ -84,6 +95,29 @@ It reuses the base geometry and applies 3,846 map changes during loading.
 The two routes can be loaded consecutively without mutating the source.
 The Sandbox accepts `--game=X3 --stage=14` as a shortcut to this route.
 Regeneration with `--game X3 --stage 14` rebuilds the shared stage 11.
+
+## Nightmare Police and Doppler I
+
+X3 USA $07:8F85 (Bit) and $3C:C486 (Byte) test the current stage weapon
+via $02:E27B and count the eight acquired weapon words via $02:E0FB.
+Bit rolls at two or three and is guaranteed at four. Byte rolls at five
+or six and is guaranteed at seven. An odd roll succeeds. A retry on the
+remembered stage (low/high nibble of $1FD9) bypasses the roll. The result
+mask in $1FD8 is checked afterwards, so a prior result can still consume
+a roll. Type 3 events $46 and $47 share the room marker on stages 1–8.
+
+The lethal damage column at $1F2F selects destruction or retreat. Bit
+($07:9187) checks $0D, $16, $21, $09, $1B, $0F and $12. Byte ($3C:C6AB)
+checks $0B, $14, $1C, $0E and $17. Destruction sets masks $03 and $0C
+respectively. Retreat sets $01 or $04. Only both destructions select
+Press Disposer. Otherwise the individual results affect Godkarmachine's
+introduction. The engine preserves these session results across save and
+restore. Imported starting RAM and explicit route selections take priority.
+
+The tests exercise the encounter decisions and submit lethal columns
+directly, then load the actual Doppler I geometry. Live Bit and Byte room
+controllers, attack timing and submission of the final hit by those
+controllers remain to be integrated and verified.
 
 ## Vile and Doppler II
 

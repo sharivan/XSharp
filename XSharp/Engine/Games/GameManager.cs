@@ -35,6 +35,27 @@ public enum X2ZeroParts
 /// <summary>Common session state. It does not imply a campaign or stage progression.</summary>
 public class SessionContext : IJsonOnDeserializing, IJsonOnDeserialized
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public X3PoliceEncounter BitEncounter { get; set; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public X3PoliceEncounter ByteEncounter { get; set; }
+
+    public bool FinishPoliceEncounter(X3Officer officer, int lethalColumn)
+    {
+        var encounter = officer switch
+        {
+            X3Officer.Bit => BitEncounter,
+            X3Officer.Byte => ByteEncounter,
+            _ => null
+        };
+        if (encounter?.Result != X3EncounterResult.Pending) return false;
+        var finished = encounter with { Result = X3PoliceEncounter.ResultFor(officer, lethalColumn) };
+        if (officer == X3Officer.Bit) BitEncounter = finished;
+        else ByteEncounter = finished;
+        return true;
+    }
+
     /// <summary>Null before the X3 fortress encounter. False means Vile fled.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? VileDestroyed { get; set; }
@@ -136,6 +157,8 @@ public class SessionContext : IJsonOnDeserializing, IJsonOnDeserialized
             ArmorEquipment?.Validate();
         }
         catch (ArgumentException error) { throw new InvalidDataException("Invalid armor equipment.", error); }
+        BitEncounter?.Validate();
+        ByteEncounter?.Validate();
         if (VileOrigin is { IsValid: false })
             throw new InvalidDataException("Invalid Vile fortress return route.");
         if (PlayerMaxHealthOverride is < 0 or > 255 || HadoukenCapsuleVisits is < 0 or > 5 || Lives is < Consts.MIN_LIVES or > Consts.MAX_LIVES || CollectedItems == null || CollectedItems.Any(string.IsNullOrWhiteSpace) ||

@@ -1,4 +1,5 @@
 using XSharp.Engine.Content;
+using XSharp.Engine.Games;
 using XSharp.Engine.Levels;
 using XSharp.Engine.Parity;
 
@@ -38,12 +39,50 @@ public abstract partial class BaseEngine
         GameManager?.Context.VileDestroyed switch { true => 0x30, false => 0x20, null => null };
 
     internal bool BitAndByteDestroyed => CurrentStageVariant == StageVariant.BitAndByteDestroyed ||
-        CurrentStageVariant == StageVariant.Automatic && (ImportedProgress & 15) == 15;
+        CurrentStageVariant == StageVariant.Automatic && (Demo.ImportedStart is { Game: OriginalGame.X3 }
+            ? (ImportedProgress & 15) == 15 : BitDestroyed && ByteDestroyed);
 
     public bool BitDestroyed => CurrentStageVariant == StageVariant.BitAndByteDestroyed ||
-        CurrentStageVariant == StageVariant.Automatic && (ImportedProgress & 2) != 0;
+        CurrentStageVariant == StageVariant.Automatic && (Demo.ImportedStart is { Game: OriginalGame.X3 }
+            ? (ImportedProgress & 2) != 0 : GameManager?.Context.BitEncounter?.Result == X3EncounterResult.Destroyed);
     public bool ByteDestroyed => CurrentStageVariant == StageVariant.BitAndByteDestroyed ||
-        CurrentStageVariant == StageVariant.Automatic && (ImportedProgress & 12) == 12;
+        CurrentStageVariant == StageVariant.Automatic && (Demo.ImportedStart is { Game: OriginalGame.X3 }
+            ? (ImportedProgress & 12) == 12 : GameManager?.Context.ByteEncounter?.Result == X3EncounterResult.Destroyed);
+
+    // The result controls the corridor and the two individual actors in
+    // Godkarmachine's introduction. It must never rewrite a manual F8 choice.
+    public bool TryEnterPoliceEncounter(X3Officer officer)
+    {
+        if (CurrentGame != OriginalGame.X3 || CurrentStage is < 1 or > 8 || GameManager == null) return false;
+        var session = GameManager.Context;
+        bool bit = officer == X3Officer.Bit;
+        var previous = bit ? session.BitEncounter : session.ByteEncounter;
+        int remembered = previous?.Stage ?? 0;
+        bool resolved = previous is { Result: not X3EncounterResult.Pending };
+        int acquired = 0;
+        bool cleared;
+        if (Demo.ImportedStart is { Game: OriginalGame.X3 } start)
+        {
+            var ram = start.LowRam.Span;
+            for (int i = 0; i < 8; i++)
+                if ((ram[0x1FBB + i * 2] | ram[0x1FBC + i * 2]) != 0) acquired++;
+            int slot = Menus.NativeStageExitRules.RequiredWeaponSlot("X3", CurrentStage);
+            cleared = ram[0x1FBA + 2 * slot] != 0;
+            remembered = bit ? ram[0x1FD9] & 15 : ram[0x1FD9] >> 4;
+            resolved = (ram[0x1FD8] & (bit ? 3 : 12)) != 0;
+        }
+        else
+        {
+            for (int i = 0; i < 8; i++)
+                if (session.WeaponEnergy.ContainsKey(X3MenuWeaponIds[i])) acquired++;
+            cleared = session.WeaponEnergy.ContainsKey(X3MenuWeaponIds[Menus.NativeStageExitRules.RequiredWeaponSlot("X3", CurrentStage) - 1]);
+        }
+        if (!X3PoliceEncounter.CanEnter(officer, CurrentStage, acquired, cleared, remembered, resolved,
+                () => (byte)RNG.NextValue())) return false;
+        if (bit) session.BitEncounter = new(CurrentStage);
+        else session.ByteEncounter = new(CurrentStage);
+        return true;
+    }
 
     internal bool StageObjectEnabled(ushort id) => (CurrentGame, CurrentStage, id) switch
     {

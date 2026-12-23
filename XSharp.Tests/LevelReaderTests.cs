@@ -3,6 +3,7 @@ using Moq.Protected;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using XSharp.Engine;
+using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.IO;
 using XSharp.Engine.Levels;
@@ -220,15 +221,14 @@ public class LevelReaderTests : IDisposable
             }
             loader.ApplyGeometry(host);
             loader.ApplyForegroundVariants(host);
-            var cells = package.Entries["layouts/variants.json"][0].GetProperty("changes");
-            if (game == "X3" && stage == 10) Assert.Equal(42, cells.GetArrayLength());
-            if (game == "X3" && stage == 6) Assert.Equal(4, cells.GetArrayLength());
+            var cells = ReadVariantCells(package);
+            if (game == "X3" && stage == 10) Assert.Equal(42, cells.Length);
+            if (game == "X3" && stage == 6) Assert.Equal(4, cells.Length);
             bool apply = game == "X3" && stage == 6 ? !alternative : alternative;
-            foreach (var cell in cells.EnumerateArray())
+            foreach (var cell in cells)
             {
-                var expected = loader.ResolveMap(host, "ForegroundTilemap", cell.GetProperty(apply ? "to" : "from").GetInt32(), false);
-                Assert.Same(expected, host.World.ForegroundLayout.GetMapFrom(
-                    (16 * cell.GetProperty("col").GetInt32(), 16 * cell.GetProperty("row").GetInt32())));
+                var expected = loader.ResolveMap(host, "ForegroundTilemap", apply ? cell.To : cell.From, false);
+                Assert.Same(expected, host.World.ForegroundLayout.GetMapFrom((16 * cell.Col, 16 * cell.Row)));
             }
             Assert.Equal(alternative ? 0 : 6, manager.Context.WeaponEnergy.Count);
             host.World.ForegroundLayout.ResetMapChanges();
@@ -290,6 +290,60 @@ public class LevelReaderTests : IDisposable
         Assert.Equal(11, package.ForStageVariant(StageVariant.Original, host.X3StoryProgress).Stage);
     }
 
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(0x0D, 0)]
+    [InlineData(0, 0x0B)]
+    [InlineData(0x0D, 0x0B)]
+    public void DopplerIUsesBothPoliceResultsAfterReloadUnlessExplicitlyOverridden(int bit, int bytes)
+    {
+        string FileFor(int stage) => ImportedResourceLevels().Select(a => (string)a[0])
+            .Single(file => file.EndsWith(Path.Combine("X3", $"{stage:00}.xlevel")));
+        var host = engine.Object;
+        var manager = new LevelTestGameManager(LevelDefinition.FromFile(FileFor(2)));
+        typeof(BaseEngine).GetProperty("GameManager")!.SetValue(host, manager);
+        SetField("customLevel", new JsonLevelLoader(LevelPackage.Read(FileFor(2))));
+        typeof(BaseEngine).GetProperty("CurrentStage")!.SetValue(host, (ushort)2);
+        Assert.False(manager.Context.FinishPoliceEncounter(X3Officer.Bit, bit));
+        foreach (string id in new[] { "acid_burst", "triad_thunder", "spinning_blade", "gravity_well" })
+            manager.Context.WeaponEnergy[id] = 0;
+        Assert.False(host.TryEnterPoliceEncounter(X3Officer.Byte));
+        Assert.True(host.TryEnterPoliceEncounter(X3Officer.Bit));
+        manager.RestoreState(manager.CaptureState());
+        Assert.Equal(new X3PoliceEncounter(2), manager.Context.BitEncounter);
+        Assert.True(manager.Context.FinishPoliceEncounter(X3Officer.Bit, bit));
+        Assert.False(manager.Context.FinishPoliceEncounter(X3Officer.Bit, 0));
+        Assert.False(host.TryEnterPoliceEncounter(X3Officer.Bit));
+        foreach (string id in new[] { "ray_splasher", "parasitic_bomb", "tornado_fang" })
+            manager.Context.WeaponEnergy[id] = 0;
+        Assert.True(host.TryEnterPoliceEncounter(X3Officer.Byte));
+        Assert.True(manager.Context.FinishPoliceEncounter(X3Officer.Byte, bytes));
+        manager.RestoreState(manager.CaptureState());
+        Assert.Null(host.X3StoryProgress);
+
+        var path = FileFor(10);
+        var package = LevelPackage.Read(path);
+        var loader = new JsonLevelLoader(package);
+        SetField("customLevel", loader);
+        typeof(BaseEngine).GetProperty("CurrentStage")!.SetValue(host, (ushort)10);
+        Assert.False(host.TryEnterPoliceEncounter(X3Officer.Byte));
+        Assert.Equal(bit != 0, host.BitDestroyed);
+        Assert.Equal(bytes != 0, host.ByteDestroyed);
+        foreach (var choice in new[] { StageVariant.Automatic, StageVariant.Original, StageVariant.BitAndByteDestroyed })
+        {
+            typeof(BaseEngine).GetProperty("CurrentLevelDefinition")!.SetValue(host, LevelDefinition.FromFile(path, choice));
+            bool upper = choice == StageVariant.BitAndByteDestroyed || choice == StageVariant.Automatic && bit != 0 && bytes != 0;
+            Assert.Equal(upper, host.StageObjectEnabled(0x5A));
+            Assert.Equal(!upper, host.StageObjectEnabled(0x45));
+            loader.ApplyGeometry(host);
+            loader.ApplyForegroundVariants(host);
+            foreach (var cell in ReadVariantCells(package))
+                Assert.Same(loader.ResolveMap(host, "ForegroundTilemap", upper ? cell.To : cell.From, false),
+                    host.World.ForegroundLayout.GetMapFrom((cell.Col * 16, cell.Row * 16)));
+            host.World.ForegroundLayout.ResetMapChanges();
+        }
+    }
+
     [Fact]
     public void DopplerIISelectsEventStreamAndLayoutInMemoryWithoutReplacingTheSource()
     {
@@ -329,6 +383,45 @@ public class LevelReaderTests : IDisposable
         Assert.Equal("17b14c03c08f35215efdad9613c624c9f6f509cf6c7fb659c2243d71bef1b46c",
             Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes.ToArray())));
         route.ValidateForRuntime();
+    }
+
+    private static ForegroundVariant.Cell[] ReadVariantCells(LevelPackage package)
+    {
+        var layout = package.Entries["layouts/layouts.json"][0];
+        return new ForegroundVariant(package.Entries["layouts/variants.json"][0],
+            layout.GetProperty("width").GetInt32() * 16, layout.GetProperty("height").GetInt32() * 16, 65536)
+            .Changes().ToArray();
+    }
+
+    // Row, column, old map and new map, independently expanded from the
+    // original USA data before the switch to runtime directory selection.
+    [Theory]
+    [InlineData("X1", 2, 340, "e8c026eec1bfb2180aad218e5570865a794abe3711be8420c75492c78dc03e22")]
+    [InlineData("X1", 4, 16, "7beb76736d2cba87fc6fe978b784fda68ff93343b4cd0f94ee53c617fa52c9f4")]
+    [InlineData("X1", 6, 32, "8ba9e655a858fd33e1857dfbe806124fc7f0500eb9c8fdd57178bdf26be97505")]
+    [InlineData("X3", 2, 154, "f5ef9d277477eb63ee32b905823acf9f141d68619bc9451f7b3783f056e7d9d4")]
+    [InlineData("X3", 3, 117, "6a098f7b51f7896f0811a57fd39f5b28609a3e0125454975b1458e8dd132d220")]
+    [InlineData("X3", 11, 3846, "0f725461d51c83ace53a7db76e0191c00838dc3958ff74b2b47b230053e9cde6")]
+    public void SourceDirectoriesMatchEveryNativeReplacement(string game, int stage, int count, string digest)
+    {
+        var path = ImportedResourceLevels().Select(row => (string)row[0])
+            .Single(file => file.EndsWith(Path.Combine(game, $"{stage:00}.xlevel")));
+        var package = LevelPackage.Read(path);
+        var source = package.Entries["layouts/variants.json"][0];
+        Assert.False(source.TryGetProperty("changes", out _));
+        Assert.True(source.TryGetProperty(game == "X1" ? "copies" : "alternate", out _));
+        var cells = ReadVariantCells(package);
+        Assert.Equal(count, cells.Length);
+        using var data = new MemoryStream();
+        using var writer = new BinaryWriter(data);
+        foreach (var cell in cells.OrderBy(c => c.Row).ThenBy(c => c.Col))
+        {
+            writer.Write(cell.Row);
+            writer.Write(cell.Col);
+            writer.Write(cell.From);
+            writer.Write(cell.To);
+        }
+        Assert.Equal(digest, Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(data.ToArray())));
     }
 
     private sealed class TerrainCover : XSharp.Engine.Entities.Entity
@@ -372,9 +465,8 @@ public class LevelReaderTests : IDisposable
         Assert.NotEqual("[]", saved);
 
         // A temporary solid may hide the original cell or impersonate it on top of a script edit.
-        var cell = package.Entries["layouts/variants.json"][0].GetProperty("changes")[0];
-        var point = new XSharp.Math.Fixed.Geometry.Vector(cell.GetProperty("col").GetInt32() * 16,
-            cell.GetProperty("row").GetInt32() * 16);
+        var cell = ReadVariantCells(package)[0];
+        var point = new XSharp.Math.Fixed.Geometry.Vector(cell.Col * 16, cell.Row * 16);
         var replacement = layout.GetMapFrom(point);
         layout.ResetMapChanges();
         var original = layout.GetMapFrom(point);
@@ -430,6 +522,23 @@ public class LevelReaderTests : IDisposable
         })!;
         using var stream = LevelPackageTests.Archive(fixture);
         Assert.Throws<InvalidDataException>(() => new JsonLevelLoader(LevelPackage.Read(stream)));
+    }
+
+    [Fact]
+    public void SourceDirectoriesValidateDimensionsSceneReferencesCopiesAndReplacementMaps()
+    {
+        var maps = new int[256];
+        var source = new { width = 1, height = 1, grid = new[] { 0 }, scenes = new Dictionary<int, int[]> { [0] = maps } };
+        void Reject(object data) => Assert.Throws<InvalidDataException>(() =>
+            new ForegroundVariant(System.Text.Json.JsonSerializer.SerializeToElement(data), 16, 16, 1));
+        Reject(new { original = source, alternate = source, changes = Array.Empty<int>() });
+        Reject(new { original = source, copies = new[] { new { source = 1, target = 0, count = 1 } } });
+        Reject(new { original = source, alternate = new { width = 2, height = 1, source.grid, source.scenes } });
+        Reject(new { original = source, alternate = new { source.width, source.height, grid = new[] { 1 }, source.scenes } });
+        var other = new int[256];
+        other[2] = 1;
+        Reject(new { original = source, alternate = new { source.width, source.height, source.grid,
+            scenes = new Dictionary<int, int[]> { [0] = other } } });
     }
 
     public static IEnumerable<object[]> ImportedResourceLevels()

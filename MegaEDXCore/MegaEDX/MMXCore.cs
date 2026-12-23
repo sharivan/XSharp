@@ -1848,8 +1848,16 @@ public partial class MMXCore : SNESCore
         }
     }
 
-    // Compare two foreground directories without changing stage identity, events or checkpoint data.
-    protected IEnumerable<(int Col, int Row, int Original, int Replacement)> CompareForegroundLayout(int variant)
+    // Preserve source scene indices and map IDs. The runtime selects a
+    // directory before resolving geometry against the shared tilemap.
+    protected object CaptureForegroundDirectory()
+    {
+        int[] grid = sceneLayout.Take(levelWidth * levelHeight).Select(id => (int)id).ToArray();
+        var scenes = grid.Distinct().ToDictionary(id => id, id => mapping[(id * 256)..((id + 1) * 256)]);
+        return new { width = levelWidth, height = levelHeight, grid, scenes };
+    }
+
+    protected object ReadForegroundDirectory(int variant)
     {
         uint offset = checked((uint)variant * 3);
         if (Type >= 3 || Snes2pc(SReadDWord(p_maps[Type] + offset)) != pMaps ||
@@ -1859,8 +1867,6 @@ public partial class MMXCore : SNESCore
         var original = (pLayout, pScenes, pBlocks);
         var width = levelWidth;
         var height = levelHeight;
-        var scenes = (byte[])sceneLayout.Clone();
-        var maps = (ushort[])mapping.Clone();
         try
         {
             pLayout = Snes2pc(SReadDWord(p_layout[Type] + offset));
@@ -1870,16 +1876,7 @@ public partial class MMXCore : SNESCore
             if (width != levelWidth || height != levelHeight)
                 throw new System.IO.InvalidDataException("Layout variant dimensions differ.");
             LoadLevelLayout();
-            for (int row = 0; row < height * 16; row++)
-                for (int col = 0; col < width * 16; col++)
-                {
-                    int scene = (row / 16) * width + col / 16;
-                    int cell = (row % 16) * 16 + col % 16;
-                    int before = maps[scenes[scene] * 256 + cell];
-                    int after = mapping[sceneLayout[scene] * 256 + cell];
-                    if (before != after)
-                        yield return (col, row, before, after);
-                }
+            return CaptureForegroundDirectory();
         }
         finally
         {

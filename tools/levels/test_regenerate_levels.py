@@ -285,7 +285,10 @@ class RegenerationTests(unittest.TestCase):
             variants = json.loads(entries.pop(path))
             with self.assertRaisesRegex(ValueError, "foreground variant"):
                 tool.validate_identity(entries, game, stage)
-            variants[0]["changes"][0]["to"] += 1
+            if "original" in variants[0]:
+                variants[0]["original"]["grid"][0] += 1
+            else:
+                variants[0]["changes"][0]["to"] += 1
             entries[path] = json.dumps(variants).encode()
             with self.assertRaisesRegex(ValueError, "foreground variant"):
                 tool.validate_identity(entries, game, stage)

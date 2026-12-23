@@ -56,14 +56,14 @@ def apply_hooks(entries, identity, config, repo=ROOT):
 # Hash the decoded X1 scene copies, X3 directory substitutions and Vile gate,
 # including both map IDs, so a stale importer cannot silently publish base geometry.
 FOREGROUND_VARIANTS = {
-    ("X3", 11): "f532f4797a265d93244c6462d49f3211596c6bbc022d451e0f4986b06b4792d5",
+    ("X3", 11): "a2cf83b6c7a8b1bbc922fa5bb0a151748c7f58e3fc729a8c69eef428d2ddf21d",
     ("X3", 10): "da081ed100392f75cf69bd3bfd5f298e2cd3505bcc94c78ec589cf879413f765",
-    ("X1", 2): "a967e23f599987b007c53d83457a4c05c2d24633d697539a822441a1ac73ce03",
-    ("X1", 4): "25bd5e9fb5f878558a36a313a6ba2298f19b314a4f6498b4528b27be0ab659a7",
-    ("X1", 6): "6d467dd7c028843ecd18ecb53bdd49dead05d32ead04a3af531df8dd741aad80",
+    ("X1", 2): "a8559e24c575aa357f78f5d3cf851f843cc81105786c0d0ec1f81139ae79bf8d",
+    ("X1", 4): "cfab6011b9d940f773f0ba12718da6ed3e092754dc0c7147ffde0846ebf8e473",
+    ("X1", 6): "4ccc0b2a71c5ced251f5057499d8bdc313d95b789cb43fa385728208622f2546",
     ("X3", 6): "799b4ac664a50d342a16c315eb5f9d4502aa6f4ae10f5f73d2e4ecc3604824a8",
-    ("X3", 2): "f1ba69b365114c60a4870a62bd2bc368f0b3524a2e0ac271216bf07e7e78ad36",
-    ("X3", 3): "24fbaf60c38d2c5c6f87c722731e1d1ce6085d0534222f24017f38e79a15439a",
+    ("X3", 2): "c53e5dc9fc20c90619bf1f0f02a0e868c0d6f32d51c6ba74d15e816ee74ef310",
+    ("X3", 3): "de016cb0501610717335a940736415fbdac650c1d0df40f63206c834908585aa",
 }
 
 
