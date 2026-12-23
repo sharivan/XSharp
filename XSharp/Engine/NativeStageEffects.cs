@@ -51,6 +51,22 @@ public abstract partial class BaseEngine
         UploadObjectGroup(CreateSpriteSheet(MagneticScrap.Sheet, true, true), group);
     }
 
+    // $08:CB85 uses OBJ $B7, pose 0, with the $D6 transfer bank.
+    internal void PrecacheVileTransporter()
+    {
+        if (GetSpriteSheetByName(nameof(VileTransporter)) != null) return;
+        using var stream = OpenAssetForPrecache("Objects/X3/VileTransporter.bin");
+        UploadObjectGroup(CreateSpriteSheet(nameof(VileTransporter), true, true), new("Original", [ReadVileTransporter(stream)]));
+    }
+
+    internal static NativeObjectArt.Frame ReadVileTransporter(Stream stream)
+    {
+        using var reader = new BinaryReader(stream, System.Text.Encoding.UTF8, true);
+        var colors = NativeObjectArt.ReadColors(reader);
+        var tiles = reader.ReadBytes(704);
+        return NativeObjectArt.ReadFrame(reader, tiles, colors, 64, 96);
+    }
+
     internal void PrecacheVileLift()
     {
         if (GetSpriteSheetByName(nameof(VileLift)) != null) return;

@@ -56,7 +56,8 @@ public abstract partial class BaseEngine
 
     internal bool VileStageAccessible()
     {
-        if (CurrentStageVariant != StageVariant.Automatic)
+        // Buffalo's power state is independent of the fortress gate.
+        if (CurrentStage is 5 or 6 && CurrentStageVariant != StageVariant.Automatic)
             return CurrentStageVariant == StageVariant.VileAccessible;
         int acquired = 0;
         for (int stage = 1; stage <= 8; stage++)

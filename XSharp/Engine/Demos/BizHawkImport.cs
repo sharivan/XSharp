@@ -262,6 +262,8 @@ namespace XSharp.Engine
             if (start.Game == OriginalGame.X3)
             {
                 Entities.OfType<X3CameraBoundsController>().SingleOrDefault()?.RestoreMovie(ram);
+                if (CurrentStage == 9 && GameManager != null && ram[0xE0] is 2 or 5 or 6)
+                    GameManager.Context.VileOrigin = new(ram[0xE0], Levels.StageVariant.Automatic);
                 foreach (var lift in Entities.OfType<VerticalLift>())
                     lift.ImportProgress(ram);
                 foreach (var station in Entities.OfType<RideArmorStation>())

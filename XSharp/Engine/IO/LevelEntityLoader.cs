@@ -149,7 +149,14 @@ internal static class LevelEntityLoader
         if (package.NativeControllersEnabled && package.Entries.TryGetValue("events/native.json", out var events))
             foreach (var record in events.EnumerateArray())
             {
-                if (record.GetProperty("type").GetInt32() != 2)
+                int type = record.GetProperty("type").GetInt32();
+                if (type == 0 && package.Game == Content.OriginalGame.X3 && package.Stage is 2 or 5 or 6 or 9 &&
+                    record.GetProperty("id").GetInt32() == 0x1A)
+                {
+                    var center = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                    result.Add(engine => engine.Entities.Create<Entities.Objects.VileTransporter>(new { Origin = center }).Target?.Spawn());
+                }
+                if (type != 2)
                     continue;
                 int eventId = record.GetProperty("id").GetInt32();
                 if (eventId == 0 && package.Game == Content.OriginalGame.X1 && package.Stage == 0)

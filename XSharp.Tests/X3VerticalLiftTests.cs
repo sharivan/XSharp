@@ -7,6 +7,23 @@ namespace XSharp.Tests;
 public class X3VerticalLiftTests
 {
     [Theory]
+    [InlineData(false, 2, -10)]
+    [InlineData(true, 8, -16)]
+    public void TransporterSeparatesTheDeckFromTheUpperHousing(bool dash, int floor, int ceiling)
+    {
+        foreach (int dx in new[] { -23, 0, 23 })
+        {
+            Assert.Equal((Direction.DOWN, 0, 0), TransportContact(dx, floor, dash));
+            Assert.Equal((Direction.DOWN, 0, -2), TransportContact(dx, floor + 2, dash));
+            Assert.Equal((Direction.UP, 0, 1), TransportContact(dx, ceiling, dash));
+            Assert.Equal(Direction.NONE, TransportContact(dx, floor - 1, dash).Side);
+            Assert.Equal(Direction.NONE, TransportContact(dx, ceiling + 1, dash).Side);
+        }
+        Assert.Equal(Direction.NONE, TransportContact(-24, floor, dash).Side);
+        Assert.Equal(Direction.NONE, TransportContact(24, floor, dash).Side);
+    }
+
+    [Theory]
     [InlineData(0, -640)]
     [InlineData(1, -624)]
     [InlineData(2, -656)]

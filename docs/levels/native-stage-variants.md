@@ -91,11 +91,14 @@ $05:A44C for this phase and checks the stage ID at $05:A47D. The stage
 9 and 14 introductions also request different messages ($1A and $1C).
 See the [stage 09 encounter](../bosses/encounters/X3-VileFortress.md) for the attack and exit branches.
 
-## Vile transporters (X3 USA, static analysis)
+## Vile transporters (X3 USA)
 
 The native type 0 event $1A uses $00:F4CF -> $00:F522 -> $01:ECEC.
-The export preserves the source events. The live cross-stage transfer
-and timed escape are still pending.
+The exporter already preserves all four placements in events/native.json.
+LevelEntityLoader creates a VileTransporter from each native event at load
+time. The actor requests a transfer after the last hidden update. The
+engine prepares the numbered sibling package and switches only after
+the old controllers and removals finish. No extra stage file is built.
 
 | Origin | Position | Destination | Return checkpoint |
 | --- | --- | --- | --- |
@@ -117,7 +120,28 @@ and timed escape are still pending.
   checkpoint 0 on entry. On return it restores $00E0 to $1FAE and
   sets $1FB5 to 1 except for Volt Catfish. This requires a remembered
   origin. A standalone F8 visit to stage 09 has no such origin.
-  The host still needs a defined return policy for that case.
+  In that case the Sandbox restarts stage 09 at checkpoint 0.
+* The saved session carries the caller stage and its selector variant.
+  A return preserves the Buffalo power selection. An explicit open
+  Catfish or Crawfish gate is consumed on return. A new F8 selection
+  clears the caller. For an imported fortress start, $00E0 may supply
+  one of the three caller IDs. The route never stores a file path.
+* $00:F90A -> $00:F9B6 -> $08:CB73 dispatches the accompanying $19
+  actor. $08:CB85 uses assembly $B7 with the static selector at
+  $3F:E105. The 26 parts at $12:DFDD use graphics $D6 (22 tiles)
+  and palette program $01D4 ($0C:F348). See the transfers at $08:8A0A,
+  $08:8BCF and $08:8EC4. $08:CBC1 checks the lower deck at +27 (17 by 11
+  half-extents) before the upper housing at -39 (17 by 15). Player
+  feet rest on the deck with X's origin three pixels below the event.
+  The engine keeps the trigger and static structure on one sprite.
+  The original pooled allocation and vehicle contact still need review.
+
+Run LevelSmoke with a packaged X3/02, 05 or 06 file, checkpoint 0 and
+--vile-transport. The test places X at both ends, sets the encounter
+result directly and checks the sequence, camera, return checkpoint,
+inventory and closed entrance. Buffalo also serializes and restores the
+engine on the twelfth oscillation of the return trip. The fight and the
+transport are separate tests. The timed run between them is still open.
 
 ## Regeneration and validation
 
@@ -133,7 +157,7 @@ The lower corridor includes [Godkarmachine](../bosses/encounters/X3-Godkarmachin
 Doppler II stage 14 includes [Vile Mk-II](../bosses/encounters/X3-VileMkII.md)
 with both armor and pilot. Stage 11 includes [Volt Kurageil](../bosses/encounters/X3-VoltKurageil.md)
 in the flooded chamber. Stage 09
-includes the Kangaroo, pilot and exit to the escape corridor. The rest of the escape is pending.
+includes the Kangaroo, pilot, escape corridor and return transporter. The countdown is pending.
 Complete campaign event history and parity of all
 enemy, lighting, water and animation states remain separate work. No
 whole-movie parity is asserted by these tests.

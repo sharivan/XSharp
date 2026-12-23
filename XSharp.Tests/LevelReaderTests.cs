@@ -236,6 +236,35 @@ public class LevelReaderTests : IDisposable
     }
 
     [Theory]
+    [InlineData(2, StageVariant.CatfishDefeated, 1, StageVariant.CatfishDefeated)]
+    [InlineData(2, StageVariant.Original, 1, StageVariant.Original)]
+    [InlineData(5, StageVariant.VileAccessible, 0, StageVariant.Original)]
+    [InlineData(6, StageVariant.VileAccessible, 1, StageVariant.Original)]
+    [InlineData(6, StageVariant.Automatic, 1, StageVariant.Automatic)]
+    public void VileReturnRouteSurvivesSessionRestore(int stage, StageVariant variant, int checkpoint, StageVariant expected)
+    {
+        var manager = new XSharp.Engine.Games.LevelTestGameManager(LevelDefinition.FromFile("09.xlevel"));
+        manager.Context.VileOrigin = new((ushort)stage, variant);
+        var snapshot = manager.CaptureState();
+        manager.Context.VileOrigin = null;
+        manager.RestoreState(snapshot);
+        Assert.NotNull(manager.Context.VileOrigin);
+        Assert.Equal(stage, manager.Context.VileOrigin.Stage);
+        Assert.Equal(checkpoint, manager.Context.VileOrigin.Checkpoint);
+        Assert.Equal(expected, manager.Context.VileOrigin.ReturnVariant);
+    }
+
+    [Theory]
+    [InlineData(9, StageVariant.Automatic)]
+    [InlineData(5, StageVariant.CatfishDefeated)]
+    [InlineData(2, StageVariant.VileAccessible)]
+    public void RejectInvalidFortressOrigins(int stage, StageVariant variant)
+    {
+        var context = new XSharp.Engine.Games.SessionContext { VileOrigin = new((ushort)stage, variant) };
+        Assert.Throws<InvalidDataException>(context.Validate);
+    }
+
+    [Theory]
     [InlineData(true, 11)]
     [InlineData(false, 14)]
     public void FortressOutcomeSurvivesSessionRestoreAndExplicitRoutesWin(bool destroyed, int stage)

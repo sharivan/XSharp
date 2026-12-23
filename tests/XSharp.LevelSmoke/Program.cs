@@ -685,6 +685,8 @@ internal static class Program
                 return FlameStagSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--volt-kurageil"))
                 return VoltKurageilSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
+            if (args.Contains("--vile-transport"))
+                return VileTransportSmoke.Run(engine, file!);
             if (args.Contains("--vile-fortress"))
                 return VileFortressSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys, args.Contains("--destroy-vile"));
             if (args.Contains("--vile-mkii"))

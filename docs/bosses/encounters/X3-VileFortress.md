@@ -60,7 +60,8 @@ places X at the elevated passage and follows the crossing to the next
 room. --original-object-slots covers the slot allocator.
 
 This is encounter coverage through the first escape corridor. The
-complete timed escape, final transporter, repeat-visit dialogue flags,
+[return transporter](../../levels/native-stage-variants.md) has a separate
+round-trip test. The complete timed escape, repeat-visit dialogue flags,
 punch knockback, exact visual and sound timing and whole-scene movie
 parity remain open. The engine shares one boss controller between the
 vehicle and pilot, using separate visual entities during ejection and

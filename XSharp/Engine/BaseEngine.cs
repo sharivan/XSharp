@@ -2474,7 +2474,15 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         //Refresh presentation gain without advancing either audio clock twice.
         ApplyNativePauseMusicGain();
         AdvanceBusterChargeSound();
-        if (changeLevel)
+        // A transfer can replace the entire entity collection. Finish all
+        // controllers and removals on the old map before switching packages.
+        if (pendingTransport != null)
+        {
+            var transport = pendingTransport;
+            pendingTransport = null;
+            transport.Complete();
+        }
+        else if (changeLevel)
         {
             changeLevel = false;
             LoadLevel(levelToChange);
@@ -2725,11 +2733,24 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         ArgumentNullException.ThrowIfNull(definition);
         using var input = definition.OpenPackage();
         var package = LevelPackage.Read(input).ForStageVariant(definition.Variant, X3StoryProgress);
-        var prepared = new JsonLevelLoader(package);
-        prepared.ValidateCheckpoint(checkpoint);
-        var initialResources = prepared.ResourcesFor(checkpoint);
-        prepared = new JsonLevelLoader(package.ForResources(initialResources), package);
+        LoadPreparedPackage(definition, checkpoint, package, PrepareLevelPackage(package, checkpoint));
+    }
+
+    private static (JsonLevelLoader Loader, LevelResourceState Resources) PrepareLevelPackage(LevelPackage package, ushort checkpoint)
+    {
+        var loader = new JsonLevelLoader(package);
+        loader.ValidateCheckpoint(checkpoint);
+        var resources = loader.ResourcesFor(checkpoint);
+        return (new JsonLevelLoader(package.ForResources(resources), package), resources);
+    }
+
+    private void LoadPreparedPackage(Levels.LevelDefinition definition, ushort checkpoint, LevelPackage package,
+        (JsonLevelLoader Loader, LevelResourceState Resources) preparation, Games.VileReturnRoute? origin = null)
+    {
+        var (prepared, initialResources) = preparation;
         UnloadLevelLogic();
+        if (GameManager != null)
+            GameManager.Context.VileOrigin = origin;
         CurrentLevelDefinition = definition;
         CurrentLevelPackage = package;
         CurrentResourceState = initialResources;
@@ -2820,6 +2841,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public void LoadLevel(ushort level, ushort checkpoint = 0)
     {
+        pendingTransport = null;
         InvalidateCrystalHunterCaptures();
         customLevel?.ValidateCheckpoint(checkpoint);
         if (CurrentLevelPackage != null && customLevel != null)

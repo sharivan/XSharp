@@ -43,6 +43,15 @@ public static class X3VerticalLiftControl
     public static (Direction Side, int X, int Y) FortressContact(int dx, int dy, bool dash)
         => Resolve(dx, dy - (dy >= 0 ? 28 : -30), 32, 6, dash ? 8 : 14, 6);
 
+    // $08:CBC1 probes the floor first. On a floor hit it explicitly sets
+    // grounded and skips the upper housing ($06:D403, $06:D40D).
+    public static (Direction Side, int X, int Y) TransportContact(int dx, int dy, bool dash)
+    {
+        int height = dash ? 8 : 14;
+        var lower = Resolve(dx, dy - 27, 17, 6, height, 11);
+        return lower.Side != Direction.NONE ? lower : Resolve(dx, dy + 39, 17, 6, height, 15);
+    }
+
     private static (Direction Side, int X, int Y) Resolve(int dx, int dy, int halfWidth, int width, int height, int halfHeight = 8)
     {
         int gapX = halfWidth + width - System.Math.Abs(dx);

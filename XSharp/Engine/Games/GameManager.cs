@@ -39,6 +39,10 @@ public class SessionContext : IJsonOnDeserializing, IJsonOnDeserialized
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? VileDestroyed { get; set; }
 
+    // X3 $00E0. Store the stage number, never an external path from a save.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public VileReturnRoute? VileOrigin { get; set; }
+
     /// <summary>Host/test capacity override; zero keeps normal heart-tank progression.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int PlayerMaxHealthOverride { get; set; }
@@ -132,6 +136,8 @@ public class SessionContext : IJsonOnDeserializing, IJsonOnDeserialized
             ArmorEquipment?.Validate();
         }
         catch (ArgumentException error) { throw new InvalidDataException("Invalid armor equipment.", error); }
+        if (VileOrigin is { IsValid: false })
+            throw new InvalidDataException("Invalid Vile fortress return route.");
         if (PlayerMaxHealthOverride is < 0 or > 255 || HadoukenCapsuleVisits is < 0 or > 5 || Lives is < Consts.MIN_LIVES or > Consts.MAX_LIVES || CollectedItems == null || CollectedItems.Any(string.IsNullOrWhiteSpace) ||
             (Armor & ~(ArmorParts.Helmet | ArmorParts.Body | ArmorParts.Arms | ArmorParts.Legs)) != 0 ||
             (armor & ~(ArmorParts.Helmet | ArmorParts.Body | ArmorParts.Arms | ArmorParts.Legs)) != 0 ||

@@ -399,6 +399,9 @@ try {
                 'X3/08 0 drill-waying'
                 'X3/08 0 atareeter'
                 'X3/09 0 drill-waying'
+                'X3/02 0 vile-transport'
+                'X3/05 0 vile-transport'
+                'X3/06 0 vile-transport'
                 'X3/09 0 vile-fortress'
                 'X3/10 0 drill-waying'
                 'X3/07 0 hell-crusher'
@@ -420,6 +423,10 @@ try {
                 $level = Join-Path $repo "XSharp.LevelSandbox/Assets/Levels/$stage.xlevel"
                 $vileRoute = $option -eq 'escanail-vile'
                 if ($vileRoute) { $option = 'escanail' }
+                if ($option -eq 'vile-transport') {
+                    Invoke-PlayerStartupTest "vile-transport-$($stage.Split('/')[1])" (@($level, $checkpoint, "--$option") + $enemyAssets) @{ XSHARP_PLAYER = 'x3' }
+                    continue
+                }
                 if ($option -eq 'vile-fortress') {
                     $settings = @{ XSHARP_PLAYER = 'x3' }
                     $options = @($level, $checkpoint, "--$option") + $enemyAssets
