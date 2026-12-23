@@ -123,7 +123,22 @@ internal static class SandboxSelectionSmoke
         foreach (var level in catalog.Levels.Where(l => l.Game == OriginalGame.X3 &&
             (l.Variant != StageVariant.Automatic || l.Stage is 11 or 14)))
         {
-            SelectStage(owner, level.Game, level.Stage, 0, level.Variant);
+            ushort checkpoint = level.Stage == 10
+                ? (ushort)(level.Variant == StageVariant.BitAndByteDestroyed ? 3 : 2) : (ushort)0;
+            SelectStage(owner, level.Game, level.Stage, checkpoint, level.Variant);
+            if (level.Stage == 10)
+            {
+                Require(engine.CurrentCheckpoint?.Point == checkpoint, "Doppler I loaded the wrong boss corridor.");
+                UseDialog(owner, false, dialog =>
+                {
+                    var points = Control<ComboBox>(dialog, "checkpointBox");
+                    Require(points.Items.Cast<ushort>().SequenceEqual(new ushort[] { 0, 1, checkpoint }) &&
+                        points.SelectedItem is ushort point && point == checkpoint, "Doppler I checkpoint list or restored selection.");
+                    dialog.DialogResult = DialogResult.Cancel;
+                });
+                Require((engine.Boss?.GetType().Name == "PressDisposer") == (checkpoint == 3),
+                    "Doppler I did not dispatch the selected encounter.");
+            }
             Require(engine.CurrentStage == level.Stage && engine.CurrentStageVariant == level.Variant,
                 $"Failed to load {level.Label}.");
             if (level.Stage == 1)

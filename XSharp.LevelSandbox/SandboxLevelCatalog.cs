@@ -7,6 +7,12 @@ namespace XSharp.LevelSandbox;
 
 internal sealed record SandboxLevel(OriginalGame Game, ushort Stage, string Path, int CheckpointCount, string Label, StageVariant Variant = StageVariant.Automatic)
 {
+    // The two doors in Doppler I are one screen apart vertically. Keep the
+    // original checkpoint IDs even when the list skips the lower corridor.
+    public bool HasCheckpoint(int point) => point >= 0 && point < CheckpointCount &&
+        (Game != OriginalGame.X3 || Stage != 10 || (Variant, point) is not
+            ((StageVariant.Original, 3) or (StageVariant.BitAndByteDestroyed, 2)));
+
     public override string ToString()
     {
         return Label;

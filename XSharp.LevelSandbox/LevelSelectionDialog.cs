@@ -31,7 +31,7 @@ internal partial class LevelSelectionDialog : Form
         if (current != null)
         {
             levelBox.SelectedItem = current;
-            if (checkpoint < checkpointBox.Items.Count)
+            if (checkpointBox.Items.Contains(checkpoint))
                 checkpointBox.SelectedItem = checkpoint;
         }
     }
@@ -73,7 +73,8 @@ internal partial class LevelSelectionDialog : Form
             return;
         }
         for (int point = 0; point < level.CheckpointCount; point++)
-            checkpointBox.Items.Add((ushort) point);
+            if (level.HasCheckpoint(point))
+                checkpointBox.Items.Add((ushort) point);
         checkpointBox.SelectedIndex = 0;
     }
 

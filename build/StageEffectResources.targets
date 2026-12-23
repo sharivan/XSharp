@@ -18,7 +18,41 @@
         using (var data = new MemoryStream())
         {
             Func<int,int> word = a => BitConverter.ToUInt16(rom, offset(a));
-            if (Game == "X1" || Game == "ThunderSlimer")
+            Action<int,byte[]> decompress = (cursor, tiles) =>
+            {
+                int pos = 0;
+                while (pos < tiles.Length)
+                {
+                    int mask = rom[cursor++];
+                    for (int bit = 7; bit >= 0 && pos < tiles.Length; bit--)
+                    {
+                        if ((mask & (1 << bit)) == 0)
+                        {
+                            tiles[pos++] = rom[cursor++];
+                            continue;
+                        }
+                        int first = rom[cursor++], length = first >> 2, distance = ((first & 3) << 8) | rom[cursor++];
+                        if (length == 0 || distance == 0 || distance > pos || pos + length > tiles.Length)
+                            throw new InvalidDataException("Invalid stage effect graphics back-reference.");
+                        for (int i = 0; i < length; i++, pos++) tiles[pos] = tiles[pos - distance];
+                    }
+                }
+            };
+            if (Game == "PressFlood")
+            {
+                // $13:D1ED loads palette $54, stage 10 transfer 1 and map program $70.
+                int palette = 0x060000 | word(0x068180 + 0x54);
+                data.Write(rom, offset(0x0C0000 | word(palette + 1)), 32);
+                int stage = 0x06A085 + word(0x06A085 + 2 * 10);
+                int block = 0x06A085 + word(stage + 2);
+                data.Write(rom, offset(pointer(block + 4)), word(block));
+                int program = 0x060000 | word(0x06F3C3 + 0x70);
+                int entry = 0x06F730 + 5 * rom[offset(program)];
+                var map = new byte[word(entry)];
+                decompress(offset(pointer(entry + 2)), map);
+                data.Write(map, 0, map.Length);
+            }
+            else if (Game == "X1" || Game == "ThunderSlimer")
             {
                 // $86:B30D and $86:B320 bind gfx $73 to palette $014E.
                 // Object tile set 2 replaces the corridor bank with gfx $5C.
@@ -67,43 +101,32 @@
             {
                 // GFX $3A (X2), $3F and $62 (X3) use compressed 4bpp tiles.
                 bool fortress = Game == "VileLift";
-                bool lift = Game == "X3" || fortress;
-                int palette = fortress ? 0x11A : 0x9C;
-                int gfx = fortress ? 0x62 : 0x3F;
+                bool press = Game == "PressDisposer";
+                bool lift = Game == "X3" || fortress || press;
+                int palette = press ? 0x152 : fortress ? 0x11A : 0x9C;
+                int gfx = press ? 0xAD : fortress ? 0x62 : 0x3F;
                 int program = 0x060000 | word(lift ? 0x068180 + palette : 0x06817A + 0x9A);
                 int colors = (lift ? 0x0C0000 : 0x050000) | word(program + 1);
-                data.Write(rom, offset(colors), 32);
+                data.Write(rom, offset(colors), press ? 64 : 32);
 
                 int cursor = offset(pointer((lift ? 0x06F730 + 5 * gfx : 0x06FB21) + 2));
-                var tiles = new byte[fortress ? 1024 : lift ? 928 : 256];
-                int pos = 0;
-                while (pos < tiles.Length)
-                {
-                    int mask = rom[cursor++];
-                    for (int bit = 7; bit >= 0 && pos < tiles.Length; bit--)
-                    {
-                        if ((mask & (1 << bit)) == 0)
-                        {
-                            tiles[pos++] = rom[cursor++];
-                            continue;
-                        }
-                        int first = rom[cursor++], length = first >> 2, distance = ((first & 3) << 8) | rom[cursor++];
-                        if (length == 0 || distance == 0 || distance > pos || pos + length > tiles.Length)
-                            throw new InvalidDataException("Invalid stage effect graphics back-reference.");
-                        for (int i = 0; i < length; i++, pos++) tiles[pos] = tiles[pos - distance];
-                    }
-                }
+                var tiles = new byte[press ? 149 * 32 : fortress ? 1024 : lift ? 928 : 256];
+                decompress(cursor, tiles);
                 data.Write(tiles, 0, tiles.Length);
-                int table = pointer(0x0D8000 + 3 * (fortress ? 0x72 : lift ? 0x41 : 0x3B));
-                for (int i = 0; i < (fortress ? 4 : lift ? 9 : 3); i++)
+                int table = pointer(0x0D8000 + 3 * (press ? 0x85 : fortress ? 0x72 : lift ? 0x41 : 0x3B));
+                for (int i = 0; i < (press ? 54 : fortress ? 4 : lift ? 9 : 3); i++)
                 {
                     int at = offset(pointer(table + 3 * i));
                     data.Write(rom, at, 1 + rom[at] * 4);
                 }
+                if (press)
+                    data.Write(rom, offset(0x3FA765), 0x11F);
             }
             var payload = data.ToArray();
             string expected = Game == "X1" ? "A64CA825E11E554DDFA4FC334F835FD16A9FBD4A3FBA0BE53DF19723218EF78E"
                 : Game == "ThunderSlimer" ? "C4D3E2C79C8D39530CD3E79200F547407D6115C75E3FED31F0D3D8D0AC962838"
+                : Game == "PressFlood" ? "F12FC372AC05DCD071F8034992679770940ABD651796086A2F1D28CBF0D3BB93"
+                : Game == "PressDisposer" ? "6F3422B2E700A24C0F8FC458499EC8C77E113DE68DA52194A27B8F3D70AC19B3"
                 : Game == "VileLift" ? "7911E6C83E00B06885176F2553E6CBF4BE2FB1ED04BFEB880D66CE67066FCA91"
                 : Game == "X3"
                 ? "619A0BE73E2270FD246E8DE1A16F56C9849F25A554A190F1DE20301016A21F9C"
@@ -120,6 +143,8 @@
   <ItemGroup>
     <StageEffectGame Update="ThunderSlimer" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx" Object="ThunderSlimer" Package="X1" />
     <StageEffectGame Update="X1" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx" Object="ElectricDischarge" Package="X1" />
+    <StageEffectGame Update="PressFlood" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="PressFlood" Package="X3" />
+    <StageEffectGame Update="PressDisposer" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="PressDisposer" Package="X3" />
     <StageEffectGame Update="VileLift" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="VileLift" />
     <StageEffectGame Update="X2" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="MagneticScrap" />
     <StageEffectGame Update="X3" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="VerticalLift" />

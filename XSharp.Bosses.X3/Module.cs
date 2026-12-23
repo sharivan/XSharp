@@ -7,6 +7,11 @@ public sealed class X3BossesModule : IGameContentModule
     public string Id => "XSharp.Bosses.X3";
     public void Register(EnemyContentRegistry registry)
     {
+        registry.Register(OriginalGame.X3, PressDisposerControl.Event, (engine, variant, origin) =>
+        {
+            if (variant != 0 || engine.CurrentStage != 10) return null;
+            return engine.CreateBoss<PressDisposer>(origin)?.Target;
+        }, typeof(PressDisposer));
         registry.Register(OriginalGame.X3, 0x52, (engine, variant, origin) =>
         {
             // Only the stage encounter owns the exit door. The fortress event

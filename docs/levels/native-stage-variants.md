@@ -2,7 +2,8 @@
 
 F8 lists 51 choices for the 41 packaged stages. Select the ordinary row
 to force the base route, or the adjacent row naming the progression
-condition to force the alternative. Both use the same checkpoints. Doppler
+condition to force the alternative. Doppler I offers checkpoints 0 and 1
+in both versions, 2 for the lower corridor, and 3 for the upper corridor. Doppler
 II has two actual event stages, so it retains two files and two IDs. The
 selector displays 14 next to 11. Switching routes leaves inventory,
 ammunition and the chosen player profile alone.
@@ -59,7 +60,8 @@ managed tests compare changed cells, both routes, saved references,
 original graphics bytes, lift contact and state transitions. The Windows
 selector smoke covers F8 loading with the installed packages.
 
-Route selection and placement gating do not supply missing boss controllers.
-The Doppler fights, complete campaign event history, and parity of all
+The upper corridor includes the [Press Disposer encounter](../bosses/encounters/X3-PressDisposer.md).
+Godkarmachine and the two Doppler II fights still need encounter controllers.
+Complete campaign event history and parity of all
 enemy, lighting, water and animation states remain separate work. No
 whole-movie parity is asserted by these tests.

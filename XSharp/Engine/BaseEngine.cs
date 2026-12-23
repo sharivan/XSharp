@@ -3414,15 +3414,19 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 var blend = ActiveLayerBlend();
                 bool blendBackground = background && blend?.BlendUpperBackground == true;
                 bool priorityBackground = blend == null && scroll?.UpperBackgroundOverActors == true;
+                bool middleBackground = background && blend == null && !priorityBackground &&
+                    scroll?.UpperBackgroundOverTerrain == true;
                 if (background)
                 {
                     RenderParallaxPlanes();
                     World.RenderBackground(0, scroll);
-                    if (!blendBackground && !priorityBackground) World.RenderBackground(1, scroll);
+                    if (!blendBackground && !priorityBackground && !middleBackground) World.RenderBackground(1, scroll);
                 }
 
                 if (lower && !blendBackground)
                     RenderScrolledForeground(0);
+                if (middleBackground)
+                    World.RenderBackground(1, scroll);
 
                 if (blendBackground)
                 {

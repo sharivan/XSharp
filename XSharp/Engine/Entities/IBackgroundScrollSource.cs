@@ -6,6 +6,7 @@ public interface IBackgroundScrollSource
 {
     bool ControlsBackground { get; }
     bool BackgroundVisible => true;
+    bool UpperBackgroundOverTerrain => false;
     bool UpperBackgroundOverActors => false;
     XSharp.Graphics.Color? BackdropColor => null;
     Vector BackgroundCameraPosition { get; }
