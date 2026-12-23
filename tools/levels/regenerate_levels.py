@@ -75,7 +75,30 @@ def validate_foreground_variants(entries, game, stage):
             raise ValueError(f"{game}/{stage:02} missing or changed foreground variant")
 
 
+def validate_doppler_ii(native, entities, stage):
+    # Both maps have a door at the same point, but $07's high subtype bit
+    # switches it from the final entrance to an intermediate passage.
+    doors = sorted((e["x"], e["y"], bool(e["subtype"] & 0x80))
+                   for e in native if e["type"] == 0 and e["id"] == 7)
+    exported = sorted((float(p["origin"]["x"]), float(p["origin"]["y"]), p.get("secondDoor", False))
+                      for p in (e["Properties"] for e in entities if e["ClassName"] == "boss_door"))
+    if exported != doors or sum(final for _, _, final in doors) != 1:
+        raise ValueError(f"Doppler II door mismatch in X3/{stage}")
+
+    # $49 is the separate fortress encounter, not Doppler II's $63.
+    bosses = {0x49, 0x4A, 0x63}
+    records = [(e["id"], e["x"], e["y"]) for e in native if e["type"] == 3 and e["id"] in bosses]
+    actors = [(p["id"], float(p["origin"]["x"]), float(p["origin"]["y"]))
+              for p in (e["Properties"] for e in entities if e["ClassName"] == "original_object")
+              if p["id"] in bosses]
+    expected = 0x4A if stage == 11 else 0x63
+    if records != actors or len(records) != 1 or records[0][0] != expected:
+        raise ValueError(f"Doppler II encounter mismatch in X3/{stage}")
+
+
 def validate_marker_order(native, entities, game, stage):
+    if game == "X3" and stage in (11, 14):
+        validate_doppler_ii(native, entities, stage)
     # The scanner reserves type 2 slots in row order, even at identical coordinates.
     classes = {0: "trigger_camera_lock", 11: "trigger_checkpoint"}
     if game == "X3":

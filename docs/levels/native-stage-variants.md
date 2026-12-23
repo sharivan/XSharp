@@ -51,6 +51,24 @@ supplied X3 graphics $62, palette $011A, assembly $72 and four OBJ poses.
 The extra effect $16 and exact frame timing of the complete encounter
 still need comparison with a live reference.
 
+## Vile and Doppler II
+
+The X3 USA event stream uses type 0, ID $07 and bit 7 of the subtype
+for the boss entrance. In both Doppler II versions the first shared
+corridor ends at (4344, 359). Stage 11 has $84 there and starts the
+Volt Kurageil encounter ($4A at 4384, 384, dispatch $3C:B5FD).
+Stage 14 has $04 there. Its $84 door is at (4856, 679) and the room
+contains $63 at (5024, 640), dispatch $05:AB30. The two layout
+dimensions alone cannot distinguish the stages.
+
+Do not substitute Vile Stage's $49 ($07:9474) for $63. At $07:975C the
+former allocates a separate $61 with subtype 0, which switches to subtype
+2 at $05:A446. Doppler II instead changes its own slot to $61 at $05:B00E
+with subtype 2 at $05:B017. The shared dispatch at $05:A2D2 selects
+$05:A44C for this phase and checks the stage ID at $05:A47D. The stage
+9 and 14 introductions also request different messages ($1A and $1C).
+These are static dispatch findings for implementing the fights.
+
 ## Regeneration and validation
 
 Run `python tools/levels/regenerate_levels.py` to regenerate packages and

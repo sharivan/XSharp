@@ -19,6 +19,27 @@ MUSIC_TABLES = {
 
 
 class RegenerationTests(unittest.TestCase):
+    def test_doppler_ii_uses_the_right_encounter_and_final_door_after_regeneration(self):
+        root = tool.ROOT / "XSharp.LevelSandbox/Assets/Levels/X3"
+        for stage, event_id, door_x in [(11, 0x4A, 4344), (14, 0x63, 4856)]:
+            with self.subTest(stage=stage), zipfile.ZipFile(root / f"{stage}.xlevel") as archive:
+                entries = {name: archive.read(name) for name in archive.namelist()}
+                tool.validate_identity(entries, "X3", stage)
+                entities = json.loads(entries["entities/entities.json"])
+                door = next(e["Properties"] for e in entities if e["ClassName"] == "boss_door"
+                            and int(e["Properties"]["origin"]["x"]) == door_x)
+                door["secondDoor"] = False
+                entries["entities/entities.json"] = json.dumps(entities)
+                with self.assertRaisesRegex(ValueError, "Doppler II"):
+                    tool.validate_identity(entries, "X3", stage)
+                door["secondDoor"] = True
+                event = next(e["Properties"] for e in entities if e["ClassName"] == "original_object"
+                             and e["Properties"]["id"] == event_id)
+                event["id"] = 0x49  # Vile's separate fortress encounter
+                entries["entities/entities.json"] = json.dumps(entities)
+                with self.assertRaisesRegex(ValueError, "Doppler II"):
+                    tool.validate_identity(entries, "X3", stage)
+
     def test_x3_ride_armor_stations_keep_camera_events_separate_from_decks(self):
         root = tool.ROOT / "XSharp.LevelSandbox/Assets/Levels/X3"
         placements = []
