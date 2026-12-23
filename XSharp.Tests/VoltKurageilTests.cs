@@ -11,13 +11,14 @@ namespace XSharp.Tests;
 
 public sealed class VoltKurageilTests
 {
-    private static readonly byte[] Packet = Load();
+    private static readonly byte[] Bank = Load();
+    private static readonly byte[] Packet = Bank[^0x480..];
     private static byte[] Load()
     {
         using var source = typeof(VoltKurageilTests).Assembly.GetManifestResourceStream("Objects/X3/VoltKurageil.bin")!;
         using var buffer = new MemoryStream();
         source.CopyTo(buffer);
-        return buffer.ToArray()[^(0x18C + 0x2F4)..];
+        return buffer.ToArray();
     }
 
     private static int Read(int address, bool single)
@@ -137,6 +138,76 @@ public sealed class VoltKurageilTests
             }
             return result;
         }
+    }
+
+    [Fact]
+    public void BackgroundAnchorAndAllSixPixelBuffersMatchIndependentRomDecode()
+    {
+        using var reader = new BinaryReader(new MemoryStream(Bank));
+        reader.BaseStream.Position = Bank.Length - 0x480 - 2048 - 4800 - 32;
+        var colors = Engine.NativeObjectArt.ReadColors(reader);
+        var tiles = reader.ReadBytes(4800);
+        var pages = VoltKurageilControl.BackgroundPages(reader.ReadBytes(2048), Packet.AsSpan(0x18C));
+        string[] expected =
+        [
+            "a6177297dc721cabba4ae8ca75bab0cd93b6a054453264b201981a955e1907d1",
+            "0bbd022484724758d4164c08bb796a9869bf208a9ab95456650157395648a323",
+            "91feb9a0419ed35eefc3c6253be74c64325c1bca29bf070763267f8cea7abd41",
+            "6c43734df9d3d5fff5bc71fa808026d0614552d3b0b6ed200592ccfd2af6a469",
+            "f5c67ef611ab0f5e565063af3dd52a35f4cb544e65425347bdf234a0194631b7",
+            "978fd19ecfde4c72e802d971494e254df7f3b060872d6479b51ffc0620e90959"
+        ];
+        Assert.Equal(expected.Length, pages.Length);
+        for (int i = 0; i < pages.Length; i++)
+        {
+            var frame = Engine.NativeObjectArt.ReadBackgroundPage(pages[i], colors, tiles, 0x1AD, 128, 107);
+            Assert.Equal((64, 43, 128, 144), (frame.X, frame.Y, frame.Width, frame.Height));
+            var pixels = System.Runtime.InteropServices.MemoryMarshal.AsBytes(frame.Pixels.AsSpan());
+            Assert.Equal(expected[i], Convert.ToHexStringLower(SHA256.HashData(pixels)));
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void LowerShotReversesOnImpactAndSignalsAfterFortyMoreUpdates(bool right)
+    {
+        var shot = new KurageilShotControl();
+        shot.Start(KurageilShot.Returning, right, new(256, 308), 0, right ? 8 : 24);
+        var start = shot.Origin;
+        for (int i = 1; i <= 15; i++) shot.Advance(default, 0, _ => i == 15);
+        Assert.Equal(start + (right ? 60 : -60, 0), shot.Origin);
+        for (int i = 0; i < 15; i++) shot.Advance(default, 0, _ => false);
+        Assert.Equal(start, shot.Origin);
+        Assert.Equal(40, shot.Timer);
+        for (int i = 0; i < 40; i++)
+        {
+            Assert.False(shot.Done);
+            shot.Advance(default, 0, _ => false);
+        }
+        Assert.True(shot.Done);
+        Assert.Equal(start + (right ? -30 : 30, -10), shot.Origin);
+    }
+
+    [Fact]
+    public void SpiralDelaysAndMissileSteersOneSectorEveryFourthUpdate()
+    {
+        var shot = new KurageilShotControl();
+        shot.Start(KurageilShot.Spiral, true, new(293, 261), 2, 8);
+        for (int i = 0; i < 48; i++) shot.Advance(default, 0, _ => false);
+        Assert.Equal(new Vector(309, 253), shot.Origin);
+        shot.Advance(default, 0, _ => false);
+        Assert.Equal(new Vector(310, 253), shot.Origin);
+        Assert.Equal(25, shot.Angle);
+        shot = new();
+        shot.Start(KurageilShot.Homing, false, new(256, 354), 5, 0);
+        Assert.Equal(new Vector(244, 344), shot.Origin);
+        for (byte i = 1; i <= 3; i++) shot.Advance(new(512, 344), i, _ => false);
+        Assert.Equal(26, shot.Angle);
+        shot.Advance(new(512, 344), 4, _ => false);
+        Assert.Equal(27, shot.Angle);
+        shot.Advance(default, 5, _ => true);
+        Assert.True(shot.Done);
     }
 
     private sealed class SourceFactAttribute : FactAttribute

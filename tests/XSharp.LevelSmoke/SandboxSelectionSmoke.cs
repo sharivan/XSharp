@@ -141,6 +141,8 @@ internal static class SandboxSelectionSmoke
             }
             Require(engine.CurrentStage == (level.Variant == StageVariant.VileAlive ? 14 : level.Stage) && engine.CurrentStageVariant == level.Variant,
                 $"Failed to load {level.Label}.");
+            if (level.Stage == 11 && level.Variant == StageVariant.Original)
+                Require(engine.Boss?.GetType().Name == "VoltKurageil", "Doppler II should register the underwater boss.");
             if (level.Variant == StageVariant.VileAlive)
                 Require(engine.Boss?.GetType().Name == "VileMkII", "Doppler II should register Vile on the live route.");
             if (level.Stage == 1)

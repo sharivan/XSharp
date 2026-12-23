@@ -128,7 +128,8 @@ public sealed class X3BossSnapshotTests
         Assert.Contains(typeof(PressDisposer), actors);
         Assert.Contains(typeof(Godkarmachine), actors);
         Assert.Contains(typeof(VileMkII), actors);
-        Assert.Equal(11, actors.Length);
+        Assert.Contains(typeof(VoltKurageil), actors);
+        Assert.Equal(12, actors.Length);
         foreach (var type in actors)
             Assert.Equal(XSharp.Engine.Content.OriginalGame.X3, XSharp.Engine.Entities.Enemies.Enemy.GetDefaultSoundGame(type));
 

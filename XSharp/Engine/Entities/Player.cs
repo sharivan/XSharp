@@ -4236,7 +4236,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     }
 
     internal Vector DoorMotion { get; set; }
-    private bool HoldDoorLanding => !CrossingBossDoor && doorFloorReached && InputLocked && Engine.BossIntroducing;
+    // A boss may explicitly take over movement after the door closes.
+    private bool HoldDoorLanding => !CrossingBossDoor && !ScriptedWalking && doorFloorReached && InputLocked && Engine.BossIntroducing;
     private bool resumeDoorIdle;
 
     internal void AdvanceRoomDoorCrossing(bool horizontalMotion)

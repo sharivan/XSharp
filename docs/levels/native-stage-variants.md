@@ -100,7 +100,8 @@ selector smoke covers F8 loading with the installed packages.
 The upper corridor includes the [Press Disposer encounter](../bosses/encounters/X3-PressDisposer.md).
 The lower corridor includes [Godkarmachine](../bosses/encounters/X3-Godkarmachine.md).
 Doppler II stage 14 includes [Vile Mk-II](../bosses/encounters/X3-VileMkII.md)
-with both armor and pilot. Stage 11 still needs Volt Kurageil. Stage 09
+with both armor and pilot. Stage 11 includes [Volt Kurageil](../bosses/encounters/X3-VoltKurageil.md)
+in the flooded chamber. Stage 09
 has its own vehicle and escape sequence, separate from the stage 14 boss.
 Complete campaign event history and parity of all
 enemy, lighting, water and animation states remain separate work. No

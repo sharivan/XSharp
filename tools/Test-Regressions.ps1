@@ -407,6 +407,8 @@ try {
                 'X3/11 0 mine-tortoise'
                 'X3/11 0 escanail'
                 'X3/11 0 escanail-vile'
+                'X3/11 2 volt-kurageil'
+                'X3/11 2 vile-mkii'
                 'X2/00 0 slidame-encounter'
                 'X2/09 0 slidame-encounter'
                 'X3/05 0 trapper-native-audio'
@@ -417,14 +419,14 @@ try {
                 $level = Join-Path $repo "XSharp.LevelSandbox/Assets/Levels/$stage.xlevel"
                 $vileRoute = $option -eq 'escanail-vile'
                 if ($vileRoute) { $option = 'escanail' }
-                if ($option -in 'player-water','mine-cart','drill-waying','hell-crusher','rolling-rocks','rhino-rocks','room-doors','disk-boy','hanged-reploid','hanged-head','current-field','terrain-blocks','de-voux','helit','earth-commander','blady','caterkiller','atareeter','escanail','mine-tortoise','mud-pourer','drimole-w','ganseki-carrier','ganseki-mine','wild-tank','wind-turbine','ride-armor-module','chimera','ride-armor-station') {
+                if ($option -in 'player-water','mine-cart','drill-waying','hell-crusher','rolling-rocks','rhino-rocks','room-doors','disk-boy','hanged-reploid','hanged-head','current-field','terrain-blocks','de-voux','helit','earth-commander','blady','caterkiller','atareeter','escanail','volt-kurageil','vile-mkii','mine-tortoise','mud-pourer','drimole-w','ganseki-carrier','ganseki-mine','wild-tank','wind-turbine','ride-armor-module','chimera','ride-armor-station') {
                     $options = @($level, $checkpoint, "--$option") + $enemyAssets
                     $name = "enemy-$($stage.Replace('/','-'))-$option"
                     if ($vileRoute) { $options += '--vile-alive'; $name += '-vile' }
                     $actorSettings = @{ XSHARP_PLAYER = $env:XSHARP_BUSTER }
                     if ($option -eq 'rhino-rocks') { $actorSettings.XSHARP_WEAPONS = 'x3' }
                     Invoke-PlayerStartupTest $name $options $actorSettings
-                    if ($option -in 'mine-cart','drill-waying','hell-crusher','rolling-rocks','rhino-rocks','terrain-blocks','de-voux','helit','earth-commander','blady','caterkiller','atareeter','escanail','mine-tortoise','mud-pourer','drimole-w','ganseki-carrier','ganseki-mine','wild-tank','wind-turbine','current-field','ride-armor-module','chimera','ride-armor-station') {
+                    if ($option -in 'mine-cart','drill-waying','hell-crusher','rolling-rocks','rhino-rocks','terrain-blocks','de-voux','helit','earth-commander','blady','caterkiller','atareeter','escanail','volt-kurageil','vile-mkii','mine-tortoise','mud-pourer','drimole-w','ganseki-carrier','ganseki-mine','wild-tank','wind-turbine','current-field','ride-armor-module','chimera','ride-armor-station') {
                         Invoke-PlayerStartupTest "$name-slots" ($options + '--original-object-slots') $actorSettings
                     }
                     if ($stage -eq 'X2/00') {

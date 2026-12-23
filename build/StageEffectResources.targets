@@ -114,6 +114,18 @@
                     int at = offset(pointer(table + i * 3));
                     data.Write(rom, at, 1 + rom[at] * 4);
                 }
+                // $3C:B6AC loads BG2 program $D8 over the stage 11 tile bank.
+                // Palette 7 at checkpoint 2 is the same row as the port OBJ.
+                data.Write(rom, offset(0x0C0000 | word(program + 1)), 32);
+                int room = 0x060000 | word(0x06F3C3 + 4 + 2 * 11);
+                var graphics = new byte[word(room + 1)];
+                decompress(offset(pointer(0x06F730 + 5 * rom[offset(room)] + 2)), graphics);
+                int firstTile = (word(room + 3) & 0x7FFF) - 0x1000;
+                data.Write(graphics, (0x1AD - firstTile / 16) * 32, 150 * 32);
+                int mapProgram = 0x060000 | word(0x06F3C3 + 0xD8);
+                var page = new byte[word(mapProgram + 1)];
+                decompress(offset(pointer(0x06F730 + 5 * rom[offset(mapProgram)] + 2)), page);
+                data.Write(page, 0, page.Length);
                 data.Write(rom, offset(pointer(0x3F8000 + 3 * 0xA0)), 0x18C);
                 // Ten variable-length BG2 writes for opening and closing the ports.
                 data.Write(rom, offset(0x06C984), 0x2F4);
@@ -205,7 +217,7 @@
             var payload = data.ToArray();
             string expected = Game == "X1" ? "A64CA825E11E554DDFA4FC334F835FD16A9FBD4A3FBA0BE53DF19723218EF78E"
                 : Game == "ThunderSlimer" ? "C4D3E2C79C8D39530CD3E79200F547407D6115C75E3FED31F0D3D8D0AC962838"
-                : Game == "VoltKurageil" ? "76599CAC3C691A5DC4EFE853D9EF80EC5A82EB2B70E05FE79A7466457355928E"
+                : Game == "VoltKurageil" ? "388A621B9514BA12745D13AA81E70CFC55D1FEBADDB07879950C38088093C1FD"
                 : Game == "VileArmor" ? "0E918E3CCD74C30DCE17DEE3132195147A9B897EBAF8A752E03B3DA349CBD197"
                 : Game == "VilePilot" ? "69D61E652375BC5291C558073471E313D9ABD1D165C83824600AD1F0AE86A5B1"
                 : Game == "BitAndByte" ? "4F82E34C5ACE1B1B8245EFB258C27CB7710B9E7988DCC0525D97955BEDB15B7D"

@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using XSharp.Enemies.Common.Native;
 using XSharp.Math.Fixed.Geometry;
 
@@ -24,6 +25,35 @@ public sealed class VoltKurageilControl
     public int Timer { get; private set; }
     public int Frame => animation.Frame;
     public bool Fighting => Phase is >= KurageilPhase.Tracking and < KurageilPhase.Defeated;
+
+    // $3C:BE48 copies runs of VRAM words. Every close must undo the
+    // corresponding open exactly, so the five ports can share the idle page.
+    public static ushort[][] BackgroundPages(ReadOnlySpan<byte> page, ReadOnlySpan<byte> table)
+    {
+        var pages = new ushort[6][];
+        pages[0] = new ushort[1024];
+        for (int i = 0; i < 1024; i++)
+            pages[0][i] = BinaryPrimitives.ReadUInt16LittleEndian(page[(i * 2)..]);
+        for (int patch = 0; patch < 10; patch++)
+        {
+            var cells = (ushort[])pages[patch < 5 ? 0 : patch - 4].Clone();
+            int p = BinaryPrimitives.ReadUInt16LittleEndian(table[(2 * patch)..]) - 0xC984;
+            while (table[p] != 0)
+            {
+                int count = table[p++];
+                int first = BinaryPrimitives.ReadUInt16LittleEndian(table[p..]) - 0x5800;
+                if ((count & 1) != 0 || first < 0 || first + count / 2 > cells.Length)
+                    throw new InvalidDataException("Invalid Kurageil port transfer.");
+                p += 2;
+                for (int j = 0; j < count / 2; j++, p += 2)
+                    cells[first + j] = BinaryPrimitives.ReadUInt16LittleEndian(table[p..]);
+            }
+            if (patch < 5) pages[patch + 1] = cells;
+            else if (!cells.AsSpan().SequenceEqual(pages[0]))
+                throw new InvalidDataException("Kurageil closing transfer did not restore BG2.");
+        }
+        return pages;
+    }
 
     public static int Damage(int column)
     {

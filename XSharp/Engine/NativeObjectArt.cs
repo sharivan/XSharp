@@ -8,6 +8,43 @@ internal static class NativeObjectArt
     internal sealed record Frame(int X, int Y, int Width, int Height, int[] Pixels);
     internal sealed record Group(string Name, Frame[] Frames);
 
+    internal static Frame ReadBackgroundPage(ReadOnlySpan<ushort> page, int[] colors, byte[] tiles,
+        int firstTile, int anchorX, int anchorY)
+    {
+        if (page.Length != 1024) throw new InvalidDataException("Expected a 32 by 32 background page.");
+        int left = 32, top = 32, right = 0, bottom = 0;
+        for (int cell = 0; cell < page.Length; cell++)
+        {
+            if (page[cell] == 0) continue;
+            int x = cell % 32, y = cell / 32;
+            left = System.Math.Min(left, x);
+            top = System.Math.Min(top, y);
+            right = System.Math.Max(right, x + 1);
+            bottom = System.Math.Max(bottom, y + 1);
+        }
+        if (left >= right) throw new InvalidDataException("Empty background page.");
+        int width = (right - left) * 8, height = (bottom - top) * 8;
+        var pixels = new int[width * height];
+        for (int row = top; row < bottom; row++)
+        for (int col = left; col < right; col++)
+        {
+            int word = page[row * 32 + col];
+            if (word == 0) continue;
+            int tile = (word & 1023) - firstTile;
+            if ((uint)tile >= tiles.Length / 32) throw new InvalidDataException("Missing background tile.");
+            for (int y = 0; y < 8; y++)
+            for (int x = 0; x < 8; x++)
+            {
+                int pos = tile * 32 + 2 * ((word & 0x8000) == 0 ? y : 7 - y);
+                int shift = (word & 0x4000) == 0 ? 7 - x : x;
+                int index = (tiles[pos] >> shift & 1) | (tiles[pos + 1] >> shift & 1) << 1 |
+                    (tiles[pos + 16] >> shift & 1) << 2 | (tiles[pos + 17] >> shift & 1) << 3;
+                if (index != 0) pixels[((row - top) * 8 + y) * width + (col - left) * 8 + x] = colors[index];
+            }
+        }
+        return new(anchorX - left * 8, anchorY - top * 8, width, height, pixels);
+    }
+
     internal static int[] ReadColors(BinaryReader reader)
     {
         var colors = new int[16];

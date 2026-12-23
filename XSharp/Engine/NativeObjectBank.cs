@@ -36,6 +36,21 @@ public abstract partial class BaseEngine
             new("Original", [new(0, 0, 256, 8 * rows, pixels)]));
     }
 
+    // Single-palette 4bpp background pages with a movable world anchor.
+    // Trim transparent margins without shifting the original scroll origin.
+    public void PrecacheBackgroundPages(string sheet, byte[] data, int firstTile, int tileCount,
+        ushort[][] pages, int anchorX, int anchorY)
+    {
+        if (GetSpriteSheetByName(sheet) != null) return;
+        using var reader = new BinaryReader(new MemoryStream(data, false));
+        var colors = NativeObjectArt.ReadColors(reader);
+        var tiles = reader.ReadBytes(checked(tileCount * 32));
+        var frames = new NativeObjectArt.Frame[pages.Length];
+        for (int i = 0; i < pages.Length; i++)
+            frames[i] = NativeObjectArt.ReadBackgroundPage(pages[i], colors, tiles, firstTile, anchorX, anchorY);
+        UploadObjectGroup(CreateSpriteSheet(sheet, true, true), new("Original", frames));
+    }
+
     // Contiguous OBJ transfers followed by one shared assembly directory.
     // The caller owns the animation data following the last assembly.
     public byte[] PrecacheObjectBank(string path, string[] sheetNames, int tileCount, int poseCount, int scriptLength,

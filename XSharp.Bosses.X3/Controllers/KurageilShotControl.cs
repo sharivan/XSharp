@@ -1,0 +1,121 @@
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Bosses.X3;
+
+/// <summary>Projectile $1A at $08:CC01. Velocity uses world Y (positive down).</summary>
+[XSharp.Serialization.Serializable]
+public sealed class KurageilShotControl
+{
+    public KurageilShot Kind { get; private set; }
+    public Vector Origin { get; private set; }
+    public Vector Velocity { get; private set; }
+    public int Angle { get; private set; }
+    public int Pose { get; private set; }
+    public bool Done { get; private set; }
+    public int Timer { get; private set; }
+    private int flight, turn, interval;
+    private bool returning, right;
+    private FixedSingle startX;
+
+    public void Start(KurageilShot kind, bool rightPort, Vector origin, int index, int aim)
+    {
+        Kind = kind;
+        right = rightPort;
+        switch (kind)
+        {
+            case KurageilShot.Homing:
+                // $06:D435..D458. The bottom port counts from five to zero.
+                ReadOnlySpan<int> directions = [10, 8, 6, 22, 24, 26];
+                ReadOnlySpan<int> poses = [9, 8, 7, 15, 0, 1];
+                Origin = origin + (index < 3 ? 12 : -12, -5 * (index % 3));
+                Angle = directions[index];
+                Velocity = BlastHornetControl.VelocityFor(Angle);
+                Pose = 62 + poses[index];
+                Timer = 112;
+                break;
+            case KurageilShot.Spiral:
+                ReadOnlySpan<int> angles = [14, 3, 24, 3, 14, 24];
+                ReadOnlySpan<int> offsets = [12, 20, 16];
+                Origin = origin + ((right ? 1 : -1) * offsets[index], index == 2 ? right ? -8 : -7 : -15);
+                startX = Origin.X;
+                Angle = angles[index + (right ? 0 : 3)];
+                flight = aim;
+                Pose = 18; // $3F:AD9A, selector 6 of assembly $A0.
+                Timer = 48;
+                break;
+            case KurageilShot.Returning:
+                Origin = origin + (right ? 62 : -60, -16);
+                Angle = aim;
+                Velocity = BlastHornetControl.VelocityFor(aim) * 2;
+                Pose = 19 + 27;
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(kind));
+        }
+    }
+
+    public void Advance(Vector player, byte clock, Func<Vector, bool> solid)
+    {
+        if (Done) return;
+        Origin += Velocity;
+        switch (Kind)
+        {
+            case KurageilShot.Homing:
+                if (solid(Origin)) { Done = true; return; }
+                if (Timer == 0) break;
+                if ((clock & 3) == 0)
+                {
+                    int delta = (BlastHornetControl.Aim(Origin, player) - Angle) & 31;
+                    if (delta != 0)
+                    {
+                        Angle = (Angle + (delta > 16 ? -1 : 1)) & 31;
+                        Velocity = BlastHornetControl.VelocityFor(Angle);
+                        Pose = 62 + ((4 + Angle / 2) & 15);
+                    }
+                }
+                Timer--;
+                break;
+            case KurageilShot.Spiral:
+                // The 48th stationary update arms the shot. The first
+                // rotating step and straight step both occur on the next tick.
+                if (interval == 0)
+                {
+                    if (--Timer == 0)
+                    {
+                        Timer = 32;
+                        turn = interval = 1;
+                        Velocity = BlastHornetControl.VelocityFor(Angle) / 2;
+                    }
+                    break;
+                }
+                if (System.Math.Abs((Origin.X - Velocity.X).Floor() - startX.Floor()) >= 384) { Done = true; break; }
+                Origin += BlastHornetControl.VelocityFor(flight);
+                if (--turn == 0)
+                {
+                    Angle = (Angle + 1) & 31;
+                    Velocity = BlastHornetControl.VelocityFor(Angle) / 2;
+                    if (--Timer == 0)
+                    {
+                        Timer = 32;
+                        interval = System.Math.Min(interval + 2, 127);
+                    }
+                    turn = interval;
+                }
+                break;
+            case KurageilShot.Returning:
+                if (Timer > 0) { Done = --Timer == 0; break; }
+                if (!returning)
+                {
+                    flight++;
+                    if (solid(Origin)) { returning = true; Velocity = -Velocity; }
+                }
+                else if (--flight == 0)
+                {
+                    Velocity = new(FixedSingle.FromSubpixels(right ? -192 : 192), FixedSingle.FromSubpixels(-64));
+                    Timer = 40;
+                }
+                break;
+        }
+    }
+}
