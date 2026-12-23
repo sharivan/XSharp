@@ -1,3 +1,4 @@
+using XSharp.Bosses.X3;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Objects;
@@ -6,7 +7,7 @@ using XSharp.Math.Fixed.Geometry;
 
 internal static class VileTransportSmoke
 {
-    internal static int Run(BaseEngine engine, string file)
+    internal static int Run(BaseEngine engine, string file, Action<XSharp.Engine.Keys>? visit)
     {
         ushort source = engine.CurrentStage;
         Vector pad = source switch
@@ -18,25 +19,51 @@ internal static class VileTransportSmoke
         };
         int frame = 0;
         engine.LoadLevel(LevelDefinition.FromFile(file, source == 2 ? StageVariant.CatfishDefeated : StageVariant.VileAccessible));
-        engine.TryUnlockWeapon("triad_thunder");
+        // Simulate Catfish's defeat in Buffalo without granting his weapon.
+        engine.TryUnlockWeapon(source == 2 ? "tornado_fang" : "triad_thunder");
         engine.TryUnlockWeapon("frost_shield");
         if (engine.GameManager.Context.WeaponEnergy.Count != 2)
             throw new InvalidOperationException("Expected two acquired X3 weapons.");
         Ready();
-        engine.PlayerGodMode = true;
+        if (visit == null) engine.PlayerGodMode = true;
         var inventory = engine.GameManager.Context.WeaponEnergy.ToArray();
         Transfer(pad, 9, 0);
-        engine.GameManager.Context.VileDestroyed = true;
-        Transfer((5064, 378), source, source == 5 ? 0 : 1);
+        if (engine.CurrentStageVariant != (source == 2 ? StageVariant.CatfishDefeated : StageVariant.Automatic))
+            throw new InvalidOperationException($"Lost the caller's power selection on entry from {source}: {engine.CurrentStageVariant}.");
+        if (visit != null)
+        {
+            frame += VileRoundTripSmoke.Run(engine, visit);
+            Ready();
+        }
+        else
+        {
+            engine.GameManager.Context.VileDestroyed = true;
+            Transfer((5064, 378), source, source == 5 ? 0 : 1);
+        }
         if (!inventory.OrderBy(p => p.Key).SequenceEqual(engine.GameManager.Context.WeaponEnergy.OrderBy(p => p.Key)) ||
-            engine.GameManager.Context.VileDestroyed != true ||
+            engine.GameManager.Context.VileDestroyed != (visit == null) ||
             engine.CurrentStageVariant != (source == 2 ? StageVariant.CatfishDefeated : StageVariant.Original))
             throw new InvalidOperationException("Lost inventory, fortress result or return route.");
+        if (engine.GameManager.Context.VileOrigin != null || engine.CurrentStage != source ||
+            engine.CurrentCheckpoint.Point != (source == 5 ? 0 : 1) || !engine.Player.Visible)
+            throw new InvalidOperationException("Unexpected caller state after returning from the fortress.");
         PlaceAt(pad);
         for (int i = 0; i < 12; i++) Tick();
         if (engine.Player.InputLocked || engine.Entities.OfType<VileTransporter>().Single().Visible)
             throw new InvalidOperationException("A completed fortress reopened on return.");
         Console.WriteLine($"Vile transporter OK. {source} -> 9 -> {source} checkpoint {engine.CurrentCheckpoint.Point}, {frame} ticks.");
+        if (source == 2)
+        {
+            // The same package must pick the next encounter from session progress.
+            string doppler = Path.Combine(Path.GetDirectoryName(file)!, "11.xlevel");
+            engine.LoadLevel(LevelDefinition.FromFile(doppler), 2);
+            bool alive = visit != null;
+            if (engine.CurrentStage != (alive ? 14 : 11) ||
+                engine.Entities.OfType<VileMkII>().Count() != (alive ? 1 : 0) ||
+                engine.Entities.OfType<VoltKurageil>().Count() != (alive ? 0 : 1))
+                throw new InvalidOperationException("Doppler II did not follow the fortress result.");
+            Console.WriteLine($"Automatic Doppler II OK. Stage {engine.CurrentStage}, Vile alive={alive}.");
+        }
         return 0;
 
         void Tick() { BaseEngine.RunSingleFrame(); frame++; }

@@ -63,9 +63,11 @@ This is encounter coverage through the first escape corridor. The
 [return transporter and countdown](../../levels/native-stage-variants.md#fortress-countdown)
 have separate tests. From checkpoint 1, --vile-escape traverses the
 timed route with or without power and returns to checkpoint 0 on a
-standalone visit. An uninterrupted run from a caller stage through the
-fight and back, repeat-visit dialogue flags, punch knockback, exact
-visual and sound timing and whole-scene movie
-parity remain open. The engine shares one boss controller between the
+standalone visit. The [Buffalo round trip](../../levels/native-stage-variants.md#vile-transporters-x3-usa)
+uses the entrance pad, fights through both phases with the buster and
+saber, escapes after Vile retreats and returns to Buffalo without a
+checkpoint reload. A continuous destruction route, repeat-visit dialogue
+flags, punch knockback, exact visual and sound timing and whole-scene
+movie parity remain open. The engine shares one boss controller between the
 vehicle and pilot, using separate visual entities during ejection and
 the common boss explosion sequence on destruction.

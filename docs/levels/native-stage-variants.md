@@ -129,8 +129,10 @@ the old controllers and removals finish. No extra stage file is built.
   origin. A standalone F8 visit to stage 09 has no such origin.
   In that case the Sandbox restarts stage 09 at checkpoint 0.
 * The saved session carries the caller stage and its selector variant.
-  A return preserves the Buffalo power selection. An explicit open
-  Catfish or Crawfish gate is consumed on return. A new F8 selection
+  An explicit Buffalo choice applies the same Catfish power setting
+  inside the fortress and on return, even if the inventory says otherwise.
+  Automatic visits keep reading the inventory. The Catfish and Crawfish
+  access overrides affect only the gate and are consumed on return. A new F8 selection
   clears the caller. For an imported fortress start, $00E0 may supply
   one of the three caller IDs. The route never stores a file path.
 * $00:F90A -> $00:F9B6 -> $08:CB73 dispatches the accompanying $19
@@ -147,8 +149,21 @@ Run LevelSmoke with a packaged X3/02, 05 or 06 file, checkpoint 0 and
 --vile-transport. The test places X at both ends, sets the encounter
 result directly and checks the sequence, camera, return checkpoint,
 inventory and closed entrance. Buffalo also serializes and restores the
-engine on the twelfth oscillation of the return trip. The fight and the
-transport are separate tests.
+engine on the twelfth oscillation of the return trip. Loading 11.xlevel
+after that transfer must select stage 11 and Volt Kurageil.
+
+The vile-buffalo-round-trip regression adds --round-trip on X3/02.
+It uses the X3 profile, 32 HP, body armor, no arm parts and the saber.
+F8's Catfish-defeated setting supplies power while the inventory holds
+Frost Shield and Tornado Fang. The fixture places X at the Buffalo pad.
+From contact until return to checkpoint 1 it uses controller input,
+including both powered lifts, the ladder, both approaches to the fight,
+the armor and pilot, the elevated exit and the whole timed escape.
+It checks saber animation starts in both phases. The pilot retreats.
+After return the test places X back on the closed pad and loads 11.xlevel
+without an override. This must select event stream 14 and Vile Mk-II.
+The fixture does not play the preceding Buffalo route or intervening
+campaign stages. It is functional coverage, not a native input movie.
 
 ## Fortress countdown
 

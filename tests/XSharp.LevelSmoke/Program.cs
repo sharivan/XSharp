@@ -690,7 +690,7 @@ internal static class Program
             if (args.Contains("--vile-countdown"))
                 return VileCountdownSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--vile-transport"))
-                return VileTransportSmoke.Run(engine, file!);
+                return VileTransportSmoke.Run(engine, file!, args.Contains("--round-trip") ? keys => ((ScriptedLevelEngine)engine).Input = keys : null);
             if (args.Contains("--vile-fortress"))
                 return VileFortressSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys, args.Contains("--destroy-vile"));
             if (args.Contains("--vile-mkii"))

@@ -13,6 +13,11 @@ public sealed record VileReturnRoute(ushort Stage, StageVariant Variant)
         _ => false
     };
 
+    // Buffalo and the factory both read Catfish's completion bit. Catfish
+    // and Crawfish only override access, never the power supply.
+    [JsonIgnore]
+    internal StageVariant FortressVariant => Stage == 2 ? Variant : StageVariant.Automatic;
+
     // X3 $01:ED00. An explicit entrance override is consumed by the trip.
     internal ushort Checkpoint => (ushort)(Stage == 5 ? 0 : 1);
     internal StageVariant ReturnVariant => Variant == StageVariant.VileAccessible ? StageVariant.Original : Variant;

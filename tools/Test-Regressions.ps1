@@ -436,6 +436,15 @@ try {
                 if ($option -in 'vile-transport', 'vile-countdown') {
                     $options = @($level, $checkpoint, "--$option") + $enemyAssets
                     Invoke-PlayerStartupTest "$option-$($stage.Split('/')[1])" $options @{ XSHARP_PLAYER = 'x3' }
+                    if ($stage -eq 'X3/02' -and $option -eq 'vile-transport') {
+                        Invoke-PlayerStartupTest 'vile-buffalo-round-trip' ($options + '--round-trip') @{
+                            XSHARP_PLAYER = 'x3'
+                            XSHARP_ARMOR_BODY = 'x3'
+                            XSHARP_ARMOR_ARMS = 'none'
+                            XSHARP_PLAYER_MAX_HEALTH = '32'
+                            XSHARP_Z_SABER = '1'
+                        }
+                    }
                     if ($option -eq 'vile-countdown') {
                         Invoke-PlayerStartupTest 'vile-countdown-slots' ($options + '--original-object-slots') @{ XSHARP_PLAYER = 'x3' }
                     }

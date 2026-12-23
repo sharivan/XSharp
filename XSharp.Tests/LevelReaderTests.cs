@@ -238,6 +238,9 @@ public class LevelReaderTests : IDisposable
     [Theory]
     [InlineData(2, StageVariant.CatfishDefeated, 1, StageVariant.CatfishDefeated)]
     [InlineData(2, StageVariant.Original, 1, StageVariant.Original)]
+    [InlineData(2, StageVariant.Automatic, 1, StageVariant.Automatic)]
+    [InlineData(5, StageVariant.Original, 0, StageVariant.Original)]
+    [InlineData(6, StageVariant.Original, 1, StageVariant.Original)]
     [InlineData(5, StageVariant.VileAccessible, 0, StageVariant.Original)]
     [InlineData(6, StageVariant.VileAccessible, 1, StageVariant.Original)]
     [InlineData(6, StageVariant.Automatic, 1, StageVariant.Automatic)]
@@ -252,6 +255,7 @@ public class LevelReaderTests : IDisposable
         Assert.Equal(stage, manager.Context.VileOrigin.Stage);
         Assert.Equal(checkpoint, manager.Context.VileOrigin.Checkpoint);
         Assert.Equal(expected, manager.Context.VileOrigin.ReturnVariant);
+        Assert.Equal(stage == 2 ? variant : StageVariant.Automatic, manager.Context.VileOrigin.FortressVariant);
     }
 
     [Theory]

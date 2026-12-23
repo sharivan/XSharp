@@ -32,7 +32,7 @@ public abstract partial class BaseEngine
 
         ushort destination = entering ? (ushort)9 : route.Stage;
         ushort checkpoint = entering ? (ushort)0 : route.Checkpoint;
-        StageVariant variant = entering ? StageVariant.Automatic : route.ReturnVariant;
+        StageVariant variant = entering ? route.FortressVariant : route.ReturnVariant;
         string path = Path.Combine(Path.GetDirectoryName(file), $"{destination:00}.xlevel");
         var definition = LevelDefinition.FromFile(path, variant);
         LevelPackage package;

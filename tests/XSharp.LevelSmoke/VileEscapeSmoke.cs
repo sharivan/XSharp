@@ -10,9 +10,15 @@ internal static class VileEscapeSmoke
     internal static int Run(BaseEngine engine, string file, Action<Keys> input, bool unpowered)
     {
         engine.LoadLevel(LevelDefinition.FromFile(file, unpowered ? StageVariant.Original : StageVariant.CatfishDefeated), 1);
+        Traverse(engine, input, unpowered, 9, 0);
+        return 0;
+    }
+
+    internal static int Traverse(BaseEngine engine, Action<Keys> input, bool unpowered, int destination, int checkpoint)
+    {
         var player = engine.Player;
         var lift = engine.Entities.OfType<VileLift>().Single(l => l.ShaftCenter == 3712);
-        var clock = engine.Entities.OfType<VileCountdown>().Single();
+        var clock = engine.Entities.OfType<VileCountdown>().Single(c => !c.IsTens);
         int frame = 0;
         int[] starts = [3976, 4200, 4504];
         int[] lengths = [8, 10, 8];
@@ -24,7 +30,7 @@ internal static class VileEscapeSmoke
             input(keys);
             BaseEngine.RunSingleFrame();
             frame++;
-            if (player.Dying || frame > 3350) throw new InvalidOperationException(Info());
+            if (player.Dying || frame > 3600) throw new InvalidOperationException(Info());
         }
         void Until(Func<bool> ready, Keys keys, int limit, string step)
         {
@@ -35,6 +41,11 @@ internal static class VileEscapeSmoke
         try
         {
             Until(() => player.Standing && player.Landed && !player.InputLocked, Keys.NONE, 500, "spawn");
+            if (destination != 9)
+            {
+                for (int t = 0; t < 128; t++) Tick(Keys.RIGHT | (t % 33 < 29 ? Keys.DASH : 0));
+                if (engine.CurrentCheckpoint.Point != 1) throw new InvalidOperationException("checkpoint " + Info());
+            }
             Until(() => X() >= 2716, Keys.RIGHT, 280, "edge");
             Until(() => Y() >= 790, Keys.NONE, 80, "drop");
             Until(() => X() <= 2657, Keys.LEFT, 90, "turn");
@@ -69,7 +80,7 @@ internal static class VileEscapeSmoke
             {
                 Until(() => lift.State == VileLift.Phase.Stopped, Keys.NONE, 720, "ascent");
                 Until(() => X() >= 3735, Keys.RIGHT, 28, "deck edge");
-                Until(() => X() >= 3800, Keys.RIGHT | Keys.JUMP | Keys.DASH, 46, "disembark");
+                Until(() => X() >= 3800, Keys.RIGHT | Keys.JUMP | Keys.DASH, 65, "disembark");
             }
             Until(() => X() >= 3956, Keys.RIGHT, 180, "first block");
             if (!player.Landed || !clock.Alive || clock.Remaining == 0 || player.GodMode || player.NoClip)
@@ -105,10 +116,10 @@ internal static class VileEscapeSmoke
                 }
             }
             Until(() => engine.Player != player, Keys.NONE, 60, "return");
-            if (engine.CurrentStage != 9 || engine.CurrentCheckpoint.Point != 0)
-                throw new InvalidOperationException("Unexpected destination after standalone visit.");
-            Console.WriteLine($"Escape OK. Powered={!unpowered}, 26 blocks, checkpoint 1 to 0 in {frame} ticks.");
-            return 0;
+            if (engine.CurrentStage != destination || engine.CurrentCheckpoint.Point != checkpoint)
+                throw new InvalidOperationException($"Unexpected transporter destination {engine.CurrentStage}/{engine.CurrentCheckpoint.Point}.");
+            Console.WriteLine($"Escape OK. Powered={!unpowered}, 26 blocks, return to {destination}/{checkpoint} in {frame} ticks.");
+            return frame;
         }
         finally { input(Keys.NONE); }
     }
