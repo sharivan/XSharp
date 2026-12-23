@@ -227,7 +227,7 @@
   <ItemGroup><None Include="../docs/enemies/native/spiky-art.json" Link="Fixtures/Enemies/Spiky.art.json" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
   <ItemGroup>
     <DashGame Include="X2;X3" />
-    <StageEffectGame Include="X1;X2;X3;VileLift;PressDisposer;PressFlood;Godkarmachine;BitAndByte;VileArmor;VilePilot;ThunderSlimer" />
+    <StageEffectGame Include="X1;X2;X3;VileLift;PressDisposer;PressFlood;Godkarmachine;BitAndByte;VileArmor;VilePilot;VoltKurageil;ThunderSlimer" />
   </ItemGroup>
   <Import Project="../build/HorizontalDashResources.targets" />
   <Import Project="../build/StageEffectResources.targets" />

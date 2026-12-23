@@ -97,6 +97,27 @@
                         data.Write(rom, start, end - start + 1);
                     }
             }
+            else if (Game == "VoltKurageil")
+            {
+                // Doppler II, stage 11 program 6. Assemblies $A0-$A2 share one OBJ page.
+                int stage = 0x088623 + word(0x088623 + 22);
+                int resource = 0x088623 + word(stage + 12);
+                int program = 0x060000 | word(0x068180 + word(resource + 3));
+                data.Write(rom, offset(0x0C0000 | word(program + 1)), 32);
+                int descriptor = 0x06F730 + 5 * rom[offset(resource)];
+                var tiles = new byte[word(descriptor + 5)];
+                decompress(offset(pointer(descriptor + 2)), tiles);
+                data.Write(tiles, 0, tiles.Length);
+                int table = pointer(0x0D8000 + 3 * 0xA0);
+                for (int i = 0; i < 19 + 43 + 16; i++)
+                {
+                    int at = offset(pointer(table + i * 3));
+                    data.Write(rom, at, 1 + rom[at] * 4);
+                }
+                data.Write(rom, offset(pointer(0x3F8000 + 3 * 0xA0)), 0x18C);
+                // Ten variable-length BG2 writes for opening and closing the ports.
+                data.Write(rom, offset(0x06C984), 0x2F4);
+            }
             else if (Game == "PressFlood")
             {
                 // $13:D1ED loads palette $54, stage 10 transfer 1 and map program $70.
@@ -184,6 +205,7 @@
             var payload = data.ToArray();
             string expected = Game == "X1" ? "A64CA825E11E554DDFA4FC334F835FD16A9FBD4A3FBA0BE53DF19723218EF78E"
                 : Game == "ThunderSlimer" ? "C4D3E2C79C8D39530CD3E79200F547407D6115C75E3FED31F0D3D8D0AC962838"
+                : Game == "VoltKurageil" ? "76599CAC3C691A5DC4EFE853D9EF80EC5A82EB2B70E05FE79A7466457355928E"
                 : Game == "VileArmor" ? "0E918E3CCD74C30DCE17DEE3132195147A9B897EBAF8A752E03B3DA349CBD197"
                 : Game == "VilePilot" ? "69D61E652375BC5291C558073471E313D9ABD1D165C83824600AD1F0AE86A5B1"
                 : Game == "BitAndByte" ? "4F82E34C5ACE1B1B8245EFB258C27CB7710B9E7988DCC0525D97955BEDB15B7D"
@@ -206,7 +228,7 @@
   <ItemGroup>
     <StageEffectGame Update="ThunderSlimer" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx" Object="ThunderSlimer" Package="X1" />
     <StageEffectGame Update="X1" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx" Object="ElectricDischarge" Package="X1" />
-    <StageEffectGame Update="Godkarmachine;BitAndByte;VileArmor;VilePilot" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
+    <StageEffectGame Update="Godkarmachine;BitAndByte;VileArmor;VilePilot;VoltKurageil" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="PressFlood" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="PressFlood" Package="X3" />
     <StageEffectGame Update="PressDisposer" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="PressDisposer" Package="X3" />
     <StageEffectGame Update="VileLift" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="VileLift" />

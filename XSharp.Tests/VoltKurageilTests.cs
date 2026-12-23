@@ -1,0 +1,175 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using XSharp.Bosses.X3;
+using XSharp.Math.Fixed.Geometry;
+using XSharp.Tools.Enemies;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public sealed class VoltKurageilTests
+{
+    private static readonly byte[] Packet = Load();
+    private static byte[] Load()
+    {
+        using var source = typeof(VoltKurageilTests).Assembly.GetManifestResourceStream("Objects/X3/VoltKurageil.bin")!;
+        using var buffer = new MemoryStream();
+        source.CopyTo(buffer);
+        return buffer.ToArray()[^(0x18C + 0x2F4)..];
+    }
+
+    private static int Read(int address, bool single)
+    {
+        int i = address - VoltKurageilControl.Script;
+        return single ? Packet[i] : Packet[i] + (Packet[i + 1] << 8);
+    }
+
+    private static VoltKurageilControl Start()
+    {
+        var c = new VoltKurageilControl();
+        c.Advance(new(248, 160), Read);
+        Assert.Equal(KurageilPhase.Approach, c.Phase);
+        c.Advance(new(249, 160), Read);
+        Assert.Equal(KurageilPhase.Fill, c.Phase);
+        for (int i = 1; i <= 64; i++)
+        {
+            var step = c.Advance(default, Read);
+            Assert.Equal(i % 2 == 0 ? 0x15 : 0, step.Sound);
+            Assert.Equal(i / 2, c.Fill);
+        }
+        Assert.False(c.Advance(default, Read).Started);
+        Assert.True(c.Advance(default, Read).Started);
+        Assert.Equal(30, c.Timer);
+        return c;
+    }
+
+    [Theory]
+    [InlineData(-1, -1, KurageilPort.UpperLeft, 0, 5)]
+    [InlineData(0, -1, KurageilPort.UpperRight, 1, 6)]
+    [InlineData(63, 0, KurageilPort.Bottom, 4, 9)]
+    [InlineData(-63, 0, KurageilPort.Bottom, 4, 9)]
+    [InlineData(-64, 0, KurageilPort.LowerLeft, 2, 7)]
+    [InlineData(64, 0, KurageilPort.LowerRight, 3, 8)]
+    public void PortTracksPlayerThenHoldsUntilClosing(int dx, int dy, KurageilPort port, int open, int close)
+    {
+        var c = Start();
+        for (int i = 0; i < 29; i++) c.Advance(new(256, 170), Read);
+        Assert.Equal(256, c.X);
+        Assert.Equal(open, c.Advance(new(256 + dx, 280 + dy), Read).Patch);
+        Assert.Equal(port, c.Port);
+        int homing = 0, spirals = 0, returns = 0, previous = 0;
+        int? patch = null;
+        for (int i = 1; i <= 500 && c.Port != KurageilPort.None; i++)
+        {
+            var step = c.Advance(new(48, 109), Read, i > 200);
+            Assert.Equal(256, c.X);
+            if (step.Patch.HasValue) patch = step.Patch;
+            switch (step.Shot)
+            {
+                case KurageilShot.Homing:
+                    Assert.Equal(5 - homing, step.Index);
+                    if (homing > 0) Assert.Equal(32, i - previous);
+                    previous = i;
+                    Assert.Equal(0x50, step.Sound);
+                    homing++;
+                    break;
+                case KurageilShot.Spiral:
+                    Assert.Equal(0x38, step.Sound);
+                    spirals++;
+                    break;
+                case KurageilShot.Returning:
+                    returns++;
+                    break;
+            }
+            if (i == 200 && returns > 0) Assert.Equal(KurageilPhase.Returning, c.Phase);
+        }
+        Assert.Equal(port == KurageilPort.Bottom ? 6 : 0, homing);
+        Assert.Equal(port is KurageilPort.UpperLeft or KurageilPort.UpperRight ? 1 : 0, spirals);
+        Assert.Equal(port is KurageilPort.LowerLeft or KurageilPort.LowerRight ? 1 : 0, returns);
+        Assert.Equal(close, patch);
+        Assert.Equal(KurageilPhase.Tracking, c.Phase);
+        Assert.Equal(112, c.Timer);
+    }
+
+    [Theory]
+    [InlineData(0, 160)]
+    [InlineData(500, 368)]
+    public void TrackingStaysInsideNativeLimits(int x, int bound)
+    {
+        var c = Start();
+        for (int i = 0; i < 2400; i++) c.Advance(new(x, 261), Read, true);
+        Assert.Equal(bound, c.X);
+        c.Defeat();
+        Assert.Equal(KurageilPort.None, c.Port);
+        Assert.Equal(default, c.Advance(default, Read));
+        Assert.False(c.Fighting);
+    }
+
+    [Theory]
+    [InlineData(0, 19, 19)]
+    [InlineData(1, 19, 19)]
+    [InlineData(2, 34, 30)]
+    [InlineData(3, 34, 30)]
+    [InlineData(4, 32, 30)]
+    public void OpeningAndClosingWriteTheSameBackgroundAddresses(int id, int addresses, int changes)
+    {
+        var opened = ReadPatch(id);
+        var closed = ReadPatch(id + 5);
+        Assert.Equal(addresses, opened.Count);
+        Assert.Equal(opened.Keys, closed.Keys);
+        Assert.Equal(changes, opened.Count(entry => closed[entry.Key] != entry.Value));
+
+        static System.Collections.Generic.SortedDictionary<int, int> ReadPatch(int i)
+        {
+            var result = new System.Collections.Generic.SortedDictionary<int, int>();
+            var table = Packet.AsSpan(0x18C);
+            int offset = System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(table[(2 * i)..]) - 0xC984;
+            while (table[offset] != 0)
+            {
+                int size = table[offset++];
+                Assert.Equal(0, size & 1);
+                int destination = System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(table[offset..]);
+                offset += 2;
+                for (int word = 0; word < size / 2; word++, offset += 2)
+                    result.Add(destination + word, System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(table[offset..]));
+            }
+            return result;
+        }
+    }
+
+    private sealed class SourceFactAttribute : FactAttribute
+    {
+        public SourceFactAttribute()
+        {
+            if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")))
+                Skip = "Set XSHARP_TEST_ROM_X3 to the supplied X3 USA image.";
+        }
+    }
+
+    [SourceFact]
+    public void DispatchAndReceiverMatchTheSuppliedGame()
+    {
+        var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        Assert.Equal(0x3CB5FD, rom.LogicEntry(VoltKurageilControl.Event).Entry);
+        Assert.Equal(0x08CC01, rom.Number(rom.Number(0x00F8D8 + 2 * 0x1A, 2) + 1, 3));
+        Check(0x3CB5FD, 0x8D2, "BF78EF29A1F3570ACA7948BAFE3EBA148A695BCA454456097FFA99D4C4B68A7D");
+        Check(0x08CC01, 0x2FE, "7DC1050985496C80A9C621BAAF1334B375B6245DC0B8A08D9F5508CA3EB7A688");
+        Check(0x06C92C, 0x68, "1E31463AB85C316A7DB5B3B26A3390FB18053C0CEE804B3B35582DF238B01B0E");
+        Check(0x06D417, 0x52, "BD3CFE17013F86442B88E14607D1780E309293EA3463F2362048E8C1FB6E4C16");
+        var c = new VoltKurageilControl();
+        for (int i = 1; i <= 5; i++)
+        {
+            int offset = 0x06C95E + 4 * i;
+            Assert.Equal(new Vector(c.X + (short)rom.Number(offset, 2), VoltKurageilControl.Y +
+                (short)rom.Number(offset + 2, 2)), c.Position((KurageilPort)i));
+        }
+        int row = 0x06E4A5 + rom.Number(0x06E4A5 + 2 * 0x1A, 2);
+        for (int i = 0; i < 38; i++) Assert.Equal(rom.Number(row + i), VoltKurageilControl.Damage(i));
+        Assert.True(rom.Read(0x3FAD3A, 0x18C).SequenceEqual(Packet[..0x18C]));
+        Assert.True(rom.Read(0x06C984, 0x2F4).SequenceEqual(Packet[0x18C..]));
+        void Check(int address, int length, string expected) =>
+            Assert.Equal(expected, Convert.ToHexString(SHA256.HashData(rom.Read(address, length))));
+    }
+}
