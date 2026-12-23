@@ -114,10 +114,10 @@ Press Disposer. Otherwise the individual results affect Godkarmachine's
 introduction. The engine preserves these session results across save and
 restore. Imported starting RAM and explicit route selections take priority.
 
-The tests exercise the encounter decisions and submit lethal columns
-directly, then load the actual Doppler I geometry. Live Bit and Byte room
-controllers, attack timing and submission of the final hit by those
-controllers remain to be integrated and verified.
+[Bit](../bosses/encounters/X3-Bit.md) now submits the lethal column from
+combat. Room tests exercise retreat in Buffalo and destruction in Hornet.
+Separate tests supply both officers’ results and load the actual Doppler I
+geometry. Byte still needs a live room controller.
 
 ## Vile and Doppler II
 

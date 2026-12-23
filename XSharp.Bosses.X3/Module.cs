@@ -7,6 +7,13 @@ public sealed class X3BossesModule : IGameContentModule
     public string Id => "XSharp.Bosses.X3";
     public void Register(EnemyContentRegistry registry)
     {
+        registry.Register(OriginalGame.X3, 0x46, (engine, variant, origin) =>
+        {
+            if (variant != 0 || engine.CurrentStage is < 1 or > 8) return null;
+            BitOfficer actor = engine.Entities.Create<BitOfficer>(new { Origin = origin, SpawnOnCameraColumn = true });
+            actor?.Place(respawnable: false);
+            return actor;
+        }, typeof(BitOfficer));
         registry.Register(OriginalGame.X3, VoltKurageilControl.Event, (engine, variant, origin) =>
         {
             if (variant != 0 || engine.CurrentStage != 11) return null;
