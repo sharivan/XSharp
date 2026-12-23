@@ -5,20 +5,21 @@ using Keys = XSharp.Engine.Keys;
 
 internal static class VileRoundTripSmoke
 {
-    internal static int Run(BaseEngine engine, Action<Keys> input)
+    internal static int Run(BaseEngine engine, Action<Keys> input, int source)
     {
         var player = engine.Player;
         var lift = engine.Entities.OfType<VileLift>().Single(l => l.ShaftCenter == 1152);
         var boss = engine.Entities.OfType<VileMkII>().Single();
-        int frame = 0, saberSwings = 0;
+        int frame = 0, saberSwings = 0, wallJumps = 0;
         int X() => player.Origin.X.Floor();
         int Y() => player.Origin.Y.Floor();
         string Info() => $"t={frame} X={player.Origin} {player.State} v={player.Velocity} camera={engine.Camera.LeftTop} lift={lift.State} {lift.Origin} HP={player.Health} boss={boss.Origin} {boss.Control.Phase} {boss.Health}";
         void Tick(Keys keys)
         {
             input(keys);
-            bool swinging = player.SaberSlashing;
+            bool swinging = player.SaberSlashing, kicking = player.WallJumping;
             BaseEngine.RunSingleFrame();
+            if (!kicking && player.WallJumping) wallJumps++;
             if (!swinging && player.SaberSlashing) saberSwings++;
             frame++;
             if (player.Dying || !player.Alive || player.GodMode || player.NoClip || frame > 10000) throw new InvalidOperationException(Info());
@@ -37,8 +38,8 @@ internal static class VileRoundTripSmoke
         try
         {
             if (player.GodMode || player.NoClip || !engine.PlayerHasZSaber ||
-                engine.GameManager.Context.VileOrigin?.Stage != 2)
-                throw new InvalidOperationException("Expected a Buffalo visit with the saber and normal collision.");
+                engine.GameManager.Context.VileOrigin?.Stage != source)
+                throw new InvalidOperationException("Expected a fortress visit with the saber and normal collision.");
 
             // Stairs and the two staggered drops to the lower factory floor.
             const Keys rightJump = Keys.RIGHT | Keys.JUMP;
@@ -53,8 +54,38 @@ internal static class VileRoundTripSmoke
             Until(() => Y() >= 1690, Keys.NONE, 55, "bottom");
             Until(() => X() >= 1075, Keys.RIGHT, 245, "platform", true);
             Until(() => X() >= 1140, rightJump, 60, "boarding", true);
-            Until(() => lift.State == VileLift.Phase.Stopped, Keys.NONE, 735, "first ascent");
-            Until(() => X() >= 1341, Keys.RIGHT, 180, "spikes", true);
+            bool unpowered = source != 2;
+            if (unpowered)
+            {
+                if (lift.State != VileLift.Phase.Unpowered || lift.Origin.Y != 1696)
+                    throw new InvalidOperationException("first lift " + Info());
+                Until(() => X() >= 1208, Keys.RIGHT, 80, "wall");
+                // Five shelves alternate between the two walls. Cross the shaft
+                // with a dash kick before reaching the underside of each one.
+                Keys wall = Keys.RIGHT;
+                foreach (int ledge in new[] { 1568, 1408, 1248, 1088, 1000 })
+                {
+                    for (int t = 0; t < 12 && Y() > ledge; t++)
+                    {
+                        Hold(wall | Keys.JUMP, 20);
+                        Hold(wall, 2);
+                    }
+                    if (Y() > ledge) throw new InvalidOperationException("ledge " + Info());
+                    Hold(wall | Keys.JUMP | Keys.DASH, 7);
+                    wall = wall == Keys.LEFT ? Keys.RIGHT : Keys.LEFT;
+                    Hold(wall | Keys.JUMP | Keys.DASH, 34);
+                    Hold(wall, 3);
+                }
+                Hold(Keys.LEFT | Keys.JUMP, 20);
+                Hold(Keys.LEFT, 2);
+                Hold(Keys.LEFT | Keys.JUMP | Keys.DASH, 7);
+                Hold(rightJump | Keys.DASH, 31);
+                if (Y() >= 880 || wallJumps < 5 || lift.Origin.Y != 1696 || lift.State != VileLift.Phase.Unpowered)
+                    throw new InvalidOperationException("unpowered ascent " + Info());
+            }
+            else
+                Until(() => lift.State == VileLift.Phase.Stopped, Keys.NONE, 735, "first ascent");
+            Until(() => X() >= 1341, Keys.RIGHT, 230, "spikes", true);
             Until(() => X() >= 1480, rightJump | Keys.DASH, 78, "clear spikes", true);
             Until(() => X() >= 1654, Keys.RIGHT, 220, "ladder", true);
             Hold(Keys.JUMP | Keys.UP, 15);
@@ -103,7 +134,7 @@ internal static class VileRoundTripSmoke
             Until(() => !player.InputLocked, Keys.NONE, 330, "escape door");
             if (X() < 2304 || engine.Camera.Left < 2304) throw new InvalidOperationException("exit " + Info());
             Console.WriteLine("Escape corridor " + Info());
-            return frame + VileEscapeSmoke.Traverse(engine, input, false, 2, 1);
+            return frame + VileEscapeSmoke.Traverse(engine, input, unpowered, source, source == 5 ? 0 : 1);
         }
         finally { input(Keys.NONE); }
     }

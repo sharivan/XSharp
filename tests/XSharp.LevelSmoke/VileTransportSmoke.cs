@@ -19,8 +19,9 @@ internal static class VileTransportSmoke
         };
         int frame = 0;
         engine.LoadLevel(LevelDefinition.FromFile(file, source == 2 ? StageVariant.CatfishDefeated : StageVariant.VileAccessible));
-        // Simulate Catfish's defeat in Buffalo without granting his weapon.
-        engine.TryUnlockWeapon(source == 2 ? "tornado_fang" : "triad_thunder");
+        // The full visits omit Triad Thunder. Only Buffalo simulates Catfish's defeat.
+        // The isolated transfer tests also exercise inventory with the weapon.
+        engine.TryUnlockWeapon(source == 2 || visit != null ? "tornado_fang" : "triad_thunder");
         engine.TryUnlockWeapon("frost_shield");
         if (engine.GameManager.Context.WeaponEnergy.Count != 2)
             throw new InvalidOperationException("Expected two acquired X3 weapons.");
@@ -32,7 +33,7 @@ internal static class VileTransportSmoke
             throw new InvalidOperationException($"Lost the caller's power selection on entry from {source}: {engine.CurrentStageVariant}.");
         if (visit != null)
         {
-            frame += VileRoundTripSmoke.Run(engine, visit);
+            frame += VileRoundTripSmoke.Run(engine, visit, source);
             Ready();
         }
         else
@@ -52,7 +53,7 @@ internal static class VileTransportSmoke
         if (engine.Player.InputLocked || engine.Entities.OfType<VileTransporter>().Single().Visible)
             throw new InvalidOperationException("A completed fortress reopened on return.");
         Console.WriteLine($"Vile transporter OK. {source} -> 9 -> {source} checkpoint {engine.CurrentCheckpoint.Point}, {frame} ticks.");
-        if (source == 2)
+        if (source == 2 || visit != null)
         {
             // The same package must pick the next encounter from session progress.
             string doppler = Path.Combine(Path.GetDirectoryName(file)!, "11.xlevel");

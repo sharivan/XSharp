@@ -152,17 +152,21 @@ inventory and closed entrance. Buffalo also serializes and restores the
 engine on the twelfth oscillation of the return trip. Loading 11.xlevel
 after that transfer must select stage 11 and Volt Kurageil.
 
-The vile-buffalo-round-trip regression adds --round-trip on X3/02.
-It uses the X3 profile, 32 HP, body armor, no arm parts and the saber.
-F8's Catfish-defeated setting supplies power while the inventory holds
-Frost Shield and Tornado Fang. The fixture places X at the Buffalo pad.
-From contact until return to checkpoint 1 it uses controller input,
-including both powered lifts, the ladder, both approaches to the fight,
+Add --round-trip to --vile-transport on X3/02, 05 or 06. Each case uses
+the X3 profile, 32 HP, body armor, no arm parts, the saber, Frost Shield
+and Tornado Fang. The fixture places X on the caller's pad. Buffalo
+simulates Catfish's defeat, so X rides both lifts. Catfish and Crawfish
+only open the entrance. X climbs the first shaft with alternating dash
+kicks around five shelves, then climbs the escape shaft along its right
+wall. Both lifts must stay at their starting heights in those runs.
+
+From contact until the caller's return checkpoint each test uses only
+controller input. This covers the ladder, both approaches to the fight,
 the armor and pilot, the elevated exit and the whole timed escape.
 It checks saber animation starts in both phases. The pilot retreats.
 After return the test places X back on the closed pad and loads 11.xlevel
 without an override. This must select event stream 14 and Vile Mk-II.
-The fixture does not play the preceding Buffalo route or intervening
+The fixture does not play the preceding route to the pad or intervening
 campaign stages. It is functional coverage, not a native input movie.
 
 ## Fortress countdown
