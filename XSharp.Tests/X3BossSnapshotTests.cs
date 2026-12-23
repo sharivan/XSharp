@@ -127,7 +127,8 @@ public sealed class X3BossSnapshotTests
         var actors = typeof(BlastHornet).Assembly.GetTypes().Where(type => !type.IsAbstract && boss.IsAssignableFrom(type)).ToArray();
         Assert.Contains(typeof(PressDisposer), actors);
         Assert.Contains(typeof(Godkarmachine), actors);
-        Assert.Equal(10, actors.Length);
+        Assert.Contains(typeof(VileMkII), actors);
+        Assert.Equal(11, actors.Length);
         foreach (var type in actors)
             Assert.Equal(XSharp.Engine.Content.OriginalGame.X3, XSharp.Engine.Entities.Enemies.Enemy.GetDefaultSoundGame(type));
 

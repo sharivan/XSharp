@@ -127,7 +127,7 @@ internal static class Program
                 }
                 if (args.Contains("--room-doors"))
                     host.PlayerProfile = Environment.GetEnvironmentVariable("XSHARP_BUSTER") == "x2" ? XSharp.Engine.Players.PlayerProfile.X2 : XSharp.Engine.Players.PlayerProfile.X3;
-                if(args.Contains("--escanail") || args.Contains("--atareeter") || args.Contains("--caterkiller") || args.Contains("--blady") || args.Contains("--earth-commander") || args.Contains("--helit") || args.Contains("--godkarmachine") || args.Contains("--press-disposer") || args.Contains("--neon-tiger") || args.Contains("--tunnel-rhino") || args.Contains("--crush-crawfish") || args.Contains("--volt-catfish") || args.Contains("--toxic-seahorse") || args.Contains("--gravity-beetle") || args.Contains("--blast-hornet") || args.Contains("--blizzard-buffalo") || args.Contains("--snow-rider") || args.Contains("--wind-turbine") || args.Contains("--player-techniques") || args.Contains("--saber-contact") || args.Contains("--saber-neon") || args.Contains("--tornado-fang") || args.Contains("--frost-shield") || args.Contains("--gravity-well") || args.Contains("--triad-thunder") || args.Contains("--rhino-rocks"))host.PlayerProfile=XSharp.Engine.Players.PlayerProfile.X3;
+                if(args.Contains("--escanail") || args.Contains("--atareeter") || args.Contains("--caterkiller") || args.Contains("--blady") || args.Contains("--earth-commander") || args.Contains("--helit") || args.Contains("--vile-mkii") || args.Contains("--godkarmachine") || args.Contains("--press-disposer") || args.Contains("--neon-tiger") || args.Contains("--tunnel-rhino") || args.Contains("--crush-crawfish") || args.Contains("--volt-catfish") || args.Contains("--toxic-seahorse") || args.Contains("--gravity-beetle") || args.Contains("--blast-hornet") || args.Contains("--blizzard-buffalo") || args.Contains("--snow-rider") || args.Contains("--wind-turbine") || args.Contains("--player-techniques") || args.Contains("--saber-contact") || args.Contains("--saber-neon") || args.Contains("--tornado-fang") || args.Contains("--frost-shield") || args.Contains("--gravity-well") || args.Contains("--triad-thunder") || args.Contains("--rhino-rocks"))host.PlayerProfile=XSharp.Engine.Players.PlayerProfile.X3;
                 if(args.Contains("--tornado-fang") || args.Contains("--frost-shield") || args.Contains("--gravity-well") || args.Contains("--triad-thunder") || args.Contains("--rhino-rocks"))host.EquipArmor(ArmorParts.Arms,new(OriginalGame.X3));
                 if (args.Contains("--saber-neon"))
                     host.RegisterSpecialWeapon(new("saber-smoke", "Saber cancellation fixture", 28, 1), _ => true);
@@ -679,6 +679,8 @@ internal static class Program
                 return WireSpongeSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--flame-stag"))
                 return FlameStagSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
+            if (args.Contains("--vile-mkii"))
+                return VileMkIISmoke.Run(engine, file!, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--godkarmachine"))
                 return GodkarmachineSmoke.Run(engine, file!, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--press-disposer"))

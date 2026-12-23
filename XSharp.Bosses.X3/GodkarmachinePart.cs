@@ -230,7 +230,7 @@ public sealed class GodkarmachinePart : Enemy
         {
             int angle = NativeAim32.SelectX1((ushort)Origin.X.Floor(), (ushort)Origin.Y.Floor(),
                 (ushort)player.Origin.X.Floor(), (ushort)player.Origin.Y.Floor());
-            Velocity = GodkarmachineShot.DirectionVector(angle < 16 ? 24 : System.Math.Clamp(angle, 18, 30));
+            Velocity = X3BossProjectiles.DirectionVector(angle < 16 ? 24 : System.Math.Clamp(angle, 18, 30));
         }
     }
 }

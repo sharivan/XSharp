@@ -38,37 +38,44 @@
                     }
                 }
             };
-            if (Game == "Godkarmachine" || Game == "BitAndByte")
+            if (Game == "Godkarmachine" || Game == "BitAndByte" || Game == "VileArmor" || Game == "VilePilot")
             {
-                // $07:8AA3 and $05:8E14 select programs 13 and 12 on stage 10.
+                // The two Doppler rooms load different stage programs before
+                // and after the transformation. Shot directories follow the body.
                 bool intro = Game == "BitAndByte";
+                bool armor = Game == "VileArmor", pilot = Game == "VilePilot";
+                int stageId = armor || pilot ? 14 : 10;
+                int load = armor ? 7 : pilot ? 8 : intro ? 13 : 12;
                 int levels = 0x088623;
-                int stage = levels + word(levels + 20);
-                int resource = levels + word(stage + 2 * (intro ? 13 : 12));
+                int stage = levels + word(levels + 2 * stageId);
+                int resource = levels + word(stage + 2 * load);
                 int gfx = rom[offset(resource)];
                 int program = 0x060000 | word(0x068180 + word(resource + 3));
-                data.Write(rom, offset(0x0C0000 | word(program + 1)), intro ? 128 : 64);
+                data.Write(rom, offset(0x0C0000 | word(program + 1)), intro ? 128 : armor ? 96 : 64);
 
                 // Static $00:B2DB transfers are contiguous from tile 0 or 64.
                 int descriptor = 0x06F730 + 5 * gfx;
                 var tiles = new byte[word(descriptor + 5)];
                 decompress(offset(pointer(descriptor + 2)), tiles);
                 data.Write(tiles, 0, tiles.Length);
-                int group = intro ? 0xAC : 0x69;
+                int group = armor ? 0x9C : pilot ? 0x77 : intro ? 0xAC : 0x69;
+                int body = armor ? 43 : pilot ? 16 : intro ? 9 : 44;
+                int shots = armor ? 45 : pilot ? 29 : 0;
+                int transfers = armor ? 0x05F46C : pilot ? 0x05F1D7 : 0x05F64F;
                 int table = pointer(0x0D8000 + 3 * group);
-                for (int i = 0; i < (intro ? 9 : 44); i++)
+                for (int i = 0; i < body + shots; i++)
                 {
                     if (!intro)
                     {
                         // $04:BCA2 replaces the first OBJ tiles for each body pose.
-                        int list = 0x05F64F + word(0x05F64F + 2 * i);
-                        while (rom[offset(list)] != 0)
+                        int list = i < body ? transfers + word(transfers + 2 * i) : 0;
+                        while (list != 0 && rom[offset(list)] != 0)
                         {
                             int size = 16 * rom[offset(list)];
                             int destination = word(list + 4);
                             int index = ((destination & 0x7FFF) - 0x7000) / 16;
                             if (size % 32 != 0 || index < 0 || index + size / 32 > 64)
-                                throw new InvalidDataException("Invalid Godkarmachine transfer.");
+                                throw new InvalidDataException("Invalid Doppler OBJ transfer.");
                             data.WriteByte((byte)(size / 32));
                             data.WriteByte((byte)index);
                             data.Write(rom, offset(pointer(list + 1)), size);
@@ -80,9 +87,9 @@
                     int at = offset(pointer(table + 3 * i));
                     data.Write(rom, at, 1 + rom[at] * 4);
                 }
-                data.Write(rom, offset(pointer(0x3F8000 + group * 3)), intro ? 0x40 : 0xFE);
-                if (intro)
-                    for (int id = 0x4A; id <= 0x4C; id++)
+                data.Write(rom, offset(pointer(0x3F8000 + group * 3)), armor ? 0x2F8 : pilot ? 0x191 : intro ? 0x40 : 0xFE);
+                if (intro || armor)
+                    for (int id = armor ? 0x1A : 0x4A; id <= (armor ? 0x1C : 0x4C); id++)
                     {
                         int start = offset(0x390000 | word(0x39C1BC + id * 2));
                         int end = Array.IndexOf(rom, (byte)0x82, start, 512);
@@ -177,6 +184,8 @@
             var payload = data.ToArray();
             string expected = Game == "X1" ? "A64CA825E11E554DDFA4FC334F835FD16A9FBD4A3FBA0BE53DF19723218EF78E"
                 : Game == "ThunderSlimer" ? "C4D3E2C79C8D39530CD3E79200F547407D6115C75E3FED31F0D3D8D0AC962838"
+                : Game == "VileArmor" ? "0E918E3CCD74C30DCE17DEE3132195147A9B897EBAF8A752E03B3DA349CBD197"
+                : Game == "VilePilot" ? "69D61E652375BC5291C558073471E313D9ABD1D165C83824600AD1F0AE86A5B1"
                 : Game == "BitAndByte" ? "4F82E34C5ACE1B1B8245EFB258C27CB7710B9E7988DCC0525D97955BEDB15B7D"
                 : Game == "Godkarmachine" ? "F6C470A7B61FFE74CDD19DD448D0528D540253F239F359BF7083D7F250380B38"
                 : Game == "PressFlood" ? "F12FC372AC05DCD071F8034992679770940ABD651796086A2F1D28CBF0D3BB93"
@@ -197,7 +206,7 @@
   <ItemGroup>
     <StageEffectGame Update="ThunderSlimer" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx" Object="ThunderSlimer" Package="X1" />
     <StageEffectGame Update="X1" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx" Object="ElectricDischarge" Package="X1" />
-    <StageEffectGame Update="Godkarmachine;BitAndByte" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
+    <StageEffectGame Update="Godkarmachine;BitAndByte;VileArmor;VilePilot" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="PressFlood" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="PressFlood" Package="X3" />
     <StageEffectGame Update="PressDisposer" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="PressDisposer" Package="X3" />
     <StageEffectGame Update="VileLift" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="VileLift" />

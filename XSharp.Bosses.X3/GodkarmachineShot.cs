@@ -123,9 +123,9 @@ public sealed class GodkarmachineShot : Enemy, INativeProjectileContact
                             (ushort)player.Origin.X.Floor(), (ushort)player.Origin.Y.Floor());
                         int delta = (goal - angle) & 31;
                         if (delta != 0) angle = (angle + (delta <= 16 ? 1 : -1)) & 31;
-                        Velocity = DirectionVector(angle) / (delta == 0 ? 1 : 2);
+                        Velocity = X3BossProjectiles.DirectionVector(angle) / (delta == 0 ? 1 : 2);
                     }
-                    else if (age >= 91) Velocity = DirectionVector(angle);
+                    else if (age >= 91) Velocity = X3BossProjectiles.DirectionVector(angle);
                 }
             }
             else
@@ -149,7 +149,4 @@ public sealed class GodkarmachineShot : Enemy, INativeProjectileContact
         SetCurrentAnimationByName("Original", animation.Frame);
         Animating = false;
     }
-
-    internal static Vector DirectionVector(int angle) =>
-        new(PressDisposerControl.Component(angle), -PressDisposerControl.Component(angle + 8));
 }

@@ -7,6 +7,11 @@ public sealed class X3BossesModule : IGameContentModule
     public string Id => "XSharp.Bosses.X3";
     public void Register(EnemyContentRegistry registry)
     {
+        registry.Register(OriginalGame.X3, 0x63, (engine, variant, origin) =>
+        {
+            if (variant != 0 || engine.CurrentStage != 14) return null;
+            return engine.CreateBoss<VileMkII>(origin)?.Target;
+        }, typeof(VileMkII));
         registry.Register(OriginalGame.X3, 0x45, (engine, variant, origin) =>
         {
             if (variant != 0 || engine.CurrentStage != 10) return null;

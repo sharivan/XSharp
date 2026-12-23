@@ -106,7 +106,7 @@ public sealed class BossMusicTests : IDisposable
             XSharp.Bosses.X2.WheelGator or XSharp.Bosses.X2.MagnaCentipede or XSharp.Bosses.X2.CrystalSnail or XSharp.Bosses.X2.BubbleCrab or XSharp.Bosses.X2.MorphMoth or XSharp.Bosses.X2.WireSponge or XSharp.Bosses.X2.FlameStag or XSharp.Bosses.X3.BlizzardBuffalo or XSharp.Bosses.X3.BlastHornet or XSharp.Bosses.X3.GravityBeetle or
             XSharp.Bosses.X3.ToxicSeahorse or XSharp.Bosses.X3.VoltCatfish or XSharp.Bosses.X3.CrushCrawfish or
             XSharp.Bosses.X3.TunnelRhino or XSharp.Bosses.X3.NeonTiger or XSharp.Bosses.X3.PressDisposer or
-            XSharp.Bosses.X3.Godkarmachine)
+            XSharp.Bosses.X3.Godkarmachine or XSharp.Bosses.X3.VileMkII)
         {
             Assert.Equal(0, engine.DelayedActionFrames);
             Assert.Same(boss, engine.DelayedAction?.Target);

@@ -8,6 +8,9 @@ namespace XSharp.Bosses.X3;
 
 internal static class X3BossProjectiles
 {
+    internal static Vector DirectionVector(int angle) =>
+        new(PressDisposerControl.Component(angle), -PressDisposerControl.Component(angle + 8));
+
     // $02:D8DE searches eight projectile slots. Account for deferred spawns too.
     internal static int FreeSlots()
     {

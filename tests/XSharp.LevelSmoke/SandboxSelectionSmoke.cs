@@ -141,6 +141,8 @@ internal static class SandboxSelectionSmoke
             }
             Require(engine.CurrentStage == level.Stage && engine.CurrentStageVariant == level.Variant,
                 $"Failed to load {level.Label}.");
+            if (level.Stage == 14)
+                Require(engine.Boss?.GetType().Name == "VileMkII", "Doppler II should register Vile on the live route.");
             if (level.Stage == 1)
                 Require(engine.Entities.Any(e => e?.GetType().Name == "CarryArm") == (level.Variant == StageVariant.Original),
                     "The Carry Arm encounter did not follow Gravity Beetle progress.");
