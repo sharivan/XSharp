@@ -7,6 +7,8 @@
   "energyCapacity": 7168,
   "energyUnitsPerPoint": 256,
   "shotCost": 256,
+  "chargedShotCost": 768,
+  "chargeGame": "X3",
   "nativeEnergyCosts": true,
   "minimumShotEnergy": 1,
   "playerPaletteName": "X3 Spinning Blade Player",

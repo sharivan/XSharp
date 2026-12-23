@@ -226,6 +226,20 @@ try {
             XSHARP_ARMOR_LEGS = 'x3:enhanced'
             XSHARP_CVAR_PLAYER_ARMOR_ARMS = 'x3'
         }
+        foreach ($slots in $false, $true) {
+            $bladeArgs = @(
+                '--penguin', '0', '--spinning-blade', "--content-root=$graphicsHost",
+                "--asset-package=$(Join-Path $graphicsHost 'XSharp.Assets.X1.dll')",
+                "--asset-package=$(Join-Path $graphicsHost 'XSharp.Assets.X2.dll')",
+                "--asset-package=$(Join-Path $graphicsHost 'XSharp.Assets.X3.dll')"
+            )
+            if ($slots) { $bladeArgs += '--original-object-slots' }
+            Invoke-PlayerStartupTest "spinning-blade-slots-$slots" $bladeArgs @{
+                XSHARP_PLAYER = 'x3'
+                XSHARP_BUSTER = 'x3'
+                XSHARP_ARMOR_ARMS = 'x3'
+            }
+        }
         $inventoryEnvironment = @{}
         try {
             foreach ($key in 'XSHARP_CVAR_PLAYER_WEAPONS','XSHARP_WEAPONS','XSHARP_WEAPON','XSHARP_ARMOR_ABILITY','XSHARP_ARMOR_ARMS') {

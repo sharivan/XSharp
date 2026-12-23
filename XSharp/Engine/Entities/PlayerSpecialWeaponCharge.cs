@@ -18,6 +18,7 @@ public partial class Player
     internal Direction X3ArmFacing => X3ContactShot?.Facing ??
         (WallSliding && wallSlideFrameCounter > 5 ? Direction.Oposite() : Direction);
 
+    internal byte X3BladeGunPose => X3HeldGunPose(drill: false);
     internal byte X3DrillGunPose => X3HeldGunPose(drill: true);
 
     private byte X3HeldGunPose(bool drill)

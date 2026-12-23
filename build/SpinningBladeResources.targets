@@ -16,22 +16,30 @@
         Func<int,int> pointer = a => BitConverter.ToInt32(rom, offset(a)) & 0xFFFFFF;
         using (var data = new MemoryStream())
         {
-            // Selection palette and the first transfer of assembly $0C, pose 0.
+            // Assembly $0C. Each pose updates only its requested VRAM spans.
             int palette = 0x060000 | word(0x068180 + 0x48);
             data.Write(rom, offset(0x0C0000 | word(palette + 1)), 32);
-            int transfer = 0x05E0E4 + word(0x05E0E4);
-            if (word(transfer + 4) != 0x6300) throw new InvalidDataException("Unexpected blade tile base.");
-            data.Write(rom, offset(pointer(transfer + 1)), rom[offset(transfer)] * 16);
             int objects = pointer(0x0D8000 + 12 * 3);
-            for (int image = 0; image < 8; image++)
+            for (int image = 0; image < 74; image++)
             {
+                int transfer = 0x05E0E4 + word(0x05E0E4 + image * 2);
+                while (rom[offset(transfer)] != 0)
+                {
+                    byte size = rom[offset(transfer)];
+                    data.WriteByte(size);
+                    data.Write(rom, offset(transfer + 4), 2);
+                    data.Write(rom, offset(pointer(transfer + 1)), size * 16);
+                    if ((word(transfer + 4) & 0x8000) != 0) break;
+                    transfer += 6;
+                }
+                data.WriteByte(0);
                 int at = offset(pointer(objects + 3 * image));
                 data.Write(rom, at, 1 + rom[at] * 4);
             }
             var payload = data.ToArray();
             using (var sha = SHA256.Create())
                 if (BitConverter.ToString(sha.ComputeHash(payload)).Replace("-", "") !=
-                    "656316E3CE30CEA601662F7BB640A337CF988DE78BF7AB610FA0D9B615AAE5E1")
+                    "6C9CDA9CEABAF4E233DB38935E9500621E16691CE07C2053236CEC96DE3F5A6C")
                     throw new InvalidDataException("Unexpected X3 Spinning Blade assets.");
             Directory.CreateDirectory(Path.GetDirectoryName(Destination));
             File.WriteAllBytes(Destination, payload);

@@ -30,6 +30,11 @@ It does not mark any other level as completed in a campaign.
 | X3 10 Doppler I | $3A:FA55, $06:E0A1, $05:E739 | Both Bit and Byte destroyed selects patches 7 and 8, changing 42 cells. The lower room uses $45 and the upper room $5A. |
 | X3 11 / 14 Doppler II | $00:C4E9, $00:BD0D, $00:BE98 | Vile destroyed selects 11 (Volt Kurageil). Vile alive selects 14 (Vile Mk-II) with layout directory 16 for both layers. |
 
+The X3 background layout, scene and block directories at $06:8BDE,
+$06:8C4D and $06:8CBC contain identical pointers for pairs 2/14, 3/15
+and 11/16. The source test checks all nine pairs before relying on
+the shared background. Palette programs and events are separate.
+
 The X1 copy addresses are offsets into $7E:E800 with a 32-scene pitch,
 even for Mandrill's packed width of 31. The exporter reads the expanded
 scene cell IDs and retains the source ID with each replacement so an

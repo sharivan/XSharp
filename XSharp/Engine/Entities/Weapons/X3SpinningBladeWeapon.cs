@@ -10,7 +10,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Engine.Entities.Weapons;
 
 [NativeSoundGame(OriginalGame.X3)]
-public sealed class X3SpinningBladeWeapon : X3SpecialWeapon, INativeWeaponAttack
+public sealed partial class X3SpinningBladeWeapon : X3SpecialWeapon, INativeWeaponAttack, IPlayerFiringPoseSource
 {
     [Precache] internal new static void Precache() => Engine.PrecacheSpinningBladeArt();
 
@@ -21,8 +21,8 @@ public sealed class X3SpinningBladeWeapon : X3SpecialWeapon, INativeWeaponAttack
     public Direction InitialDirection { get; set; }
     public bool Upper { get; set; }
     public OriginalGame WeaponGame => OriginalGame.X3;
-    public byte NativeWeaponIndex => 0x0A;
-    public override WeaponAttackIdentity AttackIdentity => new(BaseEngine.SpinningBladeWeaponId, "normal");
+    public byte NativeWeaponIndex => Charged ? (byte)0x13 : (byte)0x0A;
+    public override WeaponAttackIdentity AttackIdentity => new(BaseEngine.SpinningBladeWeaponId, Charged ? "charged" : "normal");
     public override bool InitializeInCurrentUpdate => true;
 
     protected override void OnCreate()
@@ -38,9 +38,14 @@ public sealed class X3SpinningBladeWeapon : X3SpecialWeapon, INativeWeaponAttack
         initializedFrame = Engine.FrameCounter;
         age = 0;
         DefaultDirection = Direction.LEFT;
-        (launch, Direction) = PlayerOwner.X3WeaponLaunch(Origin, InitialDirection);
         Layer = PlayerOwner.Layer;
         KillOnOffscreen = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = AutoAdjustOnTheFloor = false;
+        if (Charged)
+        {
+            BeginCharge();
+            return;
+        }
+        (launch, Direction) = PlayerOwner.X3WeaponLaunch(Origin, InitialDirection);
         PublishWeaponRecord(0xB9BC, null);
         UpdateBlade();
         Engine.PlayNativeSound(OriginalGame.X3, 0x3F, "Spinning Blade", GetType().FullName);
@@ -49,7 +54,8 @@ public sealed class X3SpinningBladeWeapon : X3SpecialWeapon, INativeWeaponAttack
     protected override void OnPostSpawn()
     {
         base.OnPostSpawn();
-        UpdateBlade();
+        if (Charged) SyncCharge();
+        else UpdateBlade();
     }
 
     // $01:A109 integrates acceleration before clamping the stored vertical speed.
@@ -78,6 +84,11 @@ public sealed class X3SpinningBladeWeapon : X3SpecialWeapon, INativeWeaponAttack
     {
         base.OnThink();
         if (initializedFrame == Engine.FrameCounter) return;
+        if (Charged)
+        {
+            StepCharge();
+            return;
+        }
         var camera = Engine.Camera;
         var relative = Origin.RoundToFloor() - camera.LeftTop.RoundToFloor();
         if (PlayerOwner is not { Alive: true, Dying: false } || relative.X < -32 || relative.Y < -32 ||
@@ -90,7 +101,7 @@ public sealed class X3SpinningBladeWeapon : X3SpecialWeapon, INativeWeaponAttack
         UpdateBlade();
     }
 
-    protected override FixedSingle GetBaseDamage() => X3BusterDamageData.Common(NativeWeaponIndex);
+    protected override FixedSingle GetBaseDamage() => IsLink ? 0 : X3BusterDamageData.Common(NativeWeaponIndex);
     protected override Box GetHitbox() => new((0, 0), (-13, -10), (13, 10));
     protected override Box GetCollisionBox() => GetHitbox();
     public override bool CanHit(Enemy enemy) => Damage > 0 && X2BusterControl.Intersects(Hitbox, enemy.Hitbox);
@@ -99,6 +110,7 @@ public sealed class X3SpinningBladeWeapon : X3SpecialWeapon, INativeWeaponAttack
     protected override void OnHit(Enemy enemy, FixedSingle damage)
     {
         base.OnHit(enemy, damage);
+        if (Charged) return;
         Damage = 0;
         Kill();
     }
