@@ -1347,16 +1347,16 @@ internal static class LevelAnimationSmoke
     internal static int RunEscanail(BaseEngine engine)
     {
         Require(engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && engine.CurrentStage is 11 or 14,
-            "Use X3/11 or X3/14 at checkpoint 0.");
+            "Use Doppler II at checkpoint 0, optionally with --vile-alive.");
         for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
         var player = engine.Player;
         player.GodMode = player.NoClip = true;
         engine.Camera.FocusOn = null!;
         engine.NoCameraConstraints = true;
-        // The X3/11 shaft is solid terrain in the X3/14 package. Use its
-        // opposite-wall event with open space for a rider instead.
+        // The downward support probe is 26 pixels below the origin.
+        // The opposite wall in directory 16 ends at Y=1024 (map $9D to $6F).
         bool shaft = engine.CurrentStage == 11;
-        var (x, y0, bottom) = shaft ? (3888, 736, 806) : (4048, 864, 865);
+        var (x, y0, bottom) = shaft ? (3888, 736, 806) : (4048, 864, 998);
         for (int cx = x - 272; cx <= x - 48; cx += 8)
         {
             engine.Camera.SetOrigin((cx, y0 + 32), false);
@@ -1402,16 +1402,13 @@ internal static class LevelAnimationSmoke
         for (int i = 0; i < 120; i++)
         {
             BaseEngine.RunSingleFrame();
-            Require(body.Origin == low, $"Moved during lower wait at {i}.");
+            Require(body.Origin == low, $"Moved during lower wait at {i}, {low} -> {body.Origin}.");
             CheckRider();
         }
         for (int i = 1; i <= 8; i++)
         {
             BaseEngine.RunSingleFrame();
-            // Both leading probes see air at the unsupported X3/14 position.
-            int movingTicks = shaft ? i : 1;
-            Require(body.Origin == low - (0, FixedSingle.FromSubpixels(64 * movingTicks)), $"Incorrect ascent on tick {i} at {body.Origin}.");
-            if (!shaft) Require(body.Velocity == Vector.NULL_VECTOR, "Unsupported ascent did not stop.");
+            Require(body.Origin == low - (0, FixedSingle.FromSubpixels(64 * i)), $"Incorrect ascent on tick {i} at {body.Origin}.");
             CheckRider();
         }
         Console.WriteLine($"PASS X3/{engine.CurrentStage} Escanail shell, rider, {bottom - y0}-pixel descent, lower wait and ascent, slots={engine.UseOriginalObjectSlots}");

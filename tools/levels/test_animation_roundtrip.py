@@ -18,9 +18,7 @@ class AnimationRoundtripTests(unittest.TestCase):
     @staticmethod
     def read(identity):
         path = tool.ROOT / f"XSharp.LevelSandbox/Assets/Levels/{identity}.xlevel"
-        with zipfile.ZipFile(path) as archive:
-            return {n: archive.read(n) for n in archive.namelist()
-                    if n.startswith("animations/") or n in ("events/native.json", "entities/entities.json")}
+        return tool.stage_events(path)
 
     def validate(self):
         buffer = io.BytesIO()
@@ -94,7 +92,7 @@ class AnimationRoundtripTests(unittest.TestCase):
             data = Path(path).read_bytes()
             image = data[512:] if len(data) % 32768 == 512 else data
             self.assertEqual(hashlib.sha1(image).hexdigest().upper(), profile["sha1"])
-            for stage in range(profile["stages"]):
+            for stage in range(profile.get("eventStreams", profile["stages"])):
                 identity = f"{game}/{stage:02}"
                 with self.subTest(stage=identity):
                     entries = self.read(identity)

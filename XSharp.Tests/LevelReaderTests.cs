@@ -235,6 +235,47 @@ public class LevelReaderTests : IDisposable
         }
     }
 
+    [Fact]
+    public void DopplerIISelectsEventStreamAndLayoutInMemoryWithoutReplacingTheSource()
+    {
+        string path = ImportedResourceLevels().Select(row => (string)row[0])
+            .Single(file => file.EndsWith(Path.Combine("X3", "11.xlevel")));
+        var source = LevelPackage.Read(path);
+        Assert.Same(source, source.ForStageVariant(StageVariant.Original, 0));
+        Assert.Same(source, source.ForStageVariant(StageVariant.Automatic, 0x10));
+        Assert.Equal(14, source.ForStageVariant(StageVariant.Automatic, 0x20).Stage);
+        var definition = LevelDefinition.FromFile(path, StageVariant.VileAlive);
+        var restored = LevelDefinition.FromFileState(definition.FileStateReference);
+        var legacy = LevelDefinition.FromFileState("xsharp-level:" + Path.Combine(Path.GetDirectoryName(path)!, "14.xlevel"));
+        var explicitLegacy = LevelDefinition.FromFileState("xsharp-variant:Original:" + Path.GetDirectoryName(path) + "/14.xlevel");
+        Assert.Equal(restored.Variant, explicitLegacy.Variant);
+        Assert.Equal(restored.FilePath, explicitLegacy.FilePath);
+        Assert.Equal(restored.Variant, legacy.Variant);
+        Assert.Equal(restored.FilePath, legacy.FilePath);
+        var route = source.ForStageVariant(restored.Variant, 0x10);
+        Assert.Equal(14, route.Stage);
+        Assert.Equal(11, source.Stage);
+        Assert.Equal(7, route.AvailableResourceStates.Count());
+        foreach (string name in new[] { "tilesets/ForegroundTileset.json", "tilemaps/ForegroundTilemap.json",
+            "layouts/layouts.json", "blocks/blocks.json", "scenes/scenes.json" })
+            Assert.Equal(source.Entries[name], route.Entries[name]);
+        var loader = new JsonLevelLoader(route);
+        Assert.Equal(0, loader.ResourcesFor(2).Palette);
+        Assert.Equal(1, new JsonLevelLoader(source).ResourcesFor(2).Palette);
+        var host = engine.Object;
+        loader.ApplyGeometry(host);
+        loader.ApplyForegroundVariants(host);
+        using var bytes = new MemoryStream();
+        using var writer = new BinaryWriter(bytes);
+        var layout = host.World.ForegroundLayout;
+        for (int row = 0; row < layout.MapRowCount; row++)
+            for (int col = 0; col < layout.MapColCount; col++)
+                writer.Write((ushort)(layout.GetMapFrom((col * 16, row * 16))?.ID ?? 0));
+        Assert.Equal("17b14c03c08f35215efdad9613c624c9f6f509cf6c7fb659c2243d71bef1b46c",
+            Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes.ToArray())));
+        route.ValidateForRuntime();
+    }
+
     private sealed class TerrainCover : XSharp.Engine.Entities.Entity
     {
         protected override XSharp.Math.Fixed.Geometry.Box GetHitbox() => default;

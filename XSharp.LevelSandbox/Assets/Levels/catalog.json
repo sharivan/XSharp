@@ -413,7 +413,7 @@
       "game": "X3",
       "stage": 2,
       "asset": "X3/02.xlevel",
-      "sha256": "03921828FE1611AC8B52291725E1795780AB3CE7B113D422226E5E840D77B893",
+      "sha256": "04A4E6ABC7D9AA689CDF3140D9E5DCD059D48A7639FF877A2CCADD0DC7C9B4A0",
       "sourceSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "checkpoints": 3,
       "resourceStates": 32,
@@ -431,7 +431,7 @@
       "game": "X3",
       "stage": 3,
       "asset": "X3/03.xlevel",
-      "sha256": "1B86555EE9D75C0A317FB372D0582BB248F2C631371EFC37B6217C3BD01F8496",
+      "sha256": "421F5CA0E996B33D913842DFEE4D22FDE68A335596372A3E5AD7737C4BCB0FC8",
       "sourceSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "checkpoints": 3,
       "resourceStates": 60,
@@ -564,14 +564,20 @@
       "game": "X3",
       "stage": 11,
       "asset": "X3/11.xlevel",
-      "sha256": "8FC2725A7101CA08D1AABA996663AEF1938F922D605CF797EE89C8AC21B0BC37",
+      "sha256": "B2B43B9AB14471514BF008A14E71708782CB2155D7AC1B4E481243D0991958A3",
       "sourceSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "checkpoints": 3,
       "resourceStates": 16,
       "distinctGraphics": 2,
       "nativeEvents": 92,
       "title": "Doppler Stage 2 - Vile destroyed",
-      "boss": "Volt Kurageil"
+      "boss": "Volt Kurageil",
+      "alternate": {
+        "variant": "VileAlive",
+        "title": "Doppler Stage 2",
+        "label": "Vile alive",
+        "boss": "Vile Mk-II"
+      }
     },
     {
       "id": "X3/12",
@@ -600,20 +606,6 @@
       "nativeEvents": 31,
       "title": "Doppler Stage 4",
       "boss": "Sigma"
-    },
-    {
-      "id": "X3/14",
-      "game": "X3",
-      "stage": 14,
-      "asset": "X3/14.xlevel",
-      "sha256": "20236AA0CDA1FA68949E0E65FA731D538A9A2604ED6C51CEAAC2A99E5F23B767",
-      "sourceSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
-      "checkpoints": 3,
-      "resourceStates": 7,
-      "distinctGraphics": 1,
-      "nativeEvents": 91,
-      "title": "Doppler Stage 2 - Vile alive",
-      "boss": "Vile Mk-II"
     }
   ]
 }

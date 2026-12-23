@@ -56,13 +56,14 @@ def apply_hooks(entries, identity, config, repo=ROOT):
 # Hash the decoded X1 scene copies, X3 directory substitutions and Vile gate,
 # including both map IDs, so a stale importer cannot silently publish base geometry.
 FOREGROUND_VARIANTS = {
+    ("X3", 11): "f532f4797a265d93244c6462d49f3211596c6bbc022d451e0f4986b06b4792d5",
     ("X3", 10): "da081ed100392f75cf69bd3bfd5f298e2cd3505bcc94c78ec589cf879413f765",
     ("X1", 2): "a967e23f599987b007c53d83457a4c05c2d24633d697539a822441a1ac73ce03",
     ("X1", 4): "25bd5e9fb5f878558a36a313a6ba2298f19b314a4f6498b4528b27be0ab659a7",
     ("X1", 6): "6d467dd7c028843ecd18ecb53bdd49dead05d32ead04a3af531df8dd741aad80",
     ("X3", 6): "799b4ac664a50d342a16c315eb5f9d4502aa6f4ae10f5f73d2e4ecc3604824a8",
-    ("X3", 2): "423d0d2f450e31dceb29af8169bbb5ee7421308abd13e5d1eb02232bb15e6864",
-    ("X3", 3): "48910a6e00f0413a80299ee22c1df99b887d790ea2c0e14803f2bf8d141cd38f",
+    ("X3", 2): "f1ba69b365114c60a4870a62bd2bc368f0b3524a2e0ac271216bf07e7e78ad36",
+    ("X3", 3): "24fbaf60c38d2c5c6f87c722731e1d1ce6085d0534222f24017f38e79a15439a",
 }
 
 
@@ -73,6 +74,23 @@ def validate_foreground_variants(entries, game, stage):
         canonical = json.dumps(variants, sort_keys=True, separators=(",", ":")).encode()
         if hashlib.sha256(canonical).hexdigest() != expected:
             raise ValueError(f"{game}/{stage:02} missing or changed foreground variant")
+
+
+def event_source_entries(source):
+    return {"events/native.json": json.dumps(source["events"]).encode(),
+            "entities/entities.json": json.dumps(source["entities"]).encode(),
+            **{key: json.dumps(value).encode() for key, value in source["animations"].items()}}
+
+
+def stage_events(path):
+    """Return event-specific entries for a native ID, independent of shared stage geometry."""
+    if path.parent.name == "X3" and path.stem == "14":
+        with zipfile.ZipFile(path.with_name("11.xlevel")) as archive:
+            source = json.loads(archive.read("events/vile-alive.json"))
+        return event_source_entries(source)
+    with zipfile.ZipFile(path) as archive:
+        return {n: archive.read(n) for n in archive.namelist()
+                if n.startswith("animations/") or n in ("events/native.json", "entities/entities.json")}
 
 
 def validate_doppler_ii(native, entities, stage):
@@ -195,6 +213,10 @@ def validate_editable_roundtrip(entries, compiled, identity):
         if path.startswith("animations/") and (
                 path not in files or path not in entries or json.loads(entries[path]) != json.loads(compiled.read(path))):
             raise ValueError(f"{identity} editable project changed animation asset {path}")
+    if identity == "X3/11":
+        route = "events/vile-alive.json"
+        if route not in files or json.loads(entries[route]) != json.loads(compiled.read(route)):
+            raise ValueError("Doppler II event source changed during editable roundtrip")
     path = "entities/entities.json"
     original, rebuilt = json.loads(entries[path]), json.loads(compiled.read(path))
     expected, actual = output_bindings(original), output_bindings(rebuilt)
@@ -215,6 +237,11 @@ def validate_identity(entries, game, stage):
     if metadata["game"] != game or metadata["stageId"] != stage or metadata["id"] != f"{game}/{stage:02}":
         raise ValueError("Extracted package identity mismatch")
     validate_foreground_variants(entries, game, stage)
+    if game == "X3" and stage == 11:
+        source = json.loads(entries.get("events/vile-alive.json", "{}"))
+        if source.get("stageId") != 14 or len(source.get("checkpoints", [])) != 3:
+            raise ValueError("Missing Doppler II event source")
+        validate_marker_order(source["events"], source["entities"], game, 14)
     # Reviewed actors expose semantic properties; raw records remain in events/native.json.
     entities = json.loads(entries["entities/entities.json"])
     if "events/native.json" in entries:
@@ -428,6 +455,8 @@ def refresh_catalog(data, replacements, stage_names=None):
         raise ValueError("Unsupported native level catalog")
     result = json.loads(json.dumps(data))
     remaining = dict(replacements)
+    if "X3/11" in remaining:
+        result["levels"] = [row for row in result["levels"] if row["id"] != "X3/14"]
     for entry in result["levels"]:
         if entry["id"] in remaining:
             entry["sha256"] = remaining.pop(entry["id"])
@@ -472,7 +501,8 @@ def main():
         if hashlib.sha1(data).hexdigest().upper() != profile["sha1"]:
             raise ValueError("Unsupported ROM revision for " + game)
         images[game] = data
-        stages = sorted(set(args.stage or range(profile["stages"])))
+        stages = sorted({11 if game == "X3" and stage == 14 else stage
+                         for stage in (args.stage or range(profile["stages"]))})
         if any(stage < 0 or stage >= profile["stages"] for stage in stages):
             raise ValueError("Invalid stage for " + game)
         selection.extend((game, stage, rom) for stage in stages)
@@ -502,6 +532,9 @@ def main():
             apply_stage_music(entries, game, stage, images[game])
             validate_identity(entries, game, stage)
             validate_palette_programs(entries, game, stage, images[game])
+            if identity == "X3/11":
+                source = json.loads(entries["events/vile-alive.json"])
+                validate_palette_programs(event_source_entries(source), game, 14, images[game])
             write_package(package, entries)
             # Validate the final hook output through the engine package reader too.
             run(["dotnet", str(importer), "--package", str(package), "--format", "runtime", "--output", str(work / "validated.xlevel")])

@@ -1,8 +1,8 @@
 # Vile Mk-II in Doppler II
 
-In LevelSandbox, press F8, select X3 stage 14 (Doppler II with Vile alive)
-and choose checkpoint 2 to approach the boss. Stage 11 is the other
-Doppler II map. The stage 09 encounter uses a separate vehicle and exit
+In LevelSandbox, press F8, select X3 stage 11 (Doppler II with Vile alive)
+and choose checkpoint 2 to approach the boss. Both variants use the same
+package. The Vile-alive route selects native event stream 14. The stage 09 encounter uses a separate vehicle and exit
 sequence. This controller registers only for stage 14, event $63.
 
 ## Evidence from the supplied X3 USA image
@@ -42,7 +42,7 @@ The X3 package and tests consume the same checked resources.
 `VileMkIITests` exercises attack choices, recovery, HP timing, both pilot
 attacks and the hold. With `XSHARP_TEST_ROM_X3` set it also checks the
 dispatchers, routine fingerprints, scripts and both 38-entry damage rows.
-`XSharp.LevelSmoke` with stage 14, checkpoint 2 and `--vile-mkii` walks
+`XSharp.LevelSmoke` with `X3/11.xlevel`, checkpoint 2 and `--vile-mkii` walks
 from spawn through the doors, advances the dialog, checks the two fights
 and waits for the defeat sequence to remove the boss and its parts. It
 uses controlled damage to end each fight and GodMode to keep X alive.

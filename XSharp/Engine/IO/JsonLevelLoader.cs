@@ -162,7 +162,7 @@ internal sealed class JsonLevelLoader
             string weapon = variant.TryGetProperty("weapon", out var key) ? key.GetString() : null;
             string tilemap = variant.GetProperty("tilemap").GetString();
             if ((condition == null ? string.IsNullOrWhiteSpace(weapon) :
-                weapon != null || condition is not ("VileUnavailable" or "BitAndByteDestroyed")) ||
+                weapon != null || condition is not ("VileUnavailable" or "BitAndByteDestroyed" or "VileAlive")) ||
                 string.IsNullOrWhiteSpace(tilemap) ||
                 !atlases["ForegroundLayout"].MapOffsets.ContainsKey(tilemap))
                 throw new System.IO.InvalidDataException("Invalid foreground variant weapon or tilemap.");
@@ -186,6 +186,7 @@ internal sealed class JsonLevelLoader
         {
             bool active = change.Condition switch
             {
+                "VileAlive" => Game == Content.OriginalGame.X3 && Stage == 14,
                 "VileUnavailable" => !engine.VileStageAccessible(),
                 "BitAndByteDestroyed" => engine.BitAndByteDestroyed,
                 _ => engine.HasStageWeapon(change.Weapon)

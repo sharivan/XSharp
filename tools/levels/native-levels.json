@@ -2,7 +2,7 @@
   "games": {
     "X1": { "rom": "ShittyDash.mmx", "sha1": "449A00631208FBCC8D58209E66D0D488674B7FB1", "stages": 13 },
     "X2": { "rom": "BestGame.mmx", "sha1": "637079014421563283CDED6AEAA0604597B2E33C", "stages": 13 },
-    "X3": { "rom": "ZeroIsJegue.mmx", "sha1": "B226F7EC59283B05C1E276E2F433893F45027CAC", "stages": 15 }
+    "X3": { "rom": "ZeroIsJegue.mmx", "sha1": "B226F7EC59283B05C1E276E2F433893F45027CAC", "stages": 14, "eventStreams": 15 }
   },
   "stageNames": {
     "X1/00": {"title": "Highway Stage", "boss": "Vile"},
@@ -42,10 +42,9 @@
     "X3/08": {"title": "Safari Park Stage", "boss": "Neon Tiger"},
     "X3/09": {"title": "Vile Stage", "boss": "Vile Mk-II", "alternate": {"variant": "CatfishDefeated", "label": "Volt Catfish defeated"}},
     "X3/10": {"title": "Doppler Stage 1", "boss": "Godkarmachine O Inary", "alternate": {"variant": "BitAndByteDestroyed", "label": "Bit and Byte destroyed", "boss": "Press Disposer"}},
-    "X3/11": {"title": "Doppler Stage 2 - Vile destroyed", "boss": "Volt Kurageil"},
+    "X3/11": {"title": "Doppler Stage 2 - Vile destroyed", "boss": "Volt Kurageil", "alternate": {"variant": "VileAlive", "title": "Doppler Stage 2", "label": "Vile alive", "boss": "Vile Mk-II"}},
     "X3/12": {"title": "Doppler Stage 3", "boss": "Dr. Doppler"},
-    "X3/13": {"title": "Doppler Stage 4", "boss": "Sigma"},
-    "X3/14": {"title": "Doppler Stage 2 - Vile alive", "boss": "Vile Mk-II"}
+    "X3/13": {"title": "Doppler Stage 4", "boss": "Sigma"}
   },
   "hooks": {
     "X3/04": ["x3_current.py"],

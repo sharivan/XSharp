@@ -10,7 +10,7 @@ internal static class VileMkIISmoke
 {
     internal static int Run(BaseEngine engine, string file, Action<Keys> input)
     {
-        engine.LoadLevel(LevelDefinition.FromFile(file, StageVariant.Original), 2);
+        engine.LoadLevel(LevelDefinition.FromFile(file, StageVariant.VileAlive), 2);
         int frame = 0;
         var player = engine.Player;
         var boss = engine.Entities.OfType<VileMkII>().Single();

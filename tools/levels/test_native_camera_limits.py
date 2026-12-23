@@ -3,7 +3,8 @@ import hashlib
 import json
 from pathlib import Path
 import unittest
-import zipfile
+
+from regenerate_levels import stage_events
 
 ROOT = Path(__file__).resolve().parents[2]
 PROFILES = [
@@ -37,8 +38,7 @@ class NativeCameraLimitsTests(unittest.TestCase):
             blends = 0
             for level in source["levels"]:
                 package = ROOT / f"XSharp.LevelSandbox/Assets/Levels/{game}/{level['stage']:02}.xlevel"
-                with zipfile.ZipFile(package) as archive:
-                    entities = json.loads(archive.read("entities/entities.json"))
+                entities = json.loads(stage_events(package)["entities/entities.json"])
                 actual = [e for e in entities if e["ClassName"] == "trigger_camera_lock"]
                 table = (directory & 0xFF0000) | word(directory + level["stage"]*2)
                 for event in level["placements"]:

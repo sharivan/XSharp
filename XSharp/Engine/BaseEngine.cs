@@ -2724,7 +2724,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     {
         ArgumentNullException.ThrowIfNull(definition);
         using var input = definition.OpenPackage();
-        var package = LevelPackage.Read(input);
+        var package = LevelPackage.Read(input).ForStageVariant(definition.Variant,
+            Demo.ImportedStart is { Game: XSharp.Engine.Content.OriginalGame.X3 } ? ImportedProgress : null);
         var prepared = new JsonLevelLoader(package);
         prepared.ValidateCheckpoint(checkpoint);
         var initialResources = prepared.ResourcesFor(checkpoint);

@@ -42,13 +42,29 @@ public class LevelDefinition
 
     internal static LevelDefinition FromFileState(string reference)
     {
+        StageVariant variant = StageVariant.Automatic;
+        string path;
         if (reference.StartsWith("xsharp-level:", StringComparison.Ordinal))
-            return FromFile(reference[13..]);
-        var parts = reference.Split(':', 3);
-        if (parts.Length != 3 || parts[0] != "xsharp-variant" ||
-            !Enum.TryParse<StageVariant>(parts[1], out var variant) || !Enum.IsDefined(variant))
-            throw new InvalidDataException("Invalid stage variant in save state.");
-        return FromFile(parts[2], variant);
+            path = reference[13..];
+        else
+        {
+            var parts = reference.Split(':', 3);
+            if (parts.Length != 3 || parts[0] != "xsharp-variant" ||
+                !Enum.TryParse(parts[1], out variant) || !Enum.IsDefined(variant))
+                throw new InvalidDataException("Invalid stage variant in save state.");
+            path = parts[2];
+        }
+
+        // Older Sandbox saves addressed the Vile route by its event ID.
+        if (string.Equals(Path.GetFileName(path), "14.xlevel", StringComparison.OrdinalIgnoreCase) &&
+            Path.GetDirectoryName(path) is { } folder &&
+            string.Equals(Path.GetFileName(folder), "X3", StringComparison.OrdinalIgnoreCase) && !File.Exists(path))
+        {
+            string shared = Path.Combine(folder, "11.xlevel");
+            if (File.Exists(shared) && IO.LevelPackage.Read(shared).Entries.ContainsKey("events/vile-alive.json"))
+                return FromFile(shared, StageVariant.VileAlive);
+        }
+        return FromFile(path, variant);
     }
 
     public static LevelDefinition FromResource(string id, Assembly assembly, string resourceName)
