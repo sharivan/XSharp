@@ -50,6 +50,13 @@ supplied X3 graphics $62, palette $011A, assembly $72 and four OBJ poses.
 The extra effect $16 and exact frame timing of the complete encounter
 still need comparison with a live reference.
 
+The slot remains occupied before the shaft enters the viewport. The
+second marker at X=3664 is admitted at camera left 3392, but the
+controller changes its X coordinate to 3712, exactly 320 pixels to
+the right. $04:E0C1 calls $02:D636 to gate drawing, then runs the
+controller even when the sprite is outside. Retiring it at that point
+removes the platform from both stage variants before X can board it.
+
 ## Runtime assembly
 
 The exporter compares X3 layout directories 14, 15 and 16 against 2, 3
@@ -173,9 +180,43 @@ The selector and campaign use the same event data.
 Run LevelSmoke on X3/09 checkpoint 1 with --vile-countdown, optionally
 with --original-object-slots. It checks camera admission, the digit
 frames, palette schedule, sound requests and a restored deadline.
-The escape pad is reached by controlled placement. A continuous run
-through the corridor and visual comparison against a native movie
-remain open.
+This test reaches the pad by controlled placement.
+
+Run --vile-escape from the same checkpoint to traverse the route with
+controller input alone. With Catfish defeated, X rides the second lift.
+Add --unpowered to climb the shaft with wall jumps instead. Both runs
+shoot the three drill hubs, jump across the collapsing floor, check all
+26 replacement cells and reach the transporter before time expires.
+Starting directly in the fortress returns X to checkpoint 0 of stage 09.
+These tests do not compare visuals against a native movie.
+
+## Collapsing escape floor
+
+Type 3 event $39 uses $00:FA2F -> $00:FC24 -> $3C:B1B6. Its records
+are already present in the stage package. $3C:B1C8 moves the center
+one pixel up and installs the two 7 by 7 half-extent boxes at $06:C5E8.
+The first record waits for the horizontal check at $02:DA99 regardless
+of height. Intervals include the left limit and exclude the right.
+
+| Center X | Radius | Blocks | Replacement map IDs |
+| --- | --- | --- | --- |
+| 3976 | 5 | 8 | $49, $49, $48, $49 twice |
+| 4200 | 10 | 10 | $00 |
+| 4504 | 14 | 8 | $00 |
+
+The following update runs $3C:B2F0. It indexes $06:C5F2..C615 by
+section and released column. Patches 0 through 2 at $05:EDE4, $05:EDED
+and $05:EDF6 replace one foreground map each through $02:C411. The
+next block uses a separate enemy slot 16 pixels to the right. Its
+eight-update delay counts the current pass if that slot is still
+ahead. Allocation failure stops the chain. $3C:B262 resolves player
+contact and moves a rider with the block. Acceleration is 64 subpixels
+per update and the terminal speed is four pixels per update.
+
+$08:8EBD loads graphics $BD. Assembly $97, pose 0 at $0F:832E,
+selects four 8 by 8 tiles. $3C:B33F copies stage palette 1 to OBJ
+palette 6. The engine reads those indices from the current rendered
+foreground palette to follow the countdown tint.
 
 ## Regeneration and validation
 

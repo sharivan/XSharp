@@ -400,6 +400,7 @@ try {
                 'X3/08 0 atareeter'
                 'X3/09 0 drill-waying'
                 'X3/09 1 vile-countdown'
+                'X3/09 1 vile-escape'
                 'X3/02 0 vile-transport'
                 'X3/05 0 vile-transport'
                 'X3/06 0 vile-transport'
@@ -424,6 +425,14 @@ try {
                 $level = Join-Path $repo "XSharp.LevelSandbox/Assets/Levels/$stage.xlevel"
                 $vileRoute = $option -eq 'escanail-vile'
                 if ($vileRoute) { $option = 'escanail' }
+                if ($option -eq 'vile-escape') {
+                    $options = @($level, $checkpoint, "--$option") + $enemyAssets
+                    $settings = @{ XSHARP_PLAYER = 'x3' }
+                    Invoke-PlayerStartupTest 'vile-escape-powered' $options $settings
+                    Invoke-PlayerStartupTest 'vile-escape-slots' ($options + '--original-object-slots') $settings
+                    Invoke-PlayerStartupTest 'vile-escape-unpowered' ($options + '--unpowered') $settings
+                    continue
+                }
                 if ($option -in 'vile-transport', 'vile-countdown') {
                     $options = @($level, $checkpoint, "--$option") + $enemyAssets
                     Invoke-PlayerStartupTest "$option-$($stage.Split('/')[1])" $options @{ XSHARP_PLAYER = 'x3' }

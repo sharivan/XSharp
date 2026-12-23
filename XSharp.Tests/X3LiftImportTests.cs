@@ -59,6 +59,7 @@ public partial class CommonEnemyIntegrationTests
         lift.Spawn();
         FinishSpawn(lift);
         Assert.Equal(center, lift.Origin.X.Floor());
+        Assert.False(lift.KillOnOffscreen);
         if (!powered)
         {
             for (int i = 0; i < 200; i++) lift.Advance(true);
@@ -83,6 +84,29 @@ public partial class CommonEnemyIntegrationTests
         lift.Advance(false);
         Assert.Equal(VileLift.Phase.Stopped, lift.State);
         Assert.Equal(0, lift.Image);
+    }
+
+    [Theory]
+    [InlineData(0, 3976, 5, 8)]
+    [InlineData(1, 4200, 10, 10)]
+    [InlineData(2, 4504, 14, 8)]
+    public void FortressFloorChecksTheHalfOpenRangeAndPatchSequence(int section, int x, int radius, int count)
+    {
+        PrepareTerrainGroup(false, 0);
+        PrepareFacingSprite<VileFloor>(nameof(VileFloor), "Original", 1);
+        typeof(BaseEngine).GetProperty("CurrentStage")!.SetValue(engine, (ushort)9);
+        var block = Assert.IsType<VileFloor>(engine.AddObjectEvent(0x39, (ushort)section, new Vector(x, 424)));
+        block.Spawn();
+        FinishSpawn(block);
+        Assert.Equal((x, 423), (block.Origin.X.Floor(), block.Origin.Y.Floor()));
+        Assert.False(block.Visible);
+        Assert.False(block.InRange(-radius - 1));
+        Assert.True(block.InRange(-radius));
+        Assert.True(block.InRange(radius - 1));
+        Assert.False(block.InRange(radius));
+        Assert.Equal(count, block.BlockCount);
+        int[] expected = section == 0 ? [73, 73, 72, 73, 73, 73, 72, 73] : new int[count];
+        Assert.Equal(expected, Enumerable.Range(0, count).Select(block.Replacement));
     }
 
     private static byte[] LiftRam()

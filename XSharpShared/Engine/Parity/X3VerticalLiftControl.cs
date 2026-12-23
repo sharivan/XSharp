@@ -39,6 +39,10 @@ public static class X3VerticalLiftControl
     public static (Direction Side, int X, int Y) VehicleContact(int dx, int dy, int halfWidth, bool piloted)
         => Resolve(dx, dy + (piloted ? -1 : 9), halfWidth, 15, piloted ? 33 : 23);
 
+    // $06:C5E8. Both boxes on a falling fortress block have half-extent 7.
+    public static (Direction Side, int X, int Y) FloorContact(int dx, int dy, bool dash)
+        => Resolve(dx, dy, 7, 6, dash ? 8 : 14, 7);
+
     // $06:C51E and $06:C528. Only one of the two decks can be in reach.
     public static (Direction Side, int X, int Y) FortressContact(int dx, int dy, bool dash)
         => Resolve(dx, dy - (dy >= 0 ? 28 : -30), 32, 6, dash ? 8 : 14, 6);

@@ -218,7 +218,7 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
                 item.CameraEventSlotAddress = slot.Address;
                 item.Origin = slot.ApplyFractions(position);
             }
-            else if (entity is (VerticalLift or VileLift or HUD.VileCountdown) && !TryReserveX3Enemy(entity))
+            else if (entity is (VerticalLift or VileLift or VileFloor or HUD.VileCountdown) && !TryReserveX3Enemy(entity))
                 continue;
             else if (entity is Enemies.Enemy enemy && (Engine.UseOriginalObjectSlots && !Engine.Content.AdmitCameraEnemy(Engine, enemy)
                 || !TryReserveX3Enemy(enemy)))

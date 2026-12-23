@@ -31,7 +31,10 @@ public sealed class VileLift : Sprite, IPlayerSolidContactSource
         SpriteSheetName = nameof(VileLift);
         SetAnimationNames("Original");
         InitialAnimationName = "Original";
-        KillOnOffscreen = true;
+        // $04:E0C1 queues a draw through $02:D636 but never retires the
+        // shaft when it is outside the view. Its center can be 320 pixels
+        // beyond the left edge on the first update of the placement.
+        KillOnOffscreen = false;
     }
 
     protected override void OnSpawn()

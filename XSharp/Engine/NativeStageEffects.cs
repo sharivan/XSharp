@@ -1,4 +1,6 @@
+using System;
 using System.IO;
+using System.Runtime.InteropServices;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Objects;
 using XSharp.Math.Fixed.Geometry;
@@ -65,6 +67,44 @@ public abstract partial class BaseEngine
         var colors = NativeObjectArt.ReadColors(reader);
         var tiles = reader.ReadBytes(704);
         return NativeObjectArt.ReadFrame(reader, tiles, colors, 64, 96);
+    }
+
+    internal static byte[] ReadVileFloor(Stream stream)
+    {
+        using var reader = new BinaryReader(stream, System.Text.Encoding.UTF8, true);
+        int[] indices = new int[16];
+        // $3C:B33F copies the current stage bank 1 to OBJ bank 6.
+        for (int i = 1; i < indices.Length; i++) indices[i] = 16 + i;
+        var pose = NativeObjectArt.ReadFrame(reader, reader.ReadBytes(128), indices, 16, 16);
+        if ((pose.X, pose.Y, pose.Width, pose.Height) != (8, 8, 16, 16))
+            throw new InvalidDataException("Unexpected Vile floor assembly.");
+        return Array.ConvertAll(pose.Pixels, index => (byte)index);
+    }
+
+    internal void PrecacheVileFloor()
+    {
+        if (GetSpriteSheetByName(nameof(VileFloor)) != null) return;
+        using var stream = OpenAssetForPrecache("Objects/X3/VileFloor.bin");
+        var indices = ReadVileFloor(stream);
+        var sheet = CreateSpriteSheet(nameof(VileFloor), true, true);
+        var texture = CreateEmptyTexture(16, 16);
+        try
+        {
+            var row = texture.LockRectangle();
+            try
+            {
+                for (int y = 0; y < 16; y++)
+                    Marshal.Copy(indices, y * 16, IntPtr.Add(row.DataPointer, y * row.Pitch), 16);
+            }
+            finally { texture.UnlockRectangle(); }
+            var frame = sheet.AddPreparedFrame(texture, new Box(8, 8, 0, 0, 16, 16));
+            sheet.AddFrameSquence("Original").Add(frame);
+        }
+        catch
+        {
+            texture.Dispose();
+            throw;
+        }
     }
 
     internal void PrecacheVileLift()

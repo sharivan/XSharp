@@ -61,8 +61,11 @@ room. --original-object-slots covers the slot allocator.
 
 This is encounter coverage through the first escape corridor. The
 [return transporter and countdown](../../levels/native-stage-variants.md#fortress-countdown)
-have separate tests. An uninterrupted timed escape, repeat-visit dialogue flags,
-punch knockback, exact visual and sound timing and whole-scene movie
+have separate tests. From checkpoint 1, --vile-escape traverses the
+timed route with or without power and returns to checkpoint 0 on a
+standalone visit. An uninterrupted run from a caller stage through the
+fight and back, repeat-visit dialogue flags, punch knockback, exact
+visual and sound timing and whole-scene movie
 parity remain open. The engine shares one boss controller between the
 vehicle and pilot, using separate visual entities during ejection and
 the common boss explosion sequence on destruction.
