@@ -35,6 +35,11 @@ public abstract partial class BaseEngine
     internal bool BitAndByteDestroyed => CurrentStageVariant == StageVariant.BitAndByteDestroyed ||
         CurrentStageVariant == StageVariant.Automatic && (ImportedProgress & 15) == 15;
 
+    public bool BitDestroyed => CurrentStageVariant == StageVariant.BitAndByteDestroyed ||
+        CurrentStageVariant == StageVariant.Automatic && (ImportedProgress & 2) != 0;
+    public bool ByteDestroyed => CurrentStageVariant == StageVariant.BitAndByteDestroyed ||
+        CurrentStageVariant == StageVariant.Automatic && (ImportedProgress & 12) == 12;
+
     internal bool StageObjectEnabled(ushort id) => (CurrentGame, CurrentStage, id) switch
     {
         (OriginalGame.X1, 4, 0x47) => !HasStageWeapon("shotgun_ice"),

@@ -136,7 +136,7 @@ internal static class SandboxSelectionSmoke
                         points.SelectedItem is ushort point && point == checkpoint, "Doppler I checkpoint list or restored selection.");
                     dialog.DialogResult = DialogResult.Cancel;
                 });
-                Require((engine.Boss?.GetType().Name == "PressDisposer") == (checkpoint == 3),
+                Require(engine.Boss?.GetType().Name == (checkpoint == 3 ? "PressDisposer" : "Godkarmachine"),
                     "Doppler I did not dispatch the selected encounter.");
             }
             Require(engine.CurrentStage == level.Stage && engine.CurrentStageVariant == level.Variant,

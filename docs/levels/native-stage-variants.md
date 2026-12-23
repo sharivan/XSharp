@@ -61,7 +61,8 @@ original graphics bytes, lift contact and state transitions. The Windows
 selector smoke covers F8 loading with the installed packages.
 
 The upper corridor includes the [Press Disposer encounter](../bosses/encounters/X3-PressDisposer.md).
-Godkarmachine and the two Doppler II fights still need encounter controllers.
+The lower corridor includes [Godkarmachine](../bosses/encounters/X3-Godkarmachine.md).
+The two Doppler II fights still need encounter controllers.
 Complete campaign event history and parity of all
 enemy, lighting, water and animation states remain separate work. No
 whole-movie parity is asserted by these tests.

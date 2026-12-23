@@ -38,7 +38,8 @@ public abstract partial class BaseEngine
 
     // Contiguous OBJ transfers followed by one shared assembly directory.
     // The caller owns the animation data following the last assembly.
-    public byte[] PrecacheObjectBank(string path, string[] sheetNames, int tileCount, int poseCount, int scriptLength)
+    public byte[] PrecacheObjectBank(string path, string[] sheetNames, int tileCount, int poseCount, int scriptLength,
+        int dynamicTileCount = 0, int maxHeight = 64)
     {
         using var stream = OpenAssetForPrecache(path);
         using var reader = new BinaryReader(stream);
@@ -52,12 +53,40 @@ public abstract partial class BaseEngine
         for (int i = 0; i < palettes.Length; i++)
         {
             directory.Position = 0;
-            var group = NativeObjectArt.ReadGroup(poses, "Original", poseCount, tiles, palettes[i]);
+            var group = dynamicTileCount == 0
+                ? NativeObjectArt.ReadGroup(poses, "Original", poseCount, tiles, palettes[i], maxHeight)
+                : ReadDynamicGroup(poses, poseCount, dynamicTileCount, tiles, palettes[i]);
             if (directory.Length - directory.Position != scriptLength)
                 throw new InvalidDataException($"Unexpected animation bank size in {path}.");
             if (GetSpriteSheetByName(sheetNames[i]) == null)
                 UploadObjectGroup(CreateSpriteSheet(sheetNames[i], true, true), group);
         }
         return poses.ReadBytes(scriptLength);
+    }
+
+    // Each pose has a private list of direct VRAM transfers followed by the
+    // normal OBJ assembly. Reject references to uninitialized tiles.
+    private static NativeObjectArt.Group ReadDynamicGroup(BinaryReader reader, int count, int dynamicTiles,
+        byte[] fixedTiles, int[] colors)
+    {
+        var page = new byte[dynamicTiles * 32 + fixedTiles.Length];
+        fixedTiles.CopyTo(page, dynamicTiles * 32);
+        var ready = new bool[page.Length / 32];
+        Array.Fill(ready, true, dynamicTiles, fixedTiles.Length / 32);
+        var frames = new NativeObjectArt.Frame[count];
+        for (int i = 0; i < count; i++)
+        {
+            Array.Clear(ready, 0, dynamicTiles);
+            int length;
+            while ((length = reader.ReadByte()) != 0)
+            {
+                int first = reader.ReadByte();
+                if (first + length > dynamicTiles) throw new InvalidDataException("Invalid OBJ transfer.");
+                reader.BaseStream.ReadExactly(page.AsSpan(first * 32, length * 32));
+                Array.Fill(ready, true, first, length);
+            }
+            frames[i] = NativeObjectArt.ReadFrame(reader, page, colors, 192, 192, ready);
+        }
+        return new("Original", frames);
     }
 }

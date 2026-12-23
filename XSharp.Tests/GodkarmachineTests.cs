@@ -1,0 +1,155 @@
+using System;
+using System.IO;
+using System.Security.Cryptography;
+using XSharp.Bosses.X3;
+using XSharp.Math.Fixed.Geometry;
+using XSharp.Tools.Enemies;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public sealed class GodkarmachineTests
+{
+    private static readonly byte[] Scripts = Load();
+
+    private static byte[] Load()
+    {
+        using var source = typeof(GodkarmachineTests).Assembly.GetManifestResourceStream("Objects/X3/Godkarmachine.bin")!;
+        using var buffer = new MemoryStream();
+        source.CopyTo(buffer);
+        return buffer.ToArray()[^254..];
+    }
+
+    private static int Read(int address, bool single)
+    {
+        int i = address - GodkarmachineControl.Scripts;
+        return single ? Scripts[i] : Scripts[i] + (Scripts[i + 1] << 8);
+    }
+
+    private static GodkarmachineControl Start()
+    {
+        var c = new GodkarmachineControl();
+        for (int i = 0; i < 510; i++)
+            if (c.Advance(default, () => throw new InvalidOperationException(), Read).Start) return c;
+        throw new InvalidOperationException("Intro did not return control.");
+    }
+
+    [Fact]
+    public void ArrivalWaitsForDialogueBeforeFusionAndFillsInStepsOfTwo()
+    {
+        var c = new GodkarmachineControl();
+        FusionStep Tick(bool talking = false) => c.Advance(default, () => 0, Read, talking);
+        Tick();
+        Assert.Equal(368, c.ArrivalY);
+        Tick();
+        Assert.Equal(-48, c.ArrivalY);
+        for (int i = 2; i < 32; i++) Tick();
+        Assert.Equal(160, c.ArrivalY);
+        for (int i = 0; i < 100; i++) Tick(true);
+        Assert.Equal(FusionPhase.Dialogue, c.Phase);
+        Tick();
+        for (int i = 0; i < 24; i++) { Assert.Equal(i, c.Convergence); Tick(); }
+        Assert.Equal(FusionPhase.Flash, c.Phase);
+        for (int i = 1; i <= 64; i++)
+        {
+            Tick();
+            Assert.Equal(i < 16 ? i : i < 32 ? 15 + (i - 15) * 2 : 47 + (i - 31) * 4, c.FlashRadius);
+        }
+        Assert.Equal(FusionPhase.Reveal, c.Phase);
+        for (int i = 0; i < 318; i++) Tick();
+        Assert.Equal(FusionPhase.Filling, c.Phase);
+        for (int i = 1; i <= 65; i++)
+        {
+            Assert.False(Tick().Start);
+            Assert.Equal(i / 2, c.Fill);
+        }
+        Assert.True(Tick().Start);
+        Assert.Equal(10, c.Timer);
+    }
+
+    [Fact]
+    public void ProximityOverridesRandomAndWaitsForBothOrbs()
+    {
+        var c = Start();
+        FusionStep Tick(bool tracking = false) => c.Advance(new(160, 170), () => throw new InvalidOperationException(), Read, tracking: tracking);
+        for (int i = 0; i < 10; i++) Tick();
+        Assert.Equal(1, c.Pose);
+        for (int i = 1; i <= 30; i++) Assert.Equal(i == 30, Tick().Launch);
+        for (int i = 0; i < 100; i++) Tick(true);
+        Assert.Equal(FusionPhase.Tracking, c.Phase);
+        Tick();
+        Assert.Equal(60, c.Timer);
+        Assert.Equal(0, c.Pose);
+    }
+
+    [Fact]
+    public void HookAndPunchUseSeparateAnimationMarkersAndWaitForRetraction()
+    {
+        var c = Start();
+        FusionStep Tick(bool ready = false, bool returned = false) =>
+            c.Advance(new(159, 170), () => 1, Read, firstReady: ready, returned: returned);
+        for (int i = 0; i < 10; i++) Tick();
+        Assert.Equal(6, c.Pose);
+        for (int i = 1; i <= 12; i++) Assert.Equal(i == 12, Tick().Grab);
+        Assert.Equal(8, c.Pose);
+        Tick(true);
+        Assert.Equal(9, c.Pose);
+        for (int i = 1; i <= 6; i++) Assert.Equal(i == 6, Tick().Punch);
+        Assert.Equal(10, c.Pose);
+        Tick(returned: true);
+        Assert.Equal(FusionPhase.Idle, c.Phase);
+    }
+
+    [Theory]
+    [InlineData(138, 1, 0)]
+    [InlineData(100, 1, 1)]
+    [InlineData(12, 0, 1)]
+    public void WaveLaunchDependsOnHeightAndUsesOneMarkerPerVolley(int y, int expected, int impacts)
+    {
+        var c = Start();
+        int fired = 0, landed = 0;
+        for (int i = 1; i <= 360; i++)
+        {
+            var step = c.Advance(new Vector(60, y), () => 0, Read);
+            if (step.Wave)
+            {
+                fired++;
+                Assert.Equal(5, c.Pose);
+                if (y == 138) Assert.Equal(36, i);
+            }
+            if (step.Impact) landed++;
+            if (i > 10 && c.Phase == FusionPhase.Idle) break;
+        }
+        Assert.Equal(FusionPhase.Idle, c.Phase);
+        Assert.Equal(expected, fired);
+        Assert.Equal(impacts, landed);
+        Assert.Equal(138, c.Y.Floor());
+    }
+
+    private sealed class SourceFactAttribute : FactAttribute
+    {
+        public SourceFactAttribute()
+        {
+            if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")))
+                Skip = "Set XSHARP_TEST_ROM_X3 to the supplied X3 USA image.";
+        }
+    }
+
+    [SourceFact]
+    public void DispatchAndReceiverMatchTheSuppliedGame()
+    {
+        var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        Assert.Equal(0x078AA3, rom.LogicEntry(0x45).Entry);
+        Assert.Equal(0x058E14, rom.LogicEntry(0x5D).Entry);
+        Assert.Equal(0x089A28, rom.Number(rom.Number(0x00F8D8 + 2 * 0x1D, 2) + 1, 3));
+        Check(0x078AA3, 0x330, "618CEB910811177E715DA9D3B5D82612A85C8CE7D5CB040358B03F5BFDFA3CAF");
+        Check(0x058E14, 0x58A, "F238E0C3EC93AD851001312EA295DC2658CC0BABFD1F5CB5FD1DF009D19501AF");
+        Check(0x32F2E9, 0x44D, "CF1611E493C86155598F577617C47C5F2253F1BF67CF39CA21FE873720B440DD");
+        Check(0x089A28, 0x2C0, "30F207E43BDD9FC353E8A5ACC4958881D01DD6895AE638F4F304D810500A51DB");
+        int row = 0x06E4A5 + rom.Number(0x06E4A5 + 2 * 0x14, 2);
+        for (int i = 0; i < 38; i++) Assert.Equal(rom.Number(row + i), GodkarmachineControl.Damage(i));
+        Assert.True(rom.Read(0x3FC78F, Scripts.Length).SequenceEqual(Scripts));
+        void Check(int address, int length, string expected) =>
+            Assert.Equal(expected, Convert.ToHexString(SHA256.HashData(rom.Read(address, length))));
+    }
+}
