@@ -28,7 +28,7 @@ internal static class TriadThunderSmoke
         var buster = engine.Player.Palette;
         foreach (var (weapon, color) in new (string Id, int Color)[]
         {
-            ("triad_thunder", 0x4F9A), ("gravity_well", 0x531C),
+            ("triad_thunder", 0x4F9A), ("gravity_well", 0x531C), ("spinning_blade", 0x6318),
             ("frost_shield", 0x7E3A), ("tornado_fang", 0x1EDE)
         })
         {

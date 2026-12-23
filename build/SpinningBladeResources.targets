@@ -1,0 +1,54 @@
+<Project>
+  <UsingTask TaskName="ExtractSpinningBlade" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Source ParameterType="System.String" Required="true" />
+      <Destination ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Security.Cryptography" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var rom = File.ReadAllBytes(Source);
+        int header = rom.Length % 32768;
+        Func<int,int> offset = a => header + ((a >> 16) & 127) * 32768 + (a & 32767);
+        Func<int,int> word = a => BitConverter.ToUInt16(rom, offset(a));
+        Func<int,int> pointer = a => BitConverter.ToInt32(rom, offset(a)) & 0xFFFFFF;
+        using (var data = new MemoryStream())
+        {
+            // Selection palette and the first transfer of assembly $0C, pose 0.
+            int palette = 0x060000 | word(0x068180 + 0x48);
+            data.Write(rom, offset(0x0C0000 | word(palette + 1)), 32);
+            int transfer = 0x05E0E4 + word(0x05E0E4);
+            if (word(transfer + 4) != 0x6300) throw new InvalidDataException("Unexpected blade tile base.");
+            data.Write(rom, offset(pointer(transfer + 1)), rom[offset(transfer)] * 16);
+            int objects = pointer(0x0D8000 + 12 * 3);
+            for (int image = 0; image < 8; image++)
+            {
+                int at = offset(pointer(objects + 3 * image));
+                data.Write(rom, at, 1 + rom[at] * 4);
+            }
+            var payload = data.ToArray();
+            using (var sha = SHA256.Create())
+                if (BitConverter.ToString(sha.ComputeHash(payload)).Replace("-", "") !=
+                    "656316E3CE30CEA601662F7BB640A337CF988DE78BF7AB610FA0D9B615AAE5E1")
+                    throw new InvalidDataException("Unexpected X3 Spinning Blade assets.");
+            Directory.CreateDirectory(Path.GetDirectoryName(Destination));
+            File.WriteAllBytes(Destination, payload);
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <PropertyGroup>
+    <BladeSource>$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx</BladeSource>
+  </PropertyGroup>
+  <Target Name="IncludeSpinningBlade" BeforeTargets="PrepareForBuild" DependsOnTargets="ReadSpinningBlade">
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)SpinningBlade.bin" LogicalName="Weapons/X3/SpinningBlade.bin" />
+      <FileWrites Include="$(IntermediateOutputPath)SpinningBlade.bin" />
+    </ItemGroup>
+  </Target>
+  <Target Name="ReadSpinningBlade" Inputs="$(BladeSource);$(MSBuildThisFileFullPath)" Outputs="$(IntermediateOutputPath)SpinningBlade.bin">
+    <ExtractSpinningBlade Source="$(BladeSource)" Destination="$(IntermediateOutputPath)SpinningBlade.bin" />
+  </Target>
+</Project>

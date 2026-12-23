@@ -66,8 +66,10 @@ timed route with or without power and returns to checkpoint 0 on a
 standalone visit. The [three round trips](../../levels/native-stage-variants.md#vile-transporters-x3-usa)
 start on the Buffalo, Catfish and Crawfish pads. They fight through
 both phases with the buster and saber, escape after Vile retreats and
-return to the caller without a checkpoint reload. A continuous destruction route, repeat-visit dialogue
-flags, punch knockback, exact visual and sound timing and whole-scene
+return to the caller without a checkpoint reload. The Buffalo round trip
+with --destroy-vile instead finishes the pilot with normal Spinning Blade
+shots through controller input and verifies the flooded Doppler II route.
+Repeat-visit dialogue flags, punch knockback, exact visual and sound timing and whole-scene
 movie parity remain open. The engine shares one boss controller between the
 vehicle and pilot, using separate visual entities during ejection and
 the common boss explosion sequence on destruction.

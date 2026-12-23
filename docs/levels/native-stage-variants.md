@@ -169,6 +169,14 @@ without an override. This must select event stream 14 and Vile Mk-II.
 The fixture does not play the preceding route to the pad or intervening
 campaign stages. It is functional coverage, not a native input movie.
 
+On Buffalo add --destroy-vile to --vile-transport --round-trip. This
+substitutes [Spinning Blade](../parity/x3-spinning-blade/README.md)
+for Tornado Fang. After a saber hit on the pilot, X switches weapons,
+follows Vile across the room and aims normal blade pairs between damage
+cooldowns. The test checks destruction, the farewell, the explosion,
+ammunition through the return trip and automatic selection of stream
+11 with Volt Kurageil. Both outcomes use the same Doppler II package.
+
 ## Fortress countdown
 
 The stage 09 package contains type 3 event $40 at (2592, 544). Its

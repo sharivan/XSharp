@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "kind": "special-weapon",
+  "id": "spinning_blade",
+  "name": "Spinning Blade",
+  "sourceGame": "X3",
+  "energyCapacity": 7168,
+  "energyUnitsPerPoint": 256,
+  "shotCost": 256,
+  "nativeEnergyCosts": true,
+  "minimumShotEnergy": 1,
+  "playerPaletteName": "X3 Spinning Blade Player",
+  "playerPaletteAsset": "Weapons/X3/PlayerPalettesX3.json"
+}

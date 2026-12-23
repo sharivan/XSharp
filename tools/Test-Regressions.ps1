@@ -438,12 +438,16 @@ try {
                     Invoke-PlayerStartupTest "$option-$($stage.Split('/')[1])" $options @{ XSHARP_PLAYER = 'x3' }
                     if ($option -eq 'vile-transport') {
                         $caller = @{ 'X3/02' = 'buffalo'; 'X3/05' = 'catfish'; 'X3/06' = 'crawfish' }[$stage]
-                        Invoke-PlayerStartupTest "vile-$caller-round-trip" ($options + '--round-trip') @{
+                        $visitProfile = @{
                             XSHARP_PLAYER = 'x3'
                             XSHARP_ARMOR_BODY = 'x3'
                             XSHARP_ARMOR_ARMS = 'none'
                             XSHARP_PLAYER_MAX_HEALTH = '32'
                             XSHARP_Z_SABER = '1'
+                        }
+                        Invoke-PlayerStartupTest "vile-$caller-round-trip" ($options + '--round-trip') $visitProfile
+                        if ($caller -eq 'buffalo') {
+                            Invoke-PlayerStartupTest 'vile-buffalo-destruction' ($options + '--round-trip' + '--destroy-vile') $visitProfile
                         }
                     }
                     if ($option -eq 'vile-countdown') {

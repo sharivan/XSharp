@@ -7,8 +7,9 @@ using XSharp.Math.Fixed.Geometry;
 
 internal static class VileTransportSmoke
 {
-    internal static int Run(BaseEngine engine, string file, Action<XSharp.Engine.Keys>? visit)
+    internal static int Run(BaseEngine engine, string file, Action<XSharp.Engine.Keys>? visit, bool destroy)
     {
+        if (destroy && visit == null) throw new ArgumentException("Use --destroy-vile with --round-trip.");
         ushort source = engine.CurrentStage;
         Vector pad = source switch
         {
@@ -21,19 +22,26 @@ internal static class VileTransportSmoke
         engine.LoadLevel(LevelDefinition.FromFile(file, source == 2 ? StageVariant.CatfishDefeated : StageVariant.VileAccessible));
         // The full visits omit Triad Thunder. Only Buffalo simulates Catfish's defeat.
         // The isolated transfer tests also exercise inventory with the weapon.
-        engine.TryUnlockWeapon(source == 2 || visit != null ? "tornado_fang" : "triad_thunder");
+        engine.TryUnlockWeapon(destroy ? BaseEngine.SpinningBladeWeaponId : source == 2 || visit != null ? "tornado_fang" : "triad_thunder");
         engine.TryUnlockWeapon("frost_shield");
         if (engine.GameManager.Context.WeaponEnergy.Count != 2)
             throw new InvalidOperationException("Expected two acquired X3 weapons.");
         Ready();
         if (visit == null) engine.PlayerGodMode = true;
-        var inventory = engine.GameManager.Context.WeaponEnergy.ToArray();
+        var inventory = engine.GameManager.Context.WeaponEnergy.ToDictionary();
         Transfer(pad, 9, 0);
         if (engine.CurrentStageVariant != (source == 2 ? StageVariant.CatfishDefeated : StageVariant.Automatic))
             throw new InvalidOperationException($"Lost the caller's power selection on entry from {source}: {engine.CurrentStageVariant}.");
         if (visit != null)
         {
-            frame += VileRoundTripSmoke.Run(engine, visit, source);
+            frame += VileRoundTripSmoke.Run(engine, visit, source, destroy);
+            if (destroy)
+            {
+                int remaining = engine.GetWeaponEnergy(BaseEngine.SpinningBladeWeaponId);
+                if (remaining >= inventory[BaseEngine.SpinningBladeWeaponId])
+                    throw new InvalidOperationException("No ammunition spent.");
+                inventory[BaseEngine.SpinningBladeWeaponId] = remaining;
+            }
             Ready();
         }
         else
@@ -42,7 +50,7 @@ internal static class VileTransportSmoke
             Transfer((5064, 378), source, source == 5 ? 0 : 1);
         }
         if (!inventory.OrderBy(p => p.Key).SequenceEqual(engine.GameManager.Context.WeaponEnergy.OrderBy(p => p.Key)) ||
-            engine.GameManager.Context.VileDestroyed != (visit == null) ||
+            engine.GameManager.Context.VileDestroyed != (destroy || visit == null) ||
             engine.CurrentStageVariant != (source == 2 ? StageVariant.CatfishDefeated : StageVariant.Original))
             throw new InvalidOperationException("Lost inventory, fortress result or return route.");
         if (engine.GameManager.Context.VileOrigin != null || engine.CurrentStage != source ||
@@ -58,7 +66,7 @@ internal static class VileTransportSmoke
             // The same package must pick the next encounter from session progress.
             string doppler = Path.Combine(Path.GetDirectoryName(file)!, "11.xlevel");
             engine.LoadLevel(LevelDefinition.FromFile(doppler), 2);
-            bool alive = visit != null;
+            bool alive = visit != null && !destroy;
             if (engine.CurrentStage != (alive ? 14 : 11) ||
                 engine.Entities.OfType<VileMkII>().Count() != (alive ? 1 : 0) ||
                 engine.Entities.OfType<VoltKurageil>().Count() != (alive ? 0 : 1))

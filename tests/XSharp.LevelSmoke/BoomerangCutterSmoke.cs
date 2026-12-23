@@ -24,7 +24,7 @@ internal static class BoomerangCutterSmoke
         engine.PlayerGodMode = true;
         Require(engine.LevelAssetsPrecached && engine.Player.Landed, "Expected grounded startup.");
         string[] expected = ["shotgun_ice", "chameleon_sting", "boomerang_cutter", "rolling_shield", "spin_wheel", "speed_burner", "strike_chain",
-            "crystal_hunter", "tornado_fang", "gravity_well", "triad_thunder", "frost_shield"];
+            "crystal_hunter", "tornado_fang", "gravity_well", "spinning_blade", "triad_thunder", "frost_shield"];
         foreach (string weapon in expected)
         {
             Require(engine.TrySelectWeapon(weapon), "Missing from all: " + weapon);
@@ -163,7 +163,7 @@ internal static class BoomerangCutterSmoke
         for (int i = 0; i < 420; i++) Tick();
         Require(inventory.String == "boomerang_cutter,frost_shield" && engine.SelectedSpecialWeapon?.Id == "frost_shield" &&
             engine.GetWeaponEnergy(id) == 6656, "Level reload changed inventory, selection or ammunition.");
-        Console.WriteLine("PASS twelve weapons, Sting split and cloak restore, Rolling Shield shots, Cutter return, cargo, charged blades, trail replay and inventory reload.");
+        Console.WriteLine($"PASS {expected.Length} weapons, Sting split and cloak restore, Rolling Shield shots, Cutter return, cargo, charged blades, trail replay and inventory reload.");
         return 0;
     }
 }

@@ -5,7 +5,7 @@ using Keys = XSharp.Engine.Keys;
 
 internal static class VileRoundTripSmoke
 {
-    internal static int Run(BaseEngine engine, Action<Keys> input, int source)
+    internal static int Run(BaseEngine engine, Action<Keys> input, int source, bool destroy)
     {
         var player = engine.Player;
         var lift = engine.Entities.OfType<VileLift>().Single(l => l.ShaftCenter == 1152);
@@ -22,7 +22,7 @@ internal static class VileRoundTripSmoke
             if (!kicking && player.WallJumping) wallJumps++;
             if (!swinging && player.SaberSlashing) saberSwings++;
             frame++;
-            if (player.Dying || !player.Alive || player.GodMode || player.NoClip || frame > 10000) throw new InvalidOperationException(Info());
+            if (player.Dying || !player.Alive || player.GodMode || player.NoClip || frame > 12000) throw new InvalidOperationException(Info());
         }
         void Until(Func<bool> ready, Keys keys, int limit, string step, bool fire = false)
         {
@@ -115,6 +115,7 @@ internal static class VileRoundTripSmoke
                     Until(() => !player.TakingDamage, Keys.NONE, 55, "recover");
                     Hold(Keys.SHOT, 2);
                     Hold(Keys.NONE, 55);
+                    if (pilot && destroy && boss.Health < 20) break;
                 }
             }
             Attack(false);
@@ -124,17 +125,43 @@ internal static class VileRoundTripSmoke
             int armorSwings = saberSwings;
             Attack(true);
             if (saberSwings == armorSwings) throw new InvalidOperationException("No saber animation against the pilot " + Info());
-            Until(() => !boss.Alive, Keys.NONE, 350, "retreat");
-            if (engine.GameManager.Context.VileDestroyed != false || player.InputLocked || engine.BossBattle)
+            if (destroy)
+            {
+                for (int i = 0; i < 1650 && boss.Control.Fighting; i++)
+                {
+                    bool selected = engine.SelectedSpecialWeapon?.Id == BaseEngine.SpinningBladeWeaponId;
+                    int distance = boss.Origin.X.Floor() - X();
+                    Keys move = distance > 24 ? Keys.RIGHT : distance < -24 ? Keys.LEFT : Keys.NONE;
+                    if (boss.Origin.Y < 628 && System.Math.Abs(distance) < 72) move |= Keys.JUMP;
+                    bool aim = System.Math.Abs(distance) <= 62 && System.Math.Abs(boss.Origin.Y.Floor() - Y()) <= 27;
+                    if (i % 8 == 0)
+                    {
+                        if (!selected) move |= Keys.RWS;
+                        else if (aim && !boss.Invincible) move |= Keys.SHOT;
+                    }
+                    Tick(move);
+                }
+                if (!boss.Control.Destroyed) throw new InvalidOperationException("Blade finish " + Info());
+                for (int t = 0; t < 100 && !boss.Exploding; t++)
+                    Tick(t % 2 == 0 ? Keys.JUMP : Keys.NONE);
+                Until(() => boss.Exploding, Keys.NONE, 420, "farewell");
+            }
+            Until(() => !boss.Alive, Keys.NONE, destroy ? 650 : 350, "retreat");
+            if (engine.GameManager.Context.VileDestroyed != destroy || player.InputLocked || engine.BossBattle)
                 throw new InvalidOperationException("Lost battle outcome " + Info());
 
+            if (destroy) Hold(Keys.LWS | Keys.RWS, 2);
             Until(() => X() >= 2280, Keys.RIGHT, 195, "exit wall");
             for (int i = 0; i < 200 && !player.InputLocked; i++)
                 Tick(Keys.RIGHT | (i % 22 < 20 ? Keys.JUMP : 0));
             Until(() => !player.InputLocked, Keys.NONE, 330, "escape door");
             if (X() < 2304 || engine.Camera.Left < 2304) throw new InvalidOperationException("exit " + Info());
             Console.WriteLine("Escape corridor " + Info());
-            return frame + VileEscapeSmoke.Traverse(engine, input, unpowered, source, source == 5 ? 0 : 1);
+            int energy = engine.GetWeaponEnergy(BaseEngine.SpinningBladeWeaponId);
+            int escape = VileEscapeSmoke.Traverse(engine, input, unpowered, source, source == 5 ? 0 : 1);
+            if (destroy && engine.GetWeaponEnergy(BaseEngine.SpinningBladeWeaponId) != energy)
+                throw new InvalidOperationException("Blade energy changed on return.");
+            return frame + escape;
         }
         finally { input(Keys.NONE); }
     }

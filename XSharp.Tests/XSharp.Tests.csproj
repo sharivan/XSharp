@@ -232,5 +232,6 @@
   <Import Project="../build/HorizontalDashResources.targets" />
   <Import Project="../build/StageEffectResources.targets" />
   <Import Project="../build/TriadCastResources.targets" />
+  <Import Project="../build/SpinningBladeResources.targets" />
   <Import Project="../build/X3ProjectileResources.targets" />
 </Project>
