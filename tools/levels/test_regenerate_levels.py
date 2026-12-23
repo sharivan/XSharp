@@ -22,23 +22,28 @@ class RegenerationTests(unittest.TestCase):
     def test_doppler_ii_uses_the_right_encounter_and_final_door_after_regeneration(self):
         root = tool.ROOT / "XSharp.LevelSandbox/Assets/Levels/X3"
         for stage, event_id, door_x in [(11, 0x4A, 4344), (14, 0x63, 4856)]:
-            with self.subTest(stage=stage), zipfile.ZipFile(root / f"{stage}.xlevel") as archive:
+            with self.subTest(stage=stage), zipfile.ZipFile(root / "11.xlevel") as archive:
                 entries = {name: archive.read(name) for name in archive.namelist()}
-                tool.validate_identity(entries, "X3", stage)
-                entities = json.loads(entries["entities/entities.json"])
+                tool.validate_identity(entries, "X3", 11)
+                source = json.loads(entries["events/vile-alive.json"])
+                entities = source["entities"] if stage == 14 else json.loads(entries["entities/entities.json"])
+
+                def validate():
+                    entries["events/vile-alive.json" if stage == 14 else "entities/entities.json"] = json.dumps(
+                        source if stage == 14 else entities)
+                    tool.validate_identity(entries, "X3", 11)
+
                 door = next(e["Properties"] for e in entities if e["ClassName"] == "boss_door"
                             and int(e["Properties"]["origin"]["x"]) == door_x)
                 door["secondDoor"] = False
-                entries["entities/entities.json"] = json.dumps(entities)
                 with self.assertRaisesRegex(ValueError, "Doppler II"):
-                    tool.validate_identity(entries, "X3", stage)
+                    validate()
                 door["secondDoor"] = True
                 event = next(e["Properties"] for e in entities if e["ClassName"] == "original_object"
                              and e["Properties"]["id"] == event_id)
                 event["id"] = 0x49  # Vile's separate fortress encounter
-                entries["entities/entities.json"] = json.dumps(entities)
                 with self.assertRaisesRegex(ValueError, "Doppler II"):
-                    tool.validate_identity(entries, "X3", stage)
+                    validate()
 
     def test_x3_ride_armor_stations_keep_camera_events_separate_from_decks(self):
         root = tool.ROOT / "XSharp.LevelSandbox/Assets/Levels/X3"
@@ -47,6 +52,10 @@ class RegenerationTests(unittest.TestCase):
             with zipfile.ZipFile(path) as archive:
                 events = json.loads(archive.read("events/native.json"))
                 entities = json.loads(archive.read("entities/entities.json"))
+                if path.stem == "11":
+                    route = json.loads(archive.read("events/vile-alive.json"))
+                    events.extend(route["events"])
+                    entities.extend(route["entities"])
             native = [(e["x"], e["y"]) for e in events if e["type"] == 3 and e["id"] == 0x2F]
             stations = [e["Properties"] for e in entities if e["ClassName"] == "func_ride_armor_station"]
             self.assertEqual(len(native), len(stations), path)
@@ -60,7 +69,7 @@ class RegenerationTests(unittest.TestCase):
             ("01", 1712, 432, -88), ("02", 1360, 656, 56), ("03", 4784, 1168, -88),
             ("04", 2992, 624, -88), ("05", 2896, 896, 56), ("06", 352, 896, 56),
             ("08", 3136, 624, 56), ("10", 4016, 400, -88), ("11", 1712, 1392, -88),
-            ("14", 1712, 1392, -88)], placements)
+            ("11", 1712, 1392, -88)], placements)
 
     def test_x3_ride_armor_modules_are_authored_at_the_native_item_events(self):
         root = tool.ROOT / "XSharp.LevelSandbox/Assets/Levels/X3"
@@ -117,7 +126,7 @@ class RegenerationTests(unittest.TestCase):
                 if len(image) % 32768 == 512:
                     image = image[512:]
                 self.assertEqual(hashlib.sha1(image).hexdigest().upper(), profiles[game]["sha1"])
-                self.assertEqual(image[offset:offset + profiles[game]["stages"]], commands)
+                self.assertEqual(image[offset:offset + profiles[game].get("eventStreams", profiles[game]["stages"])], commands)
 
     def test_editable_stage_music_matches_packages(self):
         root = tool.ROOT / "XSharp.LevelSandbox/Assets"
@@ -216,7 +225,7 @@ class RegenerationTests(unittest.TestCase):
         root = tool.ROOT / "XSharp.LevelSandbox/Assets/Levels"
         catalog = json.loads((root / "catalog.json").read_text(encoding="utf-8"))
         names = json.loads(tool.CONFIG.read_text(encoding="utf-8"))["stageNames"]
-        self.assertEqual(len(catalog["levels"]), 41)
+        self.assertEqual(len(catalog["levels"]), 40)
         self.assertEqual({row["id"] for row in catalog["levels"]}, set(names))
         for row in catalog["levels"]:
             game, stage = row["game"], row["stage"]

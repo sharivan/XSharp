@@ -64,6 +64,40 @@ public sealed class LevelPackage
 
     public static void ValidateMusicDefinition(JsonElement definition) => _ = LevelSoundDefinition.Read(definition);
 
+    // $00:C4E9 chooses an event stream before $00:BE98 resolves the layout.
+    // Build a fresh view so reloading either route cannot mutate its source.
+    internal LevelPackage ForStageVariant(Levels.StageVariant variant, byte? progress)
+    {
+        if (Game != Content.OriginalGame.X3 || Stage != 11 ||
+            !Entries.TryGetValue("events/vile-alive.json", out var source) ||
+            !(variant == Levels.StageVariant.VileAlive ||
+              variant == Levels.StageVariant.Automatic && progress.HasValue && (progress.Value & 0x10) == 0))
+            return this;
+
+        Require(source.GetProperty("stageId").GetInt32() == 14 &&
+            Entries["layouts/variants.json"].EnumerateArray().Any(v =>
+                v.TryGetProperty("condition", out var gate) && gate.GetString() == "VileAlive" &&
+                v.GetProperty("directory").GetInt32() == 16), "Missing Doppler II source directory.");
+        var level = Entries["level.json"].EnumerateObject().ToDictionary(p => p.Name, p => p.Value);
+        level["stageId"] = source.GetProperty("stageId");
+        level["id"] = JsonSerializer.SerializeToElement("X3/14");
+        var entries = new Dictionary<string, JsonElement>(Entries, StringComparer.Ordinal)
+        {
+            ["level.json"] = JsonSerializer.SerializeToElement(level),
+            ["checkpoints/checkpoints.json"] = source.GetProperty("checkpoints"),
+            ["events/native.json"] = source.GetProperty("events"),
+            ["entities/entities.json"] = source.GetProperty("entities"),
+            ["resources/index.json"] = source.GetProperty("resources")
+        };
+        foreach (var program in source.GetProperty("animations").EnumerateObject())
+        {
+            Require(program.Name.StartsWith("animations/", StringComparison.Ordinal) &&
+                !program.Name.Contains(".."), "Invalid route animation path.");
+            entries[program.Name] = program.Value;
+        }
+        return new LevelPackage(entries, [], new(ScriptSources), new(DialogueSources), new(DialogueImages));
+    }
+
     public LevelPackage ForResources(LevelResourceState state)
     {
         if (state == DefaultResources)

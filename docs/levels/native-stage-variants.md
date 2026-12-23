@@ -1,17 +1,16 @@
 # Stage variants in LevelSandbox
 
-F8 lists 51 choices for the 41 packaged stages. Select the ordinary row
-to force the base route, or the adjacent row naming the progression
-condition to force the alternative. Doppler I offers checkpoints 0 and 1
-in both versions, 2 for the lower corridor, and 3 for the upper corridor. Doppler
-II has two actual event stages, so it retains two files and two IDs. The
-selector displays 14 next to 11. Switching routes leaves inventory,
-ammunition and the chosen player profile alone.
+F8 lists 51 choices backed by 40 level packages and 41 native event streams.
+Select the ordinary row to force the base route, or the adjacent row naming
+the progression condition to force the alternative. Doppler I offers
+checkpoints 0 and 1 in both versions, 2 for the lower corridor, and 3 for
+the upper corridor. Both Doppler II rows load `X3/11.xlevel`. Switching
+routes leaves inventory, ammunition and the chosen player profile alone.
 
 Loading a file without an override keeps automatic progression. A weapon
 with no remaining ammunition still counts as acquired. Save states retain
-explicit route choices in the file reference. Legacy file references load
-in automatic mode. Stage completion and checkpoint reloads reuse the
+explicit route choices in the file reference. Old references to a missing
+`X3/14.xlevel` resolve to the Vile-alive route in the shared package. Stage completion and checkpoint reloads reuse the
 current definition. The selector simulates stage prerequisites locally.
 It does not mark any other level as completed in a campaign.
 
@@ -50,6 +49,26 @@ integer 826-pixel distance before moving again. The build reads the
 supplied X3 graphics $62, palette $011A, assembly $72 and four OBJ poses.
 The extra effect $16 and exact frame timing of the complete encounter
 still need comparison with a live reference.
+
+## Runtime assembly
+
+The exporter compares X3 layout directories 14, 15 and 16 against 2, 3
+and 11 respectively. Each pair shares map and collision tables. Background
+data also matches. The exporter stores the source directory number and
+changed cells in `layouts/variants.json`. The loader applies replacements
+only to cells still holding the expected base map. The game does not need
+a ROM or another playable level file.
+
+In Doppler II the event number and layout directory differ. With imported
+X3 progress, bit 4 of $1FD8 clear selects event stream 14 and directory
+16. With that bit set or no imported progress, the default is stream 11.
+The explicit F8 choice takes precedence. For the live Vile route, the
+loader reads `events/vile-alive.json` for event and entity lists, palette
+programs, resource states and checkpoints before validating the spawn.
+It reuses the base geometry and applies 3,846 map changes during loading.
+The two routes can be loaded consecutively without mutating the source.
+The Sandbox accepts `--game=X3 --stage=14` as a shortcut to this route.
+Regeneration with `--game X3 --stage 14` rebuilds the shared stage 11.
 
 ## Vile and Doppler II
 

@@ -323,12 +323,17 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
                 }
             }
         }
-        // $00:BE98 substitutes foreground directory entries 14 and 15.
-        if (Type != 2 || Level is not (2 or 3))
+        // $00:BE98 selects a scene directory independently of the event ID.
+        // Only the maps which differ need storing. Resolve them against the
+        // shared tileset and collisions at level load, including for directory 16.
+        if (Type != 2 || Level is not (2 or 3 or 11))
             return [];
-        var changes = CompareForegroundLayout(Level + 12)
+        int directory = Level == 11 ? 16 : Level + 12;
+        var changes = CompareForegroundLayout(directory)
             .Select(cell => new { col = cell.Col, row = cell.Row, from = cell.Original, to = cell.Replacement }).ToArray();
-        return [new { weapon = Level == 2 ? "triad_thunder" : "parasitic_bomb", tilemap = "ForegroundTilemap", changes }];
+        if (Level == 11)
+            return [new { condition = "VileAlive", directory, tilemap = "ForegroundTilemap", changes }];
+        return [new { weapon = Level == 2 ? "triad_thunder" : "parasitic_bomb", directory, tilemap = "ForegroundTilemap", changes }];
     }
 
     public void LoadToWorld(bool background = false)

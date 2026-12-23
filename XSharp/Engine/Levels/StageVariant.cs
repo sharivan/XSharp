@@ -12,5 +12,6 @@ public enum StageVariant
     HornetDefeated,
     CatfishDefeated,
     VileAccessible,
-    BitAndByteDestroyed
+    BitAndByteDestroyed,
+    VileAlive
 }

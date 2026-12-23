@@ -71,6 +71,7 @@ internal sealed class SandboxLevelCatalog
         if (string.IsNullOrWhiteSpace(title)) return $"Stage {stage:D2}";
         if (alternate is { } condition)
         {
+            if (condition.TryGetProperty("title", out var alternateTitle)) title = alternateTitle.GetString();
             title += " - " + condition.GetProperty("label").GetString();
             if (condition.TryGetProperty("boss", out var replacement)) boss = replacement.GetString();
         }

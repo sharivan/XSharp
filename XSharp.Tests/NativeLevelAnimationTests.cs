@@ -947,14 +947,26 @@ public sealed class NativeLevelAnimationTests
             {
                 using var zip = ZipFile.OpenRead(file);
                 using var doc = JsonDocument.Parse(zip.GetEntry("events/native.json")!.Open());
-                foreach (var item in doc.RootElement.EnumerateArray())
-                    if (item.GetProperty("type").GetInt32() == 1 && item.GetProperty("id").GetInt32() == 0x33)
-                    {
-                        int program = item.GetProperty("subtype").GetInt32();
-                        var data = NativePalettePrograms.Read(rom, game, program); data.Validate();
-                        Assert.InRange(data.FirstColor + data.Frames[0].Colors.Length, 1, 128);
-                        count++;
-                    }
+                CheckPrograms(doc.RootElement);
+                if (zip.GetEntry("events/vile-alive.json") is { } route)
+                {
+                    using var alternate = JsonDocument.Parse(route.Open());
+                    CheckPrograms(alternate.RootElement.GetProperty("events"));
+                }
+            }
+
+            void CheckPrograms(JsonElement events)
+            {
+                foreach (var item in events.EnumerateArray())
+                {
+                    if (item.GetProperty("type").GetInt32() != 1 || item.GetProperty("id").GetInt32() != 0x33)
+                        continue;
+                    int program = item.GetProperty("subtype").GetInt32();
+                    var data = NativePalettePrograms.Read(rom, game, program);
+                    data.Validate();
+                    Assert.InRange(data.FirstColor + data.Frames[0].Colors.Length, 1, 128);
+                    count++;
+                }
             }
         }
         Assert.Equal(340, count);

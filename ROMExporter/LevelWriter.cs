@@ -474,6 +474,25 @@ public partial class LevelWriter
             });
         if (foregroundVariants.Length != 0)
             WriteJson(archive, "layouts/variants.json", foregroundVariants);
+        if (loader.Type == 2 && loader.Level == 11)
+        {
+            // X3 $00:C4E9 selects event stream 14. Only event-specific data is
+            // extra. Both routes use stage 11's tile definitions and collisions.
+            var source = new LevelWriter();
+            source.Load(sourceRom, 14);
+            WriteJson(archive, "events/vile-alive.json", new
+            {
+                stageId = source.Stage,
+                checkpoints = source.checkpoints,
+                events = source.originalEvents,
+                entities = source.entities,
+                animations = source.palettePrograms,
+                resources = source.RequiredResourceStates.Select(s => new
+                {
+                    objectTile = s.Obj, backgroundTile = s.Tile, palette = s.Pal, path = (string)null
+                }).ToArray()
+            });
+        }
         SaveEntities(archive);
         foreach (var program in palettePrograms) WriteJson(archive, program.Key, program.Value);
         if (loader.Type == 2 && loader.Level is 0 or 2 or 3)

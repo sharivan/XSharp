@@ -6,6 +6,8 @@ import struct
 import unittest
 import zipfile
 
+from regenerate_levels import stage_events
+
 ROOT = Path(__file__).resolve().parents[2]
 LEVELS = ROOT / "XSharp.LevelSandbox/Assets/Levels"
 
@@ -138,10 +140,13 @@ class BossDoorTests(unittest.TestCase):
             self.assertEqual(profile["romSha1"], hashlib.sha1(rom[len(rom) % 32768:]).hexdigest().upper())
             start = checked
             bank = len(rom) % 32768 + 5 * 32768
-            for level in (LEVELS / game).glob("*.xlevel"):
-                with zipfile.ZipFile(level) as archive:
-                    events = json.loads(archive.read("events/native.json"))
-                    entities = json.loads(archive.read("entities/entities.json"))
+            levels = list((LEVELS / game).glob("*.xlevel"))
+            if game == "X3":
+                levels.append(LEVELS / "X3/14.xlevel")
+            for level in levels:
+                entries = stage_events(level)
+                events = json.loads(entries["events/native.json"])
+                entities = json.loads(entries["entities/entities.json"])
                 for e in events:
                     if e["type"] != 0:
                         continue

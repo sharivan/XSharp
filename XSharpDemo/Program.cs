@@ -89,8 +89,12 @@ internal static class Program
         ushort stage = ushort.Parse(args.FirstOrDefault(a => a.StartsWith("--stage=", StringComparison.OrdinalIgnoreCase))?[8..] ?? "0");
         ushort checkpoint = ushort.Parse(args.FirstOrDefault(a => a.StartsWith("--checkpoint=", StringComparison.OrdinalIgnoreCase))?[13..] ?? "0");
         string levelAssets = Path.Combine(AppContext.BaseDirectory, "Assets", "Levels");
-        string levelPath = levelArg != null ? Path.GetFullPath(levelArg, callerDirectory) : Path.Combine(levelAssets, game, $"{stage:D2}.xlevel");
-        var level = XSharp.Engine.Levels.LevelDefinition.FromFile(levelPath);
+        // Preserve the native event ID on the command line. Doppler II shares one package.
+        bool liveVile = levelArg == null && selectedGame == XSharp.Engine.Content.OriginalGame.X3 && stage == 14;
+        string levelPath = levelArg != null ? Path.GetFullPath(levelArg, callerDirectory) :
+            Path.Combine(levelAssets, game, $"{(liveVile ? 11 : stage):D2}.xlevel");
+        var level = XSharp.Engine.Levels.LevelDefinition.FromFile(levelPath,
+            liveVile ? XSharp.Engine.Levels.StageVariant.VileAlive : XSharp.Engine.Levels.StageVariant.Automatic);
         bool originalSlots = args.Contains("--original-object-slots", StringComparer.OrdinalIgnoreCase);
         XSharp.Engine.Games.GameManager manager = new XSharp.Engine.Games.LevelTestGameManager(level)
         {

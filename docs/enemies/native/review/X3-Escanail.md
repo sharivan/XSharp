@@ -51,16 +51,17 @@ hits, drill stun, directional boxes, limited effect slots, rider movement,
 submission and release. The `escanail` level smoke test runs both slot
 orders with three buster shots, shell pieces 16 and 17, and a rider through
 the lower turn. In X3/11 the right-facing placement at (3888, 736) travels
-70 pixels down and rises two pixels over eight updates. X3/14 exports the
-same coordinates inside solid terrain. The left-facing placement at
-(4048, 864) there lacks wall support, stopping after one step on each leg.
+70 pixels down and rises two pixels over eight updates. With `--vile-alive`,
+the left-facing placement at (4048, 864) descends 134 pixels to Y 998,
+waits 120 updates and rises two pixels over eight updates.
 
 The event table at `$3C:CE4B` points to separate streams at `$3C:F5BE`
 and `$3C:FBD2`. All five event 09 records in each stream match their
 exported coordinates and orientations. The groups begin at `$3C:F78E`
 and `$3C:F7F5` in stage 11, and at `$3C:FD8E` and `$3C:FDEE` in stage 14.
-The latter export has map 41 (collision 3B) at (3888, 736) and map 00
-(collision 00) at (4048, 864).
+Layout directories 11 and 16 both have map $A3 (collision $00) at
+(3888, 736) and $9D (collision $3F) at (4048, 864). At X 4053 the
+support probe crosses from $9D into $6F (collision $00) at Y 1024.
 
 The map tests position the camera, player and shots programmatically.
 The original reachability of the X3/14 placements, linked weapon states,

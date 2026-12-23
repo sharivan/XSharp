@@ -42,8 +42,7 @@ internal partial class LevelSelectionDialog : Form
         if (catalog == null || gameBox.SelectedItem is not OriginalGame game)
             return;
         levelBox.Items.AddRange(catalog.Levels.Where(level => level.Game == game)
-            .OrderBy(level => game == OriginalGame.X3 && level.Stage == 14 ? 11 : level.Stage)
-            .ThenBy(level => level.Stage).ThenBy(level => level.Variant).ThenBy(level => level.Label, StringComparer.Ordinal)
+            .OrderBy(level => level.Stage).ThenBy(level => level.Variant).ThenBy(level => level.Label, StringComparer.Ordinal)
             .Cast<object>().ToArray());
         if (levelBox.Items.Count > 0)
             levelBox.SelectedIndex = 0;

@@ -278,7 +278,11 @@ internal static class Program
             if (args.Contains("--player-water")) return LevelAnimationSmoke.RunPlayerWater(engine);
             if (args.Contains("--mine-cart")) return LevelAnimationSmoke.RunMineCart(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--escanail"))
+            {
+                if (args.Contains("--vile-alive"))
+                    engine.LoadLevel(LevelDefinition.FromFile(file!, StageVariant.VileAlive), point);
                 return LevelAnimationSmoke.RunEscanail(engine);
+            }
             if (args.Contains("--atareeter"))
                 return LevelAnimationSmoke.RunAtareeter(engine);
             if (args.Contains("--caterkiller"))

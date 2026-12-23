@@ -16,8 +16,8 @@ internal static class SandboxSelectionSmoke
     internal static int Run(Form owner, BaseEngine engine, string assetDirectory)
     {
         var catalog = new SandboxLevelCatalog(assetDirectory);
-        Require(catalog.Levels.Count == 51 && catalog.Levels.Select(l => l.Path).Distinct().Count() == 41,
-            "The selector must expose ten additional choices over the 41 installed packages.");
+        Require(catalog.Levels.Count == 51 && catalog.Levels.Select(l => l.Path).Distinct().Count() == 40,
+            "The selector must expose eleven additional choices over the 40 installed packages.");
         foreach (var pair in catalog.Levels.GroupBy(l => l.Path).Where(p => p.Count() > 1))
             Require(pair.Count() == 2 && pair.First().Variant == StageVariant.Original &&
                 pair.Last().Variant != StageVariant.Original && pair.Last().Label != pair.First().Label &&
@@ -121,7 +121,7 @@ internal static class SandboxSelectionSmoke
             Require(originalSession.WeaponEnergy.SequenceEqual(weapons), "Power plant selection mutated weapons.");
         }
         foreach (var level in catalog.Levels.Where(l => l.Game == OriginalGame.X3 &&
-            (l.Variant != StageVariant.Automatic || l.Stage is 11 or 14)))
+            l.Variant != StageVariant.Automatic))
         {
             ushort checkpoint = level.Stage == 10
                 ? (ushort)(level.Variant == StageVariant.BitAndByteDestroyed ? 3 : 2) : (ushort)0;
@@ -139,9 +139,9 @@ internal static class SandboxSelectionSmoke
                 Require(engine.Boss?.GetType().Name == (checkpoint == 3 ? "PressDisposer" : "Godkarmachine"),
                     "Doppler I did not dispatch the selected encounter.");
             }
-            Require(engine.CurrentStage == level.Stage && engine.CurrentStageVariant == level.Variant,
+            Require(engine.CurrentStage == (level.Variant == StageVariant.VileAlive ? 14 : level.Stage) && engine.CurrentStageVariant == level.Variant,
                 $"Failed to load {level.Label}.");
-            if (level.Stage == 14)
+            if (level.Variant == StageVariant.VileAlive)
                 Require(engine.Boss?.GetType().Name == "VileMkII", "Doppler II should register Vile on the live route.");
             if (level.Stage == 1)
                 Require(engine.Entities.Any(e => e?.GetType().Name == "CarryArm") == (level.Variant == StageVariant.Original),
@@ -186,7 +186,7 @@ internal static class SandboxSelectionSmoke
         Console.WriteLine(JsonSerializer.Serialize(new
         {
             levelSelector = true,
-            installedLevels = 41,
+            installedLevels = 40,
             selectableRoutes,
             externalPackage = true,
             cancelledWithoutAdvancing = true,
