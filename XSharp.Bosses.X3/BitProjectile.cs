@@ -37,8 +37,8 @@ public sealed class BitProjectile : Enemy, INativeProjectileContact
         shot.owner = Engine.Entities.GetReferenceTo(boss);
         shot.Attack = attack;
         shot.cycle = boss.Control.Cycle;
-        shot.Direction = boss.Direction;
         shot.Spawn();
+        shot.Direction = boss.Direction;
     }
 
     protected override void OnCreate()

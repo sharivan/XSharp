@@ -47,5 +47,5 @@ playthrough or a frame-by-frame match.
 Retry dialogue currently uses the saved encounter instead of a separate
 $1FB2 presentation flag. The destruction uses the shared boss explosion.
 Fireball trails, live capture and escape timing, sound timing and full
-movie parity still need verification. Byte ($47) has separate admission
-and outcome rules and still needs a live controller.
+movie parity still need verification. [Byte](X3-Byte.md) shares the room
+lifetime and has a separate controller and admission rules.

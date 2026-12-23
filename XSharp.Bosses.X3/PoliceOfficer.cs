@@ -1,0 +1,198 @@
+using XSharp.Engine;
+using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Enemies.Bosses;
+using XSharp.Engine.Entities.HUD;
+using XSharp.Engine.Entities.Objects;
+using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Games;
+using XSharp.Engine.Players;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+using XSharp.Math.Geometry;
+
+namespace XSharp.Bosses.X3;
+
+/// <summary>Shared room and session lifetime for the two Nightmare Police encounters.</summary>
+public abstract class PoliceOfficer : Boss
+{
+    protected abstract X3Officer Officer { get; }
+    protected abstract string OfficerSheet { get; }
+    protected abstract bool Fighting { get; }
+    protected abstract int Damage(int column);
+    protected abstract void Defeat(bool destroyed);
+    protected abstract void StartEncounter(int floor, bool retry);
+    protected abstract void UpdateEncounter(Player player);
+
+    private EntityReference<Dialogue> dialogue;
+    private EntityReference<BossDoor> exit;
+    private int lastColumn;
+    public Vector Room { get; private set; }
+    public override bool OwnsWeaponCollisionPass => true;
+    public override OriginalGame SoundGame => OriginalGame.X3;
+    protected static byte StageMusic => (byte)(Engine.CurrentStage switch
+    {
+        1 => 0x13, 2 => 0x14, 3 => 0x15, 4 => 0x16, 5 => 0x2B, 6 => 0x18, 7 => 0x1F, 8 => 0x19,
+        _ => throw new InvalidOperationException("Missing X3 room music.")
+    });
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        DefaultDirection = Direction.LEFT;
+        SpawnFacedToPlayer = LockPlayerOnDefeat = false;
+        SpriteSheetName = OfficerSheet;
+        SetAnimationNames("Original");
+        InitialAnimationName = "Original";
+        InvincibilityFrames = 60;
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        Room = Origin - (160, 160);
+        started = ending = false;
+        lastColumn = -1;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
+        Visible = Animating = HealthHUD.Visible = false;
+        HitResponse = HitResponse.IGNORE;
+    }
+
+    protected override void DoPhysics() { }
+    protected override void OnPlayBossBattleOST()
+    {
+        if (Consts.ENABLE_OST) Engine.PlayNativeMusic(SoundGame, 0x1A);
+    }
+
+    private static void LockPlayer()
+    {
+        var player = Engine.Player;
+        player.InputLocked = player.Invincible = true;
+        player.StopMoving();
+    }
+
+    private void Enter(Player player)
+    {
+        var local = player.Origin - Room;
+        if (player.CrossingBossDoor || player.PlayerSpawning || player.InputLocked || Engine.BossBattle ||
+            local.X < 0 || local.X >= 256 || local.Y < 0 || local.Y >= 224) return;
+        var session = Engine.GameManager.Context;
+        bool retry = (Officer == X3Officer.Bit ? session.BitEncounter : session.ByteEncounter) != null;
+        if (!Engine.TryEnterPoliceEncounter(Officer)) { Kill(); return; }
+        if (!TryBeginPlacedEncounter(true)) return;
+
+        var door = Engine.Entities.OfType<BossDoor>().FirstOrDefault(d => d.Style == BossDoorStyle.Room &&
+            d.Origin.X == Room.X + 248 && d.Origin.Y >= Room.Y && d.Origin.Y < Room.Y + 256);
+        if (door is { Locked: false })
+        {
+            exit = Engine.Entities.GetReferenceTo(door);
+            door.Lock();
+        }
+        int x = Officer == X3Officer.Bit ? 208 : 192;
+        int floor = 176;
+        while (floor < 224 && Engine.World.ForegroundLayout.GetMapFrom(Room + (x, floor))?.CollisionData.IsSolidBlock() != true)
+            floor += 16;
+        LockPlayer();
+        Engine.StopBossBattleOST();
+        started = true;
+        StartEncounter(floor, retry);
+    }
+
+    protected void Speak(string text)
+    {
+        if (!Engine.Entities.TryCreate<Dialogue>(out dialogue)) return;
+        var d = dialogue.Target;
+        d.Text = text;
+        d.StartSilent = false;
+        d.UseCameraCoordinates = true;
+        d.PanelBounds = new Box(24, 12, 208, 110);
+        d.Spawn();
+    }
+
+    private bool started;
+    private bool ending;
+    protected bool Speaking => dialogue?.Target is { Spawning: true } or { Active: true };
+
+    protected void ClearDialogue()
+    {
+        dialogue?.Target?.Kill();
+        dialogue = null;
+    }
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (ending || MarkedToRemove || Engine.Player is not { Alive: true, Dying: false } player) return;
+        if (!started) Enter(player);
+        else UpdateEncounter(player);
+    }
+
+    protected void ShowPose(FixedSingle x, FixedSingle y, bool right, int pose)
+    {
+        PlaceWithoutCollision(Room + (x, y));
+        Direction = right ? Direction.RIGHT : Direction.LEFT;
+        SetCurrentAnimationByName("Original", pose);
+        Animating = false;
+    }
+
+    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
+    {
+        if (!Fighting) return false;
+        lastColumn = NeonTiger.Column(attacker) ?? byte.MaxValue;
+        int response = Damage(lastColumn);
+        if (lastColumn != byte.MaxValue && response is 0 or 128)
+        {
+            if (response == 128 && attacker is Weapon weapon)
+            {
+                weapon.ReflectionSoundGame = SoundGame;
+                weapon.Reflect();
+            }
+            damage = 0;
+            return false;
+        }
+        return base.OnTakeDamage(attacker, ref damage);
+    }
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        damage > 0 && NeonTiger.Column(attacker) is byte column ? Damage(column) :
+            base.GetWeaponDamage(attacker, damage);
+
+    protected override bool OnBreak()
+    {
+        if (!Fighting) return false;
+        Defeat(X3PoliceEncounter.ResultFor(Officer, lastColumn) == X3EncounterResult.Destroyed);
+        HitResponse = HitResponse.IGNORE;
+        HealthHUD.Visible = false;
+        Engine.Player.ReleaseCaptureIntoFall(this);
+        LockPlayer();
+        Engine.StopBossBattleOST();
+        return false;
+    }
+
+    protected void RecordResult(bool explode)
+    {
+        Engine.GameManager.Context.FinishPoliceEncounter(Officer, lastColumn);
+        if (!explode) return;
+        ending = true;
+        Die();
+    }
+
+    protected override void NotifyDefeated() => ReleaseRoom();
+
+    protected void ReleaseRoom()
+    {
+        exit?.Target?.Unlock();
+        Engine.FinishBossEncounter(this);
+        if (Consts.ENABLE_OST) Engine.PlayNativeMusic(SoundGame, StageMusic);
+        Kill();
+    }
+
+    protected override void OnDeath()
+    {
+        dialogue?.Target?.Kill();
+        Engine.Player?.ReleaseCaptureIntoFall(this);
+        base.OnDeath();
+    }
+}

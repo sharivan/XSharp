@@ -14,6 +14,13 @@ public sealed class X3BossesModule : IGameContentModule
             actor?.Place(respawnable: false);
             return actor;
         }, typeof(BitOfficer));
+        registry.Register(OriginalGame.X3, 0x47, (engine, variant, origin) =>
+        {
+            if (variant != 0 || engine.CurrentStage is < 1 or > 8) return null;
+            ByteOfficer actor = engine.Entities.Create<ByteOfficer>(new { Origin = origin, SpawnOnCameraColumn = true });
+            actor?.Place(respawnable: false);
+            return actor;
+        }, typeof(ByteOfficer));
         registry.Register(OriginalGame.X3, VoltKurageilControl.Event, (engine, variant, origin) =>
         {
             if (variant != 0 || engine.CurrentStage != 11) return null;

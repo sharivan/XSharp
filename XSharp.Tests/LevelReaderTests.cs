@@ -290,6 +290,28 @@ public class LevelReaderTests : IDisposable
         Assert.Equal(11, package.ForStageVariant(StageVariant.Original, host.X3StoryProgress).Stage);
     }
 
+    [Fact]
+    public void AllEightX3MaverickRoomsContainThePairedOfficerEvents()
+    {
+        var files = ImportedResourceLevels().Select(a => (string)a[0]).ToArray();
+        for (int stage = 1; stage <= 8; stage++)
+        {
+            string path = files.Single(file => file.EndsWith(Path.Combine("X3", $"{stage:00}.xlevel")));
+            var entries = LevelPackage.Read(path).Entries["entities/entities.json"].EnumerateArray()
+                .Where(e => e.GetProperty("ClassName").GetString() == "original_object")
+                .Select(e => e.GetProperty("Properties")).ToArray();
+            (int X, int Y) Position(int id)
+            {
+                var marker = Assert.Single(entries, p => p.GetProperty("id").GetInt32() == id);
+                var origin = marker.GetProperty("origin");
+                return (int.Parse(origin.GetProperty("x").GetString()!), int.Parse(origin.GetProperty("y").GetString()!));
+            }
+            var bit = Position(0x46);
+            Assert.Equal(bit, Position(0x47));
+            Assert.Equal((160, 160), (bit.X % 256, bit.Y % 256));
+        }
+    }
+
     [Theory]
     [InlineData(0, 0)]
     [InlineData(0x0D, 0)]

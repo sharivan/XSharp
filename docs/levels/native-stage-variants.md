@@ -114,10 +114,11 @@ Press Disposer. Otherwise the individual results affect Godkarmachine's
 introduction. The engine preserves these session results across save and
 restore. Imported starting RAM and explicit route selections take priority.
 
-[Bit](../bosses/encounters/X3-Bit.md) now submits the lethal column from
-combat. Room tests exercise retreat in Buffalo and destruction in Hornet.
-Separate tests supply both officers’ results and load the actual Doppler I
-geometry. Byte still needs a live room controller.
+[Bit](../bosses/encounters/X3-Bit.md) and [Byte](../bosses/encounters/X3-Byte.md)
+submit the lethal column from combat. Both room tests exercise retreat in
+Buffalo and destruction in Hornet. With a prior Bit destruction, the Byte
+tests also load Doppler I automatically and verify the boss selection.
+Separate tests cover both officers’ results and all changed map cells.
 
 ## Vile and Doppler II
 

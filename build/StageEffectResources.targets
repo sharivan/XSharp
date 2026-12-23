@@ -84,14 +84,14 @@
                 }
                 data.Write(rom, offset(pointer(0x3F8000 + group * 3)), rider ? 0x11B : 0xBB);
             }
-            else if (Game == "Bit" || Game == "Godkarmachine" || Game == "BitAndByte" || Game == "VileArmor" || Game == "VilePilot")
+            else if (Game == "Bit" || Game == "Byte" || Game == "Godkarmachine" || Game == "BitAndByte" || Game == "VileArmor" || Game == "VilePilot")
             {
                 // The two Doppler rooms load different stage programs before
                 // and after the transformation. Shot directories follow the body.
-                bool intro = Game == "BitAndByte", bit = Game == "Bit";
+                bool intro = Game == "BitAndByte", bit = Game == "Bit", heavy = Game == "Byte";
                 bool armor = Game == "VileArmor", pilot = Game == "VilePilot";
-                int stageId = bit ? 1 : armor || pilot ? 14 : 10;
-                int load = bit ? 16 : armor ? 7 : pilot ? 8 : intro ? 13 : 12;
+                int stageId = bit || heavy ? 1 : armor || pilot ? 14 : 10;
+                int load = bit ? 16 : heavy ? 17 : armor ? 7 : pilot ? 8 : intro ? 13 : 12;
                 int levels = 0x088623;
                 int stage = levels + word(levels + 2 * stageId);
                 int resource = levels + word(stage + 2 * load);
@@ -104,10 +104,10 @@
                 var tiles = new byte[word(descriptor + 5)];
                 decompress(offset(pointer(descriptor + 2)), tiles);
                 data.Write(tiles, 0, tiles.Length);
-                int group = bit ? 0x8A : armor ? 0x9C : pilot ? 0x77 : intro ? 0xAC : 0x69;
-                int body = bit ? 10 : armor ? 43 : pilot ? 16 : intro ? 9 : 44;
+                int group = bit ? 0x8A : heavy ? 0xAD : armor ? 0x9C : pilot ? 0x77 : intro ? 0xAC : 0x69;
+                int body = bit ? 10 : heavy || armor ? 43 : pilot ? 16 : intro ? 9 : 44;
                 int shots = bit ? 13 : armor ? 45 : pilot ? 29 : 0;
-                int transfers = armor ? 0x05F46C : pilot ? 0x05F1D7 : 0x05F64F;
+                int transfers = heavy ? 0x05F505 : armor ? 0x05F46C : pilot ? 0x05F1D7 : 0x05F64F;
                 int table = pointer(0x0D8000 + 3 * group);
                 for (int i = 0; i < body + shots; i++)
                 {
@@ -133,9 +133,9 @@
                     int at = offset(pointer(table + 3 * i));
                     data.Write(rom, at, 1 + rom[at] * 4);
                 }
-                data.Write(rom, offset(pointer(0x3F8000 + group * 3)), bit ? 0xA8 : armor ? 0x2F8 : pilot ? 0x191 : intro ? 0x40 : 0xFE);
-                if (intro || armor || bit)
-                    for (int id = bit ? 0x38 : armor ? 0x1A : 0x4A; id <= (bit ? 0x3A : armor ? 0x1C : 0x4C); id++)
+                data.Write(rom, offset(pointer(0x3F8000 + group * 3)), bit ? 0xA8 : heavy ? 0x114 : armor ? 0x2F8 : pilot ? 0x191 : intro ? 0x40 : 0xFE);
+                if (intro || armor || bit || heavy)
+                    for (int id = heavy ? 0x35 : bit ? 0x38 : armor ? 0x1A : 0x4A; id <= (heavy ? 0x37 : bit ? 0x3A : armor ? 0x1C : 0x4C); id++)
                     {
                         int start = offset(0x390000 | word(0x39C1BC + id * 2));
                         int end = Array.IndexOf(rom, (byte)0x82, start, 512);
@@ -269,6 +269,7 @@
                 : Game == "VileRider" ? "E3069C87A494AD4F002A582CD05D45F2D90B2454C86D2100FA447343F764F15E"
                 : Game == "VileArmor" ? "0E918E3CCD74C30DCE17DEE3132195147A9B897EBAF8A752E03B3DA349CBD197"
                 : Game == "VilePilot" ? "69D61E652375BC5291C558073471E313D9ABD1D165C83824600AD1F0AE86A5B1"
+                : Game == "Byte" ? "8C878DD02C9F5765D1638966114D5D146149C091A79248D30A03CAC0C64FAFB4"
                 : Game == "Bit" ? "E1F70FAB666DFAD0818A3198BF37C52297290FCD35F35D2326A838249A7516DB"
                 : Game == "BitAndByte" ? "4F82E34C5ACE1B1B8245EFB258C27CB7710B9E7988DCC0525D97955BEDB15B7D"
                 : Game == "Godkarmachine" ? "F6C470A7B61FFE74CDD19DD448D0528D540253F239F359BF7083D7F250380B38"
@@ -293,7 +294,7 @@
   <ItemGroup>
     <StageEffectGame Update="ThunderSlimer" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx" Object="ThunderSlimer" Package="X1" />
     <StageEffectGame Update="X1" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx" Object="ElectricDischarge" Package="X1" />
-    <StageEffectGame Update="Godkarmachine;Bit;BitAndByte;VileArmor;VilePilot;VileKangaroo;VileRider;VoltKurageil" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
+    <StageEffectGame Update="Godkarmachine;Bit;Byte;BitAndByte;VileArmor;VilePilot;VileKangaroo;VileRider;VoltKurageil" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="PressFlood" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="PressFlood" Package="X3" />
     <StageEffectGame Update="PressDisposer" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="PressDisposer" Package="X3" />
     <StageEffectGame Update="VileLift;VileTransporter;VileCountdown;VileFloor" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" />

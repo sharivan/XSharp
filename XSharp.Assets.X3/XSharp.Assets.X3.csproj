@@ -23,7 +23,7 @@
   <Import Project="../build/NativeAudioAssets.targets" />
   <ItemGroup>
     <DashGame Include="X3" />
-    <StageEffectGame Include="X3;VileLift;VileTransporter;VileCountdown;VileFloor;PressDisposer;PressFlood;Godkarmachine;Bit;BitAndByte;VileArmor;VilePilot;VileKangaroo;VileRider;VoltKurageil" />
+    <StageEffectGame Include="X3;VileLift;VileTransporter;VileCountdown;VileFloor;PressDisposer;PressFlood;Godkarmachine;Bit;Byte;BitAndByte;VileArmor;VilePilot;VileKangaroo;VileRider;VoltKurageil" />
   </ItemGroup>
   <Import Project="../build/HorizontalDashResources.targets" />
   <Import Project="../build/StageEffectResources.targets" />

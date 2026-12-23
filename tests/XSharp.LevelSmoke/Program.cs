@@ -691,8 +691,8 @@ internal static class Program
                 return VileEscapeSmoke.Run(engine, file!, keys => ((ScriptedLevelEngine)engine).Input = keys, args.Contains("--unpowered"));
             if (args.Contains("--vile-countdown"))
                 return VileCountdownSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
-            if (args.Contains("--bit-room"))
-                return BitRoomSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
+            if (args.Contains("--bit-room") || args.Contains("--byte-room"))
+                return PoliceRoomSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys, args.Contains("--byte-room"), file!);
             if (args.Contains("--vile-transport"))
                 return VileTransportSmoke.Run(engine, file!, args.Contains("--round-trip") ? keys => ((ScriptedLevelEngine)engine).Input = keys : null, args.Contains("--destroy-vile"));
             if (args.Contains("--vile-fortress"))

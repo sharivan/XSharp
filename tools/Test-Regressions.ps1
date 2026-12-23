@@ -417,6 +417,8 @@ try {
                 'X3/09 1 vile-escape'
                 'X3/01 0 bit-room'
                 'X3/02 0 bit-room'
+                'X3/01 0 byte-room'
+                'X3/02 0 byte-room'
                 'X3/02 0 vile-transport'
                 'X3/05 0 vile-transport'
                 'X3/06 0 vile-transport'
@@ -449,9 +451,9 @@ try {
                     Invoke-PlayerStartupTest 'vile-escape-unpowered' ($options + '--unpowered') $settings
                     continue
                 }
-                if ($option -eq 'bit-room') {
-                    $options = @($level, $checkpoint, "--bit-room") + $enemyAssets
-                    Invoke-PlayerStartupTest "bit-room-$($stage.Split('/')[1])" $options @{ XSHARP_PLAYER = 'x3' }
+                if ($option -in 'bit-room', 'byte-room') {
+                    $options = @($level, $checkpoint, "--$option") + $enemyAssets
+                    Invoke-PlayerStartupTest "$option-$($stage.Split('/')[1])" $options @{ XSHARP_PLAYER = 'x3' }
                     continue
                 }
                 if ($option -in 'vile-transport', 'vile-countdown') {
