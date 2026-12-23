@@ -4710,6 +4710,13 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         return Entities.GetReferenceTo(trigger);
     }
 
+    private VileCountdown AddVileCountdown(Vector origin)
+    {
+        VileCountdown timer = Entities.Create<VileCountdown>(new { Origin = origin });
+        timer.Place(respawnable: false);
+        return timer;
+    }
+
     private VileLift AddVileLift(Vector origin, int shaft)
     {
         // $06:C532 replaces the event X coordinate with the center of the shaft.
@@ -4768,6 +4775,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 0x22 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddBeeBlader(subid, origin),
                 0x31 when CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && CurrentStage == 9 && subid < 2
                     => AddVileLift(origin, subid),
+                0x40 when CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && CurrentStage == 9 && subid == 0
+                    => AddVileCountdown(origin),
                 0x26 when CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && XSharp.Engine.Parity.X3VerticalLiftControl.IsPlacement(subid)
                     => AddVerticalLift(origin, subid),
                 0x27 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddBallDeVoux(subid, origin),

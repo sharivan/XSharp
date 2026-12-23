@@ -61,7 +61,7 @@ work. See the [Intro handoff](../parity/x1-intro/handoff.md) for the separate
 Vile route. The [X3 stage 09 fight](encounters/X3-VileFortress.md)
 includes the Kangaroo, ejection and passage to the escape corridor.
 [X3 fortress transporters](../levels/native-stage-variants.md) support entry and return.
-The X1 fortress encounter with Vile and the X3 escape countdown remain open.
+The X3 [escape countdown](../levels/native-stage-variants.md#fortress-countdown) starts in the corridor. The X1 fortress encounter with Vile remains open.
 
 A module can be loaded while its registry is empty. Activation also requires the level and door
 handoff, presentation, collisions, child entities, audio, and defeat or

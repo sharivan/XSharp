@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Logical;
+using XSharp.Engine.Entities.HUD;
 using XSharp.Engine.Graphics;
 using XSharp.Graphics;
 using XSharp.Graphics.Snes;
@@ -12,6 +13,8 @@ public abstract partial class BaseEngine
 {
     // Private render targets never enter the named palette table, save states
     // or asset packages. Keep the foreground separate from the four OBJ banks.
+    private VileCountdown countdown;
+    private HighwayPalette escapeForeground, escapeBackground;
     private HighwayLight highwayLight;
     private PowerPlantLight[] plantLights = [];
     internal ReadOnlySpan<PowerPlantLight> PowerPlantLights => plantLights;
@@ -23,6 +26,14 @@ public abstract partial class BaseEngine
     private void PrepareHighwayLighting()
     {
         DisposeHighwayLighting();
+        countdown = Entities.OfType<VileCountdown>().FirstOrDefault(digit => !digit.IsTens);
+        if (countdown != null)
+        {
+            HighwayPalette CreateEscapePalette(string name) => new(CreatePalette(
+                CreateEmptyTexture(256, 1, Format.A8R8G8B8), -1, name, 256), escape: VileTimerData);
+            escapeForeground = CreateEscapePalette("Fortress foreground");
+            escapeBackground = CreateEscapePalette("Fortress background");
+        }
         highwayLight = Entities.OfType<HighwayLight>().FirstOrDefault(light => !IsInterfaceEntity(light));
         plantLights = Entities.OfType<PowerPlantLight>().Where(light => !IsInterfaceEntity(light)).ToArray();
         if (plantLights.Length != 0)
@@ -45,6 +56,10 @@ public abstract partial class BaseEngine
 
     private void DisposeHighwayLighting()
     {
+        countdown = null;
+        escapeForeground?.Target.Dispose();
+        escapeBackground?.Target.Dispose();
+        escapeForeground = escapeBackground = null;
         plantLights = [];
         plantForeground?.Target.Dispose();
         plantBackground?.Target.Dispose();
@@ -61,6 +76,11 @@ public abstract partial class BaseEngine
 
     private void BeginHighwayLighting()
     {
+        if (countdown is { Alive: true, MarkedToRemove: false, PaletteSteps: > 0 })
+        {
+            if (ForegroundPalette != null) RenderForegroundPalette = escapeForeground.Apply(ForegroundPalette, countdown.PaletteSteps);
+            if (BackgroundPalette != null) RenderBackgroundPalette = escapeBackground.Apply(BackgroundPalette, countdown.PaletteSteps);
+        }
         // CGADSUB $AF subtracts the same five-bit value from all three
         // channels on the tile planes. OBJ palettes and the HUD are unaffected.
         foreach (var light in plantLights)
@@ -92,7 +112,7 @@ public abstract partial class BaseEngine
         return highwayPalettes[bank - 3].Apply(source.UnshadedSource ?? source, highwayIntensity.Value);
     }
 
-    internal sealed class HighwayPalette(Palette target, bool neutral = false)
+    internal sealed class HighwayPalette(Palette target, bool neutral = false, CountdownData escape = null)
     {
         internal Palette Target { get; } = target;
         private readonly Color[] original = new Color[256];
@@ -118,7 +138,12 @@ public abstract partial class BaseEngine
                 return Target;
 
             Span<Color> colors = stackalloc Color[256];
-            for (int i = 0; i < colors.Length; i++)
+            if (escape != null)
+            {
+                original.CopyTo(colors);
+                escape.Tint(colors, level);
+            }
+            else for (int i = 0; i < colors.Length; i++)
             {
                 var color = original[i];
                 if (color.A != 0)

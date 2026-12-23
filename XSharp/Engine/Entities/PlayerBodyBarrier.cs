@@ -27,6 +27,13 @@ public partial class Player
         return Engine.ApplyPlayerArmorDamage(damage);
     }
 
+    // $04:D065 applies damage directly, bypassing the ordinary hurt reaction.
+    internal void ApplyFortressTimeout()
+    {
+        if (Alive && !Dying && !GodMode && !NoClip)
+            Health = FixedSingle.Max(0, Health - ApplyArmorDamage(0x7F));
+    }
+
     internal void ResetBodyBarrier()
     {
         bodyBarrier?.Reset();

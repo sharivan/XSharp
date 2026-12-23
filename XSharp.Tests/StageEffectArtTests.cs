@@ -11,6 +11,7 @@ public sealed class StageEffectArtTests
     [InlineData("Objects/X1/ElectricDischarge.bin", "A64CA825E11E554DDFA4FC334F835FD16A9FBD4A3FBA0BE53DF19723218EF78E")]
     [InlineData("Objects/X2/MagneticScrap.bin", "27880CB76470E77693E242BE3A46333D40C9006850F2E7947C68E93728838DBF")]
     [InlineData("Objects/X3/VerticalLift.bin", "619A0BE73E2270FD246E8DE1A16F56C9849F25A554A190F1DE20301016A21F9C")]
+    [InlineData("Objects/X3/VileCountdown.bin", "61B914BC826BC6B78575B5F9CDA80E2042F649947958B78ABC8D07925E5352FA")]
     [InlineData("Objects/X3/VileTransporter.bin", "12FE448CE27237B51BBD0335BB8DFFB75E622CCF607F4143A616653C38057456")]
     [InlineData("Objects/X3/VileLift.bin", "7911E6C83E00B06885176F2553E6CBF4BE2FB1ED04BFEB880D66CE67066FCA91")]
     public void PackageContainsOriginalEffectData(string path, string expected)
@@ -60,6 +61,35 @@ public sealed class StageEffectArtTests
         using var stream = typeof(StageEffectArtTests).Assembly.GetManifestResourceStream("Objects/X3/VileTransporter.bin");
         Assert.NotNull(stream);
         CheckFrame(BaseEngine.ReadVileTransporter(stream), "3FF42EB78E260A3981BB1E17F17D47401AA1B1885C818CFD357A526086CFF88F");
+    }
+
+    [Fact]
+    public void CountdownUsesOriginalBgTransfersAndOnlyTintsStageBanks()
+    {
+        using var stream = typeof(StageEffectArtTests).Assembly.GetManifestResourceStream("Objects/X3/VileCountdown.bin");
+        var data = new BaseEngine.CountdownData(stream);
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        for (int digit = 0; digit < 10; digit++)
+        {
+            var frame = data.ReadDigit(digit);
+            Assert.Equal((0, 0, 8, 16), (frame.X, frame.Y, frame.Width, frame.Height));
+            hash.AppendData(System.Runtime.InteropServices.MemoryMarshal.AsBytes(frame.Pixels.AsSpan()));
+        }
+        Assert.Equal("9B81E1145256336A88224A061E1207310E04E4CFB11BD314106F7FC2912589C1",
+            Convert.ToHexString(hash.GetHashAndReset()));
+
+        var colors = new XSharp.Graphics.Color[256];
+        var original = new XSharp.Graphics.Color(128, 128, 128, 255);
+        System.Array.Fill(colors, original);
+        colors[32] = default;
+        data.Tint(colors, 1);
+        Assert.Equal(original, colors[15]);
+        Assert.Equal(new XSharp.Graphics.Color(120, 120, 120, 255), colors[16]);
+        Assert.Equal(new XSharp.Graphics.Color(136, 120, 120, 255), colors[17]);
+        Assert.Equal(default, colors[32]);
+        Assert.Equal(original, colors[128]);
+        data.Tint(colors, 31);
+        Assert.Equal(new XSharp.Graphics.Color(232, 80, 32, 255), colors[17]);
     }
 
     private static void CheckFrame(NativeObjectArt.Frame frame, string expected)

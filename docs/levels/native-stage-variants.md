@@ -141,7 +141,41 @@ Run LevelSmoke with a packaged X3/02, 05 or 06 file, checkpoint 0 and
 result directly and checks the sequence, camera, return checkpoint,
 inventory and closed entrance. Buffalo also serializes and restores the
 engine on the twelfth oscillation of the return trip. The fight and the
-transport are separate tests. The timed run between them is still open.
+transport are separate tests.
+
+## Fortress countdown
+
+The stage 09 package contains type 3 event $40 at (2592, 544). Its
+camera column activates in the escape corridor, independently of the
+outcome of the fight. Starting at checkpoint 1 also reaches this column.
+The selector and campaign use the same event data.
+
+* $05:C138 sets $7F:CDA4 to 3000. $05:C199 decrements it once per update.
+  $05:C21F tries to reserve a second enemy slot for the tens digit.
+  $05:C1F2 skips its BG transfer on the change from 10 to 09. Zero
+  appears in the tens column on the next update.
+* $05:C2E8 queues transfer $CA. The resource builder reads the twenty
+  2bpp tiles from graphics $BF and the transfer records at $06:C84E.
+  $05:C32D writes to BG3 at $0890 and $088F. The HUD centers those
+  two columns on wider viewports.
+* $05:C30D tests the alarm schedule at $06:C73C before decrementing.
+  The interval includes 688. The final zero comes from the following
+  color table. $05:C2B8 uses the post-decrement time for $06:C6FC.
+  After 288, the next word is 4046. The sequential comparison therefore
+  stops after 20 steps. $02:E016 moves CGRAM colors 16 through 127
+  toward $06:C76E, one unit per component. $05:C247 requests one
+  explosion per active record when the low four bits of $09CC are zero.
+* At zero, $05:C1DD tests bit 1 of $1F5D, set at $01:EC5C after landing.
+  Contact alone does not protect X. $04:D065 applies $7F damage through
+  armor reduction, bypassing temporary invincibility. Sandbox GodMode
+  and NoClip still protect the player.
+
+Run LevelSmoke on X3/09 checkpoint 1 with --vile-countdown, optionally
+with --original-object-slots. It checks camera admission, the digit
+frames, palette schedule, sound requests and a restored deadline.
+The escape pad is reached by controlled placement. A continuous run
+through the corridor and visual comparison against a native movie
+remain open.
 
 ## Regeneration and validation
 
@@ -157,7 +191,7 @@ The lower corridor includes [Godkarmachine](../bosses/encounters/X3-Godkarmachin
 Doppler II stage 14 includes [Vile Mk-II](../bosses/encounters/X3-VileMkII.md)
 with both armor and pilot. Stage 11 includes [Volt Kurageil](../bosses/encounters/X3-VoltKurageil.md)
 in the flooded chamber. Stage 09
-includes the Kangaroo, pilot, escape corridor and return transporter. The countdown is pending.
+includes the Kangaroo, pilot, escape corridor, countdown and return transporter.
 Complete campaign event history and parity of all
 enemy, lighting, water and animation states remain separate work. No
 whole-movie parity is asserted by these tests.

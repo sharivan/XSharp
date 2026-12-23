@@ -10,6 +10,7 @@ public sealed class VileTransporter : Sprite, IPlayerSolidContactSource
 {
     private enum Step { Waiting, Landing, Oscillating, Hidden, Disabled }
     private Step step;
+    internal bool Escaping => step is Step.Oscillating or Step.Hidden;
     private int ticks;
     private bool wasInvincible;
     private Vector center;

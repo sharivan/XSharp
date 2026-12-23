@@ -38,7 +38,17 @@
                     }
                 }
             };
-            if (Game == "VileKangaroo" || Game == "VileRider")
+            if (Game == "VileCountdown")
+            {
+                // $05:C2E8 queues transfer $CA. Only its first twenty 2bpp tiles are used.
+                var tiles = new byte[320];
+                decompress(offset(pointer(0x06F730 + 5 * 0xBF + 2)), tiles);
+                data.Write(tiles, 0, tiles.Length);
+                data.Write(rom, offset(0x06C6FC), 0x72); // Palette and alarm schedules
+                data.Write(rom, offset(0x06C76E), 224); // Target CGRAM colors
+                data.Write(rom, offset(0x06C84E), 100); // Digit pointers and BG transfers
+            }
+            else if (Game == "VileKangaroo" || Game == "VileRider")
             {
                 // Stage 09 program 2 loads the common vehicle bank first.
                 bool rider = Game == "VileRider";
@@ -254,6 +264,7 @@
                 : Game == "Godkarmachine" ? "F6C470A7B61FFE74CDD19DD448D0528D540253F239F359BF7083D7F250380B38"
                 : Game == "PressFlood" ? "F12FC372AC05DCD071F8034992679770940ABD651796086A2F1D28CBF0D3BB93"
                 : Game == "PressDisposer" ? "6F3422B2E700A24C0F8FC458499EC8C77E113DE68DA52194A27B8F3D70AC19B3"
+                : Game == "VileCountdown" ? "61B914BC826BC6B78575B5F9CDA80E2042F649947958B78ABC8D07925E5352FA"
                 : Game == "VileTransporter" ? "12FE448CE27237B51BBD0335BB8DFFB75E622CCF607F4143A616653C38057456"
                 : Game == "VileLift" ? "7911E6C83E00B06885176F2553E6CBF4BE2FB1ED04BFEB880D66CE67066FCA91"
                 : Game == "X3"
@@ -274,11 +285,11 @@
     <StageEffectGame Update="Godkarmachine;BitAndByte;VileArmor;VilePilot;VileKangaroo;VileRider;VoltKurageil" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="PressFlood" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="PressFlood" Package="X3" />
     <StageEffectGame Update="PressDisposer" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="PressDisposer" Package="X3" />
-    <StageEffectGame Update="VileLift;VileTransporter" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" />
+    <StageEffectGame Update="VileLift;VileTransporter;VileCountdown" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" />
     <StageEffectGame Update="X2" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="MagneticScrap" />
     <StageEffectGame Update="X3" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="VerticalLift" />
     <StageEffectGame Update="X2" Package="X2" />
-    <StageEffectGame Update="X3;VileLift;VileTransporter" Package="X3" />
+    <StageEffectGame Update="X3;VileLift;VileTransporter;VileCountdown" Package="X3" />
   </ItemGroup>
   <Target Name="IncludeStageEffects" BeforeTargets="PrepareForBuild" DependsOnTargets="ReadStageEffects">
     <ItemGroup>
