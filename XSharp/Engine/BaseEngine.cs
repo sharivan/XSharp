@@ -537,11 +537,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public IEnumerable<Vector> CameraConstraints => cameraConstraints;
 
-    public bool NoCameraConstraints
-    {
-        get;
-        set;
-    }
+    public bool NoCameraConstraints { get; set; } = NO_CAMERA_CONSTRAINTS;
 
     public Vector MinCameraPos => NoCameraConstraints || Camera.NoConstraints ? World.ForegroundLayout.BoundingBox.LeftTop : CameraConstraintsBox.LeftTop;
 
@@ -998,7 +994,6 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         entityInputs = [];
         entityOutputs = [];
 
-        NoCameraConstraints = NO_CAMERA_CONSTRAINTS;
         cameraConstraints = [];
 
         WaveStreamUtil = CreateWaveStreamUtil();

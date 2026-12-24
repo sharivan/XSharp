@@ -1,3 +1,5 @@
+using Moq;
+using Moq.Protected;
 using System.Reflection;
 using XSharp.CommandConsole;
 using XSharp.Engine;
@@ -5,6 +7,7 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Games;
 using XSharp.Engine.Levels;
 using XSharp.Engine.Players;
+using XSharp.Engine.Sound;
 using Xunit;
 
 namespace XSharp.Tests;
@@ -61,6 +64,29 @@ public partial class LadderGapPhysicsTests
             engine.ConsoleAutoConfig = false;
             Directory.Delete(root, true);
         }
+    }
+
+    [Theory]
+    [InlineData(null, false)]
+    [InlineData("1", true)]
+    public void EngineInitializationKeepsTheCameraUnlockEnvironmentSetting(string? value, bool expected)
+    {
+        engine.NoCameraConstraints = false; // The physics fixture normally unlocks the camera.
+        Set("profileEnvironmentConfigured", true);
+        var console = ConsoleForTest();
+        console.ApplyEnvironment(key => key == "XSHARP_CVAR_CAMERA_UNLOCKED" ? value : null);
+        Assert.Equal(expected, engine.NoCameraConstraints);
+
+        // Run the real initializer up to the first device factory.
+        var mock = Mock.Get(engine);
+        mock.Protected().Setup("Initialize", ItExpr.IsAny<object>()).CallBase();
+        var stop = new OperationCanceledException();
+        mock.Protected().Setup<WaveStreamFactory>("CreateWaveStreamUtil").Throws(stop);
+        var initialize = typeof(BaseEngine).GetMethod("Initialize", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .CreateDelegate<Action<object>>(engine);
+        Assert.Same(stop, Assert.Throws<OperationCanceledException>(() => initialize(new object())));
+        Assert.Equal(expected, engine.NoCameraConstraints);
+        Assert.Equal(expected, console.Variables["camera_unlocked"].Bool);
     }
 
     [Fact]
