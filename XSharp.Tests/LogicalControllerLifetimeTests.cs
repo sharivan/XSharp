@@ -179,6 +179,50 @@ public partial class LadderGapPhysicsTests
     }
 
     [Fact]
+    public void LogicalControllerLifetimeDiscardedMenuCannotDeliverToItsRestoredNamesake()
+    {
+        PrepareMenuHost();
+        var menu = engine.Stage.CreateLayout("controls");
+        var relay = menu.Add<LogicalRelay>(new { TargetName = "restore" });
+        var sink = menu.Add<MathCounter>(new { TargetName = "sink" });
+        menu.Active = true;
+        menu.Advance(Keys.NONE);
+        int sinkId = sink.Index;
+        menu.Outputs.EnqueueInput("sink", "Add", EntityIOValue.FromText("5"), 2.0 / Consts.TICKRATE);
+        var stage = engine.Stage.Capture();
+        using var bytes = new MemoryStream();
+        using (var writer = new EngineBinarySerializer(bytes))
+            engine.Entities.Serialize(writer);
+
+        // The first input replaces the layout while its old queue is draining.
+        relay.OnTrigger += (_, _) =>
+        {
+            engine.Stage.Clear();
+            using var copy = new MemoryStream(bytes.ToArray());
+            using var reader = new EngineBinarySerializer(copy);
+            engine.Entities.Deserialize(reader);
+            reader.Resolve();
+            engine.Stage.Restore(stage);
+        };
+        menu.Outputs.EnqueueInput("restore", "Trigger", EntityIOValue.Void, 0);
+        menu.Outputs.EnqueueInput("sink", "Add", EntityIOValue.FromText("7"), 0);
+        menu.Outputs.Drain();
+
+        var restored = engine.Stage.GetMenuLayout("controls");
+        var counter = Assert.IsType<MathCounter>(engine.Entities[sinkId]);
+        Assert.NotSame(menu, restored);
+        Assert.NotSame(sink, counter);
+        Assert.Equal(0f, counter.Value);
+        Assert.Equal(0, menu.Outputs.PendingCount);
+        Assert.Equal(1, restored.Outputs.PendingCount);
+        restored.Advance(Keys.NONE);
+        Assert.Equal(0f, counter.Value);
+        restored.Advance(Keys.NONE);
+        Assert.Equal(5f, counter.Value);
+        Assert.Equal(0, restored.Outputs.PendingCount);
+    }
+
+    [Fact]
     public void LogicalControllerLifetimeDiscardsStaleComparisonsAndBranchNotifications()
     {
         var multi = OutputEntity<LogicalMultiCompare>("multi");

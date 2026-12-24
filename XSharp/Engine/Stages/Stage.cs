@@ -141,7 +141,10 @@ public sealed partial class Stage
     }
     internal void Clear()
     {
-        foreach (var menu in layouts.Values.OfType<MenuLayout>()) menu.Outputs.Unbind();
+        // A command can restore a stage while its own menu queue is
+        // draining. Invalidate that queue before reusing layout names.
+        foreach (var menu in layouts.Values.OfType<MenuLayout>())
+            menu.Outputs.Reset();
         foreach (var grid in AdditionalTileGrids()) grid.Dispose();
         layouts.Clear();
         entityBindings.Clear();
