@@ -31,6 +31,14 @@ reverses the session outcome and tests both manual overrides. Returning
 to automatic selection must restore the expected route without modifying
 the outcome or refilling Acid Burst.
 
+For automatic saves, X3/11 and X3/14 share a package path. The saved
+stage number selects the event stream before the session is restored.
+This preserves the authored Automatic setting for the next fresh load.
+The smoke saves checkpoint 2 in each route, loads the other route,
+restores the save and reloads the checkpoint. It checks the session,
+stage, all foreground maps and resource selectors, including palette 1
+for Volt Kurageil and palette 0 for Vile Mk-II.
+
 ## USA ROM logic
 
 | Stage | Source | Observable change |

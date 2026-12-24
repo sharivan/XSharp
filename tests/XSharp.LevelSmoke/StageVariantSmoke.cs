@@ -12,6 +12,11 @@ internal static class StageVariantSmoke
         {
             string path = Path.Combine(root, $"{stage:00}.xlevel");
             engine.LoadLevel(LevelDefinition.FromFile(path, choice), checkpoint);
+            return CaptureLayout();
+        }
+
+        int[] CaptureLayout()
+        {
             var layout = engine.World.ForegroundLayout;
             var ids = new int[layout.MapRowCount * layout.MapColCount];
             for (int y = 0; y < layout.MapRowCount; y++)
@@ -56,7 +61,50 @@ internal static class StageVariantSmoke
             engine.GameManager.Context.VileDestroyed != false || engine.GetWeaponEnergy(acid) != 0 ||
             !engine.UnlockedSpecialWeapons.Any(w => w.Id == acid))
             throw new InvalidOperationException("Doppler II override changed the automatic route or inventory.");
-        Console.WriteLine($"Doppler II: {replacements} substitutions, both outcomes and overrides verified.");
+        // A file reference for Automatic names the shared package. Restore it
+        // with the opposite route already active, including its checkpoint bank.
+        foreach (bool vileDestroyed in new[] { false, true })
+        {
+            const ushort checkpoint = 2;
+            engine.GameManager.Context.VileDestroyed = vileDestroyed;
+            var savedLayout = Read(11, StageVariant.Automatic, checkpoint);
+            CheckRoute(vileDestroyed, "before save");
+            var savedResources = engine.CurrentResourceState;
+            using var snapshot = new MemoryStream();
+            using (var writer = new BinaryWriter(snapshot, System.Text.Encoding.UTF8, true))
+                engine.Serialize(writer);
+
+            engine.GameManager.Context.VileDestroyed = !vileDestroyed;
+            Read(11, StageVariant.Automatic, checkpoint);
+            CheckRoute(!vileDestroyed, "before restore");
+            snapshot.Position = 0;
+            using (var reader = new BinaryReader(snapshot))
+                engine.Deserialize(reader);
+            CheckRestored("after restore");
+            engine.ReloadLevel();
+            CheckRestored("after checkpoint reload");
+
+            void CheckRoute(bool destroyedVile, string phase)
+            {
+                int stage = destroyedVile ? 11 : 14;
+                int palette = destroyedVile ? 1 : 0;
+                if (engine.GameManager.Context.VileDestroyed != destroyedVile ||
+                    engine.CurrentStageVariant != StageVariant.Automatic ||
+                    engine.CurrentStage != stage || engine.CurrentLevelPackage.Stage != stage ||
+                    engine.CurrentCheckpoint?.Point != checkpoint || engine.CurrentResourceState.Palette != palette)
+                    throw new InvalidOperationException($"Doppler II {phase} expected automatic stage {stage}, checkpoint {checkpoint}, palette {palette}. " +
+                        $"Got {engine.CurrentStageVariant}, stage {engine.CurrentStage}, package {engine.CurrentLevelPackage.Stage}, " +
+                        $"checkpoint {engine.CurrentCheckpoint?.Point}, resources {engine.CurrentResourceState}, Vile destroyed {engine.GameManager.Context.VileDestroyed}.");
+            }
+
+            void CheckRestored(string phase)
+            {
+                CheckRoute(vileDestroyed, phase);
+                if (engine.CurrentResourceState != savedResources || !savedLayout.SequenceEqual(CaptureLayout()))
+                    throw new InvalidOperationException($"Doppler II {phase} lost the saved resources or foreground layout.");
+            }
+        }
+        Console.WriteLine($"Doppler II: {replacements} substitutions, both outcomes, overrides and automatic snapshot routes verified.");
         return 0;
     }
 }

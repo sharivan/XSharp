@@ -97,12 +97,22 @@ public sealed class LevelPackage
 
     // $00:C4E9 chooses an event stream before $00:BE98 resolves the layout.
     // Build a fresh view so reloading either route cannot mutate its source.
-    internal LevelPackage ForStageVariant(Levels.StageVariant variant, byte? progress)
+    internal LevelPackage ForStageVariant(Levels.StageVariant variant, byte? progress, ushort? restoredStage = null)
     {
         if (Game != Content.OriginalGame.X3 || Stage != 11 ||
-            !Entries.TryGetValue("events/vile-alive.json", out var source) ||
-            !(variant == Levels.StageVariant.VileAlive ||
-              variant == Levels.StageVariant.Automatic && progress.HasValue && (progress.Value & 0x10) == 0))
+            !Entries.TryGetValue("events/vile-alive.json", out var source))
+            return this;
+
+        // Both routes share a package path. During snapshot load the active
+        // session still belongs to the previous map. Use the recorded event
+        // stream without converting Automatic into a permanent override.
+        bool vileAlive = restoredStage switch
+        {
+            14 => true,
+            11 => false,
+            _ => progress.HasValue && (progress.Value & 0x10) == 0
+        };
+        if (variant != Levels.StageVariant.VileAlive && !(variant == Levels.StageVariant.Automatic && vileAlive))
             return this;
 
         Require(source.GetProperty("stageId").GetInt32() == 14 &&

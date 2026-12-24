@@ -2759,11 +2759,14 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         LoadLevel(Levels.LevelDefinition.FromFile(path), checkpoint);
     }
 
-    public void LoadLevel(Levels.LevelDefinition definition, ushort checkpoint = 0)
+    public void LoadLevel(Levels.LevelDefinition definition, ushort checkpoint = 0) =>
+        LoadDefinedLevel(definition, checkpoint, null);
+
+    private void LoadDefinedLevel(Levels.LevelDefinition definition, ushort checkpoint, ushort? restoredStage)
     {
         ArgumentNullException.ThrowIfNull(definition);
         using var input = definition.OpenPackage();
-        var package = LevelPackage.Read(input).ForStageVariant(definition.Variant, X3StoryProgress);
+        var package = LevelPackage.Read(input).ForStageVariant(definition.Variant, X3StoryProgress, restoredStage);
         LoadPreparedPackage(definition, checkpoint, package, PrepareLevelPackage(package, checkpoint));
     }
 
@@ -3900,12 +3903,14 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
             if (romPath.StartsWith("xsharp-asset:", StringComparison.Ordinal))
             {
-                LoadLevel(GameManager?.ResolveLevel(romPath[13..]) ?? throw new InvalidDataException("A registered game manager is required to restore an embedded level asset."), point);
+                var definition = GameManager?.ResolveLevel(romPath[13..]) ??
+                    throw new InvalidDataException("A registered game manager is required to restore an embedded level asset.");
+                LoadDefinedLevel(definition, point, level);
             }
             else if (romPath.StartsWith("xsharp-level:", StringComparison.Ordinal) ||
                      romPath.StartsWith("xsharp-variant:", StringComparison.Ordinal))
             {
-                LoadLevel(Levels.LevelDefinition.FromFileState(romPath), point);
+                LoadDefinedLevel(Levels.LevelDefinition.FromFileState(romPath), point, level);
             }
             else if (ROMPath != romPath || customLevel != null)
             {

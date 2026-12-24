@@ -423,6 +423,23 @@ public class LevelReaderTests : IDisposable
         Assert.Equal(11, package.ForStageVariant(StageVariant.Original, host.X3StoryProgress).Stage);
     }
 
+    [Theory]
+    [InlineData(11, (byte)0x20, 1)]
+    [InlineData(14, (byte)0x30, 0)]
+    [InlineData(14, null, 0)]
+    public void DopplerSnapshotUsesSavedEventStreamBeforeSessionRestore(ushort stage, byte? progress, int palette)
+    {
+        var path = ImportedResourceLevels().Select(row => (string)row[0])
+            .Single(file => file.EndsWith(Path.Combine("X3", "11.xlevel")));
+        var package = LevelPackage.Read(path);
+        var restored = package.ForStageVariant(StageVariant.Automatic, progress, stage);
+        Assert.Equal(stage, restored.Stage);
+        Assert.Equal(palette, new JsonLevelLoader(restored).ResourcesFor(2).Palette);
+        Assert.Equal(11, package.ForStageVariant(StageVariant.Original, progress, stage).Stage);
+        Assert.Equal(14, package.ForStageVariant(StageVariant.VileAlive, progress, stage).Stage);
+        Assert.Equal(progress == 0x20 ? 14 : 11, package.ForStageVariant(StageVariant.Automatic, progress).Stage);
+    }
+
     [Fact]
     public void AllEightX3MaverickRoomsContainThePairedOfficerEvents()
     {
