@@ -267,12 +267,19 @@ internal sealed class IntroArmorCombat(RoadAttackerArrival arrival)
         if (Phase == 0x26 && Step == 0)
         {
             Step = 2;
-            Pose(41, 8);
             timer = 60;
+            Pose(16, 2);
             return;
         }
+        // $83:D301 sets selector $16. $D310 advances it on every
+        // nonzero countdown tick. $AF:C79F loops all seven entries.
         if (Step == 2 && --timer > 0)
+        {
+            ReadOnlySpan<byte> windup = [16, 0, 13, 14, 15, 14, 13];
+            int elapsed = 60 - timer;
+            Pose(windup[elapsed / 2 % windup.Length], 2 - elapsed % 2);
             return;
+        }
         if (Step == 0 || Step == 2)
         {
             Step = Phase == 0x26 ? 4 : 1;
@@ -285,8 +292,9 @@ internal sealed class IntroArmorCombat(RoadAttackerArrival arrival)
             }
             if (Phase == 0x26)
             {
-                combo = 0;
-                Pose(23, 2);
+                // $83:D33A advances selector $15 once before any movement.
+                combo = 1;
+                Pose(23, 1);
                 return;
             }
             StartShared(Phase == 14 ? 6 : 8);
@@ -310,12 +318,13 @@ internal sealed class IntroArmorCombat(RoadAttackerArrival arrival)
                 AdvanceShared(punch: Phase == 16);
             else
             {
-                // $AF:C779 repeats three four-pose punches every 24 ticks.
-                int pose = combo / 2 % 4;
-                if (pose < 3 || combo >= 22)
-                    Fist = pose == 3 ? 1 : pose;
-                combo = (combo + 1) % 24;
-                pose = combo / 2 % 4;
+                // $AF:C779 repeats three identical punches. The terminal
+                // flags $90, like $00, leave bit 6 clear on withdrawal.
+                int pose = combo / 2;
+                if (pose < 3)
+                    Fist = pose;
+                combo = (combo + 1) % 8;
+                pose = combo / 2;
                 Pose(pose == 3 ? 24 : 23 + pose, 2 - combo % 2);
             }
         }

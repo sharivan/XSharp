@@ -178,6 +178,51 @@ public sealed class IntroRoadAttackerTests
     }
 
     [Theory]
+    [InlineData(-1)]
+    [InlineData(1)]
+    public void VileLongDashCyclesWindupAndTestsFistsBeforeAdvancing(int facing)
+    {
+        var origin = new Vector(500, 414);
+        var armor = new IntroArmorCombat(new RoadAttackerArrival(origin));
+        int draws = 0;
+        void Tick() => armor.Advance(500 + facing * 160, 4, false, () => ++draws,
+            p => p.Y >= 448 ? (byte)XSharp.Engine.Collision.CollisionData.SOLID : (byte)0,
+            (_, _) => Assert.Fail("Unexpected shot"));
+
+        Tick();
+        Assert.Equal(0x26, armor.Phase);
+        Assert.Equal(facing > 0, armor.Right);
+        // $AF:C79F, with a -21 byte loop. No movement on the dispatch
+        // that initializes the combo at $83:D314 either.
+        int[] windup = [16, 0, 13, 14, 15, 14, 13];
+        for (int tick = 0; tick < 60; tick++)
+        {
+            Tick();
+            Assert.Equal((2, windup[tick / 2 % 7], 2 - tick % 2), (armor.Step, armor.Image, armor.ImageTime));
+            Assert.Equal((-1, 0, origin), (armor.Fist, armor.Sound, armor.Position));
+        }
+
+        Tick();
+        Assert.Equal((4, 23, 1, -1, 0x3B), (armor.Step, armor.Image, armor.ImageTime, armor.Fist, armor.Sound));
+        Assert.Equal(origin, armor.Position);
+        // $AF:C779, including the inactive terminal entry (flags $90).
+        int[] images = [23, 24, 24, 25, 25, 24, 24, 23];
+        int[] fists = [0, 1, 1, 2, 2, -1, -1, 0];
+        for (int move = 1; move <= 63; move++)
+        {
+            Tick();
+            Assert.Equal((images[move % 8], 1 + move % 2, fists[(move - 1) % 8]),
+                (armor.Image, armor.ImageTime, armor.Fist));
+            Assert.Equal(origin + (facing * move * 4, 0), armor.Position);
+            Assert.Equal((0x26, 0, facing * 1024), (armor.Phase, armor.Sound, armor.Horizontal));
+        }
+        Tick();
+        Assert.Equal((18, 0, -1), (armor.Phase, armor.Step, armor.Fist));
+        Assert.Equal(origin + (facing * 252, 0), armor.Position);
+        Assert.Equal(1, draws);
+    }
+
+    [Theory]
     [InlineData(31, 3, 1, 24)]
     [InlineData(31, 4, 1, 8)]
     [InlineData(32, 3, 1, 14)]

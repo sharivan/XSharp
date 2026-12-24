@@ -94,6 +94,8 @@ internal sealed partial class RoadAttackerPassenger : ICapturePausePolicy
                 XSharp.Engine.Entities.Effects.X1HurtPulse.Emit();
         }
         bool center = Combat.Phase == 0x1A && Combat.Step == 0;
+        // $83:CB6C tests the integer position before movement and recoil.
+        var punchOrigin = Combat.Position.RoundToFloor();
         Combat.Advance((capture?.Position ?? player.Origin).X.Floor(), player.Health.Ceil(), capture?.Ready == true,
             () => Engine.RNG.NextValue(), terrain, Fire,
             player.X1LogicPhase == 0 ? RoadAttackerCarrier.TryEmitArmorDust : null);
@@ -119,7 +121,7 @@ internal sealed partial class RoadAttackerPassenger : ICapturePausePolicy
             PlayNativeSound((byte)Combat.Sound, Combat.Sound == 0x3B ? "Armored dash" : "Armored footstep");
         if (Combat.Fist >= 0 && capture == null)
         {
-            var fist = XSharp.Objects.X1.NativeRideArmorData.PunchBox(Combat.Fist, Origin, Direction.GetHorizontalSignal());
+            var fist = XSharp.Objects.X1.NativeRideArmorData.PunchBox(Combat.Fist, punchOrigin, Direction.GetHorizontalSignal());
             Sprite target = player.MountedVehicle ?? player;
             if (fist.IsOverlaping(target.Hitbox))
             {

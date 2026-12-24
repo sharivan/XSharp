@@ -42,7 +42,43 @@ the WRAM digest and projects the supplied sheet onto the normal-speed
 `6/normal` PNGs 784, 786, 788, 794, 798, 807 and 971. Those displays latch
 the preceding sample's pose. The test checks RGB555 for the projected opaque
 pixels. This covers unobscured shots, idle, walking and the punch windup.
-It does not establish full framebuffer equality, priority against X while
-held, or every pose outside this recording. The C# test
+The test also samples landing and compression at 378, 384, 386 and 509,
+the grip at 977 and 985 and the retreat at 1695, 1938 and 1939. Sample 509
+matches on all 2,575 projected opaque pixels. At the other eight samples
+the test checks difference count, bounds and palette against the recorded
+display. This characterizes overlapping layers without determining their
+owners. It does not establish full framebuffer equality, priority against
+X while held, or every pose outside this recording. The C# test
 `VilePosesKeepThePilotAndFlashAlignedInBothDirections` checks the live
 animation selection, offsets and layer visibility in both directions.
+
+## Long dash outside the recorded fight
+
+In US 1.1 the decision at $83:D0DA uses absolute integer distance. At
+160 pixels or more, an odd draw reaches $83:D70C. With at least four HP
+on the player it selects phase $26. This is a selector number, separate
+from the animation and image numbers. The phase dispatch through
+$83:D03C reaches $83:D2F6. Its three steps are as follows.
+
+- Step 0 at $83:D301 sets a 60-update countdown and animation $16.
+  Assembly $52 at $AF:A0F6 points to $AF:C600. The entry at offset $2C
+  resolves to $AF:C79F. Its two-tick images are 16, 0, 13, 14, 15, 14,
+  13 in decimal with a signed loop displacement of -21 bytes.
+- Step 2 at $83:D310 advances that loop for 59 more updates. At zero it
+  sets signed horizontal speed to four pixels per update, resets dust,
+  requests cue $3B and starts animation $15 with a countdown of 64.
+  The call at $83:D33A consumes one tick of image 23 before any movement.
+- Step 4 at $83:D33F decrements the countdown before moving. On flat
+  ground it moves 63 times then enters phase $12. Each active update
+  calls $83:CB6C before movement and animation advance. The fist tests
+  bit 6 of the current flags and uses bits 4 and 5 as the box selector.
+  $84:9C0E reads integer coordinates. $AF:C779 repeats three punches
+  with identical contact windows. The last withdrawal has flags $90,
+  so bit 6 is clear there too.
+
+The previous image 41 belongs to selector $0C. No art change is required.
+The source regression uses XSHARP_TEST_ROM_X1_REV1. The VileLongDash
+managed tests verify both facings, a complete uninterrupted countdown,
+each pose and fist interval, and targets at 48 and 52 pixels. The movie
+does not exercise this branch. Check a live long dash and its interrupts
+separately before claiming visual parity.
