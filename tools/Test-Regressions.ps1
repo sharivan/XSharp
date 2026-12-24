@@ -610,7 +610,9 @@ try {
                             $priorLevel, '0', '--room-doors', "--switch-level=$level"
                         ) + $enemyAssets) @{ XSHARP_PLAYER = 'x2'; XSHARP_BUSTER = 'x2'; XSHARP_PHYSICS = 'x2' }
                     }
-                    if ($stage -eq 'X3/01') {
+                    # The other Hornet cases use the same checkpoint and settings.
+                    # Run these level-wide probes once, alongside the door case.
+                    if ($stage -eq 'X3/01' -and $option -eq 'room-doors') {
                         Invoke-PlayerStartupTest 'x3-hornet-roof' (@($level, '0', '--hornet-roof') + $enemyAssets) @{
                             XSHARP_PHYSICS = 'x3'
                             XSHARP_PLAYER = 'x3'

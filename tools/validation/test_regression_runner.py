@@ -71,7 +71,11 @@ class RegressionRunnerTests(unittest.TestCase):
         (host / "Assets/Sounds/Native").mkdir(parents=True)
         for game in ("X1", "X2", "X3"):
             (host / f"XSharp.Assets.{game}.dll").touch()
-        phases = {p["name"]: p for p in self.run_checks("")}
+        records = self.run_checks("")
+        phases = {p["name"]: p for p in records}
+        for name in ("x3-hornet-roof", "x3-hornet-spawn", "room-doors-round-trip"):
+            self.assertEqual(1, sum(p["name"] == name for p in records), name)
+        self.assertEqual(len(records), len(phases), "Repeated phase names overwrite regression logs")
         for name, game, stage in (("gunvolt", "X1", "00"), ("aclanda", "X2", "02")):
             for native in (False, True):
                 phase = f"native-event-{name}-slots-{native}"
