@@ -155,7 +155,7 @@ rescue and reload smoke. These results cover a subset of the complete goal.
   after spawn. `71710619` respects the placed entry side for X2 proximity
   in both slot modes. The Aclanda regression checks both directions.
 - The [object inventory](../objects/README.md) separates IDs with at
-  least one supported placement (10 of 17) from unsupported IDs (7).
+  least one supported placement (11 of 17) from unsupported IDs (6).
   Every placement still needs independent comparison with the original.
 
 - `d2517030` uses the X1 Stage Select grid and supports cores without

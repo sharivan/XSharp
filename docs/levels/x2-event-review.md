@@ -104,17 +104,58 @@ page, tick 18 moves it down, and tick 34 shows it at (256, 1280).
 An outer action hides the background for ticks 0–19 and shows it at 20.
 Changing band can interrupt a rise. Retirement alone never changes the mask.
 
-The separate type 3 actor `1C` at (2400, 896) also controls BG2.
-`02:B8D0` retires the parent below X=2176 or when X is at least 2672
-and Y is below 848. `02:B924` compares the current X with the saved
-pre-motion X at `09FA`. Crossing from X ≤ 2672 to X > 2672 hides BG2.
-Crossing back restores it. `00:E26D` submits the parent when `1F3A` is
-clear. Before background tracking, `00:D228` adds (128, 1392) to the camera
-and subtracts the parent position. The later type 2 update can overwrite
-the mask. The external action at `04:DCC3` changes mode without clearing
-`1F3A`. A future platform implementation must distinguish that flag from
-the active tracking mode. The parent, five moving platforms, contact
-handling and their effects on the background remain outside this change.
+### Moving background and platforms, type 3 actor 1C
+
+The X2 enemy module handles native placement 46 at (2400, 896) through
+[GreenhousePlatform](../../XSharp.Enemies.X2/Enemies/Functional/GreenhousePlatform.cs).
+The stage retains its existing `original_object` entry and BG2 artwork.
+The actors themselves are invisible. With native slots enabled the parent
+and children use the same 15 actor slots at `0D18` as other type 3 events.
+
+The dispatch at `00:FBC6` leads through `00:FCEA` to `02:B816`. The parent
+starts at (2432, 896) and tries to allocate selectors 5 through 1 in that
+order at `02:B907`. Each call to `00:DAE5` takes the first free slot. A
+failure ends the loop and leaves earlier allocations intact. The actor
+scan at `00:D1C1` can run children in higher slots immediately. A child
+in an earlier hole waits for the next scan.
+
+All six actors retire independently at `02:B8D0` when player X is below
+2176 or when X is at least 2672 and Y is below 848. The parent takes
+`00:DB4B` to rearm its placement. Children release through `00:DB5C`.
+The exit test precedes the visibility check and leaves BG2 unchanged.
+While resident, `02:B924` compares player X against the saved integer X
+at `09FA`. Crossing from X ≤ 2672 to X > 2672 hides BG2. Crossing back
+restores it. The later type 2 update can overwrite that mask.
+
+The parent moves up one pixel per update, including initialization.
+`00:E26D` submits its position only when `1F3A` is clear. Before normal
+tracking, `00:D228` computes camera position + (128, 1392) − parent
+position. The outer action at `04:DCC3` interrupts a rise without
+clearing `1F3A`. The receiver keeps submissions blocked until a new
+rise completes at `00:E005`. The visibility check remains independent.
+
+Children start at X=2432 and Y=1408, 1152, 896, 640 and 384 in allocation
+order (`06:C600..C609`). They rise one pixel before checking contact.
+The centered rectangle at `06:C5FC` has half extents (64, 16).
+`02:B8F1` calls the shallow push at `08:CC7F`, then the side probe at
+`08:D651` and the rider displacement at `08:CD2E` when bit zero of
+`+2C` is set. The second probe publishes a wall-jump direction for
+`08:98EE` and `08:9B35` only if the rectangles still overlap after the
+push. This includes a rider before the extra upward step, and excludes
+an underside contact that has already separated. At equal X the wall
+is on the player's right (`08:D8F5..D90E`).
+
+The update reaching Y=207 still checks contact. At `02:B8BA` the next
+30 updates continue upward without contact. The last one adds 1280 to
+Y, returning the platform to Y=1457.
+
+[Focused tests](../../XSharp.Tests/X2GreenhousePlatformTests.cs) exercise
+the compiled placement, allocation pressure, retirement and re-entry,
+the BG2 crossing boundaries, interrupted rises, contact, wall-jump
+direction and the non-solid interval.
+The optional source test uses `XSHARP_TEST_ROM_X2`. These checks cover
+logical motion and contact. Pixel output and full-scene playback remain
+unverified.
 
 ## Crystal Snail ice block initializer 11
 

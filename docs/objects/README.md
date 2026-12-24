@@ -1,8 +1,8 @@
 # Original stage objects and vehicles
 
 The [inventory](implementation-progress.json) tracks 17 event IDs separately
-from the common enemy roster. Ten have a controller for at least one reviewed
-placement. Seven still lack the named object or player vehicle. All 17 lack
+from the common enemy roster. Eleven have a controller for at least one reviewed
+placement. Six still lack the named object or player vehicle. All 17 lack
 full native runtime verification. Unnamed events and other subtypes still
 need review.
 
@@ -13,7 +13,7 @@ available. X1 `3D` takes its name from the elevator implementation.
 | Game | Implemented for reviewed placements | Pending object or player vehicle |
 | --- | --- | --- |
 | X1 | `16`, `2B`, `2F/01`, `3D` | None in this sample |
-| X2 | `2C`, `62` | `1C`, `2F/01`, `40`, `51` |
+| X2 | `1C`, `2C`, `62` | `2F/01`, `40`, `51` |
 | X3 | `26`, `2F`, `31`, `39` | `05`, `19`, `37` |
 
 The optional [X1](../../XSharp.Objects.X1/Module.cs) and
@@ -159,8 +159,9 @@ assistance for the opening. Neither establishes an unassisted traversal.
 - X2 `2F` shares its ID with [Rideroid G](../enemies/native/review/X2-RideroidG.md).
   The [enemy roster](../../XSharp.Enemies.X2/Roster.cs) skips subtype 01.
   The enemy tests cover Rideroid G. A playable Rabbit is still pending.
-- X2 `1C` has no dedicated Elevator Lift factory in the reviewed sources.
-  Ice Block `40` and Crystal Block `51` need their own controllers.
+- X2 `1C` drives the [Wire Sponge background and five moving supports](../levels/x2-event-review.md#moving-background-and-platforms-type-3-actor-1c).
+  The optional enemy module handles the six invisible actors. The map supplies the art.
+- Ice Block `40` and Crystal Block `51` need their own controllers.
   The [breakable block review](../parity/x2-spin-wheel/drillable-blocks.md#family-audit)
   distinguishes them from the drilling targets `64` and `66`.
 

@@ -64,7 +64,9 @@
       "Names": [
         "Elevator Lift"
       ],
-      "Status": "No dedicated Elevator Lift controller found for this ID. The X2 lift module registers event 62 only.",
+      "Status": "Wire Sponge background controller with up to five moving contacts in independent enemy slots.",
+      "Actor": "XSharp.Enemies.X2.GreenhousePlatform, XSharp.Enemies.X2",
+      "Validation": "X2GreenhousePlatformTests covers admission, contact, transport, background changes and retirement. X2GreenhousePlatformSourceTests checks the source program and table.",
       "NativeRuntimeParity": "not verified"
     },
     {

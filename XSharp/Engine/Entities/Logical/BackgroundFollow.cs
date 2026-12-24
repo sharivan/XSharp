@@ -14,6 +14,7 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
     [NamedSnapshotOnly] private bool hidden;
     [NamedSnapshotOnly] private int riseRemaining;
     [NamedSnapshotOnly] private int riseStep;
+    [NamedSnapshotOnly] private bool interruptedRise;
     internal bool Rising => riseRemaining != 0;
     public bool BackgroundVisible => !hidden;
     public bool ControlsBackground => Enabled;
@@ -34,6 +35,7 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
     {
         hidden = false;
         riseRemaining = 0;
+        interruptedRise = false;
         var checkpoint = Engine.CurrentCheckpoint;
         BackgroundCameraPosition = checkpoint?.BackgroundPos ?? default;
         Offset = checkpoint?.ForceBackground ?? default;
@@ -49,6 +51,7 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
     internal void RiseTo(Vector page, int distance, int step)
     {
         Mode = BackgroundFollowMode.Hold;
+        interruptedRise = false;
         BackgroundCameraPosition = page;
         // A negative distance schedules the initial jump on the next camera update.
         riseRemaining = -System.Math.Max(0, distance);
@@ -57,9 +60,19 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
 
     public void Change(Vector offset, BackgroundFollowMode mode)
     {
+        // X2 $04:DCC3 changes the tracking mode without clearing $1F3A.
+        // Only a completed rise ($00:E005) releases an interrupted request.
+        interruptedRise |= Rising;
         riseRemaining = 0;
         Offset = offset;
         if (mode != BackgroundFollowMode.Unchanged) Mode = mode;
+    }
+
+    // Applied after camera motion and before normal background tracking.
+    public void ApplyCameraAnchor(Vector offset)
+    {
+        if (Enabled && !Rising && !interruptedRise && Engine.Camera != null)
+            BackgroundCameraPosition = Engine.Camera.LeftTop.RoundToFloor() + offset;
     }
 
     protected override void OnThink()
