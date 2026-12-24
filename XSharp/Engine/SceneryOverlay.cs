@@ -22,20 +22,57 @@ public abstract partial class BaseEngine
     private int sceneryDarkness;
     internal Palette RenderBackgroundPalette { get; private set; }
 
+    private sealed record ScenerySource(int Width, int Height, byte[] Indices);
+    private readonly Dictionary<(string Path, bool Background), ScenerySource> scenerySources = new();
+    private bool hasSnowfall;
+
     internal void PrepareSceneryOverlay(string path, JsonElement data, bool background = false, bool snowfall = false)
     {
-        if (snowfall && SupportsSnesColorComposition && snowForeground == null)
+        var key = (path, background);
+        if (!scenerySources.TryGetValue(key, out var source))
+        {
+            int width = data.GetProperty("width").GetInt32(), height = data.GetProperty("height").GetInt32();
+            byte[] pixels = data.GetProperty("indices").GetBytesFromBase64();
+            if (width <= 0 || height <= 0 || width > 4096 || height > 4096 || width * height != pixels.Length ||
+                Array.Exists(pixels, value => value > (background ? 127 : 3)))
+                throw new InvalidDataException("Invalid scenery plane: " + path);
+            source = new(width, height, pixels);
+            scenerySources.Add(key, source);
+        }
+        hasSnowfall |= snowfall;
+        PrepareSceneryTexture(key, source);
+    }
+
+    private void RecreateSceneryResources()
+    {
+        // Level entities and their scroll clocks survive a device change.
+        // Reuse the validated plane data without reopening or respawning the map.
+        foreach (var (key, source) in scenerySources)
+            PrepareSceneryTexture(key, source);
+    }
+
+    private void DisposeSceneryResources()
+    {
+        foreach (var plane in sceneryPlanes.Values)
+            DisposeResource(plane.Image);
+        sceneryPlanes.Clear();
+        // The palette registry owns the palette textures.
+        snowForeground = null;
+        snowBackground = null;
+        sceneryPaletteSource = sceneryPaletteResult = RenderBackgroundPalette = RenderForegroundPalette = null;
+    }
+
+    private void PrepareSceneryTexture((string Path, bool Background) key, ScenerySource source)
+    {
+        if (!SupportsSnesColorComposition) return;
+        if (hasSnowfall && snowForeground == null)
         {
             snowForeground = new HighwayPalette(PrecachePalette("snow/foreground", [], 256, false), neutral: true);
             snowBackground = PrecachePalette("snow/background", [], 256, false);
         }
-        if (sceneryPlanes.ContainsKey((path, background))) return;
-        int width = data.GetProperty("width").GetInt32(), height = data.GetProperty("height").GetInt32();
-        byte[] pixels = data.GetProperty("indices").GetBytesFromBase64();
-        if (width <= 0 || height <= 0 || width > 4096 || height > 4096 || width * height != pixels.Length ||
-            Array.Exists(pixels, value => value > (background ? 127 : 3)))
-            throw new InvalidDataException("Invalid scenery plane: " + path);
-        if (!SupportsSnesColorComposition) return;
+        if (sceneryPlanes.ContainsKey(key)) return;
+        var (width, height, pixels) = source;
+        var (path, background) = key;
         var palette = background
             ? PrecachePalette("parallax/" + path, new Color[256], 256, false)
             : PrecachePalette("scenery/" + path, new Color[4], 256, false);
@@ -49,7 +86,7 @@ public abstract partial class BaseEngine
                     Marshal.Copy(pixels, y * width, IntPtr.Add(locked.DataPointer, y * locked.Pitch), width);
             }
             finally { image.UnlockRectangle(); }
-            sceneryPlanes.Add((path, background), (image, palette, default));
+            sceneryPlanes.Add(key, (image, palette, default));
         }
         catch
         {

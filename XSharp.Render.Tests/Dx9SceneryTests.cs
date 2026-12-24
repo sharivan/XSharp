@@ -25,10 +25,71 @@ public sealed class Dx9SceneryTests
         }
     }
 
-    private sealed class Probe : DX9Engine
+    private sealed class HostTheoryAttribute : TheoryAttribute
+    {
+        public HostTheoryAttribute()
+        {
+            if (!Directory.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_GRAPHICS_HOST")))
+                Skip = "Provide a complete graphics host.";
+        }
+    }
+
+    private interface IResetProbe
+    {
+        void RecreateDevice();
+        int ReadOverlay(int shade);
+    }
+
+    private sealed class SdlProbe : SdlEngine, IResetProbe
+    {
+        private string driver = "direct3d11";
+        protected override string RendererDriver => driver;
+        protected override void Initialize(dynamic initializers)
+        {
+            driver = initializers.rendererDriver;
+            base.Initialize((object)initializers);
+        }
+        protected override XSharp.Engine.Sound.SoundChannel CreateSoundChannel(float volume = 1)
+            => new XSharp.Engine.Sound.NAudioSoundChannel(volume) { Muted = true };
+
+        public void RecreateDevice() => ResetDevice();
+        public int ReadOverlay(int shade)
+        {
+            var previous = GetRenderTarget(0);
+            try
+            {
+                SetRenderTarget(0, stageTexture.RenderTarget);
+                Clear(XSharp.Graphics.Color.Black);
+                DrawSceneryOverlay("reset-probe", 0, shade, 0, 0);
+                var pixels = new int[stageTexture.Width * stageTexture.Height];
+                ReadSnesColorPixels(stageTexture, pixels);
+                return pixels[16 * stageTexture.Width + 16] & 0xFFFFFF;
+            }
+            finally { SetRenderTarget(0, previous); }
+        }
+    }
+
+    private sealed class Probe : DX9Engine, IResetProbe
     {
         protected override XSharp.Engine.Sound.SoundChannel CreateSoundChannel(float volume = 1)
             => new XSharp.Engine.Sound.NAudioSoundChannel(volume) { Muted = true };
+
+        public void RecreateDevice() => ResetDevice();
+        public int ReadOverlay(int shade)
+        {
+            var previous = GetRenderTarget(0);
+            Assert.True(BeginScene());
+            try
+            {
+                SetRenderTarget(0, stageTexture.RenderTarget);
+                Clear(XSharp.Graphics.Color.Black);
+                DrawSceneryOverlay("reset-probe", 0, shade, 0, 0);
+                var pixels = new int[stageTexture.Width * stageTexture.Height];
+                ReadSnesColorPixels(stageTexture, pixels);
+                return pixels[16 * stageTexture.Width + 16] & 0xFFFFFF;
+            }
+            finally { SetRenderTarget(0, previous); EndScene(); }
+        }
 
         internal void Verify()
         {
@@ -189,6 +250,47 @@ public sealed class Dx9SceneryTests
 
     [HostFact]
     public void ScrollingSceneryWrapsBothPagesAndRestoresBlendState()
+        => WithHost("dx9", engine => ((Probe)engine).Verify());
+
+    [HostTheory]
+    [InlineData("dx9")]
+    [InlineData("direct3d11")]
+    [InlineData("opengl")]
+    public void SceneryColorsSurviveDeviceRecreation(string driver)
+    {
+        WithHost(driver, engine =>
+        {
+            var probe = (IResetProbe)engine;
+            var indices = new byte[256 * 256];
+            Array.Fill(indices, (byte)1);
+            var plane = JsonSerializer.SerializeToElement(new { width = 256, height = 256, indices });
+            engine.PrepareSceneryOverlay("reset-probe", plane);
+            engine.PrepareSceneryOverlay("reset-probe", plane, snowfall: true);
+            engine.PrepareSceneryOverlay("reset-probe", plane, background: true);
+            engine.FadingControl.FadingLevel = default;
+            Assert.Equal(0x181818, probe.ReadOverlay(3));
+            string[] names = ["scenery/reset-probe", "parallax/reset-probe", "snow/foreground", "snow/background"];
+            var before = Array.ConvertAll(names, name => engine.GetPaletteByName(name));
+            var frame = engine.FrameCounter;
+            var player = engine.Player;
+            probe.RecreateDevice();
+            Assert.Equal(frame, engine.FrameCounter);
+            Assert.Same(player, engine.Player);
+            // Avoid binding a disposed native palette if reset failed to rebuild the cache.
+            for (int i = 0; i < names.Length; ++i)
+            {
+                var current = engine.GetPaletteByName(names[i]);
+                Assert.NotNull(before[i]);
+                Assert.NotNull(current);
+                Assert.NotSame(before[i], current);
+            }
+            Assert.Equal(0x181818, probe.ReadOverlay(3));
+            Assert.Equal(0x6A6A6A, probe.ReadOverlay(13));
+            Assert.Equal(0x181818, probe.ReadOverlay(3));
+        });
+    }
+
+    private static void WithHost(string driver, Action<BaseEngine> verify)
     {
         Exception failure = null;
         var thread = new Thread(() =>
@@ -201,8 +303,9 @@ public sealed class Dx9SceneryTests
                 using var form = new Form { ClientSize = new System.Drawing.Size(768, 672), ShowInTaskbar = false };
                 dynamic init = new ExpandoObject();
                 init.control = form;
+                init.rendererDriver = driver;
                 var level = LevelDefinition.FromFile(Path.Combine(root, "Assets/Levels/X1/08.xlevel"));
-                BaseEngine.Initialize(typeof(Probe), (object)init,
+                BaseEngine.Initialize(driver == "dx9" ? typeof(Probe) : typeof(SdlProbe), (object)init,
                     new IGameContentModule[] { new XSharp.Enemies.X1.X1EnemiesModule(), new XSharp.Objects.X1.X1ObjectsModule(), new XSharp.Bosses.X1.X1BossesModule() },
                     new LevelTestGameManager(level), engine =>
                     {
@@ -210,7 +313,7 @@ public sealed class Dx9SceneryTests
                         engine.RegisterAssetAssembly(Assembly.LoadFrom(Path.Combine(root, "XSharp.Assets.X1.dll")));
                         engine.PlayerProfile = PlayerProfile.X1Strict;
                     });
-                try { ((Probe)BaseEngine.Engine).Verify(); }
+                try { verify(BaseEngine.Engine); }
                 finally { BaseEngine.DisposeEngine(); }
             }
             catch (Exception error) { failure = error; }

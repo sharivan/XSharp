@@ -1272,6 +1272,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             customLevel.ApplyGraphics(this);
             World.Tessellate();
         }
+        RecreateSceneryResources();
         foreach (var entity in Entities)
         {
             if (entity is Sprite sprite)
@@ -2973,12 +2974,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     private void UnloadLevel()
     {
-        foreach (var plane in sceneryPlanes.Values)
-            DisposeResource(plane.Image);
-        sceneryPlanes.Clear();
-        snowForeground = null;
-        snowBackground = null;
-        sceneryPaletteSource = sceneryPaletteResult = RenderBackgroundPalette = null;
+        DisposeSceneryResources();
+        scenerySources.Clear();
+        hasSnowfall = false;
         LevelPalettePrograms = null;
         levelOutputSystem?.Reset();
         delayedConsoleInputs.Clear();
@@ -3222,6 +3220,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     private void DisposeDevice()
     {
+        DisposeSceneryResources();
         DisposeNativePauseMenuTexture();
         DisposeHUDLayoutImages();
         foreach (var spriteSheet in spriteSheets)
