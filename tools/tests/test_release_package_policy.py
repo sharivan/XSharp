@@ -1,6 +1,6 @@
 """Execute the release workflow's real PowerShell validation on tiny packages.
 
-Only 7z is stubbed: these tests verify package admission, not ZIP compression.
+The package checks stub 7z. The test selection check records dotnet calls.
 No original audio, build output, Git refs or remote workflow is mutated.
 """
 import hashlib
@@ -16,17 +16,79 @@ REPO = Path(__file__).resolve().parents[2]
 WORKFLOW = REPO / ".github/workflows/msbuild.yml"
 
 
-def pack_script(text):
-    step = text.split("      - name: Verify and pack both builds", 1)[1]
+def workflow_script(text, name):
+    step = text.split(f"      - name: {name}", 1)[1]
     body = step.split("        run: |", 1)[1].splitlines()[1:]
     lines = []
     for line in body:
         if line.strip() and not line.startswith("          "):
             break
         lines.append(line[10:] if line.strip() else "")
-    if not lines or "$packages" not in "\n".join(lines):
-        raise ValueError("The release verification step was not found")
     return "\n".join(lines)
+
+
+def pack_script(text):
+    script = workflow_script(text, "Verify and pack both builds")
+    if "$packages" not in script:
+        raise ValueError("The release verification step was not found")
+    return script
+
+
+@unittest.skipUnless(shutil.which("pwsh"), "PowerShell 7 is required")
+class ReleaseAudioWorkflowTests(unittest.TestCase):
+    def test_release_runs_ost_comparison_and_playback_ranges_with_both_roots(self):
+        step = workflow_script(WORKFLOW.read_text(encoding="utf-8"), "Verify distributed MP3 music and decoded loops")
+        # Observe the environment when the test command runs, before any later assignments.
+        recorder = r"""
+$ErrorActionPreference = 'Stop'
+function dotnet {
+    if ($args[0] -eq 'test') {
+        [ordered]@{
+            command = $args
+            source = $env:XSHARP_TEST_NATIVE_AUDIO
+            distribution = $env:XSHARP_TEST_NATIVE_DISTRIBUTION_HOST
+        } | ConvertTo-Json -Compress | Add-Content -LiteralPath calls.jsonl
+    } elseif ('--verify-assets' -notin $args) { throw "Unexpected dotnet invocation: $args" }
+    $global:LASTEXITCODE = 0
+}
+"""
+        with tempfile.TemporaryDirectory(prefix="release audio ") as folder:
+            workspace = Path(folder).resolve()
+            source = workspace / "XSharp/Assets/Sounds/Native"
+            host = workspace / "staged outputs/Sandbox"
+            for game in ("X1", "X2", "X3"):
+                (source / game).mkdir(parents=True)
+                manifest = host / "Assets/Sounds/Native" / game / "Music/manifest.json"
+                manifest.parent.mkdir(parents=True)
+                manifest.write_text('{"format":"mp3"}', encoding="utf-8")
+            script = workspace / "verify.ps1"
+            script.write_text(recorder + step, encoding="utf-8")
+            env = {k: v for k, v in os.environ.items()
+                   if k.upper() not in ("XSHARP_TEST_NATIVE_AUDIO", "XSHARP_TEST_NATIVE_DISTRIBUTION_HOST")}
+            env.update(GITHUB_WORKSPACE=str(workspace), SANDBOX_OUTPUT_PATH=str(host.relative_to(workspace)),
+                       RUNNER_TEMP=str(workspace))
+            result = subprocess.run(["pwsh", "-NoProfile", "-File", str(script)], cwd=workspace,
+                                    env=env, capture_output=True, text=True)
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            calls = workspace / "calls.jsonl"
+            self.assertTrue(calls.is_file(), "The release step did not invoke dotnet test")
+            tests = [json.loads(line) for line in calls.read_text(encoding="utf-8-sig").splitlines()]
+            project = workspace / "XSharp.Audio.Tests/XSharp.Audio.Tests.csproj"
+            audio = [call for call in tests if (workspace / call["command"][1]).resolve() == project]
+            self.assertEqual(1, len(audio), tests)
+            call = audio[0]
+            self.assertEqual(source, Path(call["source"] or ""))
+            self.assertEqual(host, Path(call["distribution"] or ""))
+            args = call["command"]
+            self.assertIn("--filter", args)
+            # Match the two fully qualified test names against the VSTest OR filter.
+            clauses = [term.strip(" ()") for term in args[args.index("--filter") + 1].split("|")]
+            for method in ("NativeDistributionPackageTests.DistributedOstOmitsCoverArtAndPreservesTheEntireDecodedTrack",
+                           "NativeCollectionTests.ExistingAuthoredMusicTimeRangesStillFitTheirDecodedFiles"):
+                name = "XSharp.Audio.Tests." + method
+                self.assertTrue(any(term == "FullyQualifiedName=" + name or
+                                    term.startswith("FullyQualifiedName~") and term.split("~", 1)[1] in name
+                                    for term in clauses), (name, clauses))
 
 
 @unittest.skipUnless(shutil.which("dotnet"), "MSBuild is required")

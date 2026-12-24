@@ -395,8 +395,10 @@ jobs:
             $music = Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json
             if ($music.format -ne 'mp3') { throw "Stage music is not distributed as MP3: $game" }
           }
+          $env:XSHARP_TEST_NATIVE_AUDIO = Join-Path $env:GITHUB_WORKSPACE 'XSharp/Assets/Sounds/Native'
           $env:XSHARP_TEST_NATIVE_DISTRIBUTION_HOST = Join-Path $env:GITHUB_WORKSPACE $env:SANDBOX_OUTPUT_PATH
-          dotnet test ./XSharp.Audio.Tests/XSharp.Audio.Tests.csproj -c Release --filter FullyQualifiedName~NativeDistributionPackageTests
+          $filter = 'FullyQualifiedName~NativeDistributionPackageTests|FullyQualifiedName~ExistingAuthoredMusicTimeRangesStillFitTheirDecodedFiles'
+          dotnet test ./XSharp.Audio.Tests/XSharp.Audio.Tests.csproj -c Release --filter $filter
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet $extractor --verify-assets (Join-Path $env:SANDBOX_OUTPUT_PATH 'Assets/Sounds/Native') --ffmpeg $env:XSHARP_FFMPEG --report (Join-Path $env:RUNNER_TEMP 'distributed-audio-verification.json')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
