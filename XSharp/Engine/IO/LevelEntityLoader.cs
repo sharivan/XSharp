@@ -92,7 +92,8 @@ internal static class LevelEntityLoader
         ["enemy_spiky"] = (engine, subid, origin) => Resolve(engine.AddSpiky(subid, origin)),
         ["enemy_tombot"] = (engine, subid, origin) => Resolve(engine.AddTombot(subid, origin)),
         ["enemy_turn_cannon"] = (engine, subid, origin) => Resolve(engine.AddTurnCannon(subid, origin)),
-        ["func_bk_elevator"] = (engine, subid, origin) => Resolve(engine.AddBKElevator(subid, origin)),
+        ["func_bk_elevator"] = (engine, subid, origin) => engine.Content.TryCreate(Content.OriginalGame.X1, 0x3D, engine, subid, origin, out var actor)
+            ? actor : Resolve(engine.AddBKElevator(subid, origin)),
         ["func_capsule"] = (engine, subid, origin) => Resolve(engine.AddCapsule(subid, origin)),
         ["func_coil"] = (engine, subid, origin) => Resolve(engine.AddCoil(subid, origin)),
         ["func_igloo"] = (engine, subid, origin) => Resolve(engine.AddIgloo(subid, origin)),
@@ -105,7 +106,8 @@ internal static class LevelEntityLoader
         ["small_ammo_recover"] = (engine, subid, origin) => Resolve(engine.AddSmallAmmoRecover(origin)),
         ["small_health_recover"] = (engine, subid, origin) => Resolve(engine.AddSmallHealthRecover(origin)),
         ["sub_tank"] = (engine, subid, origin) => Resolve(engine.AddSubTank(origin)),
-        ["vehicle_minecart"] = (engine, subid, origin) => Resolve(engine.AddMineCart(subid, origin)),
+        ["vehicle_minecart"] = (engine, subid, origin) => engine.Content.TryCreate(Content.OriginalGame.X1, 0x2B, engine, subid, origin, out var actor)
+            ? actor : Resolve(engine.AddMineCart(subid, origin)),
         ["enemy_jamminger"] = (engine, subid, origin) => Resolve(engine.AddJamminger(subid, origin)),
         ["boss_spark_mandrill"] = (engine, subid, origin) => Resolve(engine.AddObjectEvent(0x31, subid, origin))
     };
