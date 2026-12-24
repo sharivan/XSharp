@@ -1,4 +1,5 @@
 using System.Text.Json;
+using XSharp.Engine;
 using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Games;
 using XSharp.Engine.IO;
@@ -24,6 +25,14 @@ public partial class CommonEnemyIntegrationTests
 
     private sealed class AnimationPalette : Palette
     {
+        internal AnimationPalette(string key = null)
+        {
+            if (key == null) return;
+            name = key;
+            Texture = new LevelReaderTests.MemoryTexture(256, 1, XSharp.Graphics.Format.A8R8G8B8);
+            Count = 128;
+        }
+
         public XSharp.Graphics.Color[] Pixels { get; } = new XSharp.Graphics.Color[256];
         public override void SetColors(int first, ReadOnlySpan<XSharp.Graphics.Color> colors)
             => colors.CopyTo(Pixels.AsSpan(first));
@@ -31,6 +40,76 @@ public partial class CommonEnemyIntegrationTests
         public override void SetColor(XSharp.Graphics.ITexture palette, int index, XSharp.Graphics.Color color) => Pixels[index] = color;
         public override int LookupColor(XSharp.Graphics.Color color, int start, int count) => throw new NotSupportedException();
         protected override void SerializeContent(XSharp.Serialization.ISerializer serializer) => throw new NotSupportedException();
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void StoredLevelPalettesRestoreUnusedBanksAndAlphaWithOrWithoutSharing(bool shared)
+    {
+        using var front = new AnimationPalette("front");
+        using var back = new AnimationPalette("back");
+        engine.ForegroundPalette = front;
+        engine.BackgroundPalette = shared ? front : back;
+        front.Pixels[250] = new(42, 8, 230, 0);
+        back.Pixels[19] = new(171, 30, 21, 255);
+        var snapshot = LevelPaletteSnapshot.Read(LevelPaletteSnapshot.Capture(engine).Serialize());
+        Assert.Equal(shared, snapshot.Background == null);
+        Array.Clear(front.Pixels);
+        Array.Clear(back.Pixels);
+        snapshot.Apply(engine);
+        Assert.Equal(new XSharp.Graphics.Color(42, 8, 230, 0), front.Pixels[250]);
+        Assert.Equal(128, front.Count);
+        Assert.Equal(1, front.LevelColorRevision);
+        if (!shared)
+            Assert.Equal(new XSharp.Graphics.Color(171, 30, 21, 255), back.Pixels[19]);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void LevelPaletteRestoreKeepsLastWriterUntilItsDeadlineUnlessRebindingWasPending(bool rebind)
+    {
+        Target().Origin = (2432, 4992);
+        using var palette = new AnimationPalette("shared");
+        engine.ForegroundPalette = engine.BackgroundPalette = palette;
+        var held = StagePalette();
+        TickPalette(held);
+        var original = palette.Pixels[1];
+        if (rebind)
+            palette.RestoreLevelColors(new XSharp.Graphics.Color[256], 128);
+
+        // Another program wrote a shared entry later in this update.
+        var later = new XSharp.Graphics.Color(8, 96, 200, 255);
+        palette.Pixels[1] = later;
+        var saved = LevelPaletteSnapshot.Read(LevelPaletteSnapshot.Capture(engine).Serialize());
+        Array.Clear(palette.Pixels);
+        saved.Apply(engine);
+        Assert.Equal(later, palette.Pixels[1]);
+        TickPalette(held);
+        Assert.Equal(rebind ? original : later, palette.Pixels[1]);
+        Assert.Equal(5, held.Remaining);
+    }
+
+    [Fact]
+    public void InvalidBackgroundInSnapshotLeavesTheForegroundUntouched()
+    {
+        using var front = new AnimationPalette("front");
+        using var back = new AnimationPalette("back");
+        engine.ForegroundPalette = front;
+        engine.BackgroundPalette = back;
+        var state = LevelPaletteSnapshot.Capture(engine);
+        front.Pixels[0] = new(36, 42, 9, 255);
+        foreach (var invalid in new[] { state.Background with { Colors = [0] },
+            state.Background with { Name = "different" }, state.Background with { Count = -1 },
+            state.Background with { Count = 257 } })
+        {
+            Assert.Throws<InvalidDataException>(() => (state with { Background = invalid }).Apply(engine));
+            Assert.Equal(new XSharp.Graphics.Color(36, 42, 9, 255), front.Pixels[0]);
+            Assert.Equal(0, front.LevelColorRevision);
+        }
+        Assert.Throws<InvalidDataException>(() => LevelPaletteSnapshot.Read("{}"));
+        Assert.Throws<InvalidDataException>(() => LevelPaletteSnapshot.Read("["));
     }
 
     [Fact]

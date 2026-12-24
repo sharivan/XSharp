@@ -203,6 +203,24 @@ public sealed class PaletteAnimation : LogicalEntity
         ApplyFrame(true);
     }
 
+    internal bool IsPaletteCurrent(Palette palette, bool background) => background
+        ? lastBackground == palette && backgroundRevision == palette.LevelColorRevision
+        : lastForeground == palette && foregroundRevision == palette.LevelColorRevision;
+
+    internal void BindRestoredPalette(Palette palette, bool background)
+    {
+        if (background || Engine.ForegroundPalette == Engine.BackgroundPalette)
+        {
+            lastBackground = palette;
+            backgroundRevision = palette.LevelColorRevision;
+        }
+        if (!background)
+        {
+            lastForeground = palette;
+            foregroundRevision = palette.LevelColorRevision;
+        }
+    }
+
     private void ApplyFrame(bool changed)
     {
         var foreground = Engine.ForegroundPalette;

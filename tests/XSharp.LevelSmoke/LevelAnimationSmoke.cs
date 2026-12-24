@@ -3556,16 +3556,25 @@ internal static class LevelAnimationSmoke
             colors.Add(Palette());
         }
         Require(pulses > 0 && colors.Count > 1, "Native shake or palette animation never ran.");
+        var active = ActiveAnimation();
+        var savedClock = (active.AnimationFrame, active.Remaining);
+        string savedPalette = Palette();
         using var snapshot = new MemoryStream();
         using (var writer = new BinaryWriter(snapshot, Encoding.UTF8, true)) engine.Serialize(writer);
         var first = Observe(80); snapshot.Position = 0;
         using (var reader = new BinaryReader(snapshot, Encoding.UTF8, true)) engine.Deserialize(reader);
+        // A paused presentation can draw this state before another controller update.
+        var restored = ActiveAnimation();
+        Require((restored.AnimationFrame, restored.Remaining) == savedClock, "Snapshot restore advanced the palette clock.");
+        Require(Palette() == savedPalette, "Snapshot restore lost the visible palette before the first update.");
         Require(first.SequenceEqual(Observe(80)), "Scroll/palette/shake/RNG failed full snapshot continuation.");
         Console.WriteLine(JsonSerializer.Serialize(new { levelAnimation = true, palette = true, backgroundScroll = true,
             foregroundOnlyShake = !shake.AffectBackground, snapshotFrames = 80, noRom = engine.ROMPath == null, muted = true }));
         return 0;
 
         void Tick() => BaseEngine.RunSingleFrame();
+        PaletteAnimation ActiveAnimation() => engine.Entities.OfType<PaletteAnimation>()
+            .First(a => a.Alive && !a.MarkedToRemove && a.Program.EndsWith("22.json"));
         string Palette() => string.Join(',', Enumerable.Range(48, 16).Select(i => engine.ForegroundPalette.GetColor(i).ToBgra()));
         string[] Observe(int count)
         {
@@ -3574,7 +3583,7 @@ internal static class LevelAnimationSmoke
             {
                 Tick(); var currentScroll = engine.Entities.OfType<BackgroundScroll>().Single();
                 var currentShake = engine.Entities.OfType<ScreenShake>().Single();
-                var currentAnimation = engine.Entities.OfType<PaletteAnimation>().First(a => a.Alive && !a.MarkedToRemove && a.Program.EndsWith("22.json"));
+                var currentAnimation = ActiveAnimation();
                 result[i] = $"{currentScroll.BackgroundCameraPosition}:{currentShake.CameraShakeOffset}:{currentAnimation.AnimationFrame}:{currentAnimation.Remaining}:{engine.RNG.Value}:{Palette()}";
             }
             return result;

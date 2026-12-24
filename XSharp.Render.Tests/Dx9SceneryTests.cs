@@ -10,6 +10,7 @@ using XSharp.Engine.Games;
 using XSharp.Engine.Levels;
 using XSharp.Engine.Players;
 using XSharp.Graphics;
+using Color = XSharp.Graphics.Color;
 using Xunit;
 
 namespace XSharp.Render.Tests;
@@ -271,9 +272,17 @@ public sealed class Dx9SceneryTests
             Assert.Equal(0x181818, probe.ReadOverlay(3));
             string[] names = ["scenery/reset-probe", "parallax/reset-probe", "snow/foreground", "snow/background"];
             var before = Array.ConvertAll(names, name => engine.GetPaletteByName(name));
+            // A live level may have paused its palette programs between two writes.
+            // No simulation step is allowed to hide lost colors after a reset.
+            var front = new Color(17, 81, 93, 255);
+            var back = new Color(141, 17, 88, 0);
+            engine.ForegroundPalette.SetColors(251, [front]);
+            engine.BackgroundPalette.SetColors(28, [back]);
             var frame = engine.FrameCounter;
             var player = engine.Player;
             probe.RecreateDevice();
+            Assert.Equal(front, engine.ForegroundPalette.GetColor(251));
+            Assert.Equal(back, engine.BackgroundPalette.GetColor(28));
             Assert.Equal(frame, engine.FrameCounter);
             Assert.Same(player, engine.Player);
             // Avoid binding a disposed native palette if reset failed to rebuild the cache.
