@@ -10,6 +10,7 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Games;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Graphics;
 using Pixel = XSharp.Graphics.Color;
@@ -164,20 +165,28 @@ public sealed class CameraPresentationProductionTests
         }
         private int[]? readback;
         // Read the actual back-end draw, isolated from the scrolling stage.
-        public byte[] GripPixels(RoadAttackerPassenger armor, IntroStunShot shot, int cell)
+        public byte[] GripPixels(RoadAttackerPassenger armor, IntroStunShot shot, int cell,
+            IntroRescueShot? blast = null, X1SmallExplosionEffect? burst = null)
+            => ReadActorPixels(() =>
+            {
+                foreach (var sprite in GetSprites(Player.Layer))
+                {
+                    if (sprite == Player)
+                        Player.CurrentAnimation.Render(this, GetSpriteSheetByName(IntroPortraitArt.PlayerSheet).GetFrame(cell));
+                    else if (sprite == armor || sprite == shot || sprite == blast)
+                        sprite.Render(this);
+                }
+                burst?.Render(this);
+            });
+
+        public byte[] ReadActorPixels(Action draw)
         {
             var previous = GetRenderTarget(0);
             try
             {
                 SetRenderTarget(0, stageTexture.RenderTarget);
                 Clear(new Pixel(255, 0, 255));
-                foreach (var sprite in GetSprites(Player.Layer))
-                {
-                    if (sprite == Player)
-                        Player.CurrentAnimation.Render(this, GetSpriteSheetByName(IntroPortraitArt.PlayerSheet).GetFrame(cell));
-                    else if (sprite == armor || sprite == shot)
-                        sprite.Render(this);
-                }
+                draw();
                 readback ??= new int[stageTexture.Width * stageTexture.Height];
                 ReadSnesColorPixels(stageTexture, readback);
             }
@@ -556,18 +565,7 @@ public sealed class CameraPresentationProductionTests
         RunHost(driver, "00", engine =>
         {
             var player = engine.Player;
-            var armor = engine.Entities.Create<RoadAttackerPassenger>().Target;
-            armor.Origin = player.Origin + (64, 0);
-            armor.Spawn();
-            BaseEngine.RunSingleFrame();
-            armor.BeginCombat(new RoadAttackerArrival(armor.Origin));
-            var shot = engine.Entities.Create<IntroStunShot>().Target;
-            shot.Owner = engine.Entities.GetReferenceTo(armor);
-            shot.Origin = player.Origin;
-            shot.Spawn();
-            for (int i = 0; i < 4 && !shot.Attached; ++i)
-                BaseEngine.RunSingleFrame();
-            Assert.True(shot.Attached);
+            var (armor, shot) = AttachShock(engine);
             player.Direction = Direction.RIGHT;
             player.PaletteName = IntroPortraitArt.PlayerSheet;
             var camera = engine.Camera.LeftTop.RoundToFloor();
@@ -598,6 +596,138 @@ public sealed class CameraPresentationProductionTests
         });
     }
 
+    private static (RoadAttackerPassenger, IntroStunShot) AttachShock(CameraProbeEngine engine)
+    {
+        var player = engine.Player;
+        var armor = engine.Entities.Create<RoadAttackerPassenger>().Target;
+        armor.Origin = player.Origin + (64, 0);
+        armor.Spawn();
+        BaseEngine.RunSingleFrame();
+        armor.BeginCombat(new RoadAttackerArrival(armor.Origin));
+        var shot = engine.Entities.Create<IntroStunShot>().Target;
+        shot.Owner = engine.Entities.GetReferenceTo(armor);
+        shot.Origin = player.Origin;
+        shot.Spawn();
+        for (int i = 0; i < 4 && !shot.Attached; ++i)
+            BaseEngine.RunSingleFrame();
+        Assert.True(shot.Attached);
+        return (armor, shot);
+    }
+
+    [HostTheory]
+    [InlineData("direct3d11")]
+    [InlineData("opengl")]
+    public void IntroRescueBlastCrossesTheShockAndFlashesTheArmor(string driver)
+    {
+        RunHost(driver, "00", engine =>
+        {
+            var player = engine.Player;
+            var (armor, shock) = AttachShock(engine);
+            var blast = engine.Entities.Create<IntroRescueShot>().Target;
+            blast.Spawn();
+            BaseEngine.RunSingleFrame();
+
+            // Rebase the recorded encounter on the test camera. Only the
+            // blast and hit use the rescue clock. Hold X and the grip pose.
+            player.Direction = Direction.RIGHT;
+            player.PaletteName = IntroPortraitArt.PlayerSheet;
+            var camera = engine.Camera.LeftTop.RoundToFloor();
+            armor.BeginCombat(new RoadAttackerArrival((7371, 414)) { Image = 32, ImageTime = 6 });
+            var combat = armor.Combat;
+            combat.Phase = 26;
+            combat.Image = 32;
+            var rescue = new IntroRescueMotion(combat, (7330, 417), 7203, Vector.NULL_VECTOR);
+            player.Origin = shock.Origin = camera + (127, 161);
+            engine.SpawnX1ImpactExplosion(camera + (149, 146));
+            var burst = Assert.Single(engine.Entities.OfType<X1SmallExplosionEffect>().Where(b => b.Spawning));
+            engine.AdvanceAfterCameraControllers(false);
+            engine.CompleteEntityPostThink(burst);
+            using var result = new MemoryStream();
+            for (int tick = 1; tick <= 244; tick++)
+            {
+                rescue.Advance(combat, _ => 0);
+                if (tick < 233) continue;
+                armor.SyncEscape(rescue);
+                armor.Origin -= new Vector(7203, 256) - camera;
+                blast.Sync(rescue);
+                blast.Origin -= new Vector(7203, 256) - camera;
+                shock.CurrentAnimation.CurrentFrame = (tick - 233) / 2 % 3;
+                Assert.Equal(tick == 244, rescue.HitThisUpdate);
+                var pixels = engine.GripPixels(armor, shock, 4, blast, rescue.HitThisUpdate ? burst : null);
+                result.Write(pixels);
+                if (Environment.GetEnvironmentVariable("XSHARP_TEST_X1_INTRO_VIDEO") is { Length: > 0 } video)
+                    CompareActorPixels(Path.Combine(video, "6", "normal"), tick + 1304, pixels);
+                if (tick == 243)
+                    Assert.Equal("2F8442D9AF8D82D6B58CFE351D7440ED251105BA0914DB7A8C245589D11B0644",
+                        Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(result.ToArray())));
+            }
+            // Clip 6, normal-speed displays 1537..1548 in RGB555.
+            Assert.Equal(200010, result.Length);
+            Assert.Equal("FB68A15664DAF9780EC71AFBA718B7317AB65632F60816B797B6636620C1B446",
+                Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(result.ToArray())));
+        }, useOriginalObjectSlots: true);
+    }
+
+    [HostTheory]
+    [InlineData("direct3d11")]
+    [InlineData("opengl")]
+    public void IntroRescueBurstDisplaysEveryImageFromItsFirstLateUpdate(string driver)
+    {
+        RunHost(driver, "00", engine =>
+        {
+            var camera = engine.Camera.LeftTop.RoundToFloor();
+            engine.Camera.SetOrigin(engine.Camera.Origin + (0, 256 - camera.Y), false);
+            camera = engine.Camera.LeftTop.RoundToFloor();
+            var origin = camera + (149, 146);
+            var arm = engine.Entities.Create<IntroArmorFragment>().Target;
+            arm.NativeSlot = 0;
+            arm.Origin = camera + new Vector(168.5, 158.34375);
+            engine.RetainX1SmallEffectPosition(arm, 0);
+            arm.Spawn();
+            engine.SpawnX1ImpactExplosion(origin);
+            var burst = Assert.Single(engine.Entities.OfType<X1SmallExplosionEffect>().Where(b => b.Spawning));
+            Assert.True(burst.InitializeInCurrentUpdate && burst.UpdateAfterCamera);
+            using var pixels = new MemoryStream();
+            for (int age = 0; age < 22; age++)
+            {
+                if (age > 0)
+                {
+                    arm.PreThink();
+                    burst.PreThink();
+                }
+                engine.AdvanceAfterCameraControllers(false);
+                engine.CompleteEntityPostThink(burst);
+                engine.CompleteEntityPostThink(arm);
+                Assert.Equal(age % 2 == 1, arm.Visible);
+                if (age == 1)
+                {
+                    Assert.Equal(camera + (167, 155), arm.Origin.RoundToFloor());
+                    var combined = engine.ReadActorPixels(() =>
+                    {
+                        for (int layer = 0; layer <= 1; layer++)
+                            foreach (var sprite in engine.GetSprites(layer))
+                                if (sprite == arm || sprite == burst)
+                                    sprite.Render(engine);
+                    });
+                    if (Environment.GetEnvironmentVariable("XSHARP_TEST_X1_INTRO_VIDEO") is { Length: > 0 } root)
+                        CompareActorPixels(Path.Combine(root, "6", "normal"), 1549, combined);
+                    Assert.Equal("82118BE69E80813A8FCCFC3837526786A183F15DEB3EE331730919F86DE9AC26",
+                        Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(combined)));
+                }
+                Assert.Equal(age, burst.FrameCounter);
+                Assert.Equal(origin.RoundToFloor(), burst.Origin.RoundToFloor());
+                var image = engine.ReadActorPixels(() => burst.Render(engine));
+                pixels.Write(image);
+                if (Environment.GetEnvironmentVariable("XSHARP_TEST_X1_INTRO_VIDEO") is { Length: > 0 } video)
+                    CompareBurstDisplay(video, age, image);
+            }
+            // Unoccluded sheet pixels at the $08 assembly anchors, $AF:A85D durations.
+            Assert.Equal(48200, pixels.Length);
+            Assert.Equal("027BCCCC8E59D612D875FDDF6779769F2F69ABA79A54F507EA775EBF54645687",
+                Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(pixels.ToArray())));
+        }, useOriginalObjectSlots: true);
+    }
+
     // Each display latches the previous update. Stop just before the rescue
     // shot enters the silhouette. This checks composition, not input playback.
     private static void CompareGripDisplays(string folder, Dictionary<(int, int, int, int, int), byte[]> variants)
@@ -616,13 +746,47 @@ public sealed class CameraPresentationProductionTests
             Assert.Equal(pose == 33 ? (123, 167) : (127, 161), Position(0xBA8));
             var (x, y) = Position(0x1428);
             var pixels = variants[(pose, Image(0xBA8), Image(0x1428), x, y)];
-            using var bitmap = new System.Drawing.Bitmap(Path.Combine(folder, $"native-{display}.png"));
-            for (int i = 0; i < pixels.Length; i += 5)
-            {
-                var color = bitmap.GetPixel(pixels[i], pixels[i + 1]);
-                if (color.R >> 3 != pixels[i + 2] || color.G >> 3 != pixels[i + 3] || color.B >> 3 != pixels[i + 4])
-                    Assert.Fail($"Grip display {display} differs at ({pixels[i]}, {pixels[i + 1]}).");
-            }
+            CompareActorPixels(folder, display, pixels);
+        }
+    }
+
+    private static void CompareBurstDisplay(string root, int age, byte[] pixels)
+    {
+        // One unobstructed display per distinct cell in the two Bee Blader clips.
+        (int clip, int display, int slot, int cell) = age switch
+        {
+            0 => (0, 634, 0x1968, 5),
+            1 => (0, 635, 0x1968, 6),
+            6 => (0, 640, 0x1968, 7),
+            9 => (1, 602, 0x1948, 8),
+            12 => (0, 646, 0x1968, 9),
+            15 => (1, 614, 0x19A8, 10),
+            18 => (0, 652, 0x1968, 11),
+            20 => (0, 654, 0x1968, 13),
+            _ => default
+        };
+        if (display == 0) return;
+        string folder = Path.Combine(root, clip.ToString(), "normal");
+        using var file = File.OpenRead(Path.Combine(folder, "scene.bin"));
+        file.Position = (display - 1) * 8192;
+        var state = new byte[8192];
+        file.ReadExactly(state);
+        Assert.Equal(8, state[slot + 22]);
+        Assert.Equal(cell, state[slot + 23] & 127);
+        int Word(int address) => BitConverter.ToUInt16(state, address);
+        CompareActorPixels(folder, display, pixels, Word(slot + 5) - Word(0x1E4D) - 149,
+            Word(slot + 8) - Word(0x1E50) - 146);
+    }
+
+    private static void CompareActorPixels(string folder, int display, byte[] pixels, int dx = 0, int dy = 0)
+    {
+        using var bitmap = new System.Drawing.Bitmap(Path.Combine(folder, $"native-{display}.png"));
+        for (int i = 0; i < pixels.Length; i += 5)
+        {
+            int x = pixels[i] + dx, y = pixels[i + 1] + dy;
+            var color = bitmap.GetPixel(x, y);
+            if (color.R >> 3 != pixels[i + 2] || color.G >> 3 != pixels[i + 3] || color.B >> 3 != pixels[i + 4])
+                Assert.Fail($"Display {display} in {folder} differs at ({x}, {y}).");
         }
     }
 

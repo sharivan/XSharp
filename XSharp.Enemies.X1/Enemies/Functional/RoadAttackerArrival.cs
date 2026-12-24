@@ -23,14 +23,15 @@ internal sealed partial class RoadAttackerPassenger : Enemy
     internal bool MuzzleActive => CurrentAnimation != null && GetAnimation(2).Visible;
     internal int PoseRecoil => PoseImage switch { 43 => 1, 44 => 2, _ => 0 };
 
+    // US 1.1 $85:C0A2. The damage palette reuses these indices.
     internal static readonly Color[] Colors =
     [
         Color.Transparent,
-        Color.FromBgra(0xFF784830), Color.FromBgra(0xFF282828), Color.FromBgra(0xFFC06830),
-        Color.FromBgra(0xFFF0F0F0), Color.FromBgra(0xFF1048A0), Color.FromBgra(0xFF583880),
-        Color.FromBgra(0xFFA0A0A0), Color.FromBgra(0xFF80E8E0), Color.FromBgra(0xFF002040),
-        Color.FromBgra(0xFF004078), Color.FromBgra(0xFFD89050), Color.FromBgra(0xFFC050E8),
-        Color.FromBgra(0xFFF0D078), Color.FromBgra(0xFF003060), Color.FromBgra(0xFF686868)
+        Color.FromBgra(0xFF583880), Color.FromBgra(0xFFC050E8), Color.FromBgra(0xFF80E8E0),
+        Color.FromBgra(0xFFF0D078), Color.FromBgra(0xFFD89050), Color.FromBgra(0xFFC06830),
+        Color.FromBgra(0xFF784830), Color.FromBgra(0xFF002040), Color.FromBgra(0xFF003060),
+        Color.FromBgra(0xFF004078), Color.FromBgra(0xFF1048A0), Color.FromBgra(0xFFF0F0F0),
+        Color.FromBgra(0xFFA0A0A0), Color.FromBgra(0xFF686868), Color.FromBgra(0xFF282828)
     ];
 
     [Precache]
@@ -87,7 +88,9 @@ internal sealed partial class RoadAttackerPassenger : Enemy
         poses.AddFrame(23, 24, 178, 848, 47, 67, 1, false);
         poses.AddFrame(27, 24, 230, 848, 51, 67, 1, false);
 
-        sheet.AddFrameSquence("DetachedArm").AddFrame(19, 11, 293, 877, 39, 22, 1, false);
+        // $52 image 41 keeps the armor's origin. The mirrored crop
+        // occupies x = -51..-13, not a box centered on the debris slot.
+        sheet.AddFrameSquence("DetachedArm").AddFrame(-12, 11, 293, 877, 39, 22, 1, false);
         var stun = sheet.AddFrameSquence("Stun");
         stun.AddFrame(7, 7, 432, 988, 13, 13, 1, false);
         stun.AddFrame(5, 5, 449, 990, 9, 9, 1, false);

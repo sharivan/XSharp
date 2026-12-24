@@ -125,4 +125,60 @@ shock covers part of the second flying round in 15 samples. Zero's
 first blast covers part of the shock in another 12. The test uses
 the occupied slots and actual opaque pixels to resolve these overlaps.
 It checks the front layer independently. These counts measure source
-art against native video, with no claim of end-to-end GPU equivalence.
+art against native video.
+
+## Rescue contact and damage flash
+
+On US 1.1, the scan at `$84:9B43` finds weapon `$1C`. The receiver
+at `$83:CFD7` checks for the rescue and enters phase `$1C` on contact.
+The common hit path at `$83:CFF7` clears mask `$0E` from `+$11`.
+The entry at `$83:CFAC` reloads the bank on the next update. Clip 6
+shows `$29 → $21 → $29` on the armor at `$0EA8` across displays
+1547–1549. The hit on update 1547 appears on display 1548. The
+five-update gate at `+$3C` applies to the separate attached effect.
+
+The indexed armor sheet now follows the 15 opaque colors at `$85:C0A2`.
+An arbitrary ordering preserved its normal appearance but changed the
+shading when switching to bank zero. Scripted rescue damage uses the
+same single-update palette change as a regular hit. The controller
+continues to own HP and recoil.
+
+## Small explosion placement
+
+Slot `$1948` starts effect `$02/$05` at screen (149, 146). Assembly
+`$08` image 5 at `$8D:D0B3` starts 16 pixels above the slot. The first
+opaque row in the shared 38×48 crop is row 21, giving a pivot at row 37.
+The slot coordinates and retained fractions stay unchanged.
+
+| Assembly image | 5 | 6 | 5 | 7 | 8 | 9 | 10 | 11 | 13 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Updates at `$AF:A85D` | 1 | 2 | 3 | 3 | 3 | 3 | 3 | 2 | 2 |
+| Crop pivot Y | 37 | 37 | 37 | 38 | 37 | 37 | 36 | 39 | 40 |
+
+The late effect pass initializes the entity at age zero. In strict X1
+the animation cursor advances before drawing. Presentation uses the
+effect age when the cursor is ahead, preserving the retirement callback
+and the existing saved animation clock.
+
+[Renderer tests](../../../XSharp.Render.Tests/CameraPresentationProductionTests.cs)
+check the isolated grip, shock, rescue shot and impact on displays
+1537–1548. They also exercise all 22 updates of a late explosion.
+With `XSHARP_TEST_X1_INTRO_VIDEO` set, they compare the submitted pixels
+with normal-speed video, using clips 0 and 1 for unobstructed samples
+of all eight explosion images. The grip uses fixed positions while
+the rescue shot advances.
+
+## Detached arm
+
+At `$83:D7AC` the arm inherits the integer armor origin and the small
+slot retains its own fractions. The `$83:F9B5` routine moves the slot
+and submits it on alternating updates. Assembly `$52` image 41 at
+`$8F:D6A6` places the visible arm to the left of this pivot. Reflecting
+the existing 39×22 crop with local pivot (-12, 11) puts its left edge
+at slot X minus 51. This leaves the bounce and lifetime coordinates intact.
+
+On clip 6 display 1549 the arm at (167, 155) covers 88 pixels of the
+burst at (149, 146). The first slot supersedes the second at the overlap.
+The combined regression checks 1,245 opaque pixels (521 + 812 − 88).
+Full-scene playback, player release, the attached flash and subsequent
+retreat still require separate composition checks.

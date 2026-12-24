@@ -2337,7 +2337,9 @@ public partial class CommonEnemyIntegrationTests
             engine.RNG.NextValue();
             SpawnPending();
             var before = actor.Origin.RoundToFloor();
+            actor.PreThink();
             Tick();
+            Assert.Equal((byte?)(r[0] == 1547 ? 0 : 4), actor.OriginalObjectPalette);
             if (r[0] == 1547)
             {
                 var impactEffects = engine.Entities.Where(e => e.Spawning).OfType<IX1SmallPoolEffect>()

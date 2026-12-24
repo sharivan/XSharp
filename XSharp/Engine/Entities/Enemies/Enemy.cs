@@ -253,6 +253,18 @@ public abstract partial class Enemy : Sprite
     /// <summary>Report impact without applying damage, flashing or reflecting the shot.</summary>
     protected void NotifyBlockedWeapon(Weapon weapon) => weapon.NotifyHit(this, 0);
 
+    // Scripted hits can share the one-update palette change without
+    // repeating damage, reaction or weapon callbacks.
+    protected void StartHitFlash()
+    {
+        if (flashing || PaletteName == null || !UsesSingleHitFlash)
+            return;
+
+        lastPaletteName = PaletteName;
+        flashing = true;
+        PaletteName = "flashingPalette";
+    }
+
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {
         if (WeaponHoldsActor) return false;
@@ -280,12 +292,8 @@ public abstract partial class Enemy : Sprite
 
         damage = GetWeaponDamage(attacker, damage);
 
-        if (AcceptShots && !flashing && PaletteName != null && UsesSingleHitFlash)
-        {
-            lastPaletteName = PaletteName;
-            flashing = true;
-            PaletteName = "flashingPalette";
-        }
+        if (AcceptShots)
+            StartHitFlash();
 
         if (Invincible)
         {

@@ -150,6 +150,9 @@ internal sealed partial class RoadAttackerPassenger : ICapturePausePolicy
         {
             // $83:CFCB restores $30 HP on a lethal hit. Only the recoil
             // calculation ($83:CBBD) clamps the damage to seven.
+            // $83:CFF9 clears the palette bits on impact. $83:CFAC
+            // reloads the regular bank on the next actor update.
+            StartHitFlash();
             var remaining = Health - IntroRescueMotion.RescueDamage;
             InitializeHealth(remaining > 0 ? remaining : 0x30);
         }

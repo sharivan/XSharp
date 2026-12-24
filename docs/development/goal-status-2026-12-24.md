@@ -20,12 +20,13 @@ isolation with 3,108 samples including the initial state. The last focused
 runs passed 179 managed tests and 65 Python tests, plus the muted Sandbox
 rescue and reload smoke. These results cover a subset of the complete goal.
 
-1. Resume at display 1537 in clip 6. Commit `21742e51` corrected the
-   captive helmet colors. The isolated X, armor and shock composition
-   matched 560 displays (977–1536) on D3D11 and OpenGL. Check the overlap
-   with Zero's shot, the impact flash and X's release next. Landing,
-   disarmed retreat, dust and sparks still need a final composition check.
-   This evidence covers selected layers only.
+1. Resume at display 1549 in clip 6 with X's release and the attached
+   armor flash. Commit `21742e51` corrected the captive helmet colors on the
+   grip sequence (977–1536). The [rescue contact](../parity/x1-intro/rescue-shot.md)
+   checks extend through display 1548 and cover the damage flash and
+   small explosion. A separate check covers the detached arm over the
+   explosion on display 1549. Landing, disarmed retreat, dust and sparks still
+   need a final composition check. This evidence covers selected layers only.
 2. [Vile's long dash](../parity/x1-intro/vile-poses.md) was corrected in
    `9e903824`. Phase $26 now runs the wind-up loop before the dash and
    checks fist contact before movement. Tests cover both directions and

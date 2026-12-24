@@ -1,6 +1,7 @@
 using System;
 using System.Buffers.Binary;
 using XSharp.Engine.Content;
+using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 
 namespace XSharp.Engine.Entities.Effects;
@@ -82,6 +83,27 @@ internal sealed class X1SmallExplosionEffect : ExplosionEffect, IX1SmallPoolEffe
         Visible = InDrawWindow();
         if (!Visible)
             Kill();
+    }
+
+    protected override void RenderAnimation(IRenderTarget target, Animation animation)
+    {
+        // $AF:A85D selects images 5, 6, 5, 7, 8, 9, 10, 11, 13.
+        // The shared sheet centers each 38x48 crop at (19,24). Assembly
+        // $08 anchors each burst higher, independently of the effect slot.
+        // Late spawns have already advanced the animation clock before
+        // their first draw. FrameCounter still names the submitted image,
+        // including the last tick when the animation cursor is clamped.
+        int index = System.Math.Min((int)FrameCounter, animation.CurrentFrame);
+        int rise = index switch
+        {
+            >= 6 and < 9 => 14,
+            >= 15 and < 18 => 12,
+            18 or 19 => 15,
+            >= 20 => 16,
+            _ => 13
+        };
+        var sequence = animation.SpriteSheet.GetFrameSequence(animation.FrameSequenceName);
+        animation.Render(target, sequence[index], animation.DrawOrigin - (0, rise));
     }
 
     private bool InDrawWindow()

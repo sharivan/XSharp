@@ -200,7 +200,8 @@ internal sealed class IntroArmorFragment : IntroArmorEffect, IX1MovingPoolEffect
     protected override void OnCreate()
     {
         base.OnCreate();
-        DefaultDirection = Direction.LEFT;
+        DefaultDirection = Direction.RIGHT;
+        Layer = 1;
         SpriteSheetName = PaletteName = RoadAttackerPassenger.Sheet;
         SetAnimationNames("DetachedArm");
         InitialAnimationName = "DetachedArm";
@@ -215,6 +216,10 @@ internal sealed class IntroArmorFragment : IntroArmorEffect, IX1MovingPoolEffect
     protected override void OnThink()
     {
         base.OnThink();
+        // $83:D7AC allocates the arm before the centered explosion.
+        // Its lower slot covers the burst from the first visible tick.
+        if (age == 0)
+            BringToFront();
         if (!bounced && Origin.Y.Floor() > 444)
         {
             bounced = true;

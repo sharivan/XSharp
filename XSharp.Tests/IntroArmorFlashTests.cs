@@ -7,6 +7,16 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    [Fact]
+    public void VilePalettePreservesNativeIndicesForTheDamageFlash()
+    {
+        // US 1.1 $85:C0A2, OBJ bank 4. Only index zero is transparent.
+        int[] colors = [0x40EB, 0x7558, 0x73B0, 0x3F5E, 0x2A5B, 0x19B8, 0x192F, 0x2080,
+            0x30C0, 0x3D00, 0x5122, 0x7BDE, 0x5294, 0x35AD, 0x14A5];
+        Assert.Equal(colors, RoadAttackerPassenger.Colors.Skip(1)
+            .Select(c => (c.R >> 3) | (c.G >> 3) << 5 | (c.B >> 3) << 10));
+    }
+
     private RoadAttackerPassenger PrepareIntroArmorTarget()
     {
         engine.UseOriginalObjectSlots = true;
