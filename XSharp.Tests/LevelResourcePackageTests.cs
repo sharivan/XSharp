@@ -36,6 +36,30 @@ public class LevelResourcePackageTests
         stream.Position = 0;
         return stream;
     }
+    [Theory]
+    [InlineData(1)]
+    [InlineData(3)]
+    public void PreflightOfSharedSnapshotResolvesInheritedCheckpointsOnTheLevel(int objectTile)
+    {
+        using var stream = Package();
+        using (var archive = new ZipArchive(stream, ZipArchiveMode.Update, true))
+        {
+            using var writer = new StreamWriter(archive.CreateEntry("checkpoints/checkpoints.json").Open());
+            writer.Write($$$"""
+                [{"id":0,"objectTile":{{{objectTile}}},"spawn":{"x":16,"y":32},"camera":{"x":0,"y":0},
+                  "boundingBox":{"origin":{"x":0,"y":0},"mins":{"x":0,"y":0},"maxs":{"x":256,"y":256}}
+                }]
+                """);
+        }
+        stream.Position = 0;
+        var root = LevelPackage.Read(stream);
+        root.ValidateForRuntime();
+        var merged = root.ForResources(new(1, 0, 0));
+        Assert.NotSame(root, merged);
+        Assert.False(merged.Entries.ContainsKey("resources/index.json"));
+        merged.ValidateForRuntime();
+    }
+
     [Fact]
     public void PreflightRejectsSnapshotsThatChangeGeometryMapRanges()
     {

@@ -281,12 +281,11 @@ internal sealed class JsonLevelLoader
 
     private Dictionary<LevelPackage, Dictionary<string, LevelAtlas>> snapshotAtlases;
 
-    internal void ValidateForRuntime()
+    internal void ValidateForRuntime(LevelPackage checkpointSource)
     {
-        // Starting at a checkpoint selects its resources before loading the map.
-        var root = resourceRoot ?? package;
+        // A graphics snapshot can inherit checkpoints that select a sibling.
         foreach (var state in checkpointResources)
-            _ = root.ForResources(state);
+            _ = checkpointSource.ForResources(state);
 
         PrepareSnapshotAtlases();
         if (paletteWeapon == null)

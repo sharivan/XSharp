@@ -23,6 +23,9 @@ public sealed class LevelPackage
     }
     public IReadOnlyDictionary<string, string> DialogueSources { get; }
     public IReadOnlyDictionary<string, byte[]> DialogueImages { get; }
+    // A merged graphics view inherits checkpoint selectors, but the package
+    // that selected the view owns the resource index and its sibling states.
+    private LevelPackage ResourceRoot { get; init; }
     private readonly Dictionary<string, byte[]> snapshots;
     private readonly Dictionary<string, LevelPackage> loadedSnapshots = [];
     private readonly Dictionary<LevelResourceState, string> resourceIndex = [];
@@ -36,12 +39,12 @@ public sealed class LevelPackage
     /// Does not create an engine, open a ROM or allocate render/audio resources.</summary>
     public void ValidateForRuntime()
     {
-        new JsonLevelLoader(this).ValidateForRuntime();
+        new JsonLevelLoader(this).ValidateForRuntime(ResourceRoot ?? this);
         // Only a shared stage has a second event stream. Older single-route
         // packages and ordinary layout variants return the original package.
         var alternate = ForStageVariant(Levels.StageVariant.VileAlive, null);
         if (alternate != this)
-            new JsonLevelLoader(alternate).ValidateForRuntime();
+            new JsonLevelLoader(alternate).ValidateForRuntime(alternate);
     }
 
     /// <summary>Checks authored entities independently for editing diagnostics. No prepared action is executed.</summary>
@@ -252,7 +255,7 @@ public sealed class LevelPackage
 
         try
         {
-            return new LevelPackage(entries, resources, scripts, dialogues, dialogueImages);
+            return new LevelPackage(entries, resources, scripts, dialogues, dialogueImages) { ResourceRoot = basis };
         }
         catch (Exception exception) when (exception is KeyNotFoundException or InvalidOperationException or FormatException or OverflowException)
         {
