@@ -1,0 +1,168 @@
+"""Exercise movie discovery in the real PowerShell dispatcher without starting a host."""
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+
+X2_OPENING = ("Moth Stage (begin with neons)", "Moth Stage (begin with burner)",
+              "Basic Movements", "Gator Capsule")
+X2_PALETTE = ("Moth Stage (reaching the capsule)", "Moth Stage (capsule)",
+              "Moth Stage (slope jumps)", "Gap Jumps", "Sea Canthller", "Stag Final Climb")
+X3_PALETTE = ("Catfish Stage (heart tank)", "Catfish Stage (climbing to body armor)",
+              "Catfish Stage (neons to heart tank)", "Tornado Fang")
+X3_MOVIES = X3_PALETTE + ("Frost Shield", "Catfish Stage (begin)")
+
+# Stub external calls and unrelated player profile setup in a temporary copy.
+# Preserve real Test-Path, movie discovery, phase selection and skip reporting.
+DISPATCH = r"""
+$ErrorActionPreference = 'Stop'
+$env:ProgramFiles = Join-Path $PWD 'Program Files'
+$source = Get-Content -Raw -LiteralPath ./tools/Test-Regressions.ps1
+$ast = [System.Management.Automation.Language.Parser]::ParseInput($source, [ref]$null, [ref]$null)
+$launchers = $ast.FindAll({
+    param($node)
+    $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and
+        $node.Name -in 'Invoke-RegressionPhase', 'Invoke-PlayerStartupTest'
+}, $true)
+if ($launchers.Count -ne 2) { throw 'Missing regression launcher' }
+$recorder = '{
+    $results.Add([pscustomobject]@{
+        name = $Name
+        options = $CommandArguments
+        x2 = $env:XSHARP_TEST_X2_MOVIES
+        x3 = $env:XSHARP_TEST_X3_MOVIES
+        profile = @($env:XSHARP_PLAYER, $env:XSHARP_BUSTER, $env:XSHARP_PHYSICS, $env:XSHARP_MUTE_AUDIO)
+    })
+}'
+foreach ($launcher in $launchers | Sort-Object { $_.Extent.StartOffset } -Descending) {
+    $extent = $launcher.Body.Extent
+    $body = if ($launcher.Name -eq 'Invoke-RegressionPhase') { $recorder }
+            else { $extent.Text.Insert(1, 'if (!($Options -match "^--(catfish-|x2-opening=|x2-palette-movie=)")) { return };') }
+    $source = $source.Substring(0, $extent.StartOffset) + $body + $source.Substring($extent.EndOffset)
+}
+Set-Content -LiteralPath ./tools/Dispatch.ps1 -Value $source -Encoding utf8
+function dotnet { throw 'Unexpected dotnet invocation' }
+function python { throw 'Unexpected Python invocation' }
+$x2 = $env:XSHARP_TEST_X2_MOVIES
+$x3 = $env:XSHARP_TEST_X3_MOVIES
+& ./tools/Dispatch.ps1 -NoRestore -OutputDirectory reports 3> warnings.txt
+if ($x2 -cne $env:XSHARP_TEST_X2_MOVIES -or $x3 -cne $env:XSHARP_TEST_X3_MOVIES) {
+    throw 'The runner changed its caller''s movie paths'
+}
+"""
+
+
+@unittest.skipUnless(shutil.which("pwsh"), "PowerShell 7 required")
+class MovieRegressionRunnerTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        (self.root / "tools").mkdir()
+        shutil.copy(Path(__file__).resolve().parents[1] / "Test-Regressions.ps1", self.root / "tools")
+        (self.root / "XSharp.Tests.csproj").write_text(
+            "<Project><PropertyGroup><IsTestProject>true</IsTestProject></PropertyGroup></Project>")
+        host = self.root / "XSharp.LevelSandbox/bin/Debug/net9.0-windows7.0"
+        (host / "Assets/Sounds/Native").mkdir(parents=True)
+        for game in ("X1", "X2", "X3"):
+            (host / f"XSharp.Assets.{game}.dll").touch()
+        self.default = self.root / "Program Files/BizHawk/Movies"
+
+    def movies(self, folder, names):
+        folder.mkdir(parents=True, exist_ok=True)
+        for name in names:
+            (folder / (name + ".bk2")).touch()
+        return folder
+
+    def dispatch(self, **settings):
+        env = {key: value for key, value in os.environ.items() if not key.startswith("XSHARP_TEST_")}
+        env.update(LOCALAPPDATA=str(self.root), **{key: str(value) for key, value in settings.items()})
+        result = subprocess.run(["pwsh", "-NoProfile", "-NonInteractive", "-Command", DISPATCH],
+                                cwd=self.root, env=env, capture_output=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.warnings = (self.root / "warnings.txt").read_text(encoding="utf-8-sig")
+        return json.loads((self.root / "reports/phases.json").read_text(encoding="utf-8-sig"))
+
+    def check_routes(self, phases, x2, x3):
+        managed = next(phase for phase in phases if phase["name"] == "dotnet-XSharp.Tests")
+        self.assertEqual((managed["x2"], managed["x3"]), (str(x2), str(x3)))
+        for option, folder, movies in (("--x2-opening=", x2, X2_OPENING),
+                                       ("--x2-palette-movie=", x2, X2_PALETTE),
+                                       ("--catfish-palette-movie=", x3, X3_PALETTE)):
+            with self.subTest(option=option):
+                paths = [Path(arg[len(option):]) for phase in phases
+                         for arg in phase.get("options", []) if arg.startswith(option)]
+                self.assertCountEqual(paths, [folder / (name + ".bk2") for name in movies])
+
+    def test_default_bizhawk_movies_reach_managed_tests_and_all_routes(self):
+        self.movies(self.default, X2_OPENING + X2_PALETTE + X3_MOVIES)
+        self.check_routes(self.dispatch(), self.default, self.default)
+
+    def test_game_override_takes_priority_over_common_folder_and_default(self):
+        names = X2_OPENING + X2_PALETTE + X3_MOVIES
+        self.movies(self.default, names)
+        common = self.movies(self.root / "common movies", names)
+        explicit = self.movies(self.root / "X3 only", X3_MOVIES)
+        phases = self.dispatch(XSHARP_TEST_MOVIES=common, XSHARP_TEST_X3_MOVIES=explicit)
+        self.check_routes(phases, common, explicit)
+
+    def test_catfish_routes_run_once_across_repeated_stage_cases(self):
+        x2 = self.movies(self.root / "X2", X2_OPENING + X2_PALETTE)
+        x3 = self.movies(self.root / "X3", X3_MOVIES)
+        capture = self.root / "Catfish Stage (begin)"
+        capture.mkdir()
+        for name in ("source.bk2", "scene-memory.bin"):
+            (capture / name).touch()
+        phases = self.dispatch(XSHARP_TEST_X2_MOVIES=x2, XSHARP_TEST_X3_MOVIES=x3,
+                               XSHARP_TEST_X3_OPENING=capture)
+        self.check_routes(phases, x2, x3)
+        opening = [phase["name"] for phase in phases if f"--catfish-opening={capture}" in phase.get("options", [])]
+        self.assertCountEqual(opening, ["catfish-opening", "catfish-opening-slots", "catfish-controllers"])
+        for phase in phases:
+            name = phase["name"]
+            options = phase.get("options", [])
+            if name.startswith("catfish-"):
+                self.assertEqual(phase["profile"], ["x3", "x3", "x3", "1"])
+                self.assertEqual(Path(options[1]), self.root / "XSharp.LevelSandbox/Assets/Levels/X3/05.xlevel")
+                self.assertEqual("--catfish-controllers" in options, name == "catfish-controllers")
+                self.assertEqual("--original-object-slots" in options,
+                                 name not in ("catfish-opening", "catfish-palette-Tornado-Fang"))
+            if name.startswith(("x2-opening-", "x2-palette-")):
+                self.assertEqual(phase["profile"], ["x2", "x2", "x2", "1"])
+                self.assertEqual("--original-object-slots" in options,
+                                 name.startswith("x2-palette-") and "Moth" not in name)
+
+    def test_absent_movies_have_recorded_skips_and_warnings(self):
+        phases = self.dispatch()
+        skipped = [p["name"] + " " + p["reason"] for p in phases if p.get("skipped") and p.get("reason")]
+        for game in ("x2", "x3"):
+            group = re.compile(rf"(?<![a-z0-9]){game}(?![a-z0-9])", re.IGNORECASE)
+            for source, messages in (("skip", skipped), ("warning", self.warnings.splitlines())):
+                with self.subTest(game=game, source=source):
+                    self.assertTrue(any(group.search(line) and re.search("movie|bk2", line, re.I)
+                                        for line in messages), f"Missing {game} movie {source}")
+
+    def test_incomplete_folders_only_schedule_present_movies(self):
+        common = self.movies(self.root / "subset", ("Basic Movements", "Gap Jumps", "Tornado Fang"))
+        phases = self.dispatch(XSHARP_TEST_MOVIES=common, XSHARP_TEST_X3_MOVIES=common)
+        managed = next(p for p in phases if p["name"] == "dotnet-XSharp.Tests")
+        self.assertFalse(managed["x2"] or managed["x3"])
+        movies = [arg for p in phases for arg in p.get("options", []) if arg.endswith(".bk2")]
+        self.assertCountEqual(movies, [f"--x2-opening={common / 'Basic Movements.bk2'}",
+                                       f"--x2-palette-movie={common / 'Gap Jumps.bk2'}",
+                                       f"--catfish-palette-movie={common / 'Tornado Fang.bk2'}"])
+        skipped = " ".join(p["reason"] for p in phases if p.get("skipped"))
+        for name in ("Stag Final Climb", "Gator Capsule", "Frost Shield", "Catfish Stage (heart tank)"):
+            self.assertIn(name + ".bk2", skipped)
+
+    def test_missing_smoke_only_movies_do_not_disable_managed_bk2_coverage(self):
+        self.movies(self.default, ("Basic Movements", "Gator Capsule") + X2_PALETTE[:3] +
+                    X3_PALETTE + ("Frost Shield",))
+        phases = self.dispatch()
+        managed = next(p for p in phases if p["name"] == "dotnet-XSharp.Tests")
+        self.assertEqual((managed["x2"], managed["x3"]), (str(self.default), str(self.default)))

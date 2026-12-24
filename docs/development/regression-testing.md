@@ -67,6 +67,21 @@ the original source, active stream and a restarted output worker. A slow
 save can otherwise outlast the clip before the serializer reaches the
 channel. This fixture checks continuation, not real-time playback duration.
 
+### Selecting local X2 and X3 recordings
+
+For partial regression checks, `tools/Test-Regressions.ps1` first looks for
+`XSHARP_TEST_X2_MOVIES` and `XSHARP_TEST_X3_MOVIES` respectively. Each
+unset variable falls back to `XSHARP_TEST_MOVIES`, then to the BizHawk
+Movies directory under Program Files. The runner resolves these paths
+before starting the managed tests and restores the environment on exit.
+
+A missing folder or movie is reported as skipped. The managed movie
+fixtures need their complete set for each game. With an incomplete set,
+those checks use synthetic data and the separate LevelSmoke runs still
+consume each available recording. The Catfish opening requires
+`XSHARP_TEST_X3_OPENING` in addition to any BK2-only checks. Its three
+profiles and the four X3 palette checks each run once per suite.
+
 ## Complete BizHawk movie parity
 
 A movie qualifies only when **every** state agrees exactly from frame zero

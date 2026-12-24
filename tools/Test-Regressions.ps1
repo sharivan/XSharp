@@ -49,6 +49,48 @@ try {
         }
         [Environment]::SetEnvironmentVariable($key, $value, 'Process')
     }
+    function Add-MovieSkip([string]$Name, [string]$Reason) {
+        $results.Add([pscustomobject]@{ name = $Name; skipped = $true; reason = $Reason })
+        Write-Warning "$Name skipped. $Reason"
+    }
+    function Test-MovieFixture([string]$Name, [string]$Path) {
+        if (Test-Path -LiteralPath $Path -PathType Leaf) { return $true }
+        Add-MovieSkip $Name "External movie not found: $Path"
+        return $false
+    }
+    $movies = if ($env:XSHARP_TEST_MOVIES) { $env:XSHARP_TEST_MOVIES } else { Join-Path $env:ProgramFiles 'BizHawk/Movies' }
+    $x3PaletteMovies = @('Catfish Stage (heart tank)', 'Catfish Stage (climbing to body armor)',
+        'Catfish Stage (neons to heart tank)', 'Tornado Fang')
+    # Managed tests read every file in their game's set whenever its variable is
+    # defined. LevelSmoke can still use individual movies from a partial folder.
+    $managedMovies = @{
+        X2 = @('Basic Movements', 'Gator Capsule', 'Moth Stage (reaching the capsule)',
+            'Moth Stage (capsule)', 'Moth Stage (slope jumps)')
+        X3 = $x3PaletteMovies + 'Frost Shield'
+    }
+    $movieFolders = @{}
+    foreach ($game in 'X2', 'X3') {
+        $key = "XSHARP_TEST_${game}_MOVIES"
+        $saved[$key] = [Environment]::GetEnvironmentVariable($key, 'Process')
+        $folder = if ($saved[$key]) { $saved[$key] } else { $movies }
+        if (-not (Test-Path -LiteralPath $folder -PathType Container)) {
+            [Environment]::SetEnvironmentVariable($key, $null, 'Process')
+            Add-MovieSkip "$game-movies" "$game movie directory unavailable: $folder"
+            continue
+        }
+        $folder = (Resolve-Path -LiteralPath $folder).ProviderPath
+        $movieFolders[$game] = $folder
+        $missing = @(foreach ($movie in $managedMovies[$game]) {
+            if (-not (Test-Path -LiteralPath (Join-Path $folder "$movie.bk2") -PathType Leaf)) { "$movie.bk2" }
+        })
+        if ($missing.Count) {
+            [Environment]::SetEnvironmentVariable($key, $null, 'Process')
+            Add-MovieSkip "$game-managed-movies" "$game managed tests use synthetic data. Missing movies in $folder are $($missing -join ', ')"
+        }
+        else {
+            [Environment]::SetEnvironmentVariable($key, $folder, 'Process')
+        }
+    }
     function Invoke-RegressionPhase([string]$Name, [string]$Program, [string[]]$CommandArguments) {
         $log = Join-Path $output "$Name.log"
         Write-Host "Running $Name..."
@@ -310,16 +352,17 @@ try {
         foreach ($game in 'X1','X2','X3') {
             $enemyAssets += "--asset-package=$(Join-Path $graphicsHost "XSharp.Assets.$game.dll")"
         }
-        if ($env:XSHARP_TEST_X2_MOVIES) {
+        if ($movieFolders.X2) {
             foreach ($fixture in '01 Moth Stage (begin with neons)', '01 Moth Stage (begin with burner)',
                 '02 Basic Movements', '08 Gator Capsule') {
                 $id, $movie = $fixture -split ' ', 2
-                $path = Join-Path $env:XSHARP_TEST_X2_MOVIES "$movie.bk2"
+                $path = Join-Path $movieFolders.X2 "$movie.bk2"
+                $label = $movie -replace '[^a-zA-Z]+','-'
+                if (-not (Test-MovieFixture "x2-opening-$label" $path)) { continue }
                 $playback = @((Join-Path $sandboxLevels "X2/$id.xlevel"), '0', "--x2-opening=$path") + $enemyAssets
                 if ($id -eq '01' -and $env:XSHARP_TEST_X2_OPENINGS) {
                     $playback += "--opening-capture=$(Join-Path $env:XSHARP_TEST_X2_OPENINGS $movie)"
                 }
-                $label = $movie -replace '[^a-zA-Z]+','-'
                 $openingProfile = @{
                     XSHARP_PLAYER = 'x2'
                     XSHARP_BUSTER = 'x2'
@@ -339,15 +382,35 @@ try {
                 '04 Stag Final Climb'
             )) {
                 $id, $movie = $fixture -split ' ', 2
-                $path = Join-Path $env:XSHARP_TEST_X2_MOVIES "$movie.bk2"
+                $path = Join-Path $movieFolders.X2 "$movie.bk2"
+                $label = $movie -replace '[^a-zA-Z]+','-'
+                if (-not (Test-MovieFixture "x2-palette-$label" $path)) { continue }
                 $playback = @((Join-Path $sandboxLevels "X2/$id.xlevel"), '0', "--x2-palette-movie=$path") + $enemyAssets
                 if ($id -ne '01') { $playback += '--original-object-slots' }
-                $label = $movie -replace '[^a-zA-Z]+','-'
                 Invoke-PlayerStartupTest "x2-palette-$label" $playback @{
                     XSHARP_PLAYER = 'x2'
                     XSHARP_BUSTER = 'x2'
                     XSHARP_PHYSICS = 'x2'
                 }
+            }
+        }
+        # Run the Catfish movie groups once, independently of the stage's enemy cases.
+        $catfishLevel = Join-Path $sandboxLevels 'X3/05.xlevel'
+        $catfishProfile = @{ XSHARP_PLAYER = 'x3'; XSHARP_BUSTER = 'x3'; XSHARP_PHYSICS = 'x3' }
+        if ($env:XSHARP_TEST_X3_OPENING) {
+            $playback = @($catfishLevel, '0', "--catfish-opening=$env:XSHARP_TEST_X3_OPENING") + $enemyAssets
+            Invoke-PlayerStartupTest 'catfish-opening' $playback $catfishProfile
+            Invoke-PlayerStartupTest 'catfish-opening-slots' ($playback + '--original-object-slots') $catfishProfile
+            Invoke-PlayerStartupTest 'catfish-controllers' ($playback + '--original-object-slots' + '--catfish-controllers') $catfishProfile
+        }
+        if ($movieFolders.X3) {
+            foreach ($movie in $x3PaletteMovies) {
+                $path = Join-Path $movieFolders.X3 "$movie.bk2"
+                $label = $movie -replace '[^a-zA-Z]+','-'
+                if (-not (Test-MovieFixture "catfish-palette-$label" $path)) { continue }
+                $playback = @($catfishLevel, '0', "--catfish-palette-movie=$path") + $enemyAssets
+                if ($movie -ne 'Tornado Fang') { $playback += '--original-object-slots' }
+                Invoke-PlayerStartupTest "catfish-palette-$label" $playback $catfishProfile
             }
         }
         $previousBuster = $env:XSHARP_BUSTER
@@ -549,27 +612,6 @@ try {
                             "--switch-level=$firstLevel", "--switch-level=$intro", "--switch-level=$level"
                         ) + $enemyAssets) @{ XSHARP_PLAYER = 'x3'; XSHARP_BUSTER = 'x3'; XSHARP_PHYSICS = 'x3' }
                     }
-                    if ($stage -eq 'X3/05' -and $env:XSHARP_TEST_X3_OPENING) {
-                        $playback = @($level, '0', "--catfish-opening=$env:XSHARP_TEST_X3_OPENING") + $enemyAssets
-                        $profiles = @{ XSHARP_PLAYER = 'x3'; XSHARP_BUSTER = 'x3'; XSHARP_PHYSICS = 'x3' }
-                        Invoke-PlayerStartupTest 'catfish-opening' $playback $profiles
-                        Invoke-PlayerStartupTest 'catfish-opening-slots' ($playback + '--original-object-slots') $profiles
-                        Invoke-PlayerStartupTest 'catfish-controllers' ($playback + '--original-object-slots' + '--catfish-controllers') $profiles
-                    }
-                    if ($stage -eq 'X3/05' -and $env:XSHARP_TEST_X3_MOVIES) {
-                        foreach ($movie in 'Catfish Stage (heart tank)','Catfish Stage (climbing to body armor)',
-                            'Catfish Stage (neons to heart tank)','Tornado Fang') {
-                            $path = Join-Path $env:XSHARP_TEST_X3_MOVIES "$movie.bk2"
-                            $playback = @($level, '0', "--catfish-palette-movie=$path") + $enemyAssets
-                            if ($movie -ne 'Tornado Fang') { $playback += '--original-object-slots' }
-                            $label = $movie -replace '[^a-zA-Z]+','-'
-                            Invoke-PlayerStartupTest "catfish-palette-$label" $playback @{
-                                XSHARP_PLAYER = 'x3'
-                                XSHARP_BUSTER = 'x3'
-                                XSHARP_PHYSICS = 'x3'
-                            }
-                        }
-                    }
                     if ($option -eq 'current-field') {
                         foreach ($point in '1','2') {
                             Invoke-PlayerStartupTest "$name-checkpoint-$point" (@($level, $point, "--$option") + $enemyAssets) @{ XSHARP_PLAYER = 'x3' }
@@ -625,7 +667,6 @@ try {
     )) {
         Invoke-RegressionPhase $suite.name 'python' @('-m', 'unittest', 'discover', '-s', $suite.directory, '-p', 'test_*.py')
     }
-    $movies = if ($env:XSHARP_TEST_MOVIES) { $env:XSHARP_TEST_MOVIES } else { Join-Path $env:ProgramFiles 'BizHawk/Movies' }
     Invoke-RegressionPhase 'verified-movies' 'python' @(
         'tools/parity/verified_movies.py', '--movies', $movies, '--output', (Join-Path $output 'verified-movies'))
     if ($env:XSHARP_TEST_X1_INTRO_CAPTURES) {
