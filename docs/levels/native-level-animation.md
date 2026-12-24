@@ -7,9 +7,10 @@ select regional graphics sets; they are distinct from timed animation.
 
 ## Original mechanisms
 
-All three supported ROM revisions place small actor33 as event type1/id33.
-The source event's selector chooses a palette bytecode program, not an enemy AI.
-The checked-in maps contain 340 placements of this actor (28 X1, 123 X2 and 189 X3).
+All three supported ROM revisions use type 1, ID `$33` for a palette actor.
+The event's selector chooses a palette bytecode program.
+The 41 native event streams contain 340 placements of this actor
+(28 in X1, 123 in X2 and 189 in X3).
 Several placements may request the same program; the original keeps one live
 instance of each program. The decoded importer preserves the individual
 activation positions and uses the existing proximity/column streaming policy.
@@ -769,17 +770,35 @@ entity properties. No runtime `subid` property was introduced.
 
 ### Palette programs checked during regeneration
 
-| Game | Maps with palette actors | Placements | Files across maps | Distinct programs per game | Frame records across maps |
+The [51 stage choices](native-stage-variants.md) use 40 packages and
+[41 native event streams](native-event-handlers.md). The table counts each
+stream's programs and frames once. Doppler II stores both routes in
+`X3/11.xlevel`. Its primary stream has 10 palette actors. The X3/14 route in
+`events/vile-alive.json` contributes 12 more actors, six embedded program
+entries and 54 frame records.
+
+| Game | Streams with palette actors | Placements | Program entries | Distinct programs per game | Frame records |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | X1 | 9 | 28 | 27 | 27 | 121 |
 | X2 | 12 | 129 | 64 | 64 | 288 |
 | X3 | 15 | 189 | 95 | 91 | 618 |
 | Total | 36 | 346 | 186 | 182 | 1,027 |
 
-The inventory covers all 41 packages. Placements count direct palette
-actors. Files and frames also include the two shared magnetic programs,
-alternate programs and the sunset. A frame record can last multiple updates. The three X3 scenery
-files are checked separately as animation assets.
+The [census](../parity/native-level-animation/census.json) records 340
+placements and 171 distinct programs for actor `$33`. It reaches 341
+placements with the X2/07 overlay. This table also counts five X2/08
+sunset activations, bringing the total to 346. The program counts include
+the two magnetic field programs and seven inventory alternatives. A frame
+record can last multiple updates. Scenery checks cover three additional
+X3 files separately.
+
+A full run of `tools/levels/regenerate_levels.py` reports `40 levels validated`.
+It counts selected packages and checks both Doppler II streams when processing
+X3/11. Selecting `--game X3 --stage 14` resolves to that same package.
+The destination count can include editable sources, runtime files, an alias
+and the catalog. The [December 11 receipt](../parity/native-level-animation/validation.json)
+records the earlier 41-level layout. Its final 41 updates refreshed editable
+manifests while the runtime files were already current.
 
 `tools/levels/palette_programs.py` reads the revision-checked image independently
 of the C# decoder. It checks the destination color, each duration and color
@@ -787,8 +806,11 @@ word, the terminator and relative loop target, and the bounds of primary
 programs. The sunset uses its own end marker and fixed interval. Regeneration
 rejects unused palette programs and fractional placement drift. The editable
 comparison checks every animation JSON asset, including scenery, after
-recompilation. The tests in `tools/levels/test_animation_roundtrip.py` also
-exercise deliberately corrupted data. This covers stored program data.
+recompilation. The [round-trip tests](../../tools/levels/test_animation_roundtrip.py)
+check stored data. The [Doppler II tests](../../tools/levels/test_event_source_triggers.py)
+remove or shift one of three activations of program `$42` in each stream.
+The remaining actors still reference the program, so counting files alone
+would miss these errors.
 Visible update timing still depends on scheduling and transfer gates.
 
 ### Scenery checked during regeneration
@@ -868,7 +890,7 @@ This covers palette admission, not the entire stage transformation.
   not be mislabeled as animated level tile pixels. A complete census/port of
   separate direct-VRAM graphics programs remains open. The editor camera
   preview runs palette sequences, including the delayed Gator sunset. It
-  does not simulate all animated effects in the 41 maps.
+  does not simulate every animated effect across the 41 event streams.
 - Native object allocation, global RNG call order and lag can change phase and
   duration in a full replay. Functional entity tests and a source clock fixture
   do not certify full scene/RNG parity with `Gator Capsule.bk2`.

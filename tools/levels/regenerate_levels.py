@@ -400,6 +400,42 @@ def validate_x3_background(stage, native, entities, checkpoints, image):
                 raise ValueError(f"{label} crossing {index:02X} changed its {direction} action")
 
 
+def validate_event_placements(game, stage, native, entities, checkpoints, image, programs):
+    # Preserve repeated placements, including coincident resource changes.
+    expected_splitters = Counter(
+        (e["x"], e["y"], RESOURCE_AXES[(e["id"] - 0x15) % 3],
+         "vertical" if e["id"] < 0x18 else "horizontal", e["subtype"] & 15, e["subtype"] >> 4)
+        for e in native if e["type"] == 2 and 0x15 <= e["id"] <= 0x1A)
+    splitters = (e["Properties"] for e in entities if e["ClassName"] == "trigger_change_dynamic_property")
+    actual_splitters = Counter(
+        (float(p["origin"]["x"]), float(p["origin"]["y"]), splitter_axis(p["prop"]), p["orientation"], p["forward"], p["backward"])
+        for p in splitters)
+    if expected_splitters != actual_splitters:
+        raise ValueError(f"Dynamic splitter mismatch in {game}/{stage:02}: "
+                         f"missing {expected_splitters - actual_splitters}, extra {actual_splitters - expected_splitters}")
+    if game in ("X2", "X3"):
+        validate_marker_order(native, entities, game, stage)
+    if game == "X3":
+        validate_x3_background(stage, native, entities, checkpoints, image)
+    expected = sorted((e["x"], e["y"], f'animations/palette-{e["subtype"]:02X}.json')
+                      for e in native if e["type"] == 1 and e["id"] == 0x33)
+    if game == "X2" and stage == 7:
+        expected += [(e["x"], e["y"], "animations/palette-21.json")
+                     for e in native if e["type"] == 1 and e["id"] == 0x32]
+        expected.sort()
+    if game == "X2" and stage == 8:
+        expected += [(e["x"], e["y"], "animations/gator-sunset.json")
+                     for e in native if e["type"] == 2 and e["id"] == 0x12]
+        expected.sort()
+    actors = (e["Properties"] for e in entities if e["ClassName"] == "env_palette_animation")
+    actual = sorted((float(p["origin"]["x"]), float(p["origin"]["y"]), p["Program"]) for p in actors)
+    if expected != actual:
+        raise ValueError(f"Palette animation placements disagree with native events in {game}/{stage:02}")
+    for _, _, program in expected:
+        if program not in programs:
+            raise ValueError("Missing extracted palette animation program: " + program)
+
+
 def validate_identity(entries, game, stage, image=None, *, require_resource_index=False):
     metadata = json.loads(entries["level.json"])
     if metadata["game"] != game or metadata["stageId"] != stage or metadata["id"] != f"{game}/{stage:02}":
@@ -409,8 +445,8 @@ def validate_identity(entries, game, stage, image=None, *, require_resource_inde
         source = json.loads(entries.get("events/vile-alive.json", "{}"))
         if source.get("stageId") != 14 or len(source.get("checkpoints", [])) != 3:
             raise ValueError("Missing Doppler II event source")
-        validate_marker_order(source["events"], source["entities"], game, 14)
-        validate_x3_background(14, source["events"], source["entities"], source["checkpoints"], image)
+        validate_event_placements(game, 14, source["events"], source["entities"], source["checkpoints"],
+                                  image, source.get("animations", {}))
         validate_resource_index("X3/14", metadata, source.get("resources"), source["checkpoints"],
                                 source["entities"], source["events"])
     # Reviewed actors expose semantic properties; raw records remain in events/native.json.
@@ -421,36 +457,7 @@ def validate_identity(entries, game, stage, image=None, *, require_resource_inde
         validate_resource_index(metadata["id"], metadata, json.loads(entries.get("resources/index.json", "null")),
                                 checkpoints, entities, native)
     if "events/native.json" in entries:
-        # Preserve repeated placements, including coincident resource changes.
-        expected_splitters = Counter(
-            (e["x"], e["y"], RESOURCE_AXES[(e["id"] - 0x15) % 3],
-             "vertical" if e["id"] < 0x18 else "horizontal", e["subtype"] & 15, e["subtype"] >> 4)
-            for e in native if e["type"] == 2 and 0x15 <= e["id"] <= 0x1A)
-        splitters = (e["Properties"] for e in entities if e["ClassName"] == "trigger_change_dynamic_property")
-        actual_splitters = Counter(
-            (float(p["origin"]["x"]), float(p["origin"]["y"]), splitter_axis(p["prop"]), p["orientation"], p["forward"], p["backward"])
-            for p in splitters)
-        if expected_splitters != actual_splitters:
-            raise ValueError(f"Dynamic splitter mismatch in {game}/{stage:02}: "
-                             f"missing {expected_splitters - actual_splitters}, extra {actual_splitters - expected_splitters}")
-        if game in ("X2", "X3"):
-            validate_marker_order(native, entities, game, stage)
-        if game == "X3":
-            validate_x3_background(stage, native, entities, checkpoints, image)
-        expected = sorted((e["x"], e["y"], f'animations/palette-{e["subtype"]:02X}.json')
-                          for e in native if e["type"] == 1 and e["id"] == 0x33)
-        if game == "X2" and stage == 7:
-            expected += [(e["x"], e["y"], "animations/palette-21.json")
-                         for e in native if e["type"] == 1 and e["id"] == 0x32]
-            expected.sort()
-        if game == "X2" and stage == 8:
-            expected += [(e["x"], e["y"], "animations/gator-sunset.json")
-                         for e in native if e["type"] == 2 and e["id"] == 0x12]
-            expected.sort()
-        actors = (e["Properties"] for e in entities if e["ClassName"] == "env_palette_animation")
-        actual = sorted((float(p["origin"]["x"]), float(p["origin"]["y"]), p["Program"]) for p in actors)
-        if expected != actual:
-            raise ValueError("Palette animation placements disagree with native events")
+        validate_event_placements(game, stage, native, entities, checkpoints, image, entries)
         if game == "X1" and stage == 6:
             expected_room = sorted((e["x"], e["y"]) for e in native if e["type"] == 3 and e["id"] == 3)
             rooms = [e["Properties"]["origin"] for e in entities if e["ClassName"] == "miniboss_thunder_slimer"]
@@ -498,9 +505,6 @@ def validate_identity(entries, game, stage, image=None, *, require_resource_inde
                 if (policy.get("StartEnabled") is not True or policy.get("RequiredWeapon") != required
                         or policy.get("ExcludedWeapon") != excluded):
                     raise ValueError("Invalid X3/02 Triad Thunder palette condition")
-        for _, _, program in expected:
-            if program not in entries:
-                raise ValueError("Missing extracted palette animation program: " + program)
         if game == "X2" and stage == 8 and any(e["type"] == 2 and e["id"] == 0x12 for e in native):
             phases = sorted((e["x"], e["y"], e["subtype"] // 2, 4800)
                             for e in native if e["type"] == 2 and e["id"] == 0x12)

@@ -108,6 +108,44 @@ class EventSourceTriggerTests(unittest.TestCase):
     def setUp(self):
         self.entries = stage_entries(ROOT / "11.xlevel")
 
+    def test_doppler_ii_accepts_both_intact_palette_streams(self):
+        alternate = json.loads(self.entries["events/vile-alive.json"])
+        self.assertEqual(14, alternate["stageId"])
+        primary = json.loads(self.entries["entities/entities.json"])
+        for rows, count in ((primary, 10), (alternate["entities"], 12)):
+            self.assertEqual(count, sum(row["ClassName"] == "env_palette_animation" for row in rows))
+        tool.validate_identity(self.entries, "X3", 11)
+
+    def test_doppler_ii_requires_palette_program_in_the_selected_stream(self):
+        damaged = self.entries.copy()
+        alternate = json.loads(damaged["events/vile-alive.json"])
+        program = "animations/palette-42.json"
+        self.assertIn(program, damaged)
+        del alternate["animations"][program]
+        damaged["events/vile-alive.json"] = json.dumps(alternate).encode()
+        with self.assertRaisesRegex(ValueError, "Missing extracted palette animation program"):
+            tool.validate_identity(damaged, "X3", 11)
+
+    def test_doppler_ii_rejects_missing_or_shifted_palette_activations(self):
+        # Each stream uses program 42 at three locations. Removing one actor
+        # leaves its program referenced, so a file inventory cannot catch it.
+        for stage in (11, 14):
+            for change in ("remove", "shift"):
+                def edit(rows):
+                    actors = [row for row in rows if row["ClassName"] == "env_palette_animation"
+                              and row["Properties"]["Program"] == "animations/palette-42.json"]
+                    self.assertEqual(3, len(actors))
+                    if change == "remove":
+                        rows.remove(actors[1])
+                    else:
+                        origin = actors[1]["Properties"]["origin"]
+                        origin["x"] = float(origin["x"]) + 0.5
+
+                with self.subTest(stage=stage, change=change):
+                    damaged = changed_route(self.entries, stage, edit)
+                    with self.assertRaisesRegex(ValueError, "Palette animation placements"):
+                        tool.validate_identity(damaged, "X3", 11)
+
     def test_generated_splitters_keep_the_full_resource_state_in_each_route(self):
         # Both X3 streams have an object change at (1536,1120). X1/06 has
         # a palette change at (416,800). Neither target state is a checkpoint.

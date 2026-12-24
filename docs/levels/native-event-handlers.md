@@ -5,17 +5,23 @@ their type2 dispatch tables. Type2 is a native dispatcher category, not an
 engine entity class: it includes spatial triggers, controller constructors and
 other actions. This inventory does not claim that all extra actions are ported.
 
-| Game | Directory | Selectors | Placed records | Distinct placed selectors |
-| --- | --- | --- | --- | --- |
-| X1 |80:F5B0 |35 |417 |26 |
-| X2 |80:F838 |35 |529 |17 |
-| X3 |80:F6CF |35 |673 |17 |
+The [51 stage choices](native-stage-variants.md) use 40 `.xlevel` packages
+and 41 native event streams. The inventory counts each stream once.
+The 40 primary `events/native.json` arrays contain 1,584 type 2 records.
+Doppler II adds 35 from the X3/14 route in `X3/11.xlevel`, bringing the
+total to 1,619. The X3/11 primary stream contributes 38 of the 1,584.
 
-The41 packages contain1,619 type2 records. Each directory has70 bytes and ends
-at its first trampoline. Entries are either a reviewed JSL/RTS veneer or an
-immediate RTS; the source has zero/seven/two immediate-return selectors in
-X1/X2/X3. Raw directory bytes, veneer bytes, target addresses and16-byte target
-headers are retained. Headers are not complete routine disassemblies.
+| Game | Directory | Selectors | Packages | Streams | Placed records | Distinct placed selectors |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| X1 | 80:F5B0 | 35 | 13 | 13 | 417 | 26 |
+| X2 | 80:F838 | 35 | 13 | 13 | 529 | 17 |
+| X3 | 80:F6CF | 35 | 14 | 15 | 673 | 17 |
+
+Each directory has 70 bytes and ends at its first trampoline. Entries are
+either a reviewed JSL/RTS veneer or an immediate RTS. X1, X2 and X3 have
+zero, seven and two immediate-return selectors respectively. The inventory
+retains directory bytes, veneer bytes, target addresses and the first 16
+bytes of each target. Full routine disassembly remains outside its scope.
 
 Selectors15..1A all dispatch to one shared routine per game: X1 `83:FD7B`,
 X2 `01:FD1F`, X3 `39:BF8D`. Therefore different behavior can depend on the
@@ -37,9 +43,10 @@ python -m unittest discover -s tools/parity -p test_native_event_handlers.py
 ```
 
 Unsupported revisions, unexpected table extents/veneers and package/source
-revision mismatches are rejected. The package's native-event bytes are hashed
-separately from presentation assets, so changing an imported palette does not
-invent a native-event change.
+revision mismatches are rejected. The extractor hashes each primary event
+array separately from presentation assets. For X3/14 it hashes the compact
+JSON encoding of the `events` array in `events/vile-alive.json`. This preserves
+the earlier standalone stream's digest when the wrapper or palette changes.
 
 Every root stays `semanticReview=pending` in this extraction: the tool cannot
 certify complete control flow, subtype/stage/world-state branches or I/O
