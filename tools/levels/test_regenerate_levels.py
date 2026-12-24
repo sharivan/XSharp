@@ -361,6 +361,8 @@ class RegenerationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"Palette animation placements"):
             tool.validate_identity(entries,"X2",7)
         entries["entities/entities.json"]=b'[{"ClassName":"env_palette_animation","Properties":{"origin":{"x":2432,"y":4992},"Program":"animations/palette-21.json"}}]'
+        with self.assertRaisesRegex(ValueError, r"Missing extracted palette animation program: animations/palette-21\.json"):
+            tool.validate_identity(entries, "X2", 7)
         entries["animations/palette-21.json"]=b'{}'
         tool.validate_identity(entries,"X2",7)
 
