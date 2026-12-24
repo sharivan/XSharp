@@ -177,6 +177,52 @@ public class LevelReaderTests : IDisposable
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ForegroundOnlyMapDropsPreviousBackgroundAndRestoresColorsAfterDeviceReset(bool reusePalette)
+    {
+        var host = engine.Object;
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.Entities))!.SetValue(host, new XSharp.Engine.Entities.EntityFactory());
+        var first = LevelPackageTests.Fixture();
+        var layouts = first["layouts/layouts.json"].AsArray();
+        var background = layouts[0]!.DeepClone();
+        background["name"] = "BackgroundLayout";
+        layouts.Add(background);
+        using var firstStream = LevelPackageTests.Archive(first);
+        new JsonLevelLoader(LevelPackage.Read(firstStream)).Apply(host);
+        var previous = host.BackgroundPalette;
+        Assert.NotNull(previous);
+        Assert.NotNull(host.BackgroundTilemap);
+
+        host.World.Clear();
+        var second = LevelPackageTests.Fixture();
+        if (!reusePalette) second["palettes/test.json"]["colors"]![1] = "#FF00FF00";
+        using var secondStream = LevelPackageTests.Archive(second);
+        var loader = new JsonLevelLoader(LevelPackage.Read(secondStream));
+        SetField("customLevel", loader);
+        loader.Apply(host);
+        Assert.Equal(reusePalette, ReferenceEquals(previous, host.ForegroundPalette));
+        var held = new Color(19, 93, 57, 255);
+        host.ForegroundPalette.SetColors(251, [held]);
+        var saved = LevelPaletteSnapshot.Read(LevelPaletteSnapshot.Capture(host).Serialize());
+        Assert.Null(host.BackgroundPalette);
+        Assert.Null(host.BackgroundTilemap);
+        Assert.Null(saved.Background);
+
+        // Rebuild the graphics and palette cache in memory, without ticking the level.
+        foreach (var texture in textures) texture.Dispose();
+        host.ForegroundPalette = host.BackgroundPalette = null;
+        SetField("precachedPalettes", new List<Palette>());
+        SetField("precachedPalettesByName", new Dictionary<string, int>());
+        loader.ApplyGraphics(host);
+        Assert.NotEqual(held, host.ForegroundPalette.GetColor(251));
+        saved.Apply(host);
+        Assert.Equal(held, host.ForegroundPalette.GetColor(251));
+        Assert.Null(host.BackgroundPalette);
+        Assert.Null(host.BackgroundTilemap);
+    }
+
+    [Theory]
     [InlineData(4, "shotgun_ice", false, false)]
     [InlineData(4, "shotgun_ice", true, true)]
     [InlineData(6, "storm_tornado", true, false)]

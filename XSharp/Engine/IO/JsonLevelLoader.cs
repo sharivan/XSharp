@@ -605,6 +605,14 @@ internal sealed class JsonLevelLoader
                 engine.ForegroundPalette = palette;
             }
         }
+        // A foreground-only level must not retain the previous level's
+        // background in a device-reset snapshot. Only the texture is owned
+        // by this binding. The foreground may share the cached palette.
+        if (activeGraphics == null && !Array.Exists(layers, layer => layer.Name == "BackgroundLayout"))
+        {
+            engine.BackgroundTilemap = null;
+            engine.BackgroundPalette = null;
+        }
         activeGraphics = layers;
     }
 
