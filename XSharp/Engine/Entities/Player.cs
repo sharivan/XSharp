@@ -654,6 +654,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     public bool Teleporting => state == PlayerState.TELEPORTING;
 
+    // StartTeleporting locks the player before the final upward motion. A
+    // standalone victory pose (for example in a capsule) does not start it.
+    internal bool TeleportSequenceActive => teleporting || Teleporting;
+
     public bool VictoryPosing => state == PlayerState.VICTORY;
 
     public bool Standing => state == PlayerState.STAND;

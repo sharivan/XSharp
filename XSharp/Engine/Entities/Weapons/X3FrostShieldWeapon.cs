@@ -34,7 +34,7 @@ public sealed class X3FrostShieldWeapon : X3SpecialWeapon, INativeWeaponAttack, 
     public override bool InitializeInCurrentUpdate => true;
     public bool HoldsFiringPose(Player player) => Charged && !Detached && charge.Alive && charge.Routine != 10 &&
         charge.Phase <= 6 && player == PlayerOwner && Engine.SelectedSpecialWeapon?.Id == BaseEngine.FrostShieldWeaponId &&
-        !player.Dying && !player.TakingDamage && !player.Teleporting && !player.CrossingBossDoor && !player.NoClip && !player.IsCaptured;
+        !player.Dying && !player.TakingDamage && !player.TeleportSequenceActive && !player.CrossingBossDoor && !player.NoClip && !player.IsCaptured;
 
     protected override FixedSingle GetBaseDamage() => X3BusterDamageData.Common(NativeWeaponIndex);
 
@@ -109,7 +109,7 @@ public sealed class X3FrostShieldWeapon : X3SpecialWeapon, INativeWeaponAttack, 
         sampledPlayerOrigin = player.ArmAttachmentOrigin;
         return new(sampledPlayerOrigin.Value, player.FrostShieldGunPose(ref previousAirDash), player.X3ArmFacing == Direction.RIGHT,
             unchecked((int)Engine.FrameCounter), x, camera.Top.Floor(), water, hold,
-            camera.Width.Floor(), camera.Height.Floor());
+            camera.Width.Floor(), camera.Height.Floor()) { ReleaseArm = player.TeleportSequenceActive };
     }
 
     private bool HasIceFragments()
@@ -131,7 +131,7 @@ public sealed class X3FrostShieldWeapon : X3SpecialWeapon, INativeWeaponAttack, 
         if (Charged)
         {
             var input = ShieldInput(player);
-            if (charge.Phase == 4 && charge.Visible)
+            if (charge.Phase == 4 && charge.Visible && !input.ReleaseArm)
                 Intercept(input);
             else charge.Step(input, Resolve);
             if (charge.ChildRequested)

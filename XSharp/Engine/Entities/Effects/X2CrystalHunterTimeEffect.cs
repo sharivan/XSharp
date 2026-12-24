@@ -27,7 +27,7 @@ public sealed class X2CrystalHunterTimeEffect : Entity
     protected override void OnThink()
     {
         base.OnThink();
-        if(PlayerOwner==null||!PlayerOwner.Alive||PlayerOwner.Dying||PlayerOwner.Teleporting||
+        if(PlayerOwner==null||!PlayerOwner.Alive||PlayerOwner.Dying||PlayerOwner.TeleportSequenceActive||
             Engine.SelectedSpecialWeapon?.Id!=BaseEngine.CrystalHunterWeaponId){Kill();return;}
         if(Engine.FrameCounter!=initializedFrame)Step();
         if(time.SoundRequested is {} cue)Engine.PlayNativeSound(OriginalGame.X2,cue,"Crystal Hunter time slowdown",GetType().FullName);

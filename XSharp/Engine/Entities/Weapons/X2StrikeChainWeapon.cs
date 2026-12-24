@@ -32,7 +32,7 @@ public sealed class X2StrikeChainWeapon : X2SpecialWeapon, INativeWeaponAttack, 
     public X2StrikeChainControl Control => control;
     public bool HoldsFiringPose(Player player)=>player==PlayerOwner&&control.Alive&&
         (Engine.AllowSimultaneousWeaponFamilies || Engine.SelectedSpecialWeapon?.Id==BaseEngine.StrikeChainWeaponId)&&!player.Dying&&!player.TakingDamage&&
-        !player.Teleporting&&!player.CrossingBossDoor&&!player.NoClip&&!player.IsCaptured;
+        !player.TeleportSequenceActive&&!player.CrossingBossDoor&&!player.NoClip&&!player.IsCaptured;
     public override bool InitializeInCurrentUpdate => true;
     protected override FixedSingle GetBaseDamage() => Charged ? 4 : 2;
     protected override void OnCreate() { base.OnCreate(); SpriteSheetName = BaseEngine.StrikeChainSheet; SetAnimationNames("Original"); }
@@ -87,7 +87,7 @@ public sealed class X2StrikeChainWeapon : X2SpecialWeapon, INativeWeaponAttack, 
             // The authored player atlas exposes its current muzzle. The native
             // controller consumes integer pairs, independent of atlas coordinates.
             var gun = player.SpecialWeaponGunOrigin.RoundToFloor() - player.Origin.RoundToFloor();
-            bool invalid = player.Dying || player.TakingDamage || player.PlayerSpawning || player.Teleporting ||
+            bool invalid = player.Dying || player.TakingDamage || player.PlayerSpawning || player.TeleportSequenceActive ||
                 player.CrossingBossDoor || player.NoClip || player.IsCaptured || player.MountedVehicle != null ||
                 player.PreLadderClimbing || player.TopLadderClimbing || player.TopLadderDescending || player.VictoryPosing;
             var facing = player.WallSliding ? player.Direction.Oposite() : player.Direction;

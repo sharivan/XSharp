@@ -18,7 +18,7 @@ public sealed partial class X3SpinningBladeWeapon
     private bool IsLink => Part is BladePart.Hub or BladePart.Cable;
 
     public bool HoldsFiringPose(Player player) => Part == BladePart.Disc && control?.Attached != false &&
-        PlayerOwner == player && !player.TakingDamage && !player.Teleporting && !player.Dying &&
+        PlayerOwner == player && !player.TakingDamage && !player.TeleportSequenceActive && !player.Dying &&
         !player.CrossingBossDoor && !player.NoClip && !player.IsCaptured &&
         Engine.SelectedSpecialWeapon?.Id == BaseEngine.SpinningBladeWeaponId;
 

@@ -33,7 +33,7 @@ public sealed class X2SpeedBurnerWeapon : X2SpecialWeapon,INativeWeaponAttack,IX
     protected override void OnCreateResources()
     {SpriteSheetName=Charged?BaseEngine.SpeedBurnerAuraSheet:BaseEngine.SpeedBurnerSheet;base.OnCreateResources();}
     private bool OwnerInvalid=>PlayerOwner==null||!PlayerOwner.Alive||PlayerOwner.MarkedToRemove||PlayerOwner.Dying||PlayerOwner.NoClip||
-        PlayerOwner.IsCaptured||PlayerOwner.MountedVehicle!=null||PlayerOwner.TakingDamage||PlayerOwner.CrossingBossDoor||PlayerOwner.Teleporting;
+        PlayerOwner.IsCaptured||PlayerOwner.MountedVehicle!=null||PlayerOwner.TakingDamage||PlayerOwner.CrossingBossDoor||PlayerOwner.TeleportSequenceActive;
     protected override void OnSpawn()
     {
         base.OnSpawn();initializedFrame=Engine.FrameCounter;DefaultDirection=Direction.LEFT;Direction=InitialDirection;

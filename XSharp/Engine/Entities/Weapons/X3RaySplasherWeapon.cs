@@ -35,9 +35,17 @@ public sealed class X3RaySplasherWeapon : X3SpecialWeapon, INativeWeaponAttack, 
     public override WeaponAttackIdentity AttackIdentity => new(BaseEngine.RaySplasherWeaponId, Charged ? "charged" : "normal");
     public override bool InitializeInCurrentUpdate => true;
 
-    public bool HoldsFiringPose(Player player) => !Charged && !IsRay && PlayerOwner == player &&
+    private bool CanEmit(Player player) => PlayerOwner == player &&
         !player.TakingDamage && !player.Dying && !player.NoClip && !player.IsCaptured &&
-        !player.Teleporting && !player.CrossingBossDoor && Engine.SelectedSpecialWeapon?.Id == BaseEngine.RaySplasherWeaponId;
+        !player.TeleportSequenceActive && !player.CrossingBossDoor && Engine.SelectedSpecialWeapon?.Id == BaseEngine.RaySplasherWeaponId;
+
+    public bool HoldsFiringPose(Player player) => !Charged && !IsRay && CanEmit(player);
+
+    protected override void OnDeath()
+    {
+        Casting = false;
+        base.OnDeath();
+    }
 
     protected override void OnCreate()
     {
@@ -134,8 +142,7 @@ public sealed class X3RaySplasherWeapon : X3SpecialWeapon, INativeWeaponAttack, 
     private void UpdateCast()
     {
         var player = PlayerOwner;
-        if (player.TakingDamage || player.Teleporting || player.CrossingBossDoor || player.NoClip || player.IsCaptured ||
-            Engine.SelectedSpecialWeapon?.Id != BaseEngine.RaySplasherWeaponId)
+        if (!CanEmit(player))
         {
             Casting = false;
             if (phase == Phase.Throw) Kill();

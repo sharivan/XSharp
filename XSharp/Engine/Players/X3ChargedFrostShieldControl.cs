@@ -10,7 +10,10 @@ namespace XSharp.Engine.Players;
 public sealed class X3ChargedFrostShieldControl
 {
     public readonly record struct Input(Vector Player, byte Image, bool Right, int GlobalFrame,
-        int CameraX, int CameraY, int? WaterY = null, bool HoldRemoval = false, int Width = 256, int Height = 224);
+        int CameraX, int CameraY, int? WaterY = null, bool HoldRemoval = false, int Width = 256, int Height = 224)
+    {
+        internal bool ReleaseArm { get; init; }
+    }
 
     public readonly record struct ProjectileSlot(Box? Bounds, byte Response, bool Excluded = false);
 
@@ -164,6 +167,14 @@ public sealed class X3ChargedFrostShieldControl
             if (child) { Remove(true); return; }
             Phase = Data(wet ? 27 : 26);
             Routine = 2;
+        }
+
+        // Stop the held shield before it can intercept a shot or release a
+        // child on its last tick. The bubble and detached ice move on their own.
+        if (input.ReleaseArm && Phase < 8)
+        {
+            Remove(Phase != 0);
+            return;
         }
 
         switch (Phase)
