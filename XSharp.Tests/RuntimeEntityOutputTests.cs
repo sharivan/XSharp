@@ -365,6 +365,58 @@ public partial class LadderGapPhysicsTests
     }
 
     [Fact]
+    public void AddOutputTimerSettingsSurviveSaveButExpireOnProximityRespawn()
+    {
+        PrepareMenuHost();
+        var timer = engine.Entities.Create<LogicalTimer>(new { UpDown = false, Interval = 23 }).Target;
+        timer.Place();
+        timer.Spawn();
+        timer.NotifySpawn();
+        timer.PostSpawn();
+        var io = engine.EntityOutputs;
+        Assert.True(io.AddOutput(timer, "UpDown 1"));
+        Assert.True(io.AddOutput(timer, "Interval 17"));
+        int index = timer.Index;
+        string saved = io.Capture();
+        using var bytes = new MemoryStream();
+        using (var writer = new EngineBinarySerializer(bytes))
+        {
+            writer.WriteSnapshotHeader();
+            engine.Entities.Serialize(writer);
+        }
+
+        io.Reset();
+        using (var stream = new MemoryStream(bytes.ToArray()))
+        using (var reader = new EngineBinarySerializer(stream))
+        {
+            Assert.True(reader.ReadSnapshotHeader());
+            engine.Entities.Deserialize(reader);
+            reader.Resolve();
+        }
+        io.Restore(saved);
+        timer = Assert.IsType<LogicalTimer>(engine.Entities[index]);
+        Assert.Equal(17, timer.Interval);
+        Assert.True(timer.UpDown);
+        var pulses = new List<string>();
+        timer.OnTimerLow += _ => pulses.Add("low");
+        timer.OnTimer += _ => pulses.Add("normal");
+        timer.FireTimer();
+        Assert.Equal(new[] { "low" }, pulses);
+
+        timer.Kill();
+        typeof(BaseEngine).GetMethod("RemoveEntity", System.Reflection.BindingFlags.NonPublic |
+            System.Reflection.BindingFlags.Instance)!.Invoke(engine, [timer, false]);
+        Assert.Same(timer, engine.Entities[index]);
+        timer.Spawn();
+        timer.NotifySpawn();
+        timer.PostSpawn();
+        Assert.Equal(23, timer.Interval);
+        Assert.False(timer.UpDown);
+        timer.FireTimer();
+        Assert.Equal(new[] { "low", "normal" }, pulses);
+    }
+
+    [Fact]
     public void RuntimeOwnershipIsOptionalForLegacySnapshotsAndValidatedBeforeRestore()
     {
         var source = OutputEntity<LogicalTimer>("source"); var sink = OutputEntity<LogicalTimer>("sink");

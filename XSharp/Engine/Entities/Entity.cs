@@ -82,6 +82,12 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
     [Output("OnEndTouch")] public event EntityActivatorEvent EndTouchEvent;
 
     private Dictionary<string, object> initParams = [];
+    // AddOutput can target properties backed by initParams. A live override
+    // follows this instance through a save, but expires with the placement.
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private Dictionary<string, object> runtimeConfiguration;
+    [XSharp.Serialization.NotSerializable]
+    private string runtimeProperty;
     internal int index = -1;
     internal string name = null;
     internal string targetName = null;
@@ -539,15 +545,36 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
         initParams[name] = value;
     }
 
-    /// <summary>Read optional entity configuration from the existing, serialized placement parameters.</summary>
-    protected T GetConfigurationValue<T>(string name, T defaultValue)
-        => initParams.TryGetValue(name, out var value) ? (T)value : defaultValue;
+    internal void ApplyRuntimeProperty(PropertyInfo property, object value)
+    {
+        string previous = runtimeProperty;
+        runtimeProperty = property.Name;
+        try { property.SetValue(this, value); }
+        finally { runtimeProperty = previous; }
+    }
 
-    /// <summary>Persist configuration for both snapshot continuation and proximity respawn without adding positional snapshot fields.</summary>
-    protected void SetConfigurationValue<T>(string name, T value) => initParams[name] = value;
+    protected T GetConfigurationValue<T>(string name, T defaultValue)
+    {
+        if (runtimeConfiguration != null && runtimeConfiguration.TryGetValue(name, out var current))
+            return (T)current;
+        return initParams.TryGetValue(name, out var value) ? (T)value : defaultValue;
+    }
+
+    /// <summary>Direct configuration is part of the placement. Input overrides affect only the current lifetime.</summary>
+    protected void SetConfigurationValue<T>(string name, T value)
+    {
+        if (runtimeProperty == name)
+            (runtimeConfiguration ??= [])[name] = value;
+        else
+        {
+            runtimeConfiguration?.Remove(name);
+            initParams[name] = value;
+        }
+    }
 
     protected internal void ResetFromInitParams()
     {
+        runtimeConfiguration = null;
         ApplyInitParams(postSpawn: false);
         // Restore passive placements for cameras using touch instead of column activation.
         if (!ContactsEnabledByDefault && !Alive && SpawnOnNear && !SpawnOnCameraColumn)

@@ -65,7 +65,7 @@ public sealed partial class EntityOutputSystem
                         return owner.SetParent((Entity)converted);
                 }
                 // Runtime KeyValue must not rewrite a proximity placement's startup defaults.
-                property.SetValue(owner, converted);
+                owner.ApplyRuntimeProperty(property, converted);
                 return true;
             }
 
