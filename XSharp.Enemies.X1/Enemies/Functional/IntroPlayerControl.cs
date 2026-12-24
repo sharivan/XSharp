@@ -124,17 +124,22 @@ public sealed class IntroPlayerControl
 
     // Use the player's prepared art without changing locomotion, hitbox
     // or invulnerability. Custom sheets may omit a sequence.
-    internal PlayerPoseOverlay? PoseFor(Player player)
+    internal PlayerPoseOverlay? PoseFor(Player player, bool useIntroRecoil)
     {
         if (Image < 0)
             return null;
         if (Assembly == 0x66 && Image <= 4)
             return new PlayerPoseOverlay(IntroPortraitArt.PlayerSheet, Image);
+        if (useIntroRecoil && Image is >= 51 and <= 53)
+        {
+            int cell = IntroPortraitArt.RecoilStart + Image - 51;
+            return new PlayerPoseOverlay(IntroPortraitArt.PlayerSheet, cell, Body: Image == 53 ? cell + 1 : null);
+        }
         var (sequence, index) = Image switch
         {
             51 => ("TakingDamage", 0),
             52 => ("TakingDamage", 4),
-            53 => ("TakingDamage", 5),
+            53 => ("TakingDamage", 6),
             4 => ("TakingDamage", 4),
             3 => ("Stand", 0),
             2 => ("Tired", 0),

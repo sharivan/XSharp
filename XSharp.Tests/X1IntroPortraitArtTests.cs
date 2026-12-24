@@ -61,6 +61,28 @@ public sealed class X1IntroPortraitArtTests
     }
 
     [Fact]
+    public void CapturedRecoilKeepsTheOriginalPivotsAndJoinsTheFlashWithoutAGap()
+    {
+        using var sheet = new MemorySheet();
+        IntroPortraitArt.AddPlayerFrames(sheet);
+        var frames = sheet.GetFrameSequence("Recoil");
+        Assert.Equal(4, frames.Count);
+        Assert.Equal(IntroPortraitArt.RecoilStart, frames[0].Index);
+        (int X, int Y, int Width, int Height)[] expected =
+        [
+            (-12, -18, 26, 36), (-16, -15, 29, 34),
+            (-17, -25, 32, 35), (-17, 10, 32, 13)
+        ];
+        for (int i = 0; i < frames.Count; ++i)
+        {
+            var box = frames[i].SourceBox;
+            var (x, y, width, height) = expected[i];
+            Assert.Equal(new Vector(x, y), box.LeftTop - box.Origin);
+            Assert.Equal(new Vector(width, height), box.RightBottom - box.LeftTop);
+        }
+    }
+
+    [Fact]
     public void ZeroChargeUsesThreeImagesAtTheSameMuzzlePosition()
     {
         using var sheet = new MemorySheet();

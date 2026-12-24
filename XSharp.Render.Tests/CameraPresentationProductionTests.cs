@@ -617,6 +617,107 @@ public sealed class CameraPresentationProductionTests
     [HostTheory]
     [InlineData("direct3d11")]
     [InlineData("opengl")]
+    public void IntroReleaseRendersAllThreeRecoilPosesAndRestoresTheKneelingPalette(string driver)
+    {
+        RunHost(driver, "00", engine =>
+        {
+            var carrier = engine.Entities.Create<RoadAttackerCarrier>().Target;
+            carrier.Spawn();
+            var (armor, shock) = AttachShock(engine);
+            var player = engine.Player;
+            player.Direction = Direction.RIGHT;
+            carrier.BeginRescue(armor);
+            var control = Assert.IsType<IntroPlayerControl>(carrier.GetRescueControl(player));
+            if (Environment.GetEnvironmentVariable("XSHARP_TEST_X1_INTRO_VIDEO") is { Length: > 0 } video)
+                CompareStunDisplays(engine, control, shock, Path.Combine(video, "6", "normal"));
+            else
+                control.AdvanceCapture(false);
+            control.AdvanceCapture(true);
+            control.Request(IntroPlayerControl.Phase.Grip);
+            control.AdvanceCapture(true);
+            control.Request(IntroPlayerControl.Phase.Stun);
+            Assert.Equal(IntroPortraitArt.PlayerSheet, engine.GetPlayerPaletteEffect(player));
+
+            var camera = engine.Camera.LeftTop.RoundToFloor();
+            void Check(int display, int x, int y, string digest)
+            {
+                player.Origin = camera + (x, y);
+                var pixels = engine.ReadActorPixels(() =>
+                    Assert.True(engine.RenderPlayerPoseEffect(player, player.CurrentAnimation, engine)));
+                if (Environment.GetEnvironmentVariable("XSHARP_TEST_X1_INTRO_VIDEO") is { Length: > 0 } root)
+                    CompareActorPixels(Path.Combine(root, "6", "normal"), display, pixels);
+                Assert.Equal(digest, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(pixels)));
+            }
+
+            for (int tick = 0; tick < 30; tick++)
+            {
+                control.AdvanceCapture(false);
+                bool flash = tick is 6 or 7 or 10 or 11 or 14 or 15;
+                Assert.Equal(flash ? 53 : tick is < 4 or 29 ? 51 : 52, control.Image);
+                Assert.Equal(flash ? "flashingPalette" : IntroPortraitArt.PlayerSheet, engine.GetPlayerPaletteEffect(player));
+                if (tick == 15) Check(1580, 119, 161, "63B0AD559446371BB0B39CF69691354FE54CC002E59358D91C52449564E53BDC");
+                if (tick == 21) Check(1586, 116, 175, "1506B68514D869B6136F5F8AB309882B5D22BA29FA121B444CA6B07E68912D3D");
+                if (tick == 29) Check(1594, 111, 175, "0E2B4392A6DE2D530D559AC76042D275596808A10D5695EF269BDEBDBDE9E176");
+            }
+            control.AdvanceCapture(true);
+            Assert.Equal((0x66, 0), (control.Assembly, control.Image));
+            Assert.Equal(IntroPortraitArt.PlayerSheet, engine.GetPlayerPaletteEffect(player));
+
+            // Sandbox equipment must still resolve the layered gameplay frames.
+            engine.EquipArmor(ArmorParts.Legs, new(OriginalGame.X1));
+            control.Request(IntroPlayerControl.Phase.Stun);
+            for (int tick = 0; tick <= 6; tick++)
+            {
+                control.AdvanceCapture(false);
+                var pose = carrier.GetPlayerPose(player)!.Value;
+                var frame = player.SpriteSheet.GetFrameSequence("TakingDamage")[tick < 4 ? 0 : tick < 6 ? 4 : 6];
+                Assert.True(pose.UseEquipment);
+                Assert.Equal(frame.Index, pose.Base);
+                Assert.True(engine.TryGetPlayerArmorLayers(frame, engine.PlayerArmorEquipment, out var layers));
+                Assert.NotNull(layers.Legs);
+            }
+        });
+    }
+
+    private static void CompareStunDisplays(CameraProbeEngine engine, IntroPlayerControl control,
+        IntroStunShot shock, string folder)
+    {
+        // Supply only positions and electricity cells. The controller chooses
+        // the player's pose and palette on each of the 30 capture updates.
+        var scene = File.ReadAllBytes(Path.Combine(folder, "scene.bin"));
+        var camera = engine.Camera.LeftTop.RoundToFloor();
+        var player = engine.Player;
+        using var frames = new MemoryStream();
+        for (int display = 783; display <= 812; ++display)
+        {
+            int start = (display - 1) * 8192;
+            int Word(int address) => BitConverter.ToUInt16(scene, start + address);
+            Vector Position(int slot) => camera + (Word(slot + 5) - Word(0x1E4D), Word(slot + 8) - Word(0x1E50));
+            control.AdvanceCapture(false);
+            Assert.Equal(scene[start + 0xBBF] & 127, control.Image);
+            player.Origin = Position(0xBA8);
+            shock.Origin = Position(0x1428);
+            shock.CurrentAnimation.CurrentFrame = (scene[start + 0x143F] & 127) - 55;
+            var pixels = engine.ReadActorPixels(() =>
+            {
+                foreach (var actor in engine.GetSprites(player.Layer))
+                {
+                    if (actor == player)
+                        Assert.True(engine.RenderPlayerPoseEffect(player, player.CurrentAnimation, engine));
+                    else if (actor == shock)
+                        shock.Render(engine);
+                }
+            });
+            CompareActorPixels(folder, display, pixels);
+            frames.Write(pixels);
+        }
+        Assert.Equal("41A95172E63232301DEE22560D239551F221022F2A806728CCD50066A1EFEC61",
+            Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(frames.ToArray())));
+    }
+
+    [HostTheory]
+    [InlineData("direct3d11")]
+    [InlineData("opengl")]
     public void IntroRescueBlastCrossesTheShockAndFlashesTheArmor(string driver)
     {
         RunHost(driver, "00", engine =>

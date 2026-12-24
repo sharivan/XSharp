@@ -1,6 +1,6 @@
 # XSharp handoff, 2026-12-24
 
-The user requested a pause after the repository sync. The gameplay baseline is
+Work continued after the repository sync. The earlier gameplay baseline was
 `4ea726f0`. This updates the [December 19 handoff](goal-status-2026-12-19.md).
 Its estimates and counts describe the earlier checkout. Use the evidence
 below when resuming.
@@ -20,8 +20,10 @@ isolation with 3,108 samples including the initial state. The last focused
 runs passed 179 managed tests and 65 Python tests, plus the muted Sandbox
 rescue and reload smoke. These results cover a subset of the complete goal.
 
-1. Resume at display 1549 in clip 6 with X's release and the attached
-   armor flash. Commit `21742e51` corrected the captive helmet colors on the
+1. Check the attached armor flash from display 1549 in clip 6.
+   The [recoil checks](../parity/x1-intro/rescue-presentation.md#capture-and-release)
+   cover X during the shock and the three exposed poses during release.
+   Commit `21742e51` corrected the captive helmet colors on the
    grip sequence (977–1536). The [rescue contact](../parity/x1-intro/rescue-shot.md)
    checks extend through display 1548 and cover the damage flash and
    small explosion. A separate check covers the detached arm over the

@@ -11,6 +11,7 @@ namespace XSharp.Enemies.X1;
 internal static class IntroPortraitArt
 {
     internal const string PlayerSheet = "X1IntroPlayer";
+    internal const int RecoilStart = 5; // after the five $66 poses
 
     // $66 uses a kneeling actor, not the ordinary low-health walk cycle.
     // The three head angles and closed eyes share the same foot position.
@@ -33,6 +34,17 @@ internal static class IntroPortraitArt
             finally { texture.UnlockRectangle(); }
         }
 
+        // $00:51..53 use different pivots from the gameplay recoil.
+        // $81:F103 retires the spark effect immediately during capture.
+        // Use the clear upper and lower portions of two existing cells.
+        var recoil = sheet.AddFrameSquence("Recoil");
+        recoil.AddFrame(12, 18, 478, 157, 26, 36);
+        recoil.AddFrame(16, 15, 509, 159, 29, 34);
+        var upper = recoil.AddFrame(17, 25, 578, 149, 32, 35);
+        var lower = recoil.AddFrame(17, -10, 654, 184, 32, 13);
+        RestoreFlashIndices(upper, 0, 35);
+        RestoreFlashIndices(lower, 35, 13);
+
         static void RemapPair(IntPtr pair, byte source, byte target)
         {
             if (Marshal.ReadByte(pair) != source || Marshal.ReadByte(pair, 1) != source)
@@ -40,6 +52,32 @@ internal static class IntroPortraitArt
             Marshal.WriteByte(pair, target);
             Marshal.WriteByte(pair, 1, target);
         }
+    }
+
+    // The sheet shares one white between the bright outline and two
+    // glove accents. OBJ bank zero distinguishes indices 1 and 13.
+    private static void RestoreFlashIndices(SpriteSheet.Frame frame, int top, int height)
+    {
+        if (!frame.Precached || frame.Texture is not { Format: Format.L8, Width: >= 32 } texture ||
+            texture.Height < height)
+            return;
+        var data = texture.LockRectangle();
+        try
+        {
+            for (int row = 0; row < height; row++)
+            {
+                var line = data.DataPointer + row * data.Pitch;
+                for (int x = 0; x < 32; x++)
+                {
+                    int y = top + row;
+                    bool accent = y is >= 26 and <= 28 && x is >= 3 and <= 8 ||
+                        y is >= 23 and <= 25 && x >= 24 || y == 26 && x >= 28;
+                    if (!accent && Marshal.ReadByte(line, x) == 13)
+                        Marshal.WriteByte(line, x, 1);
+                }
+            }
+        }
+        finally { texture.UnlockRectangle(); }
     }
 
     internal const string Key = "X1IntroPortrait";

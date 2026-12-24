@@ -2,6 +2,7 @@ using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.HUD;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Games;
 using XSharp.Engine.Players;
 using XSharp.Graphics.X1;
 using XSharp.NPCs.X1;
@@ -25,11 +26,25 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect, IPlayerPale
     private bool RetainExitPose(Player player) => holdingExitView &&
         player?.VictoryPhase == Player.X1VictoryPhase.Initialize;
 
-    public PlayerPoseOverlay? GetPlayerPose(Player player) => RetainExitPose(player)
-        ? new PlayerPoseOverlay(IntroPortraitArt.PlayerSheet, 0) : GetRescueControl(player)?.PoseFor(player);
+    private static bool UseIntroRecoil(Player player) =>
+        player.SpriteSheetName == "X" && Engine.PlayerArmorEquipment.Parts == ArmorParts.None;
 
-    public string GetPlayerPaletteName(Player player) =>
-        RetainExitPose(player) || GetRescueControl(player)?.Assembly == 0x66 ? IntroPortraitArt.PlayerSheet : null;
+    public PlayerPoseOverlay? GetPlayerPose(Player player) => RetainExitPose(player)
+        ? new PlayerPoseOverlay(IntroPortraitArt.PlayerSheet, 0)
+        : GetRescueControl(player)?.PoseFor(player, UseIntroRecoil(player));
+
+    public string GetPlayerPaletteName(Player player)
+    {
+        var control = GetRescueControl(player);
+        if (RetainExitPose(player) || control?.Assembly == 0x66)
+            return IntroPortraitArt.PlayerSheet;
+        if (control is not { Image: >= 51 and <= 53 } || player.SpriteSheetName != "X")
+            return null;
+        // $81:8F18 switches to OBJ bank zero while animation bit 6 is set.
+        if ((control.Flags & 0x40) != 0)
+            return "flashingPalette";
+        return UseIntroRecoil(player) ? IntroPortraitArt.PlayerSheet : null;
+    }
 
     // Fallback and localized dialogue. Advance on the player's input,
     // never on a recorded conversation length.

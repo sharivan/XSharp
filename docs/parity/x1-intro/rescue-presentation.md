@@ -87,6 +87,34 @@ enters the silhouette at 1537. The test excludes that later overlap and
 does not compare the background. The Direct3D 9 tests verify the indexed
 texture and source rectangles separately.
 
+## Capture and release
+
+The capture controller uses assembly `$00` before returning to the
+kneeling poses in `$66`. In US 1.1, images 51, 52 and 53 (decimal)
+start at `$8D:B162`, `$8D:B187` and `$8D:B1AC`. The program at
+`$AF:A44F` holds 51 for four updates and 52 for two. It sets bit 6
+while showing 53 on zero-based updates 6–7, 10–11 and 14–15.
+Image 52 fills the gaps and holds through update 28. Image 51
+returns on update 29. The test also checks the transition back to
+`$66` on landing. The branch at `$81:8F18` selects OBJ palette zero
+during each flash.
+
+The Intro uses its own pivots on the existing X sheet. The normal
+hit spark retires during capture at `$81:F103`. Two clear portions
+of the sheet join at actor Y + 10, keeping sparks out of the flash.
+The two whites share a color on the sheet, so the isolated indexed
+frames distinguish outline index 1 from accent index 13. The shared
+gameplay art remains intact. Equipping armor selects the layered
+damage sequence, whose first flash starts at index 6.
+
+`IntroReleaseRendersAllThreeRecoilPosesAndRestoresTheKneelingPalette`
+compares X and the shock on displays 783–812 of clip 6 when
+`XSHARP_TEST_X1_INTRO_VIDEO` is available. It supplies positions
+and the shock cell from the preceding memory sample. X's pose and
+palette advance independently. The release checks use three exposed
+poses on displays 1580, 1586 and 1594. These tests isolate the actor
+layers and do not establish continuous, full-scene parity.
+
 ## Reproduction and limits
 
 Run `tools/XSharp.X1MovieParity` with `--intro-transfers <capture-root>
@@ -107,7 +135,7 @@ compared fields.
 | Player exit pose | 202 / 202 |
 
 The movie checks animation selection and timing. The pixel tests cover
-the dialogue surface, the isolated grip composition above and specific
+the dialogue surface, grip, capture, selected release poses and specific
 art regions. Full-frame output and unrelated entities are outside the
 pixel claim. See [stun and rescue shots](rescue-shot.md) for projectile checks.
 This is a partial regression and does not qualify the movie for the

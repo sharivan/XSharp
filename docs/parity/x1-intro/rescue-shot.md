@@ -180,5 +180,6 @@ at slot X minus 51. This leaves the bounce and lifetime coordinates intact.
 On clip 6 display 1549 the arm at (167, 155) covers 88 pixels of the
 burst at (149, 146). The first slot supersedes the second at the overlap.
 The combined regression checks 1,245 opaque pixels (521 + 812 − 88).
-Full-scene playback, player release, the attached flash and subsequent
-retreat still require separate composition checks.
+See [capture and release](rescue-presentation.md#capture-and-release)
+for the isolated player checks. The attached flash, subsequent retreat
+and full-scene playback still require composition checks.
