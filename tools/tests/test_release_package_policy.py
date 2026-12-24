@@ -117,7 +117,50 @@ class IncrementalDemoMusicTests(unittest.TestCase):
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertTrue((build / music / track).is_file())
 
+    def test_demo_native_copy_preserves_shared_sandbox_outputs(self):
+        project = REPO / "XSharpDemo/XSharpDemo.csproj"
+        markers = ("X1/Music/preserve.txt", "X2/Sfx/preserve.txt", "X3/Music/preserve.txt")
+        with tempfile.TemporaryDirectory(prefix="xsharp-copy-target-") as folder:
+            root = Path(folder)
+            source = root / "source"
+            source.mkdir()
+            (source / "README.md").write_bytes(b"demo copy marker")
+            # Run each target separately so a refusal at build time cannot mask publication.
+            for target in ("Output", "Publish"):
+                for shared in (False, True):
+                    with self.subTest(target=target, shared=shared):
+                        case = root / f"{target}-{shared}"
+                        build, publish = case / "build", case / "publish"
+                        output = build if target == "Output" else publish
+                        native = output / "Assets/Sounds/Native"
+                        for relative in markers:
+                            path = native / relative
+                            path.parent.mkdir(parents=True, exist_ok=True)
+                            path.write_bytes(relative.encode("ascii"))
+                        (output / "XSharpDemo.dll").touch()
+                        (output / "XSharp.Assets.X1.dll").touch()
+                        if shared:
+                            (output / "XSharp.LevelSandbox.dll").touch()
 
+                        command = ["dotnet", "msbuild", str(project), "-nologo",
+                                   f"-target:CopyXSharpNativeAudioTo{target}",
+                                   f"-p:TargetDir={build.as_posix()}/", f"-p:PublishDir={publish.as_posix()}/",
+                                   f"-p:XSharpNativeAudioRoot={source}", "-p:XSharpNativeMusicFormat=source"]
+                        result = subprocess.run(command, capture_output=True, text=True)
+                        log = result.stdout + result.stderr
+                        copied = native / "README.md"
+                        if shared:
+                            if result.returncode:
+                                self.assertRegex(log, r"(?i)sandbox|shared", log)
+                                self.assertFalse(copied.exists(), log)
+                            for relative in markers:
+                                self.assertTrue((native / relative).is_file(), relative)
+                                self.assertEqual(relative.encode("ascii"), (native / relative).read_bytes())
+                        else:
+                            self.assertEqual(0, result.returncode, log)
+                            self.assertEqual(b"demo copy marker", copied.read_bytes())
+                            for relative in markers:
+                                self.assertFalse((native / relative).exists(), relative)
 
     def test_deduplicates_only_unmodified_embedded_effects_in_demo_outputs(self):
         with tempfile.TemporaryDirectory(prefix="xsharp-native-dedup-") as folder:
@@ -314,6 +357,14 @@ class ReleasePackagePolicyTests(unittest.TestCase):
                     self.write(path)
                     self.rejected("Unused game assembly")
                     path.unlink()
+
+    def test_demo_rejects_foreign_assembly_in_nested_publish_folder(self):
+        for name in ("XSharp.Assets.X2.dll", "XSharp.Assets.X3.Menus.dll"):
+            with self.subTest(name=name):
+                path = self.demo / "old-publish" / name
+                self.write(path)
+                self.rejected("Unused game assembly")
+                path.unlink()
 
     def test_demo_rejects_foreign_game_audio(self):
         self.write(self.demo / "Assets/Sounds/Native/X2/Sfx/Common/manifest.json")

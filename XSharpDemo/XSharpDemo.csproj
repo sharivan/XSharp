@@ -49,6 +49,19 @@
 
   <ItemGroup><EmbeddedResource Include="Assets/Levels/Penguin.xlevel" LogicalName="XSharp.Demo.Assets.Levels.Penguin.xlevel" /></ItemGroup>
   <Import Project="../build/NativeAudioAssets.targets" />
+  <!-- A demo build prunes other games and loose stage music. Protect an
+       existing Sandbox before either MSBuild or our audio targets copy files.
+       Build and publish may use different destinations in the same invocation. -->
+  <Target Name="ValidateDemoOutput" BeforeTargets="CopyFilesToOutputDirectory;CopyXSharpNativeAudioToOutput"
+          Condition="'$(DesignTimeBuild)' != 'true' and '$(TargetDir)' != ''">
+    <Error Condition="Exists('$(TargetDir)/XSharp.LevelSandbox.dll')"
+           Text="The demo output contains XSharp.LevelSandbox.dll. Choose a separate output directory for the demo." />
+  </Target>
+  <Target Name="ValidateDemoPublish" BeforeTargets="PrepareForPublish;CopyFilesToPublishDirectory;CopyXSharpNativeAudioToPublish"
+          Condition="'$(DesignTimeBuild)' != 'true' and '$(PublishDir)' != ''">
+    <Error Condition="Exists('$(PublishDir)/XSharp.LevelSandbox.dll')"
+           Text="The demo publish directory contains XSharp.LevelSandbox.dll. Choose a separate publish directory for the demo." />
+  </Target>
   <!-- The demo mounts XSharp.Assets.X1 at startup. Distribute its native bank
        once. Standalone hosts, including the Sandbox, keep their loose banks. -->
   <Target Name="SelectPenguinAudio" BeforeTargets="CopyXSharpNativeAudioToOutput;CopyXSharpNativeAudioToPublish"

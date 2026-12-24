@@ -445,14 +445,15 @@ jobs:
                 throw "Missing required release asset: $path"
               }
             }
-            # Reject foreign content instead of accidentally making it mandatory.
-            foreach ($game in $package.ExcludedGames) {
-              foreach ($kind in 'Assets', 'Enemies', 'Objects', 'Bosses', 'Gameplay') {
-                $path = Join-Path $output "XSharp.$kind.$game.dll"
-                if (Test-Path -LiteralPath $path -PathType Leaf) {
-                  throw "Unused game assembly must not be included in the $name release: $path"
+            # The archive includes subdirectories, including any stale publish tree.
+            if ($package.ExcludedGames.Count) {
+              foreach ($assembly in Get-ChildItem -LiteralPath $output -Filter 'XSharp.*.dll' -File -Recurse -Force) {
+                if ($assembly.Name -match '^XSharp\.(Assets|Enemies|Objects|Bosses|Gameplay)\.(X[123])(?:\..+)?\.dll$' -and $Matches[2] -in $package.ExcludedGames) {
+                  throw "Unused game assembly must not be included in the $name release: $($assembly.FullName)"
                 }
               }
+            }
+            foreach ($game in $package.ExcludedGames) {
               foreach ($relative in "Native/$game", $game) {
                 $audio = Join-Path $output "Assets/Sounds/$relative"
                 if ((Test-Path -LiteralPath $audio) -and @(Get-ChildItem -LiteralPath $audio -File -Recurse -Force).Count -gt 0) {
