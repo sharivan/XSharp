@@ -158,11 +158,65 @@ class ResearchRanges(unittest.TestCase):
     def test_reviewed_test_ranges_extend_the_documented_baseline(self):
         images = {g: Path(os.environ["XSHARP_TEST_ROM_" + g]).read_bytes() for g in REVISIONS}
         result = audit(None, images, include_tests=True)
-        for game, (count, size) in {"X1": (32, 82149), "X2": (73, 89515), "X3": (90, 73280),
-                                    "Total": (195, 244944)}.items():
+        for game, (count, size) in {"X1": (32, 82149), "X2": (81, 90007), "X3": (93, 73444),
+                                    "Total": (206, 245600)}.items():
             with self.subTest(game=game):
                 self.assertGreaterEqual(result[game]["test_assertions"], count)
                 self.assertGreaterEqual(result[game]["reviewed_bytes"], size)
+
+    def test_rom_file_offsets_in_managed_hash_tests_are_not_cpu_addresses(self):
+        from managed_research_ranges import reviewed_ranges
+        digest = "B" * 64
+        code = 'public void Gator() { Assert.Equal("' + digest + '", Hash(0x25DB0, 116)); }'
+        self.assertEqual([(0x04DDB0, 116, digest.lower())],
+                         list(reviewed_ranges(code, "Gator", "@25DB0+116", "test")))
+        with self.assertRaises(ValueError):
+            list(reviewed_ranges(code.replace("0x25DB0", "0x04DDB0"), "Gator", "@25DB0+116", "test"))
+        with self.assertRaises(ValueError):
+            list(reviewed_ranges(code.replace("0x25DB0", "0x425DB0"), "Gator", "@425DB0+116", "test"))
+
+    def test_local_catalog_layer_counts_only_code_and_never_counts_an_alias_twice(self):
+        from local_research_ranges import local_catalog_ranges
+        rom = b'abcde'
+        symbol = dict(kind="Code", address="80:8001", bytes=3, sha256=sha256(b"bcd").hexdigest())
+        doc = dict(rom_sha1=sha1(rom).hexdigest(), rom_sha256=sha256(rom).hexdigest(),
+                   symbols=[symbol, dict(symbol, address="00:8001"), dict(symbol, kind="Data"),
+                            dict(kind="Code", address="00:8004", bytes=1), dict(kind="Ram")])
+        ranges = list(local_catalog_ranges(doc, "test", rom))
+        self.assertEqual(2, len(ranges))
+        self.assertEqual({1, 2, 3}, {b for addr, length, digest in ranges
+                         for b in verify(rom, addr, length, digest, 'test')})
+        for field in ('rom_sha1', 'rom_sha256'):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                list(local_catalog_ranges(dict(doc, **{field: 'bad'}), 'test', rom))
+
+    def test_local_review_requires_the_expected_digest_from_the_document(self):
+        from local_research_ranges import markdown_ranges
+        digest = sha256(b"abc").hexdigest()
+        spec = "808000+3/" + digest[:10]
+        self.assertEqual([(0x808000, 3, digest)], list(markdown_ranges('tag ' + digest.upper(), spec, "test")))
+        for body in ('', digest[1:], digest + ' ' + digest, '1' + digest):
+            with self.subTest(body=body), self.assertRaises(ValueError):
+                list(markdown_ranges(body, spec, "test"))
+
+    @unittest.skipUnless(all(os.environ.get("XSHARP_TEST_ROM_" + g) for g in REVISIONS),
+                         "Requires three local USA ROMs")
+    def test_local_inventory_can_be_rebuilt_without_a_studio_checkout(self):
+        images = {g: Path(os.environ["XSHARP_TEST_ROM_" + g]).read_bytes() for g in REVISIONS}
+        result = audit(None, images, include_local=True)
+        for game, (count, size) in {"X1": (313, 97932), "X2": (847, 116680), "X3": (250, 82189),
+                                    "Total": (1410, 296801)}.items():
+            data = result[game]
+            self.assertGreaterEqual(data["catalog_code_ranges"], count)
+            self.assertGreaterEqual(data["local_bytes"], size)
+            self.assertEqual(data["local_percent"], round(100 * data["local_bytes"] / data["rom_bytes"], 3))
+            self.assertEqual(data["reviewed_bytes"] + data["extra_receipt_gain"] + data["catalog_code_gain"],
+                             data["local_bytes"])
+            self.assertLessEqual(data["local_bytes"], data["rom_bytes"])
+            self.assertNotIn("studio_bytes", data)
+        self.assertEqual(result["Total"]["local_bytes"], sum(result[g]["local_bytes"] for g in images))
+        with self.assertRaises(ValueError):
+            audit(ROOT.parent, images, include_local=True)
 
     def test_lorom_alias_and_partial_overlap_count_once(self):
         rom = b"abcdef"

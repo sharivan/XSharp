@@ -41,11 +41,53 @@ collections. A digest verifies the referenced bytes. It cannot establish
 how many branches are understood or how faithfully an implementation
 reproduces them.
 
-### Combined coverage inside XSharp
+### All local sources
+
+Run `python -B tools/parity/audit_research_symbols.py --all-local` with
+the same three images. This mode never opens another repository. It uses
+the JSON receipts above, the managed tests below, a [reviewed list of
+Markdown and object records](../tools/parity/local_research_ranges.py)
+and the tracked [code catalogs](../MegaEDXCore/Research). All gains are
+additional unique image bytes after the preceding columns. The snapshot
+is `09a8b17a`.
+
+| Game | JSON and managed assertions | Other local records added | Local catalog code added | Total unique bytes | Image share |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| X1 | 82,149 | 3,129 | 12,654 | 97,932 | 6.226% |
+| X2 | 90,007 | 9,306 | 17,367 | 116,680 | 7.418% |
+| X3 | 73,444 | 3,886 | 4,859 | 82,189 | 3.919% |
+| Total | 245,600 | 16,321 | 34,880 | 296,801 | 5.661% |
+
+The 31 additional range checks use 13 notes, the Creeper source fixture
+and the Ride Armor controller records. They include routine-local data
+and the reviewed Launch Octopus decision tables. The catalogs contribute
+1,410 revision-checked symbols tagged `Code` from 20 files. Other tags,
+unhashed symbols and bulk art transfers do not enter this supplement.
+The subtotal before catalogs is 261,921 bytes (4.996%). Some catalogs
+also ship in HunterBaseStudio. The location of a review establishes its
+availability in XSharp. It does not establish exclusive authorship.
+
+An independent pass merged sorted file intervals for the same inputs.
+Applying the same scope to historical trees gives these comparisons.
+
+| Local date | Revision | X1 | X2 | X3 | Total unique bytes |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Dec 12 | `5cce372fd` | 65,880 | 66,958 | 44,699 | 177,537 |
+| Dec 19 | `95be7aac3` | 76,064 | 92,468 | 61,273 | 229,805 |
+| Dec 22 | `f7684d46` | 92,599 | 116,033 | 62,393 | 271,025 |
+| Dec 24 | `5fdeceffc` | 97,932 | 116,328 | 82,189 | 296,449 |
+| Dec 24 | `09a8b17a` | 97,932 | 116,680 | 82,189 | 296,801 |
+
+Since December 22 the coverage gains were 5,333 bytes in X1, 647 in X2
+and 19,796 in X3. The final 352 new bytes came from the Wire Sponge
+platform controller and contact tests. Additional tests for behaviors
+within already covered ranges can leave this metric unchanged.
+
+### Documentation and managed test layer
 
 Run `python -B tools/parity/audit_research_symbols.py --xsharp-only --include-tests`
 to include gameplay code and data referenced directly by C# tests. The
-[reviewed list](../tools/parity/managed_research_ranges.py) names 37
+[reviewed list](../tools/parity/managed_research_ranges.py) names 40
 test files and the specific methods and ranges. The audit reads the
 SHA-256 assertions from those methods, verifies each slice against the
 selected USA revision and forms a union with the JSON receipts by physical
@@ -55,17 +97,19 @@ or audio sample bank is needed.
 | Game | Assertions | Bytes in tests | Already in JSON | Additional bytes | Combined unique bytes | Image share |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | X1 | 32 | 13,803 | 591 | 13,212 | 82,149 | 5.223% |
-| X2 | 73 | 23,454 | 975 | 22,479 | 89,515 | 5.691% |
-| X3 | 90 | 25,430 | 868 | 24,562 | 73,280 | 3.494% |
-| Total | 195 | 62,687 | 2,434 | 60,253 | 244,944 | 4.672% |
+| X2 | 81 | 23,980 | 1,009 | 22,971 | 90,007 | 5.722% |
+| X3 | 93 | 25,635 | 909 | 24,726 | 73,444 | 3.502% |
+| Total | 206 | 63,418 | 2,509 | 60,909 | 245,600 | 4.684% |
 
-The 195 assertions cover 193 distinct ranges. Each is checked against
+The 206 assertions cover 202 distinct ranges. Each is checked against
 the pinned image even when the original test relies on its loader or
 environment to select a revision. The combined result is a lower bound.
 It excludes unsupported test patterns and files outside the reviewed list.
 
-Applying the same list to older trees, counting only matching assertions
-already present, gives the following progression.
+For comparison the earlier reader at `4c81040c` used 37 files and 195
+assertions. It omitted the Gator timer, the Wire Sponge supports,
+the Toxic Seahorse transition and two visibility checks. The following
+historical table keeps that earlier scope throughout.
 
 | Revision | Matches | X1 | X2 | X3 | Total unique bytes |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -84,7 +128,7 @@ covered code, such as checking actor lifetimes, leaves these totals unchanged.
 | Game | Actor review notes | Type 2 records in maps | Distinct placed selectors | Object IDs with at least one supported placement in the sample | Integrated stage and fortress fights |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | X1 | 32 | 417 | 26 | 4 of 4 | 10 |
-| X2 | 34 | 529 | 17 | 2 of 6 | 8 |
+| X2 | 34 | 529 | 17 | 3 of 6 | 8 |
 | X3 | 37 | 673 | 17 | 4 of 7 | 12 |
 
 - The [actor index](enemies/native/review/index.md) covers 100 of the
@@ -96,7 +140,10 @@ covered code, such as checking actor lifetimes, leaves these totals unchanged.
   ledger has zero actors certified for complete native runtime parity.
 - The [event inventory](levels/native-event-handlers.md) identifies 35
   dispatch entries per game. Its 1,619 placements use 41 event streams
-  in 40 packages. The three targeted reviews cover four selectors each
+  in 40 packages. The [runtime route matrix](levels/type2-runtime-coverage.md)
+  maps 38 of 60 placed selectors directly, accounting for 1,560 of 1,619
+  records. It separates three shared, two partial and 17 open selectors.
+  The three targeted reviews cover four selectors each
   in [X1](levels/x1-event-review.md), [X2](levels/x2-event-review.md) and
   [X3](levels/x3-event-review.md). Other reviews cover specific branches.
   The remaining work includes confirming secondary actions and their

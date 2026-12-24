@@ -5,12 +5,15 @@ import re
 # Each entry names a test method and the exact LoROM slices reviewed in it.
 # A+B denotes a hexadecimal start plus a decimal byte count. A-B uses a
 # hexadecimal exclusive end when the test's local hash helper takes an end.
+# @ offsets are measured from the first ROM byte, after any copier header.
 # Assets, image sequences and command selectors are outside this supplement.
 REVIEWED = {
     "ElectricDischarge": ("X1", "MandrillEmitterMotionContactAndAnimationMatchTheReviewedRevision",
         "87FCE7-87FD4F 87BBBE-87BC8B 87FDC7-87FED5 87F5FF-87F796"),
     "Godkarmachine": ("X3", "DispatchAndReceiverMatchTheSuppliedGame",
         "078AA3+816 058E14+1418 32F2E9+1101 089A28+704"),
+    "NativeLevelAnimation": ("X2", "GatorTimerAndPaletteDirectoryMatchTheReviewedX2Source",
+        "@25DB0+116 @371A0+24"),
     "PressDisposer": ("X3", "EventAndProjectileDispatchReachTheReviewedControllers",
         "13C5FD+3247 08CEFD+1444 05B159+129 32F73A+165 06CE57+106"),
     "ThunderSlimer": ("X1", "SourceMatchesTheReviewedRoomProjectilesAndResistanceRows",
@@ -59,6 +62,8 @@ REVIEWED = {
         "03E2C2+1190 06E131+52 03C043+96 01F068+208"),
     "X2WireSpongeControl": ("X2", "BodyAndDecisionTablesMatchTheSuppliedRevision",
         "049A29+4005 06C989+93"),
+    "X2GreenhousePlatform": ("X2", "X2GreenhousePlatformUsesTheReviewedProgramAndPhysicalDescriptor",
+        "02B816-02B945 00D228-00D250 00E26D-00E28B 08CC7F-08CD4D 08D651-08D685 0898EE-08990A"),
     "X2WireSpongeHook": ("X2", "SourcePinsSlotHandlersAndCollisionGeometry",
         "03D5C9-03DA27 03ECBE-03EFFC 06DF2E-06DF4C"),
     "X2WireSpongeProjectile": ("X2", "SuppliedRevisionMatchesProjectilesGrowthAimingAndDamage",
@@ -66,7 +71,7 @@ REVIEWED = {
     "X3BlizzardBeamControl": ("X3", "LocalRevisionMatchesTheBeamAndItsLinkedEffects",
         "089D47+53 089E73+612 06EE73+22 01D025+312"),
     "X3BlizzardFragmentControl": ("X3", "FragmentTablesDispatchAndMovementMatchTheReviewedRevision",
-        "089E3C+55 02D9C0+91 00F57D+2 00F67C+5 02FD2B+200 06DAE6+32 02D58A+33 02D6F8+33 02D78E+52"),
+        "089E3C+55 02D9C0+91 00F57D+2 00F67C+5 02FD2B+200 06DAE6+32 02D58A+33 02D636+37 02D6F8+33 02D78E+52"),
     "X3BlizzardIceControl": ("X3", "AllocationMotionRetirementAndCollisionMatchTheSupportedRevision",
         "03CE2F+115 089CE6+97 089D7C+247 089F4E+29 06EE55+44"),
     "X3BlizzardMovementControl": ("X3", "MovementEffectFactoriesClocksAndAnchorsMatchTheLocalSource",
@@ -76,7 +81,8 @@ REVIEWED = {
     "X3HornetVolleyControl": ("X3", "DispatchMarkersReceiverAndAllReachableLaunchVectorsMatchTheSuppliedSource",
         "39A003+32 39A1DA+54 08A1A4+327 08A4F1+54 06EE89+20"),
     "X3SnowRiderReview": ("X3", "SnowRiderIceUsesSeparateStartupButSharesTheBeamEscapeWindow",
-        "07DE93+54 07E10A+94 02D8DE+31 08BC6B+17 08BCFD+34 02D933+13 02D7F3+30 04CB31+57 04CD6A+210 08BC7C+107 08BDDF+20 04C0F7+37 04C126+184 04C1E5+92 04C4F7+92 08BD1F+47 06D0FF+10 08BD45+48 08BD75+71 07DFD4+111 07E168+42 02DF8A+112 02F35B+34 07DF91+67 07E0B6+38 08BDBC+35 08BE04+15 02FD2B+200 06DAE6+32 08BE57+31"),
+        "07DE93+54 07E10A+94 02D8DE+31 08BC6B+17 08BCFD+34 02D933+13 02D7F3+30 04CB31+57 04CD6A+210 08BC7C+107 08BDDF+20 04C0F7+37 04C126+184 04C1E5+92 04C4F7+92 08BD1F+47 06D0FF+10 08BD45+48 08BD75+71 07DFD4+111 07E168+42 02DF8A+112 02F35B+34 07DF91+67 07E0B6+38 08BDBC+35 08BE04+15 02FD2B+200 06DAE6+32 08BE57+31 02D636+41"),
+    "X3ToxicSeahorsePalette": ("X3", "BothRoomsBindTheTwoRowsAndUseTheSameConvergenceHelper", "02E016+164"),
     "X3ToxicSeahorseProjectileControl": ("X3", "SlotsScriptsDescriptorsAndProjectileReceiverMatchTheReference",
         "39A559+1323 06EF50+36 06E18E+128 13E9DC+139"),
     "X3WindTurbineReview": ("X3", "X3WindTurbineSourcePinsHousingReceiverAndBuffaloForegroundRuns",
@@ -99,7 +105,7 @@ def reviewed_ranges(source, method, spec, origin):
     digest = r'"([0-9a-fA-F]{64})"'
     for pair in spec.split():
         left, right = re.split(r"[+-]", pair)
-        address = int(left, 16)
+        address = int(left.removeprefix("@"), 16)
         length = int(right, 16) - address if "-" in pair else int(right)
         number = int(right, 16) if "-" in pair else length
         a = f"0x0*{address:X}"
@@ -112,6 +118,10 @@ def reviewed_ranges(source, method, spec, origin):
         matches = [m.group(1).lower() for pattern in patterns for m in re.finditer(pattern, body, re.I)]
         if len(matches) != 1:
             raise ValueError(f"{origin}: expected a single reviewed assertion for {method} {pair}")
+        if left.startswith("@"):
+            if address < 0 or address + length > 0x400000:
+                raise ValueError(f"{origin}: out-of-range LoROM offset {pair}")
+            address = (address // 0x8000) << 16 | 0x8000 | address % 0x8000
         yield address, length, matches[0]
 
 

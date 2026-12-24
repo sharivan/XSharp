@@ -242,9 +242,40 @@ def include_managed_assertions(result, intervals, roms):
         data.update(test_bytes=len(touched[game]), test_files=len(files[game]),
                     additional_test_bytes=size - len(docs), reviewed_bytes=size,
                     reviewed_percent=round(100 * size / data["rom_bytes"], 3))
+    return touched
 
 
-def audit(studio, roms, *, include_tests=False):
+LOCAL_GROUPS = ("extra_receipt", "catalog_code")
+
+
+def include_local_evidence(result, intervals, tested, roms):
+    from local_research_ranges import local_ranges
+    offsets = {(key, g): set() for key in LOCAL_GROUPS for g in roms}
+    files = {pair: set() for pair in offsets}
+    for row in result.values():
+        for key in LOCAL_GROUPS:
+            row[key + "_ranges"] = 0
+    for key, game, address, length, digest, path in local_ranges(ROOT, roms):
+        offsets[key, game].update(verify(roms[game], address, length, digest, path))
+        files[key, game].add(path)
+        result[game][key + "_ranges"] += 1
+    for game, row in result.items():
+        covered = intervals[game][1] | tested[game]
+        for key in LOCAL_GROUPS:
+            more = offsets[key, game]
+            row[key + "_files"] = len(files[key, game])
+            row[key + "_bytes"] = len(more)
+            row[key + "_gain"] = len(more - covered)
+            covered.update(more)
+        row["local_bytes"] = len(covered)
+        row["local_percent"] = round(100 * len(covered) / row["rom_bytes"], 3)
+
+
+def audit(studio, roms, *, include_tests=False, include_local=False):
+    if include_local:
+        if studio is not None:
+            raise ValueError("The local inventory excludes external sources")
+        include_tests = True
     result = {}
     intervals = {}
     sources = {game: set() for game in roms}
@@ -292,7 +323,9 @@ def audit(studio, roms, *, include_tests=False):
             size = len(symbols | spans)
             result[game].update(combined_bytes=size, combined_percent=round(100 * size / len(roms[game]), 3))
     if include_tests:
-        include_managed_assertions(result, intervals, roms)
+        tested = include_managed_assertions(result, intervals, roms)
+        if include_local:
+            include_local_evidence(result, intervals, tested, roms)
     if studio is None:
         # One receipt can cover multiple games. Offsets only alias within a single image.
         total = {key: sum(row[key] for row in result.values())
@@ -303,6 +336,12 @@ def audit(studio, roms, *, include_tests=False):
             for key in ("test_bytes", "test_files", "test_assertions", "additional_test_bytes", "reviewed_bytes"):
                 total[key] = sum(row[key] for row in result.values())
             total["reviewed_percent"] = round(100 * total["reviewed_bytes"] / total["rom_bytes"], 3)
+        if include_local:
+            for key in LOCAL_GROUPS:
+                for suffix in ("_ranges", "_files", "_bytes", "_gain"):
+                    total[key + suffix] = sum(row[key + suffix] for row in result.values())
+            total["local_bytes"] = sum(row["local_bytes"] for row in result.values())
+            total["local_percent"] = round(100 * total["local_bytes"] / total["rom_bytes"], 3)
         result["Total"] = total
     return result
 
@@ -313,8 +352,11 @@ if __name__ == "__main__":
     scope.add_argument("--studio", type=Path, default=ROOT.parent / "HunterBaseStudio")
     scope.add_argument("--xsharp-only", action="store_true",
                        help="Check only XSharp receipts, without reading another repository.")
+    scope.add_argument("--all-local", action="store_true",
+                       help="Use XSharp documentation, tests, object records and local code catalogs only.")
     parser.add_argument("--include-tests", action="store_true",
                         help="Additionally verify reviewed gameplay intervals from managed tests.")
     args = parser.parse_args()
     images = {g: Path(os.environ["XSHARP_TEST_ROM_" + g]).read_bytes() for g in REVISIONS}
-    print(json.dumps(audit(None if args.xsharp_only else args.studio, images, include_tests=args.include_tests), indent=2))
+    source = None if args.xsharp_only or args.all_local else args.studio
+    print(json.dumps(audit(source, images, include_tests=args.include_tests, include_local=args.all_local), indent=2))
