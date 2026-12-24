@@ -5,7 +5,7 @@
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
   "historicalReceiptCount": 102,
   "managedTestProjectCount": 9,
-  "managedTestFileCount": 1000,
+  "managedTestFileCount": 1004,
   "records": [
     {
       "artifact": "docs/audio-extractor-validation.json",
@@ -1040,7 +1040,7 @@
     },
     {
       "project": "XSharp.Tests/XSharp.Tests.csproj",
-      "testFileCount": 880
+      "testFileCount": 884
     }
   ],
   "managedTestFiles": [
@@ -1309,6 +1309,7 @@
     "XSharp.Tests/FlamerTests.cs",
     "XSharp.Tests/FlammingleNativeTests.cs",
     "XSharp.Tests/ForegroundBlendTests.cs",
+    "XSharp.Tests/ForeignWeaponPauseTests.cs",
     "XSharp.Tests/FortressCheckpointTests.cs",
     "XSharp.Tests/FrameWorkTests.cs",
     "XSharp.Tests/FrostShieldIntegrationTests.cs",
@@ -1697,6 +1698,7 @@
     "XSharp.Tests/X1ScrapRoboReviewTests.cs",
     "XSharp.Tests/X1SeaAttackerControlTests.cs",
     "XSharp.Tests/X1SeaAttackerReviewTests.cs",
+    "XSharp.Tests/X1SharedControllerSlotTests.cs",
     "XSharp.Tests/X1SkyClawControlTests.cs",
     "XSharp.Tests/X1SkyClawReviewTests.cs",
     "XSharp.Tests/X1SlideCannonBaseReviewTests.cs",
@@ -1713,8 +1715,10 @@
     "XSharp.Tests/X1TombotControlTests.cs",
     "XSharp.Tests/X1TrafficPresentationTests.cs",
     "XSharp.Tests/X1VilePoseTests.cs",
+    "XSharp.Tests/X1WallReplayTests.cs",
     "XSharp.Tests/X1WallStopRegressionTests.cs",
     "XSharp.Tests/X2ArmBusterTests.cs",
+    "XSharp.Tests/X2BackgroundTransitionTests.cs",
     "XSharp.Tests/X2BariteLaserReviewTests.cs",
     "XSharp.Tests/X2BarrierAttackerReviewTests.cs",
     "XSharp.Tests/X2BarWayingReviewTests.cs",
