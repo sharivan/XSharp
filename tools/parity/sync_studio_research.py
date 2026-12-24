@@ -22,7 +22,7 @@ CROSS_CUTTING = {
     "editor-native-keyvalues.md", "level-assets.md", "stage-layouts.md", "tile-definitions.md",
     "scriver-port.md", "session-player-inventory.md", "profile-asset-assemblies.md",
     "development/goal-status-2026-12-11.md", "development/goal-status-2026-12-19.md",
-    "development/goal-status-2026-12-24.md",
+    "development/goal-status-2026-12-24.md", "development/armor-parity-coverage.md",
     "development/encounter-validation-2026-12-19.json",
     "demos.md", "physics.md", "reverse-engineering-coverage.md", "render-sprite-palettes.md",
     "development/active-armor-followups.md", "development/active-runtime-regressions.md",

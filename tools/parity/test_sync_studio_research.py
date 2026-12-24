@@ -18,6 +18,8 @@ class StudioResearch(unittest.TestCase):
                      "stage-layouts.md", "tile-definitions.md", "session-player-inventory.md",
                      "profile-asset-assemblies.md", "development/goal-status-2026-12-11.md",
                      "development/goal-status-2026-12-19.md", "development/goal-status-2026-12-24.md",
+                     "development/armor-parity-coverage.md", "bosses/coverage-evidence.md",
+                     "levels/x1-09-event-writer.md", "levels/x2-open-event-audit.md", "levels/x3-open-event-audit.md",
                      "development/encounter-validation-2026-12-19.json",
                      "development/configurable-capsules-and-dialogues.md", "entities/math-counter.md",
                      "entities/logic-case.md", "entities/logic-comparisons.md",
