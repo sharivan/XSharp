@@ -57,6 +57,72 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
+    public void TriggerOccupancyDoesNotRepeatTheFirstEntryAfterReplacementInsideStartTouch()
+    {
+        var (player, area) = LoadVolume<TriggerMultiple>("trigger_multiple", new { Activators = "AllSprites" });
+        var events = new List<string>();
+        area.OnStartTouchAll += (_, actor) => events.Add("first");
+        area.OnEndTouchAll += (_, actor) => events.Add("last");
+        void Reenter(Entity volume, Entity actor)
+        {
+            area.StartTouchEvent -= Reenter;
+            area.EndTouch(new(area, area, actor));
+            area.StartTouch(new(area, area, actor));
+        }
+        area.StartTouchEvent += Reenter;
+        area.StartTouch(new(area, area, player));
+        Assert.True(area.IsTouching(player));
+        Assert.Equal(new[] { "last", "first" }, events);
+        area.EndTouch(new(area, area, player));
+        Assert.Equal(new[] { "last", "first", "last" }, events);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TriggerOccupancyOnlyReportsTheFinalExitWhenAnEndTouchCallbackAdmitsAnotherActor(bool exitInsideCallback)
+    {
+        var (player, area) = LoadVolume<TriggerMultiple>("trigger_multiple", new { Activators = "AllSprites" });
+        var other = CreateOccupant(190);
+        var light = Assert.Single(engine.Entities.OfType<LogicalTimer>());
+        light.Disable();
+        var io = engine.EntityOutputs;
+        io.Configure([
+            new(Guid.NewGuid(), "volume", "OnStartTouchAll", "exit", "Enable"),
+            new(Guid.NewGuid(), "volume", "OnEndTouchAll", "exit", "Disable")
+        ]);
+        io.Bind();
+        var lastDepartures = new List<Entity>();
+        area.OnEndTouchAll += (_, actor) => lastDepartures.Add(actor);
+        area.EndTouchEvent += (_, actor) =>
+        {
+            if (actor != player) return;
+            area.StartTouch(new(area, area, other));
+            if (exitInsideCallback) area.EndTouch(new(area, area, other));
+        };
+
+        area.StartTouch(new(area, area, player));
+        io.Drain();
+        Assert.True(light.Enabled);
+        area.EndTouch(new(area, area, player));
+        io.Drain();
+        if (!exitInsideCallback)
+        {
+            Assert.Same(other, Assert.Single(area.TouchingEntities));
+            Assert.True(light.Enabled);
+            Assert.Empty(lastDepartures);
+            area.EndTouch(new(area, area, other));
+            io.Drain();
+        }
+
+        Assert.Empty(area.TouchingEntities);
+        Assert.Empty(area.SimulatedContacts);
+        Assert.False(light.Enabled);
+        Assert.Same(other, Assert.Single(lastDepartures));
+        Assert.Equal(0, io.PendingCount);
+    }
+
+    [Fact]
     public void TriggerInputDoesNotTeleportRemotelyAndRealOverlapTakesOverOnce()
     {
         var (player, area) = LoadVolume<TriggerTeleport>("trigger_teleport", new { Target = "exit" });

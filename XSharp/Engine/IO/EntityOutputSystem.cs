@@ -544,7 +544,7 @@ public sealed partial class EntityOutputSystem
         }
     }
 
-    private IEnumerable<LevelOutputConnection> AvailableOutputConnections(Entity source, string output)
+    private IEnumerable<LevelOutputConnection> AvailableOutputConnections(Entity source, string output, bool useBindings = false)
     {
         if (!CanEmit(source, output, out _))
             return [];
@@ -552,7 +552,7 @@ public sealed partial class EntityOutputSystem
         return connections.Where(connection => connection.Output.Equals(output, StringComparison.OrdinalIgnoreCase) &&
             !isolated.Contains(connection.Id) && !rejectedSources.Contains((connection.Id, source.GetType())) && !legacyConsumed.Contains(connection.Id) &&
             (connection.FireLimit < 0 || fireCounts.GetValueOrDefault((connection.Id, token)) < connection.FireLimit) &&
-            MatchesSource(connection, source));
+            (useBindings ? subscriptions.ContainsKey((connection.Id, source)) : MatchesSource(connection, source)));
     }
 
     public bool HasOutputConnections(Entity source, string output) => AvailableOutputConnections(source, output).Any();
@@ -560,8 +560,12 @@ public sealed partial class EntityOutputSystem
     /// <summary>Source CBaseEntityOutput::GetMaxDelay, after exhausted actions
     /// have been removed. A finite action consumed by FireOutput no longer
     /// contributes to a relay's subsequent rearm delay.</summary>
-    public double GetMaxOutputDelay(Entity source, string output) =>
-        AvailableOutputConnections(source, output).Select(connection => connection.Delay).DefaultIfEmpty(0).Max();
+    public double GetMaxOutputDelay(Entity source, string output) => GetMaxOutputDelay(source, output, false);
+
+    // A callback may move the emitting entity. Its old subscriptions still
+    // describe the actions fired here, even though it now belongs elsewhere.
+    internal double GetMaxOutputDelay(Entity source, string output, bool useBindings) =>
+        AvailableOutputConnections(source, output, useBindings).Select(connection => connection.Delay).DefaultIfEmpty(0).Max();
 
     // Identical AddOutput actions can be recreated with new IDs every frame.
     private string DiagnosticRoute(LevelOutputConnection connection) =>

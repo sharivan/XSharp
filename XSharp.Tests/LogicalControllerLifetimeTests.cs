@@ -185,6 +185,69 @@ public partial class LadderGapPhysicsTests
         Assert.False(relay.WaitingForRefire);
     }
 
+    [Theory]
+    [InlineData(0, 0, false)]
+    [InlineData(0.1, 6, false)]
+    [InlineData(0.1, 6, true)]
+    public void LogicalControllerLifetimeRearmFollowsRelayMovedInsideOnTrigger(double delay, int deliveryTicks, bool once)
+    {
+        PrepareMenuHost();
+        OutputFrame(900);
+        var origin = engine.Stage.CreateLayout("origin");
+        var destination = engine.Stage.CreateLayout("destination");
+        origin.Active = destination.Active = true;
+        var relay = origin.Add<LogicalRelay>(new { TargetName = "relay" });
+        var original = origin.Add<MathCounter>(new { TargetName = "sink" });
+        var other = destination.Add<MathCounter>(new { TargetName = "sink" });
+        origin.Outputs.Configure([new(Guid.NewGuid(), "relay", "OnTrigger", "sink", "Add", "3", delay, once)]);
+        destination.Outputs.Configure([new(Guid.NewGuid(), "relay", "OnTrigger", "sink", "Add", "5")]);
+        origin.Advance(Keys.NONE);
+        destination.Advance(Keys.NONE);
+        destination.Advance(Keys.NONE);
+
+        // Transfer after the original action is queued but before Trigger schedules its rearm.
+        void Move(LogicalRelay sender, Entity activator)
+        {
+            sender.OnTrigger -= Move;
+            destination.Attach(sender);
+        }
+        relay.OnTrigger += Move;
+        origin.Outputs.FireTextInput("relay", "Trigger");
+        Assert.Same(destination, engine.EntityLayout(relay));
+        Assert.True(relay.WaitingForRefire);
+        Assert.Equal(1, origin.Outputs.PendingCount);
+        Assert.Equal(1, destination.Outputs.PendingCount);
+        origin.Outputs.Bind();
+        origin.Outputs.Drain();
+
+        // Once-only actions are exhausted when queued and no longer delay refire.
+        int remainingDelay = once ? 0 : deliveryTicks;
+        for (int tick = 0; tick < remainingDelay; tick++)
+        {
+            destination.Advance(Keys.NONE);
+            Assert.True(relay.WaitingForRefire);
+        }
+        destination.Advance(Keys.NONE);
+        Assert.False(relay.WaitingForRefire);
+        Assert.Equal(0f, other.Value);
+        Assert.Equal(deliveryTicks == 0 ? 3f : 0f, original.Value);
+        for (int tick = 1; tick <= deliveryTicks; tick++)
+        {
+            origin.Advance(Keys.NONE);
+            Assert.Equal(tick == deliveryTicks ? 3f : 0f, original.Value);
+        }
+
+        destination.Outputs.FireTextInput("relay", "Trigger");
+        destination.Outputs.Drain();
+        Assert.Equal(5f, other.Value);
+        Assert.Equal(3f, original.Value);
+        destination.Advance(Keys.NONE);
+        Assert.False(relay.WaitingForRefire);
+        Assert.Equal(0, origin.Outputs.PendingCount);
+        Assert.Equal(0, destination.Outputs.PendingCount);
+        Assert.Equal(0, engine.EntityOutputs.PendingCount);
+    }
+
     [Fact]
     public void LogicalControllerLifetimeFullQueueCannotJamARelay()
     {

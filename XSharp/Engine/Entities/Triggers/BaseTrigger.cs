@@ -217,13 +217,20 @@ public abstract class BaseTrigger : Entity, IEnableDisable
             OnStartTrigger(entity);
     }
 
+    // Synchronous touch handlers can empty and refill the volume, even with
+    // the same actor. Only the current occupancy may report first/last.
+    [XSharp.Serialization.NotSerializable]
+    private uint occupancyGeneration;
+
     private void ReportEntry(Entity entity, bool added)
     {
         if (added)
             (entity.contactTriggers ??= new()).Set(Index);
-        bool first = added && OnStartTouchAll != null && touchingEntities.Count == 1;
+        bool first = added && touchingEntities.Count == 1;
+        if (first) occupancyGeneration++;
+        uint generation = occupancyGeneration;
         base.OnStartTouch(entity);
-        if (first && Enabled && !MarkedToRemove && !entity.MarkedToRemove && touchingEntities.Contains(entity))
+        if (first && generation == occupancyGeneration && Enabled && !MarkedToRemove && !entity.MarkedToRemove && touchingEntities.Contains(entity))
             OnStartTouchAll?.Invoke(this, entity);
     }
 
@@ -272,8 +279,10 @@ public abstract class BaseTrigger : Entity, IEnableDisable
             ForgetSimulatedContact(entity);
         entity.contactTriggers?.Reset(Index);
         bool last = OnEndTouchAll != null && touchingEntities.Count == 0;
+        uint generation = occupancyGeneration;
         base.OnEndTouch(entity);
-        if (last) OnEndTouchAll?.Invoke(this, entity);
+        if (last && generation == occupancyGeneration && touchingEntities.Count == 0)
+            OnEndTouchAll?.Invoke(this, entity);
         if (Enabled && !simulated)
             OnStopTrigger(entity);
     }
