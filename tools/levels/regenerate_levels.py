@@ -16,6 +16,7 @@ import tempfile
 import zipfile
 import generated_sources
 from palette_programs import validate_palette_programs
+from scenery_programs import validate_scenery_programs
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = Path(__file__).with_name("native-levels.json")
@@ -542,6 +543,7 @@ def main():
             apply_hooks(entries, identity, config)
             apply_stage_music(entries, game, stage, images[game])
             validate_identity(entries, game, stage)
+            validate_scenery_programs(entries, game, stage)
             validate_palette_programs(entries, game, stage, images[game])
             if identity == "X3/11":
                 source = json.loads(entries["events/vile-alive.json"])
@@ -557,6 +559,7 @@ def main():
             run(["dotnet", str(importer), "--project", str(project), "--output", str(work / "source-validated.xlevel")])
             with zipfile.ZipFile(work / "source-validated.xlevel") as compiled:
                 validate_editable_roundtrip(entries, compiled, identity)
+                validate_scenery_programs(compiled, game, stage)
                 if json.loads(entries["level.json"])["music"] != json.loads(compiled.read("level.json")).get("music"):
                     raise ValueError(f"Music changed during editable round trip for {identity}")
                 if game in ("X2", "X3") and "events/native.json" in entries:

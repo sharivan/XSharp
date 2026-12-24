@@ -735,6 +735,17 @@ recompilation. The tests in `tools/levels/test_animation_roundtrip.py` also
 exercise deliberately corrupted data. This covers stored program data.
 Visible update timing still depends on scheduling and transfer gates.
 
+### Scenery checked during regeneration
+
+The regeneration tool checks X3 scenery twice, after applying the stage hooks
+and after compiling the editable project. It verifies the dimensions and the
+digest of the decoded palette indices, the original event placements and the
+controller settings for the Intro plane, Buffalo snow and the stage 03 overlay.
+Buffalo also requires a single turbine with an immediate `OnKilled` connection
+to `buffalo_snow.StopSnowfall`. Unrelated X3 stages reject stray planes and
+controllers. These checks cover the stored scenery and controller wiring.
+Renderer and camera behavior still require separate tests.
+
 ## Remaining precision boundaries
 
 - Gator's palette actor additionally stalls when native graphics-work counter
