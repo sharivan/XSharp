@@ -66,9 +66,15 @@ through Visual Studio launch-profile `environmentVariables`:
 }
 ```
 
-Each slot accepts `none`, `x1`, `x2`, `x3` or `x3:enhanced`. Equipment is not
-automatically granted by selecting a player family. Native X1 requires any
-equipped boots for dash; X2, X3 and the default custom player retain ground dash.
+Each slot accepts `none`, `x1`, `x2`, `x3` or `x3:enhanced`. Selecting a player
+family leaves acquired equipment unchanged. The `x1` bundle accepts boots
+from any game for ground dash. The `x1-strict` bundle requires X1 boots.
+X2, X3 and the default custom player retain ground dash.
+
+When restoring a session, the active player bundle supplies its armor rules
+again. The saved equipment, independently selected buster and pause menu
+restore separately. An independent host armor policy takes precedence over
+the bundle during restoration.
 
 A player-profile JSON asset may contain `initialArmor`:
 

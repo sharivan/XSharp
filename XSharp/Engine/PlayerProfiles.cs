@@ -54,7 +54,9 @@ public abstract partial class BaseEngine
         // Older saves did not encode this default and must retain the host's presentation.
         if (applyPauseMenu)
             PauseMenu = value.PauseMenu;
-        if (applyPauseMenu)
+        // The equipment itself lives in the saved session. Restore the rules
+        // of its player bundle, preserving an independent host armor policy.
+        if (applyPauseMenu || PlayerArmor == playerProfile.Armor)
             PlayerArmor = value.Armor;
         playerProfile = value;
     }

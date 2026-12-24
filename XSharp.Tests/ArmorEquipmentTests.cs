@@ -44,6 +44,60 @@ public sealed class ArmorEquipmentTests
         Assert.IsType<StrictMegaManXPlayerProfile>(serializer.ReadValue(typeof(PlayerProfile)));
     }
 
+    [Theory]
+    [InlineData("x1-strict", "x3", false)]
+    [InlineData("x3", "x1-strict", true)]
+    [InlineData("x1-strict", "x1", false)]
+    [InlineData("x1", "x1-strict", true)]
+    public void RestoringPlayerBundleAppliesSavedDashPolicyWithMixedBoots(string saved, string active, bool canDash)
+    {
+        var (engine, manager) = Host();
+        engine.PlayerProfile = PlayerProfile.FromName(saved);
+        engine.EquipArmor(ArmorParts.Legs, new(OriginalGame.X3, true));
+        var equipment = engine.PlayerArmorEquipment;
+        var session = manager.CaptureState();
+        using var bytes = new MemoryStream();
+        using var serializer = new EngineBinarySerializer(bytes);
+        serializer.WriteValue(typeof(PlayerProfile), engine.PlayerProfile);
+        Assert.Equal(canDash, engine.CanPlayerDash);
+
+        engine.PlayerProfile = PlayerProfile.FromName(active);
+        Assert.NotEqual(canDash, engine.CanPlayerDash);
+        engine.EquipArmor(ArmorLoadout.Empty);
+        engine.PauseMenu = PauseMenuProfile.X2;
+
+        bytes.Position = 0;
+        RestorePlayerBundle(engine, (PlayerProfile) serializer.ReadValue(typeof(PlayerProfile)));
+        manager.RestoreState(session);
+        Assert.Equal(saved, engine.PlayerProfile.Name);
+        Assert.Same(PauseMenuProfile.X2, engine.PauseMenu);
+        Assert.Equal(equipment, engine.PlayerArmorEquipment);
+        Assert.Equal(canDash, engine.CanPlayerDash);
+        Assert.Equal(engine.PlayerProfile.Armor, engine.PlayerArmor);
+    }
+
+    [Fact]
+    public void RestoringPlayerBundleKeepsIndependentArmorRulesForTheSamePlayer()
+    {
+        var (engine, _) = Host();
+        engine.PlayerProfile = PlayerProfile.X3;
+        var custom = ArmorProfile.X3 with { DashRequiresLegs = true, RequiredDashLegsGame = OriginalGame.X1 };
+        engine.PlayerArmor = custom;
+        engine.EquipArmor(ArmorParts.Legs, new(OriginalGame.X3));
+
+        RestorePlayerBundle(engine, PlayerProfile.X3);
+
+        Assert.Equal(custom, engine.PlayerArmor);
+        Assert.False(engine.CanPlayerDash);
+    }
+
+    private static void RestorePlayerBundle(BaseEngine engine, PlayerProfile profile)
+    {
+        // BaseEngine.Deserialize reads the player before restoring the independent menu and session.
+        typeof(BaseEngine).GetMethod("ApplyPlayerProfile", System.Reflection.BindingFlags.Instance |
+            System.Reflection.BindingFlags.NonPublic)!.Invoke(engine, [profile, false]);
+    }
+
     private static (BaseEngine Engine, DemoGameManager Manager) Host()
     {
         var engine = new Mock<BaseEngine>().Object;

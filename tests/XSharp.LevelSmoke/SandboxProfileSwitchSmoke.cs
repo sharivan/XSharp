@@ -78,15 +78,27 @@ internal static class SandboxProfileSwitchSmoke
             !engine.CanPlayerDash && engine.PlayerHasZSaber && engine.PlayerArmorEquipment.Legs?.Game == OriginalGame.X3,
             $"Mixed profile mismatch: {engine.PlayerProfile.Name}, {engine.Player.Physics.Name}, {engine.PlayerBuster.Name}, " +
             $"{engine.CommonAudio.Name}, {engine.PauseMenu.Name}, dash={engine.CanPlayerDash}, saber={engine.PlayerHasZSaber}, legs={engine.PlayerArmorEquipment.Legs}.");
+        var strictArmor = engine.PlayerArmor;
+        var strictEquipment = engine.PlayerArmorEquipment;
+        using var strictSave = new MemoryStream();
+        using (var writer = new BinaryWriter(strictSave, System.Text.Encoding.UTF8, leaveOpen: true))
+            engine.Serialize(writer);
         console.Enqueue("player_profile x3; restart");
         console.Flush();
         WaitForPlayer();
         Require(engine.PlayerProfile.Name == "x3" && engine.Player.Physics.Name == "x3" && engine.PlayerBuster.Name == "x3" &&
             engine.CommonAudio.Name == "x3" && engine.PauseMenu.Name == "x3" && engine.CanPlayerDash && engine.PlayerHasZSaber,
             "A console restart failed to apply the requested X3 bundle in X1.");
+        strictSave.Position = 0;
+        using (var reader = new BinaryReader(strictSave, System.Text.Encoding.UTF8, leaveOpen: true))
+            engine.Deserialize(reader);
+        Require(engine.PlayerProfile.Name == "x1-strict" && engine.PlayerArmor == strictArmor &&
+            engine.PlayerArmorEquipment == strictEquipment && !engine.CanPlayerDash &&
+            engine.PlayerBuster.Name == "x2" && engine.PauseMenu.Name == "x2",
+            $"Restored {engine.PlayerProfile.Name} with armor {engine.PlayerArmor}, legs={engine.PlayerArmorEquipment.Legs}, dash={engine.CanPlayerDash}.");
         Console.WriteLine(JsonSerializer.Serialize(new { sandboxProfileSwitch = true, route = "X3 -> X1 -> X3",
             playerPhysicsBusterAudioArmorMenuPreserved = true, equipmentAndZSaberPreserved = true,
-            dashPreserved = true, explicitMixedOverride = true, pendingSave = true, restart = true, muted = true, noRom = engine.ROMPath == null }));
+            dashPreserved = true, explicitMixedOverride = true, pendingSave = true, restoredStrictArmor = true, restart = true, muted = true, noRom = engine.ROMPath == null }));
         return 0;
     }
 }
