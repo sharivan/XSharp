@@ -88,6 +88,25 @@ public class CommonEnemyArtTests
         Assert.Throws<ArgumentException>(() => X1SpritePieces.Prepare(sheet, pose, [0, 0]));
     }
 
+    [Fact]
+    public void FlattenedX1LayersUseTheirOriginalAnchorEvenWhenTheAtlasCropIsNarrower()
+    {
+        using var sheet = new MemorySheet();
+        var pose = sheet.AddFrameSquence("Original").AddFrame(8, 8, 30, 40, 16, 16);
+        var strip = new Box(101, 201, 99, 199, 1, 10);
+        X1SpritePieces.PrepareLayers(sheet, pose, [new(-8, -8, 16, strip)]);
+        var layer = Assert.Single(pose.X1Pieces.Parts);
+        Assert.Equal(strip, layer.Frame.SourceBox);
+        Assert.Equal(pose.Hitbox, layer.Frame.Hitbox);
+        Assert.True(pose.X1Pieces.NeedsSplit(263, 256, true));
+        Assert.True(pose.X1Pieces.NeedsSplit(327, 320, false));
+        Assert.False(pose.X1Pieces.NeedsSplit(257, 256, false));
+        Assert.Throws<ArgumentException>(() => X1SpritePieces.PrepareLayers(sheet, pose, [new(0, -8, 16, strip)]));
+        Assert.Throws<ArgumentException>(() => X1SpritePieces.PrepareLayers(sheet, pose, [new(-8, -8, 32, strip)]));
+        Assert.Throws<ArgumentException>(() => X1SpritePieces.PrepareLayers(sheet, pose, []));
+        Assert.Equal(layer, Assert.Single(pose.X1Pieces.Parts));
+    }
+
     private sealed class MemorySheet : SpriteSheet
     {
         public override Frame AddFrame(Box box, Box hitbox)

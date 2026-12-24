@@ -785,6 +785,40 @@ public sealed class CameraPresentationProductionTests
             Assert.False(flash.Visible);
             // Clip 6, displays 1549 and 1566..1584. The intervening
             // music upload holds the preceding submitted frame.
+            // Each probe projects the supplied pose at the recorded position.
+            // The normal-speed movie has a clear background on display 1571.
+            // Comparing the whole column also catches missing pixels.
+            using var edge = new MemoryStream();
+            string? videoRoot = Environment.GetEnvironmentVariable("XSHARP_TEST_X1_INTRO_VIDEO");
+            string? folder = string.IsNullOrEmpty(videoRoot) ? null : Path.Combine(videoRoot, "6", "normal");
+            using var backdrop = folder == null ? null : new System.Drawing.Bitmap(Path.Combine(folder, "native-1571.png"));
+            void CheckEdge(int display, bool includeFlash, int repeats = 1)
+            {
+                var pixels = engine.ReadActorPixels(() =>
+                {
+                    armor.Render(engine);
+                    if (includeFlash)
+                        flash.Render(engine);
+                });
+                var column = new List<byte>();
+                for (int j = 0; j < pixels.Length; j += 5)
+                    if (pixels[j] == 255 && pixels[j + 1] is >= 118 and <= 190)
+                        column.AddRange(pixels.AsSpan(j, 5));
+                for (int hold = 0; hold < repeats; ++hold)
+                {
+                    edge.Write(column.ToArray());
+                    if (folder == null) continue;
+                    using var frame = new System.Drawing.Bitmap(Path.Combine(folder, $"native-{display + hold}.png"));
+                    var expected = new List<byte>();
+                    for (int y = 118; y <= 190; ++y)
+                    {
+                        var c = frame.GetPixel(255, y);
+                        if (c == backdrop!.GetPixel(255, y)) continue;
+                        expected.AddRange([255, (byte)y, (byte)(c.R >> 3), (byte)(c.G >> 3), (byte)(c.B >> 3)]);
+                    }
+                    Assert.True(expected.SequenceEqual(column), $"Disarmed armor at the right edge on display {display + hold}.");
+                }
+            }
             int[] offsets = [174, 181, 187, 193, 199, 204, 210, 215, 219, 224,
                 228, 232, 236, 239, 243, 246, 248, 251, 253, 255];
             using var composed = new MemoryStream();
@@ -820,6 +854,8 @@ public sealed class CameraPresentationProductionTests
                 Assert.True(flash.Visible);
                 Assert.Equal(armor.Origin, flash.Origin.RoundToFloor());
                 int display = i == 0 ? 1549 : 1565 + i;
+                if (display >= 1579)
+                    CheckEdge(display, true);
                 if (display is >= 1569 and <= 1578)
                 {
                     var actor = engine.ReadActorPixels(() =>
@@ -842,6 +878,16 @@ public sealed class CameraPresentationProductionTests
                     CompareActorPixels(Path.Combine(root, "6", "normal"), display, pixels);
                 frames.Write(pixels);
             }
+            // The camera holds the same pose at x=262 on displays 1590..1675.
+            // Compare each display in that hold and every distinct pan position.
+            int[] pan = [257, 258, 260, 261, 261, 262, 260, 258, 256, 254, 252, 250, 248, 246];
+            for (int i = 0; i < pan.Length; i++)
+            {
+                armor.Sync(new RoadAttackerArrival(camera + (pan[i], 158)) { Image = 27, ImageTime = 1 });
+                CheckEdge(i < 6 ? 1585 + i : 1676 + i - 6, false, i == 5 ? 86 : 1);
+            }
+            Assert.Equal("0951E27E07A0AE46A9F68C5FA9E848187519424C4AFA8A68DB685699EDE6BBD4",
+                Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(edge.ToArray())));
             Assert.Equal(121010, composed.Length);
             Assert.Equal("FB2EE577599C6C66AD81763B68CDD25FCE5E5C061E6765F55348379E58133AEE",
                 Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(composed.ToArray())));

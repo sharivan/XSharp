@@ -29,6 +29,31 @@ public sealed class X1SpritePieces
         return false;
     }
 
+    public readonly record struct Region(int X, int Y, int Size, Box Crop);
+
+    // Flattened atlases may split one OBJ into several nonoverlapping regions.
+    // The crop can come from a different atlas cell if a front layer hides it.
+    // Its destination must still be inside the original OBJ.
+    public static void PrepareLayers(SpriteSheet sheet, SpriteSheet.Frame pose, ReadOnlySpan<Region> layers)
+    {
+        if (layers.Length is 0 or > 128)
+            throw new ArgumentException("Expected 1..128 X1 regions.", nameof(layers));
+        foreach (var (x, y, size, crop) in layers)
+            if (size is not (8 or 16) || crop.Width <= 0 || crop.Height <= 0 ||
+                crop.Mins.X < x || crop.Mins.Y < y || crop.Maxs.X > x + size || crop.Maxs.Y > y + size)
+                throw new ArgumentException("X1 crop outside its OBJ.", nameof(layers));
+
+        var parts = new Part[layers.Length];
+        for (int i = 0; i < parts.Length; ++i)
+        {
+            var (x, y, size, crop) = layers[i];
+            var part = sheet.AddFrame(crop, pose.Hitbox);
+            part.SourceBox = crop;
+            parts[i] = new Part(part, x, y, size);
+        }
+        pose.X1Pieces = new X1SpritePieces(parts);
+    }
+
     public static void Prepare(SpriteSheet sheet, SpriteSheet.Frame pose, int[] geometry, bool trimmed = false)
     {
         if (geometry.Length is 0 or > 384 || geometry.Length % 3 != 0)

@@ -432,6 +432,49 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(retire, shot.KilledOnOffscreen);
     }
 
+    [Fact]
+    public void DisarmedPassengerUsesTheFullSetOfNativeAssemblyAnchors()
+    {
+        using var sheet = new MemorySheet();
+        RoadAttackerPassenger.AddFrames(sheet);
+        var poses = sheet.GetFrameSequence("Original");
+        var pilots = sheet.GetFrameSequence("Pilot");
+        var body = poses[27].X1Pieces;
+        var pilot = pilots[0].X1Pieces;
+        Assert.NotNull(body);
+        Assert.NotNull(pilot);
+
+        // $8F:D0ED. A flattened region may split at a seam, but its OBJ
+        // must still enter and leave as a single 8x8 or 16x16 unit.
+        (int X, int Y, int Size)[] native =
+        [
+            (5,-23,16), (-2,-35,16), (-10,-27,8), (-22,-23,8), (-22,-15,8), (-14,-23,8),
+            (-28,-13,8), (-4,-22,8), (-12,-22,8), (-20,-22,8), (-4,-14,8), (-4,-6,8),
+            (3,-22,16), (-20,-14,16), (-18,-34,8), (-10,-35,8), (-1,-43,8), (-9,-43,8),
+            (-14,2,8), (-14,-4,8), (2,1,16), (-6,2,16), (-12,1,16), (-6,17,8), (2,9,16),
+            (-12,9,16), (-11,4,8), (-22,-4,8), (-26,4,16), (-7,25,8), (1,25,8), (9,25,8),
+            (-5,25,8), (-13,25,8), (-21,25,8), (-20,17,8), (12,-6,8), (4,-6,8)
+        ];
+        foreach (bool mirror in new[] { false, true })
+        {
+            var anchors = new HashSet<(int, int, int)>();
+            void Include(X1SpritePieces assembly, int dx, int dy)
+            {
+                foreach (var part in assembly.Parts)
+                {
+                    var (x, y) = X1SpritePieces.Offset(part, mirror, false);
+                    anchors.Add((x + (mirror ? dx : -dx), y + dy, part.Size));
+                    Assert.True(assembly.NeedsSplit(319 - x, 320, mirror));
+                }
+            }
+            Include(body, -2, -1);
+            Include(pilot, 14, -40);
+            Assert.Equal(native.Length, anchors.Count);
+            foreach (var (x, y, size) in native)
+                Assert.Contains((mirror ? x : -x - size, y, size), anchors);
+        }
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

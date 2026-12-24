@@ -69,6 +69,7 @@ frames. The hashes also run without that capture on a configured host.
 | --- | --- | ---: |
 | Flash alone, including the final hold | 1549 and 1574–1584 | 756 |
 | Pilot, disarmed armor, flash, drifting smoke and ground dust | 1569–1578 | 24,202 |
+| Rightmost column of the pilot, disarmed armor and remaining flash | 1579–1683 | 6,925 |
 
 The test supplies armor positions and pose choices, puff starts, initial
 fractions and drift directions. It advances the flash and puff animations
@@ -76,13 +77,20 @@ and checks the combined draw in engine order. It excludes the earlier
 overlap with the detached arm and explosion. It does not prove emission
 timing, arbitrary camera positions or the complete movie.
 
-The next edge case is the disarmed body (image 27). A separate projection
-of the supplied artwork against the capture showed discrepancies at
-screen X 255 starting on display 1579. The OBJ submission routine at
-`$80:D76A` rejects a part beginning on that column. Parts of the same
-pose can overlap, exposing a lower layer. A whole-sprite cutoff would
-also remove valid pixels. Check those overlaps separately from the
-flash's own right-edge clipping.
+The first discrepancy on the retreat was at screen X 255 on display
+1579. In image 27, assembly `$8F:D0ED` uses 38 OBJ anchors. The submission
+routine at `$80:D76A` omits each OBJ beginning at the last viewport column.
+It can expose a lower layer at the same pixel. The armor and pilot now
+retain those anchors across atlas cuts. The hidden portions of the hip,
+sole and cockpit use narrow crops from other cells of the supplied sheet.
+The cockpit crop at (270,944) matches the exposed colors. Its underlying
+tile identity remains unverified.
+
+The test compares every row from 118 through 190 against the clear column
+on display 1571. There are 105 reference displays, including 86 repeats of
+one stationary pose. It checks the union of opaque pixels and the positions
+of empty rows. A separate unit test checks both orientations of all 38
+anchors. Only the left-facing retreat has this pixel reference.
 
 ## How the armor reuses the second impact slot
 

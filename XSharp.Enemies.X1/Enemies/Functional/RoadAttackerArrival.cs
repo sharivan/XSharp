@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
@@ -104,11 +105,101 @@ internal sealed partial class RoadAttackerPassenger : Enemy
         pilot.AddFrame(0, 0, 48, 85, 32, 21);
         pilot.AddFrame(0, 0, 84, 85, 30, 21);
         pilot.AddFrame(0, 0, 122, 85, 29, 21);
+        PrepareRetreat(sheet, poses[27], pilot[0]);
         sheet.AddFrameSquence("Muzzle").AddFrame(-16, 37, 413, 987, 16, 15);
         // These six shoulder pixels overlap the front edge of the cockpit.
         var trim = sheet.AddFrameSquence("PilotTrim");
         trim.AddFrame(-21, -19, 33, 104, 3, 2);
         trim.AddFrame(-21, -19, 143, 104, 3, 2);
+    }
+
+    // Assembly $52, image 27 ($8F:D0ED). The sheet faces right. The
+    // assembly coordinates here face left, relative to the actor. Keep
+    // the OBJ anchor when the flattened atlas requires a narrower cut.
+    private static void PrepareRetreat(SpriteSheet sheet, SpriteSheet.Frame body, SpriteSheet.Frame pilot)
+    {
+        var layers = new List<X1SpritePieces.Region>();
+        var frame = pilot;
+        int pivotX = 14, pivotY = -40;
+        void Cut(int x, int y, int size, int left, int top, int right, int bottom,
+            int? atlasX = null, int? atlasY = null)
+        {
+            int dx = pivotX - right, dy = top - pivotY;
+            int u = atlasX ?? frame.SourceBox.Origin.X.Floor() + dx;
+            int v = atlasY ?? frame.SourceBox.Origin.Y.Floor() + dy;
+            var crop = new Box(u - dx, v - dy, u, v, right - left, bottom - top);
+            layers.Add(new(pivotX - x - size, y - pivotY, size, crop));
+        }
+        void Full(int x, int y, int size) => Cut(x, y, size, x, y, x + size, y + size);
+
+        // $9B and $9A start three transparent rows above the pilot cell.
+        Cut(-1, -43, 8, -1, -40, 7, -35);
+        Cut(-9, -43, 8, -9, -40, -1, -35);
+        Full(-18, -34, 8);
+        Full(-10, -35, 8);
+        Full(-10, -27, 8);
+        Full(-2, -35, 16);
+        X1SpritePieces.PrepareLayers(sheet, pilot, layers.ToArray());
+
+        layers.Clear();
+        frame = body;
+        pivotX = -2;
+        pivotY = -1;
+        // Cockpit, shoulder and chassis. Split $4C around $B6.
+        Full(-22, -23, 8);
+        Full(-22, -15, 8);
+        Full(-14, -23, 8);
+        Cut(-28, -13, 8, -26, -13, -20, -5);
+        Full(-4, -22, 8);
+        Full(-12, -22, 8);
+        Full(-20, -22, 8);
+        Full(-4, -14, 8);
+        Full(-4, -6, 8);
+        Full(5, -23, 16);
+        Cut(3, -22, 16, 3, -22, 5, -7);
+        Cut(3, -22, 16, 3, -7, 19, -6);
+        Full(-20, -14, 16);
+        Full(-14, 2, 8);
+        Full(-14, -4, 8);
+
+        // $0E and $0C overlap the hip and the far leg. Leave the
+        // top row of $40 intact, including its rightmost outline.
+        Cut(2, 1, 16, 2, 1, 4, 2);
+        Cut(2, 1, 16, 2, 2, 18, 17);
+        Cut(-6, 2, 16, -6, 2, 2, 18);
+        Cut(-12, 1, 16, -12, 1, 2, 2);
+        Cut(-12, 1, 16, -12, 2, -6, 17);
+        Full(-6, 17, 8);
+        Full(2, 9, 16);
+        Cut(-12, 9, 16, -12, 9, -6, 15);
+        Cut(-12, 9, 16, -12, 15, 2, 25);
+        Cut(-11, 4, 8, -11, 4, -6, 12);
+        Full(-22, -4, 8);
+        Full(-26, 4, 16);
+
+        // Soles. The first three rows at the $05 seam belong to the far foot.
+        Cut(-7, 25, 8, -7, 25, -5, 33);
+        Cut(-7, 25, 8, -5, 28, 1, 33);
+        Cut(-7, 25, 8, -4, 25, 1, 28);
+        Full(1, 25, 8);
+        Full(9, 25, 8);
+        Cut(-5, 25, 8, -5, 25, -4, 28);
+        Cut(-13, 25, 8, -13, 25, -7, 33);
+        Full(-21, 25, 8);
+        Full(-20, 17, 8);
+        Full(12, -6, 8);
+        Full(4, -6, 8);
+
+        // At the last column an omitted OBJ can expose a lower one.
+        // These strips are already visible in other cells of the same sheet.
+        Cut(-6, 2, 16, 2, 2, 3, 15, 93, 884);
+        Cut(-12, 1, 16, 2, 1, 3, 2, 93, 883);
+        Cut(-12, 9, 16, 2, 15, 3, 25, 95, 897);
+        Cut(-12, 1, 16, -6, 2, -5, 15, 102, 884);
+        Cut(-13, 25, 8, -7, 25, -6, 33, 104, 907);
+        Cut(-5, 25, 8, 1, 28, 2, 33, 29, 361);
+        Cut(3, -22, 16, 5, -19, 6, -7, 270, 944);
+        X1SpritePieces.PrepareLayers(sheet, body, layers.ToArray());
     }
 
     protected override void OnCreate()
