@@ -917,3 +917,15 @@ stage hooks and after compiling the editable project. The pinned digests in
 conditions. Recheck the ROM directories before updating these digests.
 `LevelReaderTests` loads each checkpoint's resources and checks the complete
 foreground before and after restoring empty and populated map change sets.
+
+## Shared banks during layer changes
+
+A bank stays live while any layer uses it. If foreground and background
+start with separate banks and one switches to the other, restoring the
+source colors would erase active palette effects on the unchanged layer.
+The loader binds each newly active bank once. A bank that leaves every
+layer receives its source colors again when it returns.
+
+The in-memory map in `JoiningPaletteBanksPreservesActiveColorsAndResetsOnlyTheReturningBank`
+checks both directions at slot 251. It does not assume that each shipped
+stage contains that particular layer combination.

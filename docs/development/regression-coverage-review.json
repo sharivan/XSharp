@@ -2976,7 +2976,7 @@
       "receipt": "docs/editor-paste-bounds-sandbox-validation.json",
       "receiptSha256": "26B3C6DB08721A00A866A53813CD510FE33C4DCB762EE2E4256D54277E863E12",
       "testSource": "XSharpLevelEditor/Editor/LevelEditorForm.EntityBoundsSmoke.cs",
-      "testSourceSha256": "97BC387585A74B431AB2F589CE49CC4D78E2AA7A5C6E9566E72BBFF4C785B6F7",
+      "testSourceSha256": "8AC2B6EB33D6DE0BBFBED9D5E6190390E752D4AEE8907A52208EBDE13A778A12",
       "methods": [
         "RunEntityBoundsSmoke"
       ],

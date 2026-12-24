@@ -45,3 +45,21 @@ all 13 new release cases pass with exact impulse assertions. The complete
 engine suite passes 6,514 tests with 34 existing skips. Demo and Sandbox are
 rebuilt locally. The change is maintained in `feature/physics` and integrated
 locally when consistent; no push is part of this milestone.
+
+## Second stock at the end of ground support
+
+The [retained X2 code](player-armor-source.json) checks the new shot edge
+and the stored second shot at `$08:BDDF` before the ordinary charge phase.
+The branch at `$08:BDEA` tests the shot edge, the second stock and the
+weapon slot. It reaches the same `$08:BD9A` classifier as the first
+release at `$08:BD21`. The ground route for the second shot goes through
+`$08:BAAB` and `$08:A85C`. Jump is checked before support there.
+
+The player now handles a fresh second shot before ordinary movement can
+turn an incoming ground dash into a fall. `X2StoredArmDash` checks both
+directions and both Neon settings for pre-dash, dash and recovery. The
+first two updates preserve position. The next applies horizontal speed
+376 subpixels per update and gravity 64. The initial upward impulse is
+1,363 subpixels with Neon enabled and zero with it disabled. Three held
+input cases preserve the second stock. The retained Moth clip covers the
+air route. The ground tests use the source evidence above.

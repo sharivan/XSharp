@@ -215,6 +215,16 @@ rescue and reload smoke. These results cover a subset of the complete goal.
   console playback starting at input 158 of 991 and scene memory for
   selected openings. This does not certify complete playback parity.
 
+- `085312e9` preserves shared animated banks across foreground and
+  background changes. `8d1288aa` keeps a Carry Arm placed at the
+  Hornet arena coordinates idle on X1 and X2 maps unless explicitly
+  configured. `b86861f3` checks the [second X2 arm shot](../parity/x2-neon-dash-release.md#second-stock-at-the-end-of-ground-support)
+  at the end of ground support. These groups passed 1,089 Release cases.
+- `3ac1f4a9` keeps all four required fields when resetting a dynamic
+  trigger in the inspector. The editor self-test used the live property
+  grid, saved the project, reopened it, compiled it and checked its keys
+  by editor ID. An optional field still disappears on reset.
+
 ## Weapons, equipment and physics
 
 - [Sandbox inventory](../player-weapon-testing.md) has 16 selectable
