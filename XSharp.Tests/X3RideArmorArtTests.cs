@@ -78,6 +78,21 @@ public sealed class X3RideArmorArtTests
     }
 
     [SourceFact]
+    public void LegacyRideArmorDecksMatchTheTablesUsedByTheLevelExporter()
+    {
+        var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        foreach (int stage in new[] { 1, 2, 3, 4, 5, 6, 8, 10, 11, 14 })
+        {
+            var deck = BaseEngine.LegacyX3Deck(stage);
+            Assert.True(deck.HasValue);
+            int address = 0x06B0BC + (stage - 1) * 4;
+            Assert.Equal(rom.Number(address, 2), deck.Value.Center.X.Floor());
+            Assert.Equal(rom.Number(address + 2, 2), deck.Value.Center.Y.Floor());
+            Assert.Equal(unchecked((sbyte)rom.Number(0x06B0F4 + stage - 1)), deck.Value.SelectorOffset);
+        }
+    }
+
+    [SourceFact]
     public void RideArmorWeaponPassAndEnemyReceiversMatchSource()
     {
         var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);

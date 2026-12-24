@@ -6,6 +6,7 @@ using System.Runtime.InteropServices;
 using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
+using XSharp.Math.Fixed.Geometry;
 using static XSharp.Engine.NativeObjectArt;
 
 namespace XSharp.Engine;
@@ -129,6 +130,39 @@ public abstract partial class BaseEngine
 {
     internal RideArmorArt.SelectorRow[] RideArmorRows { get; private set; }
     internal byte[] RideArmorScripts { get; private set; }
+
+    // Compatibility for numeric events in packages predating the named
+    // station entity. $03:D6C4 relocates the deck using $06:B0BC and
+    // $06:B0F4. Only use rows with a station event in the source stage.
+    // Modern packages carry their own editable centre and selector offset.
+    internal static (Vector Center, int SelectorOffset)? LegacyX3Deck(int stage) => stage switch
+    {
+        1 => (new(1712, 432), -88),
+        2 => (new(1360, 656), 56),
+        3 => (new(4784, 1168), -88),
+        4 => (new(2992, 624), -88),
+        5 => (new(2896, 896), 56),
+        6 => (new(352, 896), 56),
+        8 => (new(3136, 624), 56),
+        10 => (new(4016, 400), -88),
+        11 or 14 => (new(1712, 1392), -88),
+        _ => null
+    };
+
+    private RideArmorStation AddLegacyRideArmorStation(Vector anchor)
+    {
+        if (LegacyX3Deck(CurrentStage) is not { } deck) return null;
+        RideArmorStation station = Entities.Create<RideArmorStation>(new
+        {
+            Origin = anchor,
+            StationCenter = deck.Center,
+            SelectorOffsetX = deck.SelectorOffset,
+            SpawnOnNear = true,
+            SpawnOnCameraColumn = true
+        });
+        station.Place();
+        return station;
+    }
 
     internal void PrecacheRideArmorArt()
     {
