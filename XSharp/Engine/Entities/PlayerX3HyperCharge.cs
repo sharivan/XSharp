@@ -75,37 +75,12 @@ public partial class Player
                 FirstStored = 2,
                 SecondStored = 2
             });
-            if (OnLadderOnly)
-                EmitNativeArmShot(false, 84);
-            else if (WallSliding)
-            {
-                Shooting = true;
-                shotFrameCounter = 0;
-                RefreshAnimation();
-                EmitNativeArmShot(false, NativeArmGunImage.Value);
-            }
-            else
-            {
-                bool air = !(Landed || Standing || Walking || Dashing || AirDashing || RecoveringAirDash);
-                NativeArmFiring.Begin(false, air,upwardDash:NativeFiringFromUpwardDash);
-                armorAirDashControl?.Cancel();
-                armorAirDashMotionPrepared = false;
-            }
+            BeginNativeArmShot(false);
         }
         else if (HyperChargeActive && PressedShot && !NativeArmFiring.Active && NativeCharge.Snapshot.FirstStored == 0 &&
             NativeCharge.Snapshot.SecondStored != 0 && !TakingDamage && !InputLocked)
         {
-            if (OnLadderOnly)
-                EmitNativeArmShot(true, 84);
-            else if (WallSliding)
-            {
-                Shooting = true;
-                shotFrameCounter = 0;
-                RefreshAnimation();
-                EmitNativeArmShot(true, NativeArmGunImage.Value);
-            }
-            else
-                NativeArmFiring.Begin(true, !(Landed || Standing || Walking),upwardDash:NativeFiringFromUpwardDash);
+            BeginNativeArmShot(true);
         }
         if (NativeArmFiring.Active)
             AdvanceNativeArmFiring();

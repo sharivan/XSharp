@@ -37,6 +37,32 @@ public partial class Player
         }
     }
 
+    // Both stored shots and Hyper Charge enter the same arm controller.
+    // X2 $08:BD9A and X3 $04:ADEB classify the wall and the outgoing
+    // dash before the movement update can finish its recovery.
+    private void BeginNativeArmShot(bool second)
+    {
+        if (OnLadderOnly)
+        {
+            EmitNativeArmShot(second, 84);
+            return;
+        }
+        if (WallSliding)
+        {
+            Shooting = true;
+            shotFrameCounter = 0;
+            RefreshAnimation();
+            EmitNativeArmShot(second, NativeArmGunImage.Value);
+            return;
+        }
+
+        bool air = !(Landed || Standing || Walking || Dashing || PostDashing ||
+            AirDashing || RecoveringAirDash || nativeArmDashReleaseContext);
+        NativeArmFiring.Begin(second, air, upwardDash: NativeFiringFromUpwardDash);
+        armorAirDashControl?.Cancel();
+        armorAirDashMotionPrepared = false;
+    }
+
     private void UpdateNativeBusterInput()
     {
         // X3 US $04:AB4A returns for the entire $22 teleport, including
@@ -64,28 +90,7 @@ public partial class Player
             Engine.PlayNativeSound(NativeChargeGame, 7, "Stored arm charge", "Player", channelIndex: 2);
         if(result.SaberRequest){BeginSaber();return;}
         if (result.ArmRequest != 0)
-        {
-            if (OnLadderOnly)
-                EmitNativeArmShot(result.ArmRequest == 2, 84);
-            else if (WallSliding)
-            {
-                // X2 $08:BD9A and X3 $04:ADEB classify wall states separately
-                // from ground/air charge poses. Keep wall support and use the
-                // wall firing request rather than entering the airborne script.
-                Shooting = true;
-                shotFrameCounter = 0;
-                RefreshAnimation();
-                EmitNativeArmShot(result.ArmRequest == 2, NativeArmGunImage.Value);
-            }
-            else
-            {
-                bool air = !(Landed || Standing || Walking || Dashing || PostDashing ||
-                    AirDashing || RecoveringAirDash || nativeArmDashReleaseContext);
-                NativeArmFiring.Begin(result.ArmRequest == 2, air,upwardDash:NativeFiringFromUpwardDash);
-                armorAirDashControl?.Cancel();
-                armorAirDashMotionPrepared = false;
-            }
-        }
+            BeginNativeArmShot(result.ArmRequest == 2);
         if (NativeArmFiring.Active)
             AdvanceNativeArmFiring();
         if (result.Shot is { } shot && CanAllocateBasicBuster)
