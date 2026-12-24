@@ -144,8 +144,7 @@ public sealed class X3TriadThunderWeapon : X3SpecialWeapon, INativeWeaponAttack,
                 if (started) castTicks++;
                 else started = player.Landed;
                 var pose = CastPose;
-                bool valid = !interrupted && pose.HasValue && !player.TakingDamage && !player.TeleportSequenceActive && !player.NoClip &&
-                    !player.CrossingBossDoor && !player.IsCaptured && Engine.SelectedSpecialWeapon?.Id == BaseEngine.TriadThunderWeaponId;
+                bool valid = !interrupted && pose.HasValue && CanUseArm(player, BaseEngine.TriadThunderWeaponId);
                 field.Step(valid, pose?.Flags == 0x20, camera.Center);
                 Play(field.Sound);
                 if (field.Routine == 0) { Kill(); return; }

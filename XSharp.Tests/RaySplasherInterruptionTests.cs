@@ -1,38 +1,11 @@
-using System.Reflection;
 using XSharp.Engine;
 using XSharp.Engine.Entities.Weapons;
-using XSharp.Engine.Graphics;
 using Xunit;
 
 namespace XSharp.Tests;
 
 public sealed partial class LadderGapPhysicsTests
 {
-    private void InterruptRaySplasher(Probe player, bool boardVehicle)
-    {
-        if (boardVehicle)
-        {
-            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-            var actions = (Dictionary<string, PrecacheAction>)typeof(BaseEngine)
-                .GetField("precacheActions", flags)!.GetValue(engine)!;
-            var type = typeof(VehicleProbe);
-            actions[type.AssemblyQualifiedName!] = new(type) { Called = true };
-            var vehicle = engine.Entities.Create<VehicleProbe>().Target;
-            vehicle.Alive = true;
-            Assert.True(player.MountVehicle(vehicle));
-            Assert.Same(vehicle, player.MountedVehicle);
-        }
-        else
-        {
-            var owner = Captor();
-            player.BeginEncounterHold(owner);
-            Assert.True(player.IsEncounterHeldBy(owner));
-        }
-
-        player.Tick(Keys.NONE);
-        Assert.True(player.InputLocked);
-    }
-
     [Theory]
     [InlineData(false, false)]
     [InlineData(false, true)]
@@ -51,7 +24,7 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(7168 - 640, engine.GetWeaponEnergy(BaseEngine.RaySplasherWeaponId));
         var origin = orb.Origin;
 
-        InterruptRaySplasher(player, boardVehicle);
+        TransferWeaponControl(player, boardVehicle);
         AdvanceSpecialSlot(orb);
 
         Assert.Null(player.RayCastImage);
@@ -91,7 +64,7 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(emitted, ray != null);
         if (ray != null) Assert.True(pool.TryGetOwnedSlot(ray.Index, out _));
 
-        InterruptRaySplasher(player, boardVehicle);
+        TransferWeaponControl(player, boardVehicle);
         AdvanceSpecialSlot(emitter);
 
         Assert.False(engine.HasPlayerFiringPoseSource(player));

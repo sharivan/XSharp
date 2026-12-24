@@ -46,8 +46,12 @@ public sealed partial class LadderGapPhysicsTests
     [InlineData(true, false)]
     [InlineData(true, true)]
     public void X3DepartureCancelsOnlyUnreleasedGravityWell(bool victory, bool released)
+        => CheckGravityWellRelease(released, player => player.StartTeleporting(victory));
+
+    private void CheckGravityWellRelease(bool released, Action<Probe> interrupt)
     {
         var player = PrepareX3Teleport(1);
+        Assert.False(player.Landed);
         const string id = BaseEngine.GravityWellWeaponId;
         engine.RegisterSpecialWeapon(new(id, "Gravity Well", 7168, 256)
             { SourceGame = OriginalGame.X3, ChargeGame = OriginalGame.X3, ChargedShotCost = 256 },
@@ -59,26 +63,32 @@ public sealed partial class LadderGapPhysicsTests
         for (int i = 0; i < (released ? 25 : 24); i++) AdvanceSpecialSlot(shot);
         Assert.Equal(!released, engine.HasPlayerFiringPoseSource(player));
         Assert.Equal(released, shot.Visible);
+        Assert.Equal(released ? 2 : 0, shot.Phase);
         var origin = shot.Origin;
 
-        player.StartTeleporting(victory);
+        interrupt(player);
         AdvanceSpecialSlot(shot);
         Assert.False(engine.HasPlayerFiringPoseSource(player));
         Assert.Equal(released, shot.Visible);
         Assert.True(pool.TryGetOwnedSlot(shot.Index, out _));
+        Assert.Equal(7168 - 256, engine.GetWeaponEnergy(id));
         if (released)
         {
             Assert.True(shot.Origin.Y < origin.Y);
             for (int i = 0; i < 60 && !shot.FieldActive; i++) AdvanceSpecialSlot(shot);
             Assert.True(shot.FieldActive);
             Assert.True(pool.TryGetOwnedSlot(shot.Index, out _));
-            return;
         }
-
-        // An interrupted charge enters routine 10 before the slot is returned.
-        AdvanceSpecialSlot(shot);
-        Assert.True(shot.MarkedToRemove);
-        Assert.Equal(1, pool.FreeCount);
+        else
+        {
+            // Routine 10 retains its record for one update without launching the orb.
+            Assert.Equal(0, shot.Phase);
+            Assert.Equal(origin, shot.Origin);
+            AdvanceSpecialSlot(shot);
+            Assert.True(shot.MarkedToRemove);
+            Assert.False(pool.TryGetOwnedSlot(shot.Index, out _));
+            Assert.Equal(1, pool.FreeCount);
+        }
     }
 
     [Theory]
@@ -89,6 +99,13 @@ public sealed partial class LadderGapPhysicsTests
     [InlineData(false, 84)]
     [InlineData(true, 84)]
     public void X3DepartureEndsTriadCastButPreservesReleasedGroundArcs(bool victory, int ticks)
+        => CheckTriadRelease(ticks, player =>
+        {
+            player.StartTeleporting(victory);
+            player.Tick(Keys.NONE);
+        });
+
+    private void CheckTriadRelease(int ticks, Action<Probe> interrupt)
     {
         var player = PrepareX3Teleport(3);
         RegisterTriadForSlotTests();
@@ -107,25 +124,30 @@ public sealed partial class LadderGapPhysicsTests
         var field = parts[0];
         var arcs = parts[1..];
         var pool = engine.X3WeaponPool().Pool;
+        var energy = engine.GetWeaponEnergy(BaseEngine.TriadThunderWeaponId);
         for (int i = 0; i < ticks; i++) AdvanceDepartureParts(parts);
         Assert.True(field.Casting);
         Assert.NotNull(player.TriadCastImage);
         Assert.Equal(airborne, field.WaitingForFloor);
-        Assert.Equal(!airborne, field.Damage > 0);
-        // Bit 5 starts the field. Bit 6 independently releases the two arcs at tick 84.
+        // Tick 24 arms the field for the next update. Only tick 84 detaches the arcs.
+        Assert.Equal(ticks > 24, field.Damage > 0);
         bool released = ticks == 84;
         Assert.All(arcs, arc => Assert.Equal(released, arc.Visible));
 
-        player.StartTeleporting(victory);
-        player.Tick(Keys.NONE);
+        interrupt(player);
         AdvanceDepartureParts(parts);
         Assert.Null(player.TriadCastImage);
         Assert.False(field.Casting);
+        Assert.False(field.WaitingForFloor);
         Assert.Equal(0, field.Damage);
+        Assert.All(arcs, arc => Assert.Equal(released, arc.Visible));
         Assert.Equal(0, pool.FreeCount);
+
         AdvanceDepartureParts(parts);
         Assert.True(field.MarkedToRemove);
+        Assert.False(pool.TryGetOwnedSlot(field.Index, out _));
         Assert.Equal(released ? 1 : 3, pool.FreeCount);
+        Assert.Equal(energy, engine.GetWeaponEnergy(BaseEngine.TriadThunderWeaponId));
         foreach (var arc in arcs)
         {
             Assert.Equal(released, pool.TryGetOwnedSlot(arc.Index, out _));
@@ -138,6 +160,15 @@ public sealed partial class LadderGapPhysicsTests
     [InlineData(false)]
     [InlineData(true)]
     public void X3DepartureReleasesSpinningBladeAndRetiresOnlyItsLinks(bool victory)
+        => CheckBladeRelease(player => player.StartTeleporting(victory));
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SpinningBladeControlTransferRetiresLinksAndReleasesDisc(bool boardVehicle)
+        => CheckBladeRelease(player => TransferWeaponControl(player, boardVehicle));
+
+    private void CheckBladeRelease(Action<Probe> interrupt)
     {
         var player = PrepareX3Teleport(3);
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
@@ -166,7 +197,7 @@ public sealed partial class LadderGapPhysicsTests
         Assert.True(engine.HasPlayerFiringPoseSource(player));
         Assert.All(parts, part => Assert.True(part.Visible));
 
-        player.StartTeleporting(victory);
+        interrupt(player);
         AdvanceDepartureParts(parts);
         Assert.False(engine.HasPlayerFiringPoseSource(player));
         Assert.All(parts[1..], link => Assert.True(link.MarkedToRemove));

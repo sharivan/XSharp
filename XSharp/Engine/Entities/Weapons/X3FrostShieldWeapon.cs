@@ -33,8 +33,7 @@ public sealed class X3FrostShieldWeapon : X3SpecialWeapon, INativeWeaponAttack, 
     public override WeaponAttackIdentity AttackIdentity => new(BaseEngine.FrostShieldWeaponId, Charged ? "charged" : "normal");
     public override bool InitializeInCurrentUpdate => true;
     public bool HoldsFiringPose(Player player) => Charged && !Detached && charge.Alive && charge.Routine != 10 &&
-        charge.Phase <= 6 && player == PlayerOwner && Engine.SelectedSpecialWeapon?.Id == BaseEngine.FrostShieldWeaponId &&
-        !player.Dying && !player.TakingDamage && !player.TeleportSequenceActive && !player.CrossingBossDoor && !player.NoClip && !player.IsCaptured;
+        charge.Phase <= 6 && CanUseArm(player, BaseEngine.FrostShieldWeaponId);
 
     protected override FixedSingle GetBaseDamage() => X3BusterDamageData.Common(NativeWeaponIndex);
 
@@ -109,7 +108,7 @@ public sealed class X3FrostShieldWeapon : X3SpecialWeapon, INativeWeaponAttack, 
         sampledPlayerOrigin = player.ArmAttachmentOrigin;
         return new(sampledPlayerOrigin.Value, player.FrostShieldGunPose(ref previousAirDash), player.X3ArmFacing == Direction.RIGHT,
             unchecked((int)Engine.FrameCounter), x, camera.Top.Floor(), water, hold,
-            camera.Width.Floor(), camera.Height.Floor()) { ReleaseArm = player.TeleportSequenceActive };
+            camera.Width.Floor(), camera.Height.Floor()) { ReleaseArm = ArmControlReleased(player) };
     }
 
     private bool HasIceFragments()

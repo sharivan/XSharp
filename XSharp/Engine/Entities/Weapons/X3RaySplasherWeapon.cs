@@ -35,12 +35,7 @@ public sealed class X3RaySplasherWeapon : X3SpecialWeapon, INativeWeaponAttack, 
     public override WeaponAttackIdentity AttackIdentity => new(BaseEngine.RaySplasherWeaponId, Charged ? "charged" : "normal");
     public override bool InitializeInCurrentUpdate => true;
 
-    // Mounting or yielding control to an encounter interrupts the arm, but an
-    // orb that passed the release marker already has independent motion.
-    private bool CanEmit(Player player) => PlayerOwner == player &&
-        !player.InputLocked && player.MountedVehicle == null &&
-        !player.TakingDamage && !player.Dying && !player.NoClip && !player.IsCaptured &&
-        !player.TeleportSequenceActive && !player.CrossingBossDoor && Engine.SelectedSpecialWeapon?.Id == BaseEngine.RaySplasherWeaponId;
+    private bool CanEmit(Player player) => CanUseArm(player, BaseEngine.RaySplasherWeaponId);
 
     public bool HoldsFiringPose(Player player) => !Charged && !IsRay && CanEmit(player);
 

@@ -111,6 +111,21 @@ public sealed partial class LadderGapPhysicsTests
     [InlineData(true, false)]
     [InlineData(true, true)]
     public void X3TeleportRetiresHeldFrostShieldThroughItsRemovalRoutine(bool formed, bool victory)
+        => CheckFrostShieldRelease(formed, player =>
+        {
+            player.StartTeleporting(victory);
+            player.Tick(Keys.NONE);
+        });
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void FrostShieldControlTransferRetiresTheShieldThroughItsRemovalRoutine(bool formed, bool boardVehicle)
+        => CheckFrostShieldRelease(formed, player => TransferWeaponControl(player, boardVehicle));
+
+    private void CheckFrostShieldRelease(bool formed, Action<Probe> interrupt)
     {
         var player = PrepareX3Teleport(1);
         // No free effect slots, so no ice fragments can prolong retirement.
@@ -124,8 +139,7 @@ public sealed partial class LadderGapPhysicsTests
         Assert.True(engine.HasPlayerFiringPoseSource(player));
         Assert.True(pool.TryGetOwnedSlot(shield.Index, out _));
 
-        player.StartTeleporting(victory);
-        player.Tick(Keys.NONE);
+        interrupt(player);
         advance();
         Assert.False(engine.HasPlayerFiringPoseSource(player));
         Assert.False(shield.Visible);

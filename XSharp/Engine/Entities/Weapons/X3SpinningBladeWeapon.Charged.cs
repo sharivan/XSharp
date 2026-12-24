@@ -18,9 +18,7 @@ public sealed partial class X3SpinningBladeWeapon
     private bool IsLink => Part is BladePart.Hub or BladePart.Cable;
 
     public bool HoldsFiringPose(Player player) => Part == BladePart.Disc && control?.Attached != false &&
-        PlayerOwner == player && !player.TakingDamage && !player.TeleportSequenceActive && !player.Dying &&
-        !player.CrossingBossDoor && !player.NoClip && !player.IsCaptured &&
-        Engine.SelectedSpecialWeapon?.Id == BaseEngine.SpinningBladeWeaponId;
+        CanUseArm(player, BaseEngine.SpinningBladeWeaponId);
 
     private bool TrySocket(out Vector gun) => X3BusterControl.TryGunOrigin(PlayerOwner.ArmAttachmentOrigin,
         PlayerOwner.X3BladeGunPose, PlayerOwner.X3ArmFacing == Direction.RIGHT, out gun);

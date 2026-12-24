@@ -19,6 +19,15 @@ public abstract class X3SpecialWeapon : Weapon
         Spawn();
     }
 
+    // A vehicle or scripted encounter can take over between two weapon
+    // updates. Only the arm-bound portion loses control at this point.
+    protected static bool ArmControlReleased(Player player) =>
+        player.TeleportSequenceActive || player.InputLocked || player.MountedVehicle != null;
+
+    protected bool CanUseArm(Player player, string weaponId) => player != null && player == Shooter &&
+        !ArmControlReleased(player) && !player.TakingDamage && !player.Dying && !player.NoClip &&
+        !player.IsCaptured && !player.CrossingBossDoor && Engine.SelectedSpecialWeapon?.Id == weaponId;
+
     protected bool HasWeaponSlot => weaponPool?.Target != null;
     protected SnesObjectSlot NativeSlot => weaponPool?.Target is { } slots &&
         slots.Pool.TryGetOwnedSlot(Index, out var slot) ? slot : default;

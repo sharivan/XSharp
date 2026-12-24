@@ -28,9 +28,8 @@ public sealed class X3GravityWellWeapon : X3SpecialWeapon, INativeWeaponAttack, 
     internal byte Phase => control.Phase;
     internal int Timer => control.Timer;
 
-    public bool HoldsFiringPose(Player player) => Charged && control.Routine == 2 && Phase == 0 && player == PlayerOwner &&
-        !player.Dying && !player.TakingDamage && !player.TeleportSequenceActive && !player.CrossingBossDoor &&
-        !player.NoClip && !player.IsCaptured && Engine.SelectedSpecialWeapon?.Id == BaseEngine.GravityWellWeaponId;
+    public bool HoldsFiringPose(Player player) => Charged && control.Routine == 2 && Phase == 0 &&
+        CanUseArm(player, BaseEngine.GravityWellWeaponId);
 
     protected override void OnCreate()
     {
