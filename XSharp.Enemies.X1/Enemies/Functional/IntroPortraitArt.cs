@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using XSharp.Engine;
 using XSharp.Engine.Graphics;
 using XSharp.Graphics;
@@ -18,7 +19,27 @@ internal static class IntroPortraitArt
         var poses = sheet.AddFrameSquence("Rescue");
         foreach (int left in new[] { 794, 885, 825, 854 })
             poses.AddFrame(11, 11, left, 70, 25, 27, 1, false);
-        poses.AddFrame(9, 18, 918, 10, 19, 42, 1, false);
+        var grip = poses.AddFrame(9, 18, 918, 10, 19, 42, 1, false);
+        // Assembly $66, image 4. Only this cell's helmet highlight uses
+        // different blue indices. Leave the atlas and shared palette intact.
+        if (grip.Precached && grip.Texture is { Format: Format.L8, Width: >= 19, Height: >= 42 } texture)
+        {
+            var data = texture.LockRectangle();
+            try
+            {
+                RemapPair(data.DataPointer + data.Pitch + 5, 4, 5);
+                RemapPair(data.DataPointer + 2 * data.Pitch + 4, 8, 7);
+            }
+            finally { texture.UnlockRectangle(); }
+        }
+
+        static void RemapPair(IntPtr pair, byte source, byte target)
+        {
+            if (Marshal.ReadByte(pair) != source || Marshal.ReadByte(pair, 1) != source)
+                return;
+            Marshal.WriteByte(pair, target);
+            Marshal.WriteByte(pair, 1, target);
+        }
     }
 
     internal const string Key = "X1IntroPortrait";

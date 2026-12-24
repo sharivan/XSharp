@@ -163,6 +163,41 @@ public sealed class CameraPresentationProductionTests
             base.FillRectangle(rect, color, fading);
         }
         private int[]? readback;
+        // Read the actual back-end draw, isolated from the scrolling stage.
+        public byte[] GripPixels(RoadAttackerPassenger armor, IntroStunShot shot, int cell)
+        {
+            var previous = GetRenderTarget(0);
+            try
+            {
+                SetRenderTarget(0, stageTexture.RenderTarget);
+                Clear(new Pixel(255, 0, 255));
+                foreach (var sprite in GetSprites(Player.Layer))
+                {
+                    if (sprite == Player)
+                        Player.CurrentAnimation.Render(this, GetSpriteSheetByName(IntroPortraitArt.PlayerSheet).GetFrame(cell));
+                    else if (sprite == armor || sprite == shot)
+                        sprite.Render(this);
+                }
+                readback ??= new int[stageTexture.Width * stageTexture.Height];
+                ReadSnesColorPixels(stageTexture, readback);
+            }
+            finally { SetRenderTarget(0, previous); }
+            int scale = stageTexture.Width / 256;
+            var bytes = new List<byte>();
+            for (int y = 0; y < 224; ++y)
+            for (int x = 0; x < 256; ++x)
+            {
+                int pixel = readback[(y * scale + scale / 2) * stageTexture.Width + x * scale + scale / 2];
+                if ((pixel & 0xFFFFFF) == 0xFF00FF) continue;
+                bytes.Add((byte)x);
+                bytes.Add((byte)y);
+                bytes.Add((byte)(pixel >> 19 & 31));
+                bytes.Add((byte)(pixel >> 11 & 31));
+                bytes.Add((byte)(pixel >> 3 & 31));
+            }
+            return bytes.ToArray();
+        }
+
         public int[] BannerPixels()
         {
             readback ??= new int[stageTexture.Width * stageTexture.Height];
@@ -511,6 +546,84 @@ public sealed class CameraPresentationProductionTests
             var right = Assert.Single(draws, d => d.Owner == actor.FadingControl);
             Assert.Equal(engine.Camera.LeftTop.RoundToFloor() + (208, 80), right.Position);
         });
+    }
+
+    [HostTheory]
+    [InlineData("direct3d11")]
+    [InlineData("opengl")]
+    public void IntroGripComposesPlayerArmorAndShockInSlotOrder(string driver)
+    {
+        RunHost(driver, "00", engine =>
+        {
+            var player = engine.Player;
+            var armor = engine.Entities.Create<RoadAttackerPassenger>().Target;
+            armor.Origin = player.Origin + (64, 0);
+            armor.Spawn();
+            BaseEngine.RunSingleFrame();
+            armor.BeginCombat(new RoadAttackerArrival(armor.Origin));
+            var shot = engine.Entities.Create<IntroStunShot>().Target;
+            shot.Owner = engine.Entities.GetReferenceTo(armor);
+            shot.Origin = player.Origin;
+            shot.Spawn();
+            for (int i = 0; i < 4 && !shot.Attached; ++i)
+                BaseEngine.RunSingleFrame();
+            Assert.True(shot.Attached);
+            player.Direction = Direction.RIGHT;
+            player.PaletteName = IntroPortraitArt.PlayerSheet;
+            var camera = engine.Camera.LeftTop.RoundToFloor();
+            var variants = new Dictionary<(int Pose, int Cell, int Shock, int X, int Y), byte[]>();
+            // First latched display for each distinct combination in clip 6.
+            // The shock samples the player before the new grip position.
+            void Check(int pose, int cell, int shock, int sx, int sy, int count, string digest)
+            {
+                armor.Sync(new RoadAttackerArrival(camera + (168, 158)) { Image = pose, ImageTime = 2 });
+                player.Origin = camera + (pose == 33 ? (123, 167) : (127, 161));
+                shot.Origin = camera + (sx, sy);
+                shot.CurrentAnimation.CurrentFrame = shock - 55;
+                var actual = engine.GripPixels(armor, shot, cell);
+                Assert.Equal(count * 5, actual.Length);
+                Assert.Equal(digest, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(actual)));
+                variants.Add((pose, cell, shock, sx, sy), actual);
+            }
+            Check(33, 0, 57, 128, 175, 2979, "81CDD62F696E94D4055564987F259962E08000BB42437832981CDECA561CD54D");
+            Check(33, 4, 57, 123, 167, 3076, "507B846BE386A5A47965AB29E56920AA1A82987CEC97A0CA5856A176EE1B7D08");
+            Check(33, 4, 55, 123, 167, 3090, "32E0EFB68C4F94D44C30EA8DCECC5D70D18F74100433258585879C3590E67B3D");
+            Check(33, 4, 56, 123, 167, 3088, "B37335EFAEEDA15C0B4B4DF42D939A414F137F690B7DBB99E98161385B1D34CB");
+            Check(32, 4, 57, 123, 167, 3198, "6553054EACAE122FEC9F111CAA46440EAFC00C72D646803F151D53093B9A04F3");
+            Check(32, 4, 57, 127, 161, 3177, "8B0092E2570B4953AC67CE235E621C74212C1DC83F77B9D747D38B94F5E263F2");
+            Check(32, 4, 55, 127, 161, 3191, "58054E431EB03B6A5962BA669907FD9D292F24C93FCF1B7CFA8368799419206C");
+            Check(32, 4, 56, 127, 161, 3189, "42FA868EFE3B059D7ADDBF55B7D2A1D3FD26277DD2C9498587F488DDBB073D9C");
+            if (Environment.GetEnvironmentVariable("XSHARP_TEST_X1_INTRO_VIDEO") is { Length: > 0 } root)
+                CompareGripDisplays(Path.Combine(root, "6", "normal"), variants);
+        });
+    }
+
+    // Each display latches the previous update. Stop just before the rescue
+    // shot enters the silhouette. This checks composition, not input playback.
+    private static void CompareGripDisplays(string folder, Dictionary<(int, int, int, int, int), byte[]> variants)
+    {
+        var scene = File.ReadAllBytes(Path.Combine(folder, "scene.bin"));
+        Assert.Equal("7C79004BA3A4BF712CAA5E0E7AA2AFF28DA40F618EACAE27368AA1E003D4DE7F",
+            Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(scene)));
+        for (int display = 977; display <= 1536; display++)
+        {
+            int start = (display - 1) * 8192;
+            int Image(int slot) => scene[start + slot + 23] & 127;
+            int Word(int address) => BitConverter.ToUInt16(scene, start + address);
+            (int, int) Position(int slot) => (Word(slot + 5) - Word(0x1E4D), Word(slot + 8) - Word(0x1E50));
+            int pose = Image(0xEA8);
+            Assert.Equal((168, 158), Position(0xEA8));
+            Assert.Equal(pose == 33 ? (123, 167) : (127, 161), Position(0xBA8));
+            var (x, y) = Position(0x1428);
+            var pixels = variants[(pose, Image(0xBA8), Image(0x1428), x, y)];
+            using var bitmap = new System.Drawing.Bitmap(Path.Combine(folder, $"native-{display}.png"));
+            for (int i = 0; i < pixels.Length; i += 5)
+            {
+                var color = bitmap.GetPixel(pixels[i], pixels[i + 1]);
+                if (color.R >> 3 != pixels[i + 2] || color.G >> 3 != pixels[i + 3] || color.B >> 3 != pixels[i + 4])
+                    Assert.Fail($"Grip display {display} differs at ({pixels[i]}, {pixels[i + 1]}).");
+            }
+        }
     }
 
     private static void CheckBeeBladerRightEdge(CameraProbeEngine engine, BeeBlader ship)

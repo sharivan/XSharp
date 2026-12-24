@@ -53,6 +53,40 @@ The two cleanup updates explain the difference from 445 live text samples.
   $88:A6C5 uses images 12 through 17, including the beam silhouettes.
   The NPC, player and portraits all reuse existing project art.
 
+## Captive player, armor and discharge
+
+In US 1.1, assembly $66 uses table $8D:9C47. Image 4 at $90:A1E7
+includes the 16 × 16 head part at (-7,-20) before horizontal mirroring.
+The grip cell of the supplied player sheet has two pairs of blue helmet
+highlights that differ from the displayed frame. In the 19 × 42 crop
+the pair at (5,1) needs palette index 5 instead of 4 and (4,2) needs 7
+instead of 8. Only that cached indexed texture is adjusted at load. The
+source PNG, other poses, and the shared player palette are unchanged.
+
+The first displayed grip at 977 still uses the kneeling pose. At 978 the
+body switches to image 4. At 983 the passenger changes from image 33 to
+32. On both position changes the electric effect still uses the preceding
+attachment point for one update. The correct overlap draws X first, then
+the pilot and chassis, then the eleven pieces of the discharge. The gold
+differences in the [single-passenger check](vile-poses.md) at 977 and 985
+are covered by those pieces. Keep the existing draw order.
+
+With XSHARP_TEST_GRAPHICS_HOST set to the Sandbox directory, run
+`IntroGripComposesPlayerArmorAndShockInSlotOrder` in XSharp.Render.Tests.
+The muted Direct3D 11 and OpenGL hosts use an actual attached projectile,
+the rescue cell and the passenger render path. The test sets poses and
+positions to isolate the render passes. It hashes screen x, y, R5, G5, B5
+in scanline order for the opaque output. The eight reference combinations
+come from normal-speed displays 977, 978, 979, 981, 983, 984, 985 and 987.
+
+With XSHARP_TEST_X1_INTRO_VIDEO also set, the test identifies the
+combination from the previous WRAM sample for each display from 977 to
+1536 inclusive. Each backend reuses its eight readbacks for the 560
+displays (1,783,274 opaque pixel comparisons). The rescue projectile
+enters the silhouette at 1537. The test excludes that later overlap and
+does not compare the background. The Direct3D 9 tests verify the indexed
+texture and source rectangles separately.
+
 ## Reproduction and limits
 
 Run `tools/XSharp.X1MovieParity` with `--intro-transfers <capture-root>
@@ -73,8 +107,8 @@ compared fields.
 | Player exit pose | 202 / 202 |
 
 The movie checks animation selection and timing. The pixel tests cover
-the dialogue surface and specific art regions. Occluded parts of sprites,
-final GPU composition and unrelated entities are outside the pixel
-claim. See [stun and rescue shots](rescue-shot.md) for projectile checks.
+the dialogue surface, the isolated grip composition above and specific
+art regions. Full-frame output and unrelated entities are outside the
+pixel claim. See [stun and rescue shots](rescue-shot.md) for projectile checks.
 This is a partial regression and does not qualify the movie for the
 whole-scene registry.

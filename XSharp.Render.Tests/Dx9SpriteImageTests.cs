@@ -158,6 +158,34 @@ public sealed class Dx9SpriteImageTests
         });
     }
 
+    [Fact]
+    public void IntroGripMatchesNativeHelmetHighlights()
+    {
+        WithDevice((engine, device) =>
+        {
+            var colors = XSharp.Engine.Entities.Player.PALETTE;
+            using var texture = new DX9Texture(device, 256, 1, 1, Usage.None, XSharp.Graphics.Format.A8R8G8B8, Pool.Managed);
+            using var palette = engine.NewPalette(texture, colors.Length);
+            for (int i = 0; i < colors.Length; ++i)
+                palette.SetColor(texture, i, colors[i]);
+            using var sheet = engine.NewSheet();
+            sheet.CurrentPalette = palette;
+            sheet.CurrentTexture = engine.CreateImageTextureFromAsset("Sprites.X.ArmorAtlas.png");
+            IntroPortraitArt.AddPlayerFrames(sheet);
+            sheet.ReleaseCurrentTexture();
+            var grip = sheet.GetFrameSequence("Rescue")[4].Texture;
+            var data = grip.LockRectangle();
+            try
+            {
+                Assert.Equal(5, Marshal.ReadByte(data.DataPointer + data.Pitch + 5));
+                Assert.Equal(5, Marshal.ReadByte(data.DataPointer + data.Pitch + 6));
+                Assert.Equal(7, Marshal.ReadByte(data.DataPointer + data.Pitch * 2 + 4));
+                Assert.Equal(7, Marshal.ReadByte(data.DataPointer + data.Pitch * 2 + 5));
+            }
+            finally { grip.UnlockRectangle(); }
+        });
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -190,7 +218,15 @@ public sealed class Dx9SpriteImageTests
                 Check(frames[3], (220, 80, 57, 38));
                 Check(frames[4], (159, 144, 34, 40));
                 Check(frames[5], (199, 129, 25, 54));
-                Check(sheet.GetFrameSequence("Blast")[0], (239, 286, 38, 12));
+                var blast = sheet.GetFrameSequence("Blast");
+                Assert.Equal(7, blast.Count);
+                Check(blast[0], (66, 285, 16, 14));
+                Check(blast[1], (88, 280, 24, 24));
+                Check(blast[2], (118, 286, 28, 12));
+                Check(blast[3], (152, 288, 32, 8));
+                Check(blast[4], (193, 281, 40, 19));
+                Check(blast[5], (239, 286, 38, 12));
+                Check(blast[6], (283, 281, 36, 22));
                 return;
             }
             RoadAttackerPassenger.AddFrames(sheet);
@@ -214,9 +250,15 @@ public sealed class Dx9SpriteImageTests
             for (int i = 0; i < crops.Length; i++)
                 Check(poses[i], crops[i]);
             var stun = sheet.GetFrameSequence("Stun");
-            Assert.Equal(4, stun.Count);
-            Check(stun[0], (413, 987, 16, 15));
-            Check(stun[2], (432, 988, 13, 13));
+            Assert.Equal(2, stun.Count);
+            Check(sheet.GetFrameSequence("Muzzle")[0], (413, 987, 16, 15));
+            Check(stun[0], (432, 988, 13, 13));
+            Check(stun[1], (449, 990, 9, 9));
+            var shock = sheet.GetFrameSequence("Shock");
+            Assert.Equal(3, shock.Count);
+            Check(shock[0], (414, 1008, 8, 8));
+            Check(shock[1], (434, 1008, 8, 8));
+            Check(shock[2], (424, 1008, 8, 8));
 
             void Check(SpriteSheet.Frame frame, (int X, int Y, int Width, int Height) crop)
             {
@@ -231,7 +273,9 @@ public sealed class Dx9SpriteImageTests
                     {
                         var pixel = bitmap.GetPixel(left + x, top + y);
                         int index = Marshal.ReadByte(data.DataPointer + y * data.Pitch + x);
-                        Assert.Equal(pixel == background ? Color.Transparent : Color.FromBgra(pixel.ToArgb()), colors[index]);
+                        // The three shock cells have their own dark blue backdrop.
+                        bool key = pixel == background || !support && top == 1008 && pixel.ToArgb() == unchecked((int)0xFF384058);
+                        Assert.Equal(key ? Color.Transparent : Color.FromBgra(pixel.ToArgb()), colors[index]);
                     }
                 }
                 finally { frame.Texture.UnlockRectangle(); }
