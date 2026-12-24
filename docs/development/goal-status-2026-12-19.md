@@ -1,5 +1,8 @@
 # XSharp progress and handoff, 2026-12-19
 
+See the [December 24 handoff](goal-status-2026-12-24.md) for the newer
+weapon inventory, boss routes, Intro replay and remaining work.
+
 **Implementation paused.** Runtime checkpoint [349fe82c](../../XSharp.Bosses.X3/BlastHornet.cs).
 The next integration is Gravity Beetle in X3/03. The X1 Intro remains on hold.
 This report updates the [December 11 audit](goal-status-2026-12-11.md).

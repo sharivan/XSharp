@@ -1,5 +1,9 @@
 # X1 Intro investigation paused for enemy controller work
 
+See the [December 24 resume notes](../../development/goal-status-2026-12-24.md)
+for the latest dialogue, shot and animation checks. This earlier report
+preserves the original investigation and outstanding independent starts.
+
 This is a review of the seven recorded segments, from the first highway
 screen through the password screen. The [index](README.md) links the
 individual investigations, references and the reproduction commands.
