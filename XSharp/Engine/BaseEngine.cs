@@ -2723,6 +2723,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     private string customLevelPath;
     private ushort customCheckpoint;
 
+    internal void RestoreInventoryPalette(LevelPaletteSnapshot snapshot) =>
+        customLevel?.RestoreInventoryPalette(this, snapshot);
+
     private void SetPackageResources(LevelResourceState state)
     {
         if (state == CurrentResourceState)

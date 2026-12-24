@@ -504,6 +504,29 @@ internal sealed class JsonLevelLoader
             throw new System.IO.InvalidDataException($"Unknown level resource state {state.Key}.");
         if (paletteWeapon != null && engine.HasStageWeapon(paletteWeapon))
             layers = alternateGraphics[layers];
+        BindGraphics(engine, layers);
+    }
+
+    internal void RestoreInventoryPalette(BaseEngine engine, LevelPaletteSnapshot snapshot)
+    {
+        // A grant or removal can precede the next graphics selection. Rebind
+        // only a complete pair belonging to this same resource state.
+        if (paletteWeapon == null || !graphics.TryGetValue(engine.CurrentResourceState, out var primary))
+            return;
+        foreach (var layers in new[] { primary, alternateGraphics[primary] })
+        {
+            var foreground = layers.FirstOrDefault(layer => layer.Name == "ForegroundLayout")?.Palette;
+            var background = layers.FirstOrDefault(layer => layer.Name == "BackgroundLayout")?.Palette;
+            if (!snapshot.Matches(foreground, background)) continue;
+
+            snapshot.Check(engine, foreground, background);
+            BindGraphics(engine, layers);
+            return;
+        }
+    }
+
+    private void BindGraphics(BaseEngine engine, PreparedLayer[] layers)
+    {
         if (layers == activeGraphics)
             return;
 

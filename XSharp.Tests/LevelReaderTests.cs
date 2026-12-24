@@ -140,6 +140,83 @@ public class LevelReaderTests : IDisposable
     }
 
     [Theory]
+    [InlineData(4, "shotgun_ice", false, false)]
+    [InlineData(4, "shotgun_ice", true, true)]
+    [InlineData(6, "storm_tornado", true, false)]
+    [InlineData(6, "storm_tornado", false, true)]
+    public void PendingInventoryPaletteChangeRestoresVisibleBanksUntilNextSelection(
+        int stage, string weapon, bool initiallyOwned, bool rebuildGraphics)
+    {
+        string path = ImportedResourceLevels().Select(row => (string)row[0])
+            .Single(file => file.EndsWith(Path.Combine("X1", $"{stage:00}.xlevel")));
+        var package = LevelPackage.Read(path);
+        var level = LevelDefinition.FromFile(path, StageVariant.Automatic);
+        var manager = new LevelTestGameManager(level);
+        var host = engine.Object;
+        var loader = new JsonLevelLoader(package.ForResources(package.DefaultResources), package);
+        SetField("customLevel", loader);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.Entities))!.SetValue(host, new XSharp.Engine.Entities.EntityFactory());
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(host, manager);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentStage))!.SetValue(host, (ushort)stage);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentLevelDefinition))!.SetValue(host, level);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentResourceState))!.SetValue(host, package.DefaultResources);
+        if (initiallyOwned) manager.Context.WeaponEnergy[weapon] = 0;
+        loader.ApplyGraphics(host);
+        var savedFront = host.ForegroundPalette;
+        var savedBack = host.BackgroundPalette;
+        var frontColor = new Color(13, 57, 95, 255);
+        var backColor = new Color(81, 43, 219, 255);
+        savedFront.SetColors(250, [frontColor]);
+        savedBack.SetColors(251, [backColor]);
+
+        // A grant or removal changes the inventory immediately. The screen
+        // still uses the old banks until the next graphics selection.
+        if (initiallyOwned) manager.Context.WeaponEnergy.Remove(weapon);
+        else manager.Context.WeaponEnergy[weapon] = 0;
+        var snapshot = LevelPaletteSnapshot.Read(LevelPaletteSnapshot.Capture(host).Serialize());
+        savedFront.SetColors(250, [Color.Blue]);
+        savedBack.SetColors(251, [Color.Yellow]);
+        if (rebuildGraphics) loader.ApplyGraphics(host);
+        else loader.RefreshInventoryPalette(host);
+        var nextFront = host.ForegroundPalette;
+        var nextBack = host.BackgroundPalette;
+        Assert.NotSame(savedFront, nextFront);
+        var nextFrontColor = nextFront.GetColor(250);
+        var nextBackColor = nextBack.GetColor(251);
+        int allocated = textures.Count;
+
+        // A corrupt or mixed pair must not even change the active bindings.
+        foreach (var invalid in new[]
+        {
+            snapshot with { Background = snapshot.Background with { Colors = [0] } },
+            snapshot with { Background = snapshot.Background with { Name = nextBack.Name } },
+            snapshot with { Background = null },
+            snapshot with { Foreground = null }
+        })
+        {
+            Assert.Throws<InvalidDataException>(() => invalid.Apply(host));
+            Assert.Same(nextFront, host.ForegroundPalette);
+            Assert.Same(nextBack, host.BackgroundPalette);
+            Assert.Equal(nextFrontColor, nextFront.GetColor(250));
+            Assert.Equal(nextBackColor, nextBack.GetColor(251));
+        }
+
+        snapshot.Apply(host);
+        Assert.Same(savedFront, host.ForegroundPalette);
+        Assert.Same(savedBack, host.BackgroundPalette);
+        Assert.Equal(frontColor, host.ForegroundPalette.GetColor(250));
+        Assert.Equal(backColor, host.BackgroundPalette.GetColor(251));
+        Assert.Equal(!initiallyOwned, host.HasStageWeapon(weapon));
+
+        loader.RefreshInventoryPalette(host);
+        Assert.Same(nextFront, host.ForegroundPalette);
+        Assert.Same(nextBack, host.BackgroundPalette);
+        Assert.Equal(nextFrontColor, nextFront.GetColor(250));
+        Assert.Equal(nextBackColor, nextBack.GetColor(251));
+        Assert.Equal(allocated, textures.Count);
+    }
+
+    [Theory]
     [InlineData("X1", 2, 1, "homing_torpedo", StageVariant.OctopusDefeated)]
     [InlineData("X1", 4, 8, "shotgun_ice", StageVariant.PenguinDefeated)]
     [InlineData("X1", 6, 5, "storm_tornado", StageVariant.EagleDefeated)]

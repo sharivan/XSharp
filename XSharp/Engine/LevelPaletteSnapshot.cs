@@ -58,10 +58,28 @@ internal sealed record LevelPaletteSnapshot(LevelPaletteSnapshot.Bank Foreground
         return foreground == null && background == null ? null : new(foreground, background);
     }
 
+    internal bool Matches(Palette foreground, Palette background)
+    {
+        if (ReferenceEquals(foreground, background)) background = null;
+        return SameBank(Foreground, foreground) && SameBank(Background, background);
+
+        static bool SameBank(Bank bank, Palette palette) =>
+            bank == null ? palette?.Texture == null : palette?.Texture != null && bank.Name == palette.Name;
+    }
+
+    internal void Check(BaseEngine engine, Palette foreground, Palette background)
+    {
+        if (!Matches(foreground, background))
+            throw new InvalidDataException("Level palette pair does not match the active resource state.");
+        Foreground?.Check(engine, foreground);
+        Background?.Check(engine, background);
+    }
+
     internal void Apply(BaseEngine engine)
     {
-        Foreground?.Check(engine, engine.ForegroundPalette);
-        Background?.Check(engine, engine.BackgroundPalette);
+        if (!Matches(engine.ForegroundPalette, engine.BackgroundPalette))
+            engine.RestoreInventoryPalette(this);
+        Check(engine, engine.ForegroundPalette, engine.BackgroundPalette);
         Foreground?.Apply(engine, engine.ForegroundPalette, false);
         Background?.Apply(engine, engine.BackgroundPalette, true);
     }
