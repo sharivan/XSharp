@@ -5,7 +5,7 @@
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
   "historicalReceiptCount": 102,
   "managedTestProjectCount": 9,
-  "managedTestFileCount": 1004,
+  "managedTestFileCount": 1011,
   "records": [
     {
       "artifact": "docs/audio-extractor-validation.json",
@@ -1040,7 +1040,7 @@
     },
     {
       "project": "XSharp.Tests/XSharp.Tests.csproj",
-      "testFileCount": 884
+      "testFileCount": 891
     }
   ],
   "managedTestFiles": [
@@ -1191,6 +1191,7 @@
     "XSharp.Tests/AuthoredBossDoorVisibilityTests.cs",
     "XSharp.Tests/AxeMaxNativeCycleTests.cs",
     "XSharp.Tests/AxeMaxNativeSoundTests.cs",
+    "XSharp.Tests/AxeMaxProjectileSlotTests.cs",
     "XSharp.Tests/BackgroundFollowTests.cs",
     "XSharp.Tests/BallDeVouxIntegrationTests.cs",
     "XSharp.Tests/BallDeVouxMotionTests.cs",
@@ -1615,6 +1616,7 @@
     "XSharp.Tests/X1CompressorReviewTests.cs",
     "XSharp.Tests/X1CragManReviewTests.cs",
     "XSharp.Tests/X1CreeperReviewTests.cs",
+    "XSharp.Tests/X1DashPresentationEffectsTests.cs",
     "XSharp.Tests/X1DeathRogumerCannonReviewTests.cs",
     "XSharp.Tests/X1DodgeBlasterReviewTests.cs",
     "XSharp.Tests/X1DropImportTests.cs",
@@ -1643,6 +1645,7 @@
     "XSharp.Tests/X1HorizontalCameraTests.cs",
     "XSharp.Tests/X1HotarionControlTests.cs",
     "XSharp.Tests/X1HotarionReviewTests.cs",
+    "XSharp.Tests/X1HoverPlatformTests.cs",
     "XSharp.Tests/X1HurtPulseTests.cs",
     "XSharp.Tests/X1IcelessLadderTests.cs",
     "XSharp.Tests/X1IglooSpawnerControlTests.cs",
@@ -1680,6 +1683,7 @@
     "XSharp.Tests/X1PauseMenuTests.cs",
     "XSharp.Tests/X1PenguinCaveTests.cs",
     "XSharp.Tests/X1PenguinGroundContactTests.cs",
+    "XSharp.Tests/X1PlacedHeartTankTests.cs",
     "XSharp.Tests/X1PlacementTests.cs",
     "XSharp.Tests/X1PlantyReviewTests.cs",
     "XSharp.Tests/X1PlayerAirPresentationTests.cs",
@@ -1694,6 +1698,7 @@
     "XSharp.Tests/X1RecoveryTimingTests.cs",
     "XSharp.Tests/X1ReserveBankTests.cs",
     "XSharp.Tests/X1RollingGabyoallReviewTests.cs",
+    "XSharp.Tests/X1SavedPlacementTests.cs",
     "XSharp.Tests/X1ScrapReviewTests.cs",
     "XSharp.Tests/X1ScrapRoboReviewTests.cs",
     "XSharp.Tests/X1SeaAttackerControlTests.cs",
@@ -1781,6 +1786,7 @@
     "XSharp.Tests/X2GigaWindowTests.cs",
     "XSharp.Tests/X2GraphicsDecodeCpuTaskTests.cs",
     "XSharp.Tests/X2GraphicsDecodeTaskTests.cs",
+    "XSharp.Tests/X2GreenhousePlatformTests.cs",
     "XSharp.Tests/X2HangedReploidReviewTests.cs",
     "XSharp.Tests/X2HeartTankTimingTests.cs",
     "XSharp.Tests/X2HorizontalCameraTests.cs",
@@ -1972,6 +1978,7 @@
     "XSharp.Tests/X3HyperChipOverlayTests.cs",
     "XSharp.Tests/X3HyperChipWorldTests.cs",
     "XSharp.Tests/X3IceDeVouxReviewTests.cs",
+    "XSharp.Tests/X3IntroPulseTests.cs",
     "XSharp.Tests/X3IwanDeVouxReviewTests.cs",
     "XSharp.Tests/X3LegacyBodyTests.cs",
     "XSharp.Tests/X3LegacyRideArmorStationTests.cs",
