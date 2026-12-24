@@ -59,7 +59,7 @@ public class LogicalRelay : LogicalEntity
     [Input]
     public void CancelPending()
     {
-        Engine.EntityOutputs.CancelEvents(this);
+        Engine.Stage.CancelCallerEvents(this);
         waitingForRefire = false;
     }
 

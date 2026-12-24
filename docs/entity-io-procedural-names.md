@@ -117,8 +117,11 @@ the SDK's action-list removal before its subsequent `GetMaxDelay` call. With
 discard those actions. The private SDK rearm input is exposed as `EnableRefire`.
 
 `CancelPending` uses `EntityOutputSystem.CancelEvents(caller)` to cancel all queued
-events emitted by that exact entity lifetime, including its rearm input. It
-immediately clears the wait flag. It does not cancel another relay with the same
+events emitted by that exact entity lifetime, including its rearm input.
+After a transfer, the rearm input follows the relay while the public actions
+retain the original layout clock. Cancellation visits the gameplay queue
+and every menu queue, including inactive layouts, and immediately clears
+the wait flag. It does not cancel another relay with the same
 targetname, or a replacement using the same entity slot, and does not replenish
 consumed output counts. The queue's authored delay bound remains one day; queued
 internal rearming permits the small extra margin beyond that bound.

@@ -101,6 +101,16 @@ public sealed partial class Stage
         layouts.Add(name, layout);
         return layout;
     }
+    internal void CancelCallerEvents(Entity caller)
+    {
+        // Public actions keep the clock they were submitted to, even after
+        // the caller and its private rearm input have moved to another layout.
+        engine.LevelOutputs.CancelEvents(caller);
+        foreach (var layout in layouts.Values)
+            if (layout is MenuLayout menu)
+                menu.Outputs.CancelEvents(caller);
+    }
+
     internal void AdvanceInterfaces(Keys keys)
     {
         BindGameplay();

@@ -236,6 +236,79 @@ public partial class LadderGapPhysicsTests
         Assert.False(relay.WaitingForRefire);
     }
 
+    [Fact]
+    public void LogicalControllerLifetimeCancelPendingAfterTransferVisitsInactiveMenuQueues()
+    {
+        PrepareMenuHost();
+        var relay = OutputEntity<LogicalRelay>("relay");
+        var sink = OutputEntity<MathCounter>("sink");
+        var first = engine.Stage.CreateLayout("first");
+        var second = engine.Stage.CreateLayout("second");
+        first.Attach(relay);
+        first.Attach(sink);
+        var io = first.Outputs;
+        io.Configure([new(Guid.NewGuid(), "relay", "OnTrigger", "sink", "Add", "1", 0.1)]);
+        io.Bind();
+        io.FireTextInput("relay", "Trigger");
+        Assert.Equal(2, io.PendingCount);
+
+        first.Active = false;
+        second.Attach(relay);
+        io.Bind();
+        Assert.Equal(1, io.PendingCount);
+        Assert.Equal(1, second.Outputs.PendingCount);
+        second.Outputs.FireTextInput("relay", "CancelPending");
+        Assert.False(relay.WaitingForRefire);
+        Assert.Equal(0, io.PendingCount);
+        Assert.Equal(0, second.Outputs.PendingCount);
+        first.Active = true;
+        for (int i = 0; i < 8; i++) first.Advance(Keys.NONE);
+        Assert.Equal(0f, sink.Value);
+    }
+
+    [Fact]
+    public void LogicalControllerLifetimeCancelPendingAfterTransferPreservesTheOtherRelayWithTheSameName()
+    {
+        PrepareMenuHost();
+        var moved = OutputEntity<LogicalRelay>("relay");
+        var other = OutputEntity<LogicalRelay>("relay");
+        var sink = OutputEntity<MathCounter>("sink");
+        var io = engine.LevelOutputs;
+        var callers = new List<Entity>();
+        sink.OutValue += (_, _) => callers.Add(io.CurrentContext.Caller);
+        io.Configure([new(Guid.NewGuid(), "relay", "OnTrigger", "sink", "Add", "1", 0.1)]);
+        io.Bind();
+        engine.spawnedEntities.Remove(moved);
+        OutputFrame(900);
+        moved.Trigger();
+        other.Trigger();
+        Assert.Equal(4, io.PendingCount);
+
+        OutputFrame(902);
+        var menu = engine.Stage.CreateLayout("controls");
+        menu.Active = true;
+        menu.Attach(moved);
+        io.Bind();
+        // Both public actions stay on the gameplay clock. Only the moved relay's rearm follows it.
+        Assert.Equal(3, io.PendingCount);
+        Assert.Equal(1, menu.Outputs.PendingCount);
+        menu.Outputs.FireTextInput("relay", "CancelPending");
+        Assert.False(moved.WaitingForRefire);
+        Assert.True(other.WaitingForRefire);
+        Assert.Equal(0, menu.Outputs.PendingCount);
+        Assert.Equal(2, io.PendingCount);
+
+        OutputFrame(906);
+        io.Drain();
+        Assert.Equal(1f, sink.Value);
+        Assert.Same(other, Assert.Single(callers));
+        Assert.True(other.WaitingForRefire);
+        OutputFrame(907);
+        io.Drain();
+        Assert.False(other.WaitingForRefire);
+        Assert.Equal(0, io.PendingCount);
+    }
+
     [Theory]
     [InlineData(0, 0, false)]
     [InlineData(0.1, 6, false)]
