@@ -115,34 +115,58 @@ cleanup at `03:C512` during play remain unconfirmed.
 
 ## 0D Intro fixed color and the separate type 0 event 08
 
-`39:BAD9` initializes after duplicate suppression. The reviewed loop at
-`39:BB13` has no further coordinate threshold. Every eight updates it changes
-`00CC` by the signed step in the controller. The rising phase clamps to 11
-and reverses when the result reaches 12. With `1F53` clear, a falling value
-below 4 resets to 5 and starts rising again. With `1F53` nonzero, the falling
-phase continues to zero and selects cleanup at `39:BB00`. `39:BB56` copies
-the level to `00CD` and half the level to `00CB`.
-
 Stage 00 has two distinct type 0 records at (6136,679). Index 75 is ID 08
 at `3C:D0A1`. Index 76 is ID 07 at `3C:D0A8`. For 08 the dispatcher at
 `00:DB04` indexes `00:F49B` and reaches `00:F4F0` then `01:E439`.
-`01:E463` selects state `0E`. Its handler at `01:E5BF` checks camera X
-against `1400` (5120 pixels) and `01:E5CD` writes 1 to `1F53` at or above
-the threshold. This establishes a source of the byte tested at `39:BB37`.
-The exact first observed pulse and the order of admissions on each approach
-still require a trace.
+`01:E463` selects state `0E` on the first dispatch. From the next dispatch,
+`01:E5BF` checks the integer camera left against `1400` (5120 pixels).
+At or above the threshold `01:E5CD` writes 1 to `1F53` and the actor exits
+through `02:D928`. After each nonterminal dispatch, including initialization,
+`02:D58A` requires camera left in [5817,6201) and top in [392,744) for this
+placement. Leaving that region retires the actor through `02:D917`.
 
-The package contains one `boss_door` at the shared position, corresponding
-to ID 07 in [MMXCoreLoader.cs](../../ROMExporter/MegaEDX/MMXCoreLoader.cs).
-There is no separate 08 controller or 0D actor. The existing
-`env_parallax_plane` implements event 10. Connecting the pulse to a door
-output would assume timing that the shared coordinates alone cannot prove.
+[MMXCoreLoader.cs](../../ROMExporter/MegaEDX/MMXCoreLoader.cs) emits
+`logic_x3_intro_signal` before `boss_door` at the shared position. It emits
+`env_x3_intro_pulse` at (6272,640) before the scroll trigger at (6272,672).
+With bounded slots, the signal uses a 48-byte stage object from `1518` and
+the pulse uses a 16-byte controller from `1D18`. The
+[two controllers](../../XSharp/Engine/Entities/Logical/X3IntroPulse.cs)
+keep the signal on the pulse placement, even when it has yet to enter the
+camera band. Neither the door nor the separate event 10 parallax plane
+supplies this signal.
+
+`39:BAD9` checks for duplicates and initializes the countdown to eight.
+The loop at `39:BB13` has no further coordinate threshold. Every eight
+updates it adds a signed step to `00CC`. At 12 it clamps to 11 and reverses.
+With `1F53` clear, a falling value below 4 resets to 5 and starts rising
+again. With `1F53` set, the controller counts down to zero. The table counts
+updates from initialization and assumes the signal arrives before update 160.
+
+| Update | Fixed color (R,G,B) | Action |
+| --- | --- | --- |
+| 0–7 | (0,0,0) | Initialize and wait |
+| 8 | (0,1,1) | First change |
+| 88–103 | (5,11,11) | Hold the peak across the reversal |
+| 152 | (2,4,4) | Last common falling sample |
+| 160 | (1,3,3) | Continue fading with the signal |
+| 184 | (0,0,1) | `39:BB41` selects cleanup before `39:BB56` can copy zero to blue |
+| 185 | (0,0,0) | `39:BB00` clears the registers and rearms the placement |
+
+`08:80FF` and `08:8104` send `00C9=01` and `00CA=83` to CGWSEL and
+CGADSUB. `08:8118`, `08:811F` and `08:8126` send `00CB..00CD` to COLDATA.
+Ordinary samples use (level / 2 rounded down, level, level).
+[HighwayLighting.cs](../../XSharp/Engine/HighwayLighting.cs) subtracts these
+five-bit components from BG1 and BG2 without halving the result. The private
+render palettes leave the source palettes, OBJ, BG3 and backdrop unchanged.
+[Intro tests](../../XSharp.Tests/X3IntroPulseTests.cs) cover export order,
+admission, camera thresholds, timing and channel values.
 
 ## Verification boundary
 
 [LevelEntityLoader.cs](../../XSharp/Engine/IO/LevelEntityLoader.cs) retains
-special handling for selected native records. Its native event pass does not
-supply the missing 05, 09, 0D or type 0 ID 08 behaviors. The stored records
-permit future export work. DMA timing, rendered colors, live traversal
-and import of an in-progress snowfall from a native movie remain unverified.
+special handling for selected native records. Packages exported before the
+intro controllers were added need a fresh stage 00 export to include them.
+Events 05 and 09 still lack equivalent controllers. DMA timing, rendered
+colors, live traversal, the first observed pulse on each approach and import
+of an in-progress snowfall from a native movie remain unverified.
 The inventory's pending semantic review flags remain unchanged.

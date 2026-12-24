@@ -503,6 +503,14 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
                                 writer.AddEntity("boss_door", props);
                                 break;
 
+                            case 0x08 when Type == 2 && Level == 0:
+                                // $01:E5BF signals the pulse independently of the door at this position.
+                                props.SpawnOnNear = true;
+                                props.SpawnOnCameraColumn = true;
+                                props.Respawnable = false;
+                                writer.AddEntity("logic_x3_intro_signal", props);
+                                break;
+
                             case 0x09 when Type == 0 && Level == 0:
                                 ExportHighwayCollapse(new Vector(info.xpos, info.ypos), info.eventSubId);
                                 break;
@@ -592,6 +600,15 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
                             case 0x03 when Type == 2 && Level == 2:
                                 // Preserve order against camera locks in the same column.
                                 AddSnowfall(new Vector(info.xpos, info.ypos));
+                                break;
+
+                            case 0x0D when Type == 2 && Level == 0:
+                                // $39:BACE competes with the following scroll marker for a small slot.
+                                props.origin = new Vector(info.xpos, info.ypos);
+                                props.SpawnOnNear = true;
+                                props.SpawnOnCameraColumn = true;
+                                props.Respawnable = false;
+                                writer.AddEntity("env_x3_intro_pulse", props);
                                 break;
 
                             case 0x21 when Type == 0 && Level == 6:

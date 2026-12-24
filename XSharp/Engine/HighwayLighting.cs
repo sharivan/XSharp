@@ -17,8 +17,9 @@ public abstract partial class BaseEngine
     private HighwayPalette escapeForeground, escapeBackground;
     private HighwayLight highwayLight;
     private PowerPlantLight[] plantLights = [];
+    private X3IntroPulse[] introPulses = [];
     internal ReadOnlySpan<PowerPlantLight> PowerPlantLights => plantLights;
-    private HighwayPalette plantForeground, plantBackground;
+    private HighwayPalette tileForeground, tileBackground;
     private HighwayPalette[] highwayPalettes;
     private int? highwayIntensity;
     internal Palette RenderForegroundPalette { get; private set; }
@@ -36,12 +37,14 @@ public abstract partial class BaseEngine
         }
         highwayLight = Entities.OfType<HighwayLight>().FirstOrDefault(light => !IsInterfaceEntity(light));
         plantLights = Entities.OfType<PowerPlantLight>().Where(light => !IsInterfaceEntity(light)).ToArray();
-        if (plantLights.Length != 0)
+        if (CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && CurrentStage == 0)
+            introPulses = Entities.OfType<X3IntroPulse>().Where(pulse => !IsInterfaceEntity(pulse)).ToArray();
+        if (plantLights.Length != 0 || introPulses.Length != 0)
         {
             HighwayPalette CreateLightPalette(string name) => new(CreatePalette(
                 CreateEmptyTexture(256, 1, Format.A8R8G8B8), -1, name, 256), neutral: true);
-            plantForeground = CreateLightPalette("Power plant foreground");
-            plantBackground = CreateLightPalette("Power plant background");
+            tileForeground = CreateLightPalette("Tile light foreground");
+            tileBackground = CreateLightPalette("Tile light background");
         }
         if (highwayLight == null)
             return;
@@ -61,9 +64,10 @@ public abstract partial class BaseEngine
         escapeBackground?.Target.Dispose();
         escapeForeground = escapeBackground = null;
         plantLights = [];
-        plantForeground?.Target.Dispose();
-        plantBackground?.Target.Dispose();
-        plantForeground = plantBackground = null;
+        introPulses = [];
+        tileForeground?.Target.Dispose();
+        tileBackground?.Target.Dispose();
+        tileForeground = tileBackground = null;
         highwayLight = null;
         if (highwayPalettes == null)
             return;
@@ -87,8 +91,17 @@ public abstract partial class BaseEngine
         {
             int amount = light.Subtraction;
             if (amount == 0) continue;
-            if (ForegroundPalette != null) RenderForegroundPalette = plantForeground.Apply(ForegroundPalette, amount);
-            if (BackgroundPalette != null) RenderBackgroundPalette = plantBackground.Apply(BackgroundPalette, amount);
+            if (ForegroundPalette != null) RenderForegroundPalette = tileForeground.Apply(ForegroundPalette, amount);
+            if (BackgroundPalette != null) RenderBackgroundPalette = tileBackground.Apply(BackgroundPalette, amount);
+            break;
+        }
+        // X3 $08:8104 writes CGADSUB $83. Only BG1 and BG2 subtract the fixed color.
+        foreach (var pulse in introPulses)
+        {
+            var amount = pulse.Subtraction;
+            if (amount == default) continue;
+            if (ForegroundPalette != null) RenderForegroundPalette = tileForeground.Apply(ForegroundPalette, amount);
+            if (BackgroundPalette != null) RenderBackgroundPalette = tileBackground.Apply(BackgroundPalette, amount);
             break;
         }
         if (highwayLight is not { Enabled: true, Alive: true, MarkedToRemove: false } || IsInterfaceEntity(highwayLight))
@@ -118,11 +131,14 @@ public abstract partial class BaseEngine
         private readonly Color[] original = new Color[256];
         private Palette source;
         private long revision;
-        private int intensity;
+        private (int Red, int Green, int Blue) intensity;
 
-        internal Palette Apply(Palette palette, int level)
+        internal Palette Apply(Palette palette, int level) =>
+            Apply(palette, (level, level, neutral ? level : level >> 1));
+
+        internal Palette Apply(Palette palette, (int Red, int Green, int Blue) amount)
         {
-            if (level == 0)
+            if (amount == default)
                 return palette;
 
             if (source != palette || revision != palette.ContentRevision)
@@ -132,29 +148,29 @@ public abstract partial class BaseEngine
                 original.AsSpan(length).Clear();
                 source = palette;
                 revision = palette.ContentRevision;
-                intensity = 0;
+                intensity = default;
             }
-            if (level == intensity)
+            if (amount == intensity)
                 return Target;
 
             Span<Color> colors = stackalloc Color[256];
             if (escape != null)
             {
                 original.CopyTo(colors);
-                escape.Tint(colors, level);
+                escape.Tint(colors, amount.Red);
             }
             else for (int i = 0; i < colors.Length; i++)
             {
                 var color = original[i];
                 if (color.A != 0)
                 {
-                    uint rgb = SnesTileRenderer.SubtractFixedColor((uint)color.ToBgra(), level, level, neutral ? level : level >> 1);
+                    uint rgb = SnesTileRenderer.SubtractFixedColor((uint)color.ToBgra(), amount.Red, amount.Green, amount.Blue);
                     color = Color.FromBgra((rgb & 0xFFFFFF) | ((uint)color.A << 24));
                 }
                 colors[i] = color;
             }
             Target.SetColors(0, colors);
-            intensity = level;
+            intensity = amount;
             return Target;
         }
     }
