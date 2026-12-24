@@ -9,7 +9,10 @@ public abstract partial class BaseEngine
 {
     private EntityOutputSystem levelOutputSystem;
     private EntityOutputSystem activeEntityOutputSystem;
-    internal EntityOutputSystem LevelOutputs => levelOutputSystem ??= new(this);
+    // Menus share the entity factory. Keep their names and timers out of
+    // gameplay bindings, including targets resolved when a delayed input fires.
+    internal EntityOutputSystem LevelOutputs =>
+        levelOutputSystem ??= new(this, null, entity => !IsInterfaceEntity(entity));
     public EntityOutputSystem EntityOutputs => activeEntityOutputSystem ?? LevelOutputs;
     public MapLoadReason CurrentMapLoadReason => LevelOutputs.LoadReason;
 

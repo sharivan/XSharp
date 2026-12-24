@@ -101,6 +101,65 @@ public partial class LadderGapPhysicsTests
     }
 
     [Fact]
+    public void GameplayOutputsIgnoreMenuTimersWithTheSameName()
+    {
+        PrepareMenuHost();
+        OutputFrame(900);
+        var clock = OutputEntity<LogicalTimer>("clock");
+        var result = OutputEntity<MathCounter>("result");
+        var menu = engine.Stage.CreateLayout("preview");
+        menu.Add<LogicalTimer>(new { TargetName = "clock", Interval = 0 });
+        var preview = menu.Add<MathCounter>(new { TargetName = "preview_result" });
+        menu.Outputs.Configure([new(Guid.NewGuid(), "clock", "OnTimer", "preview_result", "Add", "1")]);
+        menu.Active = true;
+        menu.Advance(Keys.NONE);
+        Assert.Equal(1f, preview.Value);
+
+        var io = engine.LevelOutputs;
+        io.Configure([new(Guid.NewGuid(), "clock", "OnTimer", "result", "Add", "1", 0.1)]);
+        io.Bind();
+        menu.Advance(Keys.NONE);
+        Assert.Equal(2f, preview.Value);
+        Assert.Equal(0, io.PendingCount);
+
+        clock.FireTimer();
+        Assert.Equal(1, io.PendingCount);
+        OutputFrame(906);
+        io.Drain();
+        Assert.Equal(1f, result.Value);
+    }
+
+    [Fact]
+    public void RestoredGameplayOutputsIgnoreMenuTargetsWithTheSameName()
+    {
+        PrepareMenuHost();
+        OutputFrame(900);
+        var clock = OutputEntity<LogicalTimer>("clock");
+        var result = OutputEntity<MathCounter>("result");
+        var io = engine.LevelOutputs;
+        io.Configure([new(Guid.NewGuid(), "clock", "OnTimer", "result", "Add", "1", 0.1)]);
+        io.Bind();
+        clock.FireTimer();
+        var snapshot = io.Capture();
+
+        // The menu target appears after emission, before the restored queue resolves its recipients.
+        var menu = engine.Stage.CreateLayout("preview");
+        var preview = menu.Add<MathCounter>(new { TargetName = "result" });
+        menu.Active = true;
+        menu.Advance(Keys.NONE);
+        io.Restore(snapshot);
+        OutputFrame(905);
+        io.Drain();
+        Assert.Equal(1, io.PendingCount);
+        Assert.Equal(0f, result.Value);
+        OutputFrame(906);
+        io.Drain();
+        Assert.Equal(0, io.PendingCount);
+        Assert.Equal(1f, result.Value);
+        Assert.Equal(0f, preview.Value);
+    }
+
+    [Fact]
     public void RelaySpawnOutputDefersOneLayoutTickInsteadOfWaitingForGameplay()
     {
         PrepareMenuHost(); OutputFrame(900);
