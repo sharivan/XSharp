@@ -211,6 +211,71 @@ public sealed partial class LadderGapPhysicsTests
         }
     }
 
+    private Probe ReserveStrictX1WallDash()
+    {
+        var player = CommandPlayer("x1-strict", OriginalGame.X1);
+        Set("player", engine.Entities.GetReferenceTo<Player>(player));
+        for (int y = 208; y <= 320; y += 16)
+            engine.World.ForegroundLayout.AddMap((240, y), CollisionData.SOLID);
+        // Within the eight-pixel side probe, clear of the headroom sample.
+        player.Origin = (230, 250);
+        player.Fall();
+        player.ClearFloorContact();
+        player.Velocity = (0, 1);
+        Assert.True(engine.CanPlayerDash);
+        Assert.Equal(Direction.RIGHT, player.GetWallJumpDir());
+        player.Tick(Keys.DASH);
+        Assert.Equal(10, (int) player.CommandDashSnapshot.WallRemaining);
+        Assert.False(player.Dashing || player.AirDashing);
+        return player;
+    }
+
+    [Theory]
+    [InlineData(false, 0, true)]
+    [InlineData(false, 3, true)]
+    [InlineData(false, 4, false)]
+    [InlineData(false, 10, false)]
+    [InlineData(true, 0, false)]
+    [InlineData(true, 10, false)]
+    public void StrictX1WallDashRequiresEligibleBootsAndAnUnexpiredReservation(bool switchBoots, int delay, bool dashKick)
+    {
+        var player = ReserveStrictX1WallDash();
+        if (switchBoots)
+            engine.EquipArmor(ArmorParts.Legs, new(OriginalGame.X3, Enhanced: true));
+        Assert.Equal(!switchBoots, engine.CanPlayerDash);
+        for (int i = 0; i < delay; i++)
+            player.Tick(Keys.NONE);
+
+        // Strict X1 prepares the impulse on kick update six, consuming six more ticks.
+        Assert.True(player.CanWallJump);
+        for (int age = 1; age <= 6; age++)
+            player.Tick(Keys.JUMP);
+        Assert.True(player.WallJumping);
+        Assert.Equal(6, player.WallJumpAge);
+        if (switchBoots)
+            Assert.Equal(0, (int)player.CommandDashSnapshot.WallRemaining);
+        Assert.False(player.PressingDash);
+        var speed = dashKick ? player.Physics.DashSpeed : player.Physics.WalkingSpeed;
+        Assert.Equal(new Vector(-speed, -player.Physics.JumpSpeed), player.Velocity);
+        if (delay == 10)
+            Assert.Equal(0, (int) player.CommandDashSnapshot.WallRemaining);
+    }
+
+    [Fact]
+    public void StrictX1WallDashRechecksBootsBeforeThePreparedImpulse()
+    {
+        var player = ReserveStrictX1WallDash();
+        player.Tick(Keys.JUMP);
+        Assert.True(player.WallJumping);
+        Assert.Equal(player.Physics.DashSpeed, player.AirSpeed);
+        engine.EquipArmor(ArmorParts.Legs, new(OriginalGame.X3, Enhanced: true));
+        Assert.False(engine.CanPlayerDash);
+        for (int age = 2; age <= 6; age++)
+            player.Tick(Keys.JUMP);
+        Assert.Equal(6, player.WallJumpAge);
+        Assert.Equal(new Vector(-player.Physics.WalkingSpeed, -player.Physics.JumpSpeed), player.Velocity);
+    }
+
     [Fact]
     public void StrictX1CommandDashAfterLandingConsumesStoredFallSpeed()
     {

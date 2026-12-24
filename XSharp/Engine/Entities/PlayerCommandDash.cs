@@ -55,8 +55,13 @@ public partial class Player
             commandDashActive = false;
             commandDashUpward = false;
         }
-        bool enabled = !InputLocked && !NoClip && Engine.CanPlayerDash;
-        if (enabled && commandWallDashRemaining != 0)
+        // Input locks suspend the buffer. Losing the dash ability invalidates
+        // it, even during the stationary preparation for a wall kick.
+        bool canDash = Engine.CanPlayerDash;
+        bool enabled = !InputLocked && canDash;
+        if (!canDash)
+            commandWallDashRemaining = 0;
+        else if (enabled && commandWallDashRemaining != 0)
             commandWallDashRemaining--;
         bool allowUp = Engine.PlayerProfile.SourceGame == OriginalGame.X3 || Engine.PlayerArmorEquipment.Legs?.Game == OriginalGame.X3;
         (commandDashControl ??= new()).Advance(Keys & ~LastKeys, enabled, allowUp, TryStartCommandDash);
