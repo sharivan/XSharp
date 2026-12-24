@@ -10,6 +10,8 @@ public sealed class X3FrostBubble : SpriteEffect
 
     public SnesObjectSlot NativeSlot { get; set; }
     public int LaunchIndex { get; set; }
+    // $01:F64B selects a constant upward speed for 0C/22 (Acid Burst).
+    public bool RiseVertically { get; set; }
     public override bool InitializeInCurrentUpdate => true;
     public override bool UpdateAfterCamera => true;
     private long initializedFrame;
@@ -26,14 +28,14 @@ public sealed class X3FrostBubble : SpriteEffect
 
     protected override void OnSpawn()
     {
-        var origin = NativeSlot.ApplyFractions(Origin);
+        var origin = NativeSlot.Address == 0 ? Origin : NativeSlot.ApplyFractions(Origin);
         bool right = Direction == Direction.RIGHT;
         base.OnSpawn();
         CheckCollisionWithSolidSprites = KillOnOffscreen = false;
         initializedFrame = Engine.FrameCounter;
         Origin = origin;
-        lift = 16;
-        (vx, vy, drag) = Launch(right, LaunchIndex);
+        lift = RiseVertically ? 0 : 16;
+        (vx, vy, drag) = RiseVertically ? (0, 512, 0) : Launch(right, LaunchIndex);
         Advance();
     }
 

@@ -6,7 +6,7 @@ special weapon and Boomerang Cutter selected. Use F8 to change stages.
 
 LevelSandbox mounts all three packages. Pause and press R, then choose Weapons.
 The list includes work in progress. Select Buster to switch back. To start
-with all twelve special weapons and Boomerang Cutter selected, set these variables
+with all registered special weapons and Boomerang Cutter selected, set these variables
 in the launch profile.
 
 ```ini
@@ -18,7 +18,21 @@ XSHARP_WEAPON=boomerang_cutter
 | --- | --- |
 | X1 | `shotgun_ice`, `boomerang_cutter`, `rolling_shield`, `chameleon_sting` |
 | X2 | `spin_wheel`, `strike_chain`, `speed_burner`, `crystal_hunter` |
-| X3 | `tornado_fang`, `frost_shield`, `gravity_well`, `triad_thunder` |
+| X3 | `tornado_fang`, `frost_shield`, `gravity_well`, `triad_thunder`, `spinning_blade`, `parasitic_bomb`, `acid_burst` |
+
+For [Acid Burst](parity/x3-acid-burst/README.md), use the following settings.
+
+```ini
+XSHARP_PLAYER=x3
+XSHARP_ARMOR_ARMS=x3
+XSHARP_WEAPONS=acid_burst
+XSHARP_WEAPON=acid_burst
+```
+
+On dry ground, press Down and Shot together to see the floor splash and
+four fragments. Charge and release to launch two bouncing shots. Underwater
+the same release produces bubbles at the muzzle. Use the original F8 row
+to test a stage independently of the weapons unlocked at startup.
 
 Set `XSHARP_ARMOR_ARMS=x1` to test the charged Cutter.
 For Chameleon Sting, equip the arm upgrade and select `chameleon_sting`.

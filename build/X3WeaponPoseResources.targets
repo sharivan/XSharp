@@ -3,7 +3,7 @@
              AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
     <ParameterGroup>
       <Source ParameterType="System.String" Required="true" />
-      <Bomb ParameterType="System.Boolean" />
+      <Group ParameterType="System.Int32" Required="true" />
       <Destination ParameterType="System.String" Required="true" />
     </ParameterGroup>
     <Task>
@@ -17,12 +17,47 @@
         Func<int,int> pointer = a => BitConverter.ToInt32(rom, offset(a)) & 0xFFFFFF;
         using (var data = new MemoryStream())
         {
-            // Assemblies $06 and $0C. Each pose updates only its requested VRAM spans.
-            int palette = 0x060000 | word(0x068180 + (Bomb ? 0x44 : 0x48));
+            // Poses update only their requested VRAM spans. The next assembly
+            // pointer terminates the table of three-byte pose references.
+            int paletteId, table;
+            string expected;
+            switch (Group)
+            {
+                case 5:
+                    paletteId = 0x42;
+                    table = 0x05DE72;
+                    expected = "2C5D93BF1D6A89894CDB37CE1639B8B326B6A51D2B651DEB7730FCF54843812D";
+                    break;
+                case 6:
+                    paletteId = 0x44;
+                    table = 0x05DFDC;
+                    expected = "EBA6C7D2AC17C48A75FFD3F53DC9E32B3A8025B5213F84B118874D650D4BDC4B";
+                    break;
+                case 12:
+                    paletteId = 0x48;
+                    table = 0x05E0E4;
+                    expected = "6C9CDA9CEABAF4E233DB38935E9500621E16691CE07C2053236CEC96DE3F5A6C";
+                    break;
+                default: throw new InvalidDataException("Unknown X3 weapon assembly.");
+            }
+            int palette = 0x060000 | word(0x068180 + paletteId);
             data.Write(rom, offset(0x0C0000 | word(palette + 1)), 32);
-            int objects = pointer(0x0D8000 + (Bomb ? 6 : 12) * 3);
-            int table = Bomb ? 0x05DFDC : 0x05E0E4;
-            for (int image = 0; image < (Bomb ? 49 : 74); image++)
+            if (Group == 5)
+            {
+                // $06:97E9 points to the resident Acid Burst tiles. Prepend
+                // the four OBJ spans to pose zero. Poses 20..56 have no DMA.
+                int setup = 0x060000 | word(0x0697E9);
+                for (int i = 0; i < 4; i++, setup += 7)
+                {
+                    int bytes = word(setup);
+                    data.WriteByte(checked((byte)(bytes / 16)));
+                    data.Write(rom, offset(setup + 2), 2);
+                    data.Write(rom, offset(pointer(setup + 4)), bytes);
+                }
+            }
+            int objects = pointer(0x0D8000 + Group * 3);
+            int count = (pointer(0x0D8000 + (Group + 1) * 3) - objects) / 3;
+            for (int image = 0; image < count; image++)
             {
                 int transfer = table + word(table + image * 2);
                 while (rom[offset(transfer)] != 0)
@@ -38,16 +73,16 @@
                 int at = offset(pointer(objects + 3 * image));
                 data.Write(rom, at, 1 + rom[at] * 4);
             }
-            if (Bomb)
+            if (Group == 5)
+                data.Write(rom, offset(0x3F836B), 0xEE);
+            if (Group == 6)
             {
                 data.Write(rom, offset(0x3F8459), 0xF0);
                 data.Write(rom, offset(0x06E10E), 256);
             }
             var payload = data.ToArray();
             using (var sha = SHA256.Create())
-                if (BitConverter.ToString(sha.ComputeHash(payload)).Replace("-", "") !=
-                    (Bomb ? "EBA6C7D2AC17C48A75FFD3F53DC9E32B3A8025B5213F84B118874D650D4BDC4B" :
-                    "6C9CDA9CEABAF4E233DB38935E9500621E16691CE07C2053236CEC96DE3F5A6C"))
+                if (BitConverter.ToString(sha.ComputeHash(payload)).Replace("-", "") != expected)
                     throw new InvalidDataException("Unexpected X3 weapon assets.");
             Directory.CreateDirectory(Path.GetDirectoryName(Destination));
             File.WriteAllBytes(Destination, payload);
@@ -60,13 +95,15 @@
   </PropertyGroup>
   <Target Name="IncludeX3WeaponPoses" BeforeTargets="PrepareForBuild" DependsOnTargets="ReadX3WeaponPoses">
     <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)AcidBurst.bin" LogicalName="Weapons/X3/AcidBurst.bin" />
       <EmbeddedResource Include="$(IntermediateOutputPath)SpinningBlade.bin" LogicalName="Weapons/X3/SpinningBlade.bin" />
       <EmbeddedResource Include="$(IntermediateOutputPath)ParasiticBomb.bin" LogicalName="Weapons/X3/ParasiticBomb.bin" />
-      <FileWrites Include="$(IntermediateOutputPath)SpinningBlade.bin;$(IntermediateOutputPath)ParasiticBomb.bin" />
+      <FileWrites Include="$(IntermediateOutputPath)AcidBurst.bin;$(IntermediateOutputPath)SpinningBlade.bin;$(IntermediateOutputPath)ParasiticBomb.bin" />
     </ItemGroup>
   </Target>
-  <Target Name="ReadX3WeaponPoses" Inputs="$(X3WeaponSource);$(MSBuildThisFileFullPath)" Outputs="$(IntermediateOutputPath)SpinningBlade.bin;$(IntermediateOutputPath)ParasiticBomb.bin">
-    <ExtractX3WeaponPoses Source="$(X3WeaponSource)" Destination="$(IntermediateOutputPath)SpinningBlade.bin" />
-    <ExtractX3WeaponPoses Source="$(X3WeaponSource)" Bomb="true" Destination="$(IntermediateOutputPath)ParasiticBomb.bin" />
+  <Target Name="ReadX3WeaponPoses" Inputs="$(X3WeaponSource);$(MSBuildThisFileFullPath)" Outputs="$(IntermediateOutputPath)AcidBurst.bin;$(IntermediateOutputPath)SpinningBlade.bin;$(IntermediateOutputPath)ParasiticBomb.bin">
+    <ExtractX3WeaponPoses Source="$(X3WeaponSource)" Group="5" Destination="$(IntermediateOutputPath)AcidBurst.bin" />
+    <ExtractX3WeaponPoses Source="$(X3WeaponSource)" Group="12" Destination="$(IntermediateOutputPath)SpinningBlade.bin" />
+    <ExtractX3WeaponPoses Source="$(X3WeaponSource)" Group="6" Destination="$(IntermediateOutputPath)ParasiticBomb.bin" />
   </Target>
 </Project>

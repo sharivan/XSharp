@@ -105,6 +105,7 @@ public abstract partial class BaseEngine
         PrepareNativeRollingShield();
         PrepareNativeChameleonSting();
         PrepareNativeTriadThunder();
+        PrepareNativeAcidBurst();
         PrepareNativeParasiticBomb();
         PrepareNativeSpinningBlade();
         PrepareNativeGravityWell();

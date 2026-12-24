@@ -245,6 +245,16 @@ try {
                 XSHARP_BUSTER = 'x3'
                 XSHARP_ARMOR_ARMS = 'x3'
             }
+            foreach ($acidStage in @('01', '04')) {
+                $acidArgs = $bombArgs.Clone()
+                $acidArgs[0] = Join-Path $sandboxLevels "X3/$acidStage.xlevel"
+                $acidArgs[2] = '--acid-burst'
+                Invoke-PlayerStartupTest "acid-burst-$acidStage-slots-$slots" $acidArgs @{
+                    XSHARP_PLAYER = 'x3'
+                    XSHARP_BUSTER = 'x3'
+                    XSHARP_ARMOR_ARMS = 'x3'
+                }
+            }
             if (!$slots) {
                 $bombArgs[2] = '--stage-variants'
                 Invoke-PlayerStartupTest "stage-variants" $bombArgs @{ XSHARP_PLAYER = 'x3' }

@@ -8,6 +8,7 @@ public sealed class X3HawkVapor : SpriteEffect
 {
     private long initialized;
     private int age;
+    public int RiseSpeed { get; set; } = 256;
 
     [Precache] internal new static void Precache() => Engine.PrecacheX3WeaponEffects();
     public override bool InitializeInCurrentUpdate => true;
@@ -26,7 +27,7 @@ public sealed class X3HawkVapor : SpriteEffect
         base.OnSpawn();
         initialized = Engine.FrameCounter;
         age = 0;
-        Velocity = (0, -1);
+        Velocity = (0, XSharp.Math.Fixed.FixedSingle.FromSubpixels(-RiseSpeed));
         Visible = Animating = KillOnOffscreen = CheckCollisionWithSolidSprites = false;
     }
 

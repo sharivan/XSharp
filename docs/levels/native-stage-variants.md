@@ -26,6 +26,10 @@ Run LevelSmoke on X3/01 checkpoint 0 with --stage-variants. It unlocks
 in turn, empties each weapon, compares the complete foreground to the
 manual routes and reloads checkpoint 1. It checks all 117 substitutions
 in Beetle and 154 in Buffalo without writing any level package.
+It also loads both Doppler II routes from X3/11, compares 3,846 changes,
+reverses the session outcome and tests both manual overrides. Returning
+to automatic selection must restore the expected route without modifying
+the outcome or refilling Acid Burst.
 
 ## USA ROM logic
 
