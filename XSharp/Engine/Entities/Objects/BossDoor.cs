@@ -315,11 +315,14 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         Vector radius = RoomPanel ? (13, 12) : FloorPanel ? (12, 13) : (13, 13);
         Hitbox = new Box(Origin, -radius, SinglePanel ? radius + (1, 1) : radius);
 
-        Effect.Origin = EffectOrigin;
-        Effect.Rotation = EffectRotation;
-
-        if (!AwaysVisible)
-            Effect.Spawn();
+        // Level properties arrive after OnCreated. Persist the final placement
+        // so the panel's PostSpawn cannot reapply the original defaults.
+        var panel = Effect;
+        panel.ApplyLevelProperty(nameof(Sprite.Origin), EffectOrigin);
+        panel.ApplyLevelProperty(nameof(Sprite.Rotation), EffectRotation);
+        panel.ApplyLevelProperty(nameof(Sprite.Visible), AwaysVisible && ClosingMaps == null);
+        if (!panel.Alive && !panel.Spawning)
+            panel.Spawn();
 
         State = BossDoorState.READY;
     }
