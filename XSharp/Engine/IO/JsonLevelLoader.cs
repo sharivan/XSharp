@@ -281,6 +281,26 @@ internal sealed class JsonLevelLoader
 
     private Dictionary<LevelPackage, Dictionary<string, LevelAtlas>> snapshotAtlases;
 
+    internal void ValidateForRuntime()
+    {
+        // Starting at a checkpoint selects its resources before loading the map.
+        var root = resourceRoot ?? package;
+        foreach (var state in checkpointResources)
+            _ = root.ForResources(state);
+
+        PrepareSnapshotAtlases();
+        if (paletteWeapon == null)
+            return;
+
+        // ApplyGraphics binds both inventory palettes for every distinct snapshot.
+        foreach (var snapshot in snapshotAtlases.Keys)
+        {
+            var names = snapshot.Resources("palettes").Select(p => p.GetProperty("name").GetString()).ToHashSet(StringComparer.Ordinal);
+            if (!names.Contains(alternateForeground) || !names.Contains(alternateBackground))
+                throw new System.IO.InvalidDataException("Missing inventory palette in resource snapshot.");
+        }
+    }
+
     // Scene geometry is built once. The visible state of map zero can change
     // with a palette or tile replacement, but its geometry ID must never move.
     internal void PrepareSnapshotAtlases()

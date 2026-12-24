@@ -32,11 +32,16 @@ public sealed class LevelPackage
     public LevelResourceState DefaultResources => Entries.TryGetValue("level.json", out var level) ? LevelResourceState.Read(level) : default;
     public bool NativeControllersEnabled => !Entries.TryGetValue("level.json", out var metadata) || !metadata.TryGetProperty("nativeControllers", out var enabled) || enabled.GetBoolean();
     public IEnumerable<LevelResourceState> AvailableResourceStates => resourceIndex.Keys.Prepend(DefaultResources).Distinct();
-    /// <summary>Preflights supported entities, checkpoints and both CPU map atlases.
+    /// <summary>Preflights entities, checkpoints and CPU map atlases for every playable event stream.
     /// Does not create an engine, open a ROM or allocate render/audio resources.</summary>
     public void ValidateForRuntime()
     {
-        new JsonLevelLoader(this).PrepareSnapshotAtlases();
+        new JsonLevelLoader(this).ValidateForRuntime();
+        // Only a shared stage has a second event stream. Older single-route
+        // packages and ordinary layout variants return the original package.
+        var alternate = ForStageVariant(Levels.StageVariant.VileAlive, null);
+        if (alternate != this)
+            new JsonLevelLoader(alternate).ValidateForRuntime();
     }
 
     /// <summary>Checks authored entities independently for editing diagnostics. No prepared action is executed.</summary>

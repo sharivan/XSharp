@@ -2,6 +2,7 @@ using System.IO.Compression;
 using System.Text;
 using System.Text.Json.Nodes;
 using XSharp.Engine.IO;
+using XSharp.Engine.Levels;
 using Xunit;
 
 namespace XSharp.Tests;
@@ -44,6 +45,111 @@ public class LevelPackageTests
             }
         stream.Position = 0;
         return stream;
+    }
+
+    private static Dictionary<string, JsonNode> AlternateRouteFixture()
+    {
+        var fixture = Fixture();
+        fixture["level.json"]["game"] = "X3";
+        fixture["level.json"]["stageId"] = 11;
+        fixture["layouts/variants.json"] = JsonNode.Parse("""
+            [{"condition":"VileAlive","directory":16,"tilemap":"test","changes":[]}]
+            """)!;
+        fixture["events/vile-alive.json"] = JsonNode.Parse("""
+            {"stageId":14,"events":[],"entities":[],"checkpoints":[],"animations":{},"resources":[]}
+            """)!;
+        return fixture;
+    }
+
+    [Theory]
+    [InlineData("entities", """[{"ClassName":"logic_script","Properties":{"script":"missing"}}]""")]
+    [InlineData("checkpoints", """[{"id":1}]""")]
+    [InlineData("resources", """[{"palette":1,"path":"resources/snapshots/missing.xlevel"}]""")]
+    [InlineData("animations", """{"outside.json":{}}""")]
+    [InlineData("stageId", "13")]
+    public void RuntimePreflightChecksThePlayableAlternateRoute(string member, string invalid)
+    {
+        var fixture = AlternateRouteFixture();
+        using var valid = Archive(fixture);
+        LevelPackage.Read(valid).ValidateForRuntime();
+
+        fixture["events/vile-alive.json"][member] = JsonNode.Parse(invalid);
+        using var stream = Archive(fixture);
+        var package = LevelPackage.Read(stream);
+        // Explicit selection already observes the failure. The same package
+        // must fail preflight before an editor can publish either route.
+        Assert.Throws<InvalidDataException>(() => package.ForStageVariant(StageVariant.VileAlive, null).ValidateForRuntime());
+        Assert.Throws<InvalidDataException>(package.ValidateForRuntime);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RuntimePreflightChecksEveryCheckpointAgainstItsOwnResourceIndex(bool alternate)
+    {
+        var fixture = AlternateRouteFixture();
+        var first = JsonNode.Parse("""
+            {"id":0,"spawn":{"x":16,"y":32},"camera":{"x":0,"y":0},
+             "boundingBox":{"origin":{"x":0,"y":0},"mins":{"x":0,"y":0},"maxs":{"x":256,"y":256}}}
+            """)!;
+        var second = first.DeepClone();
+        second["id"] = 1;
+        second["palette"] = 2;
+        var checkpoints = new JsonArray(first, second);
+        // A state declared by the other route cannot serve this checkpoint.
+        var otherIndex = JsonNode.Parse("""[{"palette":2,"path":null}]""")!;
+        if (alternate)
+        {
+            fixture["events/vile-alive.json"]["checkpoints"] = checkpoints;
+            fixture["resources/index.json"] = otherIndex;
+        }
+        else
+        {
+            fixture["checkpoints/checkpoints.json"] = checkpoints;
+            fixture["events/vile-alive.json"]["resources"] = otherIndex;
+        }
+
+        using var stream = Archive(fixture);
+        var package = LevelPackage.Read(stream);
+        var selected = alternate ? package.ForStageVariant(StageVariant.VileAlive, null) : package;
+        var loader = new JsonLevelLoader(selected);
+        Assert.Same(selected, selected.ForResources(loader.ResourcesFor(0)));
+        Assert.Throws<InvalidDataException>(() => selected.ForResources(loader.ResourcesFor(1)));
+        Assert.Throws<InvalidDataException>(package.ValidateForRuntime);
+    }
+
+    [Theory]
+    [InlineData("foreground", false)]
+    [InlineData("background", true)]
+    public void RuntimePreflightChecksInventoryPalettesInEverySnapshot(string layer, bool snapshot)
+    {
+        var fixture = Fixture();
+        fixture["layouts/palette-variant.json"] = JsonNode.Parse("""
+            {"weapon":"example","foreground":"test","background":"test"}
+            """)!;
+        fixture["layouts/palette-variant.json"][layer] = "alternate";
+        const string path = "resources/snapshots/next.xlevel";
+        const string palette = "palettes/alternate.json";
+        if (snapshot)
+        {
+            fixture[palette] = fixture["palettes/test.json"].DeepClone();
+            fixture[palette]["name"] = "alternate";
+            fixture["resources/index.json"] = new JsonArray(new JsonObject { ["palette"] = 1, ["path"] = path });
+        }
+
+        using var stream = Archive(fixture);
+        if (snapshot)
+        {
+            // Only the nested state replaces the required palette.
+            var replacement = fixture[palette].DeepClone();
+            replacement["name"] = "other";
+            using var nested = Archive(new() { [palette] = replacement });
+            using var archive = new ZipArchive(stream, ZipArchiveMode.Update, leaveOpen: true);
+            using var target = archive.CreateEntry(path).Open();
+            nested.CopyTo(target);
+        }
+        stream.Position = 0;
+        Assert.Throws<InvalidDataException>(() => LevelPackage.Read(stream).ValidateForRuntime());
     }
 
     [Fact]
