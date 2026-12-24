@@ -22,23 +22,35 @@ public abstract partial class BaseEngine
     private int sceneryDarkness;
     internal Palette RenderBackgroundPalette { get; private set; }
 
-    private sealed record ScenerySource(int Width, int Height, byte[] Indices);
+    internal sealed record ScenerySource(int Width, int Height, byte[] Indices)
+    {
+        internal static ScenerySource Read(string path, JsonElement data, bool background)
+        {
+            if (data.ValueKind != JsonValueKind.Object ||
+                !data.TryGetProperty("width", out var w) || w.ValueKind != JsonValueKind.Number || !w.TryGetInt32(out int width) ||
+                !data.TryGetProperty("height", out var h) || h.ValueKind != JsonValueKind.Number || !h.TryGetInt32(out int height) ||
+                width is <= 0 or > 4096 || height is <= 0 or > 4096 ||
+                !data.TryGetProperty("indices", out var indices) || indices.ValueKind != JsonValueKind.String ||
+                !indices.TryGetBytesFromBase64(out var pixels) || pixels.Length != width * height ||
+                Array.Exists(pixels, value => value > (background ? 127 : 3)))
+                throw new InvalidDataException("Invalid scenery plane: " + path);
+            return new(width, height, pixels);
+        }
+    }
     private readonly Dictionary<(string Path, bool Background), ScenerySource> scenerySources = new();
     private bool hasSnowfall;
 
     internal void PrepareSceneryOverlay(string path, JsonElement data, bool background = false, bool snowfall = false)
     {
+        if (!scenerySources.TryGetValue((path, background), out var source))
+            source = ScenerySource.Read(path, data, background);
+        PrepareSceneryOverlay(path, source, background, snowfall);
+    }
+
+    internal void PrepareSceneryOverlay(string path, ScenerySource source, bool background, bool snowfall)
+    {
         var key = (path, background);
-        if (!scenerySources.TryGetValue(key, out var source))
-        {
-            int width = data.GetProperty("width").GetInt32(), height = data.GetProperty("height").GetInt32();
-            byte[] pixels = data.GetProperty("indices").GetBytesFromBase64();
-            if (width <= 0 || height <= 0 || width > 4096 || height > 4096 || width * height != pixels.Length ||
-                Array.Exists(pixels, value => value > (background ? 127 : 3)))
-                throw new InvalidDataException("Invalid scenery plane: " + path);
-            source = new(width, height, pixels);
-            scenerySources.Add(key, source);
-        }
+        scenerySources.TryAdd(key, source);
         hasSnowfall |= snowfall;
         PrepareSceneryTexture(key, source);
     }

@@ -103,11 +103,16 @@ public sealed class PaletteAnimation : LogicalEntity
     public int Remaining => clock.Remaining;
     protected override bool AutomaticallyRetireOffscreen => false;
     [Precache] internal static void Precache() { }
+    internal static void ValidateStart(PaletteAnimationData definition, int startFrame, int initialDelay)
+    {
+        if ((uint)startFrame >= definition.Frames.Length || initialDelay < 0)
+            throw new System.IO.InvalidDataException("Invalid palette start frame or delay.");
+    }
+
     internal void Prepare(PaletteAnimationData definition)
     {
         definition.Validate();
-        if ((uint)StartFrame >= definition.Frames.Length || InitialDelay < 0)
-            throw new System.IO.InvalidDataException("Invalid palette start frame or delay.");
+        ValidateStart(definition, StartFrame, InitialDelay);
         data = definition;
     }
     [Input] public void Reset() { ImportedColors = null; clock.Reset(StartFrame, InitialDelay); lastForeground = lastBackground = null; }

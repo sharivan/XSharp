@@ -129,6 +129,7 @@ internal static class LevelEntityLoader
         result.Add(engine => engine.RegisterLevelDialogueAssets(package.DialogueSources, package.DialogueImages));
         var palettePrograms = new Dictionary<string, Levels.PaletteAnimationData>(StringComparer.Ordinal);
         result.Add(engine => engine.LevelPalettePrograms = palettePrograms);
+        var scenery = new Dictionary<(string Path, bool Background), BaseEngine.ScenerySource>();
         Levels.PaletteAnimationData ReadProgram(string path)
         {
             if (string.IsNullOrWhiteSpace(path) || !package.Entries.TryGetValue(path, out var definition))
@@ -471,6 +472,9 @@ internal static class LevelEntityLoader
                 var values = EntitySchema.ReadProperties(schema, properties);
                 string program = values.TryGetValue(nameof(Entities.Logical.PaletteAnimation.Program), out var programValue) ? programValue as string : null;
                 var data = ReadProgram(program);
+                int first = (int)values.GetValueOrDefault(nameof(Entities.Logical.PaletteAnimation.StartFrame), 0);
+                int delay = (int)values.GetValueOrDefault(nameof(Entities.Logical.PaletteAnimation.InitialDelay), 0);
+                Entities.Logical.PaletteAnimation.ValidateStart(data, first, delay);
                 values.TryGetValue(nameof(Entities.Logical.PaletteAnimation.AlternateProgram), out var alternate);
                 values.TryGetValue(nameof(Entities.Logical.PaletteAnimation.AlternateWeapon), out var weapon);
                 if (!string.IsNullOrWhiteSpace(alternate as string) || !string.IsNullOrWhiteSpace(weapon as string))
@@ -478,9 +482,7 @@ internal static class LevelEntityLoader
                     if (string.IsNullOrWhiteSpace(weapon as string))
                         throw new InvalidDataException("Alternate palette requires an inventory weapon.");
                     var variant = ReadProgram(alternate as string);
-                    if (values.TryGetValue(nameof(Entities.Logical.PaletteAnimation.StartFrame), out var first) &&
-                        first is int index && (uint)index >= variant.Frames.Length)
-                        throw new InvalidDataException("Invalid alternate palette start frame.");
+                    Entities.Logical.PaletteAnimation.ValidateStart(variant, first, delay);
                 }
                 result.Add(engine =>
                 {
@@ -511,8 +513,18 @@ internal static class LevelEntityLoader
                     if (!values.TryGetValue("Image", out var value) || value is not string path ||
                         !package.Entries.TryGetValue(path, out var image))
                         throw new InvalidDataException("Missing scenery plane image.");
+                    if (backgroundPlane && values.TryGetValue(nameof(Entities.Logical.ParallaxPlane.BackgroundTileBank), out var bank) &&
+                        bank is int selector && selector != -1)
+                        package.ValidateDynamicSelectors(Entities.Triggers.DynamicProperty.BACKGROUND_TILE, selector);
+
+                    // One image can serve both roles. The foreground has a stricter index range.
+                    if (!scenery.TryGetValue((path, backgroundPlane), out var plane))
+                    {
+                        plane = BaseEngine.ScenerySource.Read(path, image, backgroundPlane);
+                        scenery.Add((path, backgroundPlane), plane);
+                    }
                     bool snowfall = values.TryGetValue("Snowfall", out var snow) && snow is true;
-                    result.Add(engine => engine.PrepareSceneryOverlay(path, image, backgroundPlane, snowfall));
+                    result.Add(engine => engine.PrepareSceneryOverlay(path, plane, backgroundPlane, snowfall));
                 }
                 result.Add(engine =>
                 {

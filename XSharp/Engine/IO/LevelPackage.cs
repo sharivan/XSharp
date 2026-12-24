@@ -36,7 +36,7 @@ public sealed class LevelPackage
     public bool NativeControllersEnabled => !Entries.TryGetValue("level.json", out var metadata) || !metadata.TryGetProperty("nativeControllers", out var enabled) || enabled.GetBoolean();
     public IEnumerable<LevelResourceState> AvailableResourceStates => resourceIndex.Keys.Prepend(DefaultResources).Distinct();
 
-    internal void ValidateDynamicSelectors(Entities.Triggers.DynamicProperty property, int forward, int backward)
+    internal void ValidateDynamicSelectors(Entities.Triggers.DynamicProperty property, int forward, int? backward = null)
     {
         // A merged graphics snapshot inherits its route's resource index.
         // A custom map can be sparse or have no resource selectors at all.
@@ -55,7 +55,8 @@ public sealed class LevelPackage
         var initial = Select(root.DefaultResources);
         bool HasValue(int value) => value == initial || root.resourceIndex.Keys.Any(state => Select(state) == value);
         Require(HasValue(forward), $"Missing forward resource selector {property}={forward}.");
-        Require(HasValue(backward), $"Missing backward resource selector {property}={backward}.");
+        if (backward is int reverse)
+            Require(HasValue(reverse), $"Missing backward resource selector {property}={reverse}.");
     }
     /// <summary>Preflights entities, checkpoints and CPU map atlases for every playable event stream.
     /// Does not create an engine, open a ROM or allocate render/audio resources.</summary>
