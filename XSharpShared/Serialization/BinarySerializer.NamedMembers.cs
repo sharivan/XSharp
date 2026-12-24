@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Text;
 
 namespace XSharp.Serialization;
 
@@ -123,6 +124,48 @@ public partial class BinarySerializer
         }
     }
 
+    // Only consult registered aliases. Unavailable fields must remain skippable
+    // without loading a type (or an assembly) named in snapshot metadata.
+    protected virtual Type ResolveSnapshotAlias(string assembly, string fullName) => null;
+
+    private string NormalizeSnapshotType(string identity)
+    {
+        // TypeIdentity separates generic arguments with ';' and brackets.
+        // Match each complete "type, assembly" token, including array elements.
+        StringBuilder normalized = null;
+        int start = 0, copied = 0;
+        while (start < identity.Length)
+        {
+            int length = identity.AsSpan(start).IndexOfAny('[', ']', ';');
+            if (length < 0) length = identity.Length - start;
+            int end = start + length;
+            int comma = identity.IndexOf(", ", start, length, StringComparison.Ordinal);
+            if (comma > start && ResolveSnapshotAlias(identity[(comma + 2)..end], identity[start..comma]) is Type alias)
+            {
+                normalized ??= new StringBuilder(identity.Length);
+                normalized.Append(identity, copied, start - copied).Append(TypeIdentity(alias));
+                copied = end;
+            }
+            start = end + 1;
+        }
+        return normalized?.Append(identity, copied, identity.Length - copied).ToString() ?? identity;
+    }
+
+    private SnapshotMember FindSnapshotMember(Dictionary<string, SnapshotMember> members, string id)
+    {
+        if (members.TryGetValue(id, out var member))
+            return member;
+
+        // A custom SnapshotMember ID is opaque. Only migrate the default
+        // declaring-type/field convention and never an arbitrary suffix.
+        int slash = id.LastIndexOf('/');
+        if (slash <= 0)
+            return null;
+        string currentId = NormalizeSnapshotType(id[..slash]) + id[slash..];
+        return members.TryGetValue(currentId, out member) &&
+            currentId == TypeIdentity(member.Field.DeclaringType) + "/" + member.Field.Name ? member : null;
+    }
+
     private void ReadNamedMembers(object instance, Type type)
     {
         var members = SnapshotMembers(type);
@@ -136,11 +179,13 @@ public partial class BinarySerializer
             int length = ReadInt();
             if (length < 0 || length > reader.BaseStream.Length - reader.BaseStream.Position)
                 throw new InvalidDataException("Invalid snapshot payload length for " + id);
-            if (!seen.Add(id)) throw new InvalidDataException("Repeated snapshot member ID: " + id);
+            var member = FindSnapshotMember(members, id);
+            if (!seen.Add(member?.Id ?? id)) throw new InvalidDataException("Repeated snapshot member ID: " + id);
             byte[] bytes = reader.ReadBytes(length);
             if (bytes.Length != length) throw new EndOfStreamException();
-            if (!members.TryGetValue(id, out var member) ||
-                savedType != TypeIdentity(member.Type) || isEvent != (member.Event != null))
+            string expectedType = member == null ? null : TypeIdentity(member.Type);
+            if (member == null || isEvent != (member.Event != null) ||
+                (savedType != expectedType && NormalizeSnapshotType(savedType) != expectedType))
             {
                 CompatibilityWarning?.Invoke("Skipped unavailable or incompatible snapshot member " + id);
                 continue;

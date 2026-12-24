@@ -114,6 +114,9 @@ public class EngineBinarySerializer : BinarySerializer
             base.WriteValue(type, value, acceptNonSerializable, ignoreItems, nullable);
     }
 
+    protected override Type ResolveSnapshotAlias(string assembly, string fullName) =>
+        BaseEngine.Engine?.Content.ResolveLegacyType(assembly, fullName);
+
     public override Type ResolveTypeName(string name)
     {
         return Type.GetType(name,
