@@ -23,6 +23,7 @@ public abstract partial class BaseEngine
         "ray_splasher", "gravity_well", "frost_shield", "tornado_fang", "hyper_charge"];
     private readonly Dictionary<int, string> nativeMenuWeaponBindings = new();
     private INativePauseMenuController nativePauseController = new X2PauseMenuController();
+    private bool nativeWeaponCursorMoved;
     private SnesMenuPackage nativePausePackage;
     private INativePauseMenuRaster nativePauseRaster;
     private NativePauseMenuClock nativePauseClock;
@@ -291,6 +292,7 @@ public abstract partial class BaseEngine
             return;
         EnsureNativePauseController(PauseMenu.SourceGame.Value);
         nativePauseController.Open(CurrentNativeWeaponSlot());
+        nativeWeaponCursorMoved = false;
         EnsureNativePauseClock(PauseMenu.SourceGame.Value);
         nativePauseClock.Open();
         pendingNativeStageExit = false;
@@ -379,7 +381,9 @@ public abstract partial class BaseEngine
             (pressed.HasFlag(Keys.LEFT) ? 0x0200 : 0) | (pressed.HasFlag(Keys.RIGHT) ? 0x0100 : 0) |
             (pressed.HasFlag(Keys.UP) ? 0x0800 : 0) | (pressed.HasFlag(Keys.DOWN) ? 0x0400 : 0));
         // Stage exit policy is supplied by the game manager, not inferred from the stage's weapon ID.
+        int preview = nativePauseController.PreviewWeapon;
         var result = nativePauseController.Update(mapped, GetNativePauseView(), GameManager?.CanExitLevel(this) == true);
+        nativeWeaponCursorMoved |= nativePauseController.PreviewWeapon != preview;
         if (result.PrecedingSoundCommand >= 0)
             PlayNativeSound(PauseMenu.SourceGame.Value, (byte) result.PrecedingSoundCommand, "Pause menu", "Common");
         if (result.SoundCommand >= 0)
@@ -389,7 +393,7 @@ public abstract partial class BaseEngine
             case NativePauseMenuAction.Close:
                 // A foreign weapon has no native cursor slot. Closing with
                 // Start on the unchanged fallback must preserve that selection.
-                bool keepForeign = result.Slot == 0 && (pressed & Keys.START) != 0 &&
+                bool keepForeign = !nativeWeaponCursorMoved && result.Slot == 0 && (pressed & Keys.START) != 0 &&
                     SelectedSpecialWeapon != null && CurrentNativeWeaponSlot() == 0;
                 if (result.Slot >= 0 && !keepForeign)
                     TrySelectWeapon(result.Slot == 0 ? null : NativeMenuWeapon(result.Slot));
@@ -484,12 +488,13 @@ public abstract partial class BaseEngine
         X2PauseMenuController.State Cursor, Dictionary<int, string> Bindings);
     private sealed record NativePauseSnapshot(int Version, OriginalGame Game, string Name, ImmutableArray<Players.PauseMenuExtensionPage> Extensions,
         string Cursor, Dictionary<int, string> Bindings, NativePauseMenuClock.State? Clock = null, bool PendingExit = false, PausePagesSnapshot Pages = null, NativePauseVideoSnapshot Video = null,
-        NativePauseMenuTiming Timing = null, NativePauseLayoutMode Layout = NativePauseLayoutMode.Responsive, NativePauseMusicEnvelope.State? Music = null);
+        NativePauseMenuTiming Timing = null, NativePauseLayoutMode Layout = NativePauseLayoutMode.Responsive, NativePauseMusicEnvelope.State? Music = null,
+        bool WeaponCursorMoved = false);
     private string CaptureNativePauseMenuSnapshot()
     {
         return PauseMenu?.SourceGame is not (OriginalGame.X1 or OriginalGame.X2 or OriginalGame.X3) ? null :
         JsonSerializer.Serialize(new NativePauseSnapshot(8, PauseMenu.SourceGame.Value, PauseMenu.Name, PauseMenu.ExtensionPages,
-            nativePauseController.Capture(), new(nativeMenuWeaponBindings), nativePauseClock?.Snapshot, pendingNativeStageExit, CapturePauseMenuPages(), CaptureNativePauseVideo(), nativePauseClock?.Timing, EffectivePauseLayout, nativePauseMusic.Snapshot));
+            nativePauseController.Capture(), new(nativeMenuWeaponBindings), nativePauseClock?.Snapshot, pendingNativeStageExit, CapturePauseMenuPages(), CaptureNativePauseVideo(), nativePauseClock?.Timing, EffectivePauseLayout, nativePauseMusic.Snapshot, nativeWeaponCursorMoved));
     }
 
     private void RestoreNativePauseMenuSnapshot(string json)
@@ -543,6 +548,7 @@ public abstract partial class BaseEngine
             throw new InvalidDataException("Native menu clock disagrees with pause state.");
         nativePauseClock.Restore(clockState);
         pendingNativeStageExit = state.PendingExit;
+        nativeWeaponCursorMoved = state.WeaponCursorMoved;
         PauseMenu = profile;
         nativeMenuWeaponBindings.Clear();
         foreach (var binding in state.Bindings)
