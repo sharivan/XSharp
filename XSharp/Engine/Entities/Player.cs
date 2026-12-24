@@ -658,6 +658,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     // standalone victory pose (for example in a capsule) does not start it.
     internal bool TeleportSequenceActive => teleporting || Teleporting;
 
+    // X1 takes over walking to the center before the teleport sequence.
+    internal bool StageExitActive => X1VictoryActive || TeleportSequenceActive;
+
     public bool VictoryPosing => state == PlayerState.VICTORY;
 
     public bool Standing => state == PlayerState.STAND;

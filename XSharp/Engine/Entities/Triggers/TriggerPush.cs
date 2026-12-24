@@ -65,7 +65,7 @@ public class TriggerPush : EntryTrigger
     protected override bool Activate(Entity entity)
     {
         if ((PushOnce && Triggers != 0) || entity is not Player player || Push == Vector.NULL_VECTOR || player.Health <= 0 ||
-            player.NoClip || player.Dying || player.PlayerSpawning || player.Teleporting ||
+            player.NoClip || player.Dying || player.PlayerSpawning || player.StageExitActive ||
             player.CrossingBossDoor || player.IsCaptured || player.MountedVehicle != null ||
             player.Static || (OnlyMoving && player.Velocity == Vector.NULL_VECTOR))
             return false;
@@ -95,7 +95,7 @@ public class TriggerPush : EntryTrigger
         if (pendingDisplacements is { Count: > 0 })
         {
             foreach (var (player, delta) in pendingDisplacements)
-                if (player.Alive && !player.MarkedToRemove && player.MountedVehicle == null &&
+                if (player.Alive && !player.MarkedToRemove && !player.StageExitActive && player.MountedVehicle == null &&
                     Engine.EntityLayout(player) == Engine.EntityLayout(this))
                     player.Origin += delta;
             pendingDisplacements.Clear();

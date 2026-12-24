@@ -89,6 +89,35 @@ internal static class DoorOutputSmoke
                     $"Crossing={player.CrossingBossDoor}, locked={player.InputLocked}, frozen={engine.FreezingSprites}, " +
                     $"following={engine.Camera.FocusOn == player}, animating={player.Animating}, events={sink.Count}.");
         }
+        // A contact output may take control synchronously. A door must not
+        // start a crossing or steal the camera from the exit it just started.
+        foreach (bool victory in new[] { false, true })
+        foreach (bool early in new[] { false, true })
+        {
+            Restore(approach);
+            bool invoked = false, triggered = false;
+            void BeginExit()
+            {
+                invoked = true;
+                engine.Player.StartTeleporting(victory);
+            }
+            if (early)
+                door.StartTouchEvent += (_, actor) => { if (actor == engine.Player) BeginExit(); };
+            door.StartTriggerEvent += (_, actor) =>
+            {
+                if (actor != engine.Player) return;
+                triggered = true;
+                if (!early) BeginExit();
+            };
+            input(Keys.RIGHT);
+            try { WaitFor(() => invoked); }
+            finally { input(Keys.NONE); }
+            var player = engine.Player;
+            if (triggered == early || !player.InputLocked || player.CrossingBossDoor || engine.FreezingSprites || !player.Animating ||
+                engine.Camera.FocusOn != player || door.State != BossDoorState.READY || sink.Count != 5)
+                throw new InvalidOperationException($"Door interrupted departure during contact (victory={victory}, early={early}, " +
+                    $"door={door.State}, crossing={player.CrossingBossDoor}, frozen={engine.FreezingSprites}).");
+        }
         Restore(approach);
         door.StartTriggerEvent += (source, actor) =>
         {

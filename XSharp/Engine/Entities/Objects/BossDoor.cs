@@ -372,10 +372,10 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
 
     protected override void OnStartTrigger(Entity entity)
     {
-        if (State != BossDoorState.READY || crossing)
+        if (State != BossDoorState.READY || crossing || entity is Player { StageExitActive: true })
             return;
         if (SinglePanel && entity is Player x && (x.CrossingBossDoor || x.Dying || x.PlayerSpawning ||
-            x.Teleporting || x.IsCaptured || (x.TakingDamage && !x.Blinking) ||
+            x.IsCaptured || (x.TakingDamage && !x.Blinking) ||
             (RoomPanel && (x.WallSliding || x.Origin.Y.Floor() <= Origin.Y - 8))))
             return;
         if (passageOpen && entity is Player passing && passing.Origin.Y <= Origin.Y - 8) return;
@@ -391,8 +391,8 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         }
         base.OnStartTrigger(entity);
 
-        // StartTriggerEvent may synchronously remove the door and its panel.
-        if (entity is Player player && !Locked && CanContinueTrigger(player, requireContact: true) &&
+        // The output can remove the door or start an exit before this crossing owns the camera.
+        if (entity is Player player && !player.StageExitActive && !Locked && CanContinueTrigger(player, requireContact: true) &&
             State == BossDoorState.READY)
         {
             touchActivator = Engine.EntityOutputs.CaptureEntityIdentity(player);

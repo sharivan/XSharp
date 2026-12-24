@@ -11,7 +11,7 @@ public abstract class TeleportTrigger : ContactTrigger
 
     protected sealed override bool Activate(Entity entity)
     {
-        if (entity is Player { MountedVehicle: not null } ||
+        if (entity is Player { MountedVehicle: not null } or Player { StageExitActive: true } ||
             !TryGetExit(entity, out var point, out bool preserveVelocity))
             return false;
 
