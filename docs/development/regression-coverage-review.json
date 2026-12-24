@@ -1997,7 +1997,7 @@
       "receipt": "docs/parity/native-level-animation/x2-stage07-validation.json",
       "receiptSha256": "07FFC3F10D864B0692AB89708E52630214DD6B9E3638FF3530E2B78B59CC3862",
       "testSource": "XSharp.Tests/PaletteAnimationEntityTests.cs",
-      "testSourceSha256": "398FF7C534E1DA8B825B08BAA40314C4E365953C735BCDE3C306E4BF45EAB65F",
+      "testSourceSha256": "F58E175757B45C28C55151EFAB803D0CF9DAB5C743F81DCCA836F0C0F25BCDF8",
       "methods": [
         "PaletteControllerKeepsTheExistingPositionalSnapshotFieldContract",
         "StagePaletteInitializesOutsideTheActiveBandAndPreservesItsCountdownUntilEntry",
@@ -2833,7 +2833,7 @@
       "receipt": "docs/developer-console-validation.json",
       "receiptSha256": "D1BF45DA7680BCC9B2E3230EC1EC3BC3C7D02114D6A784F54CA8CC76760CC390",
       "testSource": "XSharp.Tests/EngineConsoleTests.cs",
-      "testSourceSha256": "245B6ABF7A84F7682B41A60965E0D5E0DFB1D8CAFC5A39402406E3A9DE8E4E7E",
+      "testSourceSha256": "2AA24799AF13DBAFC2C350695FC29F2C446757177CF5C93B8A800A889C28742A",
       "methods": [
         "ConsoleControlsTheCurrentPlayerAndPhysicsOnlyAfterCheatsAreEnabled",
         "ConsoleEntityIoUsesOnlyDeclaredInputsAndSupportsTargetGroupsAndScalarArguments",

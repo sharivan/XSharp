@@ -5,7 +5,7 @@
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
   "historicalReceiptCount": 102,
   "managedTestProjectCount": 9,
-  "managedTestFileCount": 996,
+  "managedTestFileCount": 999,
   "records": [
     {
       "artifact": "docs/audio-extractor-validation.json",
@@ -1040,7 +1040,7 @@
     },
     {
       "project": "XSharp.Tests/XSharp.Tests.csproj",
-      "testFileCount": 876
+      "testFileCount": 879
     }
   ],
   "managedTestFiles": [
@@ -1187,6 +1187,7 @@
     "XSharp.Tests/ArmorSoldierCombatRegressionTests.cs",
     "XSharp.Tests/ArmorSoldierIntegrationTests.cs",
     "XSharp.Tests/ArmorTerrainTests.cs",
+    "XSharp.Tests/AttachedWeaponControlTransferTests.cs",
     "XSharp.Tests/AuthoredBossDoorVisibilityTests.cs",
     "XSharp.Tests/AxeMaxNativeCycleTests.cs",
     "XSharp.Tests/AxeMaxNativeSoundTests.cs",
@@ -1467,6 +1468,7 @@
     "XSharp.Tests/PushTriggerTests.cs",
     "XSharp.Tests/RayBitNativeDropTests.cs",
     "XSharp.Tests/RayBitNativeTests.cs",
+    "XSharp.Tests/RaySplasherInterruptionTests.cs",
     "XSharp.Tests/RaySplasherTests.cs",
     "XSharp.Tests/ReusableHUDLayoutTests.cs",
     "XSharp.Tests/ReviewedNativeSoundTests.cs",
@@ -1507,6 +1509,7 @@
     "XSharp.Tests/SlidameFieldContactTests.cs",
     "XSharp.Tests/SlopePhysicsTests.cs",
     "XSharp.Tests/SnapshotSchemaTests.cs",
+    "XSharp.Tests/Snes9xMovieStateTests.cs",
     "XSharp.Tests/SnesDmaTimingTests.cs",
     "XSharp.Tests/SnesNtscCpuClockTests.cs",
     "XSharp.Tests/SnesObjectSlotPoolTests.cs",

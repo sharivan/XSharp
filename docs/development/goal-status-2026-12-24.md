@@ -225,6 +225,26 @@ rescue and reload smoke. These results cover a subset of the complete goal.
   grid, saved the project, reopened it, compiled it and checked its keys
   by editor ID. An optional field still disappears on reset.
 
+- `8a9813be` routes the legacy camera shortcut through the cheat check
+  and reports the new state. `68b4303f` restores a private menu palette
+  before the first update, including a stopped animation, and protects the
+  banks currently borrowed from gameplay.
+- `aaf21a7e` and `38298d5b` release arm-bound weapon controllers when
+  boarding a vehicle or entering an encounter. A projectile already released
+  continues on its own. Tests on both sides of Gravity Well update 25 and
+  Triad Thunder update 84 cover the transfer. Ray Splasher also passed
+  the two slot policies in the muted LevelSmoke host.
+- `5802f129` filters the common movie folder by system and game. The
+  explicit BizHawk test directory remains strict. `fca42636` adds the
+  [Snes9x X1 USA 1.0 reader](../parity/x1-snes9x-start/README.md).
+  All eleven pairs matched across 8,192 bytes each. These are archived
+  states with synthetic input wrappers. The 39 local original BK2 files
+  use BSNESv115+. A Snes9x gameplay movie and a verified USA 1.0 READY
+  adapter are still needed.
+- The refreshed inventory has 999 managed test files in nine projects. Of the 102 historical receipts, 101 have partial
+  coverage and one uses a superseded policy. The fourteen inventory tests
+  passed, including review hashes and regeneration.
+
 ## Weapons, equipment and physics
 
 - [Sandbox inventory](../player-weapon-testing.md) has 16 selectable
