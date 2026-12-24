@@ -56,22 +56,34 @@ def extract(data, packages=()):
                              entry=f"{entry:06X}" if entry is not None else None,
                              entryHeader=read(entry, 16).hex().upper() if entry is not None else None,
                              semanticReview="pending"))
-    levels = []
-    for package in sorted(map(Path, packages)):
-        with zipfile.ZipFile(package) as archive:
-            metadata = json.loads(archive.read("level.json"))
-            raw = archive.read("events/native.json")
-        if metadata["game"] != game or metadata["sourceSha1"] != identity:
-            raise ValueError("Package/source revision mismatch.")
+    levels = {}
+
+    def record_stream(stage, raw):
+        if stage in levels:
+            raise ValueError(f"Duplicate event stream {game}/{stage:02}.")
         records = [item for item in json.loads(raw) if item["type"] == 2]
         if any(item["id"] >= COUNT for item in records):
             raise ValueError("Package references an event outside the reviewed directory.")
-        levels.append(dict(stage=metadata["stageId"], nativeEventsSha256=hashlib.sha256(raw).hexdigest().upper(),
-                           placements=[dict(eventId=f"{e['id']:02X}", sourceParameter=f"{e['subtype']:02X}",
-                                            x=e["x"], y=e["y"]) for e in records]))
+        levels[stage] = dict(stage=stage, nativeEventsSha256=hashlib.sha256(raw).hexdigest().upper(),
+                             placements=[dict(eventId=f"{e['id']:02X}", sourceParameter=f"{e['subtype']:02X}",
+                                              x=e["x"], y=e["y"]) for e in records])
+
+    for package in sorted(map(Path, packages)):
+        with zipfile.ZipFile(package) as archive:
+            metadata = json.loads(archive.read("level.json"))
+            if metadata["game"] != game or metadata["sourceSha1"] != identity:
+                raise ValueError("Package/source revision mismatch.")
+            record_stream(metadata["stageId"], archive.read("events/native.json"))
+            if "events/vile-alive.json" in archive.namelist():
+                route = json.loads(archive.read("events/vile-alive.json"))
+                if game != "X3" or metadata["stageId"] != 11 or route["stageId"] != 14:
+                    raise ValueError("Unexpected Doppler II event stream.")
+                # The old standalone native.json used the compact event array.
+                # Keep that digest independent of the shared route wrapper.
+                record_stream(route["stageId"], json.dumps(route["events"], separators=(",", ":")).encode())
     return dict(game=game, romSha1=identity, directory=f"{directory:06X}",
                 directoryBytes=table.hex().upper(), directorySha256=hashlib.sha256(table).hexdigest().upper(),
-                handlers=handlers, levels=levels)
+                handlers=handlers, levels=[levels[stage] for stage in sorted(levels)])
 
 
 def main():

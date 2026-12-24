@@ -13,6 +13,18 @@ NAMES = {"X1": "ShittyDash.mmx", "X2": "BestGame.mmx", "X3": "ZeroIsJegue.mmx"}
 ROMS = {g: Path(os.environ.get("XSHARP_TEST_ROM_" + g, str(ROOT / "XSharp/Assets/ROMs" / n))) for g, n in NAMES.items()}
 
 
+def event_streams(game):
+    root = ROOT / "XSharp.LevelSandbox/Assets/Levels" / game
+    for path in sorted(root.glob("*.xlevel")):
+        with zipfile.ZipFile(path) as package:
+            yield (f"{game}/{path.stem}", json.loads(package.read("events/native.json")),
+                   json.loads(package.read("entities/entities.json")),
+                   json.loads(package.read("checkpoints/checkpoints.json")))
+            if game == "X3" and path.stem == "11":
+                route = json.loads(package.read("events/vile-alive.json"))
+                yield (f"{game}/{route['stageId']:02}", route["events"], route["entities"], route["checkpoints"])
+
+
 class NativeEventHandlersTests(unittest.TestCase):
     @unittest.skipUnless(ROMS["X2"].is_file(), "Provide the supported X2 ROM.")
     def test_scriver_initial_flags_and_proximity_checks(self):
@@ -539,7 +551,6 @@ class NativeEventHandlersTests(unittest.TestCase):
 
     @unittest.skipUnless(all(p.is_file() for p in ROMS.values()), "Provide all supported trilogy ROMs.")
     def test_checkpoint_dispatch_and_exported_markers(self):
-        import zipfile
         expected = {
             "X1": (0x81FF12, 20, "db85aa45e9b2dcb302a1f000e9f847efcf7372b9a055ddb5945289eac32cc93c"),
             "X2": (0x01FC64, 32, "cfe9ac9103d45709a70bd8f742a46c2c7e9bc2bcd2502096093bf3136960de02"),
@@ -550,10 +561,7 @@ class NativeEventHandlersTests(unittest.TestCase):
             start = len(rom) % 32768 + ((address >> 16) & 127) * 32768 + (address & 32767)
             self.assertEqual(digest, hashlib.sha256(rom[start:start + 78]).hexdigest())
             total = 0
-            for path in (ROOT / "XSharp.LevelSandbox/Assets/Levels" / game).glob("*.xlevel"):
-                with zipfile.ZipFile(path) as package:
-                    events = json.loads(package.read("events/native.json"))
-                    entities = json.loads(package.read("entities/entities.json"))
+            for path, events, entities, _ in event_streams(game):
                 markers = [e["Properties"] for e in entities if e["ClassName"] == "trigger_checkpoint"]
                 placements = [(int(m["origin"]["x"]), int(m["origin"]["y"]), m["id"]) for m in markers]
                 for event in events:
@@ -683,7 +691,6 @@ class NativeEventHandlersTests(unittest.TestCase):
     @unittest.skipUnless(ROMS["X3"].is_file(), "Provide the X3 ROM.")
     def test_x3_background_crossings_match_both_dispatch_tables(self):
         import struct
-        import zipfile
         rom = ROMS["X3"].read_bytes()
         rom = rom[len(rom) % 32768:]
         for start, length, sha in (
@@ -695,11 +702,7 @@ class NativeEventHandlersTests(unittest.TestCase):
             self.assertEqual(sha, hashlib.sha256(rom[start:start + length]).hexdigest())
         modes = {2: "Half", 4: "Full", 12: "Hold", 14: "HalfX", 16: "HalfY"}
         count = 0
-        for path in (ROOT / "XSharp.LevelSandbox/Assets/Levels/X3").glob("*.xlevel"):
-            with zipfile.ZipFile(path) as package:
-                events = json.loads(package.read("events/native.json"))
-                entities = json.loads(package.read("entities/entities.json"))
-                checkpoints = json.loads(package.read("checkpoints/checkpoints.json"))
+        for path, events, entities, checkpoints in event_streams("X3"):
             splits = [e["Properties"] for e in entities if e["ClassName"] == "trigger_background_scroll"]
             sources = [e for e in events if e["type"] == 2 and e["id"] == 4]
             self.assertEqual(len(sources), len(splits), path)
@@ -769,7 +772,17 @@ class NativeEventHandlersTests(unittest.TestCase):
         data = json.loads(RECEIPT.read_text())
         for expected in data["games"]:
             game = expected["game"]
-            self.assertEqual(expected, source.extract(ROMS[game].read_bytes(), (ROOT / "XSharp.LevelSandbox/Assets/Levels" / game).glob("*.xlevel")))
+            packages = (ROOT / "XSharp.LevelSandbox/Assets/Levels" / game).glob("*.xlevel")
+            actual = source.extract(ROMS[game].read_bytes(), packages)
+            self.assertEqual(sorted(int(name.split("/")[1]) for name, *_ in event_streams(game)),
+                             [row["stage"] for row in actual["levels"]])
+            self.assertEqual(expected, actual)
+
+    @unittest.skipUnless(ROMS["X3"].is_file(), "Provide the X3 ROM.")
+    def test_shared_stage_cannot_duplicate_an_event_stream_in_the_inventory(self):
+        path = ROOT / "XSharp.LevelSandbox/Assets/Levels/X3/11.xlevel"
+        with self.assertRaisesRegex(ValueError, "Duplicate.*X3/11"):
+            source.extract(ROMS["X3"].read_bytes(), [path, path])
 
 
 if __name__ == "__main__":

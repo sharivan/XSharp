@@ -1056,7 +1056,15 @@ three effect requests and their coordinates, not mixed audio timing.
 
 ## Background crossings (type 2, event 04)
 
-X3 has 39 placements in 14 stages. Stage 13 has none. The entry at
+X3 has 39 placements in 14 stages. Stage 13 has none. The 14 standalone
+packages contain 37 crossings and 26 checkpoint triggers. The alternate
+event stream in X3/11 supplies the other two crossings and two checkpoints.
+Its compact event array retains the historical stage 14 digest. Both routes
+are inspected after hooks. Regeneration checks the background driver,
+checkpoint modes, axis, signed offsets and mode decisions independently
+for each crossing and both directions.
+
+The entry at
 03:C473 dispatches initialization and monitoring. Both sample player
 minus event position using the byte at 86:DFBE + parameter (05 selects X,
 08 selects Y). A negative result selects the backward side. Equality is

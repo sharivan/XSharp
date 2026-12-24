@@ -285,7 +285,60 @@ def validate_editable_roundtrip(entries, compiled, identity):
     validate_entity_roundtrip(json.loads(entries[path]), json.loads(compiled.read(path)), identity)
 
 
-def validate_identity(entries, game, stage):
+def validate_x3_background(stage, native, entities, checkpoints, image):
+    """Check type 2/04 after marker order, including the shared stage's second stream.
+
+    Regeneration supplies the revision-checked, unheadered image. Package-only
+    callers can still check the persistent driver against the checkpoint bytes.
+    See docs/levels/native-spatial-triggers.md, Background crossings.
+    """
+    label = f"X3/{stage:02} background"
+    events = [e for e in native if e["type"] == 2 and e["id"] == 4]
+    drivers = [e["Properties"] for e in entities if e["ClassName"] == "env_background_follow"]
+    if len(drivers) != int(bool(events)):
+        raise ValueError(f"{label} driver count disagrees with crossings")
+    if not events:
+        return
+    modes = {2: "Half", 4: "Full", 12: "Hold", 14: "HalfX", 16: "HalfY"}
+    try:
+        expected = ",".join(modes[bytes.fromhex(c["nativeRecord"])[31]] for c in checkpoints)
+    except (IndexError, KeyError, TypeError, ValueError) as error:
+        raise ValueError(f"{label} checkpoint record is invalid") from error
+    if not checkpoints or drivers[0].get("CheckpointModes") != expected:
+        raise ValueError(f"{label} checkpoint modes disagree with native records")
+    if image is None:
+        return
+
+    # $03:C473 reads the axis in data bank $86, but its indexed JSRs
+    # resolve both dispatch tables and the signed offset writes in bank $03.
+    lines = [e["Properties"] for e in entities if e["ClassName"] == "trigger_background_scroll"]
+    for event, props in zip(events, lines, strict=True):
+        index = event["subtype"]
+        if not 0 <= index < 45:
+            raise ValueError(f"{label} crossing selector out of range")
+        axis = {5: "Vertical", 8: "Horizontal"}.get(image[0x35FBE + index])
+        if not axis or props.get("Orientation") != axis:
+            raise ValueError(f"{label} crossing {index:02X} has the wrong axis")
+        for direction, table in (("Backward", 0x1F50C), ("Forward", 0x1F566)):
+            pos = table + index * 2
+            pc = 0x10000 + int.from_bytes(image[pos:pos + 2], "little")
+            code = image[pc:pc + 20]
+            if (pc < 0x18000 or len(code) != 20 or code[0] != 0xA9 or
+                    code[3:7] != b"\x8d\xa2\x1e\xa9" or code[9:12] != b"\x8d\xa4\x1e" or
+                    (code[12] != 0x60 and (code[12:15] != b"\xe2\x20\xa9" or
+                                           code[16:] != b"\x8d\x99\x1e\x60"))):
+                raise ValueError(f"{label} unexpected {direction} routine for {index:02X}")
+            mode = "Unchanged" if code[12] == 0x60 else modes.get(code[15])
+            expected = tuple(int.from_bytes(code[i:i + 2], "little", signed=True) for i in (1, 7))
+            try:
+                actual = tuple(float(props[direction + "Offset"][k]) for k in "xy")
+            except (TypeError, KeyError, ValueError) as error:
+                raise ValueError(f"{label} invalid {direction} offset for {index:02X}") from error
+            if not mode or props.get(direction + "Mode") != mode or actual != expected:
+                raise ValueError(f"{label} crossing {index:02X} changed its {direction} action")
+
+
+def validate_identity(entries, game, stage, image=None):
     metadata = json.loads(entries["level.json"])
     if metadata["game"] != game or metadata["stageId"] != stage or metadata["id"] != f"{game}/{stage:02}":
         raise ValueError("Extracted package identity mismatch")
@@ -295,6 +348,7 @@ def validate_identity(entries, game, stage):
         if source.get("stageId") != 14 or len(source.get("checkpoints", [])) != 3:
             raise ValueError("Missing Doppler II event source")
         validate_marker_order(source["events"], source["entities"], game, 14)
+        validate_x3_background(14, source["events"], source["entities"], source["checkpoints"], image)
     # Reviewed actors expose semantic properties; raw records remain in events/native.json.
     entities = json.loads(entries["entities/entities.json"])
     if "events/native.json" in entries:
@@ -313,6 +367,9 @@ def validate_identity(entries, game, stage):
                              f"missing {expected_splitters - actual_splitters}, extra {actual_splitters - expected_splitters}")
         if game in ("X2", "X3"):
             validate_marker_order(native, entities, game, stage)
+        if game == "X3":
+            checkpoints = json.loads(entries.get("checkpoints/checkpoints.json", "[]"))
+            validate_x3_background(stage, native, entities, checkpoints, image)
         expected = sorted((e["x"], e["y"], f'animations/palette-{e["subtype"]:02X}.json')
                           for e in native if e["type"] == 1 and e["id"] == 0x33)
         if game == "X2" and stage == 7:
@@ -585,7 +642,7 @@ def main():
                 entries = {name: archive.read(name) for name in archive.namelist()}
             apply_hooks(entries, identity, config)
             apply_stage_music(entries, game, stage, images[game])
-            validate_identity(entries, game, stage)
+            validate_identity(entries, game, stage, images[game])
             validate_scenery_programs(entries, game, stage)
             validate_palette_programs(entries, game, stage, images[game])
             if identity == "X3/11":
