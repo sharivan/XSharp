@@ -609,11 +609,7 @@ public abstract partial class BaseEngine
         {
             Console.RestoreState(state.Registry);
             pendingProfiles = AllowPlayerProfileSwitching ? state.Profiles?.Resolve() : null;
-            if (GameManager?.Context is { SelectedWeaponId: { } id } session && !specialWeapons.ContainsKey(id))
-            {
-                session.SelectedWeaponId = null;
-                Console.Print($"Saved weapon '{id}' is unavailable. Selected Buster and retained its inventory entry.", ConsoleLineKind.Warning);
-            }
+            ClearUnavailableSavedWeapon();
         }
         finally { restoringConsolePreferences = false; }
         if (!string.IsNullOrEmpty(GraphicsDriver) && GraphicsDriver != "unknown") SynchronizeGraphicsPreferenceVariables();

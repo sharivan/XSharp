@@ -1,4 +1,5 @@
 using System.Reflection;
+using XSharp.CommandConsole;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
@@ -174,6 +175,65 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(expected, player.NativeBusterChargeState);
         TickOnlyWeaponInput(player, Keys.NONE);
         Assert.Equal(new[] { true }, shots);
+    }
+
+    [Theory]
+    [InlineData(OriginalGame.X1)]
+    [InlineData(OriginalGame.X2)]
+    [InlineData(OriginalGame.X3)]
+    public void MissingChargedWeaponRestoresStrictX1BusterAndKeepsAmmo(OriginalGame game)
+    {
+        static Probe SandboxPlayer(LadderGapPhysicsTests host)
+        {
+            host.engine.ConsoleAutoConfig = false;
+            typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(host.engine,
+                new LevelTestGameManager(new("fixture", () => new MemoryStream())));
+            var player = host.PrepareNativeChargeHost();
+            host.engine.PlayerProfile = PlayerProfile.X1Strict;
+            return player;
+        }
+
+        const string id = "optional-weapon";
+        var source = SandboxPlayer(this);
+        engine.EquipArmor(ArmorParts.Arms, new(OriginalGame.X1));
+        engine.RegisterSpecialWeapon(new(id, "Optional", 28, 1)
+            { ChargeGame = game, ChargedShotCost = 2 },
+            new(_ => false) { ChargedFire = _ => false });
+        Assert.True(engine.TryUnlockWeapon(id));
+        Assert.True(engine.TrySetWeaponEnergy(id, 11));
+        Assert.True(engine.TrySelectWeapon(id));
+        TickOnlyWeaponInput(source, Keys.SHOT);
+        TickOnlyWeaponInput(source, Keys.SHOT);
+        if (game == OriginalGame.X1)
+            Assert.NotEqual(default, source.X1BusterChargeState);
+        else
+        {
+            Assert.Equal(game, source.NativeChargeGame);
+            Assert.Equal(2, source.NativeBusterChargeState.Phase);
+        }
+
+        const BindingFlags hidden = BindingFlags.Instance | BindingFlags.NonPublic;
+        string session = engine.GameManager.CaptureState();
+        var console = typeof(BaseEngine).GetMethod("CaptureConsoleSnapshot", hidden)!.Invoke(engine, null);
+        var charge = typeof(BaseEngine).GetMethod("CapturePlayerBusterRuntime", hidden)!.Invoke(engine, null);
+        Assert.NotNull(charge);
+
+        // BaseEngine.Deserialize restores the session and charge before the optional console snapshot.
+        using var target = new LadderGapPhysicsTests();
+        var restored = SandboxPlayer(target);
+        target.engine.GameManager.RestoreState(session);
+        Assert.Equal(id, target.engine.GameManager.Context.SelectedWeaponId);
+        typeof(BaseEngine).GetMethod("RestorePlayerBusterRuntime", hidden)!.Invoke(target.engine, [charge]);
+        typeof(BaseEngine).GetMethod("RestoreConsoleSnapshot", hidden)!.Invoke(target.engine, [console]);
+
+        Assert.Null(target.engine.GameManager.Context.SelectedWeaponId);
+        Assert.Equal("buster", target.engine.Console.Variables["player_weapon"].String);
+        Assert.Equal(11, target.engine.GameManager.Context.WeaponEnergy[id]);
+        Assert.Single(target.engine.Console.Lines, line => line.Kind == ConsoleLineKind.Warning && line.Text.Contains(id));
+        Assert.True(restored.UsesX1Charge);
+        Assert.Equal(default, restored.X1BusterChargeState);
+        Assert.Equal(default, restored.NativeBusterChargeState);
+        Assert.False(restored.BusterChargeSoundActive);
     }
 
     [Fact]

@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using XSharp.CommandConsole;
 using XSharp.Engine.Content;
 using XSharp.Engine.Players;
 using XSharp.Gameplay.X1;
@@ -36,8 +37,30 @@ public abstract partial class BaseEngine
             charge.PaletteTimer, charge.PaletteIndex, charge.FirstStored, charge.SecondStored, firing, Player.NativeChargeGame, Player.NativeArmFallRemainder, Hyper: Player.HyperChargeState,SaberStored:charge.SaberStored));
     }
 
+    // Session inventory can include weapons from optional modules. Restore the
+    // selection before checking charge families, even in saves without a console.
+    private bool ClearUnavailableSavedWeapon()
+    {
+        if (GameManager?.Context is not { SelectedWeaponId: { } id } session || specialWeapons.ContainsKey(id))
+            return false;
+
+        session.SelectedWeaponId = null;
+        Console.Print($"Saved weapon '{id}' is unavailable. Selected Buster and retained its inventory entry.", ConsoleLineKind.Warning);
+        return true;
+    }
+
     private void RestorePlayerBusterRuntime(string json)
     {
+        if (ClearUnavailableSavedWeapon())
+        {
+            // The abandoned charge belongs to the missing weapon. Its channel
+            // may already have been reused for another cue.
+            Player?.CancelBusterCharge();
+            if (BusterChargeChannel is { Playing: true } channel && IsPreparedChargeSound(channel.Stream.Source))
+                channel.Stop();
+            json = null;
+        }
+
         if (json == null)
         {
             Player?.RestoreX1BusterCharge(default);
