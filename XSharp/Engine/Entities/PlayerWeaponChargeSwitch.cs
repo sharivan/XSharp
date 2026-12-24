@@ -81,15 +81,21 @@ public partial class Player
         else if (UsesNativeCharge)
         {
             bool special = Engine.UsesSpecialChargeClock;
+            bool canStoreSaber = NativeChargeGame == OriginalGame.X3 && Engine.PlayerHasZSaber &&
+                Engine.SaberPrepared && Engine.SelectedSpecialWeapon == null;
             if (native && oldGame == NativeChargeGame)
             {
                 byte stock = !special && HasNativeArmUpgrade && previous.Phase >= 8
                     ? previous.Phase == 10 ? (byte)2 : (byte)1 : (byte)0;
-                bool saber = !special && NativeChargeGame == OriginalGame.X3 && Engine.PlayerHasZSaber && previous.Phase == 10;
+                bool saber = canStoreSaber && previous.Phase == 10;
+                // At full charge the program depends on the new selection.
+                // Bit 1 is the current half of the blink and stays in phase.
+                byte palette = previous.Phase == 10 && NativeChargeGame == OriginalGame.X3
+                    ? (byte)((saber ? 8 : 4) | (previous.PaletteIndex & 2)) : previous.PaletteIndex;
                 RestoreNativeBusterCharge(previous with
                 {
                     FirstStored = stock, SecondStored = stock, SaberStored = saber ? (byte)128 : (byte)0,
-                    PaletteIndex = saber ? (byte)(8 | (previous.PaletteIndex & 2)) : previous.PaletteIndex
+                    PaletteIndex = palette
                 });
             }
             else
@@ -99,7 +105,7 @@ public partial class Player
                     if (special)
                         NativeCharge.StepSpecial(true, false, false, false, Engine.PlayerArmorEquipment.Arms != null);
                     else
-                        NativeCharge.Step(true, false, false, false, HasNativeArmUpgrade, saberOwned: Engine.PlayerHasZSaber);
+                        NativeCharge.Step(true, false, false, false, HasNativeArmUpgrade, saberOwned: canStoreSaber);
                 }
                 RestoreNativeBusterCharge(NativeCharge.Snapshot);
             }
