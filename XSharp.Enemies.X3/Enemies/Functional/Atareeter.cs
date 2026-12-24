@@ -184,6 +184,8 @@ public sealed class Atareeter : OriginalAnimatedEnemy, IX3WeaponTarget
         AtareeterFragment.Emit(this);
     }
 
+    public override BombReaction ParasiticBombReaction => BombReaction.Anchor;
+
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
     {
         // $06:E5A9 row 04. Response 84 links without subtracting HP.

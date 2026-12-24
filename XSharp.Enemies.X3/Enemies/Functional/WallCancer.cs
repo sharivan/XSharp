@@ -248,6 +248,8 @@ public sealed class WallCancer : WallCancerSprite
         PlayPose(0);
     }
 
+    public override BombReaction ParasiticBombReaction => BombReaction.Anchor;
+
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
         X3EnemyDamage.TryReceiver05(attacker, damage, out var value) ? value : base.GetWeaponDamage(attacker, damage);
 

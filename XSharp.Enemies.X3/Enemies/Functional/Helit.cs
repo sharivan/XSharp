@@ -238,6 +238,8 @@ public sealed class Helit : OriginalAnimatedEnemy, IX3WeaponTarget
     }
 
     // Event 0D record at $06:E2CA, receiver 03.
+    public override BombReaction ParasiticBombReaction => BombReaction.Seek;
+
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
         X3EnemyDamage.TryReceiver03(attacker, damage, out var value) ? value : base.GetWeaponDamage(attacker, damage);
 
@@ -490,6 +492,8 @@ internal sealed class HelitMissile : OriginalAnimatedEnemy, INativeProjectileCon
     }
 
     protected override void DropItems() { }
+
+    public override BombReaction ParasiticBombReaction => BombReaction.Seek;
 
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
         X3EnemyDamage.TryReceiver03(attacker, damage, out var value) ? value : base.GetWeaponDamage(attacker, damage);

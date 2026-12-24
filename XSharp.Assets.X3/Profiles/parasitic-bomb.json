@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "kind": "special-weapon",
+  "id": "parasitic_bomb",
+  "name": "Parasitic Bomb",
+  "sourceGame": "X3",
+  "energyCapacity": 7168,
+  "energyUnitsPerPoint": 256,
+  "shotCost": 256,
+  "chargedShotCost": 256,
+  "chargeGame": "X3",
+  "nativeEnergyCosts": true,
+  "minimumShotEnergy": 1,
+  "playerPaletteName": "X3 Parasitic Bomb Player",
+  "playerPaletteAsset": "Weapons/X3/PlayerPalettesX3.json"
+}

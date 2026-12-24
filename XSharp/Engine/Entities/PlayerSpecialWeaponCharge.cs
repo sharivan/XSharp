@@ -65,6 +65,10 @@ public partial class Player
         bool available = !Dying && !NoClip && !teleporting && MountedVehicle == null;
         bool canFire = available && !TakingDamage && !InputLocked && !spawning &&
             !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending;
+        // $04:B753 acquires targets on held input. Releasing never emits another bomb.
+        bool bomb = Engine.SelectedSpecialWeapon?.Id == BaseEngine.ParasiticBombWeaponId;
+        if (bomb && canFire && PressingShot && NativeCharge.Snapshot.Phase >= 8 && Engine.PlayerArmorEquipment.Arms != null)
+            Engine.TryFireSelectedWeapon(this, true);
         // $04:B7C5 runs before the normal charge tick, on the first held
         // input after phase 8. A deployed drill owns Shot until released.
         bool drill = Engine.SelectedSpecialWeapon?.Id == BaseEngine.TornadoFangWeaponId;
@@ -115,7 +119,7 @@ public partial class Player
         if (result.StopSound) Engine.StopNativeChargeSound(NativeChargeGame);
         // Item Tracer and Giga Crush only act on the initial press. A
         // transferred charge must never fire a second tool on release.
-        if (result.Shot is { } kind && !(drill && kind == PlayerWeaponKind.Charged) &&
+        if (result.Shot is { } kind && !(drill && kind == PlayerWeaponKind.Charged) && (!bomb || PressedShot) &&
             (PressedShot || !Engine.CarriesX2ArmCharge(Engine.SelectedSpecialWeapon)))
             FireSpecialWithPose(kind == PlayerWeaponKind.Charged);
         AdvanceWeaponFiringPoseClock();

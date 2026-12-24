@@ -28,7 +28,7 @@
   <Import Project="../build/HorizontalDashResources.targets" />
   <Import Project="../build/StageEffectResources.targets" />
   <Import Project="../build/TriadCastResources.targets" />
-  <Import Project="../build/SpinningBladeResources.targets" />
+  <Import Project="../build/X3WeaponPoseResources.targets" />
   <Target Name="RequireExtractedAudio" BeforeTargets="PrepareForBuild" Condition="!Exists('../XSharp/Assets/Sounds/Native/X3/Sfx/Common/manifest.json')">
     <Error Text="Regenerate the ignored native X3 audio collection with AudioExtractor before building this optional asset package." />
   </Target>

@@ -67,12 +67,14 @@ public abstract partial class BaseEngine
         UploadObjectGroup(CreateSpriteSheet(SpinningBladeSheet, true, true), ReadSpinningBladeFrames(stream));
     }
 
-    internal static NativeObjectArt.Group ReadSpinningBladeFrames(Stream stream)
+    internal static NativeObjectArt.Group ReadSpinningBladeFrames(Stream stream) => ReadX3WeaponPoses(stream, 74);
+
+    internal static NativeObjectArt.Group ReadX3WeaponPoses(Stream stream, int count)
     {
         using var reader = new BinaryReader(stream, System.Text.Encoding.UTF8, true);
         var colors = NativeObjectArt.ReadColors(reader);
         byte[] tiles = new byte[0x70 * 32];
-        var frames = new NativeObjectArt.Frame[74];
+        var frames = new NativeObjectArt.Frame[count];
         for (int image = 0; image < frames.Length; image++)
         {
             int size;

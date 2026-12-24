@@ -1,8 +1,9 @@
 <Project>
-  <UsingTask TaskName="ExtractSpinningBlade" TaskFactory="RoslynCodeTaskFactory"
+  <UsingTask TaskName="ExtractX3WeaponPoses" TaskFactory="RoslynCodeTaskFactory"
              AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
     <ParameterGroup>
       <Source ParameterType="System.String" Required="true" />
+      <Bomb ParameterType="System.Boolean" />
       <Destination ParameterType="System.String" Required="true" />
     </ParameterGroup>
     <Task>
@@ -16,13 +17,14 @@
         Func<int,int> pointer = a => BitConverter.ToInt32(rom, offset(a)) & 0xFFFFFF;
         using (var data = new MemoryStream())
         {
-            // Assembly $0C. Each pose updates only its requested VRAM spans.
-            int palette = 0x060000 | word(0x068180 + 0x48);
+            // Assemblies $06 and $0C. Each pose updates only its requested VRAM spans.
+            int palette = 0x060000 | word(0x068180 + (Bomb ? 0x44 : 0x48));
             data.Write(rom, offset(0x0C0000 | word(palette + 1)), 32);
-            int objects = pointer(0x0D8000 + 12 * 3);
-            for (int image = 0; image < 74; image++)
+            int objects = pointer(0x0D8000 + (Bomb ? 6 : 12) * 3);
+            int table = Bomb ? 0x05DFDC : 0x05E0E4;
+            for (int image = 0; image < (Bomb ? 49 : 74); image++)
             {
-                int transfer = 0x05E0E4 + word(0x05E0E4 + image * 2);
+                int transfer = table + word(table + image * 2);
                 while (rom[offset(transfer)] != 0)
                 {
                     byte size = rom[offset(transfer)];
@@ -36,11 +38,17 @@
                 int at = offset(pointer(objects + 3 * image));
                 data.Write(rom, at, 1 + rom[at] * 4);
             }
+            if (Bomb)
+            {
+                data.Write(rom, offset(0x3F8459), 0xF0);
+                data.Write(rom, offset(0x06E10E), 256);
+            }
             var payload = data.ToArray();
             using (var sha = SHA256.Create())
                 if (BitConverter.ToString(sha.ComputeHash(payload)).Replace("-", "") !=
-                    "6C9CDA9CEABAF4E233DB38935E9500621E16691CE07C2053236CEC96DE3F5A6C")
-                    throw new InvalidDataException("Unexpected X3 Spinning Blade assets.");
+                    (Bomb ? "EBA6C7D2AC17C48A75FFD3F53DC9E32B3A8025B5213F84B118874D650D4BDC4B" :
+                    "6C9CDA9CEABAF4E233DB38935E9500621E16691CE07C2053236CEC96DE3F5A6C"))
+                    throw new InvalidDataException("Unexpected X3 weapon assets.");
             Directory.CreateDirectory(Path.GetDirectoryName(Destination));
             File.WriteAllBytes(Destination, payload);
         }
@@ -48,15 +56,17 @@
     </Task>
   </UsingTask>
   <PropertyGroup>
-    <BladeSource>$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx</BladeSource>
+    <X3WeaponSource>$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx</X3WeaponSource>
   </PropertyGroup>
-  <Target Name="IncludeSpinningBlade" BeforeTargets="PrepareForBuild" DependsOnTargets="ReadSpinningBlade">
+  <Target Name="IncludeX3WeaponPoses" BeforeTargets="PrepareForBuild" DependsOnTargets="ReadX3WeaponPoses">
     <ItemGroup>
       <EmbeddedResource Include="$(IntermediateOutputPath)SpinningBlade.bin" LogicalName="Weapons/X3/SpinningBlade.bin" />
-      <FileWrites Include="$(IntermediateOutputPath)SpinningBlade.bin" />
+      <EmbeddedResource Include="$(IntermediateOutputPath)ParasiticBomb.bin" LogicalName="Weapons/X3/ParasiticBomb.bin" />
+      <FileWrites Include="$(IntermediateOutputPath)SpinningBlade.bin;$(IntermediateOutputPath)ParasiticBomb.bin" />
     </ItemGroup>
   </Target>
-  <Target Name="ReadSpinningBlade" Inputs="$(BladeSource);$(MSBuildThisFileFullPath)" Outputs="$(IntermediateOutputPath)SpinningBlade.bin">
-    <ExtractSpinningBlade Source="$(BladeSource)" Destination="$(IntermediateOutputPath)SpinningBlade.bin" />
+  <Target Name="ReadX3WeaponPoses" Inputs="$(X3WeaponSource);$(MSBuildThisFileFullPath)" Outputs="$(IntermediateOutputPath)SpinningBlade.bin;$(IntermediateOutputPath)ParasiticBomb.bin">
+    <ExtractX3WeaponPoses Source="$(X3WeaponSource)" Destination="$(IntermediateOutputPath)SpinningBlade.bin" />
+    <ExtractX3WeaponPoses Source="$(X3WeaponSource)" Bomb="true" Destination="$(IntermediateOutputPath)ParasiticBomb.bin" />
   </Target>
 </Project>

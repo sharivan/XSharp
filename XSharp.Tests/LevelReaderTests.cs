@@ -140,6 +140,62 @@ public class LevelReaderTests : IDisposable
     }
 
     [Theory]
+    [InlineData("X1", 2, 1, "homing_torpedo", StageVariant.OctopusDefeated)]
+    [InlineData("X1", 4, 8, "shotgun_ice", StageVariant.PenguinDefeated)]
+    [InlineData("X1", 6, 5, "storm_tornado", StageVariant.EagleDefeated)]
+    [InlineData("X3", 1, 3, "gravity_well", StageVariant.BeetleDefeated)]
+    [InlineData("X3", 2, 5, "triad_thunder", StageVariant.CatfishDefeated)]
+    [InlineData("X3", 3, 1, "parasitic_bomb", StageVariant.HornetDefeated)]
+    [InlineData("X3", 9, 5, "triad_thunder", StageVariant.CatfishDefeated)]
+    public void CampaignDefeatDrivesVariantWithoutGrantingAWeapon(string game, int stage, int defeated,
+        string weapon, StageVariant manual)
+    {
+        string path = ImportedResourceLevels().Select(a => (string)a[0])
+            .Single(file => file.EndsWith(Path.Combine(game, $"{stage:00}.xlevel")));
+        var source = Enum.Parse<XSharp.Engine.Content.OriginalGame>(game);
+        var level = LevelDefinition.FromFile(path);
+        var manager = new CampaignGameManager("variants", [level], level.Id) { SourceGame = source };
+        var host = engine.Object;
+        SetField("customLevel", new JsonLevelLoader(LevelPackage.Read(path)));
+        typeof(BaseEngine).GetProperty("GameManager")!.SetValue(host, manager);
+        typeof(BaseEngine).GetProperty("CurrentStage")!.SetValue(host, (ushort)stage);
+        void Select(StageVariant variant) => typeof(BaseEngine).GetProperty("CurrentLevelDefinition")!
+            .SetValue(host, LevelDefinition.FromFile(path, variant));
+        Select(StageVariant.Automatic);
+        manager.RecordMaverickDefeat(XSharp.Engine.Content.OriginalGame.X2, defeated);
+        Assert.False(host.HasStageWeapon(weapon));
+        manager.RecordMaverickDefeat(source, defeated);
+        manager.RestoreState(manager.CaptureState());
+        Assert.True(host.HasStageWeapon(weapon));
+        Select(StageVariant.Original);
+        Assert.False(host.HasStageWeapon(weapon));
+        Select(manual);
+        Assert.True(host.HasStageWeapon(weapon));
+        Assert.Empty(manager.Context.WeaponEnergy);
+    }
+
+    [Theory]
+    [InlineData(5)]
+    [InlineData(6)]
+    public void CampaignCountsDistinctMavericksForVileRoutes(int stage)
+    {
+        const XSharp.Engine.Content.OriginalGame game = XSharp.Engine.Content.OriginalGame.X3;
+        var path = ImportedResourceLevels().Select(a => (string)a[0])
+            .Single(file => file.EndsWith(Path.Combine("X3", $"{stage:00}.xlevel")));
+        var level = LevelDefinition.FromFile(path);
+        var manager = new CampaignGameManager("vile", [level], level.Id) { SourceGame = game };
+        var host = engine.Object;
+        SetField("customLevel", new JsonLevelLoader(LevelPackage.Read(path)));
+        typeof(BaseEngine).GetProperty("GameManager")!.SetValue(host, manager);
+        typeof(BaseEngine).GetProperty("CurrentStage")!.SetValue(host, (ushort)stage);
+        for (int i = 1; i <= 8; i++)
+        {
+            manager.RecordMaverickDefeat(game, i);
+            Assert.Equal(i is >= 2 and < 8, host.VileStageAccessible());
+        }
+    }
+
+    [Theory]
     [InlineData("X1", 2, StageVariant.OctopusDefeated)]
     [InlineData("X1", 4, StageVariant.PenguinDefeated)]
     [InlineData("X1", 6, StageVariant.EagleDefeated)]

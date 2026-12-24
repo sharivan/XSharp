@@ -176,6 +176,8 @@ public sealed class Blady : OriginalAnimatedEnemy, IX3WeaponTarget
         }
     }
 
+    public override BombReaction ParasiticBombReaction => BombReaction.Roll;
+
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
     {
         if (damage <= 0 || attacker is not INativeWeaponAttack

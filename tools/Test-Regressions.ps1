@@ -239,6 +239,16 @@ try {
                 XSHARP_BUSTER = 'x3'
                 XSHARP_ARMOR_ARMS = 'x3'
             }
+            $bombArgs = @((Join-Path $sandboxLevels 'X3/01.xlevel'), '0', '--parasitic-bomb') + $bladeArgs[3..($bladeArgs.Count - 1)]
+            Invoke-PlayerStartupTest "parasitic-bomb-slots-$slots" $bombArgs @{
+                XSHARP_PLAYER = 'x3'
+                XSHARP_BUSTER = 'x3'
+                XSHARP_ARMOR_ARMS = 'x3'
+            }
+            if (!$slots) {
+                $bombArgs[2] = '--stage-variants'
+                Invoke-PlayerStartupTest "stage-variants" $bombArgs @{ XSHARP_PLAYER = 'x3' }
+            }
         }
         $inventoryEnvironment = @{}
         try {

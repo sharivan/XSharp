@@ -2,6 +2,7 @@ using XSharp.Enemies.Common;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
@@ -151,6 +152,8 @@ public abstract class HeadGunnerBase : ContentEnemy, IX3WeaponTarget
     public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
     public int DrillTicks { get; private set; }
     private long drillStart;
+
+    public override BombReaction ParasiticBombReaction => BombReaction.Anchor;
 
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
     {

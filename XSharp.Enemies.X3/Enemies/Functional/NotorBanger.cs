@@ -202,6 +202,8 @@ public sealed class NotorBanger : OriginalAnimatedEnemy, IX3LegacyPlacement
     }
 
     // Event 08 loads receiver 03 from $06:E2B5 through $02:E15C.
+    public override BombReaction ParasiticBombReaction => BombReaction.Seek;
+
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
         X3EnemyDamage.TryReceiver03(attacker, damage, out var value) ? value : base.GetWeaponDamage(attacker, damage);
 

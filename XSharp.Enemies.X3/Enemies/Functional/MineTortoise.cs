@@ -297,6 +297,8 @@ public sealed class MineTortoise : ContentEnemy
         { WeaponGame: OriginalGame.X3, UsesOriginalWeaponDamage: true, NativeWeaponIndex: var column }
         && column < X3EnemyDamageData.Receiver0E.Length ? X3EnemyDamageData.Receiver0E[column] : -1;
 
+    public override BombReaction ParasiticBombReaction => MineActive ? BombReaction.Damage : BombReaction.Seek;
+
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
     {
         if (!MineActive && X3EnemyDamage.TryReceiver03(attacker, damage, out var value)) return value;

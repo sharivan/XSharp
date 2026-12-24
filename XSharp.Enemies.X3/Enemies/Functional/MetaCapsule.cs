@@ -201,6 +201,8 @@ public sealed class MetaCapsule : ContentEnemy
         HitResponse = HitResponse.IGNORE;
     }
 
+    public override BombReaction ParasiticBombReaction => BombReaction.Anchor;
+
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
     {
         if (!AcceptShots) return 0;

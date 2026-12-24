@@ -20,8 +20,8 @@ public abstract partial class BaseEngine
     internal bool CanUpdateGameplayEntity(XSharp.Engine.Entities.Entity entity) => entity is not XSharp.Engine.Entities.Sprite { IsWorldGeometry: true } && !IsPlayerUpdateHeld(entity) && !IsRecoveryWeaponHeld(entity) && !IsInterfaceEntity(entity) &&
         CrystalHunterAllowsUpdate(entity) &&
         liveStage?.WasEntityUpdated(entity) != true &&
-        entity is not XSharp.Engine.Entities.Enemies.Enemy { IsCrystallized: true } &&
-        entity is not XSharp.Engine.Entities.IEntityUpdateOwner { UpdateOwner: XSharp.Engine.Entities.Enemies.Enemy { IsCrystallized: true } };
+        entity is not XSharp.Engine.Entities.Enemies.Enemy { WeaponHoldsActor: true } &&
+        entity is not XSharp.Engine.Entities.IEntityUpdateOwner { UpdateOwner: XSharp.Engine.Entities.Enemies.Enemy { WeaponHoldsActor: true } };
     internal long EntityLifecycleFrame(XSharp.Engine.Entities.Entity entity) => liveStage?.EntityFrame(entity) ?? FrameCounter;
     internal XSharp.Math.Fixed.Geometry.Vector HUDScreenOrigin(HUD hud) => IsInterfaceEntity(hud) ? XSharp.Math.Fixed.Geometry.Vector.NULL_VECTOR : Camera?.LeftTop ?? XSharp.Math.Fixed.Geometry.Vector.NULL_VECTOR;
     internal MenuLayout EntityLayout(XSharp.Engine.Entities.Entity entity) => liveStage?.EntityLayout(entity);

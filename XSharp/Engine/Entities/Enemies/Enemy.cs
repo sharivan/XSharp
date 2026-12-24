@@ -13,6 +13,8 @@ using static XSharp.Engine.Consts;
 
 namespace XSharp.Engine.Entities.Enemies;
 
+public enum BombReaction { Damage, Seek, Anchor, Roll }
+
 public enum HitResponse
 {
     ACCEPT = 0,
@@ -22,6 +24,11 @@ public enum HitResponse
 
 public abstract partial class Enemy : Sprite
 {
+    public virtual BombReaction ParasiticBombReaction => BombReaction.Damage;
+    internal EntityReference<X3ParasiticBombWeapon> Parasite;
+    public bool IsParasitized => Parasite?.Target is { Alive: true } bomb && bomb.Captive == this;
+    internal bool WeaponHoldsActor => IsParasitized || IsCrystallized;
+
     public bool IsCrystallized => Engine?.IsCrystalHunterCaptive(this) == true;
     /// <summary>Receivers explicitly opt into capture; ordinary damage and
     /// boss-specific reactions remain owned by the receiver.</summary>
@@ -248,7 +255,7 @@ public abstract partial class Enemy : Sprite
 
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {
-        if (IsCrystallized) return false;
+        if (WeaponHoldsActor) return false;
         if (IgnoreShots)
             return false;
         if (attacker is X2CrystalHunterWeapon crystal && (ReflectCrystalHunter || !CanBeCrystallized && !TakesCrystalHunterDamageWithoutCapture))
@@ -267,6 +274,9 @@ public abstract partial class Enemy : Sprite
             damage = 0;
             return false;
         }
+
+        if (!Invincible && attacker is X3ParasiticBombWeapon bomb && bomb.TryAttach(this))
+            return false;
 
         damage = GetWeaponDamage(attacker, damage);
 
@@ -415,6 +425,7 @@ public abstract partial class Enemy : Sprite
 
     protected override void OnDeath()
     {
+        Parasite = null;
         ReleaseGravityWell();
         if (flashing && lastPaletteName != null)
         {
@@ -569,7 +580,7 @@ public abstract partial class Enemy : Sprite
             var health = Health;
             shot.Hit(this);
             hit = true;
-            if (stopAfterContact || Health != health || MarkedToRemove || IsCrystallized)
+            if (stopAfterContact || Health != health || MarkedToRemove || WeaponHoldsActor)
                 break;
         }
         return hit;

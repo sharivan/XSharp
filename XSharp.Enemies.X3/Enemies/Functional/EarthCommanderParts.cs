@@ -141,6 +141,8 @@ public abstract class EarthCommanderReceiver : EarthCommanderSprite, IX3WeaponTa
 
     protected abstract void QueueDefeat();
 
+    public override BombReaction ParasiticBombReaction => BombReaction.Seek;
+
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
         X3EnemyDamage.TryReceiver03(attacker, damage, out var value) ? value : base.GetWeaponDamage(attacker, damage);
 }

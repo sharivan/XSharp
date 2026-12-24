@@ -14,6 +14,19 @@ explicit route choices in the file reference. Old references to a missing
 current definition. The selector simulates stage prerequisites locally.
 It does not mark any other level as completed in a campaign.
 
+Automatic loading also recognizes the campaign's recorded Maverick
+defeats, scoped to the source game. A stage can therefore change before
+the host supplies its weapon controller. This does not grant a weapon
+or refill energy. Explicit F8 selections still override the dependency
+of the selected map. X3 counts each stage once for fortress access and
+the police encounters, even if the weapon and the defeat both exist.
+
+Run LevelSmoke on X3/01 checkpoint 0 with --stage-variants. It unlocks
+[Parasitic Bomb](../parity/x3-parasitic-bomb/README.md) and Triad Thunder
+in turn, empties each weapon, compares the complete foreground to the
+manual routes and reloads checkpoint 1. It checks all 117 substitutions
+in Beetle and 154 in Buffalo without writing any level package.
+
 ## USA ROM logic
 
 | Stage | Source | Observable change |

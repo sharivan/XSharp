@@ -1,6 +1,7 @@
 using XSharp.Enemies.Common;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
@@ -143,6 +144,8 @@ public sealed class WildTank : ContentEnemy, IX3WeaponTarget
     internal void ReceiveShell(bool activated) => burning = activated;
 
     protected override Box GetHitbox() => new((-2, 0), (-16, -17), (16, 17));
+
+    public override BombReaction ParasiticBombReaction => BombReaction.Anchor;
 
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
     {

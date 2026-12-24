@@ -27,7 +27,26 @@ public abstract partial class BaseEngine
             };
             if (required != StageVariant.Automatic) return CurrentStageVariant == required;
         }
-        return GameManager?.Context.WeaponEnergy.ContainsKey(weapon) == true;
+        var session = GameManager?.Context;
+        if (session?.WeaponEnergy.ContainsKey(weapon) == true) return true;
+
+        // Campaign progress is independent of which weapon controllers the host mounted.
+        // Use the native slots here, unaffected by custom pause-menu assignments.
+        if (session is not CampaignContext campaign || Demo.ImportedStart != null ||
+            !campaign.DefeatedMavericks.TryGetValue(CurrentGame, out var cleared)) return false;
+        var ids = CurrentGame switch
+        {
+            OriginalGame.X1 => X1MenuWeaponIds,
+            OriginalGame.X3 => X3MenuWeaponIds,
+            _ => null
+        };
+        if (ids == null) return false;
+        foreach (int stage in cleared)
+        {
+            int slot = Menus.NativeStageExitRules.RequiredWeaponSlot(CurrentGame.ToString(), stage);
+            if (slot > 0 && ids[slot - 1] == weapon) return true;
+        }
+        return false;
     }
 
     private byte ImportedProgress => Demo.ImportedStart is { Game: OriginalGame.X3 } start
@@ -73,9 +92,9 @@ public abstract partial class BaseEngine
         }
         else
         {
-            for (int i = 0; i < 8; i++)
-                if (session.WeaponEnergy.ContainsKey(X3MenuWeaponIds[i])) acquired++;
-            cleared = session.WeaponEnergy.ContainsKey(X3MenuWeaponIds[Menus.NativeStageExitRules.RequiredWeaponSlot("X3", CurrentStage) - 1]);
+            for (int stage = 1; stage <= 8; stage++)
+                if (X3StageCleared(stage)) acquired++;
+            cleared = X3StageCleared(CurrentStage);
         }
         if (!X3PoliceEncounter.CanEnter(officer, CurrentStage, acquired, cleared, remembered, resolved,
                 () => (byte)RNG.NextValue())) return false;
@@ -93,6 +112,13 @@ public abstract partial class BaseEngine
         _ => true
     };
 
+    private bool CampaignClearedX3(int stage) => Demo.ImportedStart == null &&
+        GameManager?.Context is CampaignContext campaign &&
+        campaign.DefeatedMavericks.TryGetValue(OriginalGame.X3, out var cleared) && cleared.Contains(stage);
+
+    private bool X3StageCleared(int stage) => CampaignClearedX3(stage) ||
+        GameManager?.Context.WeaponEnergy.ContainsKey(X3MenuWeaponIds[Menus.NativeStageExitRules.RequiredWeaponSlot("X3", stage) - 1]) == true;
+
     internal bool VileStageAccessible()
     {
         // Buffalo's power state is independent of the fortress gate.
@@ -100,7 +126,7 @@ public abstract partial class BaseEngine
             return CurrentStageVariant == StageVariant.VileAccessible;
         int acquired = 0;
         for (int stage = 1; stage <= 8; stage++)
-            if (HasNativeStageExitWeapon(OriginalGame.X3, stage)) acquired++;
+            if (CampaignClearedX3(stage) || HasNativeStageExitWeapon(OriginalGame.X3, stage)) acquired++;
         return X3VerticalLiftControl.CanStart(true, acquired, (X3StoryProgress.GetValueOrDefault() & 0x30) != 0);
     }
 }
