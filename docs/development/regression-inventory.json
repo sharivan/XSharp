@@ -5,7 +5,7 @@
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
   "historicalReceiptCount": 102,
   "managedTestProjectCount": 9,
-  "managedTestFileCount": 984,
+  "managedTestFileCount": 995,
   "records": [
     {
       "artifact": "docs/audio-extractor-validation.json",
@@ -1008,7 +1008,7 @@
   "managedTestProjects": [
     {
       "project": "AudioExtractor.Tests/AudioExtractor.Tests.csproj",
-      "testFileCount": 8
+      "testFileCount": 9
     },
     {
       "project": "EnemyExtractor.Tests/EnemyExtractor.Tests.csproj",
@@ -1040,13 +1040,14 @@
     },
     {
       "project": "XSharp.Tests/XSharp.Tests.csproj",
-      "testFileCount": 865
+      "testFileCount": 875
     }
   ],
   "managedTestFiles": [
     "AudioExtractor.Tests/AudioTests.cs",
     "AudioExtractor.Tests/ContextAliasVerificationTests.cs",
     "AudioExtractor.Tests/MusicSequenceTests.cs",
+    "AudioExtractor.Tests/MusicTimingVerificationTests.cs",
     "AudioExtractor.Tests/NativeMusicDistributionTests.cs",
     "AudioExtractor.Tests/NativeMusicLoopProbeTests.cs",
     "AudioExtractor.Tests/NativeSoundNamingTests.cs",
@@ -1186,6 +1187,7 @@
     "XSharp.Tests/ArmorSoldierCombatRegressionTests.cs",
     "XSharp.Tests/ArmorSoldierIntegrationTests.cs",
     "XSharp.Tests/ArmorTerrainTests.cs",
+    "XSharp.Tests/AuthoredBossDoorVisibilityTests.cs",
     "XSharp.Tests/AxeMaxNativeCycleTests.cs",
     "XSharp.Tests/AxeMaxNativeSoundTests.cs",
     "XSharp.Tests/BackgroundFollowTests.cs",
@@ -1243,6 +1245,7 @@
     "XSharp.Tests/CapturedPlayerDamageTests.cs",
     "XSharp.Tests/CapturedWeaponDispatchTests.cs",
     "XSharp.Tests/ChameleonStingTests.cs",
+    "XSharp.Tests/ChargeSelectionPaletteTests.cs",
     "XSharp.Tests/CheckpointTeleportMetadataTests.cs",
     "XSharp.Tests/ChillPenguinAttackTests.cs",
     "XSharp.Tests/ChimeraCombatTests.cs",
@@ -1352,6 +1355,7 @@
     "XSharp.Tests/LadderGapPhysicsTests.cs",
     "XSharp.Tests/LadderYadderNativeTests.cs",
     "XSharp.Tests/LayoutEntityTests.cs",
+    "XSharp.Tests/LevelAnimationPreflightTests.cs",
     "XSharp.Tests/LevelAudioTests.cs",
     "XSharp.Tests/LevelExporterGraphicsTests.cs",
     "XSharp.Tests/LevelPackageTests.cs",
@@ -1380,6 +1384,7 @@
     "XSharp.Tests/MoleBorerSoundTests.cs",
     "XSharp.Tests/MorphMothEnemyIntegrationTests.cs",
     "XSharp.Tests/MovingSupportPhysicsTests.cs",
+    "XSharp.Tests/NamedMemberAliasTests.cs",
     "XSharp.Tests/NativeActorSoundTests.cs",
     "XSharp.Tests/NativeAim32Tests.cs",
     "XSharp.Tests/NativeChargeParticleTests.cs",
@@ -1422,6 +1427,7 @@
     "XSharp.Tests/PauseSettingsSoundTests.cs",
     "XSharp.Tests/PauseSettingsTests.cs",
     "XSharp.Tests/PauseSoundTests.cs",
+    "XSharp.Tests/PlacedProximityPolicyTests.cs",
     "XSharp.Tests/PlacedTriggerTests.cs",
     "XSharp.Tests/PlayerArmFiringTests.cs",
     "XSharp.Tests/PlayerBodyBarrierIntegrationTests.cs",
@@ -1652,6 +1658,8 @@
     "XSharp.Tests/X1LadderYadderControlTests.cs",
     "XSharp.Tests/X1LadderYadderReviewTests.cs",
     "XSharp.Tests/X1LaunchOctopusControlTests.cs",
+    "XSharp.Tests/X1LegacyBossAliasTests.cs",
+    "XSharp.Tests/X1LegacyEnemyAliasTests.cs",
     "XSharp.Tests/X1LiftCannonControlTests.cs",
     "XSharp.Tests/X1LiftCannonReviewTests.cs",
     "XSharp.Tests/X1MadPeckerReviewTests.cs",
@@ -1661,6 +1669,7 @@
     "XSharp.Tests/X1MissileControlTests.cs",
     "XSharp.Tests/X1MissileReviewTests.cs",
     "XSharp.Tests/X1MoleBorerReviewTests.cs",
+    "XSharp.Tests/X1ObjectAliasTests.cs",
     "XSharp.Tests/X1OctopusAtlasTests.cs",
     "XSharp.Tests/X1PasswordScreenTests.cs",
     "XSharp.Tests/X1PauseMenuTests.cs",
@@ -1950,12 +1959,14 @@
     "XSharp.Tests/X3HornetSpawnTests.cs",
     "XSharp.Tests/X3HornetVolleyControlTests.cs",
     "XSharp.Tests/X3HotareecaReviewTests.cs",
+    "XSharp.Tests/X3HyperChargeDashTests.cs",
     "XSharp.Tests/X3HyperChargeTests.cs",
     "XSharp.Tests/X3HyperChipOverlayTests.cs",
     "XSharp.Tests/X3HyperChipWorldTests.cs",
     "XSharp.Tests/X3IceDeVouxReviewTests.cs",
     "XSharp.Tests/X3IwanDeVouxReviewTests.cs",
     "XSharp.Tests/X3LegacyBodyTests.cs",
+    "XSharp.Tests/X3LegacyRideArmorStationTests.cs",
     "XSharp.Tests/X3LiftImportTests.cs",
     "XSharp.Tests/X3LiftMotorTests.cs",
     "XSharp.Tests/X3LiftVehicleTests.cs",

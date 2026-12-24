@@ -131,7 +131,7 @@
       "receipt": "docs/player-weapon-charge-validation.json",
       "receiptSha256": "8994E9A3EF0C1BC1BD3118035A148F893DA58E5FC11F3F25E222145457960339",
       "testSource": "XSharp.Tests/WeaponChargeSwitchingTests.cs",
-      "testSourceSha256": "60C36EFF5F4CD1605022E1C6EB2A6590A2B36DC5C59ED59FCFB7D6743DD51820",
+      "testSourceSha256": "56D7030216753771BC1AC07DC9F0D60AEAC7373763338BCF110850330E39C776",
       "methods": [
         "SwitchingFromBusterPreservesTheChargeClockAndReleasesTheSelectedWeapon",
         "SwitchingAnAlreadyStoredSecondBusterShotStillCancelsItsStock",
@@ -2818,7 +2818,7 @@
       "receipt": "docs/developer-console-validation.json",
       "receiptSha256": "D1BF45DA7680BCC9B2E3230EC1EC3BC3C7D02114D6A784F54CA8CC76760CC390",
       "testSource": "XSharp.Console.Tests/ConsoleTests.cs",
-      "testSourceSha256": "45B73AFC15D81C5D36D8323FA198F02F9687155AA819CC701B9FFBAC6B955CEC",
+      "testSourceSha256": "FF6E235DEC9308D8F394C0785F4A471C3E986601BF10F2B20205E8619A4BF635",
       "methods": [
         "AliasesExpandInOrderAndWaitUsesWholeCommandFrames",
         "ConfigRoundTripPreservesArchivedValuesAliasesAndQuotedBindings",
@@ -3207,7 +3207,7 @@
       "receipt": "docs/entity-io-runtime-validation.json",
       "receiptSha256": "A89D845813EEE1CD3F15BD2634D8CCE776A1DCAC1BA4541991D9F6F56D37E298",
       "testSource": "XSharp.Tests/RuntimeEntityOutputTests.cs",
-      "testSourceSha256": "B683D9EEBDA19829642EC15B937494330FA59F27978938B4925F8DCA64310F79",
+      "testSourceSha256": "E14359929147310F5EDF829A3E19C915F5B6198A41734C78B809D59491BE5EA0",
       "methods": [
         "BaseUserOutputChannelsPreserveTheirActivatorAndEmitter",
         "ChainedUserOutputsUpdateCallerWithoutReplacingTheOriginalActivator",
@@ -3264,7 +3264,7 @@
       "receipt": "docs/level-editor-validation.json",
       "receiptSha256": "101FD9A5D3586906D48CDF5075ACCFFAC97795C11A2772CF7047D2C784FF046B",
       "testSource": "XSharp.LevelEditing.Tests/ProjectTests.cs",
-      "testSourceSha256": "51359B457CE86E2F121803427EFB10ADE7B310B4149B64269A6983E988D4E3C0",
+      "testSourceSha256": "7C6C4E165639902CFCF09080700E6BAA61D8A82B1D2DF58BFB9BA37D16B27054",
       "methods": [
         "NewProjectHasExternalAssetsAndBuildsADeterministicPlayableRuntimePackage",
         "ImportBuildPreservesAtlasPixelsAndCellGeometryAndRetainsSeparateScriptSources",
@@ -3562,7 +3562,7 @@
       "receipt": "docs/parity/event-activation-validation.json",
       "receiptSha256": "09B134A7DFB3E1A6B6C67CF64679830FAB68AED5BF37D4A709374B135D98DB3D",
       "testSource": "tools/validation/test_regression_runner.py",
-      "testSourceSha256": "20180CFC01CA33BB09F4ADF52771BB6AED04211F9B1FCDAB707ABDCECE3566C4",
+      "testSourceSha256": "F4CB1CA58AFC3E26201F85C0DB2B6D518C12D63AFE380874A1512801D6C9991F",
       "methods": [
         "test_full_run_exercises_packaged_native_event_reentry_and_consumption"
       ],
@@ -4149,7 +4149,7 @@
       "receipt": "docs/player-profiles-validation.json",
       "receiptSha256": "05DA777935EAB10AAD36DE0582FEB02FECE3637BF41B61CC12635BCE06D5954E",
       "testSource": "XSharp.Tests/PlayerProfileTests.cs",
-      "testSourceSha256": "20ABDDDFA668166DD7B79AC52A5B42C692C1819A6409ED25D62D6D710657B76E",
+      "testSourceSha256": "890CEAFAF3DAC302212296E507FD1C7D096C1DCE5E6E2109965852B962D09EB7",
       "methods": [
         "ProfileBindingsApplyBundleBeforeOverridesAndKeepTheirLaunchAliases",
         "BundleSelectsMatchingPhysicsBusterAudioAndRoundTripsItsData",

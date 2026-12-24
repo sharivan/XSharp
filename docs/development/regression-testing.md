@@ -67,7 +67,21 @@ the original source, active stream and a restarted output worker. A slow
 save can otherwise outlast the clip before the serializer reaches the
 channel. This fixture checks continuation, not real-time playback duration.
 
-### Selecting local X2 and X3 recordings
+### Selecting local recordings
+
+The managed BK2 importer reads the common movie directory when it contains
+recordings. Set `XSHARP_TEST_BIZHAWK_MOVIES` to point that test at a dedicated
+folder of supported movies. `XSHARP_TEST_PENGUIN_BEGIN` can override the
+individual file used for the console playback and stage opening tests.
+The runner reports missing fixtures and restores all derived environment
+variables after focused and complete runs, including on failure.
+
+When paired traces are present, `XSHARP_TEST_X1_INTRO_VIDEO` supplies
+clips 2 and 3 for the falling floor and Jamminger comparisons.
+`XSHARP_TEST_X2_CAPTURES` supplies the two Moth opening folders and
+`XSHARP_TEST_X3_CAPTURES` supplies the Catfish opening folder. Each
+opening needs its source movie and scene memory. Individual paths such as
+`XSHARP_TEST_X3_OPENING` take priority.
 
 For partial regression checks, `tools/Test-Regressions.ps1` first looks for
 `XSHARP_TEST_X2_MOVIES` and `XSHARP_TEST_X3_MOVIES` respectively. Each

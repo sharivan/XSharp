@@ -5,7 +5,7 @@ Work continued after the repository sync. The earlier gameplay baseline was
 Its estimates and counts describe the earlier checkout. Use the evidence
 below when resuming.
 
-## Resume here â€” X1 Intro
+## X1 Intro and next checks
 
 [Dialogue and rescue](../parity/x1-intro/rescue-presentation.md) and
 [projectile checks](../parity/x1-intro/rescue-shot.md) cover the US text
@@ -106,6 +106,114 @@ rescue and reload smoke. These results cover a subset of the complete goal.
 - `28e0199a` checks the entire demo package for extra loose music files
   and hidden caches. The package policy tests use disposable fixtures.
   Actual downloadable release behavior still requires a separate check.
+
+- `3c707ea6` checks the unarmored X1 hurt poses, palettes and overlays in
+  the Intro rescue. The muted Sandbox run completes the exit and reload.
+  The stage test and focused renderer comparisons still cover different
+  subsets of state and pixels.
+- `1fa3631a` rechecks locks after synchronous trigger callbacks. The
+  door, push and teleport tests exercise movement during a victory hold.
+  `f282953f` adds four placement and re-entry checks to the shared runner.
+- `f5d00663` distinguishes a retired policy from active coverage in the
+  [historical review](regression-testing.md). The review records 284
+  active links and 781 distinct source and method combinations. The
+  inventory describes assertion scope. Consult the test logs for results.
+- `cf288c4d` resolves historical save names before restoring fields.
+  The tests include removed enum entries, colliding aliases and arrays.
+  `f8bde783` and `84abeaad` route editor and legacy X1 names through
+  installed object, enemy and boss modules. A same-numbered stage from
+  a different game no longer changes X1 rematch selection.
+- `84f2b7a1` checks palette timing, background tile banks and shared
+  scenery data before applying a level. The targeted suites passed 86
+  managed, 107 editor and 11 renderer checks across DX9, DX11 and OpenGL.
+- `679826c7` restores configured door panel visibility and orientation
+  after spawn. `71710619` respects the placed entry side for X2 proximity
+  in both slot modes. The Aclanda regression checks both directions.
+- The [object inventory](../objects/README.md) separates IDs with at
+  least one supported placement (10 of 17) from unsupported IDs (7).
+  Every placement still needs independent comparison with the original.
+
+- `d2517030` uses the X1 Stage Select grid and supports cores without
+  execution callbacks. Eight destinations have routing tests. Two muted
+  Snes9x probes used the updated route for the factory.
+- `452d4b3e` validates armor console values before the setter can change
+  a legacy loadout. `231550df` preserves a Sandbox Custom profile across
+  a subsequent profile change, map load and snapshot restore.
+- `2d01cf84` handles the ten X3 Ride Armor station placements when read
+  through legacy object records. The X1 soldier and X2 roster keep their
+  own interpretations of the same number.
+- `1cfaa8b3` transfers X from the door to [Flame Mammoth](../bosses/review/flame-mammoth/).
+  The belt carries him while he waits. The factory smoke checks the camera
+  and standing images across 433 updates, including a restore after the
+  camera starts moving. Both packaged fights pass. The original reference
+  covers the factory approach and does not establish whole-fight parity.
+- `26298abc` isolates gameplay I/O from equally named menu entities,
+  including after queue restore. `3cee9330` restores both automatic
+  Doppler II routes from the saved stage. The test reloads checkpoint 2
+  after visiting the opposite route and checks the foreground and palettes.
+- `62f82558` updates the weapon socket on NoClip relocation. The packaged
+  X2 Disk Boy smoke checks reflection, shield break, reattachment and
+  180 updates after restoring the save.
+- `ec7c5956` restricts demo WAVs to X1 effects marked for copying.
+  `75375329` validates sequence timing for stage and capsule music
+  before decoding. All 82 looping stage presets and three capsule themes
+  passed metadata checks on source and distributed manifests.
+- `9f364523` runs each shared Hornet check once. The runner test verifies
+  unique phase names so one case cannot overwrite another case's log.
+- `3f7ff9cb` sends both Hyper Charge shots through the shared arm
+  controller, including the last air dash recovery tick. `e022f38a`
+  discards a pending wall dash if a strict profile loses dash access.
+  The seven wall cases and eight Hyper Charge cases exercise input timing,
+  both dash axes, mixed armor and the per-axis Neon options.
+- `03b19ae4` stops camera and palette actions when a callback restores
+  different entities in the same factory slots. `8b9f3ec7` prevents a
+  pre-restore relay from scheduling its refire on the new timeline.
+  The restored queue can be saved again and fires its timer exactly once.
+- `063f50e1` protects existing Sandbox build and publish directories
+  before the demo prunes audio. Packaging checks nested assemblies as
+  well as root files. All 28 release policy tests passed locally.
+- `64eca5ab` preserves collision for all nine lava definitions in the
+  packaged Flame Mammoth stage. The smoke checks both floor states with
+  and without a pending inventory change before reload. Older saves
+  use the restored inventory when no terrain selection is available.
+- `6d68149c` counts indented inputs and rejects missing actor data even
+  when both sides report the same digest. The movie tools passed 58
+  tests with the retained captures. There are still no certified
+  whole-scene movies.
+- `2159ad74` checks all palette positions and program references in
+  each Doppler II stream. The 109 level tests cover the 40 packages and
+  their 41 streams, including the embedded X3/14 route.
+
+- `04f5ea7a` drops stale background resources when a foreground-only
+  stage replaces a two-layout stage. The palette survives a device reset.
+  Renderer tests included DX9, Direct3D 11 and OpenGL.
+- The demo policy checked fresh local build and publish directories.
+  Each had four MP3s (4,547,158 bytes), 41 WAVs (12,169,668 bytes)
+  and the audio notice. These local checks did not create archives or
+  publish releases. Continue to verify the downloadable release separately.
+- `292eeabf` preserves mixed-case origin keys on import, edit and runtime
+  export. `241331b1` accepts valid 2D destination changes on teleports and
+  preserves the last valid destination when a command supplies nonzero Z.
+- `e5f3e50f` releases the stored charge of an unavailable optional weapon
+  before selecting the fallback controller. The saved inventory retains
+  the ammunition. Regression tests include all three charge families.
+- `971a1449` checks the two-way X1 crossing scripts against each native
+  position, including stacked airport rows and the fortress blend lock.
+  It rejects a valid callback belonging to the wrong platform group.
+
+- `61f96bc6` preserves temporary timer settings through a snapshot and
+  restores authored values on proximity respawn. `da496655` keeps
+  `XSHARP_CVAR_CAMERA_UNLOCKED` through engine initialization.
+  `1400434f` carries the phase of a full-charge blink across X3 weapon
+  changes and only restores saber stock when its resources are ready.
+  Focused Release validation covered 2,130 tests across these systems.
+
+- `3918e84d` resolves individual fixtures for both focused and full runs.
+  Sixteen runner checks cover missing captures, user overrides and cleanup.
+  With the default movie folder and supplied capture roots, 26 managed
+  checks passed. The BK2 importer read 39 movies. The checks include
+  console playback starting at input 158 of 991 and scene memory for
+  selected openings. This does not certify complete playback parity.
 
 ## Weapons, equipment and physics
 

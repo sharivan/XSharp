@@ -1,90 +1,85 @@
 # Original stage objects and vehicles
 
-The expanded implementation scope includes remaining non-hostile objects in X1,
-X2 and X3: elevators, moving platforms, usable vehicles and other stage devices.
-This is independent of the 104-actor recent enemy-control conversion ledger.
-The [initial object inventory](implementation-progress.json) records reviewed
-catalog names and known existing core placeholders. Classification of unnamed
-ROM events is still pending; this initial list is not an exhaustive certification.
+The [inventory](implementation-progress.json) tracks 17 event IDs separately
+from the common enemy roster. Ten have a controller for at least one reviewed
+placement. Seven still lack the named object or player vehicle. All 17 lack
+full native runtime verification. Unnamed events and other subtypes still
+need review.
 
-`XSharp.Objects.Common` owns a neutral extracted-art/physics bridge with no
-enemy/boss dependency. `XSharp.Objects.X1` is an optional content module; the demo
-selects it explicitly. The existing content registry accepts general `Sprite`
-factories despite its historical `EnemyContentRegistry` name. The X2 objects
-module uses the same boundary; X3 content should follow it. Shared vehicle/enemy event IDs use exact subtype routing before whole-event factories.
+IDs below are hexadecimal. The JSON stores decimal `EventId` values and
+retains [catalog labels](../../EnemyExtractor/Data/catalog.json) where
+available. X1 `3D` takes its name from the elevator implementation.
+
+| Game | Implemented for reviewed placements | Pending object or player vehicle |
+| --- | --- | --- |
+| X1 | `16`, `2B`, `2F/01`, `3D` | None in this sample |
+| X2 | `2C`, `62` | `1C`, `2F/01`, `40`, `51` |
+| X3 | `26`, `2F`, `31`, `39` | `05`, `19`, `37` |
+
+The optional [X1](../../XSharp.Objects.X1/Module.cs) and
+[X2](../../XSharp.Objects.X2/Module.cs) modules share `XSharp.Objects.Common`.
+The content registry checks exact subtypes before whole-event factories.
+For X1, `X1ObjectAliasTests` checks that `func_bk_elevator` and
+`vehicle_minecart` resolve to the same classes as numeric placements, including
+the core fallbacks when the module is absent. The reviewed X3 controllers
+live in the engine.
 
 ## Boomer Kuwanger elevator, X1 object 3D
 
-`BoomerKuwangerElevator` replaces the empty `BKElevator` fallback when the optional
-X1 objects module is enabled. It supplies a solid 160-pixel floor, boarding gate,
-sixty-tick start delay and altitude-dependent ascent, ending at Y=0ACF. Route origin
-and destination are configurable in code; original content defaults to 0580,1180.
-Player transport uses the engine's solid-sprite carrying mechanism.
+`BoomerKuwangerElevator` replaces the empty `BKElevator` fallback with a
+160-pixel solid floor. A rider starts a 60-update delay before the ascent.
+The default route starts at (0580, 1180) and stops at Y=0ACF. Speed changes
+at Y=1040, 0F80 and 0C80. The engine carries the rider through solid-sprite
+contact.
 
-Original evidence is X1 USA SHA1 `449A00631208FBCC8D58209E66D0D488674B7FB1`,
-routine `$87:ADD8..AF5C`, shape `$86:D19E` (half width 80, half height 19) and
-velocity table `$86:D1A2`: 0100,0180,0200,0100,0000 in upward-positive 8.8.
-Transitions occur at native Y=1040,F80,C80,ACF. The extraction source record is
-retained in the inventory, independently of behavioral fidelity.
+The inventory pins X1 USA routine `$87:ADD8..AF5C`. The shape at `$86:D19E`
+has half extents 80 by 19. The upward velocity table at `$86:D1A2` contains
+0100, 0180, 0200, 0100 and 0000 in 8.8 units. The art recipe uses assembly
+7B, resource 72, palette 014C and level 7, load set 3. Treating tiles 48..53
+as transparent padding remains an assumption.
 
-The art recipe uses original assembly 7B/resource 72, palette 014C and level 7,
-load-set 3. Tiles 48..53 are explicitly treated as transparent unloaded padding;
-this is an authoring assumption, not verified original VRAM data. The exported
-metadata retains that limitation. Native stage camera limits, shaking, sounds,
-offscreen activation and exact player pushout have not been reproduced/verified.
-The actor is a functional implementation, not a completed native-parity port.
-
-Validation: the demo compiled with zero warnings/errors after adding the module.
-Behavioral tests, save-state continuation, real rendering and emulator comparisons
-remain deferred under the current implementation-first instruction.
+`ReviewedNativeSoundTests` uses a shortened route and forces the final
+position. It checks boarding command 5E, motor command 5F after 64 movement
+updates and again 16 updates later, then a single arrival command 5D.
+The complete ascent, camera limits, shake and rider pushout remain unverified.
 
 ## Lift Platform, X2 object 62
 
-`XSharp.Objects.X2` registers this solid platform independently of enemies. Its
-five native route variants are down/up, right/left, left/right, a four-direction
-loop and up/down. Vertical speed is 1.25 pixels/tick; horizontal speed is 1.5.
-Boarding advances the route and applies the original eight-tick down/up response.
-Original direction/rider frame selections and shapes are retained as extracted
-control metadata. Cosmetic propeller/flame helper entities are still pending.
+The optional X2 module supports five routes. Subtypes 00 through 04 select
+down/up, right/left, left/right, a four-direction loop and up/down.
+Vertical speed is 1.25 pixels per update and horizontal speed is 1.5.
+A new boarding contact advances the route and starts an eight-update
+downward response. The next direction determines the return phase.
 
-Evidence: X2 USA SHA1 `637079014421563283CDED6AEAA0604597B2E33C`,
-`$29:B7F6..BA32`, shape `$06:DB98`, route directory `$06:DBA2`,
-velocity table `$06:DBBD`, direction/animation table `$06:DBED`.
-Unlike the Kuwanger art recipe, this actor uses fully available packet tiles
-without transparent-padding assumptions. Solid support and boarding use engine
-collision adapters, whose ordering is not yet certified against the original.
+The [source record](x2-lift-platform-source.json) covers the route requests
+and distance checks. The horizontal arrow uses the flip bit at `$06:DBED`.
+Three animated thrusters follow the body. Horizontal travel activates the
+opposite side's jet, and hidden thrusters keep advancing their clocks.
+Before movement the default placement checks the camera-relative rectangle
+`[-64, 320) × [-64, 288)`. Retirement removes all three helpers. When the
+camera column returns, the original placement resets its route and creates
+fresh helpers.
 
-The arrow-facing correction translates native global OBJ flip40 as Left relative
-to the extracted right-facing horizontal frame; flag0 is Right. Previously the
-mapping was inverted. `$29:B9EB..BA17` copies the native flags from
-`$06:DBED` directly into the actor's X/Y flip bits. Five production-actor tests
-cover all initial routes, native idle frame selection and unchanged displacement;
-all five fail before the correction and pass afterward. This is scoped facing
-validation, not whole-object parity. Thruster/helper integration remains open:
-`$29:B824..B87C` allocates three small actors10, and `$29:BA18..BA43` updates
-their requests from `$06:DBCD`. The latter enables the opposite side's flame
-for horizontal travel; it must be ported with its native activation/animation.
-
-The demo compiles with both object modules. A separate metadata smoke loaded both
-object types and extracted resources without initializing an engine, renderer or
-audio device. It also checked that their assemblies do not reference enemy/boss
-modules. This smoke does not validate movement, carrying or native frame parity.
+`LiftPlatformFacingTests` and `LiftPlatformRespawnTests` cover initial routes,
+helper animation, bounds and re-entry. The [host checks](x2-lift-platform.md)
+also cover restoration of helper clocks and parent links. Native effect-slot
+pressure and whole-scene update order remain open.
 
 ## Mine Cart, X1 object 2B
 
-The optional X1 object module replaces the empty core `MineCart` class for this
-event. The cart starts when boarded and carries the player by the resolved cart displacement
-while the rider is on its deck. Original slope-category remapping/acceleration tables are embedded from
-`$86:BB9A` and `$86:CE55`; speed is capped at five pixels/tick. The air path uses
-the original 13/256 gravity, three-pixel downward cap, eight-position launch
-history and quarter-speed landing rebound. Ordinary walls reverse movement,
+The optional X1 module replaces the empty core `MineCart`. First contact
+aligns the rider's feet. Continued contact carries the rider by the cart's
+resolved displacement. The slope and acceleration tables come from
+`$86:BB9A` and `$86:CE55`. Speed is capped at five pixels per update.
+Airborne motion uses 13/256 gravity, a three-pixel downward cap,
+eight-position launch history and quarter-speed landing rebound. Ordinary walls reverse movement,
 breakable terrain removes the affected placed cells, and collision type 34
 starts the crash animation and sends the wreck into free flight.
 
 Original control entry is X1 USA `$88:97BA`. The pinned packet is
-`x1/2b-mine-cart`, assembly 43/resource 46/palette E2; its tiles need no assumed
-padding. The actual body-shape pointer is `$86:CE43`, not CE46 from the historical
-disassembly. Walking body frames 0/1 use the original three-tick timing.
+`x1/2b-mine-cart`, assembly 43/resource 46/palette E2. Its tiles need no assumed
+padding. The body-shape pointer is `$86:CE43`. Rolling frames 0/1 use the
+original three-tick timing.
 
 The two rectangles at `$86:CE43` have different uses. The deck has half
 extents 24 by 11. The terrain probes use half extents 15 by 12 around
@@ -128,8 +123,8 @@ attack identity, crash poses, slot pressure, RNG draw count and launch.
 jump detachment. The player and cart tests in `MineCartMomentumTests.cs`
 cover reboarding, airborne motion in both directions, steering, landing and
 the source instructions for the [momentum transfer](../physics-moving-support.md#mine-cart-momentum).
-LevelSmoke `--mine-cart` boards all three X1/03 events
-with repositioned camera and verifies rider contact, rolling pose, direction
+LevelSmoke `--mine-cart` positions X on each of the three X1/03 carts and
+moves the camera with it. It verifies rider contact, rolling pose, direction
 outside the shaft and capped velocity through the tested track sections.
 The test listens to each cart's own damage event and requires lethal
 front contacts with Flammingle (first), Dig Labour and Metal Wing (second),
@@ -147,3 +142,52 @@ frame-by-frame movie parity remain unverified.
 The [Ride Armor and Armor Soldier record](x1-ride-armor.md) documents the player
 vehicle, native controller separation, pilot boarding/stealing, dynamic rider
 graphics, reusable source spans and focused headless/DX9 validation.
+The [Penguin stage comparison](../parity/penguin-stage-ride-armor/README.md)
+uses recorded update timing. `RideArmorMovieTests` also supplies contact
+assistance for the opening. Neither establishes an unassisted traversal.
+
+## Other X1 and X2 placements
+
+- X1 `16` uses the core `HoverPlatform` with a Turn Cannon. `ImportedFacingTests`
+  checks the initial direction bit for three subtypes. Turning and carrying
+  still need a complete native comparison.
+- X2 `2C` uses `Probe8201U`. The subtype selects the axis and travel distance.
+  The [Wire Sponge comparison](../physics-moving-support.md#wire-sponge-probe8201u)
+  used controlled placement. `MovingSupportPhysicsTests` exercises fractional
+  support in both update orders. [Barite Laser attachment](../enemies/native/review/X2-BariteLaser.md)
+  remains open.
+- X2 `2F` shares its ID with [Rideroid G](../enemies/native/review/X2-RideroidG.md).
+  The [enemy roster](../../XSharp.Enemies.X2/Roster.cs) skips subtype 01.
+  The enemy tests cover Rideroid G. A playable Rabbit is still pending.
+- X2 `1C` has no dedicated Elevator Lift factory in the reviewed sources.
+  Ice Block `40` and Crystal Block `51` need their own controllers.
+  The [breakable block review](../parity/x2-spin-wheel/drillable-blocks.md#family-audit)
+  distinguishes them from the drilling targets `64` and `66`.
+
+## X3 event routing
+
+The [numeric dispatcher](../../XSharp/Engine/BaseEngine.cs) checks the game,
+stage and subtype. Modern stations keep their editable map properties.
+Older X3 event 2F records use the same entity with a stage-specific deck.
+
+| ID and catalog label | Runtime behavior and scope |
+| --- | --- |
+| `26` Ride Armor Platform | `VerticalLift` supports riders and vehicles. Subtypes 00..03 allow return travel after an endpoint wait. Subtype 84 descends once and requires an open route and two through seven stages credited by clearance or weapon ownership. |
+| `2F` Ride Armor | The exporter creates [`func_ride_armor_station`](../levels/native-spatial-triggers.md#x3-ride-armor-station-placement-audit) with separate camera and deck coordinates. The station deploys an unlocked model or switches the current one. The [legacy importer](../../XSharp/Engine/NativeRideArmor.cs) retains the event column and resolves the deck and selector offset for all ten source placements. |
+| `31` Elevator | Stage 09 subtypes 00 and 01 select the [two shafts](../levels/native-stage-variants.md). Triad Thunder powers the two-deck `VileLift`. Boarding starts a 96-update delay before a one-way ascent. |
+| `39` Boulder | Stage 09 subtypes 00..02 select `VileFloor` sections of 8, 10 and 8 blocks. The floor replaces map cells and releases blocks from left to right. |
+| `05`, `19`, `37` | No dedicated controllers were found for the two other Lift Platform labels or the remaining Elevator label. |
+
+`X3LiftImportTests` covers lift restoration, shaft behavior, floor trigger
+boundaries and map replacement sequences. `X3LiftMotorTests` checks motor slot
+allocation and retirement. The [vehicle contact tests](../parity/x23-movies/README.md#x3-lift-contact-with-a-vehicle)
+use X1 armor. Post-carry terrain resolution, encounter timing and falling
+block allocation under pressure remain unverified.
+
+The [level export tests](../../tools/levels/test_regenerate_levels.py) check
+station placement. [Legacy loading tests](../../XSharp.Tests/X3LegacyRideArmorStationTests.cs)
+cover explicit and inherited game names, the event column before activation
+and the deck after spawn. The ROM check compares the compatibility rows with
+the two source tables. `RideArmorStationTests` checks selection and beam logic.
+LevelSmoke `--ride-armor-station` exercises deployment. Other vehicle
+interactions and custom station locations need separate checks.

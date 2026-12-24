@@ -29,6 +29,11 @@ These remain active work; unchecked entries are not completion claims.
 - [x] Add configurable charge preservation when changing weapons, enabled by
   default as requested. `sv_weapon_preserve_charge` also supports native X3-style
   cancellation. See [selection and charge](../player-weapon-switching.md).
+- [x] Restore saves from hosts with extra optional weapons. If the selected
+  definition is absent, discard its active charge, return to the buster
+  with one warning and retain the saved ammo for the missing entry.
+  `MissingChargedWeaponRestoresStrictX1BusterAndKeepsAmmo` exercises X1,
+  X2 and X3 charge states against a host with only the strict X1 controller.
 - [ ] Recheck X1 buster damage/receiver HP policies for the actual Penguin demo
   enemy roster; the user reports multiple enemies take more shots than native.
   Common row1 is now restored for Ray Bit/Snow Shooter/Dig Labour/Tombot;
@@ -37,6 +42,24 @@ These remain active work; unchecked entries are not completion claims.
   contact and complete X1 resistance row3. Its movement/growth/debris controller
   and remaining receiver exceptions still need review; see
   `XSharp.Tests/X1EnemyCombatParity.md`.
+  - [x] `b225001a` keeps X1 receiver overrides scoped to the X1 buster.
+    Mixed and custom profiles use their configured projectile damage.
+  - [x] `32464424` exercises the first Batton Bone G in the packaged cave.
+    The strict X1 normal shot misses at sample 204 and deals two HP at
+    sample 205 in both slot modes. The fixture supplies the starting
+    positions, timing and random state. It covers this collision only.
+- [x] `dbb5b40d` releases attached X2 and X3 attacks when teleportation
+  begins, including delayed departure. Detached projectiles retain
+  their independent lifetime.
+- [x] `62f82558` follows the current NoClip position after a coordinate
+  change. Ordinary movement still samples the integrated position before
+  collision correction. X2 tests cover both directions and both slot modes.
+- [x] `3f7ff9cb` uses the same arm pose and dash retirement for Hyper
+  Charge and stored shots. Tests cover the first shot on the final recovery
+  tick and the second shot during a dash with horizontal or upward Neon
+  independently enabled and disabled. This is engine regression coverage.
+  Direct comparison of mixed armor combinations remains outside the native
+  games' equipment model.
 
 Prefer retained source packets and ROM tables to a live emulator investigation.
 Use new live-original evidence only for a concrete ambiguity that remains after
