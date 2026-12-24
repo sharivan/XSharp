@@ -7420,7 +7420,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 }
             }
         }
-        catch (Exception error) when (error is IOException or InvalidOperationException or UnauthorizedAccessException or ArgumentException)
+        catch (Exception error) when (error is InvalidDataException or IOException or InvalidOperationException or UnauthorizedAccessException or ArgumentException)
         {
             ShowInfoMessage($"Demo error: {error.Message}", severity: EngineLogSeverity.Error);
         }

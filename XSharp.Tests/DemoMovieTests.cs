@@ -113,10 +113,29 @@ public class DemoMovieTests
     }
 
     [Theory]
-    [InlineData("Core.bin.zst", "StartsFromSavestate True", DemoStart.CoreState)]
-    [InlineData("SaveRam.bin", "StartsFromSaveRam True", DemoStart.SaveRam)]
-    [InlineData(null, "", DemoStart.PowerOn)]
-    public void ForeignStartupIsDistinctFromAnEngineSnapshot(string? entry, string flag, DemoStart start)
+    [InlineData("xsharp", "", null)]
+    [InlineData("BSNESv115+", "StartsFromSavestate False", null)]
+    [InlineData("BSNESv115+", "StartsFromSaveRam True", null)]
+    [InlineData("BSNESv115+", "", "XSharp.Movie.json")]
+    [InlineData("BSNESv115+", "", "XSharp.State")]
+    [InlineData("BSNESv115+", "", "XSharp.Console.json")]
+    public void ExportRejectsConflictingStartupBeforeWritingAnything(string core, string fields, string? extra)
+    {
+        using var template = Foreign("|..|............|");
+        using (var archive = new ZipArchive(template, ZipArchiveMode.Update, true))
+        {
+            archive.GetEntry("Header.txt")!.Delete();
+            Write(archive, "Header.txt", $"Platform SNES\nCore {core}\n{fields}\n");
+            if (extra != null) Write(archive, extra, "unexpected");
+        }
+        template.Position = 0;
+        using var output = new MemoryStream();
+        Assert.Throws<InvalidDataException>(() =>
+            Bk2MovieFile.ExportForBizHawk(output, new DemoMovie([Keys.JUMP]), template));
+        Assert.Equal(0, output.Length);
+    }
+
+    private static DemoMovie ReadForeignStartup(string? entry, string flag)
     {
         using var stream = Foreign("|..|............|");
         using (var archive = new ZipArchive(stream, ZipArchiveMode.Update, true))
@@ -127,11 +146,46 @@ public class DemoMovieTests
             if (entry != null) Write(archive, entry, "state");
         }
         stream.Position = 0;
-        var movie = Bk2MovieFile.Read(stream);
+        return Bk2MovieFile.Read(stream);
+    }
+
+    [Theory]
+    [InlineData("Core.bin.zst", "StartsFromSavestate True", DemoStart.CoreState)]
+    [InlineData("SaveRam.bin", "StartsFromSaveRam True", DemoStart.SaveRam)]
+    [InlineData("Core", "", DemoStart.CoreState)]
+    [InlineData("SaveRam", "", DemoStart.SaveRam)]
+    [InlineData("Core.bin", "StartsFromSavestate true\nStartsFromSaveRam False", DemoStart.CoreState)]
+    [InlineData("SaveRam.bin", "StartsFromSavestate False\nStartsFromSaveRam TRUE", DemoStart.SaveRam)]
+    [InlineData(null, "StartsFromSavestate False\nStartsFromSaveRam false", DemoStart.PowerOn)]
+    [InlineData(null, "", DemoStart.PowerOn)]
+    public void ForeignStartupIsDistinctFromAnEngineSnapshot(string? entry, string flag, DemoStart start)
+    {
+        var movie = ReadForeignStartup(entry, flag);
         Assert.Equal(DemoSource.BizHawk, movie.Source);
         Assert.Equal(start, movie.Start);
         Assert.Equal(entry, movie.StartEntry);
         Assert.False(movie.HasInitialState);
+    }
+
+    [Theory]
+    [InlineData("Core", "StartsFromSavestate False")]
+    [InlineData("Core.bin.zst", "StartsFromSavestate false")]
+    [InlineData("SaveRam.bin", "StartsFromSaveRam FALSE")]
+    [InlineData("SaveRam.bin.zst", "StartsFromSaveRam False")]
+    [InlineData("Core.bin", "StartsFromSaveRam True")]
+    [InlineData("SaveRam", "StartsFromSavestate True")]
+    [InlineData("Core", "StartsFromSavestate True\nStartsFromSaveRam True")]
+    [InlineData(null, "StartsFromSavestate True")]
+    [InlineData(null, "StartsFromSaveRam True")]
+    [InlineData(null, "StartsFromSavestate not-a-boolean")]
+    [InlineData(null, "StartsFromSaveRam not-a-boolean")]
+    [InlineData("Core", "StartsFromSavestate 1")]
+    [InlineData("SaveRam.bin", "StartsFromSaveRam 0")]
+    [InlineData(null, "StartsFromSavestate ")]
+    [InlineData(null, "StartsFromSaveRam ")]
+    public void ForeignStartupRejectsInvalidOrContradictoryFlags(string? entry, string flag)
+    {
+        Assert.Throws<InvalidDataException>(() => ReadForeignStartup(entry, flag));
     }
 
     [Fact]

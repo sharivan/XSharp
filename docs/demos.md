@@ -82,6 +82,13 @@ The reader follows the file's `LogKey`, including reordered player-one buttons. 
 
 Use `demoinfo "movie.bk2"` to inspect the source, core, starting state and input length without changing the simulation. Both tools write BK2 files. Only an XSharp snapshot has the engine state manifest and XSharp core. A BizHawk core state, save RAM and power-on recording have distinct startup requirements.
 
+Playback and template export check `StartsFromSavestate` and
+`StartsFromSaveRam` against the ZIP entries before using the state. Older
+files may omit either field. If present, it must be a boolean and match
+the corresponding entry. Conflicting states and XSharp-only data in a
+foreign movie are rejected. An incompatible recording at the F10 path
+reports the error once per press and leaves the current simulation running.
+
 ### Partial BSNES startup
 
 To preserve original pool limits and recycled subpixels, launch LevelSandbox

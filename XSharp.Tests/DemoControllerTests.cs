@@ -1,4 +1,7 @@
 using System.Globalization;
+using System.IO.Compression;
+using System.Reflection;
+using Moq;
 using XSharp.Engine;
 using XSharp.Engine.Demos;
 using Xunit;
@@ -169,6 +172,62 @@ public class DemoControllerTests
         Assert.Equal(2, error.InnerExceptions.Count);
         Assert.False(demo.RestoringState);
         Assert.False(demo.Active);
+    }
+
+    [Theory]
+    [InlineData("foreign", "partial")]
+    [InlineData("inputs", "playinputs")]
+    [InlineData("missing-header", "header")]
+    public void F10ReportsUnsupportedMoviesWithoutChangingTheHost(string kind, string diagnostic)
+    {
+        var directory = Directory.CreateTempSubdirectory("XSharp-F10-");
+        string path = Path.Combine(directory.FullName, "shortcut.bk2");
+        try
+        {
+            Bk2MovieFile.Save(path, new DemoMovie([Keys.LEFT]));
+            if (kind != "inputs")
+            {
+                using var archive = ZipFile.Open(path, ZipArchiveMode.Update);
+                archive.GetEntry("Header.txt")!.Delete();
+                if (kind == "foreign")
+                {
+                    using var header = new StreamWriter(archive.CreateEntry("Header.txt").Open());
+                    header.Write("Platform SNES\nCore BSNESv115+\n");
+                }
+            }
+
+            var mock = new Mock<BaseEngine>();
+            var host = mock.As<IDemoStateHost>();
+            var engine = mock.Object;
+            engine.ConsoleAutoConfig = false;
+            engine.DemoPath = path;
+            var log = new List<EngineLogEntry>();
+            engine.Logged += log.Add;
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var shortcut = typeof(BaseEngine).GetMethod("HandleDemoShortcuts", flags)!
+                .CreateDelegate<Action<bool, bool>>(engine);
+            var drain = typeof(BaseEngine).GetMethod("DrainEngineLogs", flags)!.CreateDelegate<Action>(engine);
+            long frame = engine.FrameCounter;
+
+            shortcut(false, true);
+            shortcut(false, true); // Holding F10 must not retry the bad file.
+            drain();
+            var error = Assert.Single(log, e => e.Severity == EngineLogSeverity.Error);
+            Assert.Contains(diagnostic, error.Message, StringComparison.OrdinalIgnoreCase);
+            Assert.Equal(DemoMode.Idle, engine.Demo.Mode);
+            Assert.False(engine.Demo.RestoringState);
+            Assert.Equal(0, engine.Demo.Position);
+            Assert.Equal(frame, engine.FrameCounter);
+            host.Verify(h => h.CaptureDemoState(), Times.Never());
+            host.Verify(h => h.RestoreDemoState(It.IsAny<ReadOnlyMemory<byte>>()), Times.Never());
+            Assert.True(engine.Demo.TryResolveInput(Keys.JUMP, out var live));
+            Assert.Equal(Keys.JUMP, live);
+        }
+        finally
+        {
+            File.Delete(path);
+            directory.Delete();
+        }
     }
 
     [Fact]
