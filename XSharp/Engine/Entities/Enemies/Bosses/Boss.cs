@@ -143,6 +143,10 @@ public abstract class Boss : Enemy
     /// <summary>The body starts its own introduction and music on admission by the door.</summary>
     public virtual bool ControlsDoorIntroduction => false;
 
+    /// <summary>Optional player screen X and horizontal step while this
+    /// encounter owns the introduction. The map's focus bounds take precedence.</summary>
+    public virtual (int ScreenX, int MaxStep)? IntroductionCameraFocus => null;
+
     internal virtual int IntroSpawnDelay => 64;
 
     private EntityReference<BossHealthHUD> healthHUD;

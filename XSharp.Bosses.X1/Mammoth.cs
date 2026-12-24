@@ -23,6 +23,12 @@ public sealed class Mammoth : Boss, IMammothFrame, ICameraShakeSource
     public bool Fortress { get; set; }
     public override OriginalGame SoundGame => OriginalGame.X1;
     public override bool ControlsDoorIntroduction => true;
+
+    private int? approachScreenX;
+    public override (int ScreenX, int MaxStep)? IntroductionCameraFocus =>
+        Control?.Phase != Phase.Entrance || approachScreenX is not int focus ? null :
+        Control.Step == 8 ? (Engine.Camera.Width.Floor() / 2, 2) : (focus, 8);
+
     public override bool OwnsWeaponCollisionPass => true;
     protected override bool UseX1DefeatSequence => Engine.Player?.Physics is StrictMegaManXPhysicsProfile;
 
@@ -70,6 +76,7 @@ public sealed class Mammoth : Boss, IMammothFrame, ICameraShakeSource
     {
         PaletteName = MammothAtlas.Sheet;
         base.OnSpawn();
+        approachScreenX = null;
         roomLeft = Origin.X.Floor() - 255;
         floorY = Origin.Y.Floor() + 32;
         Control = new((ushort)Origin.X.Floor(), (ushort)Origin.Y.Floor(), Fortress);
@@ -145,18 +152,37 @@ public sealed class Mammoth : Boss, IMammothFrame, ICameraShakeSource
         }
         if (result.SpawnTrunk)
         {
-            // The door gives control back until X approaches the boss.
+            // $87:91F3 requests the same $1E wait as the closing door.
+            // Transfer the lock without clearing the saved controller speed.
+            player.BeginEncounterHold(this);
             player.InputLocked = player.Invincible = false;
             if (Consts.ENABLE_OST) Engine.PlayNativeMusic(SoundGame, 0x2E);
+            // The closing door has already resolved the floor on handoff.
+            return;
+        }
+        // The enemy pass precedes $81:9D5D. At $87:9287 the distance
+        // gate suppresses the floor pass on this same tick through HP fill.
+        if ((phase == Phase.Waiting || phase == Phase.Entrance && step < 4) &&
+            !result.LockPlayer && player.IsEncounterHeldBy(this) &&
+            !player.TryAdvanceEncounterConveyor(this, Direction.RIGHT))
+        {
+            // A custom arena can omit the belt or block the way. Let the
+            // player approach manually.
+            player.EndEncounterHold(this);
         }
         if (phase == Phase.Waiting) return;
         if (phase == Phase.Entrance && step == 0)
+        {
+            // $87:924C captures the integer offset before this tick's belt
+            // displacement. $87:92C4 recentres at two pixels once HP is full.
+            approachScreenX = input.PlayerX - Engine.Camera.LeftTop.X.Floor();
             Engine.SetCameraConstraints(Engine.CameraConstraintsOrigin, Engine.CameraConstraints.ToArray(),
                 new CameraConstraintRequest(roomLeft, roomLeft + 368, bounds.Top, bounds.Bottom, CameraConstraintEdges.All));
+        }
         if (result.LockPlayer)
         {
             player.InputLocked = player.Invincible = true;
-            player.StopMoving();
+            if (!player.IsEncounterHeldBy(this)) player.StopMoving();
         }
         if (Health != Control.Health) InitializeHealth(Control.Health);
         if (Control.Health > hp)
@@ -166,6 +192,10 @@ public sealed class Mammoth : Boss, IMammothFrame, ICameraShakeSource
         }
         if (result.ReleasePlayer)
         {
+            // $87:92EA reopens the collision pass before normal input resumes.
+            if (Engine.UpdatePlayerPhysicsBeforeActors)
+                player.TryAdvanceEncounterConveyor(this, Direction.RIGHT);
+            player.EndEncounterHold(this);
             if (Consts.ENABLE_OST) Engine.PlayNativeMusic(SoundGame, 0x1E);
             OnStartBattle();
         }

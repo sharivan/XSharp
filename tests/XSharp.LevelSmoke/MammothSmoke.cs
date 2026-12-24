@@ -59,25 +59,50 @@ internal static class MammothSmoke
         Require(player.CrossingBossDoor && player.InputLocked, "Door never took control.");
         Until(() => door.State == BossDoorState.CLOSING, 300, "Crossing did not finish.");
         Require(camera.LeftTop.X == left && !engine.BossBattle, "Early admission or wrong camera.");
+        var arrival = player.Origin;
         Until(() => door.State == BossDoorState.READY && boss.Control?.Timer == 59, 180, "No admission.");
         int admission = frame;
-        Require(ReferenceEquals(engine.Boss, boss) && engine.BossIntroducing && !player.InputLocked &&
-            !player.CrossingBossDoor && boss.Health == 0 && !boss.Visible && camera.LeftTop.Y == top, "Incorrect admission.");
-        Until(() => boss.Visible, 62, "Boss did not enter.");
-        Require(frame == admission + 60 && boss.Origin.X == left + 319 && engine.CameraConstraintsBox.Right == left + 368 &&
-            engine.Entities.OfType<MammothTrunk>().Single(t => t.Alive).Visible, "Offscreen entrance failed.");
-        input(Keys.RIGHT);
-        try { Until(() => boss.Control.Step == 4, 210, "No approach lock."); }
-        finally { input(Keys.NONE); }
+        var initial = player.Origin;
+        var speed = player.Velocity;
+        Require(speed == new Vector(FixedSingle.FromSubpixels(376), FixedSingle.FromSubpixels(960)),
+            "Stored door speed changed.");
+        Require(ReferenceEquals(engine.Boss, boss) && engine.BossIntroducing && player.InputLocked &&
+            !player.CrossingBossDoor && player.Standing && boss.Health == 0 && !boss.Visible && camera.LeftTop.Y == top,
+            "Door did not hand X to the waiting controller.");
+        var beltStep = FixedSingle.FromSubpixels(128);
+        // USA $81:8B4D and $84:98FA. Collision still runs during the closing
+        // animation. The first displacement is on the update that touches down.
+        if (!fortress)
+            Require(initial == new Vector(7742 + FixedSingle.FromSubpixels(96), 687) &&
+                initial.X - arrival.X == 69 * beltStep, "Closing belt displacement.");
+
+        using var entry = Save();
+        Approach(Keys.NONE);
         int approach = frame;
-        Require(player.InputLocked && boss.Origin.X - player.Origin.X < 129, "Approach distance.");
-        Until(() => boss.Control.Step == 8, 85, "No HP fill.");
-        int filled = frame;
-        Require(boss.Health == 32 && boss.HealthHUD.Visible && sounds.Count(c => c == 0x0C) == 32 &&
-            player.InputLocked && filled - approach == 84, "Incorrect gauge timing.");
-        Until(() => boss.Control.Phase == Phase.Combat, 64, "No release.");
+        var locked = player.Origin;
+        var lockedBoss = boss.Origin;
+        if (!fortress)
+            Require(approach - admission == 287 && locked.X == 7885 + FixedSingle.FromSubpixels(96),
+                "Factory approach changed.");
+        Restore(entry, admission);
+        Approach(Keys.RIGHT);
+        Require(frame == approach && player.Origin == locked && boss.Origin == lockedBoss,
+            "Held input changed the approach.");
+        for (int i = 1; i <= 147; i++)
+        {
+            Tick();
+            if (i < 147)
+                Require(player.Origin == locked && player.InputLocked && player.Standing && player.Velocity == speed,
+                    "Player moved before the health sequence released the wait.");
+            if (i < 147) VerifyWait();
+            if (i == 84)
+                Require(boss.Control.Step == 8 && boss.Health == 32 && boss.HealthHUD.Visible &&
+                    sounds.Count(c => c == 0x0C) == 32, "Incorrect gauge timing.");
+        }
+        int filled = approach + 84;
         int battle = frame;
-        Require(battle == filled + 63 && !player.InputLocked && engine.BossBattle, "Battle handoff.");
+        Require(boss.Control.Phase == Phase.Combat && !player.InputLocked && engine.BossBattle &&
+            player.Origin.X == locked.X + beltStep, "Battle handoff.");
         if (Consts.ENABLE_OST)
             Require(music.TakeLast(2).SequenceEqual(new byte[] { 0x2E, 0x1E }), "Missing fight music.");
         using var jump = Save();
@@ -100,7 +125,7 @@ internal static class MammothSmoke
         Until(() => boss.Control.Timer == 1, 21, "No decision.");
         Require((boss.Origin.X - player.Origin.X).Floor() is > 20 and < 80, "Expected close band to the left.");
         int decision = frame;
-        Require(landing - battle == 76 && approach - admission == 153, "Entry or first landing timing changed.");
+        Require(landing - battle == 76, $"First landing took {landing - battle} frames from battle release.");
         using var first = Save();
         input(Keys.RIGHT | Keys.SHOT);
         try { Tick(); }
@@ -234,6 +259,68 @@ internal static class MammothSmoke
         {
             while (!condition() && budget-- > 0) Tick();
             Require(condition(), message);
+        }
+
+        // Snes9x USA, factory checkpoint 2. The grounded $1E script
+        // restarts after admission and cycles the same 172-update sequence.
+        void VerifyWait()
+        {
+            int elapsed = frame - admission;
+            int image = ((elapsed - 1) % 172) switch
+            {
+                < 80 => 0, < 84 => 1, < 92 => 2, < 96 => 1,
+                < 144 => 0, < 148 => 1, < 152 => 2, < 156 => 1,
+                < 160 => 0, < 164 => 1, < 168 => 2, _ => 1
+            };
+            Require(player.X1StandPresentation?.Image == image, $"Wrong waiting image, expected {image}.");
+            if (fortress) return;
+            // The expansion captures screen X before the belt pass. Effective
+            // bounds widen after the camera pass, and full HP restores centre.
+            int cameraX = elapsed switch
+            {
+                <= 60 => left,
+                61 => left + 1,
+                < 371 => System.Math.Min(left + 112, player.Origin.X.Floor() - 91),
+                _ => System.Math.Max(7757, left + 112 - 2 * (elapsed - 370))
+            };
+            Require(camera.LeftTop == new Vector(cameraX, top), $"Expected factory camera X={cameraX}.");
+        }
+
+        void Approach(Keys keys)
+        {
+            input(keys);
+            try
+            {
+                for (int i = 1; i <= 400; i++)
+                {
+                    var before = player.Origin;
+                    Tick();
+                    VerifyWait();
+                    if (i == 92 && keys == Keys.NONE)
+                    {
+                        // Restore after the camera has left the door and before
+                        // the lock. Dropping the captured focus would recenter X.
+                        using var moving = Save();
+                        Restore(entry, admission);
+                        Restore(moving, admission + i);
+                        VerifyWait();
+                    }
+                    bool stopped = boss.Control.Step == 4;
+                    Require(player.InputLocked && player.Standing && player.Velocity == speed &&
+                        player.Origin == before + new Vector(stopped ? 0 : beltStep, 0),
+                        "Only the belt should carry X until the proximity lock.");
+                    if (i < 60) Require(!boss.Visible, "Boss entered too soon.");
+                    if (i == 60)
+                        Require(boss.Visible && boss.Origin.X == left + 319 && engine.CameraConstraintsBox.Right == left + 368 &&
+                            engine.Entities.OfType<MammothTrunk>().Single(t => t.Alive).Visible, "Offscreen entrance failed.");
+                    if (!stopped) continue;
+                    Require(i > 60 && boss.Origin.X.Floor() - before.X.Floor() == 127,
+                        "Approach did not stop on the first integer distance under 128.");
+                    return;
+                }
+                Require(false, "No approach lock.");
+            }
+            finally { input(Keys.NONE); }
         }
 
         void Tick()

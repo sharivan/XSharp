@@ -3841,7 +3841,13 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (CrossingBossDoor)
         {
             if (doorLanding)
+            {
                 AdvanceDoorLanding();
+                // X1 $81:8B4D waits while the independent floor pass at
+                // $84:98FA still carries X, starting on the landing tick.
+                if (doorFloorReached && Engine.CurrentGame == Content.OriginalGame.X1)
+                    ApplyFloorDisplacement(ConveyorDisplacement(FootMaterial()));
+            }
             else
                 PlaceWithoutCollision(Origin + DoorMotion);
             return;

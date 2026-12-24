@@ -48,6 +48,58 @@ public sealed partial class LadderGapPhysicsTests
         }
     }
 
+    [Theory]
+    [InlineData(OriginalGame.X1, CollisionData.RIGHT_CONVEYOR, 128)]
+    [InlineData(OriginalGame.X1, CollisionData.LEFT_CONVEYOR, -128)]
+    [InlineData(OriginalGame.X1, CollisionData.SOLID, 0)]
+    [InlineData(OriginalGame.X2, CollisionData.RIGHT_CONVEYOR, 0)]
+    public void ClosingDoorAllowsX1FloorContactWithoutIntegratingStoredSpeed(
+        OriginalGame game, CollisionData material, int push)
+    {
+        var core = new MMXCoreLoader();
+        typeof(MMXCore).GetProperty("Type")!.SetValue(core, (byte)game);
+        Set("mmx", core);
+        var player = SolidPlayer("x1-strict");
+        Set("player", engine.Entities.GetReferenceTo<Player>(player));
+        engine.World.ForegroundLayout.AddMap((128, 144), material);
+        player.Origin = (136, 127);
+        player.Velocity = (3, 0);
+        player.InputLocked = true;
+        player.StartBossDoorCrossing();
+        player.BeginDoorLanding();
+        for (int i = 1; i <= 3; i++)
+        {
+            player.Tick(Keys.LEFT | Keys.JUMP);
+            Assert.True(player.Standing);
+            Assert.Equal(new Vector(136 + FixedSingle.FromSubpixels(push * i), 127), player.Origin);
+            Assert.Equal(new Vector(3, 0), player.Velocity);
+        }
+    }
+
+    [Theory]
+    [InlineData(CollisionData.RIGHT_CONVEYOR, true)]
+    [InlineData(CollisionData.LEFT_CONVEYOR, false)]
+    [InlineData(CollisionData.SOLID, false)]
+    public void OnlyTheOwnerMayCarryAWaitingPlayerOnAnApproachBelt(CollisionData floor, bool moves)
+    {
+        var owner = SolidPlayer();
+        var player = SolidPlayer("x1-strict");
+        Set("player", engine.Entities.GetReferenceTo<Player>(player));
+        engine.World.ForegroundLayout.AddMap((128, 144), floor);
+        player.Origin = (136, 127);
+        player.Velocity = (1, 0);
+        player.BeginEncounterHold(owner);
+        Assert.True(player.IsEncounterHeldBy(owner));
+        Assert.False(player.TryAdvanceEncounterConveyor(player, Direction.RIGHT));
+        Assert.Equal(new Vector(136, 127), player.Origin);
+        Assert.Equal(moves, player.TryAdvanceEncounterConveyor(owner, Direction.RIGHT));
+        Assert.Equal(new Vector(136 + FixedSingle.FromSubpixels(moves ? 128 : 0), 127), player.Origin);
+        Assert.Equal(new Vector(1, 0), player.Velocity);
+        player.EndEncounterHold(owner);
+        Assert.False(player.InputLocked);
+        Assert.False(player.TryAdvanceEncounterConveyor(owner, Direction.RIGHT));
+    }
+
     private BossDoor PrepareRoomCrossing(OriginalGame game, Probe player, Vector entry, int hold = 0)
     {
         var core = new MMXCoreLoader();

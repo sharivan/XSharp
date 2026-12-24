@@ -13,6 +13,10 @@ public class Camera : Entity
     private Vector moveDistance;
     internal Box? NativeFocusScreenBounds { get; set; }
     private Box? FocusBounds => Engine.CameraFocusScreenBounds ?? NativeFocusScreenBounds;
+    private (int ScreenX, int MaxStep)? IntroductionFocus =>
+        Engine.BossIntroducing && FocusOn is Player { NoClip: false } &&
+        Engine.Boss is { Alive: true, MarkedToRemove: false } boss
+            ? boss.IntroductionCameraFocus : null;
     private FixedSingle? focusReturnSpeed;
     private FixedSingle previousVerticalPulse;
 
@@ -336,6 +340,11 @@ public class Camera : Entity
             return;
 
         Vector dest = FocusOn.Origin;
+        if (FocusBounds == null && IntroductionFocus is { } focus)
+        {
+            dest = (dest.X + Width * FixedSingle.HALF - focus.ScreenX, dest.Y);
+            velocity = (focus.MaxStep, velocity.Y);
+        }
         if (FocusBounds is Box screenBounds)
         {
             Vector screenPosition = dest - LeftTop;
@@ -494,11 +503,12 @@ public class Camera : Entity
         int bounded = ClipPlayerIntegerX(player, followLeft ?? min, followLeft.HasValue ? followRight : max);
 
         // $80:E1B5/$80:E1F5 publish the next effective limits after the
-        // clamp. SBC leaves carry set at and to the right of screen X=128.
+        // clamp. $80:E220 uses the active focus position, normally 128.
         if (followLeft.HasValue && min != max)
         {
             int delta = bounded - previousFocusX;
-            if (bounded - left is >= 126 and <= 128)
+            int focusX = IntroductionFocus?.ScreenX ?? 128;
+            if (bounded - left - focusX is >= -2 and <= 0)
                 followLeft = null;
             else
             {
