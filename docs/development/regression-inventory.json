@@ -3,21 +3,26 @@
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings",
   "scope": "Discovery of named historical validation receipts and managed test files; not a completeness claim or semantic coverage proof",
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
-  "historicalReceiptCount": 99,
+  "historicalReceiptCount": 102,
   "managedTestProjectCount": 9,
-  "managedTestFileCount": 529,
+  "managedTestFileCount": 984,
   "records": [
     {
       "artifact": "docs/audio-extractor-validation.json",
       "sha256": "D7D4BE1638CF015F0BF1C01A53C8EBD7FCB98BB9A6FEBAEEFDCE28B74E59AEED",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-sound-wav-export"
+      ]
     },
     {
       "artifact": "docs/audio-mp3-reservoir-validation.json",
       "sha256": "A1331DB388E5A3E142D27FE365FC84DA58E0AE4B25B23063A3930C8EE17122A9",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-sound-reservoir-wrap",
+        "audit-sound-reservoir-manifest"
+      ]
     },
     {
       "artifact": "docs/audio-restart-validation.json",
@@ -29,27 +34,38 @@
     },
     {
       "artifact": "docs/branch-listener-validation.json",
-      "sha256": "ADFF6FE86529050B0448B8B316F705A11FCFE129710B84EF61481C0609C6589E",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "sha256": "DB5AFC6E5112E657B8634468681D96ECC271257E742933C26ABF0087F6230F76",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-signals-groups",
+        "audit-signals-branch"
+      ]
     },
     {
       "artifact": "docs/buster-charge-audio-validation.json",
       "sha256": "08AC9A312070B6FC7AAAFECB0E54BFA68BE82D1F977F451CEAF4EAAB6D8BBE88",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-sound-charge-envelope",
+        "audit-sound-charge-host"
+      ]
     },
     {
       "artifact": "docs/convar-policies-validation.json",
       "sha256": "385BAF3ABF4EED7BBDEFB3722CD39DC3858EC23B0647D8611E57B4F9E5CF3CA8",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-config-policy"
+      ]
     },
     {
       "artifact": "docs/developer-console-validation.json",
       "sha256": "D1BF45DA7680BCC9B2E3230EC1EC3BC3C7D02114D6A784F54CA8CC76760CC390",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-config-shell",
+        "audit-config-runtime"
+      ]
     },
     {
       "artifact": "docs/development/editor-native-preview-validation.json",
@@ -57,6 +73,15 @@
       "coverageReview": "mapped-partial",
       "automatedCases": [
         "editor-native-atlas-previews"
+      ]
+    },
+    {
+      "artifact": "docs/development/encounter-validation-2026-12-19.json",
+      "sha256": "0258BBD78EC30E177935247CA22DF340C1EB2B535A4E010D66951B0EAB1E6AD3",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-levels-hornet",
+        "audit-levels-ostrich"
       ]
     },
     {
@@ -108,8 +133,10 @@
     {
       "artifact": "docs/development/native-sdl-powershell-validation.json",
       "sha256": "F96358CCB53F02F3A9A2F331FBC5C7A9344F02456976AEA5DF278AB8059BA14F",
-      "coverageReview": "review-stale",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "native-sdl-system-powershell"
+      ]
     },
     {
       "artifact": "docs/development/pause-settings-sounds-validation.json",
@@ -129,58 +156,91 @@
       ]
     },
     {
+      "artifact": "docs/development/snapshot-member-validation.json",
+      "sha256": "489D8AF0642FB1251452ADA86F42F2D62623DE583C9CEDF4D9833B0F2CB9CC06",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-levels-schema",
+        "audit-levels-snapshot-host"
+      ]
+    },
+    {
       "artifact": "docs/development/video-timing-validation.json",
       "sha256": "1CEA6CDB927E6A96D99B3E0684ACDEDAF7E5EC539204B1A2ED7AC82D892FF9A1",
-      "coverageReview": "review-stale",
+      "coverageReview": "superseded-policy",
       "automatedCases": []
     },
     {
       "artifact": "docs/dialogue-input-validation.json",
       "sha256": "95723CF7E88ACA5FC16237917AD814E25C73FB20EA24108C15E67ED5A092E6BE",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-signals-dialogue",
+        "audit-signals-dialogue-host"
+      ]
     },
     {
       "artifact": "docs/editor-camera-preview-validation.json",
       "sha256": "985C464AA4E0FDB8D3F43287F36A3E5194708E7DB3E02E5CEF9D0F1494DAC576",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-editor-designer",
+        "audit-editor-camera-preview"
+      ]
     },
     {
       "artifact": "docs/editor-paste-bounds-sandbox-validation.json",
       "sha256": "26B3C6DB08721A00A866A53813CD510FE33C4DCB762EE2E4256D54277E863E12",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-editor-paste",
+        "audit-editor-entity-bounds"
+      ]
     },
     {
       "artifact": "docs/editor-resource-layers-validation.json",
       "sha256": "6B5B8A7B7F506CF4422864A9E853D926EDBBC1E165B6E9E035A5F228074DF54A",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-editor-layer-model",
+        "audit-editor-layer-controls"
+      ]
     },
     {
       "artifact": "docs/editor-workflow-validation.json",
       "sha256": "0F32566D69499D4BEDA6A5FE18AA5DF32C6E90BB891998F4B0C77C5A06557538",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-editor-pan",
+        "audit-editor-workflow"
+      ]
     },
     {
       "artifact": "docs/enemies/native/amenhopper-validation.md",
       "sha256": "16215E8F4D2742C342430FC3D63D298FFAAB186E0C13D8D8A1716C54963F43D5",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-actors-amenhopper-drops",
+        "audit-actors-amenhopper-body"
+      ]
     },
     {
       "artifact": "docs/enemies/native/cannon-driver-validation.md",
-      "sha256": "F8551FDC5F30C464C02CFBF8F5AEA28A28ACCB99A777CF3AA0AAE72C7ADEBEEB",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "sha256": "5CB16695E5A636842AB811A45BDEA9E8F000EF1B416249FD26382355289DA50B",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-actors-cannon-intro",
+        "audit-actors-cannon-active"
+      ]
     },
     {
       "artifact": "docs/enemies/native/disk-boy-validation.md",
-      "sha256": "21103D1DE6A342E599944D35E4549D6C35ADEF83D88DE659BB0A67FBED59315A",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "sha256": "424C6FFD3C5626E5CFD3D6F62D200586410C88523B3809AF9EB974143D5A5A27",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-actors-disk-boy-engine",
+        "audit-actors-disk-boy-shield"
+      ]
     },
     {
       "artifact": "docs/enemies/native/flammingle-controller-validation.json",
@@ -199,8 +259,10 @@
     {
       "artifact": "docs/enemies/native/garakuta-robot-validation.md",
       "sha256": "C505EAF193FB7551180AB2184C03A7EB952FD6BB8100A1A9E171BEF0F65D4D80",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-actors-garakuta"
+      ]
     },
     {
       "artifact": "docs/enemies/native/gulpfer-controller-validation.json",
@@ -219,9 +281,12 @@
     },
     {
       "artifact": "docs/enemies/native/hanged-reploid-validation.md",
-      "sha256": "E92F2E81FA153CFAB7FCF27FFC597B36EBAAB46F9CB5089B5CDE3323D5709787",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "sha256": "DF6107AA29C462719EF0D54D01A7891CE0EF98450A3269175D95275C1E45A073",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-actors-reploid-defeat",
+        "audit-actors-reploid-zones"
+      ]
     },
     {
       "artifact": "docs/enemies/native/hotarion-controller-validation.json",
@@ -299,8 +364,11 @@
     {
       "artifact": "docs/enemies/native/penguin-damage-validation.json",
       "sha256": "A862AF3A8B68A297F14CEC27DEBCE85B34F74828E3034DEBF8E5299AE1D11710",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-actors-penguin-batton",
+        "audit-actors-penguin-damage"
+      ]
     },
     {
       "artifact": "docs/enemies/native/raybit-controller-validation.json",
@@ -389,10 +457,11 @@
     {
       "artifact": "docs/enemies/native/tombot-controller-validation.json",
       "sha256": "187FDB699F7D83A27B9E8A14C0047CC22E2C8CD22C9BDD778C2D49AC59550DC4",
-      "coverageReview": "review-stale",
+      "coverageReview": "mapped-partial",
       "automatedCases": [
         "x1-tombot-body-effects",
         "x1-tombot-core-adapter",
+        "x1-tombot-native-art",
         "x1-tombot-production",
         "x1-tombot-editor-preview",
         "x1-tombot-smoke-pixels",
@@ -413,44 +482,64 @@
     {
       "artifact": "docs/entity-io-runtime-validation.json",
       "sha256": "A89D845813EEE1CD3F15BD2634D8CCE776A1DCAC1BA4541991D9F6F56D37E298",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-signals-io",
+        "audit-signals-io-host"
+      ]
     },
     {
       "artifact": "docs/entity-picker-validation.json",
       "sha256": "B0F7076A523D61F366CF0E3BDA3C97A599AC7CCD45601DDB2CAD6949D74E215B",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-editor-entity-picker"
+      ]
     },
     {
       "artifact": "docs/level-editor-validation.json",
       "sha256": "101FD9A5D3586906D48CDF5075ACCFFAC97795C11A2772CF7047D2C784FF046B",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-editor-authoring",
+        "audit-editor-smoke"
+      ]
     },
     {
       "artifact": "docs/line-output-validation.json",
       "sha256": "6F711963509E3C5C436855A1812AD7561E1CD1CEEA2C156090110A39DE602DD0",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-signals-line",
+        "audit-signals-line-host"
+      ]
     },
     {
       "artifact": "docs/math-remap-validation.json",
       "sha256": "A2AFEE17EA92ED0F7FBE0C434AAFB2E69A65821C01A614DA762CEA862FDFD2E4",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-signals-remap",
+        "audit-signals-remap-host"
+      ]
     },
     {
       "artifact": "docs/native-audio-assets-validation.json",
       "sha256": "BDAC82CEC078FBECB4FC1D7C09AA6EF9CBE8DC8FE693E74DB8D6DA70014EC66E",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-sound-asset-content",
+        "audit-sound-asset-loop-grid"
+      ]
     },
     {
       "artifact": "docs/native-audio-mix-validation.json",
       "sha256": "615D692BD3769AD774F4ED3EBBD129FAD116474A73F40504D592EF3E1C02F197",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-sound-device-gain",
+        "audit-sound-effect-gain"
+      ]
     },
     {
       "artifact": "docs/native-audio-playback-validation.json",
@@ -463,8 +552,11 @@
     {
       "artifact": "docs/native-content-audio-validation.json",
       "sha256": "CF78FC8FF00424C006C68B18B6C7FC8DE69F87C014B8055982448614CA6C7BE9",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-sound-content-names",
+        "audit-sound-content-aliases"
+      ]
     },
     {
       "artifact": "docs/native-music-distribution-validation.json",
@@ -481,26 +573,39 @@
     {
       "artifact": "docs/objects/x1-armor-soldier-regression-validation.json",
       "sha256": "899C8D8894E3B50EB571E5BEEF90AF566561A26A0DD8F8F085A7A23402031341",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-actors-armor-mix",
+        "audit-actors-armor-combat"
+      ]
     },
     {
       "artifact": "docs/packaged-level-scripting-validation.json",
       "sha256": "E5692424B063550DA8FF14448FA07885B283E34DD06074AD615756057BF4F4BB",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-signals-package-runtime",
+        "audit-signals-package"
+      ]
     },
     {
       "artifact": "docs/parity/configurable-capsules-dialogues-validation.json",
       "sha256": "C886846AA5201E5F10AF8286273D94283AE551A57B7F1477993E8344F4ADB964",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-armor-capsule-schema",
+        "audit-armor-dialogue-package"
+      ]
     },
     {
       "artifact": "docs/parity/event-activation-validation.json",
       "sha256": "09B134A7DFB3E1A6B6C67CF64679830FAB68AED5BF37D4A709374B135D98DB3D",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-levels-activation",
+        "audit-levels-activation-host",
+        "audit-levels-activation-dispatch"
+      ]
     },
     {
       "artifact": "docs/parity/iceless/ceiling-fix/validation.json",
@@ -537,14 +642,20 @@
     {
       "artifact": "docs/parity/iceless/landing-fix/validation.json",
       "sha256": "53F333666DEA2CDE3A3F5C135C2A5ADE645CCE8266BC4DF896F15E4A5AA918FC",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-levels-landing",
+        "audit-levels-iceless-replay"
+      ]
     },
     {
       "artifact": "docs/parity/iceless/validation.json",
       "sha256": "87C2605A533F66D6689ADC13B9B73641B28C67FE8346029C630DF40F9013A00A",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-levels-motion-audit",
+        "audit-levels-iceless-cadence"
+      ]
     },
     {
       "artifact": "docs/parity/iceless/walking-fix/validation.json",
@@ -590,8 +701,19 @@
     {
       "artifact": "docs/parity/native-music-driver-validation.json",
       "sha256": "C9FF0A6C4714E17B77CA3F99E8FEA28EC7369805FC2D869501A09F19EFE16BB6",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-sound-driver-timing",
+        "audit-sound-driver-cursors"
+      ]
+    },
+    {
+      "artifact": "docs/parity/penguin-fight/native/validation.json",
+      "sha256": "EE3C88313350997213FB98B0179D95F5382776AD063398F467C6384EA3EEE95A",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-levels-penguin-fight"
+      ]
     },
     {
       "artifact": "docs/parity/penguin-stage-begin/axemax-fix/validation.json",
@@ -667,14 +789,20 @@
     {
       "artifact": "docs/parity/weapon-gameplay-regressions/validation.json",
       "sha256": "969FD5ADDEBC8E79E095268F6C07EAF3CEE80B1B5978DCEAAD92F345F3847739",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-shots-burner",
+        "audit-shots-chain"
+      ]
     },
     {
       "artifact": "docs/parity/weapon-hud-icons/validation.json",
       "sha256": "DE8A24311C6B422D3E0C95F37CB3678E237CC8798892759D467E8CD5535A000F",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-shots-glyph-host",
+        "audit-shots-glyphs"
+      ]
     },
     {
       "artifact": "docs/parity/x1-camera-presentation/validation.json",
@@ -687,20 +815,28 @@
     {
       "artifact": "docs/parity/x1-capsule-walkout-validation.json",
       "sha256": "9001E1D840FB454AADDAE372C32CEDB996B666237B885BA2F23E39075637AAF3",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-armor-x1-walkout",
+        "audit-armor-x1-wait"
+      ]
     },
     {
       "artifact": "docs/parity/x1-capsule-world-validation.json",
       "sha256": "11D10C0F817972387490ECA03E567202593F2D322AF6AE0EB92693EBD8805DDC",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-armor-x1-atlas",
+        "audit-armor-x1-world"
+      ]
     },
     {
       "artifact": "docs/parity/x1-collision-regression/validation.json",
       "sha256": "FC65800E21288F3C65916DE5D8069356397DE708D1C2EF068F8677DFAFEC2CD0",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-levels-wall-stop"
+      ]
     },
     {
       "artifact": "docs/parity/x1-left-slope-wall/validation.json",
@@ -713,80 +849,118 @@
     {
       "artifact": "docs/parity/x1-unarmored-charge-particles-validation.json",
       "sha256": "B65D206513E882CCAF5DD88EAD171AF1FE03E03F8AC611E226343BA0BBBC30C5",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-armor-x1-charge-gate",
+        "audit-armor-x1-charge-effect"
+      ]
     },
     {
       "artifact": "docs/parity/x2-capsule-component-validation.json",
       "sha256": "7AF4938388041C43D5ED33043619C2542892B02C7257EA0D050E483ACA3A0E2B",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-armor-x2-acquisition",
+        "audit-armor-x2-world"
+      ]
     },
     {
       "artifact": "docs/parity/x2-crystal-hunter/backend-validation.json",
       "sha256": "D12C4BF0049BAD2BB9A34BFC6D7F64942104FDAFD99CD2A84CC7A3F02B1093CB",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-shots-scroll",
+        "audit-shots-scroll-host"
+      ]
     },
     {
       "artifact": "docs/parity/x2-crystal-hunter/contact-validation.json",
       "sha256": "0496EE9DD2B596CB41B0F60E061DAF02A525127F937A7E32A33D7A74FC54CABB",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-shots-receivers",
+        "audit-shots-frozen"
+      ]
     },
     {
       "artifact": "docs/parity/x2-crystal-hunter/host-validation.json",
       "sha256": "A9191E42C45E50DD46988456538AF88BE7A3E249A493AFC8BDC44819C79DAE9F",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-shots-controller",
+        "audit-shots-host"
+      ]
     },
     {
       "artifact": "docs/parity/x2-crystal-hunter/warp-validation.json",
       "sha256": "1946047F068239B86616D35623F3ADCEA022B65D089CE78F9356FE7A2385BD1C",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-shots-warp",
+        "audit-shots-warp-host"
+      ]
     },
     {
       "artifact": "docs/parity/x2-speed-burner/host-validation.json",
       "sha256": "C97950DA34E5D38ED77703F0B49188052DF699A1F19B4061EDE555FED5A35F6F",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-projectiles-burner-water",
+        "audit-projectiles-burner-host"
+      ]
     },
     {
       "artifact": "docs/parity/x2-spin-wheel/breakable-validation.json",
       "sha256": "9D313F455D58A8DF09E3F2572830667DCBF82C75FE3FAF8D8F4EFAC4BD4D7E07",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-projectiles-wheel-slopes",
+        "audit-projectiles-wheel-blocks"
+      ]
     },
     {
       "artifact": "docs/parity/x2-spin-wheel/validation.json",
       "sha256": "1B2990A21805A743268987DFE7239DB1117CBFB0E3C021DE5D4E8A20510D4A23",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-projectiles-wheel-damage",
+        "audit-projectiles-wheel-host"
+      ]
     },
     {
       "artifact": "docs/parity/x2-strike-chain/host-validation.json",
       "sha256": "2F3CD9DADFDC253F33EEED9FDD003D2AECE706B05D620171F6A02249FFC1790D",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-projectiles-chain-motion",
+        "audit-projectiles-chain-host"
+      ]
     },
     {
       "artifact": "docs/parity/x3-tornado-fang/host-validation.json",
       "sha256": "166F35375B9D095F30AE6A75DB0982AC6CA7D1A48622E8E7A581921563771741",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-projectiles-fang-clock",
+        "audit-projectiles-fang-host"
+      ]
     },
     {
       "artifact": "docs/player-capture-validation.json",
       "sha256": "24FACEE87A65087D77AFD1845FBF9BB3EDBB7951359C19B319D91DD6910DD86B",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-armor-capture"
+      ]
     },
     {
       "artifact": "docs/player-profiles-validation.json",
       "sha256": "05DA777935EAB10AAD36DE0582FEB02FECE3637BF41B61CC12635BCE06D5954E",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-armor-buster-profiles",
+        "audit-armor-player-profiles"
+      ]
     },
     {
       "artifact": "docs/player-weapon-charge-validation.json",
@@ -799,26 +973,36 @@
     {
       "artifact": "docs/profile-asset-assemblies-validation.json",
       "sha256": "4B8D728717AACE3A50AF3A800024CFB1822C3F58FFEC095FFCF7ECDD1A0F55BB",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-config-data"
+      ]
     },
     {
       "artifact": "docs/script-error-context-validation.json",
       "sha256": "326F1551287157079181B7A9B03C1B4890E848B1BD2A8B39D9605E8EA237B978",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-signals-script-errors"
+      ]
     },
     {
       "artifact": "docs/scripting-validation.json",
       "sha256": "392DFD11A185D5BE2177FEB1E0F095825FB1C52CE8810C5F771E75EA5D88BFC5",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-signals-script-session",
+        "audit-signals-script-host"
+      ]
     },
     {
       "artifact": "docs/weapon-hud-icons-validation.json",
       "sha256": "310D0334CA57C22015DA866A055F943377D76C33273FAB80BDBE276FB9DECAA1",
-      "coverageReview": "pending",
-      "automatedCases": []
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "audit-shots-hud-cache",
+        "audit-shots-hud-host"
+      ]
     }
   ],
   "managedTestProjects": [
@@ -828,11 +1012,11 @@
     },
     {
       "project": "EnemyExtractor.Tests/EnemyExtractor.Tests.csproj",
-      "testFileCount": 24
+      "testFileCount": 33
     },
     {
       "project": "XSharp.Audio.Tests/XSharp.Audio.Tests.csproj",
-      "testFileCount": 21
+      "testFileCount": 22
     },
     {
       "project": "XSharp.Console.Tests/XSharp.Console.Tests.csproj",
@@ -840,7 +1024,7 @@
     },
     {
       "project": "XSharp.LevelEditing.Tests/XSharp.LevelEditing.Tests.csproj",
-      "testFileCount": 6
+      "testFileCount": 8
     },
     {
       "project": "XSharp.Physics.Tests/XSharp.Physics.Tests.csproj",
@@ -848,7 +1032,7 @@
     },
     {
       "project": "XSharp.Render.Tests/XSharp.Render.Tests.csproj",
-      "testFileCount": 34
+      "testFileCount": 38
     },
     {
       "project": "XSharp.Scripting.Tests/XSharp.Scripting.Tests.csproj",
@@ -856,7 +1040,7 @@
     },
     {
       "project": "XSharp.Tests/XSharp.Tests.csproj",
-      "testFileCount": 426
+      "testFileCount": 865
     }
   ],
   "managedTestFiles": [
@@ -870,8 +1054,12 @@
     "AudioExtractor.Tests/SnesAudioStateTests.cs",
     "EnemyExtractor.Tests/AxeMaxArtTests.cs",
     "EnemyExtractor.Tests/CapsuleWaitArtTests.cs",
+    "EnemyExtractor.Tests/DrimoleWArtTests.cs",
     "EnemyExtractor.Tests/ExtractionTests.cs",
     "EnemyExtractor.Tests/FlammingleArtTests.cs",
+    "EnemyExtractor.Tests/FrostShieldSourceTests.cs",
+    "EnemyExtractor.Tests/GansekiArtTests.cs",
+    "EnemyExtractor.Tests/GravityWellSourceTests.cs",
     "EnemyExtractor.Tests/GulpferArtTests.cs",
     "EnemyExtractor.Tests/HotarionArtTests.cs",
     "EnemyExtractor.Tests/JammingerArtTests.cs",
@@ -882,15 +1070,20 @@
     "EnemyExtractor.Tests/PlayerWeaponExtractorTests.cs",
     "EnemyExtractor.Tests/RayBitArtTests.cs",
     "EnemyExtractor.Tests/RuntimeArtExporterTests.cs",
+    "EnemyExtractor.Tests/ShotgunIceSourceTests.cs",
     "EnemyExtractor.Tests/SkyClawArtTests.cs",
     "EnemyExtractor.Tests/SnowballArtTests.cs",
     "EnemyExtractor.Tests/SnowShooterArtTests.cs",
     "EnemyExtractor.Tests/SpikyArtTests.cs",
     "EnemyExtractor.Tests/TombotArtTests.cs",
     "EnemyExtractor.Tests/TornadoFangExtractorTests.cs",
+    "EnemyExtractor.Tests/TriadThunderSourceTests.cs",
     "EnemyExtractor.Tests/X1DynamicSpriteTilesTests.cs",
+    "EnemyExtractor.Tests/X1ObjectTransferTests.cs",
     "EnemyExtractor.Tests/X2CapsuleArtTests.cs",
     "EnemyExtractor.Tests/X2DynamicSpriteTilesTests.cs",
+    "EnemyExtractor.Tests/X2RoomDoorArtTests.cs",
+    "EnemyExtractor.Tests/X3DynamicSpriteTilesTests.cs",
     "EnemyExtractor.Tests/X3StageSpriteUploadsTests.cs",
     "XSharp.Audio.Tests/AssemblyAssetPackageTests.cs",
     "XSharp.Audio.Tests/BusterChargeAudioTests.cs",
@@ -912,14 +1105,17 @@
     "XSharp.Audio.Tests/OutputRestartTests.cs",
     "XSharp.Audio.Tests/PlaybackTests.cs",
     "XSharp.Audio.Tests/ProfilePrecacheTests.cs",
+    "XSharp.Audio.Tests/QueuedOutputTests.cs",
     "XSharp.Audio.Tests/RenamedNativeStateTests.cs",
     "XSharp.Console.Tests/ConsoleTests.cs",
     "XSharp.Console.Tests/ConVarPolicyTests.cs",
     "XSharp.Console.Tests/EnvironmentBindingTests.cs",
     "XSharp.Console.Tests/HistoryTests.cs",
     "XSharp.Console.Tests/HostPreferenceTests.cs",
+    "XSharp.LevelEditing.Tests/BackgroundRepeatTests.cs",
     "XSharp.LevelEditing.Tests/DesignerSourceTests.cs",
     "XSharp.LevelEditing.Tests/MovablePasteTests.cs",
+    "XSharp.LevelEditing.Tests/PalettePreviewTests.cs",
     "XSharp.LevelEditing.Tests/ProjectDiagnosticsTests.cs",
     "XSharp.LevelEditing.Tests/ProjectTests.cs",
     "XSharp.LevelEditing.Tests/ResourceLayersTests.cs",
@@ -927,13 +1123,16 @@
     "XSharp.Physics.Tests/ObliqueLaunchTests.cs",
     "XSharp.Physics.Tests/VerticalPhysicsTests.cs",
     "XSharp.Physics.Tests/X2VerticalTraceTests.cs",
+    "XSharp.Render.Tests/AtlasBoundsTests.cs",
     "XSharp.Render.Tests/AxeMaxProductionTests.cs",
     "XSharp.Render.Tests/CameraPresentationProductionTests.cs",
     "XSharp.Render.Tests/Dx9ResourceLifetimeTests.cs",
+    "XSharp.Render.Tests/Dx9SceneryTests.cs",
     "XSharp.Render.Tests/Dx9SpriteImageTests.cs",
     "XSharp.Render.Tests/Dx9WindowLoopTests.cs",
     "XSharp.Render.Tests/FlammingleProductionTests.cs",
     "XSharp.Render.Tests/FontCacheTests.cs",
+    "XSharp.Render.Tests/ForegroundCompositionTests.cs",
     "XSharp.Render.Tests/GodRecoveryProductionTests.cs",
     "XSharp.Render.Tests/GpuFadeTests.cs",
     "XSharp.Render.Tests/GraphicsConfigurationTests.cs",
@@ -957,17 +1156,20 @@
     "XSharp.Render.Tests/SeaAttackerProductionTests.cs",
     "XSharp.Render.Tests/SkyClawProductionTests.cs",
     "XSharp.Render.Tests/SnowballProductionTests.cs",
+    "XSharp.Render.Tests/SnowRiderTrailTests.cs",
     "XSharp.Render.Tests/SnowShooterProductionTests.cs",
     "XSharp.Render.Tests/SpikyProductionTests.cs",
     "XSharp.Render.Tests/TombotDustArtTests.cs",
     "XSharp.Render.Tests/VerticalScrollTests.cs",
     "XSharp.Scripting.Tests/ScriptSessionTests.cs",
     "XSharp.Scripting.Tests/ScriptSourceFileTests.cs",
+    "XSharp.Tests/AcidBurstTests.cs",
     "XSharp.Tests/AclandaBodyTests.cs",
     "XSharp.Tests/AclandaHeadTests.cs",
     "XSharp.Tests/AclandaProjectileTests.cs",
     "XSharp.Tests/AclandaRomTests.cs",
     "XSharp.Tests/AclandaSpriteFramesTests.cs",
+    "XSharp.Tests/ActivatorFilterTests.cs",
     "XSharp.Tests/AmenhopperDamageDropTests.cs",
     "XSharp.Tests/AmenhopperMotionTests.cs",
     "XSharp.Tests/AmenhopperNativeCaptureTests.cs",
@@ -986,21 +1188,35 @@
     "XSharp.Tests/ArmorTerrainTests.cs",
     "XSharp.Tests/AxeMaxNativeCycleTests.cs",
     "XSharp.Tests/AxeMaxNativeSoundTests.cs",
+    "XSharp.Tests/BackgroundFollowTests.cs",
     "XSharp.Tests/BallDeVouxIntegrationTests.cs",
     "XSharp.Tests/BallDeVouxMotionTests.cs",
+    "XSharp.Tests/BallDeVouxPlacementTests.cs",
     "XSharp.Tests/BallDeVouxSourceTests.cs",
+    "XSharp.Tests/BattonPlacementTests.cs",
     "XSharp.Tests/BeetronControlTests.cs",
+    "XSharp.Tests/BitRoomTests.cs",
+    "XSharp.Tests/BizHawkHudImportTests.cs",
+    "XSharp.Tests/BombBeenBombTests.cs",
+    "XSharp.Tests/BombBeenCarrierTests.cs",
+    "XSharp.Tests/BoomerangCutterTests.cs",
+    "XSharp.Tests/BossDoorOutputTests.cs",
     "XSharp.Tests/BossMusicTests.cs",
     "XSharp.Tests/BosspiderIntegrationTests.cs",
     "XSharp.Tests/BosspiderRomTests.cs",
     "XSharp.Tests/BosspiderTests.cs",
+    "XSharp.Tests/BossVictoryTests.cs",
+    "XSharp.Tests/BranchGroupTests.cs",
     "XSharp.Tests/BreakableTests.cs",
     "XSharp.Tests/BusterChargeSoundEnvelopeTests.cs",
     "XSharp.Tests/BusterProfileTests.cs",
+    "XSharp.Tests/ByteRoomTests.cs",
     "XSharp.Tests/CachedJoystickDiscoveryTests.cs",
     "XSharp.Tests/CameraConstraintObserverTests.cs",
+    "XSharp.Tests/CameraPaletteSlotTests.cs",
     "XSharp.Tests/CameraShakeSourceTests.cs",
     "XSharp.Tests/CannonDriverAmbientMotionTests.cs",
+    "XSharp.Tests/CannonDriverBikeSignalTests.cs",
     "XSharp.Tests/CannonDriverBodyMotionTests.cs",
     "XSharp.Tests/CannonDriverDeathCaptureTests.cs",
     "XSharp.Tests/CannonDriverDeathMotionTests.cs",
@@ -1026,8 +1242,12 @@
     "XSharp.Tests/CapsuleWaitPoseTests.cs",
     "XSharp.Tests/CapturedPlayerDamageTests.cs",
     "XSharp.Tests/CapturedWeaponDispatchTests.cs",
+    "XSharp.Tests/ChameleonStingTests.cs",
     "XSharp.Tests/CheckpointTeleportMetadataTests.cs",
+    "XSharp.Tests/ChillPenguinAttackTests.cs",
+    "XSharp.Tests/ChimeraCombatTests.cs",
     "XSharp.Tests/CollectionAudioProfileTests.cs",
+    "XSharp.Tests/CollisionAllocationTests.cs",
     "XSharp.Tests/CommandDashTests.cs",
     "XSharp.Tests/CommonAudioProfileTests.cs",
     "XSharp.Tests/CommonEnemyArtTests.cs",
@@ -1041,15 +1261,21 @@
     "XSharp.Tests/ConfigurableCapsuleTests.cs",
     "XSharp.Tests/ConsoleMovieTests.cs",
     "XSharp.Tests/ConsolePersistenceTests.cs",
+    "XSharp.Tests/ConsolePlaybackStateTests.cs",
     "XSharp.Tests/ConsoleStatePolicyTests.cs",
     "XSharp.Tests/ContentObjectSlotPoolTests.cs",
     "XSharp.Tests/ControllerHotplugTests.cs",
+    "XSharp.Tests/ControllerStartupTests.cs",
     "XSharp.Tests/CragManArrivalTests.cs",
     "XSharp.Tests/CreeperNativeCodeTests.cs",
+    "XSharp.Tests/CrusherChainSlotsTests.cs",
     "XSharp.Tests/CrusherIntegrationTests.cs",
     "XSharp.Tests/CrusherMotionTests.cs",
     "XSharp.Tests/CrusherSourceTests.cs",
+    "XSharp.Tests/CrusherTerrainTests.cs",
+    "XSharp.Tests/CrusherVisibilityTests.cs",
     "XSharp.Tests/CrystalHunterReceiverTests.cs",
+    "XSharp.Tests/CurrentParticleTests.cs",
     "XSharp.Tests/DeathRogumerCannonSourceTests.cs",
     "XSharp.Tests/DeathRogumerCannonTests.cs",
     "XSharp.Tests/DeclaredNativeBankPrecacheTests.cs",
@@ -1062,25 +1288,36 @@
     "XSharp.Tests/DiskBoyMotionTests.cs",
     "XSharp.Tests/DiskBoyProjectileTests.cs",
     "XSharp.Tests/DiskBoyShieldTests.cs",
+    "XSharp.Tests/ElectricDischargeTests.cs",
     "XSharp.Tests/EnemyContentRegistryTests.cs",
     "XSharp.Tests/EngineConsoleTests.cs",
     "XSharp.Tests/EngineLogTests.cs",
     "XSharp.Tests/EntityFactoryStateTests.cs",
+    "XSharp.Tests/EntityHierarchyInputTests.cs",
     "XSharp.Tests/EntityOutputSystemTests.cs",
     "XSharp.Tests/EntityPickerTests.cs",
     "XSharp.Tests/EntityProxyStateTests.cs",
+    "XSharp.Tests/FatalErrorReportTests.cs",
     "XSharp.Tests/FightingTechniqueCommandTests.cs",
     "XSharp.Tests/FixedSingleFormattingTests.cs",
     "XSharp.Tests/FlamePillarControlTests.cs",
     "XSharp.Tests/FlamerSourceTests.cs",
     "XSharp.Tests/FlamerTests.cs",
     "XSharp.Tests/FlammingleNativeTests.cs",
+    "XSharp.Tests/ForegroundBlendTests.cs",
+    "XSharp.Tests/FortressCheckpointTests.cs",
+    "XSharp.Tests/FrameWorkTests.cs",
+    "XSharp.Tests/FrostShieldIntegrationTests.cs",
     "XSharp.Tests/GameManagerTests.cs",
     "XSharp.Tests/GamepadSettingsTests.cs",
     "XSharp.Tests/GarakutaRobotMotionTests.cs",
     "XSharp.Tests/GodConsoleSnapshotTests.cs",
+    "XSharp.Tests/GodkarmachineTests.cs",
     "XSharp.Tests/GraphicsDriverSettingsTests.cs",
     "XSharp.Tests/GraphicsSelectionPolicyTests.cs",
+    "XSharp.Tests/GravityWellIntegrationTests.cs",
+    "XSharp.Tests/GravityWellReceiverTests.cs",
+    "XSharp.Tests/GravityWellTests.cs",
     "XSharp.Tests/GroundSineFallerSourceTests.cs",
     "XSharp.Tests/GroundSineFallerTests.cs",
     "XSharp.Tests/GulpferNativeTests.cs",
@@ -1088,10 +1325,27 @@
     "XSharp.Tests/HadoukenControlTests.cs",
     "XSharp.Tests/HangedReploidDamageTests.cs",
     "XSharp.Tests/HangedReploidMotionTests.cs",
+    "XSharp.Tests/HazardTriggerTests.cs",
+    "XSharp.Tests/HighwayCollapseEffectMotionTests.cs",
+    "XSharp.Tests/HighwayCollapseExportTests.cs",
+    "XSharp.Tests/HighwayCollapseMotionTests.cs",
+    "XSharp.Tests/HighwayImpactDebrisTests.cs",
+    "XSharp.Tests/HighwayLightExportTests.cs",
+    "XSharp.Tests/HorizontalDashPresentationTests.cs",
     "XSharp.Tests/HotarionNativeTests.cs",
     "XSharp.Tests/HUDStageLayoutTests.cs",
     "XSharp.Tests/IglooWeaponPolicyTests.cs",
     "XSharp.Tests/ImportedFacingTests.cs",
+    "XSharp.Tests/IntroArmorDustTests.cs",
+    "XSharp.Tests/IntroArmorFlashTests.cs",
+    "XSharp.Tests/IntroBeeBladerTests.cs",
+    "XSharp.Tests/IntroCarrierImportTests.cs",
+    "XSharp.Tests/IntroCrusherTests.cs",
+    "XSharp.Tests/IntroMovieEnemyTests.cs",
+    "XSharp.Tests/IntroRescueShotTests.cs",
+    "XSharp.Tests/IntroRoadAttackerTests.cs",
+    "XSharp.Tests/IntroRoadDropTests.cs",
+    "XSharp.Tests/IntroTransferTimingTests.cs",
     "XSharp.Tests/JammingerNativeTests.cs",
     "XSharp.Tests/JammingerTests.cs",
     "XSharp.Tests/JellySeekerControlTests.cs",
@@ -1107,7 +1361,15 @@
     "XSharp.Tests/LiftPlatformFacingTests.cs",
     "XSharp.Tests/LiftPlatformRespawnTests.cs",
     "XSharp.Tests/LocalMapChangesTests.cs",
+    "XSharp.Tests/LogicalContactTests.cs",
+    "XSharp.Tests/LogicalControllerLifetimeTests.cs",
     "XSharp.Tests/LogicScriptEntityTests.cs",
+    "XSharp.Tests/LogicTimerSchedulingTests.cs",
+    "XSharp.Tests/MagneticFieldTests.cs",
+    "XSharp.Tests/MapLifecycleIOTests.cs",
+    "XSharp.Tests/MineCartCombatTests.cs",
+    "XSharp.Tests/MineCartMomentumTests.cs",
+    "XSharp.Tests/MineCartRailTests.cs",
     "XSharp.Tests/MissileNativeTests.cs",
     "XSharp.Tests/MixedCapsulePoseTests.cs",
     "XSharp.Tests/Mmx1AxeMaxResearchTests.cs",
@@ -1137,6 +1399,8 @@
     "XSharp.Tests/NativeWeaponHitLifecycleTests.cs",
     "XSharp.Tests/NativeWeaponPaletteTests.cs",
     "XSharp.Tests/NeonJumpOptionTests.cs",
+    "XSharp.Tests/NestedSpawnTests.cs",
+    "XSharp.Tests/OffscreenRemovalTests.cs",
     "XSharp.Tests/OriginalLadderRomTests.cs",
     "XSharp.Tests/OriginalRngTests.cs",
     "XSharp.Tests/OriginalWallContactRomTests.cs",
@@ -1149,18 +1413,22 @@
     "XSharp.Tests/PararoidS38JunkMotionTests.cs",
     "XSharp.Tests/PararoidS38OpeningTests.cs",
     "XSharp.Tests/PararoidV1MotionTests.cs",
+    "XSharp.Tests/ParasiticBombTests.cs",
     "XSharp.Tests/PartitionStateTests.cs",
+    "XSharp.Tests/PathPlatformTests.cs",
     "XSharp.Tests/PauseMenuPageCompositorTests.cs",
     "XSharp.Tests/PauseMenuPageFlowTests.cs",
     "XSharp.Tests/PauseMenuProfileTests.cs",
     "XSharp.Tests/PauseSettingsSoundTests.cs",
     "XSharp.Tests/PauseSettingsTests.cs",
     "XSharp.Tests/PauseSoundTests.cs",
+    "XSharp.Tests/PlacedTriggerTests.cs",
     "XSharp.Tests/PlayerArmFiringTests.cs",
     "XSharp.Tests/PlayerBodyBarrierIntegrationTests.cs",
     "XSharp.Tests/PlayerBusterChargeTests.cs",
     "XSharp.Tests/PlayerCaptureTests.cs",
     "XSharp.Tests/PlayerControlSourceTests.cs",
+    "XSharp.Tests/PlayerDoorHandoffTests.cs",
     "XSharp.Tests/PlayerGigaCrushTests.cs",
     "XSharp.Tests/PlayerGodModeTests.cs",
     "XSharp.Tests/PlayerGodRecoveryTests.cs",
@@ -1176,27 +1444,41 @@
     "XSharp.Tests/PlayerSaberTests.cs",
     "XSharp.Tests/PlayerSolidContactTests.cs",
     "XSharp.Tests/PlayerTechniqueRecoveryTests.cs",
+    "XSharp.Tests/PlayerTerrainMotionTests.cs",
     "XSharp.Tests/PlayerVehiclePhysicsTests.cs",
     "XSharp.Tests/PlayerVerticalIntegrationTests.cs",
     "XSharp.Tests/PlayerWallArmFiringTests.cs",
+    "XSharp.Tests/PlayerWaterEffectTests.cs",
     "XSharp.Tests/PlayerWeaponPolicyTests.cs",
     "XSharp.Tests/PlayerWeaponSchedulingTests.cs",
     "XSharp.Tests/PlayerX1ArmFiringTests.cs",
     "XSharp.Tests/PlayerX1ChargeParticleTests.cs",
     "XSharp.Tests/PlayerX2ArmFiringTests.cs",
+    "XSharp.Tests/PolymorphicArrayStateTests.cs",
+    "XSharp.Tests/PowerPlantLightTests.cs",
+    "XSharp.Tests/PressDisposerTests.cs",
     "XSharp.Tests/ProceduralEntityNamesTests.cs",
+    "XSharp.Tests/PushTriggerTests.cs",
     "XSharp.Tests/RayBitNativeDropTests.cs",
     "XSharp.Tests/RayBitNativeTests.cs",
+    "XSharp.Tests/RaySplasherTests.cs",
     "XSharp.Tests/ReusableHUDLayoutTests.cs",
     "XSharp.Tests/ReviewedNativeSoundTests.cs",
     "XSharp.Tests/RideArmorMovieTests.cs",
     "XSharp.Tests/RideArmorSourceTests.cs",
+    "XSharp.Tests/RideArmorStationTests.cs",
     "XSharp.Tests/RideArmorTests.cs",
     "XSharp.Tests/RngObservationTests.cs",
+    "XSharp.Tests/RoadAttackerChassisTests.cs",
+    "XSharp.Tests/RoadAttackerPairImportTests.cs",
+    "XSharp.Tests/RoadAttackerSpawnTests.cs",
+    "XSharp.Tests/RollingShieldTests.cs",
     "XSharp.Tests/RuntimeEntityOutputTests.cs",
     "XSharp.Tests/SaberContactTests.cs",
     "XSharp.Tests/SaberControlTests.cs",
     "XSharp.Tests/SandboxArmorOptionsTests.cs",
+    "XSharp.Tests/SandboxContentTests.cs",
+    "XSharp.Tests/SceneTransferTests.cs",
     "XSharp.Tests/ScriptErrorContextTests.cs",
     "XSharp.Tests/ScriverControlTests.cs",
     "XSharp.Tests/ScriverSpriteFramesTests.cs",
@@ -1209,6 +1491,7 @@
     "XSharp.Tests/SecretCapsuleSessionTests.cs",
     "XSharp.Tests/SessionInventoryTests.cs",
     "XSharp.Tests/ShoryukenControlTests.cs",
+    "XSharp.Tests/ShotgunIceTests.cs",
     "XSharp.Tests/SineFallerIntegrationTests.cs",
     "XSharp.Tests/SineFallerTests.cs",
     "XSharp.Tests/SkyClawNativeTests.cs",
@@ -1217,6 +1500,7 @@
     "XSharp.Tests/SlidameExitMapsTests.cs",
     "XSharp.Tests/SlidameFieldContactTests.cs",
     "XSharp.Tests/SlopePhysicsTests.cs",
+    "XSharp.Tests/SnapshotSchemaTests.cs",
     "XSharp.Tests/SnesDmaTimingTests.cs",
     "XSharp.Tests/SnesNtscCpuClockTests.cs",
     "XSharp.Tests/SnesObjectSlotPoolTests.cs",
@@ -1228,31 +1512,71 @@
     "XSharp.Tests/SnowballNativeSoundTests.cs",
     "XSharp.Tests/SnowShooterNativeTests.cs",
     "XSharp.Tests/SourceBranchListenerTests.cs",
+    "XSharp.Tests/SourceComparisonTests.cs",
     "XSharp.Tests/SourceLineToTests.cs",
+    "XSharp.Tests/SourceLogicCaseTests.cs",
+    "XSharp.Tests/SourceMathCounterTests.cs",
     "XSharp.Tests/SourceMathRemapTests.cs",
     "XSharp.Tests/SourceRelayTests.cs",
     "XSharp.Tests/SpawnCancellationTests.cs",
     "XSharp.Tests/SpecialWeaponChargeTests.cs",
     "XSharp.Tests/SpikyNativeTests.cs",
+    "XSharp.Tests/SpinningBladeTests.cs",
     "XSharp.Tests/SpinWheelDamageTests.cs",
     "XSharp.Tests/SpinWheelSlopeIntegrationTests.cs",
+    "XSharp.Tests/SplitterTriggerTests.cs",
+    "XSharp.Tests/StageEffectArtTests.cs",
+    "XSharp.Tests/StageEffectsTests.cs",
     "XSharp.Tests/StageMusicEffectTests.cs",
+    "XSharp.Tests/StaleEntityLifetimeTests.cs",
+    "XSharp.Tests/StreamedCheckpointTests.cs",
+    "XSharp.Tests/StreamedSplitterTests.cs",
+    "XSharp.Tests/TeleportTriggerTests.cs",
+    "XSharp.Tests/TerrainSlotLayoutTests.cs",
+    "XSharp.Tests/ThunderSlimerTests.cs",
     "XSharp.Tests/TombotNativeTests.cs",
     "XSharp.Tests/TornadoFangIntegrationTests.cs",
     "XSharp.Tests/TrapperScanTests.cs",
+    "XSharp.Tests/TriadThunderArcTests.cs",
+    "XSharp.Tests/TriadThunderChargedTests.cs",
+    "XSharp.Tests/TriadThunderPlayerTests.cs",
+    "XSharp.Tests/TriadThunderSpriteTests.cs",
+    "XSharp.Tests/TriadThunderTests.cs",
+    "XSharp.Tests/TriggerContactIndexTests.cs",
+    "XSharp.Tests/TriggerDepartureTests.cs",
+    "XSharp.Tests/TriggerInterruptionTests.cs",
+    "XSharp.Tests/TriggerLayoutTransferTests.cs",
+    "XSharp.Tests/TriggerOccupancyTests.cs",
+    "XSharp.Tests/TurnCannonCycleTests.cs",
+    "XSharp.Tests/TurnCannonTests.cs",
     "XSharp.Tests/UnreviewedContentIdleTests.cs",
     "XSharp.Tests/VerticalScanlineScrollTests.cs",
     "XSharp.Tests/VideoTimingTests.cs",
+    "XSharp.Tests/VileMkIITests.cs",
+    "XSharp.Tests/VoltKurageilTests.cs",
+    "XSharp.Tests/VolumeControllerTests.cs",
+    "XSharp.Tests/VolumeTriggerTests.cs",
     "XSharp.Tests/WallJumpPreparationInputTests.cs",
+    "XSharp.Tests/WaterGraphicsSourceTests.cs",
     "XSharp.Tests/WeaponChargeSwitchingTests.cs",
     "XSharp.Tests/WeaponGameplayRegressionTests.cs",
     "XSharp.Tests/WeaponHudIconTests.cs",
     "XSharp.Tests/WeaponOptionsTests.cs",
+    "XSharp.Tests/X1AmenhopperReviewTests.cs",
+    "XSharp.Tests/X1ArmadilloAtlasTests.cs",
     "XSharp.Tests/X1ArmBusterTests.cs",
     "XSharp.Tests/X1ArmMuzzleTests.cs",
+    "XSharp.Tests/X1ArmoredArmadilloControlTests.cs",
+    "XSharp.Tests/X1ArmorSoldierPilotReviewTests.cs",
+    "XSharp.Tests/X1ArmorSoldierReviewTests.cs",
     "XSharp.Tests/X1AxeMaxSourceTests.cs",
     "XSharp.Tests/X1BaseChargeAdmissionTests.cs",
     "XSharp.Tests/X1BasicBusterMotionTests.cs",
+    "XSharp.Tests/X1BattonBoneReviewTests.cs",
+    "XSharp.Tests/X1BattonLemonContactTests.cs",
+    "XSharp.Tests/X1BattonM501ReviewTests.cs",
+    "XSharp.Tests/X1BoomerKuwangerControlTests.cs",
+    "XSharp.Tests/X1BossSnapshotTests.cs",
     "XSharp.Tests/X1BusterChargeTests.cs",
     "XSharp.Tests/X1BusterProfileAssetTests.cs",
     "XSharp.Tests/X1CapsuleAcquisitionSceneTests.cs",
@@ -1275,37 +1599,127 @@
     "XSharp.Tests/X1CapsulePresenceTests.cs",
     "XSharp.Tests/X1CapsulePresentationTests.cs",
     "XSharp.Tests/X1CapsuleWorldTests.cs",
+    "XSharp.Tests/X1CarrierEngineTimerTests.cs",
+    "XSharp.Tests/X1ChameleonAtlasTests.cs",
+    "XSharp.Tests/X1CompressorReviewTests.cs",
+    "XSharp.Tests/X1CragManReviewTests.cs",
+    "XSharp.Tests/X1CreeperReviewTests.cs",
+    "XSharp.Tests/X1DeathRogumerCannonReviewTests.cs",
+    "XSharp.Tests/X1DodgeBlasterReviewTests.cs",
+    "XSharp.Tests/X1DropImportTests.cs",
+    "XSharp.Tests/X1EagleAtlasTests.cs",
     "XSharp.Tests/X1EnemyCombatTests.cs",
+    "XSharp.Tests/X1EnemySnapshotMigrationTests.cs",
     "XSharp.Tests/X1EnemyTerrainTests.cs",
+    "XSharp.Tests/X1ExplosionFractionTests.cs",
+    "XSharp.Tests/X1ExplosionImportVisibilityTests.cs",
     "XSharp.Tests/X1ExplosionSlotTests.cs",
+    "XSharp.Tests/X1FallingRoadSlopeTests.cs",
+    "XSharp.Tests/X1FlameMammothControlTests.cs",
+    "XSharp.Tests/X1FlamePillarReviewTests.cs",
+    "XSharp.Tests/X1FlamerReviewTests.cs",
     "XSharp.Tests/X1FlammingleControlTests.cs",
     "XSharp.Tests/X1FullChargeMotionTests.cs",
+    "XSharp.Tests/X1GroundSineFallerReviewTests.cs",
     "XSharp.Tests/X1GulpferControlTests.cs",
+    "XSharp.Tests/X1GulpferReviewTests.cs",
+    "XSharp.Tests/X1GunVoltControlTests.cs",
     "XSharp.Tests/X1HeartTankTimingTests.cs",
+    "XSharp.Tests/X1HighwayCarTests.cs",
+    "XSharp.Tests/X1HighwayColorTests.cs",
+    "XSharp.Tests/X1HighwayGraphicsTests.cs",
+    "XSharp.Tests/X1HighwayLightLifetimeTests.cs",
+    "XSharp.Tests/X1HorizontalCameraTests.cs",
     "XSharp.Tests/X1HotarionControlTests.cs",
+    "XSharp.Tests/X1HotarionReviewTests.cs",
+    "XSharp.Tests/X1HurtPulseTests.cs",
     "XSharp.Tests/X1IcelessLadderTests.cs",
     "XSharp.Tests/X1IglooSpawnerControlTests.cs",
+    "XSharp.Tests/X1IntroBusterTests.cs",
+    "XSharp.Tests/X1IntroCameraLockTests.cs",
+    "XSharp.Tests/X1IntroImportTests.cs",
+    "XSharp.Tests/X1IntroObjectPaletteTests.cs",
+    "XSharp.Tests/X1IntroPortraitArtTests.cs",
+    "XSharp.Tests/X1IntroPortraitTests.cs",
+    "XSharp.Tests/X1IntroSmallEffectTests.cs",
+    "XSharp.Tests/X1IwormReviewTests.cs",
     "XSharp.Tests/X1JammingerControlTests.cs",
+    "XSharp.Tests/X1JumpGunPoseTests.cs",
+    "XSharp.Tests/X1KuwangerAtlasTests.cs",
+    "XSharp.Tests/X1KuwangerCaptureTests.cs",
+    "XSharp.Tests/X1KuwangerChildrenTests.cs",
+    "XSharp.Tests/X1KuwangerContactTests.cs",
     "XSharp.Tests/X1LadderYadderControlTests.cs",
+    "XSharp.Tests/X1LadderYadderReviewTests.cs",
+    "XSharp.Tests/X1LaunchOctopusControlTests.cs",
     "XSharp.Tests/X1LiftCannonControlTests.cs",
+    "XSharp.Tests/X1LiftCannonReviewTests.cs",
+    "XSharp.Tests/X1MadPeckerReviewTests.cs",
+    "XSharp.Tests/X1MammothAtlasTests.cs",
+    "XSharp.Tests/X1MandrillAtlasTests.cs",
+    "XSharp.Tests/X1MetalWingReviewTests.cs",
     "XSharp.Tests/X1MissileControlTests.cs",
+    "XSharp.Tests/X1MissileReviewTests.cs",
+    "XSharp.Tests/X1MoleBorerReviewTests.cs",
+    "XSharp.Tests/X1OctopusAtlasTests.cs",
+    "XSharp.Tests/X1PasswordScreenTests.cs",
     "XSharp.Tests/X1PauseMenuTests.cs",
+    "XSharp.Tests/X1PenguinCaveTests.cs",
     "XSharp.Tests/X1PenguinGroundContactTests.cs",
+    "XSharp.Tests/X1PlacementTests.cs",
+    "XSharp.Tests/X1PlantyReviewTests.cs",
+    "XSharp.Tests/X1PlayerAirPresentationTests.cs",
+    "XSharp.Tests/X1PlayerRequestPresentationTests.cs",
+    "XSharp.Tests/X1PlayerStandPresentationTests.cs",
     "XSharp.Tests/X1PlayerWaitNativeTests.cs",
+    "XSharp.Tests/X1PlayerWalkingPresentationTests.cs",
+    "XSharp.Tests/X1RangdaTests.cs",
     "XSharp.Tests/X1RayBitControlTests.cs",
+    "XSharp.Tests/X1RayFieldReviewTests.cs",
+    "XSharp.Tests/X1RayTrapReviewTests.cs",
+    "XSharp.Tests/X1RecoveryTimingTests.cs",
     "XSharp.Tests/X1ReserveBankTests.cs",
+    "XSharp.Tests/X1RollingGabyoallReviewTests.cs",
+    "XSharp.Tests/X1ScrapReviewTests.cs",
+    "XSharp.Tests/X1ScrapRoboReviewTests.cs",
     "XSharp.Tests/X1SeaAttackerControlTests.cs",
+    "XSharp.Tests/X1SeaAttackerReviewTests.cs",
     "XSharp.Tests/X1SkyClawControlTests.cs",
+    "XSharp.Tests/X1SkyClawReviewTests.cs",
+    "XSharp.Tests/X1SlideCannonBaseReviewTests.cs",
+    "XSharp.Tests/X1SlideCannonReviewTests.cs",
+    "XSharp.Tests/X1SmallExplosionViewportTests.cs",
     "XSharp.Tests/X1SnowballControlTests.cs",
     "XSharp.Tests/X1SnowShooterControlTests.cs",
+    "XSharp.Tests/X1SparkMandrillControlTests.cs",
     "XSharp.Tests/X1SpikyControlTests.cs",
+    "XSharp.Tests/X1StageOpeningTests.cs",
+    "XSharp.Tests/X1StingChameleonControlTests.cs",
+    "XSharp.Tests/X1StormEagleControlTests.cs",
     "XSharp.Tests/X1TerrainDebrisTests.cs",
     "XSharp.Tests/X1TombotControlTests.cs",
+    "XSharp.Tests/X1TrafficPresentationTests.cs",
+    "XSharp.Tests/X1VilePoseTests.cs",
     "XSharp.Tests/X1WallStopRegressionTests.cs",
     "XSharp.Tests/X2ArmBusterTests.cs",
+    "XSharp.Tests/X2BariteLaserReviewTests.cs",
+    "XSharp.Tests/X2BarrierAttackerReviewTests.cs",
+    "XSharp.Tests/X2BarWayingReviewTests.cs",
+    "XSharp.Tests/X2BeetronReviewTests.cs",
+    "XSharp.Tests/X2BleckerReviewTests.cs",
+    "XSharp.Tests/X2BleckerSpotlightTests.cs",
+    "XSharp.Tests/X2BubbleCrabAnimationTests.cs",
+    "XSharp.Tests/X2BubbleCrabAtlasTests.cs",
+    "XSharp.Tests/X2BubbleCrabContactTests.cs",
+    "XSharp.Tests/X2BubbleCrabControlTests.cs",
+    "XSharp.Tests/X2BubbleCrabProjectileTests.cs",
+    "XSharp.Tests/X2BubbleCrabTerrainTests.cs",
+    "XSharp.Tests/X2BubbleCrabWaterTests.cs",
     "XSharp.Tests/X2BusterControlTests.cs",
     "XSharp.Tests/X2BusterDamageTests.cs",
     "XSharp.Tests/X2CameraBoundsTests.cs",
+    "XSharp.Tests/X2CameraEnemyPoolTests.cs",
+    "XSharp.Tests/X2CannonDriverReviewTests.cs",
     "XSharp.Tests/X2CapsuleAcquisitionTests.cs",
     "XSharp.Tests/X2CapsuleDialogueTests.cs",
     "XSharp.Tests/X2CapsuleHologramTests.cs",
@@ -1317,51 +1731,166 @@
     "XSharp.Tests/X2CapsulePlayerTests.cs",
     "XSharp.Tests/X2CapsuleWorldTests.cs",
     "XSharp.Tests/X2ChargedSpinWheelTests.cs",
+    "XSharp.Tests/X2CheckpointTeleportTests.cs",
+    "XSharp.Tests/X2ChopRegisterReviewTests.cs",
+    "XSharp.Tests/X2CrashRoaderReviewTests.cs",
+    "XSharp.Tests/X2CroakerHopperReviewTests.cs",
     "XSharp.Tests/X2CrystalHunterTests.cs",
     "XSharp.Tests/X2CrystalHunterWarpTests.cs",
+    "XSharp.Tests/X2CrystalSnailAtlasTests.cs",
+    "XSharp.Tests/X2CrystalSnailContactTests.cs",
+    "XSharp.Tests/X2CrystalSnailControlTests.cs",
+    "XSharp.Tests/X2CrystalSnailProjectileTests.cs",
+    "XSharp.Tests/X2CrystalSnailShellTests.cs",
+    "XSharp.Tests/X2CrystalSnailTerrainTests.cs",
     "XSharp.Tests/X2DashEffectTests.cs",
     "XSharp.Tests/X2DebrisMotionTests.cs",
+    "XSharp.Tests/X2DiskBoy08ReviewTests.cs",
     "XSharp.Tests/X2EnemySlotPoolTests.cs",
     "XSharp.Tests/X2EventScannerTests.cs",
     "XSharp.Tests/X2ExplosionTests.cs",
+    "XSharp.Tests/X2FishernReviewTests.cs",
+    "XSharp.Tests/X2FlameStagAnimationTests.cs",
+    "XSharp.Tests/X2FlameStagAtlasTests.cs",
+    "XSharp.Tests/X2FlameStagContactTests.cs",
+    "XSharp.Tests/X2FlameStagControlTests.cs",
+    "XSharp.Tests/X2FlameStagProjectileTests.cs",
+    "XSharp.Tests/X2FlameStagTerrainTests.cs",
+    "XSharp.Tests/X2FlightAndEmitterPlacementTests.cs",
+    "XSharp.Tests/X2GarakutaRobotReviewTests.cs",
+    "XSharp.Tests/X2GasPipeReviewTests.cs",
     "XSharp.Tests/X2GigaAmbientTests.cs",
     "XSharp.Tests/X2GigaCrushTests.cs",
     "XSharp.Tests/X2GigaWindowTests.cs",
     "XSharp.Tests/X2GraphicsDecodeCpuTaskTests.cs",
     "XSharp.Tests/X2GraphicsDecodeTaskTests.cs",
+    "XSharp.Tests/X2HangedReploidReviewTests.cs",
+    "XSharp.Tests/X2HeartTankTimingTests.cs",
+    "XSharp.Tests/X2HorizontalCameraTests.cs",
     "XSharp.Tests/X2ImpactSparkTests.cs",
+    "XSharp.Tests/X2InstallerReviewTests.cs",
     "XSharp.Tests/X2ItemTracerTests.cs",
+    "XSharp.Tests/X2JellySeekerReviewTests.cs",
+    "XSharp.Tests/X2LegacyPlacementTests.cs",
+    "XSharp.Tests/X2MagnaCentipedeAtlasTests.cs",
+    "XSharp.Tests/X2MagnaCentipedeCaptureTests.cs",
+    "XSharp.Tests/X2MagnaCentipedeContactTests.cs",
+    "XSharp.Tests/X2MagnaCentipedeControlTests.cs",
+    "XSharp.Tests/X2MagnaCentipedeProjectileTests.cs",
+    "XSharp.Tests/X2MagnaCentipedeTailTests.cs",
+    "XSharp.Tests/X2MechaArmReviewTests.cs",
+    "XSharp.Tests/X2MorgunReviewTests.cs",
+    "XSharp.Tests/X2MorphMothAnimationTests.cs",
+    "XSharp.Tests/X2MorphMothAtlasTests.cs",
+    "XSharp.Tests/X2MorphMothContactTests.cs",
+    "XSharp.Tests/X2MorphMothControlTests.cs",
+    "XSharp.Tests/X2MorphMothProjectileTests.cs",
+    "XSharp.Tests/X2MorphMothTerrainTests.cs",
+    "XSharp.Tests/X2MorphMothThreadTests.cs",
+    "XSharp.Tests/X2MothSlopeTests.cs",
+    "XSharp.Tests/X2MoviePaletteTests.cs",
     "XSharp.Tests/X2NormalNmiWorkPlannerTests.cs",
     "XSharp.Tests/X2ObjectGraphicsMetadataTests.cs",
     "XSharp.Tests/X2ObjectGraphicsTransferTaskTests.cs",
+    "XSharp.Tests/X2OstrichEncounterTests.cs",
+    "XSharp.Tests/X2OverdriveBladeControlTests.cs",
+    "XSharp.Tests/X2OverdriveOstrichControlTests.cs",
+    "XSharp.Tests/X2OverdriveRocketControlTests.cs",
+    "XSharp.Tests/X2OverdriveRunnerControlTests.cs",
+    "XSharp.Tests/X2OverdriveTerrainTests.cs",
+    "XSharp.Tests/X2PararoidR5ReviewTests.cs",
+    "XSharp.Tests/X2PararoidS38PlacementTests.cs",
+    "XSharp.Tests/X2PararoidS38ReviewTests.cs",
+    "XSharp.Tests/X2PararoidS38SmokeTests.cs",
+    "XSharp.Tests/X2PararoidV1ReviewTests.cs",
     "XSharp.Tests/X2PauseMenuTests.cs",
     "XSharp.Tests/X2PlayerAnimationClockTests.cs",
     "XSharp.Tests/X2PlayerAnimationControlTests.cs",
     "XSharp.Tests/X2PlayerWaitNativeTests.cs",
+    "XSharp.Tests/X2RefleczerReviewTests.cs",
+    "XSharp.Tests/X2ReviewedEnemySnapshotTests.cs",
+    "XSharp.Tests/X2RideroidGReviewTests.cs",
+    "XSharp.Tests/X2RightodReviewTests.cs",
+    "XSharp.Tests/X2RoadRiderReviewTests.cs",
+    "XSharp.Tests/X2SabotteinReviewTests.cs",
     "XSharp.Tests/X2SceneMemoryTests.cs",
+    "XSharp.Tests/X2ScramblerReviewTests.cs",
+    "XSharp.Tests/X2SeaCanthllerReviewTests.cs",
+    "XSharp.Tests/X2SemanticPlacementReviewTests.cs",
     "XSharp.Tests/X2SharedProtocolTests.cs",
+    "XSharp.Tests/X2SkyFarmerReviewTests.cs",
+    "XSharp.Tests/X2SlidamePlacementTests.cs",
+    "XSharp.Tests/X2SlidameReviewTests.cs",
+    "XSharp.Tests/X2SoleSolarReviewTests.cs",
+    "XSharp.Tests/X2SpecialWeaponSlotTests.cs",
     "XSharp.Tests/X2SpeedBurnerTests.cs",
     "XSharp.Tests/X2SpeedBurnerTrailTests.cs",
     "XSharp.Tests/X2SpeedBurnerWaterTests.cs",
     "XSharp.Tests/X2SpinWheelTests.cs",
     "XSharp.Tests/X2SpriteGraphicsControlTests.cs",
+    "XSharp.Tests/X2StageOpeningTests.cs",
     "XSharp.Tests/X2StrikeChainTests.cs",
+    "XSharp.Tests/X2TiranosReviewTests.cs",
+    "XSharp.Tests/X2TubamailSReviewTests.cs",
     "XSharp.Tests/X2WallKickDustTests.cs",
     "XSharp.Tests/X2WallSlideDustTests.cs",
+    "XSharp.Tests/X2WeaponDepartureTests.cs",
+    "XSharp.Tests/X2WeaponLaunchTests.cs",
+    "XSharp.Tests/X2WeatherSeedReviewTests.cs",
     "XSharp.Tests/X2WeatherSelectionTests.cs",
+    "XSharp.Tests/X2WheelGatorArenaTests.cs",
+    "XSharp.Tests/X2WheelGatorAtlasTests.cs",
+    "XSharp.Tests/X2WheelGatorContactTests.cs",
+    "XSharp.Tests/X2WheelGatorControlTests.cs",
+    "XSharp.Tests/X2WheelGatorProjectileTests.cs",
+    "XSharp.Tests/X2WireSpongeAnimationTests.cs",
+    "XSharp.Tests/X2WireSpongeAtlasTests.cs",
+    "XSharp.Tests/X2WireSpongeContactTests.cs",
+    "XSharp.Tests/X2WireSpongeControlTests.cs",
+    "XSharp.Tests/X2WireSpongeHookTests.cs",
+    "XSharp.Tests/X2WireSpongeProjectileTests.cs",
+    "XSharp.Tests/X2WireSpongeSplitTests.cs",
+    "XSharp.Tests/X2WireSpongeTerrainTests.cs",
     "XSharp.Tests/X3ArmFiringTests.cs",
     "XSharp.Tests/X3ArmOrbTests.cs",
     "XSharp.Tests/X3ArmorCapsuleAcquisitionControlTests.cs",
     "XSharp.Tests/X3ArmorCapsuleOverlayTests.cs",
     "XSharp.Tests/X3ArmorCapsulePulseTests.cs",
     "XSharp.Tests/X3ArmorCapsuleTests.cs",
+    "XSharp.Tests/X3AtareeterReviewTests.cs",
+    "XSharp.Tests/X3AttachedWeaponDepartureTests.cs",
+    "XSharp.Tests/X3BladyReviewTests.cs",
+    "XSharp.Tests/X3BlastHornetBeeControlTests.cs",
+    "XSharp.Tests/X3BlastHornetContactTests.cs",
+    "XSharp.Tests/X3BlastHornetControlTests.cs",
+    "XSharp.Tests/X3BlastHornetGravityTests.cs",
+    "XSharp.Tests/X3BlastHornetPoseTests.cs",
+    "XSharp.Tests/X3BlastHornetProjectileHostTests.cs",
+    "XSharp.Tests/X3BlastHornetShieldTests.cs",
+    "XSharp.Tests/X3BlastHornetTerrainTests.cs",
+    "XSharp.Tests/X3BlastHornetTrackerControlTests.cs",
+    "XSharp.Tests/X3BlizzardBeamControlTests.cs",
+    "XSharp.Tests/X3BlizzardBuffaloContactTests.cs",
+    "XSharp.Tests/X3BlizzardBuffaloControlTests.cs",
+    "XSharp.Tests/X3BlizzardBuffaloTerrainTests.cs",
+    "XSharp.Tests/X3BlizzardFragmentControlTests.cs",
+    "XSharp.Tests/X3BlizzardIceControlTests.cs",
+    "XSharp.Tests/X3BlizzardMovementControlTests.cs",
+    "XSharp.Tests/X3BlizzardProjectileTerrainTests.cs",
     "XSharp.Tests/X3BodyBarrierTests.cs",
+    "XSharp.Tests/X3BossScanTests.cs",
+    "XSharp.Tests/X3BossScrollTests.cs",
+    "XSharp.Tests/X3BossSnapshotTests.cs",
+    "XSharp.Tests/X3BuffaloEncounterTests.cs",
     "XSharp.Tests/X3BusterChargeTests.cs",
     "XSharp.Tests/X3BusterControlTests.cs",
     "XSharp.Tests/X3BusterDamageTests.cs",
     "XSharp.Tests/X3BusterHitboxTests.cs",
+    "XSharp.Tests/X3BusterSlotTests.cs",
     "XSharp.Tests/X3BusterSpriteTests.cs",
     "XSharp.Tests/X3BusterTrailTests.cs",
+    "XSharp.Tests/X3CameraLockStreamingTests.cs",
+    "XSharp.Tests/X3CameraSlotTests.cs",
     "XSharp.Tests/X3CapsuleCollisionTests.cs",
     "XSharp.Tests/X3CapsuleDialogueCanvasTests.cs",
     "XSharp.Tests/X3CapsuleDialogueNativeTaskTests.cs",
@@ -1380,15 +1909,125 @@
     "XSharp.Tests/X3CapsulePresentationTests.cs",
     "XSharp.Tests/X3CapsuleWaitIntegrationTests.cs",
     "XSharp.Tests/X3CapsuleWorldTests.cs",
+    "XSharp.Tests/X3CarrierVictoroidSlotTests.cs",
+    "XSharp.Tests/X3CarryArmReviewTests.cs",
+    "XSharp.Tests/X3CaterkillerReviewTests.cs",
+    "XSharp.Tests/X3ChargedFrostShieldTests.cs",
+    "XSharp.Tests/X3CrablasterReviewTests.cs",
+    "XSharp.Tests/X3CrushCrawfishContactTests.cs",
+    "XSharp.Tests/X3CrushCrawfishControlTests.cs",
+    "XSharp.Tests/X3CrushCrawfishProjectileControlTests.cs",
+    "XSharp.Tests/X3CrushCrawfishTerrainTests.cs",
+    "XSharp.Tests/X3DeVouxCombatTests.cs",
+    "XSharp.Tests/X3DeVouxEffectTests.cs",
+    "XSharp.Tests/X3DrillWayingReviewTests.cs",
+    "XSharp.Tests/X3DrimoleWReviewTests.cs",
+    "XSharp.Tests/X3EarthCommanderReviewTests.cs",
+    "XSharp.Tests/X3EnemyVolleySlotTests.cs",
+    "XSharp.Tests/X3EscanailReviewTests.cs",
+    "XSharp.Tests/X3FrostShieldTests.cs",
+    "XSharp.Tests/X3GansekiCarrierReviewTests.cs",
+    "XSharp.Tests/X3GansekiMineReviewTests.cs",
+    "XSharp.Tests/X3GravityBeetleCarryTests.cs",
+    "XSharp.Tests/X3GravityBeetleContactTests.cs",
+    "XSharp.Tests/X3GravityBeetleControlTests.cs",
+    "XSharp.Tests/X3GravityBeetleFieldControlTests.cs",
+    "XSharp.Tests/X3GravityBeetleHostTests.cs",
+    "XSharp.Tests/X3GravityBeetleOrbControlTests.cs",
+    "XSharp.Tests/X3GravityBeetlePaletteTests.cs",
+    "XSharp.Tests/X3GravityBeetlePoseTests.cs",
+    "XSharp.Tests/X3GravityBeetleProjectileHostTests.cs",
+    "XSharp.Tests/X3GravityBeetleTerrainTests.cs",
+    "XSharp.Tests/X3HammaHammaReviewTests.cs",
+    "XSharp.Tests/X3HangerterReviewTests.cs",
+    "XSharp.Tests/X3HangingRockTests.cs",
+    "XSharp.Tests/X3HeadGunnerCustomerReviewTests.cs",
+    "XSharp.Tests/X3HeadGunnerReviewTests.cs",
+    "XSharp.Tests/X3HelitReviewTests.cs",
+    "XSharp.Tests/X3HellCrusherTests.cs",
     "XSharp.Tests/X3HelmetRecoveryTests.cs",
+    "XSharp.Tests/X3HornetEncounterTests.cs",
     "XSharp.Tests/X3HornetSpawnTests.cs",
+    "XSharp.Tests/X3HornetVolleyControlTests.cs",
+    "XSharp.Tests/X3HotareecaReviewTests.cs",
     "XSharp.Tests/X3HyperChargeTests.cs",
     "XSharp.Tests/X3HyperChipOverlayTests.cs",
     "XSharp.Tests/X3HyperChipWorldTests.cs",
+    "XSharp.Tests/X3IceDeVouxReviewTests.cs",
+    "XSharp.Tests/X3IwanDeVouxReviewTests.cs",
+    "XSharp.Tests/X3LegacyBodyTests.cs",
+    "XSharp.Tests/X3LiftImportTests.cs",
+    "XSharp.Tests/X3LiftMotorTests.cs",
+    "XSharp.Tests/X3LiftVehicleTests.cs",
+    "XSharp.Tests/X3MetaCapsuleReviewTests.cs",
+    "XSharp.Tests/X3MineTortoiseReviewTests.cs",
+    "XSharp.Tests/X3MovieClockTests.cs",
+    "XSharp.Tests/X3MovieCurrentTests.cs",
+    "XSharp.Tests/X3MovieEffectTests.cs",
+    "XSharp.Tests/X3MoviePaletteTests.cs",
+    "XSharp.Tests/X3MovieProjectileTests.cs",
+    "XSharp.Tests/X3MudPourerReviewTests.cs",
+    "XSharp.Tests/X3NeonTigerAnimationTests.cs",
+    "XSharp.Tests/X3NeonTigerContactTests.cs",
+    "XSharp.Tests/X3NeonTigerControlTests.cs",
+    "XSharp.Tests/X3NeonTigerProjectileTests.cs",
+    "XSharp.Tests/X3NeonTigerTerrainTests.cs",
+    "XSharp.Tests/X3NotorBangerCombatTests.cs",
+    "XSharp.Tests/X3NotorBangerReviewTests.cs",
     "XSharp.Tests/X3PauseMenuTests.cs",
+    "XSharp.Tests/X3PlacedHealthTests.cs",
     "XSharp.Tests/X3PlayerWaitNativeTests.cs",
     "XSharp.Tests/X3PlayerWaitTests.cs",
-    "XSharp.Tests/X3TornadoFangTests.cs"
+    "XSharp.Tests/X3PlayerWeaponPaletteTests.cs",
+    "XSharp.Tests/X3PoliceEncounterTests.cs",
+    "XSharp.Tests/X3ProjectileArtTests.cs",
+    "XSharp.Tests/X3RecoveryTimingTests.cs",
+    "XSharp.Tests/X3RideArmorArtTests.cs",
+    "XSharp.Tests/X3RideArmorModuleTests.cs",
+    "XSharp.Tests/X3RideArmorMotionTests.cs",
+    "XSharp.Tests/X3RideArmorShotTests.cs",
+    "XSharp.Tests/X3RideArmorSlotTests.cs",
+    "XSharp.Tests/X3RollingRockTests.cs",
+    "XSharp.Tests/X3SaberSlotTests.cs",
+    "XSharp.Tests/X3SaberTargetTests.cs",
+    "XSharp.Tests/X3SemanticPlacementTests.cs",
+    "XSharp.Tests/X3SnowRiderPilotReviewTests.cs",
+    "XSharp.Tests/X3SnowRiderReviewTests.cs",
+    "XSharp.Tests/X3SpecialWeaponSlotTests.cs",
+    "XSharp.Tests/X3StageOpeningTests.cs",
+    "XSharp.Tests/X3TombortCombatTests.cs",
+    "XSharp.Tests/X3TombortReviewTests.cs",
+    "XSharp.Tests/X3TornadoFangTests.cs",
+    "XSharp.Tests/X3ToxicSeahorseContactTests.cs",
+    "XSharp.Tests/X3ToxicSeahorseControlTests.cs",
+    "XSharp.Tests/X3ToxicSeahorseEffectTests.cs",
+    "XSharp.Tests/X3ToxicSeahorsePaletteTests.cs",
+    "XSharp.Tests/X3ToxicSeahorseProjectileControlTests.cs",
+    "XSharp.Tests/X3ToxicSeahorseTerrainTests.cs",
+    "XSharp.Tests/X3TrapperReviewTests.cs",
+    "XSharp.Tests/X3TriadReceiverTests.cs",
+    "XSharp.Tests/X3TunnelRhinoContactTests.cs",
+    "XSharp.Tests/X3TunnelRhinoControlTests.cs",
+    "XSharp.Tests/X3TunnelRhinoDrillTests.cs",
+    "XSharp.Tests/X3TunnelRhinoTerrainTests.cs",
+    "XSharp.Tests/X3VariantDirectoryTests.cs",
+    "XSharp.Tests/X3VerticalLiftTests.cs",
+    "XSharp.Tests/X3VictoroidCombatTests.cs",
+    "XSharp.Tests/X3VictoroidCustomerReviewTests.cs",
+    "XSharp.Tests/X3VictoroidReviewTests.cs",
+    "XSharp.Tests/X3VoltCatfishContactTests.cs",
+    "XSharp.Tests/X3VoltCatfishControlTests.cs",
+    "XSharp.Tests/X3VoltCatfishProjectileControlTests.cs",
+    "XSharp.Tests/X3VoltCatfishTerrainTests.cs",
+    "XSharp.Tests/X3WalkBlasterReviewTests.cs",
+    "XSharp.Tests/X3WallCancerReviewTests.cs",
+    "XSharp.Tests/X3WallShockReviewTests.cs",
+    "XSharp.Tests/X3WaterEffectTests.cs",
+    "XSharp.Tests/X3WeaponLaunchTests.cs",
+    "XSharp.Tests/X3WeaponScanTests.cs",
+    "XSharp.Tests/X3WeaponTeleportTests.cs",
+    "XSharp.Tests/X3WildTankReviewTests.cs",
+    "XSharp.Tests/X3WindTurbineReviewTests.cs"
   ],
   "remaining": "Review each receipt and unnamed validation evidence against actual automated assertions; backfill missing functional, visual, audio and original-game cases"
 }

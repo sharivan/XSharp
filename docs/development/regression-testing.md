@@ -125,8 +125,14 @@ Zero certified movies is zero coverage. Partial checks run separately.
 
 ## Packaged enemy encounters
 
-The graphics fixture runs nine muted LevelSmoke checks with the existing
-Sandbox assemblies. Each writes an `enemy-<game>-<stage>-<case>.log`.
+The graphics fixture exercises the existing Sandbox assemblies with audio
+output muted. The `native-event-<actor>-slots-<mode>.log` checks visit GunVolt
+in X1/00 and Aclanda in X2/02 with original slots enabled and disabled. A
+camera exit rearms the placement. Direct removal must survive a snapshot
+round trip and another camera entry. Each check verifies mute after every
+update and after restoration, unchanged caches and no runtime ROM access.
+
+The encounter checks write `enemy-<game>-<stage>-<case>.log` files.
 The X2 checks exercise both Pararoid S-38 entrances from Morph Moth
 checkpoint 1, the Cannon Driver body, both projectiles and the idle
 introductory deployment at checkpoint 0, and Slidame in stages 00 and 09.
@@ -293,7 +299,17 @@ across all managed test projects. Discovered receipts initially have
 historical receipts. These mappings currently remain partial. Regeneration
 invalidates the review if either the receipt or test source hash changes.
 Review hashes normalize UTF-8 BOMs and line endings, so a Git checkout changing
-LF to CRLF does not falsely invalidate unchanged assertions.
+LF to CRLF does not falsely invalidate unchanged assertions. The generator
+also checks the presence of the listed method names and rejects duplicate
+review IDs. A name match alone cannot prove what a method asserts.
+Historical policies marked `superseded-policy` retain their receipt hash
+and contribute no active test IDs.
+
+The December 24 review links 101 receipts to partial checks. The remaining
+receipt records the superseded video catch-up policy. The active mappings
+cover 781 distinct source and method pairs. A recorded mapping describes
+the assertions in the source. To tell which ran on a particular host,
+consult its phase logs, test results and skips.
 Unnamed evidence, visual presentation, live-game interactions and cross-game
 differences must also be reviewed. Full historical coverage is not complete.
 

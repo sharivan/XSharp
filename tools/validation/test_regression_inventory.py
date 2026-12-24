@@ -40,6 +40,40 @@ class RegressionInventoryTests(unittest.TestCase):
         self.assertEqual("review-stale", record["coverageReview"])
         self.assertEqual([], record["automatedCases"])
 
+    def change_reviews(self, mutate):
+        path = self.root / "docs/development/regression-coverage-review.json"
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        mutate(doc["cases"])
+        path.write_text(json.dumps(doc), encoding="utf-8")
+
+    def test_retired_policy_never_counts_as_a_current_test(self):
+        self.change_reviews(lambda cases: cases[0].update(coverageReview="superseded-policy"))
+        for source_exists in (True, False):
+            if not source_exists:
+                self.source.unlink()
+            record = inventory.build_inventory()["records"][0]
+            self.assertEqual("superseded-policy", record["coverageReview"])
+            self.assertEqual([], record["automatedCases"])
+        self.receipt.write_bytes(b"{}")
+        self.assertEqual("review-stale", inventory.build_inventory()["records"][0]["coverageReview"])
+
+    def test_retired_policy_cannot_hide_an_active_review_for_the_same_receipt(self):
+        self.change_reviews(lambda cases: cases.append(dict(cases[0], id="old", coverageReview="superseded-policy")))
+        record = inventory.build_inventory()["records"][0]
+        self.assertEqual("mapped-partial", record["coverageReview"])
+        self.assertEqual(["behavior"], record["automatedCases"])
+
+    def test_a_typo_in_a_reviewed_method_is_stale_even_when_the_source_hash_matches(self):
+        self.change_reviews(lambda cases: cases[0].update(methods=["PreservesBehavior", "MissingBehavior"]))
+        record = inventory.build_inventory()["records"][0]
+        self.assertEqual("review-stale", record["coverageReview"])
+        self.assertEqual([], record["automatedCases"])
+
+    def test_duplicate_review_ids_are_ambiguous(self):
+        self.change_reviews(lambda cases: cases.append(dict(cases[0])))
+        with self.assertRaisesRegex(ValueError, "Duplicate review id: behavior"):
+            inventory.build_inventory()
+
     def test_new_historical_receipt_remains_explicitly_unreviewed(self):
         (self.root / "docs/other-validation.md").write_text("Manual evidence", encoding="utf-8")
         records = inventory.build_inventory()["records"]

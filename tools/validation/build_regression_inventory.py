@@ -1,6 +1,9 @@
 """Inventory historical receipts and all managed test projects without inferring coverage."""
+from collections import Counter
+from functools import cache
 import hashlib
 import json
+import re
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -16,6 +19,23 @@ def build_inventory():
     records = []
     review_file = ROOT / "docs/development/regression-coverage-review.json"
     reviews = json.loads(review_file.read_text(encoding="utf-8"))["cases"] if review_file.exists() else []
+    by_receipt = {}
+    seen = set()
+    for review in reviews:
+        if review["id"] in seen:
+            raise ValueError("Duplicate review id: " + review["id"])
+        seen.add(review["id"])
+        by_receipt.setdefault(review["receipt"], []).append(review)
+
+    @cache
+    def source_info(path):
+        # A cheap name check catches stale references even if a reviewer
+        # updated the file hash. It cannot establish assertion coverage.
+        if not path.is_file():
+            return None, set()
+        text = path.read_text(encoding="utf-8-sig")
+        return hashlib.sha256(text.encode("utf-8")).hexdigest().upper(), set(re.findall(r"\b(\w+)\s*\(", text))
+
     for path in sorted((ROOT / "docs").rglob("*")):
         if path.is_file() and "validation" in path.name.lower() and path.suffix.lower() in (".json", ".md"):
             records.append({
@@ -24,17 +44,25 @@ def build_inventory():
                 "coverageReview": "pending",
                 "automatedCases": [],
             })
-            for review in reviews:
-                if review["receipt"] != records[-1]["artifact"]:
+            record = records[-1]
+            for review in by_receipt.get(record["artifact"], ()):
+                if record["sha256"] != review["receiptSha256"]:
+                    record["coverageReview"] = "review-stale"
                     continue
-                source = ROOT / review["testSource"]
-                if (records[-1]["sha256"] == review["receiptSha256"] and source.is_file()
-                        and text_sha256(source) == review["testSourceSha256"]):
-                    if records[-1]["coverageReview"] != "review-stale":
-                        records[-1]["coverageReview"] = review["coverageReview"]
-                    records[-1]["automatedCases"].append(review["id"])
-                else:
-                    records[-1]["coverageReview"] = "review-stale"
+                if review["coverageReview"] == "superseded-policy":
+                    # Historical evidence stays discoverable even if its old
+                    # checks have been removed. Never count it as protection.
+                    if record["coverageReview"] == "pending":
+                        record["coverageReview"] = "superseded-policy"
+                    continue
+                digest, names = source_info(ROOT / review["testSource"])
+                if (digest != review["testSourceSha256"] or not review["methods"]
+                        or not names.issuperset(review["methods"])):
+                    record["coverageReview"] = "review-stale"
+                    continue
+                if record["coverageReview"] != "review-stale":
+                    record["coverageReview"] = review["coverageReview"]
+                record["automatedCases"].append(review["id"])
     projects = []
     tests = []
     for project in sorted(ROOT.rglob("*.csproj")):
@@ -66,6 +94,7 @@ if __name__ == "__main__":
     inventory = build_inventory()
     destination = ROOT / "docs/development/regression-inventory.json"
     destination.write_text(json.dumps(inventory, indent=2) + "\n", encoding="utf-8")
-    print(f"Inventoried {inventory['historicalReceiptCount']} named receipts and "
-          f"{inventory['managedTestFileCount']} test files across {inventory['managedTestProjectCount']} projects; "
-          "semantic coverage review remains pending.")
+    statuses = Counter(record["coverageReview"] for record in inventory["records"])
+    summary = ", ".join(f"{count} {status}" for status, count in sorted(statuses.items()))
+    print(f"Inventoried {inventory['historicalReceiptCount']} named receipts ({summary}) and "
+          f"{inventory['managedTestFileCount']} test files across {inventory['managedTestProjectCount']} projects.")

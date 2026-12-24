@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "date": "2026-12-11",
+  "date": "2026-12-24",
   "scope": "Manual review of specific assertions against historical receipts; broad receipts remain partial, not wholly covered",
   "cases": [
     {
@@ -8,67 +8,68 @@
       "receipt": "docs/parity/iceless/ladder-fix/validation.json",
       "receiptSha256": "C85D028309F9CC496F8F52E2AEFC41A3647369DF3A08D124085884971517D805",
       "testSource": "XSharp.Tests/X1IcelessLadderTests.cs",
-      "testSourceSha256": "8C61FBC57F5F30003EC9AA1395F2A53B5318C3310594B3D2C248227035111918",
+      "testSourceSha256": "2588D07D42A4B31969A70F5FE6B4829FC021C3DC6676A1084F17FC24468F21E0",
       "methods": [
-        "X1TopLadderExitFollowsTheOriginalIcelessClipIncludingRequestAndFinalMotion"
+        "X1TopLadderExitFollowsTheOriginalIcelessClipIncludingRequestAndFinalMotion",
+        "X1LadderPolicyHasImmediateInputAndMoveBeforeTimerWithoutChangingOtherProfiles"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Consecutive original inputs, X/Y/VX/VY and ladder/controller transitions on imported collision geometry",
-      "notEstablished": "Rendered pixel/frame composition and full actor/camera parity"
+      "assertionsReviewed": "The strict X1 test starts on the ladder and compares position, velocity and movement states for the next 72 inputs on the recorded tiles. Profile checks cover X1 input latency and climb ordering, X2 and X3 climb ordering and legacy timing.",
+      "notEstablished": "The first state is supplied. These checks do not reproduce the approach to the ladder, camera and actor behavior or rendered frames."
     },
     {
       "id": "x1-walking-start",
       "receipt": "docs/parity/iceless/walking-fix/validation.json",
       "receiptSha256": "16382858BB44BF110DE147F2D1D0ABE88ACEC16D32ED5FFC6C338F2D55D779DE",
       "testSource": "XSharp.Tests/X1IcelessLadderTests.cs",
-      "testSourceSha256": "8C61FBC57F5F30003EC9AA1395F2A53B5318C3310594B3D2C248227035111918",
+      "testSourceSha256": "2588D07D42A4B31969A70F5FE6B4829FC021C3DC6676A1084F17FC24468F21E0",
       "methods": [
         "X1GroundWalkingStartFollowsTheNativeRequestAndInitializationAfterLadderExit"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Stationary request, prewalking, normal walk, native motion and controller-state progression",
-      "notEstablished": "Cross-game promotion and rendered animation pixels"
+      "assertionsReviewed": "The strict X1 replay compares both position and velocity components and the ladder, standing, prewalking and walking states. It checks the stationary walk request at frame 73, the first displacement at 74 and the transition to walking at 78.",
+      "notEstablished": "The replay starts on the ladder and ends at frame 80. It cannot establish timing for other profiles, later stops and turns or the displayed animation."
     },
     {
       "id": "x1-ground-jump",
       "receipt": "docs/parity/iceless/ground-jump-fix/validation.json",
       "receiptSha256": "AE643C97C837418A1DB141EE391543CFD67631287EDB9546BD22EFD51BF0D721",
       "testSource": "XSharp.Tests/X1IcelessLadderTests.cs",
-      "testSourceSha256": "8C61FBC57F5F30003EC9AA1395F2A53B5318C3310594B3D2C248227035111918",
+      "testSourceSha256": "2588D07D42A4B31969A70F5FE6B4829FC021C3DC6676A1084F17FC24468F21E0",
       "methods": [
         "X1StrictDashJumpPreparesTheCapturedImpulseBeforeItsFirstDisplacement",
         "X1StrictFullWalkingJumpDispatchesImmediatelyButPrewalkingPrepares"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Original dash-jump trajectory and synthetic dispatch difference between full walking and prewalking",
-      "notEstablished": "Other launch contexts and autonomous whole-scene replay"
+      "assertionsReviewed": "Starting from the recorded dash and a supplied floor contact, the strict X1 test compares position, velocity and ascent through frame 120. It checks the impulse at 112 before displacement at 113. A separate case compares the first jump update during walking and prewalking.",
+      "notEstablished": "The test supplies the dash age and floor contact at frame 111. It does not verify how those conditions arose, other launch surfaces or the full jump and landing."
     },
     {
       "id": "x1-wall-kick",
       "receipt": "docs/parity/iceless/wall-fix/validation.json",
       "receiptSha256": "9BCB20DC6C9388A4C1E3B60472868F67416AD80929BE4492E7913E3E087D091F",
       "testSource": "XSharp.Tests/X1IcelessLadderTests.cs",
-      "testSourceSha256": "8C61FBC57F5F30003EC9AA1395F2A53B5318C3310594B3D2C248227035111918",
+      "testSourceSha256": "2588D07D42A4B31969A70F5FE6B4829FC021C3DC6676A1084F17FC24468F21E0",
       "methods": [
         "X1StrictWallSlideRequestAndKickFollowTheOriginalConsecutiveMotion"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Original consecutive X/Y/VX/VY plus wallslide/kick state changes",
-      "notEstablished": "Frame atlas pixels and all wall geometry cases"
+      "assertionsReviewed": "The strict X1 test compares both position and velocity components on frames 121 through 142. It checks the slide without a kick for state 18 and requires a wall jump for state 16.",
+      "notEstablished": "The test supplies the initial ascent, facing and air speed. It does not check every controller state, other wall layouts, camera motion or rendered poses."
     },
     {
       "id": "x1-ceiling-order",
       "receipt": "docs/parity/iceless/ceiling-fix/validation.json",
       "receiptSha256": "E6D0C7A2238F3A46B0630A9E49DB2931470BE5F3FCF4EA1A7C9E6F27CF1D7518",
       "testSource": "XSharp.Tests/X1IcelessLadderTests.cs",
-      "testSourceSha256": "8C61FBC57F5F30003EC9AA1395F2A53B5318C3310594B3D2C248227035111918",
+      "testSourceSha256": "2588D07D42A4B31969A70F5FE6B4829FC021C3DC6676A1084F17FC24468F21E0",
       "methods": [
         "X1StrictLedgeClearanceUsesTheFinalHorizontalPositionBeforeTheCeilingProbe",
         "X1StrictActualCeilingContactStillStopsTheJumpOnTheNextControllerUpdate"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Original ledge trajectory and real ceiling contact retaining speed until the next controller update",
-      "notEstablished": "X2/X3 promotion and complete scene parity"
+      "assertionsReviewed": "The strict X1 ledge replay compares position and velocity on frames 198 through 219. A separate solid ceiling case checks truncated upward travel, a stationary update that retains upward velocity while entering fall, then nonnegative vertical velocity.",
+      "notEstablished": "The trajectory checks do not directly observe the internal order of collision probes. They cover one recorded ledge and one synthetic ceiling under the strict X1 profile."
     },
     {
       "id": "x1-heart-clock",
@@ -90,27 +91,27 @@
       "receipt": "docs/native-audio-playback-validation.json",
       "receiptSha256": "524D4D8E864897187BD2BE251592C32E430076C38D70B992EC6CC5BA2C41CA96",
       "testSource": "XSharp.Audio.Tests/NativeCollectionTests.cs",
-      "testSourceSha256": "81E2C21F33C91F6ED22298459D4B8B677CB08E9C2B0D1F2AD9D7D87B4F1E35F9",
+      "testSourceSha256": "7697547AB97A6BB83950E0B0B01C89B7F7ECAD8F2B2017E78E5AE883810BE587",
       "methods": [
         "ActualNativeCollectionDecodesLosslesslyAndLoopsOnTheDeclaredSample"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Every present X1/X2/X3 manifest unique file decoded; declared rate/length/checksums and lossless PCM hash, declared-loop boundary bytes",
-      "notEstablished": "Acoustic output comparison, original sequencer loop correctness and missing local collections"
+      "assertionsReviewed": "For each configured X1, X2 and X3 collection, the test checks the first entry per distinct file path for encoded SHA-256, decoded rate and length, and lossless PCM SHA-256 when applicable. A read starting 32 frames before each loop end must return 256 frames from the declared origin and keep playing.",
+      "notEstablished": "The test requires local assets and positive music, effect and loop counts per game. It does not enforce the receipt's 555-file inventory, check every alias independently, establish original sequence timing or measure device output."
     },
     {
       "id": "audio-finite-restart-device",
       "receipt": "docs/audio-restart-validation.json",
       "receiptSha256": "EA2584719A3BB1A8F88391098E837CBC9587C21B6DC7E8B6D4AEB0303CE4E5C1",
       "testSource": "XSharp.Audio.Tests/DevicePlaybackTests.cs",
-      "testSourceSha256": "B0BE06FA33BDEDC5F650E3C1F0E313A51AF0E0B670B13FDD40BDD151F4062511",
+      "testSourceSha256": "B37B04CC824C9989662221C5D89EB9CE3CB286F6270DA38128E34393D2DD5ED7",
       "methods": [
         "RapidReplacementPlaysEveryFiniteTargetThroughThePhysicalOutputQueue",
         "VictoryToTeleportClipPlaysToCompletionOnRepeatedDeviceRuns"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Muted physical output queue reaches the final finite payload after rapid replacement and victory-to-teleport changes",
-      "notEstablished": "Acoustic loopback and complete manual boss encounter; requires local device/assets"
+      "assertionsReviewed": "In each of the two output modes, 12 rapid replacements and six victory-to-teleport transitions must complete within five seconds per attempt. The muted channel must report no playback exception, end at the target stream length and reach at least that many output bytes.",
+      "notEstablished": "The historical run counts do not distinguish the two current modes. These opt-in device tests require local game assets for the transition and do not check acoustic loopback, the full Penguin encounter, the earlier failing lifecycle cases or the receipt's suite and build totals."
     },
     {
       "id": "penguin-slope-wall-contact",
@@ -130,19 +131,22 @@
       "receipt": "docs/player-weapon-charge-validation.json",
       "receiptSha256": "8994E9A3EF0C1BC1BD3118035A148F893DA58E5FC11F3F25E222145457960339",
       "testSource": "XSharp.Tests/WeaponChargeSwitchingTests.cs",
-      "testSourceSha256": "DF98D1783FB935B36CD801C5DFC804498EF7129837FC0FE677E5E37A17ED2B8C",
+      "testSourceSha256": "60C36EFF5F4CD1605022E1C6EB2A6590A2B36DC5C59ED59FCFB7D6743DD51820",
       "methods": [
         "SwitchingFromBusterPreservesTheChargeClockAndReleasesTheSelectedWeapon",
+        "SwitchingAnAlreadyStoredSecondBusterShotStillCancelsItsStock",
         "SwitchingBetweenSpecialWeaponsAndBackRestoresBusterStocksOnlyWhileStillCharging",
+        "ChargeCancellationCanBeSelectedAndSurvivesConsoleSnapshots",
         "PreservedSpecialChargeSurvivesRuntimeSnapshotAndFiresOnRelease",
         "SameFamilySelectionKeepsTheParticleActorAndDoesNotRestartTheChargeCue",
         "MixedFamilySelectionRetiresOldParticlesBeforeStartingTheNewCue",
+        "MixedX1AndX2SelectionTranslatesClockTimeWithoutAdvancingTheWorld",
         "MixedChargeCanReturnToTheStrictX1BusterWithoutMovingOrFiring",
         "ChargeSwitchPolicyCanBeConfiguredAtStartupAndIsArchived"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Charge clocks, equipment admission, released stock exclusion, emission classification, particle/cue lifecycle, mixed-clock transfer, console/runtime state and startup/archive policy",
-      "notEstablished": "This mapping covers headless assertions; separate production-host receipt covers real charge release/BK2 continuation. Native-game full transition and pixel/acoustic equivalence remain unproven."
+      "assertionsReviewed": "The tests check ordinary and charged release callbacks at X2 and X3 charge thresholds, stored shot cancellation and restoration, X1 and X2 clock conversion, particle retention and sound request ordering. They also check runtime and console snapshot restoration, startup overrides and exported preferences.",
+      "notEstablished": "The release tests use callbacks. The receipt separately records a muted host comparison of 20 restored updates. These checks do not establish every equipment transition, native movie equivalence, rendered particle appearance or audible output."
     },
     {
       "id": "x1-snowball-combat",
@@ -244,27 +248,27 @@
       "receipt": "docs/development/graphics-devices-validation.json",
       "receiptSha256": "6290BE137D258D46A632BFE68B9BF91ACEBE4A11BF04ADA2795CD6FC62809CD9",
       "testSource": "XSharp.Render.Tests/PaletteCacheTests.cs",
-      "testSourceSha256": "F6519F4853D13950AFF7C1D6CCAAE427A1B1F8F61141656EB4CF11CE6E85608F",
+      "testSourceSha256": "D472B65ED78CEFA2A7AAA083009029DEE643E6C769177FBA64B1CAB625864130",
       "methods": [
         "IdenticalPaletteWritesDoNotInvalidateTheExpandedAtlas",
         "PaletteLookupPreservesAll256IndicesAndExactFadeRounding"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Unchanged palette revision retention, all256 indexed colors and exact fade rounding on both SDL drivers",
-      "notEstablished": "Does not establish complete GUI interaction, physical unplug/replug, arbitrary display hardware modes, browser rendering or original-game frame/pixel/acoustic parity."
+      "assertionsReviewed": "On SDL Direct3D 11 and OpenGL, 20 identical writes and an inactive fade preserve the palette revision and pixel conversion count. A changed entry advances the revision and changes the sampled pixel. One active fade checks the rounded output for all 256 opaque indices.",
+      "notEstablished": "These synthetic draws leave other fade values, transparent palettes, device recreation, DX9, WebGL, hardware transitions, frame rates and original-game pixel parity unverified."
     },
     {
       "id": "graphics-scene-mesh-caches",
       "receipt": "docs/development/graphics-devices-validation.json",
       "receiptSha256": "6290BE137D258D46A632BFE68B9BF91ACEBE4A11BF04ADA2795CD6FC62809CD9",
       "testSource": "XSharp.Render.Tests/SceneMeshTests.cs",
-      "testSourceSha256": "96A76C12C71A8024969BCFC2E1A8B71101CA596B8CE95A3939BCDDA327C9C4BF",
+      "testSourceSha256": "34E1A91AEE83E0A5E4507CE6172F20794EB836BE1D8E5FE0E6F8573C68566B4D",
       "methods": [
         "SceneMeshReusesGeometryWhileTrackingCameraTranslationAndScale"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Storage reuse and exact native pixel placement after camera translation/scale",
-      "notEstablished": "Does not establish complete GUI interaction, physical unplug/replug, arbitrary display hardware modes, browser rendering or original-game frame/pixel/acoustic parity."
+      "assertionsReviewed": "On SDL Direct3D 11 and OpenGL, a 16 by 16 quad reuses its vertex array for a repeated update and a 16-pixel translation. Selected red and black pixels on a 32 by 32 target verify the initial and translated positions. A pixel at (28, 28) verifies the doubled scale.",
+      "notEstablished": "The sampled pixels do not establish full-scene equivalence, arbitrary camera transforms, physical display or GPU changes, DX9 or WebGL behavior, throughput or original-game parity."
     },
     {
       "id": "graphics-controller-discovery",
@@ -388,14 +392,14 @@
       "receipt": "docs/development/frame-presentation-validation.json",
       "receiptSha256": "4633D5C0683CA778BAE7CDE47AAD6863F7DC335EA5B53A42AC5D83C5A2CC4636",
       "testSource": "XSharp.Tests/PauseSettingsTests.cs",
-      "testSourceSha256": "25533D6E38C29CB506123842972636398084A3B7A10C2D7D1D02EF9685C3D543",
+      "testSourceSha256": "81787A27722B5FF83039AAE9DBF3D52DF047C13DA0849190EDB95DF1AF8838CD",
       "methods": [
         "GraphicsDriverOpensAListBeforeAnyRestartAndSelectionStillConfirms",
         "GraphicsDeviceListMarksAutomaticSelectionAsRecommended"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Driver row opens list without restart; selection confirms; Auto recommendation in both lists",
-      "notEstablished": "No full original-game parity, arbitrary display mode, exact user Visual Studio session, or all-hardware throughput claim."
+      "assertionsReviewed": "Across four pause menu profiles, opening the driver list leaves the restart target empty and requests no confirmation. The list includes dx9, dx11 and gl. Choosing dx11 requests one confirmation and returns to the driver row. Both lists mark their first row as recommended.",
+      "notEstablished": "The device test checks only the recommendation text. These menu tests do not execute a restart, select a physical adapter or measure display performance. The receipt reports separate host checks."
     },
     {
       "id": "snowball-native-controller",
@@ -641,15 +645,15 @@
       "receipt": "docs/enemies/native/tombot-controller-validation.json",
       "receiptSha256": "187FDB699F7D83A27B9E8A14C0047CC22E2C8CD22C9BDD778C2D49AC59550DC4",
       "testSource": "EnemyExtractor.Tests/TombotArtTests.cs",
-      "testSourceSha256": "FF223CF9D350AD113DD26DF8414CE6F87DB6E8A816EFA715223AC2764FAF7552",
+      "testSourceSha256": "2EDCFE55D8AE08BC7EC8B30FEBF2A0ECA14DF9979493CF1195C525A50672F0DC",
       "methods": [
         "AllTwentyFourNativeFramesAndEightScriptsExportDeterministically",
         "RegenerationMatchesTheCheckedInRuntimeAtlasFramesAndMetadata",
         "AnUnsupportedRevisionIsRejectedBeforeWritingArt"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "All24 original OAM frames/eight scripts, deterministic PNG and frame metadata regeneration and revision rejection before writes",
-      "notEstablished": "Complete original movie/PPU/acoustic parity, OAM priority, complete native slot/lag scheduling and optional80 Y-scratch context remain open."
+      "assertionsReviewed": "With the X1 ROM fixture, two exports produce identical Tombot and dust PNG, JSON and generated C# files. Regeneration matches the retained PNG bytes and text after newline normalization. The main atlas has 24 frame records with no missing tiles and eight animation entries. A zero-filled unsupported input raises InvalidDataException before creating the output directory.",
+      "notEstablished": "Matching exported data does not establish runtime animation timing, live PPU output, OAM priority, slot ordering, lag, the optional scratch Y coordinate or complete movie and audio parity."
     },
     {
       "id": "x1-tombot-production",
@@ -902,8 +906,10 @@
       "receipt": "docs/enemies/native/spiky-controller-validation.json",
       "receiptSha256": "ECF35B69FBB4543C5F28F1678A861BA744EA42706A0773DC31C81F0D495E4004",
       "testSource": "XSharp.Tests/X1SpikyControlTests.cs",
-      "testSourceSha256": "7CAB32F54271EDDD40C0CC60FE72EAB3852074DEC6E3E6A061BED2E0303EB043",
+      "testSourceSha256": "187FECE0B76161CF29A84AC0832E663E9CF6E90C7008879CE2F923067E5B4ADE",
       "methods": [
+        "FirstHighwayDispatchClassifiesTheResolvedSurfaceBeforeRolling",
+        "InitialSlopeContactSelectsSlopeModeWithoutAnExtraRoll",
         "FlatRollingRetainsTheConstantNativeSpeedAndFrameProgram",
         "GroundWallStartsAStationarySixPixelHopAndReversesOnLanding",
         "WallWithoutGroundReversesWithoutInventingAJump",
@@ -914,25 +920,25 @@
         "SaveResumeRetainsSlopeAndExposedMotionAndDeathClocks"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Constant rolling, ground/air wall decisions, gravity-first hop, slope acceleration/double animation/high-byte guard, wheel friction/marker/death and serialized continuation",
-      "notEstablished": "New original-game movie/PPU/acoustic parity, native slot/task/lag/contact ordering and independently captured final29/2A bytes remain open."
+      "assertionsReviewed": "The controller tests check initial surface classification, slope entry without an extra roll, flat speed, wall reversal and the gravity-first hop. They cover slope acceleration, animation timing and the high-byte speed guard, exposed wheel friction, the terminal marker, death delays and drop suppression. Save and reload preserve motion, contact, animation and death state over 90 flat-ground updates with and without the shell.",
+      "notEstablished": "Resuming on a slope and independent capture of native offsets $29 and $2A remain unverified. The receipt leaves native slot, task, contact and drop ordering, inherited scratch state, lag, OAM priority and original-game movie, PPU and audio comparisons open."
     },
     {
       "id": "x1-spiky-adapter",
       "receipt": "docs/enemies/native/spiky-controller-validation.json",
       "receiptSha256": "ECF35B69FBB4543C5F28F1678A861BA744EA42706A0773DC31C81F0D495E4004",
       "testSource": "XSharp.Tests/SpikyNativeTests.cs",
-      "testSourceSha256": "4C93950E5C0FD9BF97289876DF640260967BD8B73241A91ED6D5803C6B02E5A7",
+      "testSourceSha256": "BD8951AE1BE8DDC7E08222DEC354C438F785BA193C99EF219EC34DDAEEAB6E17",
       "methods": [
+        "PenguinSpikyStreamsWithItsCameraColumn",
         "SpikyUsesTheOriginalConstantFallingSpeedInsteadOfGenericGravity",
-        "ReceiveFatalHit",
         "SpikyFatalHitsDepleteTheShellThenDeferBareDestructionOnce",
         "SpikyRespawnRestoresItsPlacementShellAndDrawableAnimation",
         "SpikyRuntimePaletteMatchesEveryOpaqueNativeAtlasColor"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Failed-before4-pixel falling, shell depletion/deferred fatal break once, respawn and exact runtime palette",
-      "notEstablished": "New original-game movie/PPU/acoustic parity, native slot/task/lag/contact ordering and independently captured final29/2A bytes remain open."
+      "assertionsReviewed": "The adapter checks a four-pixel fall on the first update and camera column eligibility for the Penguin placement. Two simulated fatal hits strip the shell and defer removal, one explosion and one drop callback to the next update. Respawn restores placement, shell, health and animation. The palette check compares all 15 opaque entries.",
+      "notEstablished": "The scanner check does not exercise a live spawn. The damage helper bypasses weapon contact and the drop counter does not check actual item selection. Independent capture of offsets $29 and $2A, native slot, task and contact ordering, lag, OAM priority and original-game movie, PPU and audio comparisons remain open."
     },
     {
       "id": "x1-spiky-terrain",
@@ -1011,7 +1017,7 @@
       "receipt": "docs/development/native-sdl-powershell-validation.json",
       "receiptSha256": "F96358CCB53F02F3A9A2F331FBC5C7A9344F02456976AEA5DF278AB8059BA14F",
       "testSource": "tools/tests/test_native_sdl_powershell.py",
-      "testSourceSha256": "127F11FACAD61F20E4C252D546896023ECF620A2D7C89CD9CA9BA12CC9C36C80",
+      "testSourceSha256": "31D0332C413C19AA8EE006564B6275ABC4DBCC099CEB0EFB130A5ECF7F0AC891",
       "methods": [
         "test_release_native_target_uses_system_powershell_without_pwsh_on_path",
         "test_explicit_interpreter_override_is_not_silently_ignored",
@@ -1019,8 +1025,8 @@
         "test_unreviewed_native_source_is_rejected_without_rewriting"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Actual MSBuild launcher/script cache admission without pwsh plus strict LF/CRLF patch behavior under Windows PowerShell5.1",
-      "notEstablished": "Full fresh C++ compilation and the user Visual Studio GUI build are not automated by these four isolated cases."
+      "assertionsReviewed": "On Windows the copied Release MSBuild target accepts a cached SDL fixture with pwsh absent from PATH and reports a missing interpreter override. The adapter patch changes the LF sample, preserves an already patched CRLF file byte for byte and rejects unknown source without rewriting it.",
+      "notEstablished": "The four tests never load the fixture as SDL. The separate native build in the receipt reused source and CMake caches. A clean C++ build and the Visual Studio GUI workflow remain unverified."
     },
     {
       "id": "gpu-byte-color-effects",
@@ -1100,16 +1106,17 @@
       "receipt": "docs/enemies/native/flammingle-controller-validation.json",
       "receiptSha256": "FCEB054C5963F0E541EF9E7E437F20DCF2FCC4F62FD9E22C506BE8A819BC97F2",
       "testSource": "XSharp.Tests/FlammingleNativeTests.cs",
-      "testSourceSha256": "A05F19466D7655E69BD06576B4CD8F73FB94C05DB4807E355B7DAEC0D80735EE",
+      "testSourceSha256": "02E67FC060F3A2D632E59ADD662162DD373CC0A1BBADBFF8896AB3FCE206098B",
       "methods": [
+        "PenguinPlacementReturnsAfterRemovalAndCameraReentry",
         "FlammingleWaitsForTheNative120TickCounterBeforeRequestingAnAttack",
         "FlammingleHeadAndBaseDoNotTurnTheirEmptyBroadBoundIntoAWeaponReceiver",
         "FlammingleRespawnRestoresTheNativeIdleScriptRatherThanTheLastAttackPose",
         "FlammingleEmissionRetainsNativeSlotFractionsWithoutConsumingRng"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Engine wait, moving component combat geometry, respawn and full/recycled projectile pool",
-      "notEstablished": "Original-game movie/PPU/acoustic parity, exact global drop/task/contact ordering and full native effect-slot occupancy"
+      "assertionsReviewed": "Flammingle stays idle through 120 updates. In a selected attack pose, weapon checks reject the gap between the two hitboxes and accept a solid hit. Respawn restores idle state and placement. Repeated camera reentry after removal or offscreen retirement restores health and spatial registration. A full pool blocks emission and a recycled slot preserves subpixels on a damageable shot. Neither case advances RNG.",
+      "notEstablished": "The checks leave the first attack tick and original offscreen retirement timing open. The receipt does not establish parent-slot reuse, global drop probabilities and RNG order, full task and contact ordering, native secondary death effects and slot occupancy, or original-game movie, PPU and audio parity."
     },
     {
       "id": "x1-flammingle-production",
@@ -1264,13 +1271,13 @@
       "receipt": "docs/enemies/native/sea-attacker-controller-validation.json",
       "receiptSha256": "516935E71BB33472BC23A744D71DA303DB9CF47A8A32CE660546063CB7795E4A",
       "testSource": "tools/levels/test_regenerate_levels.py",
-      "testSourceSha256": "9C42954FF4EE8986DDE63C52B49AE5873FFDD6F903E22A79B4B11DD599BAD52C",
+      "testSourceSha256": "6149F92A64038339722544DE8F01EA09A18317989779515AC4C0602DCF397010",
       "methods": [
         "test_sea_attacker_emitters_must_match_native_positions_and_named_meanings"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Regeneration rejects missing emitter placements, wrong semantic rise settings and leaked packed fields Re-reviewed2026-12-11: the existing emitter assertion is unchanged; the file adds an independent palette-program test, and the full29-case level suite passes.",
-      "notEstablished": "Original-game movie/PPU/acoustic parity, exact global task/contact/drop ordering and full native task/effect-slot occupancy"
+      "assertionsReviewed": "The X1/01 fixture accepts a logic_sea_attacker_spawner at (1775, 677) with ExtendedRise enabled for type 2 event $0F, subtype 1. It rejects a missing emitter, a false ExtendedRise value and a leaked subid.",
+      "notEstablished": "This single fixture does not check a displaced marker, all five exported emitters, the editable project, group spawning, palette crossings, native slot usage or playback timing."
     },
     {
       "id": "x1-gulpfer-control",
@@ -1312,15 +1319,15 @@
       "receipt": "docs/enemies/native/gulpfer-controller-validation.json",
       "receiptSha256": "25E95EEEBE5337227B153A1495445E9300DBE6D2C48433BB51554B52B18CD858",
       "testSource": "XSharp.Tests/CapturedPlayerDamageTests.cs",
-      "testSourceSha256": "2544B1BC720DFEF26475D4E7FCA843DA2C93011C88F8D94DD4A08BB851019B67",
+      "testSourceSha256": "8E3EC1A120433F857F5F6FE912B3D9A32AA3D2CBCE54F7D66F4983A4D0027D33",
       "methods": [
         "AuthorizedCapturedDamageDebitsHpWithoutHurtPoseKnockbackOrAudio",
         "CapturedDamageCannotBypassGodModeOrNoClip",
         "CapturedDamageRequiresTheLiveOwnerAndLethalDamageRestoresVisibilityBeforeDeath"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Owner-authorized HP debit without pose/velocity/native-audio side effects; GodMode/NoClip veto, foreign owner, zero damage and visible lethal cleanup",
-      "notEstablished": "Original-game movie/PPU/acoustic parity, global task/contact and temporary weapon allocation/firing timing, regular enemy-slot occupancy and reused small-slot fractions"
+      "assertionsReviewed": "With a generic captor, authorized damage removes two HP while the hidden player remains captured with unchanged state, zero velocity, no hurt flag and no native sound requests. God Mode and NoClip block damage and release the player on the next update. A foreign owner and zero damage are rejected. Lethal damage leaves the dying player visible, released and nonstatic.",
+      "notEstablished": "These player tests do not exercise Gulpfer capture timing or its 180-update damage interval. Native task and contact order, temporary weapon requests and firing, enemy slot occupancy, reused small-slot fractions and original-game movie, PPU and audio comparisons remain open."
     },
     {
       "id": "x1-gulpfer-weapon-dispatch",
@@ -1431,13 +1438,13 @@
       "receipt": "docs/enemies/native/ladder-yadder-controller-validation.json",
       "receiptSha256": "652724A8BF99C47E2870E32B769E59AC431803D0028F7CFD2E20308B92AC4D4C",
       "testSource": "EnemyExtractor.Tests/LadderYadderArtTests.cs",
-      "testSourceSha256": "51536DEB7B16A7FC6D2D22A7C1101DA638C7A681BA2C777AEA18BD0FF5A832AD",
+      "testSourceSha256": "B86B4D394B6490380104CD2B15865B5D03A0A63C650E054896295AA41B41E227",
       "methods": [
         "NineExistingAtlasFramesRegeneratePixelForPixelWithNativePaletteAndOrigins"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "All nine atlas frames regenerate from ROM with exact RGBA pixels and frame geometry/origins",
-      "notEstablished": "Original movie/PPU/acoustic parity; external activation of dormant branches; exact task/contact/priority/destruction, proximity admission and native slot residue"
+      "assertionsReviewed": "With the pinned X1 ROM, the test checks the stage 7 palette context, composes nine frames without missing tiles and compares the atlas dimensions and every RGBA byte against the retained fixture. Each frame's rectangle and both origin coordinates match its metadata.",
+      "notEstablished": "The atlas comparison leaves live PPU output, animation timing, activation of dormant branches, task and contact order, priority, destruction, admission, slot residue and full movie and audio parity unverified."
     },
     {
       "id": "x1-ladder-yadder-production",
@@ -1891,20 +1898,20 @@
       "receipt": "docs/enemies/native/missile-controller-validation.json",
       "receiptSha256": "3D47E425E2501CAE6A1871594255C368F0BF3D7D1881A89251EAA44D3B0530F2",
       "testSource": "XSharpLevelEditor/Editor/LevelEditorForm.Smoke.cs",
-      "testSourceSha256": "25A7427A9039791CA53F26FDAC66E5FAD0730B305D353C39F4A6AEAADEF01241",
+      "testSourceSha256": "AB1FFD70F60EF201B607A146A14F20A462651BF1E2E9F59B823B4AF27FA2831C",
       "methods": [
         "RunEntitySpriteSmoke"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Production editor catalog requires invisible map receivers to have no fictitious sprite and retains visible-pixel checks for actors with a sprite body",
-      "notEstablished": "Complete original movie/PPU/acoustic parity, exact native common02/subtype05 art/lifetime/SRAM bookkeeping, regular-pool task ordering and allocation residue are not established."
+      "assertionsReviewed": "The editor checks every catalog entry. An enemy definition with HasSpriteBody set to false must return no preview. Other entries with art must return one, and every returned bitmap must contain a nontransparent pixel. The smoke test requires at least 100 previews and no sprite diagnostics.",
+      "notEstablished": "The catalog rule does not independently require Missile to be registered or marked invisible. It does not test gameplay, map changes, tremor, native explosion art or lifetime, SRAM bookkeeping, slot scheduling, legacy snapshots or complete movie and audio parity."
     },
     {
       "id": "native-level-animation-source",
       "receipt": "docs/parity/native-level-animation/validation.json",
       "receiptSha256": "AF4FA5B2FB576A928F11337FD609914AA2A12CA1F0EE011153BD5BB89E6960EB",
       "testSource": "XSharp.Tests/NativeLevelAnimationTests.cs",
-      "testSourceSha256": "BCF9165EE1E3FD6D29881E240BC7A2FCB6992BCD43E641134C454A61F8903BF4",
+      "testSourceSha256": "3D93FA942C568FB72C6EAEA98F19AE351BB7702A1247A2F23FF66CF0A00B70C0",
       "methods": [
         "GatorExportContainsNativePaletteScrollAndShakeControllers",
         "NativeProgramsHaveBoundedDurationsColorsAndLoops",
@@ -1915,8 +1922,8 @@
         "NativeGatorScrollAndSteppedShakeMatchRetainedStageTrace"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Synthetic three-game headers/banks/intro/loop; all340 placed native programs decode; native consecutive Gator palette gates and1058 scroll/shake rows with16 requests; semantic Gator export and fractional parallax.",
-      "notEstablished": "Full native PPU/movie/RNG/cadence, transfer queue and global/world gates, separate direct-VRAM animations and editor timed preview are not established."
+      "assertionsReviewed": "Synthetic X1, X2 and X3 programs check header formats, color banks, variable durations, gated progress and a loop after an intro. With the ROMs available, the tests decode 340 type 1 event $33 placements, including the alternate Doppler II stream, and check 15-bit colors on three sample programs. The Gator export checks five sunset placements, their controller-slot flag, phases, delays and program data, plus shake and half-speed vertical parallax sampled before camera motion. The retained traces check the palette clock and WRAM colors over 161 rows and scroll and shake over 1,058 rows with 16 recorded requests.",
+      "notEstablished": "The trace supplies lag, queued graphics work and shake requests. These methods do not establish the native scheduler, RNG sequence, actual slot allocation, CGRAM display timing, direct VRAM animation, editor playback or full-scene equivalence. The sunset writer and the scroll and shake controller have separate roles."
     },
     {
       "id": "native-level-animation-exporter",
@@ -1963,34 +1970,34 @@
       "receipt": "docs/parity/native-level-animation/validation.json",
       "receiptSha256": "AF4FA5B2FB576A928F11337FD609914AA2A12CA1F0EE011153BD5BB89E6960EB",
       "testSource": "tools/levels/test_regenerate_levels.py",
-      "testSourceSha256": "9C42954FF4EE8986DDE63C52B49AE5873FFDD6F903E22A79B4B11DD599BAD52C",
+      "testSourceSha256": "6149F92A64038339722544DE8F01EA09A18317989779515AC4C0602DCF397010",
       "methods": [
         "test_palette_programs_and_placements_are_mandatory_and_semantic"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Final package validation rejects missing palette placements/program resources.",
-      "notEstablished": "Structural hook test alone does not prove extraction; all41 actual binary/editable regeneration and final manifest hashes are separately recorded. Full native PPU/movie/RNG/cadence, transfer queue and global/world gates, separate direct-VRAM animations and editor timed preview are not established."
+      "assertionsReviewed": "A synthetic X2/00 type 1 event $33 requires an env_palette_animation at (128, 512) and the referenced animations/palette-22.json entry. The test rejects the missing placement and then the missing file separately.",
+      "notEstablished": "The fixture accepts an empty JSON object for the asset. It cannot verify decoded frames, native timing, extraction from the source image or a full runtime and editable regeneration."
     },
     {
       "id": "penguin-camera-presentation",
       "receipt": "docs/parity/x1-camera-presentation/validation.json",
       "receiptSha256": "4587A1FABD431AB216B71B3DAE5B29489ADA8ABB43A94A781232D0E152EDDB55",
       "testSource": "XSharp.Render.Tests/CameraPresentationProductionTests.cs",
-      "testSourceSha256": "C20790B10BEFFA55A728BBA2F0FD50F8D41EC392C82FB4D59362A84B77CFB45D",
+      "testSourceSha256": "D44D3662A188C8F0DED3D9036A3DBCB6721833C7467E879B07E73973926226EA",
       "methods": [
         "StrictPenguinPresentsThePlayerAndCameraFromTheSameCompletedUpdate",
         "RetainedNativePenguinWindowKeepsTheHorizontalPlayerAnchorAt128"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Six real D3D11/OpenGL imported Penguin motion cases compare presented player/camera with completed state and anchor128 for80 updates;87 retained native walk/dash/jump CPU rows preserve anchor128. Before-repair six cases failed.",
-      "notEstablished": "Production camera is unconstrained; exact native boundaries, all sprite pixels/poses, OAM timing, DX9 anchor and full movie/scene/RNG parity are not established."
+      "assertionsReviewed": "With the graphics host, the X1/08 strict profile and leg armor, six Direct3D 11 and OpenGL walk, dash and jump cases compare player and camera positions captured in PrepareRender with completed state for 80 updates each. The horizontal offset stays at 128 pixels. A separate test checks that offset in 87 retained CPU rows from steps 40 through 68 across the three motions.",
+      "notEstablished": "The host disables camera constraints. The checks do not establish native locks and boundaries, DX9 presentation, alignment between CPU and PPU timing, sprite pixels or OAM timing, or complete scene, movie and RNG parity."
     },
     {
       "id": "stage07-palette-entity",
       "receipt": "docs/parity/native-level-animation/x2-stage07-validation.json",
       "receiptSha256": "07FFC3F10D864B0692AB89708E52630214DD6B9E3638FF3530E2B78B59CC3862",
       "testSource": "XSharp.Tests/PaletteAnimationEntityTests.cs",
-      "testSourceSha256": "44EEC78FDB3002B158EAEED810B279D658197706356A0102F06FA39F81C0566E",
+      "testSourceSha256": "398FF7C534E1DA8B825B08BAA40314C4E365953C735BCDE3C306E4BF45EAB65F",
       "methods": [
         "PaletteControllerKeepsTheExistingPositionalSnapshotFieldContract",
         "StagePaletteInitializesOutsideTheActiveBandAndPreservesItsCountdownUntilEntry",
@@ -1998,21 +2005,21 @@
         "StagePaletteRetiresAtItsSeparateHalfOpenPresenceBounds"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Real entity lifecycle, existing snapshot field order, activation/presence ranges, optional living-player gate, init then decrement, left rearm and right completion",
-      "notEstablished": "Complete stage07 overlay/raster/audio/world gates, graphics queue and original full movie/PPU/RNG parity; raw event roots do not complete extra-trigger semantics."
+      "assertionsReviewed": "The tests check the order of declared serializable PaletteAnimation fields and exercise a configured entity with five-tick frames. It initializes outside the active band, advances at X 2560, pauses at 5312 and can decrement during initialization at zero HP when the health gate is disabled. The four presence-edge samples check removal outside [1472, 7392), the left-only rearm marker and the disabled respawn flag.",
+      "notEstablished": "The field-order check does not replay historical saves. These synthetic entity updates do not exercise actual camera reentry, the complete stage 07 overlay, raster effects, sound, the native $1F53 gate or a full movie."
     },
     {
       "id": "stage07-palette-export",
       "receipt": "docs/parity/native-level-animation/x2-stage07-validation.json",
       "receiptSha256": "07FFC3F10D864B0692AB89708E52630214DD6B9E3638FF3530E2B78B59CC3862",
       "testSource": "XSharp.Tests/NativeLevelAnimationTests.cs",
-      "testSourceSha256": "BCF9165EE1E3FD6D29881E240BC7A2FCB6992BCD43E641134C454A61F8903BF4",
+      "testSourceSha256": "3D93FA942C568FB72C6EAEA98F19AE351BB7702A1247A2F23FF66CF0A00B70C0",
       "methods": [
         "Stage07ExportIncludesItsStageSpecificPaletteOutsideTheSmall33Directory"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Supported-ROM export preserves semantic program21, lifetime/active bounds, initial advancement and native color durations",
-      "notEstablished": "Complete stage07 overlay/raster/audio/world gates, graphics queue and original full movie/PPU/RNG parity; raw event roots do not complete extra-trigger semantics."
+      "assertionsReviewed": "With the X2 ROM available, the stage 07 export contains one named overlay palette entity bound to animations/palette-21.json. The test checks immediate initialization, same-update advancement, a disabled health check, disabled respawning, left retirement, activation and presence origins at X 2560 and 1472, first color index 5 and three five-tick frames.",
+      "notEstablished": "This export check does not assert the right edges of either region, individual color words, camera admission, the editable round trip, the rest of the overlay or native display timing."
     },
     {
       "id": "stage07-palette-hosts",
@@ -2032,13 +2039,13 @@
       "receipt": "docs/parity/native-level-animation/x2-stage07-validation.json",
       "receiptSha256": "07FFC3F10D864B0692AB89708E52630214DD6B9E3638FF3530E2B78B59CC3862",
       "testSource": "tools/levels/test_regenerate_levels.py",
-      "testSourceSha256": "9C42954FF4EE8986DDE63C52B49AE5873FFDD6F903E22A79B4B11DD599BAD52C",
+      "testSourceSha256": "6149F92A64038339722544DE8F01EA09A18317989779515AC4C0602DCF397010",
       "methods": [
         "test_stage07_palette_is_required_in_addition_to_small33_programs"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Final-package validator requires the stage-specific placement and palette resource",
-      "notEstablished": "Complete stage07 overlay/raster/audio/world gates, graphics queue and original full movie/PPU/RNG parity; raw event roots do not complete extra-trigger semantics."
+      "assertionsReviewed": "For a synthetic X2/07 type 1 event $32 at (2432, 4992), the validator rejects a missing palette placement and independently rejects a missing animations/palette-21.json file after adding the placement. The matching placement and file are accepted.",
+      "notEstablished": "The placeholder asset is an empty JSON object. This check does not verify its colors or durations, simultaneous $33 programs, activation and retirement behavior, editable compilation or the full overlay."
     },
     {
       "id": "stage07-palette-source",
@@ -2061,29 +2068,30 @@
       "receipt": "docs/parity/native-level-animation/x2-stage07-validation.json",
       "receiptSha256": "07FFC3F10D864B0692AB89708E52630214DD6B9E3638FF3530E2B78B59CC3862",
       "testSource": "tools/parity/test_native_event_handlers.py",
-      "testSourceSha256": "23476F68D25061B204A5D0AA131927A845ECFB2430679FD11F04A8AFA0D80952",
+      "testSourceSha256": "0594F2559A905355F31E50708BB29086EE935D22BA298FE1030E3060B422578E",
       "methods": [
         "test_unreviewed_rom_is_rejected",
         "test_retained_directories_and_known_shared_roots_have_explicit_scope",
         "test_supported_roms_and_imported_events_regenerate_the_inventory"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Three-game revision-pinned raw dispatcher directories, shared roots, source spans and41-map placement census; semantics intentionally unreviewed",
-      "notEstablished": "Complete stage07 overlay/raster/audio/world gates, graphics queue and original full movie/PPU/RNG parity; raw event roots do not complete extra-trigger semantics."
+      "assertionsReviewed": "The tests reject an unsupported image and check three type 2 directories of 35 entries each, the digests of their 70-byte tables, shared roots for $15 through $1A, two specific entry points and pending semantic-review labels. With all three ROMs present, extraction must reproduce the retained inventory across 41 event streams, including the alternate X3 route, with 1,619 placements.",
+      "notEstablished": "The 105 entries are raw dispatcher records. These methods do not establish handler semantics, complete control flow, additional trigger actions, stage 07 palette behavior or replay equivalence."
     },
     {
       "id": "penguin-begin-production",
       "receipt": "docs/parity/penguin-stage-begin/validation.json",
       "receiptSha256": "A3CCC35D3DA7BB8C08296DA0E12A73B5BFD72A724F63CB87C01B58657FAD9E1A",
       "testSource": "tools/parity/run_x1_penguin_begin_replay.py",
-      "testSourceSha256": "1334FDE22888B18F0D253882B28C3FF21E76624F7BC9A938797BADE909C9A1F3",
+      "testSourceSha256": "321EA2E5C32BC39E5B03C474E6EA236BD61184818DADC49E6D12223F0512853E",
       "methods": [
         "verify_contract",
+        "verify_gameplay",
         "main"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Actual repeated strict-X1 DX9 input suffix with retained native reference; bounded motion/velocity/camera/RNG/HP and standing/walking transitions; explicit rejection of uninitialized full startup; independent audit; motion guard extended to380 for current production; retained historical baseline uses its explicit270 bound",
-      "notEstablished": "Startup/teleport translation, matching-revision collision geometry, complete actor/event import, later terrain/enemy/RNG/camera behavior and full native animation/PPU/audio parity remain open."
+      "assertionsReviewed": "The receipt records motion through frame 270. The current muted x1-strict replay checks the aligned frame 158 and all 833 results through 991 for position, controller velocity, camera origin, RNG and HP without cadence holds. It checks standing and walking transitions through 270 and matches 81 spawns, 81 activations and 79 retirements for mapped types. The runner separately checks rejection of uninitialized gameplay startup and invokes the READY replay from frame zero.",
+      "notEstablished": "The suffix starts from an aligned state. The separate READY check covers selected poses and fields. Neither proves complete state import, all actor identities and internal states, equivalent collision maps across revisions, rendered pixels or audio."
     },
     {
       "id": "penguin-begin-prefix-contract",
@@ -2106,14 +2114,14 @@
       "receipt": "docs/parity/penguin-stage-begin/validation.json",
       "receiptSha256": "A3CCC35D3DA7BB8C08296DA0E12A73B5BFD72A724F63CB87C01B58657FAD9E1A",
       "testSource": "tools/parity/test_audit_movie_motion.py",
-      "testSourceSha256": "DB8D7DFE7AF86EB37E6CD02662D4F57BFCEF89B3EC023ED74D3076F06B951BF0",
+      "testSourceSha256": "F436669B148163D270A34853896F10D859AD7AEA277F35B63BF65C5E3799439C",
       "methods": [
         "test_bounded_suffix_requires_explicit_opt_in_and_preserves_original_frame_numbers",
         "test_clip_cannot_hide_a_missing_source_or_result_frame"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Explicit opt-in for suffixes, preserved source frame numbers/denominators, complete reference continuity, low-byte differences and rejection of a false complete-movie claim; six earlier audit tests remain passing",
-      "notEstablished": "Startup/teleport translation, matching-revision collision geometry, complete actor/event import, later terrain/enemy/RNG/camera behavior and full native animation/PPU/audio parity remain open."
+      "assertionsReviewed": "Synthetic traces require explicit clip mode, preserve the original frame index and distinguish one compared input result from two in the original. The tests reject a false complete-movie claim and a nonconsecutive result row, and locate a fractional X discrepancy at original frame 2.",
+      "notEstablished": "These cases change the comparison rows and report. They do not remove a source row, replay a BK2 or establish any gameplay or scene match."
     },
     {
       "id": "penguin-ground-contact",
@@ -2134,15 +2142,15 @@
       "receipt": "docs/parity/penguin-stage-begin/ground-contact-validation.json",
       "receiptSha256": "10EFA8480274D38E34748264814B52373C49936F4259A59F3DA2A4D521DF6446",
       "testSource": "XSharp.Tests/SnesSlopeSurfaceTests.cs",
-      "testSourceSha256": "82BA083AEA7003706ABBEE2BB33397365FB1C4CB586E12673C0B781769B7AF9A",
+      "testSourceSha256": "1E2FF18142DDEE6E3A30FC70511E293AA2ABFA47ECF4970D645A65C899719DD0",
       "methods": [
         "SurfaceSamplesKeepTheNativeOneBasedRoundingAndInclusiveRightPixel",
         "MaterialAttributesDoNotChangeGeometryAndOrdinaryBlocksHaveNoSlopeHeight",
         "CenterFootSlopeContactIsTheDefaultForCommonAndGameProfiles"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Native one-based shape samples, final pixel16, material attribute geometry, bounds and shared default inheritance",
-      "notEstablished": "Whole-movie startup, actor pool/event import, Axe Max contact/regeneration, earlier RNG and later position/HP differences; not complete X1/X2/X3 collision/animation/PPU parity."
+      "assertionsReviewed": "The tests check one-based rounding at columns 0, 2, 3, 7 and 15 of twelve slopes, compare slippery and conveyor variants of one shape, reject unsupported materials and out-of-range columns, and verify the slope contact default on six profiles.",
+      "notEstablished": "These samples do not certify all columns or native X2 and X3 collision behavior. The receipt records 222 exact motion results out of 833 inputs, with differences in RNG, position, camera, velocity and health."
     },
     {
       "id": "x1-slope-research-api",
@@ -2193,14 +2201,15 @@
       "receipt": "docs/parity/penguin-stage-begin/ground-contact-validation.json",
       "receiptSha256": "10EFA8480274D38E34748264814B52373C49936F4259A59F3DA2A4D521DF6446",
       "testSource": "tools/parity/run_x1_penguin_begin_replay.py",
-      "testSourceSha256": "1334FDE22888B18F0D253882B28C3FF21E76624F7BC9A938797BADE909C9A1F3",
+      "testSourceSha256": "321EA2E5C32BC39E5B03C474E6EA236BD61184818DADC49E6D12223F0512853E",
       "methods": [
         "verify_contract",
+        "verify_gameplay",
         "main"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Actual production suffix motion159..380, velocity397, camera380, RNG215, HP412 and reviewed walking states270; pre-spawn rejection",
-      "notEstablished": "Whole-movie startup, actor pool/event import, Axe Max contact/regeneration, earlier RNG and later position/HP differences; not complete X1/X2/X3 collision/animation/PPU parity."
+      "assertionsReviewed": "The slope receipt covers motion and camera through 380, velocity through 397, RNG through 215 and HP through 412. The current runner requires those fields through 991 from the alignment at 158, including zero position and velocity residues across the former slope discrepancy at 271.",
+      "notEstablished": "The replay verifies the resulting trajectory for this route. It does not isolate collision probes or prove every slope, side and ceiling contact, map revision or complete scene state."
     },
     {
       "id": "penguin-slope-contract",
@@ -2221,33 +2230,34 @@
       "receipt": "docs/parity/penguin-stage-begin/ground-contact-validation.json",
       "receiptSha256": "10EFA8480274D38E34748264814B52373C49936F4259A59F3DA2A4D521DF6446",
       "testSource": "tools/XSharp.X1MovieParity/Program.cs",
-      "testSourceSha256": "94B4D2CC3D8C6B7A5B573AE4DE76DE1D8CD740EE0A4C5DE37A11C1D6AAA28EA8",
+      "testSourceSha256": "B5A8B47B86DEAB9DB9044B57C099D47613A38815819B344E07DE19425294DDEA",
       "methods": [
         "VerifyMutedChannelFactory",
         "RequireMutedOutput",
         "Main"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "No-playback factory preflight fails with old factory and passes repaired construction/volume restore. Production runner calls preflight; actual replay asserts all eight output channels muted at init and every compared update. Actual834-state CSV unchanged.",
-      "notEstablished": "X2/RideArmor parity hosts compile with the same factory mute policy but were not replayed in this milestone; complete native scene parity remains open."
+      "assertionsReviewed": "The factory check requires muted output before startup and zero output after restoring logical volume, master volume and transition gain and clearing console mute. Main checks all eight channels at engine initialization and for each gameplay comparison row. The receipt records 834 identical comparison rows on repeat.",
+      "notEstablished": "The eight-channel assertion does not run on every warmup or separate READY tick. These methods do not compare repeated CSV files, verify the X2 or Ride Armor hosts, measure physical output or establish audio fidelity."
     },
     {
       "id": "raybit-native-drop-adapter",
       "receipt": "docs/parity/penguin-stage-begin/raybit-fix/validation.json",
       "receiptSha256": "A0C20DB5665C6179A9753391360F0BCB7C56FD0976E438322F40ACEEC6293306",
       "testSource": "XSharp.Tests/RayBitNativeDropTests.cs",
-      "testSourceSha256": "07CC06D86F4979A2DD5C9B50224B1D2CAF172C2EA853C62C7D8DCF4A39034F1F",
+      "testSourceSha256": "08358E113CDE5F102399B290279AA933908F01720F949809D5083230FB5E07FD",
       "methods": [
         "RayBitDropConsumesItsNativeRngStepEvenWhenTheEntityListIsFull",
         "RayBitUsesTheNativeDropBandsAndCreatesTheSelectedItemAtItsOrigin",
         "NativeNoItemBandStillDrawsOnceAndInvalidRowsLeaveRuntimeStateUntouched",
         "RayBitNonfatalDamageAndSilentRetirementDoNotDrawForDrops",
+        "ColumnEventsRecycleRetiredSubpixelsOnlyWithNativeSlots",
         "RayBitPlacementUsesTheNativeEnteringColumnBeforeItsBoundsReachTheViewport",
         "RayBitNativeContactRunsInItsActorPassAfterPlayerWeaponMotion"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Actual adapter drop bands/all five items, full-capacity and empty-band RNG, invalid-row isolation, nonfatal/silent retirement, column boundary and automatic-contact ordering in two physics modes",
-      "notEstablished": "Native startup, full pool/event import, Axe Max regeneration, complete player-contact and animation/PPU parity, RNG from420 and the remaining movies; Studio integration is research metadata only."
+      "assertionsReviewed": "Representative seeds produce all five item types at the Ray Bit origin. Full capacity and the empty band each consume one RNG draw. An invalid row throws without another draw. Nonfatal damage and silent retirement draw nothing. Tests check column entry at camera X 192 and subpixel reuse only with native slots. An overlapping weapon probe deals one hit immediately in Legacy and during the actor update in strict mode, with one notification and one accepted callback.",
+      "notEstablished": "The stationary probe does not establish moving projectile timing. Native startup, complete actor, event and pool import, Axe Max contact and recovery, player contact ordering, animation, OAM, PPU and remaining movies are unverified. The cited replay recorded differences in motion at frame 381, HP at 413 and RNG at 420. Studio integration remains research metadata only."
     },
     {
       "id": "x1-item-drop-research-api",
@@ -2267,26 +2277,26 @@
       "receipt": "docs/parity/penguin-stage-begin/raybit-fix/validation.json",
       "receiptSha256": "A0C20DB5665C6179A9753391360F0BCB7C56FD0976E438322F40ACEEC6293306",
       "testSource": "XSharp.Tests/NativeLevelAnimationTests.cs",
-      "testSourceSha256": "BCF9165EE1E3FD6D29881E240BC7A2FCB6992BCD43E641134C454A61F8903BF4",
+      "testSourceSha256": "3D93FA942C568FB72C6EAEA98F19AE351BB7702A1247A2F23FF66CF0A00B70C0",
       "methods": [
         "PenguinRayBitPlacementsExportTheirNativeColumnAndReentryPolicyWithoutPackedFields"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Actual supported-ROM export, five Ray Bit aliases, all three admission/reentry flags, no id/subid properties and raw event count",
-      "notEstablished": "Native startup, full pool/event import, Axe Max regeneration, complete player-contact and animation/PPU parity, RNG from420 and the remaining movies; Studio integration is research metadata only."
+      "assertionsReviewed": "With the X1 ROM available, exporting stage 08 yields five enemy_raybit rows and five native type 3 events with ID $51. Each exported row enables SpawnOnNear, SpawnOnCameraColumn and Respawnable and omits id and subid.",
+      "notEstablished": "The counts do not pair individual coordinates. This export test does not verify live admission, weapon contact, drops, RNG, full actor or slot restoration, rendered animation or a complete Penguin replay."
     },
     {
       "id": "raybit-regeneration-policy",
       "receipt": "docs/parity/penguin-stage-begin/raybit-fix/validation.json",
       "receiptSha256": "A0C20DB5665C6179A9753391360F0BCB7C56FD0976E438322F40ACEEC6293306",
       "testSource": "tools/levels/test_regenerate_levels.py",
-      "testSourceSha256": "9C42954FF4EE8986DDE63C52B49AE5873FFDD6F903E22A79B4B11DD599BAD52C",
+      "testSourceSha256": "6149F92A64038339722544DE8F01EA09A18317989779515AC4C0602DCF397010",
       "methods": [
         "test_raybit_requires_semantic_column_activation_and_native_reentry"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Regeneration placement/semantic-option validation and rejection of raw packed fields",
-      "notEstablished": "Native startup, full pool/event import, Axe Max regeneration, complete player-contact and animation/PPU parity, RNG from420 and the remaining movies; Studio integration is research metadata only."
+      "assertionsReviewed": "A synthetic X1/08 type 3 event $51 accepts an enemy_raybit at (347, 1173). The validator rejects a missing placement, a false value for each of SpawnOnNear, SpawnOnCameraColumn and Respawnable in turn, and a leaked subid.",
+      "notEstablished": "This single-case validation does not check all five positions, the editable round trip, actual reentry or slot timing, combat, drop RNG or the full Penguin scene."
     },
     {
       "id": "x1-item-drop-source",
@@ -2321,15 +2331,17 @@
       "receipt": "docs/parity/penguin-stage-begin/raybit-fix/validation.json",
       "receiptSha256": "A0C20DB5665C6179A9753391360F0BCB7C56FD0976E438322F40ACEEC6293306",
       "testSource": "tools/parity/run_x1_penguin_begin_replay.py",
-      "testSourceSha256": "1334FDE22888B18F0D253882B28C3FF21E76624F7BC9A938797BADE909C9A1F3",
+      "testSourceSha256": "321EA2E5C32BC39E5B03C474E6EA236BD61184818DADC49E6D12223F0512853E",
       "methods": [
         "verify_contract",
+        "verify_gameplay",
         "verify_raybit_contacts",
+        "verify_first_encounters",
         "main"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Actual muted production suffix protects RNG through419 and live Ray Bit admission/HP/phase/facing/position200..220, preserving all prior motion/camera/HP bounds and unsupported-startup rejection",
-      "notEstablished": "Native startup, full pool/event import, Axe Max regeneration, complete player-contact and animation/PPU parity, RNG from420 and the remaining movies; Studio integration is research metadata only."
+      "assertionsReviewed": "Frames 200 through 220 require one Ray Bit at (347, 1173), check allocation and activation against slot 0x0E68 and compare active HP, phase, facing and subpixel position. The current replay also checks Ray Bit positions and active flags throughout frames 158 through 991 and extends the receipt's RNG check from 419 through 991.",
+      "notEstablished": "Outside the focused window the Ray Bit comparison does not establish per-slot identity, HP, controller phase or facing. Matching RNG values do not prove the order or cause of every contact and drop."
     },
     {
       "id": "penguin-raybit-retained-contract",
@@ -2467,42 +2479,43 @@
       "receipt": "docs/parity/penguin-stage-begin/axemax-fix/validation.json",
       "receiptSha256": "FDEAA4E933BBA42AEFDE32285AECC1A3A32579F7AC015840AA94ACCC7A8B0154",
       "testSource": "XSharp.Tests/NativeLevelAnimationTests.cs",
-      "testSourceSha256": "BCF9165EE1E3FD6D29881E240BC7A2FCB6992BCD43E641134C454A61F8903BF4",
+      "testSourceSha256": "3D93FA942C568FB72C6EAEA98F19AE351BB7702A1247A2F23FF66CF0A00B70C0",
       "methods": [
         "PenguinAxeMaxPlacementsExportSemanticColumnAdmissionWithoutPackedFields"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Actual export of two native Penguin placements as semantic enemy_axe_max with all admission flags and without id/subid",
-      "notEstablished": "Native startup/full scene import; ordinary buster placement and contact; log pushing/carrying and retirement; child contact from337, HP from339, RNG from420; complete movie/PPU/audio equivalence and other movies."
+      "assertionsReviewed": "With the X1 ROM available, exporting stage 08 yields two enemy_axe_max rows and two native type 3 events with ID $0B. Both exported rows enable SpawnOnNear, SpawnOnCameraColumn and Respawnable and omit id and subid.",
+      "notEstablished": "The counts do not pair individual coordinates. These assertions do not cover admission timing, body or log behavior, combat, regeneration clocks, slot occupancy or complete Penguin playback."
     },
     {
       "id": "axemax-regeneration-policy",
       "receipt": "docs/parity/penguin-stage-begin/axemax-fix/validation.json",
       "receiptSha256": "FDEAA4E933BBA42AEFDE32285AECC1A3A32579F7AC015840AA94ACCC7A8B0154",
       "testSource": "tools/levels/test_regenerate_levels.py",
-      "testSourceSha256": "9C42954FF4EE8986DDE63C52B49AE5873FFDD6F903E22A79B4B11DD599BAD52C",
+      "testSourceSha256": "6149F92A64038339722544DE8F01EA09A18317989779515AC4C0602DCF397010",
       "methods": [
         "test_axemax_requires_native_column_policy_and_semantic_class"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Regenerator rejects missing aliases, wrong column admission or packed native fields",
-      "notEstablished": "Native startup/full scene import; ordinary buster placement and contact; log pushing/carrying and retirement; child contact from337, HP from339, RNG from420; complete movie/PPU/audio equivalence and other movies."
+      "assertionsReviewed": "A synthetic X1/08 type 3 event $0B accepts an enemy_axe_max at (469, 1160) with all three placement flags enabled. The test rejects a missing placement, disabled SpawnOnCameraColumn and a leaked subid.",
+      "notEstablished": "This fixture does not independently disable SpawnOnNear or Respawnable. It does not test both native positions, the editable round trip, log contacts, body regeneration, RNG or full-scene playback."
     },
     {
       "id": "axemax-production-prefix",
       "receipt": "docs/parity/penguin-stage-begin/axemax-fix/validation.json",
       "receiptSha256": "FDEAA4E933BBA42AEFDE32285AECC1A3A32579F7AC015840AA94ACCC7A8B0154",
       "testSource": "tools/parity/run_x1_penguin_begin_replay.py",
-      "testSourceSha256": "1334FDE22888B18F0D253882B28C3FF21E76624F7BC9A938797BADE909C9A1F3",
+      "testSourceSha256": "321EA2E5C32BC39E5B03C474E6EA236BD61184818DADC49E6D12223F0512853E",
       "methods": [
         "verify_contract",
+        "verify_gameplay",
         "verify_raybit_contacts",
         "verify_axemax_clocks",
         "main"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Muted unassisted replay: motion159..403/velocity404/camera403/RNG419/HP412, Ray Bit200..220 and bounded native Axe Max clocks; unsupported startup explicitly rejected",
-      "notEstablished": "Native startup/full scene import; ordinary buster placement and contact; log pushing/carrying and retirement; child contact from337, HP from339, RNG from420; complete movie/PPU/audio equivalence and other movies."
+      "assertionsReviewed": "The runner checks Axe Max admission from 292 through 364 and the linked body and pile from 293. It compares body activity, position, phase, subphase and action timer through 364. The receipt bounds regeneration at 336 and body HP at 338. The current call extends both through 364 and retains the Ray Bit window and player replay checks.",
+      "notEstablished": "The focused checks stop before the recorded body death at 365. They do not establish exact body retirement, each log's contact or carrying behavior, original slot ownership or full controller and animation state."
     },
     {
       "id": "x1-normal-buster-motion",
@@ -2552,15 +2565,17 @@
       "receipt": "docs/parity/penguin-stage-begin/basic-buster-fix/validation.json",
       "receiptSha256": "62CF9323B0430732FD0911D5232E32D412A6A20C02CFFBE122F4037DA58D80A2",
       "testSource": "tools/parity/run_x1_penguin_begin_replay.py",
-      "testSourceSha256": "1334FDE22888B18F0D253882B28C3FF21E76624F7BC9A938797BADE909C9A1F3",
+      "testSourceSha256": "321EA2E5C32BC39E5B03C474E6EA236BD61184818DADC49E6D12223F0512853E",
       "methods": [
         "verify_normal_buster_flight",
+        "verify_first_encounters",
         "verify_contract",
+        "verify_gameplay",
         "main"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Fresh muted replay retains all old guards, strengthens X velocity to405 and verifies22 pre-impact normal-shot states",
-      "notEstablished": "Native ordinary full/semi charge, dash/reflection/impact/retirement fidelity, original startup/complete pools, full scene/PPU parity and the later movies; Studio integration remains metadata only."
+      "assertionsReviewed": "Two active normal shots per frame from 200 through 210 give 22 pre-impact comparisons of subpixel position and signed velocity. The current runner also compares normal-shot counts from 186 through 365 and extends the receipt's player velocity check from 405 through 991.",
+      "notEstablished": "Shots are paired by native slot order and engine index. Counts and pre-impact flight do not prove persistent slot identity, impact geometry, reflected or dash-shot behavior, exact retirement or complete charged-shot behavior."
     },
     {
       "id": "x1-normal-buster-retained-contract",
@@ -2593,76 +2608,1643 @@
       "receipt": "docs/native-music-distribution-validation.json",
       "receiptSha256": "477386CD73B9592A9E9C759779328BABBE420DD9846F801DF40ED12A7448E869",
       "testSource": "AudioExtractor.Tests/NativeMusicDistributionTests.cs",
-      "testSourceSha256": "9CF42EEFF2FB835CB6BB318A4BD0F285A1A04921EF1E94DB168618567CE36D30",
+      "testSourceSha256": "C94E5CE33D895CECF32BA30265DE5A3840A4CCE31D8DDF1E39DB918305BCDC03",
       "methods": [
         "DistributionConvertsOnlyMusicRescalesLoopsAndPreservesCanonicalBytes",
         "TamperedCacheIsRebuiltAndEffectsOnlyStillConvertsItsCapsuleTheme",
         "UnusedAudioBeyondDeclaredLoopEndIsOmittedWithoutModifyingItsLosslessSource",
         "UnownedDirectoriesAndEscapingGameSelectionsAreNotDeleted",
-        "ForgedCacheOverrideCannotEscapeSelectedSourceGames"
+        "ForgedCacheOverrideCannotEscapeSelectedSourceGames",
+        "Mp3TagsAndManifestKeepTheLastPartialResamplerIntervalOnlyAtEof",
+        "SharedAudioCannotAdvertiseTwoDifferentEmbeddedLoopStarts",
+        "WarmCacheRejectsModifiedLosslessAudioEvenIfManifestIsUnchanged",
+        "DistributionReusesVerifiedTracksWhenMetadataOrOneLoopChanges"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Selective conversion, rescaled decoded boundaries, synthetic trailing samples, unmodified source, cache integrity and containment.",
-      "notEstablished": "Shortest audible loop, DSP equivalence, physical device playback and hosted release. Full collection and package checks require local assets."
+      "assertionsReviewed": "Synthetic X2 fixtures check selective stage and capsule conversion, unchanged source hashes, 44.1 kHz loop bounds against decoded length and removal of 804 trailing source frames. They also check MP3 tags at internal and final endpoints, conflicting alias starts, cache reuse and repair, changed sources, unowned directories and escaping overrides.",
+      "notEstablished": "Encoder cases require FFmpeg. Synthetic checks do not reproduce the receipt's 99-file conversion, byte totals or per-game verification. They do not establish perceptual loop length, DSP recurrence, device playback or hosted release behavior."
     },
     {
       "id": "music-mp3-profile",
       "receipt": "docs/native-music-distribution-validation.json",
       "receiptSha256": "477386CD73B9592A9E9C759779328BABBE420DD9846F801DF40ED12A7448E869",
       "testSource": "XSharp.Audio.Tests/NativeDistributionPackageTests.cs",
-      "testSourceSha256": "97E6632C4C9F605ABFDEC776F335F365EF51C46B0E8DA03AFD231AAEEA59CD80",
+      "testSourceSha256": "8C71169C7C996E1C9C617B2978A15F4CAC7364D7956B2FAA139E90C8E78410F5",
       "methods": [
         "ProfilePackagesExcludeBulkStageMusicAndEmbedTheSameMp3CapsuleCuesAsTheHost"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Profile resource scope and matching MP3 capsule hashes in assemblies and host.",
-      "notEstablished": "Shortest audible loop, DSP equivalence, physical device playback and hosted release. Full collection and package checks require local assets."
+      "assertionsReviewed": "The X1, X2 and X3 asset assemblies must define no types and contain no stage music under their own native Music prefix. Each capsule cue must declare a lossy MP3. Its embedded bytes must hash to the SHA-256 in both the embedded and loose common manifests.",
+      "notEstablished": "This check requires a local distribution host. It does not hash the loose clip itself, validate every other embedded resource, replay the muted capsule scene or verify a published archive."
     },
     {
       "id": "music-mp3-runtime",
       "receipt": "docs/native-music-distribution-validation.json",
       "receiptSha256": "477386CD73B9592A9E9C759779328BABBE420DD9846F801DF40ED12A7448E869",
       "testSource": "XSharp.Audio.Tests/NativeCollectionTests.cs",
-      "testSourceSha256": "81E2C21F33C91F6ED22298459D4B8B677CB08E9C2B0D1F2AD9D7D87B4F1E35F9",
+      "testSourceSha256": "7697547AB97A6BB83950E0B0B01C89B7F7ECAD8F2B2017E78E5AE883810BE587",
       "methods": [
         "ActualNativeCollectionDecodesLosslesslyAndLoopsOnTheDeclaredSample",
         "RealExtractedMp3RetainsItsGaplessManifestLengthAndLoopOrigin"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Decoded collection with loop-boundary buffer readback and real MP3 origin.",
-      "notEstablished": "Shortest audible loop, DSP equivalence, physical device playback and hosted release. Full collection and package checks require local assets."
+      "assertionsReviewed": "The configured three-game collection checks distinct file hashes, decoded rates and lengths, lossless PCM hashes where applicable and wraparound reads. A separate manifest test compares 1,024 bytes read at the exclusive stop with the loop origin and requires finite entries, when present, to stop with a zero-byte read.",
+      "notEstablished": "The inputs are opt-in and the tests do not require the receipt's exact distributed files or counts. They do not compare lossy PCM with its lossless source, prove a shortest audible loop or DSP recurrence, test device output or reproduce the capsule scene."
     },
     {
       "id": "music-mp3-boundaries",
       "receipt": "docs/native-music-distribution-validation.json",
       "receiptSha256": "477386CD73B9592A9E9C759779328BABBE420DD9846F801DF40ED12A7448E869",
       "testSource": "tools/parity/test_audit_native_music.py",
-      "testSourceSha256": "149A1C6D6412D82623266BEB7E292D25DFBA92C3657F21FD4D60C42B14841198",
+      "testSourceSha256": "A141D320B1DB28CF86C5DC0CC7ADC36B2CB253F71B70DA691E8B1C5A031E4ED5",
       "methods": [
         "test_matching_native_timing_and_single_cycle_are_recorded",
         "test_extra_encoded_tail_and_shortened_native_loop_are_rejected",
         "test_second_cycle_inside_declared_loop_and_wrong_intro_are_rejected",
         "test_native_voice_tempo_revision_and_preset_drift_are_rejected",
-        "test_tempo_source_annotation_does_not_change_actual_timing"
+        "test_tempo_source_annotation_does_not_change_actual_timing",
+        "test_mp3_rounds_intro_but_retains_the_last_resampled_frame",
+        "test_missing_file_cannot_turn_a_loop_into_a_silent_preset",
+        "test_duplicate_preset_cannot_hide_in_coverage_counts"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Source timing checks reject extra tails, duplicated periods and shifted intro frames, tolerating equal-tempo annotations.",
-      "notEstablished": "Shortest audible loop, DSP equivalence, physical device playback and hosted release. Full collection and package checks require local assets."
+      "assertionsReviewed": "Synthetic sequence and manifest pairs check one cycle, MP3 intro rounding and the final resampled frame. The tests reject missing file references, duplicate IDs, changed ROM identity, voice or tempo data, shortened periods, extra tails, a second cycle, shifted starts and incorrect source frame counts. Changing only the tempo event's voice annotation is accepted.",
+      "notEstablished": "Placeholder files exercise metadata checks only. The tests do not rerun the receipt's 101-preset analysis, decode installed audio, prove a shortest audible period or exact DSP recurrence, or check playback on a device."
     },
     {
       "id": "music-mp3-hosts",
       "receipt": "docs/native-music-distribution-validation.json",
       "receiptSha256": "477386CD73B9592A9E9C759779328BABBE420DD9846F801DF40ED12A7448E869",
       "testSource": "tools/tests/test_native_audio_distribution.py",
-      "testSourceSha256": "2CD0A144011EF221023029B1931E84412BE6C610B568ADB0FD90F86CBF4B67BD",
+      "testSourceSha256": "BA7D2D823A28FD891D38275D29F394C0356F4F1F8874C86C5B57EFF62530E9E2",
       "methods": [
         "test_executable_hosts_request_mp3_music_without_changing_lossless_source_assets",
         "test_mp3_overlay_updates_build_publish_and_shared_theme_without_touching_source",
-        "test_scope_change_prunes_generated_foreign_audio_and_preserves_source"
+        "test_scope_change_prunes_generated_foreign_audio_and_preserves_source",
+        "test_penguin_demo_opts_out_without_changing_sandbox_default",
+        "test_effects_only_retains_manifests_and_named_clip_sidecars"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Build and publish with both source and MP3 formats, selected games, scope changes, manifest and effect preservation.",
-      "notEstablished": "Shortest audible loop, DSP equivalence, physical device playback and hosted release. Full collection and package checks require local assets."
+      "assertionsReviewed": "Project XML selects MP3 for both hosts and limits the Demo to X1 with native stage music disabled. Fixture builds and publishes check X2 stage and capsule conversion, manifest changes and restoration, ordinary effect bytes, sidecars, effects-only output, foreign-game pruning, retained host files and unchanged sources.",
+      "notEstablished": "The tests use the shared MSBuild targets in temporary projects. Conversion requires FFmpeg. They do not build the two actual Release hosts, reproduce the receipt's collection sizes, verify final archives or demonstrate device playback or hosted release success."
+    },
+    {
+      "id": "audit-sound-wav-export",
+      "receipt": "docs/audio-extractor-validation.json",
+      "receiptSha256": "D7D4BE1638CF015F0BF1C01A53C8EBD7FCB98BB9A6FEBAEEFDCE28B74E59AEED",
+      "testSource": "AudioExtractor.Tests/AudioTests.cs",
+      "testSourceSha256": "F15C636777260F3A81B5E4F19F594CB0366275F057E4152A1A24CF8832AAD973",
+      "methods": [
+        "HarnessCallsOriginalUploadAndMusicRoutinesWithoutChangingSourceBytes",
+        "CatalogUsesOriginalDataBankAndOmitsNullEffectPointersAndDuplicateContexts",
+        "AudibleBoundsUseStereoFramesAndHandleNegativeFullScale",
+        "WaveHeaderMatchesItsPcmPayloadAndKeepsSignedLittleEndianSamples",
+        "WaveRejectsPartialStereoFramesAndInvalidRates"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Synthetic inputs check that the extraction harness preserves the original image and emits the expected calls. They exercise an X1 catalog with 33 entries, stereo trimming, RIFF sizes, the 32,040 Hz rate, signed little-endian sample bytes and invalid input rejection.",
+      "notEstablished": "These fixtures do not run the six Snes9x batches, compare their payload hashes or reproduce the repeated captures of IDs 4, 17 and 19. The original previews were time-limited."
+    },
+    {
+      "id": "audit-sound-reservoir-wrap",
+      "receipt": "docs/audio-mp3-reservoir-validation.json",
+      "receiptSha256": "A1331DB388E5A3E142D27FE365FC84DA58E0AE4B25B23063A3930C8EE17122A9",
+      "testSource": "XSharp.Audio.Tests/Mp3ReservoirRegressionTests.cs",
+      "testSourceSha256": "1823736290B0D480603CB7CEAE788C9865B97924471AA7C31EA8991A80E13923",
+      "methods": [
+        "CircularBufferWrapRetainsThePreviousFrameMainData",
+        "SeekResetStillRejectsUnavailableEarlierMainData"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Mock MPEG frames force the circular buffer to wrap. The next byte must be 8 with zero overlap, or 7 followed by 8 with one byte of overlap. A seek reset must reject unavailable prior data and permit a fresh frame.",
+      "notEstablished": "These three synthetic cases do not decode the two historical MP3 entries, verify the dependency revision or establish the full collection and suite totals."
+    },
+    {
+      "id": "audit-sound-reservoir-manifest",
+      "receipt": "docs/audio-mp3-reservoir-validation.json",
+      "receiptSha256": "A1331DB388E5A3E142D27FE365FC84DA58E0AE4B25B23063A3930C8EE17122A9",
+      "testSource": "XSharp.Audio.Tests/NativeCollectionTests.cs",
+      "testSourceSha256": "7697547AB97A6BB83950E0B0B01C89B7F7ECAD8F2B2017E78E5AE883810BE587",
+      "methods": [
+        "RealExtractedMp3RetainsItsGaplessManifestLengthAndLoopOrigin"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The optional local manifest test validates file hashes, decoded rates and lengths. It requires at least one loop and compares 1,024 bytes at the exclusive stop with the declared origin. Finite entries must return zero bytes at EOF and stop.",
+      "notEstablished": "The configured manifest need not contain the receipt's exact X1 entries 17 and 39 or any finite clip. This test does not pin their ROM, encoder or core, or compare acoustic output."
+    },
+    {
+      "id": "audit-signals-groups",
+      "receipt": "docs/branch-listener-validation.json",
+      "receiptSha256": "DB5AFC6E5112E657B8634468681D96ECC271257E742933C26ABF0087F6230F76",
+      "testSource": "XSharp.Tests/BranchGroupTests.cs",
+      "testSourceSha256": "841FAC8F89BB401BC382A45AD83E7FCCEC583B214D688C003EEC0208FB08E72B",
+      "methods": [
+        "BranchGroupReadsEveryMatchOnceAndOnlyEmitsOnTransition",
+        "BranchGroupRestoreRetainsOtherMembersAfterFirstSlotIsReused",
+        "BranchGroupRuntimeRetargetingReplacesOnlyOneSlot",
+        "BranchGroupRetargetMissKeepsExistingBindingsAndWarnsOnce",
+        "BranchGroupResolvesDelayedMembersAndIsolatesMenuLayouts",
+        "BranchGroupRuntimeOverrideExpiresOnRespawn"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Name, wildcard and class matches toggle overlapping members once. Saved groups retain renamed members and exclude reused slots. Retargeting changes one slot, a repeated miss records one warning, and respawn restores the authored group. Menu members stay separate.",
+      "notEstablished": "Continuous discovery of new matches after resolution or full-engine replay of group changes."
+    },
+    {
+      "id": "audit-signals-branch",
+      "receipt": "docs/branch-listener-validation.json",
+      "receiptSha256": "DB5AFC6E5112E657B8634468681D96ECC271257E742933C26ABF0087F6230F76",
+      "testSource": "XSharp.Tests/SourceBranchListenerTests.cs",
+      "testSourceSha256": "C5F63DAEAD7033E62B53DD9E3A7AFCBDCE7B51535622C4224BAB805CDE10591E",
+      "methods": [
+        "BranchToggleChangesItsValueInsteadOfDisablingIt",
+        "BranchListenerReceivesQueuedChangesAndRetainsThemThroughRestore",
+        "BranchListenerReadsDisabledBranchValueAndUsesManualInputActivator",
+        "BranchListenerSavedAggregateSuppressesRedundantAutomaticOutputs",
+        "QueuedBranchNotificationDoesNotAttachToAReplacementListener",
+        "BranchNotificationsUseTheirLayoutQueueAndExcludeOtherLayouts"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Toggle and ToggleTest leave the branch enabled. Queued changes use the branch as activator and manual Test retains its input activator. Restored listeners suppress repeated mixed results. Queued changes skip replacement listeners and stay in their own layout.",
+      "notEstablished": "Wildcard group membership, the hosted counter total and BK2 continuation."
+    },
+    {
+      "id": "audit-sound-charge-envelope",
+      "receipt": "docs/buster-charge-audio-validation.json",
+      "receiptSha256": "08AC9A312070B6FC7AAAFECB0E54BFA68BE82D1F977F451CEAF4EAAB6D8BBE88",
+      "testSource": "XSharp.Tests/BusterChargeSoundEnvelopeTests.cs",
+      "testSourceSha256": "93C34B26513593E4A9C8CB2A81CBDF985B5FA74C92C303D74909E3E2B33A3475",
+      "methods": [
+        "DefaultFadeLastsOnePointSevenFiveSecondsAndKeepsItsEndpointGains",
+        "MaximumChargeCanKeepReduceOrSilenceWithoutChangingTheInitialGain",
+        "ZeroDurationIsImmediateAndSavedMidFadeResumesAtTheSameGain"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "A configured 30-update fade starts at 0.5 and ends at 0.5, 0.125 or zero by mode. The tests check immediate silence, mid-fade restoration and the current default duration of 1.75 seconds at 60 updates per second.",
+      "notEstablished": "The receipt's 0.5-second fade is now an explicit scenario. Its historical default, original loudness, device output and pause behavior are outside these envelope checks."
+    },
+    {
+      "id": "audit-sound-charge-host",
+      "receipt": "docs/buster-charge-audio-validation.json",
+      "receiptSha256": "08AC9A312070B6FC7AAAFECB0E54BFA68BE82D1F977F451CEAF4EAAB6D8BBE88",
+      "testSource": "tests/XSharp.LevelSmoke/BusterChargeAudioSmoke.cs",
+      "testSourceSha256": "4743E2F4C10BC16FA9AA81AF75205E2694FCBE4FFBCB4535E2A22BEB56BD6373",
+      "methods": [
+        "Run"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "With a 0.5-second fade and 0.4 starting gain, the host checks 0.28 after 12 updates and compares two 45-update continuations after state restore and BK2 playback. It checks muted channels, live mode and volume changes, release, replacement gain and unchanged sound and sprite cache counts.",
+      "notEstablished": "This smoke requires an explicit host run. It does not enforce all eight historical profile and armor combinations, their exact charge times, the separate X2 pause regression, binary hashes or acoustic equivalence."
+    },
+    {
+      "id": "audit-config-policy",
+      "receipt": "docs/convar-policies-validation.json",
+      "receiptSha256": "385BAF3ABF4EED7BBDEFB3722CD39DC3858EC23B0647D8611E57B4F9E5CF3CA8",
+      "testSource": "XSharp.Console.Tests/ConVarPolicyTests.cs",
+      "testSourceSha256": "4CE884B8F015F2AFB1846008DFFC9E2096D64A51ECA8F91C8828C9E66DB520D5",
+      "methods": [
+        "RestrictedReadsCannotLeakThroughQueryDiscoveryOrReadModifyWrite",
+        "AllConsoleWriteRoutesRequireTheDeclaredAuthority",
+        "BufferedCommandsKeepTheirOriginalAuthorityAcrossWaitAliasExecAndSave",
+        "RevokingHostAuthorityAlsoRestrictsAlreadyQueuedAdminCommands",
+        "MapLifetimePreservesStartupAndCheckpointButResetsBeforeAnotherMap"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Rejected reads leave getters untouched and values absent from completion, logs and exported config. Queued writes cannot gain authority across waits, alias expansion, save/restore or host revocation. Same-map restarts retain temporary values and a new map resets them.",
+      "notEstablished": "Local policies only. Network identity, remote administration and actual map load callback order require separate tests."
+    },
+    {
+      "id": "audit-config-shell",
+      "receipt": "docs/developer-console-validation.json",
+      "receiptSha256": "D1BF45DA7680BCC9B2E3230EC1EC3BC3C7D02114D6A784F54CA8CC76760CC390",
+      "testSource": "XSharp.Console.Tests/ConsoleTests.cs",
+      "testSourceSha256": "45B73AFC15D81C5D36D8323FA198F02F9687155AA819CC701B9FFBAC6B955CEC",
+      "methods": [
+        "AliasesExpandInOrderAndWaitUsesWholeCommandFrames",
+        "ConfigRoundTripPreservesArchivedValuesAliasesAndQuotedBindings",
+        "HistoryAndCompletionAreBoundedAndIncludeCustomRegistrations"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Alias expansion across command frames, archived value and quoted binding round trip, completion of registered variables, exclusion of hidden entries and the default 100-command history limit.",
+      "notEstablished": "No live keyboard layout, detached window, input focus or Windows desktop interaction."
+    },
+    {
+      "id": "audit-config-runtime",
+      "receipt": "docs/developer-console-validation.json",
+      "receiptSha256": "D1BF45DA7680BCC9B2E3230EC1EC3BC3C7D02114D6A784F54CA8CC76760CC390",
+      "testSource": "XSharp.Tests/EngineConsoleTests.cs",
+      "testSourceSha256": "245B6ABF7A84F7682B41A60965E0D5E0DFB1D8CAFC5A39402406E3A9DE8E4E7E",
+      "methods": [
+        "ConsoleControlsTheCurrentPlayerAndPhysicsOnlyAfterCheatsAreEnabled",
+        "ConsoleEntityIoUsesOnlyDeclaredInputsAndSupportsTargetGroupsAndScalarArguments",
+        "ConsoleScriptCodePreservesLuaStringQuotesAndGlobalsUseTheExplicitApi"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Cheat-gated position, motion and player changes, timer inputs by name, warning for an unexposed method and a quoted Lua call changing a global value observed by the script.",
+      "notEstablished": "No visual inspection of the console or keyboard controls, network authorization or native playback."
+    },
+    {
+      "id": "audit-levels-hornet",
+      "receipt": "docs/development/encounter-validation-2026-12-19.json",
+      "receiptSha256": "0258BBD78EC30E177935247CA22DF340C1EB2B535A4E010D66951B0EAB1E6AD3",
+      "testSource": "tests/XSharp.LevelSmoke/BlastHornetSmoke.cs",
+      "testSourceSha256": "DD5AF7AF5DF66D28D578A9F74ECF25DF1EE462C82BBA2799987DABA281BF3CA5",
+      "methods": [
+        "Run"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The X3 stage 01 encounter checks door and camera handoff, 32 HP fill pulses, dive continuation after restore, the volley, four Gravity Well damage pulses and release, tracker and bee dispatch, and one defeat notification for the player.",
+      "notEstablished": "The scenario uses a seeded decision and controlled attacks. It does not require every historical timestamp or the exact recorded trace length, and does not cover Blizzard Buffalo or an original-game replay."
+    },
+    {
+      "id": "audit-levels-ostrich",
+      "receipt": "docs/development/encounter-validation-2026-12-19.json",
+      "receiptSha256": "0258BBD78EC30E177935247CA22DF340C1EB2B535A4E010D66951B0EAB1E6AD3",
+      "testSource": "tests/XSharp.LevelSmoke/OverdriveRocketSmoke.cs",
+      "testSourceSha256": "6DDC85098E20607C5BD5C96CD45771F44D35948913275D878167ECF803CD31A9",
+      "methods": [
+        "Run"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The X2 stage 07 rocket transfers the player 695 ticks after boarding. The stage 12 rematch omits the rocket. Both paths check admission on landing, 66 ticks from HP fill to battle, Crystal Hunter damage, a 20-update recoil continuation after restore, HUD retirement and the correct final input lock.",
+      "notEstablished": "Camera and player setup, invulnerability and injected shots limit this to controlled encounters. The test does not pin every logged timestamp or final coordinate, or cover the X3 encounters."
+    },
+    {
+      "id": "audit-levels-schema",
+      "receipt": "docs/development/snapshot-member-validation.json",
+      "receiptSha256": "489D8AF0642FB1251452ADA86F42F2D62623DE583C9CEDF4D9833B0F2CB9CC06",
+      "testSource": "XSharp.Tests/SnapshotSchemaTests.cs",
+      "testSourceSha256": "DAF60337C7FE9540EF985715039ED36666E087C6B5DF96FC12F0A5D711D16975",
+      "methods": [
+        "RemovedTypesAreSkippedAndRemainingMembersSurviveRenameAndReorder",
+        "RetainedEventHandlersRoundTripWithMemberMetadata",
+        "TruncatedMemberPayloadFailsWithoutGuessingValues",
+        "SnapshotHeaderSelectsNamedModeOrRetainsLegacy",
+        "FailedRestoreRollsBackThePreviousState",
+        "FailedSaveLeavesThePreviousFileAndCleansTemporaryData"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Named members preserve renamed and reordered values across an unavailable removed type, leave new and incompatible fields at defaults and retain an event handler. Tests check stream alignment, compatibility warnings, truncated data rejection, legacy header detection, rollback after partial mutation and atomic file replacement.",
+      "notEstablished": "Synthetic types do not cover every gameplay object, custom serialization format or cross-build save. Legacy snapshots lack retroactive member metadata."
+    },
+    {
+      "id": "audit-levels-snapshot-host",
+      "receipt": "docs/development/snapshot-member-validation.json",
+      "receiptSha256": "489D8AF0642FB1251452ADA86F42F2D62623DE583C9CEDF4D9833B0F2CB9CC06",
+      "testSource": "tools/XSharp.X1MovieParity/Program.cs",
+      "testSourceSha256": "B5A8B47B86DEAB9DB9044B57C099D47613A38815819B344E07DE19425294DDEA",
+      "methods": [
+        "Main"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "With recording and snapshot verification enabled, the host requires an initial state and compares player position, velocity, HP and frame counter after restore. It checks every live sprite by index, type, origin, velocity and HP, and compares the serialized game manager state.",
+      "notEstablished": "The comparison covers one prepared snapshot and selected live fields. It does not assert all entity internals, cross-build migration or autonomous timing of the subsequent Penguin replay."
+    },
+    {
+      "id": "audit-signals-dialogue",
+      "receipt": "docs/dialogue-input-validation.json",
+      "receiptSha256": "95723CF7E88ACA5FC16237917AD814E25C73FB20EA24108C15E67ED5A092E6BE",
+      "testSource": "XSharp.Tests/DialogueInputTests.cs",
+      "testSourceSha256": "1A2E8A8303D2AD737B1AE7551EEEB63C7CFBBF0773A698A3734717128F62A848",
+      "methods": [
+        "GameplayDialoguePhysicalAdvanceUsesThePlayerAsActivator",
+        "DialogueInMenuUsesItsOwnInputAndClockDuringGameplayPause",
+        "DialogueHeldLayoutKeysAndDelayedOutputSurviveFactoryAndStageRestore",
+        "LayoutPhysicalInputOwnsItsContextAndRestoresItAfterAnException",
+        "PausedDialogueLayoutsDoNotNeedAMenuProfileOrGameplayPlayer"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Shot, Jump and Start advance gameplay dialogue with the player as activator. Menu input uses its own clock and caller. Held keys and a delayed page output survive stage and entity restore. Exceptions restore the outer context. Profileless pause freezes gameplay frame and RNG with or without a player.",
+      "notEstablished": "Native X2 pause transitions, controller hardware and rendered text."
+    },
+    {
+      "id": "audit-signals-dialogue-host",
+      "receipt": "docs/dialogue-input-validation.json",
+      "receiptSha256": "95723CF7E88ACA5FC16237917AD814E25C73FB20EA24108C15E67ED5A092E6BE",
+      "testSource": "tests/XSharp.LevelSmoke/DialogueInputSmoke.cs",
+      "testSourceSha256": "3F8A129B7436EB0EB5A37A819B771EE68E82953681016E431060769043949BE3",
+      "methods": [
+        "Run"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The host compares 40-frame save and BK2 continuations for a paused menu. It checks the opening button, held-key suppression, one open, two page events, one close, final activators, empty queue, frozen gameplay frame and RNG, and stable asset counts.",
+      "notEstablished": "Page rendering, the native pause inventory and compatibility with older recordings."
+    },
+    {
+      "id": "audit-editor-designer",
+      "receipt": "docs/editor-camera-preview-validation.json",
+      "receiptSha256": "985C464AA4E0FDB8D3F43287F36A3E5194708E7DB3E02E5CEF9D0F1494DAC576",
+      "testSource": "XSharp.LevelEditing.Tests/DesignerSourceTests.cs",
+      "testSourceSha256": "3634AD040BDB8536C3F8A1D3110B7EAE6925643CE1A5B033B3FFF26AF4C9FD4A",
+      "methods": [
+        "FormsHaveDesignerResourcesMetadataAndConventionalInitialization",
+        "GuardRejectsOriginalFactoryAndLambdaStyle"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "For six forms, the tests check the primary file and resources, project grouping metadata, an InitializeComponent call and the designer method's source. A negative fixture checks detection of inferred locals, anonymous handlers and control flow.",
+      "notEstablished": "Source checks do not open Visual Studio, exercise the Designer serializer or establish that every dialog can be edited and saved in the IDE."
+    },
+    {
+      "id": "audit-editor-camera-preview",
+      "receipt": "docs/editor-camera-preview-validation.json",
+      "receiptSha256": "985C464AA4E0FDB8D3F43287F36A3E5194708E7DB3E02E5CEF9D0F1494DAC576",
+      "testSource": "XSharpLevelEditor/Editor/LevelEditorForm.CameraPreviewSmoke.cs",
+      "testSourceSha256": "C09B00F964A1C7F922A133C2CBB1A73A1817D779FEE9B414F64C6918F7C8A0AB",
+      "methods": [
+        "RunCameraPreviewSmoke"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The editor self-test checks thin lock crossings, activation bounds and viewport limits, parallax and repeat flags, splitter extents, directional palette switches, tile pixel restoration and missing-resource warnings. It also checks independent tab navigation and edits, undo, target links, window bounds, maximization and corrupt-state fallback.",
+      "notEstablished": "The geometric preview does not run gameplay physics, camera easing, enemies or arbitrary scripts. The checks use fixture resources and simulated monitor bounds. They do not compare a live stage or verify every display configuration."
+    },
+    {
+      "id": "audit-editor-paste",
+      "receipt": "docs/editor-paste-bounds-sandbox-validation.json",
+      "receiptSha256": "26B3C6DB08721A00A866A53813CD510FE33C4DCB762EE2E4256D54277E863E12",
+      "testSource": "XSharp.LevelEditing.Tests/MovablePasteTests.cs",
+      "testSourceSha256": "E487C85D73D80319665904C3E146B2CF82C356BA4E70B6C6AEBF5F647C8E44E7",
+      "methods": [
+        "RepeatedOverlappingMovesRestoreCoveredTilesAndTerrainWithUndo",
+        "ClippedPasteIsMovableAndUnrelatedEditsDoNotOverwriteNewWork"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Repeated paste moves restore covered cells and a terrain binding across three destinations. Undo and redo restore position and movability. A clipped paste remains movable until a later paint edit blocks relocation without overwriting the new work. Undo restores movability.",
+      "notEstablished": "These document tests do not exercise mouse gestures, entity resizing, duplication, Sandbox launch or rendering."
+    },
+    {
+      "id": "audit-editor-entity-bounds",
+      "receipt": "docs/editor-paste-bounds-sandbox-validation.json",
+      "receiptSha256": "26B3C6DB08721A00A866A53813CD510FE33C4DCB762EE2E4256D54277E863E12",
+      "testSource": "XSharpLevelEditor/Editor/LevelEditorForm.EntityBoundsSmoke.cs",
+      "testSourceSha256": "97BC387585A74B431AB2F589CE49CC4D78E2AA7A5C6E9566E72BBFF4C785B6F7",
+      "methods": [
+        "RunEntityBoundsSmoke"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The editor self-test checks a breakable's resize preview, stable origin, undo, redo, Escape cancellation and bounds after reopening. It checks camera width limits, expandable extensions, translated lock and splitter bounds on duplication, splitter drag placement and runtime package preflight.",
+      "notEstablished": "The simulated gestures do not establish manual interaction on every configuration, Sandbox process startup, 120-frame rendering, a complete stage run or original-game parity."
+    },
+    {
+      "id": "audit-editor-layer-model",
+      "receipt": "docs/editor-resource-layers-validation.json",
+      "receiptSha256": "6B5B8A7B7F506CF4422864A9E853D926EDBBC1E165B6E9E035A5F228074DF54A",
+      "testSource": "XSharp.LevelEditing.Tests/ResourceLayersTests.cs",
+      "testSourceSha256": "8DB3C8E441176F88AF796C4B04FC16206EB464F2DEF9AC102F6F885A718C96B4",
+      "methods": [
+        "IndependentLayersAndLibrarySurviveBuildImportAndRebuild",
+        "NativePackagesProduceEditableBlocksAndScenes",
+        "PriorityPlanePreviewIsDisjointAndCombinedPixelsAreUnchanged",
+        "LayerHistoryRestoresIdentityCellsAndOrdering"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The tests import and recompile an eight-layer project, checking a decorative layer's cell, order flag, opacity and upper-plane visibility plus composition identity and cells. They check block and scene derivation without authoring metadata, disjoint priority pixels and layer identity, order and cells through undo and redo.",
+      "notEstablished": "The fixtures do not establish live GPU rendering, resource lifetime on unload, collision in decorative grids, linked updates to existing placements or larger native atlas capacities."
+    },
+    {
+      "id": "audit-editor-layer-controls",
+      "receipt": "docs/editor-resource-layers-validation.json",
+      "receiptSha256": "6B5B8A7B7F506CF4422864A9E853D926EDBBC1E165B6E9E035A5F228074DF54A",
+      "testSource": "XSharpLevelEditor/Editor/LevelEditorForm.ResourceSmoke.cs",
+      "testSourceSha256": "91A71115391E05012C2894C5EB588B11CECC032913C7053DA7C578669EF127DF",
+      "methods": [
+        "RunResourceLayersSmoke"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The editor self-test checks the two priority controls, adding and selecting a layer, actor order, visibility, removal and undo. It samples one overlap pixel to check upper-plane priority and verifies the document has no compositions after detached browser editing.",
+      "notEstablished": "One bitmap sample and a composition count do not establish complete pixel ordering, every possible resource edit, hardware rendering or persistence of applied changes. Showing the offscreen forms requires the optional visual smoke mode."
+    },
+    {
+      "id": "audit-editor-pan",
+      "receipt": "docs/editor-workflow-validation.json",
+      "receiptSha256": "0F32566D69499D4BEDA6A5FE18AA5DF32C6E90BB891998F4B0C77C5A06557538",
+      "testSource": "XSharpLevelEditor/Editor/LevelEditorForm.PanSmoke.cs",
+      "testSourceSha256": "FAD26BDB8CDD011C4B517FF4B5B97D5E17C687E10C3AF2A17E04F71FC2DC57AE",
+      "methods": [
+        "RunPanSmoke"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Simulated repeated Space events keep temporary Pan active. A drag changes the viewport offset, release restores the selected tool, cursor and capture state, and the cells and dirty flag remain unchanged. The test also checks explicit Pan, focus loss, deactivation and Space in a search field.",
+      "notEstablished": "Programmatic WinForms events do not verify physical input delivery, every shortcut conflict, platform-specific pointer behavior or interactive rendering performance."
+    },
+    {
+      "id": "audit-editor-workflow",
+      "receipt": "docs/editor-workflow-validation.json",
+      "receiptSha256": "0F32566D69499D4BEDA6A5FE18AA5DF32C6E90BB891998F4B0C77C5A06557538",
+      "testSource": "XSharpLevelEditor/Editor/LevelEditorForm.WorkflowSmoke.cs",
+      "testSourceSha256": "38031836F5A8F9FE285B0F787F6F4DEF28265DA7E828A33FC5D7EA36948F4864",
+      "methods": [
+        "RunWorkflowSmoke"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The editor self-test verifies typed Boolean and enum choices, JSON Boolean writes and reset, flag synchronization and retention of unknown bits. It checks four editable output columns, timer suggestions, a 250-pixel width cap and recent-project persistence, limit, case-insensitive deduplication, missing-file disabling and clearing.",
+      "notEstablished": "These checks use an isolated history file and programmatic controls. They do not establish manual keyboard navigation, every entity schema, every font or DPI setting, or gameplay execution of the configured routes."
+    },
+    {
+      "id": "audit-actors-amenhopper-drops",
+      "receipt": "docs/enemies/native/amenhopper-validation.md",
+      "receiptSha256": "16215E8F4D2742C342430FC3D63D298FFAAB186E0C13D8D8A1716C54963F43D5",
+      "testSource": "XSharp.Tests/AmenhopperDamageDropTests.cs",
+      "testSourceSha256": "A90130EB16B2B1F0182E92E8205B89AFF5DC14310C9019C405001248926BE8E6",
+      "methods": [
+        "EveryRandomBytePreservesTheNativeUnnormalizedDropBands",
+        "RealBusterReceiversPreserveDamageAudioDropArgumentsAndSourceOrder"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The drop selector is checked across all 256 byte values for arguments 0, 1, 3 and $FF. Recorded buster events check receiver and HP bytes, cue order, drop indices and choices, projectile subtraction residuals and pickup allocation. The body explosion precedes its drop request and the projectile reverses that order.",
+      "notEstablished": "The capture supplied the overlap result. The event checks read recorded hits and exercise the drop selector separately. They do not test live collision, receiver dispatch, allocation timing, actual playback or special weapons."
+    },
+    {
+      "id": "audit-actors-amenhopper-body",
+      "receipt": "docs/enemies/native/amenhopper-validation.md",
+      "receiptSha256": "16215E8F4D2742C342430FC3D63D298FFAAB186E0C13D8D8A1716C54963F43D5",
+      "testSource": "XSharp.Tests/AmenhopperNativeCaptureTests.cs",
+      "testSourceSha256": "4E7EC814938E2DF6A211E335312057C35FF09A0C3D84E9F7A0EC1CD4CCF38082",
+      "methods": [
+        "BodyMatchesEveryNativeUpdateUsingRecordedTerrainAndAllocatorContexts"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Ground and controlled water captures each supply 1,800 body records. The checks compare motion, state, timers, animation, terrain queries, RNG call counts and projectile and splash requests. A second ground pass checks terrain resolution against recorded tile samples.",
+      "notEstablished": "Water terrain responses, player context, RNG words and allocation outcomes come from the captures. Natural scrolling water, live child behavior, global scheduling and pool limits remain open."
+    },
+    {
+      "id": "audit-actors-cannon-intro",
+      "receipt": "docs/enemies/native/cannon-driver-validation.md",
+      "receiptSha256": "5CB16695E5A636842AB811A45BDEA9E8F000EF1B416249FD26382355289DA50B",
+      "testSource": "XSharp.Tests/CannonDriverIntroCaptureTests.cs",
+      "testSourceSha256": "FC5DAD84BC2EE2E26CBDBC5B025EFCE53B9C4AAC4112EE995F460A1E916D8F36",
+      "methods": [
+        "IntroductoryBodyMatchesNativeControlsEffectsRngAndLandingFromNewGame"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Across 441 opening records, the model checks motion, landing, animation, heavy shot counters and selected cues. It checks 142 terrain probes, eight piece requests, 108 ambient placements, three bursts, 224 RNG calls, one shake request of 30 updates and three successful heavy shots.",
+      "notEstablished": "The scene flag, terrain values, RNG words, allocation outcomes and damage flash context are supplied. The test does not run the bike publisher, verify camera shake offsets, exercise other terrain shapes or compare rendered palettes and full New Game playback."
+    },
+    {
+      "id": "audit-actors-cannon-active",
+      "receipt": "docs/enemies/native/cannon-driver-validation.md",
+      "receiptSha256": "5CB16695E5A636842AB811A45BDEA9E8F000EF1B416249FD26382355289DA50B",
+      "testSource": "XSharp.Tests/CannonDriverNativeCaptureTests.cs",
+      "testSourceSha256": "CA672E160226494CD86C6FFF7763AAB109C82B374C44B03595121EA18701D564",
+      "methods": [
+        "ActiveBodyMatchesEveryAcceptedNativeFrameWithRecordedAllocationAndCleanupContexts",
+        "HeavyAndLightBodyControlsMatchTheNativeSelectorProbeWithoutMixingTheirLiveCounts",
+        "HeavyProjectilesMatchTheNativeHelperTraceThroughFlightImpactAndCleanup"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Each 917-row body comparison checks position, heavy and light controls, timers, animation, allocation requests and firing cues. Both have 23 successful heavy shots and the selector probe adds 32 light shots. Across 620 heavy projectile records, the checks cover flight, impact, 23 explosion requests and cleanup.",
+      "notEstablished": "The light selector is forced in one capture. The tests consume recorded allocation, cleanup and projectile service results. They leave natural traversal, live collision and pool timing, light projectile flight, death and drop handling outside this comparison."
+    },
+    {
+      "id": "audit-actors-disk-boy-engine",
+      "receipt": "docs/enemies/native/disk-boy-validation.md",
+      "receiptSha256": "424C6FFD3C5626E5CFD3D6F62D200586410C88523B3809AF9EB974143D5A5A27",
+      "testSource": "XSharp.Tests/DiskBoyIntegrationTests.cs",
+      "testSourceSha256": "2302C25A831D0D6ACBA26362FAD76E49BC753741279378671FC2BD202591FEB2",
+      "methods": [
+        "DiskBoyAndShieldApplyNativeFacingToTheirOffsetHitboxesOnce",
+        "CrystalHunterBreaksTheShieldWithoutCapturingItOrDamagingTheOwner",
+        "DiskBoyShieldReflectsNormalShotsThenBreaksAndReattachesWithoutAnExplosion",
+        "DiskBoyDeathAllocatesNineOwnFragmentsWithNativeFlipThenVelocityRngOrder"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The tests check facing offsets, normal probe reflection, a charged probe break with one $3E request and shield reattachment without an explosion. Crystal Hunter leaves the owner at 16 HP. A forced body break checks nine fragment frames, RNG state after nine then eighteen more draws, one explosion and linked cleanup.",
+      "notEstablished": "Direct weapon hits and forced destruction do not exercise normal player firing, reflected projectile motion or drop allocation. The checks do not cover the complete disc lifecycle, save replay, rendered pixels or audio playback."
+    },
+    {
+      "id": "audit-actors-disk-boy-shield",
+      "receipt": "docs/enemies/native/disk-boy-validation.md",
+      "receiptSha256": "424C6FFD3C5626E5CFD3D6F62D200586410C88523B3809AF9EB974143D5A5A27",
+      "testSource": "XSharp.Tests/DiskBoyShieldTests.cs",
+      "testSourceSha256": "FF93BBC8160D61E2C1C235EB34680937EB0F965500AA1E1D9732335DED434463",
+      "methods": [
+        "BodyAndShieldMatchNativeChargedHitBreakReturnAndReattachmentTogether",
+        "AttachedShieldPreservesItsOwnFractionsAndStopsFollowingWhileHidden"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "One 702-record fixture checks attached shield position, state, health, facing and animation against owner context. A second compares body and shield state and animation through one break, one return acknowledgement and reattachment, including shield motion and owner visibility flags.",
+      "notEstablished": "The recorded break cue supplies the lethal hit. Player context, RNG returns and tick cadence come from the fixtures. Actual firing, weapon collision timing, independent disk flight and global scheduling remain outside these checks."
+    },
+    {
+      "id": "audit-actors-garakuta",
+      "receipt": "docs/enemies/native/garakuta-robot-validation.md",
+      "receiptSha256": "C505EAF193FB7551180AB2184C03A7EB952FD6BB8100A1A9E171BEF0F65D4D80",
+      "testSource": "XSharp.Tests/GarakutaRobotMotionTests.cs",
+      "testSourceSha256": "829D06EFFE2AA36B03E51C0AF9F81758A60CB254B3C150E1A9A8F3B8E0FFD354",
+      "methods": [
+        "NativeUnbrokenPursuitMatchesAllCapturedBodyUpdates",
+        "NativeLayerTimelineMatchesAcceptedHitAndPieceArrivalContexts",
+        "NativeReturningPiecesMatchRecordedOwnerContextsAndActualRngDraws",
+        "SplitRetriesAllocationWithoutSkippingPartsAndRequiresBothArrivalsToRebuild",
+        "ConsecutiveHitsCanBreakTheNextLayerBeforeRegeneration",
+        "BallisticDebrisUsesTwoDrawsAndTheFourOriginalPartPoses",
+        "PieceDrawsOnceKeepsFractionsAndUsesAFrozenOriginalPartPose"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The model compares over 1,500 pursuit records, the layer timeline through four recorded breaks and 71 returning piece records using prior owner positions. Separate cases check allocation retries, hidden recovery, consecutive breaks, reconstruction, piece fractions and pose, one draw per returning piece and two per ballistic fragment.",
+      "notEstablished": "Break and arrival contexts and RNG words are supplied. These tests do not verify live weapon damage, engine dispatcher order, drops, pool exhaustion, global RNG, audio, rendering or the host save replay."
+    },
+    {
+      "id": "audit-actors-reploid-defeat",
+      "receipt": "docs/enemies/native/hanged-reploid-validation.md",
+      "receiptSha256": "DF6107AA29C462719EF0D54D01A7891CE0EF98450A3269175D95275C1E45A073",
+      "testSource": "XSharp.Tests/CommonEnemyIntegrationTests.cs",
+      "testSourceSha256": "AAFECDA2BC938A732FC6CFA9E70C261A07E5309AE4C0DDC5A4F78E752E7A2B2B",
+      "methods": [
+        "HangedReploidIntactDefeatRunsTheDropBeforeSixFragments",
+        "HangedReploidSwaysThenReleasesWhenPlayerPassesUnderIt"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The engine checks hanging position, release as the player moves underneath, gravity and descent. In the intact defeat case the released body has 8 HP. After forced depletion, one explosion and RNG $79B9 precede removal, six fragments ordered $99 through $94 and RNG $2F44.",
+      "notEstablished": "The test places the player, forces zero HP and supplies the RNG seed and intervening draws. It does not identify a dropped item, replay the charged arm shot or validate support slot reuse, full movie timing or fragment pixels."
+    },
+    {
+      "id": "audit-actors-reploid-zones",
+      "receipt": "docs/enemies/native/hanged-reploid-validation.md",
+      "receiptSha256": "DF6107AA29C462719EF0D54D01A7891CE0EF98450A3269175D95275C1E45A073",
+      "testSource": "XSharp.Tests/HangedReploidDamageTests.cs",
+      "testSourceSha256": "EE7B2C1EADA416FBA8A2705FA0EFA33068942DB9F62CD629A0739C16A5ABDD27",
+      "methods": [
+        "SurvivingHeadMatchesOriginalWeaponHitAndAttackCapture",
+        "NativeDamageRegionsSelectSupportHeadAndBody",
+        "TheThreeDamageRegionsHaveDifferentReactionsAndHeadFacesBothSides",
+        "ProjectileMatchesNativeFlightImpactAndAnimationRecords"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Support, head and torso probes select distinct zones and reactions. The surviving head faces both ways. Across 733 body and 570 projectile records, the tests compare motion, state and animation, body HP and facing, 12 shots, 12 impacts, one explosion event and one fragment event.",
+      "notEstablished": "The fixtures supply hit zones, player positions, tick cadence and floor impact timing. Event counts do not establish fragment allocation, actual weapon overlap, impact audio, support slot reuse or slope behavior."
+    },
+    {
+      "id": "audit-actors-penguin-batton",
+      "receipt": "docs/enemies/native/penguin-damage-validation.json",
+      "receiptSha256": "A862AF3A8B68A297F14CEC27DEBCE85B34F74828E3034DEBF8E5299AE1D11710",
+      "testSource": "XSharp.Tests/X1BattonLemonContactTests.cs",
+      "testSourceSha256": "1D5019C550AC3DFDCB784576B4C60F8B4589033FB221D1E3B2C4C43E0B392390",
+      "methods": [
+        "PenguinCaveFirstBatFallsToOneNormalLemonAfterTheNearMiss"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The strict X1 fixture loads the Penguin cave Batton Bone placement in both slot modes, checks column admission and advances a normal lemon and the bat. It checks a near miss at sample 204 followed by a single two-HP hit, removal, the exploding shot and RNG 42389 on the next update.",
+      "notEstablished": "The case isolates one placement and sets player and camera positions, shot origin and the RNG context. It does not replay the entire demo or cover other receivers, shot classes or the Spiky shell."
+    },
+    {
+      "id": "audit-actors-penguin-damage",
+      "receipt": "docs/enemies/native/penguin-damage-validation.json",
+      "receiptSha256": "A862AF3A8B68A297F14CEC27DEBCE85B34F74828E3034DEBF8E5299AE1D11710",
+      "testSource": "XSharp.Tests/X1EnemyCombatTests.cs",
+      "testSourceSha256": "7E79092EC5AE8AD6337C6AC66AB6F8296BFCF0BDFBEE929F34B9B788D6614980",
+      "methods": [
+        "CommonReceiversResolveTheIncomingX1ColumnAndPreserveCustomDamage",
+        "SpikyDepletesItsTwoHpShellBeforeEnteringTheOneHpBareWheel",
+        "BattonsUseTheirNativeReceiverRowInsteadOfTheBusterFallback",
+        "OriginalRomConfirmsHealthAndDamageLookup"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Receiver checks cover X1 normal, dash, semi and charged damage of 2, 4, 4 and 5 for Dig Labour, Tombot, Snow Shooter and Ray Bit, selected Batton cases, custom damage and zero input. Direct hits deplete the two-HP Spiky shell and leave a one-HP skidding wheel without a second reset. The optional ROM test checks initializer and table bytes.",
+      "notEstablished": "The Spiky probes supply shot damage and simulate the last bare wheel notification. ROM checks require a local source ROM. These assertions do not cover a complete stage combat trace, Snowball growth, every receiver exception or charge retention across weapon changes."
+    },
+    {
+      "id": "audit-signals-io",
+      "receipt": "docs/entity-io-runtime-validation.json",
+      "receiptSha256": "A89D845813EEE1CD3F15BD2634D8CCE776A1DCAC1BA4541991D9F6F56D37E298",
+      "testSource": "XSharp.Tests/RuntimeEntityOutputTests.cs",
+      "testSourceSha256": "B683D9EEBDA19829642EC15B937494330FA59F27978938B4925F8DCA64310F79",
+      "methods": [
+        "BaseUserOutputChannelsPreserveTheirActivatorAndEmitter",
+        "ChainedUserOutputsUpdateCallerWithoutReplacingTheOriginalActivator",
+        "RuntimeConnectionsBelongToOneOwnerEvenWithSharedNamesAndRenaming",
+        "RuntimeActionPrependsAndDoesNotRewriteAlreadyQueuedActions",
+        "RuntimeConnectionsAndFiniteCountsSurviveBinaryEntityAndIoSave",
+        "RetiredRuntimeOwnerDoesNotBindAReplacementButItsQueuedActionStillRuns",
+        "RecreatingAnInvalidRuntimeActionDoesNotFloodDiagnosticsAcrossRestore",
+        "RuntimeOutputsUseTheActiveLayoutsIoScopeRatherThanTheGameplayQueue"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "All four user channels preserve context. Chained calls change the caller, and runtime actions stay with their owner across renames. Checks cover prepend order, finite counts after restore, delayed delivery after slot reuse, warning deduplication and separate menu queues.",
+      "notEstablished": "Every AddOutput property conversion, historical snapshot compatibility or all asynchronous emitters."
+    },
+    {
+      "id": "audit-signals-io-host",
+      "receipt": "docs/entity-io-runtime-validation.json",
+      "receiptSha256": "A89D845813EEE1CD3F15BD2634D8CCE776A1DCAC1BA4541991D9F6F56D37E298",
+      "testSource": "tests/XSharp.LevelSmoke/EntityOutputSmoke.cs",
+      "testSourceSha256": "F11A3CAC24A0A0BF1E7B05A0027548C5D5B3A5B27080620251D4B702CE92271E",
+      "methods": [
+        "Run"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The host compares 40-frame traces of counters, RNG and pending inputs after direct and menu-initiated restores and BK2 playback. Authored and runtime once actions contribute 12 in the save case and 7 in the movie case. Firing the spent runtime channel leaves no pending event.",
+      "notEstablished": "Delivery under arbitrary map changes, older save formats or every runtime action type."
+    },
+    {
+      "id": "audit-editor-entity-picker",
+      "receipt": "docs/entity-picker-validation.json",
+      "receiptSha256": "B0F7076A523D61F366CF0E3BDA3C97A599AC7CCD45601DDB2CAD6949D74E215B",
+      "testSource": "XSharp.Tests/EntityPickerTests.cs",
+      "testSourceSha256": "A7FB5ED47DD363D6717A28C9B229DEF2487102488648F551A81D35702E7FEB17",
+      "methods": [
+        "PickerPrefersTheCollidableTraceAndUsesFacingFallbackWhenTerrainBlocksIt",
+        "PickerFallbackDeliberatelyAllowsWallsAndRanksAlignmentBeforeDistance",
+        "PickerFallbackUsesTheSourceConeAndStableEqualAlignmentOrder",
+        "PickerCanFindAnActiveHiddenOffscreenBodyWithoutChangingSimulation",
+        "PickerDoesNotTraceSpatialSpritesFromAnotherLayoutsCoordinateSpace",
+        "DelayedPickerResolvesTheCurrentTraceAndFallbackAtDelivery",
+        "SolidRayFindsWallsAtTheExactDistanceInEitherDirection",
+        "SolidRayDoesNotHitTheCellBehindAnExactGridEdge",
+        "SolidRayIgnoresNonSolidCollisionCells",
+        "SolidRayUsesSlopeCrossSectionsRatherThanTheirBoundingRectangles",
+        "HorizontalRayHandlesEverySlopeOrientation",
+        "HorizontalRayKeepsFractionalPositionsAndRejectsDegenerateSlopes"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Device-free tests check trace priority, through-wall fallback, alignment and ties, delayed target selection, hidden offscreen actors and layout isolation. The hidden-target lookup preserves player position, velocity, frame counters and RNG. Horizontal rays check both facings, grid edges, non-solid cells, slope orientations, fractional intersections and invalid ranges.",
+      "notEstablished": "These checks cover the horizontal 2D adaptation. Source engine BSP and visibility sets, edicts, 3D collision groups, interactive rendering and emulator parity remain outside this mapping."
+    },
+    {
+      "id": "audit-editor-authoring",
+      "receipt": "docs/level-editor-validation.json",
+      "receiptSha256": "101FD9A5D3586906D48CDF5075ACCFFAC97795C11A2772CF7047D2C784FF046B",
+      "testSource": "XSharp.LevelEditing.Tests/ProjectTests.cs",
+      "testSourceSha256": "51359B457CE86E2F121803427EFB10ADE7B310B4149B64269A6983E988D4E3C0",
+      "methods": [
+        "NewProjectHasExternalAssetsAndBuildsADeterministicPlayableRuntimePackage",
+        "ImportBuildPreservesAtlasPixelsAndCellGeometryAndRetainsSeparateScriptSources",
+        "NamedEditorClassesCompileThroughAdaptersAndPreserveTheirKeyvaluesOnReimport",
+        "AdapterKeyvalueDecodingPreservesUnknownNativeBitsUntilAnExplicitEdit",
+        "EditorSpriteCompositionPreservesPivotsTransparencyAndLayerOffsets",
+        "EntityPropertiesAndOutputsPersistAndParticipateInUndoRedo",
+        "BrokenBuildNeverReplacesThePreviousRuntimePackageOrSourceProject",
+        "ExportToolSupportsRuntimeEditableAndBothFormatsWithoutChangingTheInput"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Project tests compare repeated builds byte for byte, validate the package and check external assets, imported atlas pixels, a painted cell and a separate script. They check named adapters, unknown subtype bits, sprite pivots and transparency, saved output state, preservation of a prior build after failure and runtime, editable and dual export modes.",
+      "notEstablished": "The fixtures do not establish the historical exported file hashes, compatibility with unrelated editor formats, interactive WinForms behavior, execution of authored outputs during gameplay or complete native-stage parity."
+    },
+    {
+      "id": "audit-editor-smoke",
+      "receipt": "docs/level-editor-validation.json",
+      "receiptSha256": "101FD9A5D3586906D48CDF5075ACCFFAC97795C11A2772CF7047D2C784FF046B",
+      "testSource": "XSharpLevelEditor/Editor/LevelEditorForm.Smoke.cs",
+      "testSourceSha256": "AB1FFD70F60EF201B607A146A14F20A462651BF1E2E9F59B823B4AF27FA2831C",
+      "methods": [
+        "RunSmoke",
+        "RunEntitySpriteSmoke"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The Windows editor self-test checks roster and built-in catalog coverage, filters, timer placement, typed edits, custom input names, output persistence after Save As, package preflight, indexed pixel and alpha checks for 16 development tiles, and library undo and redo. It checks preview visibility, diagnostics and selected legacy actor bindings.",
+      "notEstablished": "The checks do not establish the historical catalog counts, manual desktop or Designer behavior, physical audio output, missing actors, full gameplay, demo replay or original-game parity."
+    },
+    {
+      "id": "audit-signals-line",
+      "receipt": "docs/line-output-validation.json",
+      "receiptSha256": "6F711963509E3C5C436855A1812AD7561E1CD1CEEA2C156090110A39DE602DD0",
+      "testSource": "XSharp.Tests/SourceLineToTests.cs",
+      "testSourceSha256": "F0336E0888F4EB844B61CEFB36A6D6346EED6ADD67A7887392CE8E2638B7126F",
+      "methods": [
+        "VectorIoStateRoundTripsBothComponentsWithoutARenderer",
+        "LineVectorPointsFromSourceToDestinationAndDetectsEqualDistanceTurns",
+        "NativeLineOutputRepeatsWithSelfActivatorAndTypedVectorPayload",
+        "LostLineHandleEmitsZeroAndSleepsWithoutFollowingAReusedSlot",
+        "LineCadenceAndChangeCachesContinueThroughBinaryEntityAndIoRestore",
+        "LostLineRetryDeadlineRebasesWhenMovedToALayoutClock"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Equal-length turns change the directed vector without a distance event. Unchanged samples repeat with the line as caller and activator. Checks cover exact float bits for three vector pairs, restored cadence and change caches, lost endpoint retries, slot reuse and layout clock rebasing.",
+      "notEstablished": "Three-dimensional Source sampling, other float patterns and continuous timing outside the tested frame clocks."
+    },
+    {
+      "id": "audit-signals-line-host",
+      "receipt": "docs/line-output-validation.json",
+      "receiptSha256": "6F711963509E3C5C436855A1812AD7561E1CD1CEEA2C156090110A39DE602DD0",
+      "testSource": "tests/XSharp.LevelSmoke/LineOutputSmoke.cs",
+      "testSourceSha256": "3E476B470CA741258500F4BE8F3D1B1809A1BA047A5135F3A1C9C47AF74C8E55",
+      "methods": [
+        "Run"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The host compares 40-frame save and BK2 traces. Each update checks one directed vector with the expected components, receiver count, line-owned caller and activator, and no pending inputs. Traces also include frame and RNG.",
+      "notEstablished": "Lost endpoints or mixed-layout sampling during hosted replay."
+    },
+    {
+      "id": "audit-signals-remap",
+      "receipt": "docs/math-remap-validation.json",
+      "receiptSha256": "A2AFEE17EA92ED0F7FBE0C434AAFB2E69A65821C01A614DA762CEA862FDFD2E4",
+      "testSource": "XSharp.Tests/SourceMathRemapTests.cs",
+      "testSourceSha256": "D613C4902FA943EF6DFE4A6D2BE593B6D2A7B437158FD9E2EE601BAFEA673875",
+      "methods": [
+        "RemapNormalizesAuthoredEqualOrReversedInputRangesAfterSpawn",
+        "RemapUsesTheSourceMultiplyBeforeDivideExpressionOrder",
+        "RemapFlagsMatchSourceExtrapolationSuppressionAndClamp",
+        "RemapEnabledGateAndRepeatedOutputsPreserveTheIncomingActivator",
+        "RemapInvalidInputsWarnOnceAndDoNotPoisonValidOutputs",
+        "RemapRejectsOverflowAndInvalidBoundsWithoutEmittingNonfinitePayloads",
+        "RemapWarningSuppressionSurvivesBinaryEntityRestore"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Checks cover equal and reversed bounds on spawn and respawn, exact float bits 0x42055555 for (1 \u00d7 100) / 3, and 40 input, orientation and flag combinations. They also check repeated and disabled inputs, activator delivery, invalid values, overflow and warning suppression after restore.",
+      "notEstablished": "Bitwise equivalence across arbitrary float inputs, execution modes or a compiled Source runtime."
+    },
+    {
+      "id": "audit-signals-remap-host",
+      "receipt": "docs/math-remap-validation.json",
+      "receiptSha256": "A2AFEE17EA92ED0F7FBE0C434AAFB2E69A65821C01A614DA762CEA862FDFD2E4",
+      "testSource": "tests/XSharp.LevelSmoke/MathRemapSmoke.cs",
+      "testSourceSha256": "9B1803620263E288274BCB4FF8AC8C58859E93263E13227DC93DAEEA0401A330",
+      "methods": [
+        "Run"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The host compares 40-frame save and BK2 traces including receiver values, flags, pending inputs, frame and RNG. It checks caller and activator identity, five delayed deliveries totaling 190 and an empty final queue.",
+      "notEstablished": "Every possible delivery schedule or an independent reference value for each replay frame."
+    },
+    {
+      "id": "audit-sound-asset-content",
+      "receipt": "docs/native-audio-assets-validation.json",
+      "receiptSha256": "BDAC82CEC078FBECB4FC1D7C09AA6EF9CBE8DC8FE693E74DB8D6DA70014EC66E",
+      "testSource": "XSharp.Audio.Tests/NativeCollectionTests.cs",
+      "testSourceSha256": "7697547AB97A6BB83950E0B0B01C89B7F7ECAD8F2B2017E78E5AE883810BE587",
+      "methods": [
+        "ActualNativeCollectionDecodesLosslesslyAndLoopsOnTheDeclaredSample"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "For each configured X1, X2 and X3 collection, the first entry per distinct file path must match its encoded hash, decoded rate and frame count, plus the PCM hash for lossless files. Loop reads must return 256 frames from the declared origin after the exclusive end.",
+      "notEstablished": "Local assets are required. Positive per-game counts do not enforce the historical 555 files, reference and silence counts, byte totals, duration caps or canonical state hashes. This test does not establish DSP recurrence."
+    },
+    {
+      "id": "audit-sound-asset-loop-grid",
+      "receipt": "docs/native-audio-assets-validation.json",
+      "receiptSha256": "BDAC82CEC078FBECB4FC1D7C09AA6EF9CBE8DC8FE693E74DB8D6DA70014EC66E",
+      "testSource": "tools/parity/test_audit_native_music.py",
+      "testSourceSha256": "A141D320B1DB28CF86C5DC0CC7ADC36B2CB253F71B70DA691E8B1C5A031E4ED5",
+      "methods": [
+        "test_matching_native_timing_and_single_cycle_are_recorded",
+        "test_extra_encoded_tail_and_shortened_native_loop_are_rejected",
+        "test_second_cycle_inside_declared_loop_and_wrong_intro_are_rejected"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Synthetic sequence and manifest pairs exercise timing on a 512-frame grid. They require one loop with no trailing frames and reject a shortened period, an extra tail, a second cycle inside the declared bounds and a shifted intro.",
+      "notEstablished": "The metadata fixtures do not inspect the installed three-game collection, decode its files or establish sample-exact DSP recurrence."
+    },
+    {
+      "id": "audit-sound-device-gain",
+      "receipt": "docs/native-audio-mix-validation.json",
+      "receiptSha256": "615D692BD3769AD774F4ED3EBBD129FAD116474A73F40504D592EF3E1C02F197",
+      "testSource": "XSharp.Audio.Tests/DevicePlaybackTests.cs",
+      "testSourceSha256": "B37B04CC824C9989662221C5D89EB9CE3CB286F6270DA38128E34393D2DD5ED7",
+      "methods": [
+        "NativeEffectGainUsesIndependentPhysicalOutputsWithSilentPcm"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "An opt-in test with silent PCM checks two WaveOut handles near unity while software output stays at 0.5 for music and 0.6875 for the effect. Logical volumes remain 0.5 and 0.25, and both channels stop without a reported playback exception.",
+      "notEstablished": "The test needs a local output device. Silent PCM cannot reproduce the original loudness survey or establish perceptual balance or driver behavior on other machines."
+    },
+    {
+      "id": "audit-sound-effect-gain",
+      "receipt": "docs/native-audio-mix-validation.json",
+      "receiptSha256": "615D692BD3769AD774F4ED3EBBD129FAD116474A73F40504D592EF3E1C02F197",
+      "testSource": "XSharp.Audio.Tests/NativeSoundGainTests.cs",
+      "testSourceSha256": "5AC08FA7A68537F4B9A14BAE40C3FDBAB33B2175737E5D406D36F2E0734A0090",
+      "methods": [
+        "NativeEffectGainPreservesLogicalVolumeAndResetsForLegacySounds",
+        "NativeGainSurvivesFormatReplacementWithoutBeingAppliedTwice"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Deferred output tests apply 2.75 gain to native X1, X2 and X3 effect paths while preserving logical volume 0.25. They check unity gain for music and legacy paths, 0.6875 after format replacement and volume restoration, and a ceiling of 1.",
+      "notEstablished": "These tests do not repeat the six measured RMS comparisons, justify the chosen gain acoustically or verify that the original collection stayed byte-identical."
+    },
+    {
+      "id": "audit-sound-content-names",
+      "receipt": "docs/native-content-audio-validation.json",
+      "receiptSha256": "CF78FC8FF00424C006C68B18B6C7FC8DE69F87C014B8055982448614CA6C7BE9",
+      "testSource": "AudioExtractor.Tests/NativeSoundNamingTests.cs",
+      "testSourceSha256": "33239ECAC1AA63F2442DCAA42D99353A1B199C040D64E4BF5E40FE75658DF930",
+      "methods": [
+        "SemanticRenamePreservesAliasesHashesAndResumableClipIdentity"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Selected X1, X2 and X3 commands check display names, filenames, unchanged encoded hashes and matching references across two contexts. The rename map and clip sidecar must track the new name, repeated application must be stable and resumed export must retain one file.",
+      "notEstablished": "Synthetic cases do not verify the historical 74 renames, 111 native call sites, 11,491 manifest references, gameplay checkpoints or SPC arbitration."
+    },
+    {
+      "id": "audit-sound-content-aliases",
+      "receipt": "docs/native-content-audio-validation.json",
+      "receiptSha256": "CF78FC8FF00424C006C68B18B6C7FC8DE69F87C014B8055982448614CA6C7BE9",
+      "testSource": "XSharp.Audio.Tests/NativeContextAliasTests.cs",
+      "testSourceSha256": "F7AEF3DA57A0238646AB47A62F722EF320D7802BC5FB1108FB8F2B59FE02E701",
+      "methods": [
+        "EqualNativeContextsSharePreparedCommandsAndPlayWithoutReopeningMetadata",
+        "InvalidAliasMetadataIsRejectedBeforePreparingAnyAudio"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "An X2 fixture shares one prepared bank across three contexts. After metadata removal, one alias starts the canonical command and another stops it without growing the cache. Invalid paths, chains, cycles, case collisions and malformed schemas are rejected.",
+      "notEstablished": "The fixture does not validate the catalog of 31 historical aliases, the mixed DX9 save and restore, individual actor and boss events or the complete audio inventory."
+    },
+    {
+      "id": "audit-actors-armor-mix",
+      "receipt": "docs/objects/x1-armor-soldier-regression-validation.json",
+      "receiptSha256": "899C8D8894E3B50EB571E5BEEF90AF566561A26A0DD8F8F085A7A23402031341",
+      "testSource": "XSharp.Audio.Tests/DevicePlaybackTests.cs",
+      "testSourceSha256": "B37B04CC824C9989662221C5D89EB9CE3CB286F6270DA38128E34393D2DD5ED7",
+      "methods": [
+        "NativeEffectGainUsesIndependentPhysicalOutputsWithSilentPcm"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The opt-in device test uses silent PCM on separate music and effect outputs. It checks an effect level of 0.6875 at logical volume 0.25, consistent with gain 2.75, unchanged music level 0.5, both device volumes near unity and no reported playback exceptions.",
+      "notEstablished": "This check requires an enabled local audio device. Silent streams do not establish Armor Soldier cue selection, audible balance, timing or fidelity during the encounter."
+    },
+    {
+      "id": "audit-actors-armor-combat",
+      "receipt": "docs/objects/x1-armor-soldier-regression-validation.json",
+      "receiptSha256": "899C8D8894E3B50EB571E5BEEF90AF566561A26A0DD8F8F085A7A23402031341",
+      "testSource": "XSharp.Tests/ArmorSoldierCombatRegressionTests.cs",
+      "testSourceSha256": "C65AFA2C2F0B8EE04F6F2D62EA36AB5E014708238B35C5C67D4313AD2F4E7A04",
+      "methods": [
+        "OccupiedArmorPunchReachesAStandingPlayerBeyondItsBody",
+        "OccupiedArmorPunchDamagesTheMountedVehicleInsteadOfItsProtectedRider",
+        "ArmoredDestructionEmitsTwentyOriginalFragmentsAndScatteredBurstsBeforeItsFinalExplosion",
+        "NativeArmorExplosionUsesOriginalFramePivotsAndTwentyTwoUpdateAnimation"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Forced punches deal three damage to a standing player in either direction and leave a mounted vehicle at 13 HP with the pilot at 32. Forced destruction checks 20 harmless fragments and their first movement, three bounded bursts, 49 draws and one final explosion at update 30. A separate effect check compares the 22-update frame sequence and removal.",
+      "notEstablished": "The probe records burst positions and count without asserting updates 8, 16 and 24 individually. The checks do not cover a live encounter, exhausted native slots, flicker, complete visuals or audio mixing."
+    },
+    {
+      "id": "audit-signals-package-runtime",
+      "receipt": "docs/packaged-level-scripting-validation.json",
+      "receiptSha256": "E5692424B063550DA8FF14448FA07885B283E34DD06074AD615756057BF4F4BB",
+      "testSource": "XSharp.Tests/LogicScriptEntityTests.cs",
+      "testSourceSha256": "EE3B4306CF9CEEC92A1D4909113134A5BA281C068831182221DA3F774F41AA49",
+      "methods": [
+        "ScriptFilesArePrecachedAssetsAndRemainPinnedInTheirExistingScope",
+        "LevelEventsReachOnlyOptedInEnabledScopesAndUseTheEngineDoorHooks",
+        "RawPackagedLuaFilesExecuteWithoutAManifestOrCompiledLevelBridge"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "A running scope keeps its original helper and faults on an outside path. Door callbacks reach the enabled opt-in listener. An in-memory package runs OnReady and loads a helper by archive path, changing the observed value from 8 to 19.",
+      "notEstablished": "Penguin door map IDs, boss introduction timing or a packaged level save and replay."
+    },
+    {
+      "id": "audit-signals-package",
+      "receipt": "docs/packaged-level-scripting-validation.json",
+      "receiptSha256": "E5692424B063550DA8FF14448FA07885B283E34DD06074AD615756057BF4F4BB",
+      "testSource": "XSharp.Tests/PackagedScriptFileTests.cs",
+      "testSourceSha256": "B7115C9231E32AA790360D7B59E818D9F97ABDC9D4BC72C8E9602BE53FA84744",
+      "methods": [
+        "StandaloneArchiveFilesCanBeReferencedDirectlyOrThroughTheManifest",
+        "MissingFilesAndAmbiguousSourcesAreRejected",
+        "ScriptArchivePathsCannotEscapeTheirLogicalDirectory",
+        "InvalidUtf8AndOversizedSourcesAreRejectedBeforeExecution",
+        "PenguinAssetCarriesItsScriptFileManifestAndEventListener"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Direct and manifest-backed Lua sources resolve from a test archive. Missing or ambiguous sources, invalid paths, malformed UTF-8 and an oversized file are rejected. The Penguin fixture contains a door callback, its manifest file reference and an opted-in logic_script.",
+      "notEstablished": "Execution of Penguin's door sequence, identity of prior archive payloads or the external Sandbox boss encounter."
+    },
+    {
+      "id": "audit-armor-capsule-schema",
+      "receipt": "docs/parity/configurable-capsules-dialogues-validation.json",
+      "receiptSha256": "C886846AA5201E5F10AF8286273D94283AE551A57B7F1477993E8344F4ADB964",
+      "testSource": "XSharp.Tests/ConfigurableCapsuleTests.cs",
+      "testSourceSha256": "4774FD2D93AFB4FEC4F05BF7773C4C4439764071D7AB83BDE447D7452493196F",
+      "methods": [
+        "OneEntityExposesProfileRewardAndOutputsWithoutOptionalAssetGraphLeakage"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The X1 and X3 examples preserve the selected game, part and enhancement flag. The capsule schema exposes dialogue, reward and chip settings plus outputs for granting an upgrade and finishing acquisition. The dependency query returns no mandatory assets.",
+      "notEstablished": "Schema checks do not trigger a reward, run a dialogue, restore the camera or check resource loading during a level."
+    },
+    {
+      "id": "audit-armor-dialogue-package",
+      "receipt": "docs/parity/configurable-capsules-dialogues-validation.json",
+      "receiptSha256": "C886846AA5201E5F10AF8286273D94283AE551A57B7F1477993E8344F4ADB964",
+      "testSource": "XSharp.Tests/DialoguePackageTests.cs",
+      "testSourceSha256": "66F20AFD8C8C57C362FAA1EC8341943C9C82F68115899353C2BB1DBC0812F846",
+      "methods": [
+        "LevelRetainsValidatedDialogueSourcesAndImagesWithoutRendererOrRom",
+        "DialogueAssetNamesCannotSilentlyReplaceAnotherTranslationFileByCasing",
+        "SelectedDocumentRetainsUnicodePagesThroughBinaryState"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The package reader retains a localized Markdown source and image bytes and rejects filenames differing only in case. A binary round trip preserves Portuguese text on both pages of the selected document.",
+      "notEstablished": "The image fixture contains placeholder bytes. These tests do not cover the displayed panel, missing language fallback, live page progression or continuation of a capsule scene."
+    },
+    {
+      "id": "audit-levels-activation",
+      "receipt": "docs/parity/event-activation-validation.json",
+      "receiptSha256": "09B134A7DFB3E1A6B6C67CF64679830FAB68AED5BF37D4A709374B135D98DB3D",
+      "testSource": "XSharp.Tests/NativeEventActivationTests.cs",
+      "testSourceSha256": "41BAE4EA501DE4996F9609AFACBAFC5640F1C924AA5B4C596B782DF33FA2DA16",
+      "methods": [
+        "GunVoltActivatesOnTheEnteringColumnAndNotByElapsedTimeOrPlayerDistance",
+        "GunVoltUsesPlayerSideEvenWhenCameraCenterHasPassedThePlacement",
+        "GunVoltExistingSettingsControlDistanceRetirement",
+        "AclandaKeepsItsEventAfterDestructionButRearmsAfterDistanceRetirement"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Gun Volt stays dormant through repeated scans before the entering column. Tests check player-side gating, persistence and offscreen retirement. Aclanda returns to its placement after distance retirement and remains removed after a kill and camera reentry.",
+      "notEstablished": "Controlled placements do not audit every regenerated stage, package difference, graphics reference or original-game timing."
+    },
+    {
+      "id": "audit-levels-activation-host",
+      "receipt": "docs/parity/event-activation-validation.json",
+      "receiptSha256": "09B134A7DFB3E1A6B6C67CF64679830FAB68AED5BF37D4A709374B135D98DB3D",
+      "testSource": "tests/XSharp.LevelSmoke/NativeEventActivationSmoke.cs",
+      "testSourceSha256": "5EBBB022D34DD0740E7470254E60F9916EF4620603EEAF7D1EBD2BE1F26C9772",
+      "methods": [
+        "Run",
+        "VerifyMuted"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Crossing a GunVolt or Aclanda event column rearms an offscreen retirement at its home. After direct destruction and restore, the matching placement must remain absent from live and spawning actors. The host checks muted channels, sprite and sound cache counts and an empty runtime ROM path.",
+      "notEstablished": "One placement per packaged route. This scripted camera and direct removal check leaves combat damage and frame-by-frame playthrough timing open."
+    },
+    {
+      "id": "audit-levels-activation-dispatch",
+      "receipt": "docs/parity/event-activation-validation.json",
+      "receiptSha256": "09B134A7DFB3E1A6B6C67CF64679830FAB68AED5BF37D4A709374B135D98DB3D",
+      "testSource": "tools/validation/test_regression_runner.py",
+      "testSourceSha256": "20180CFC01CA33BB09F4ADF52771BB6AED04211F9B1FCDAB707ABDCECE3566C4",
+      "methods": [
+        "test_full_run_exercises_packaged_native_event_reentry_and_consumption"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "When the graphics host is present the full PowerShell dispatcher selects X1/00 and X2/02 and the associated asset package in both slot modes. The fixture verifies muted launch and isolation of inherited equipment settings.",
+      "notEstablished": "The test uses a stub process. The packaged runtime exercises the four actor checks separately."
+    },
+    {
+      "id": "audit-levels-landing",
+      "receipt": "docs/parity/iceless/landing-fix/validation.json",
+      "receiptSha256": "53F333666DEA2CDE3A3F5C135C2A5ADE645CCE8266BC4DF896F15E4A5AA918FC",
+      "testSource": "XSharp.Tests/X1IcelessLadderTests.cs",
+      "testSourceSha256": "2588D07D42A4B31969A70F5FE6B4829FC021C3DC6676A1084F17FC24468F21E0",
+      "methods": [
+        "X1StrictFallAndLandingPreserveTheOriginalFractionAndStoredSpeedUntilIdle"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The strict X1 probe starts from the captured frame 319 on the fixture terrain and checks both position and velocity components at subpixel precision and the landing flag on frames 320 through 348.",
+      "notEstablished": "The clip starts after the frame 319 platform displacement. It cannot verify that carry, earlier motion, camera position or actor state."
+    },
+    {
+      "id": "audit-levels-iceless-replay",
+      "receipt": "docs/parity/iceless/landing-fix/validation.json",
+      "receiptSha256": "53F333666DEA2CDE3A3F5C135C2A5ADE645CCE8266BC4DF896F15E4A5AA918FC",
+      "testSource": "tools/parity/run_x1_validated_replay.py",
+      "testSourceSha256": "381689E5D179B783A6D099F1D1B204291536404BD80CF158038792162821324F",
+      "methods": [
+        "verify_contract",
+        "main"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The external Iceless replay audits frame zero and all 418 input results, rejects cadence assistance and held updates, and checks Y, both stored velocities, their fractional residues, HP and RNG throughout. X and its residue are required through frame 318.",
+      "notEstablished": "The check permits later X differences and does not require a divergence at 319. Camera, full actor pools, animation and scene equivalence remain outside this replay contract."
+    },
+    {
+      "id": "audit-levels-motion-audit",
+      "receipt": "docs/parity/iceless/validation.json",
+      "receiptSha256": "87C2605A533F66D6689ADC13B9B73641B28C67FE8346029C630DF40F9013A00A",
+      "testSource": "tools/parity/test_audit_movie_motion.py",
+      "testSourceSha256": "F436669B148163D270A34853896F10D859AD7AEA277F35B63BF65C5E3799439C",
+      "methods": [
+        "test_excludes_the_aligned_initial_state_from_percentages",
+        "test_rejects_changed_reference_bytes",
+        "test_accepts_x1_capture_frame_count_with_verified_consecutive_zero_state",
+        "test_rejects_a_false_zero_delta",
+        "test_rejects_missing_input_result_frames",
+        "test_rejects_a_report_that_hides_low_fractional_velocity"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Synthetic motion audits exclude the aligned state from percentages, accept consecutive X1 captures, and reject a changed reference hash, a false zero delta, missing results and an unreported fractional velocity difference.",
+      "notEstablished": "These tests exercise the audit logic. They do not repeat the original capture, compare the two level revisions, measure native lag or verify the historical build."
+    },
+    {
+      "id": "audit-levels-iceless-cadence",
+      "receipt": "docs/parity/iceless/validation.json",
+      "receiptSha256": "87C2605A533F66D6689ADC13B9B73641B28C67FE8346029C630DF40F9013A00A",
+      "testSource": "tools/parity/test_run_x1_validated_replay.py",
+      "testSourceSha256": "DFB2AAAA0E44CF871FBEE50AEB0E0AAB0F0B57A1578AF5DE464A007F08AD9CCE",
+      "methods": [
+        "test_rng_health_and_source_assisted_holds_are_not_accepted",
+        "test_missing_input_result_is_rejected"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Synthetic Iceless comparison rows reject a report with cadence assistance enabled or one held update, an incomplete 418-result sequence and mismatched health or RNG.",
+      "notEstablished": "The test mutates report fields and synthetic rows. It does not independently measure lag or logic holds on the original console trace, or prove the reported map revision difference."
+    },
+    {
+      "id": "audit-sound-driver-timing",
+      "receipt": "docs/parity/native-music-driver-validation.json",
+      "receiptSha256": "C9FF0A6C4714E17B77CA3F99E8FEA28EC7369805FC2D869501A09F19EFE16BB6",
+      "testSource": "AudioExtractor.Tests/MusicSequenceTests.cs",
+      "testSourceSha256": "D1AB8EA232BBFC430F424999F3FDB22C422D68DB7C42C2B062BF407E8F0430E1",
+      "methods": [
+        "NativeGotoSeparatesIntroFromOneCycle",
+        "FiniteRepeatAndBreakDoNotBecomeInfiniteLoops",
+        "IndependentVoicesUseWholeCombinedCycle",
+        "ReservedReturningHandlersStillConsumeTheirPrefetchedOperand",
+        "ConcurrentTempoWritesFollowNativeChannelUpdateOrder"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Synthetic sequences distinguish intros and backward jumps from finite repeats, combine six- and nine-tick voices into one 18-tick cycle and check operand consumption. Simultaneous tempo writes must select header voice 7, value 256 and frame 3,072 at tick six.",
+      "notEstablished": "These examples do not repeat the 101-preset comparison, isolate the X1 preset 0x2F annotation change or establish shorter audible loops and exact DSP recurrence."
+    },
+    {
+      "id": "audit-sound-driver-cursors",
+      "receipt": "docs/parity/native-music-driver-validation.json",
+      "receiptSha256": "C9FF0A6C4714E17B77CA3F99E8FEA28EC7369805FC2D869501A09F19EFE16BB6",
+      "testSource": "AudioExtractor.Tests/NativeMusicLoopProbeTests.cs",
+      "testSourceSha256": "CF4292A319B9AF2D286CC43679D57121846E1439D05E3B2E2AE086F5DE674DDB",
+      "methods": [
+        "GotosRetainFrameIntervalsAndNativeChannelMappingWhileFiniteRepeatsAreExcluded",
+        "ForwardEdgesAndCursorsOutsideTheSequenceAreNotInventedLoops",
+        "BackwardTimeAndInvalidResourceImagesAreRejected"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Synthetic cursor observations check the channel-to-header mapping, jump address, frame intervals, volumes and destination cursors. The analysis excludes finite repeats, forward edges and out-of-sequence cursors and rejects backward time and invalid resource images.",
+      "notEstablished": "These checks do not replay the paired 5,500-frame X1 probes for presets 0x19, 0x27 and 0x2D or the 120-frame X2 and X3 initialization runs. They cannot establish stability of the recorded captures or loop coverage for those short runs."
+    },
+    {
+      "id": "audit-levels-penguin-fight",
+      "receipt": "docs/parity/penguin-fight/native/validation.json",
+      "receiptSha256": "EE3C88313350997213FB98B0179D95F5382776AD063398F467C6384EA3EEE95A",
+      "testSource": "tools/parity/audit_x1_penguin_fight.py",
+      "testSourceSha256": "15D42D0F2433E704E393DB7F3CE028CD782D081319D10664128E8FC783851014",
+      "methods": [
+        "verify",
+        "check_boss_update",
+        "check_reflections"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The muted, cadence-assisted comparison requires consecutive frames through chain input 6930, checks the foreground camera after shake, and compares fight motion, health, RNG and selected boss states and animation images. Three reflected dash-shot windows check contact coordinates, displacement and velocity. The audit requires 107 matching events each for mapped spawns, activations and retirements.",
+      "notEstablished": "The trace ends at teleport before the weapon demonstration. The audit requires assisted timing without pinning the receipt's 27 holds. Mapped lifecycle counts and selected image numbers do not prove complete entity state, autonomous slowdown or pixel equality."
+    },
+    {
+      "id": "audit-shots-burner",
+      "receipt": "docs/parity/weapon-gameplay-regressions/validation.json",
+      "receiptSha256": "969FD5ADDEBC8E79E095268F6C07EAF3CEE80B1B5978DCEAAD92F345F3847739",
+      "testSource": "tests/XSharp.LevelSmoke/SpeedBurnerSmoke.cs",
+      "testSourceSha256": "96DF027B0F77F7623F9A2FE72B8A5084DB6A5AE7E2EA1C18760835DE58CE85D7",
+      "methods": [
+        "Run"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The host checks selected palette identity and meter values, ordinary damage, ground flames and live trails, then compares 20 trail and 80 charged dash updates after save restoration and BK2 playback. It checks the aura sheet, dash termination and final horizontal speed.",
+      "notEstablished": "Water effects use a separate helper. This method does not compare rendered frames with an original recording or exercise UI key bindings."
+    },
+    {
+      "id": "audit-shots-chain",
+      "receipt": "docs/parity/weapon-gameplay-regressions/validation.json",
+      "receiptSha256": "969FD5ADDEBC8E79E095268F6C07EAF3CEE80B1B5978DCEAAD92F345F3847739",
+      "testSource": "tests/XSharp.LevelSmoke/StrikeChainSmoke.cs",
+      "testSourceSha256": "90FB0B77631830CB3E1E70CDD91ED5A319F0D164CFBCDCFEE9BF05209273F9B9",
+      "methods": [
+        "Run"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The host checks ordinary extension to nine links, complete retraction, target health and energy costs, and collection of an attached health pickup. It compares 40 charged updates after save restoration and BK2 playback.",
+      "notEstablished": "The checks do not establish every wall pull, native replay timing, UI bindings or complete rendered output."
+    },
+    {
+      "id": "audit-shots-glyph-host",
+      "receipt": "docs/parity/weapon-hud-icons/validation.json",
+      "receiptSha256": "DE8A24311C6B422D3E0C95F37CB3678E237CC8798892759D467E8CD5535A000F",
+      "testSource": "tests/XSharp.LevelSmoke/WeaponHudSmoke.cs",
+      "testSourceSha256": "579B28C1D3024578323B28BC6A05B8CC3BA6B51CCEB0D55F4140CE93CD5456AD",
+      "methods": [
+        "Run"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "All six selected weapons must resolve to distinct prepared frames with unshifted 12 by 11 bounds and a visible meter. Restoration must recover the selected frame by identity without changing sprite sheet or sound counts.",
+      "notEstablished": "The optional screenshots are saved without checking the 132 pixel colors at the reported window scale or comparing other backends."
+    },
+    {
+      "id": "audit-shots-glyphs",
+      "receipt": "docs/parity/weapon-hud-icons/validation.json",
+      "receiptSha256": "DE8A24311C6B422D3E0C95F37CB3678E237CC8798892759D467E8CD5535A000F",
+      "testSource": "tools/tests/test_weapon_hud_icons.py",
+      "testSourceSha256": "D3710E007B02327BBFB4CE15A390C061D8272AC728323D55E01B8B392B8FDC00",
+      "methods": [
+        "test_compact_symbols_match_the_original_gameplay_reference_pixels",
+        "test_committed_atlases_are_byte_identical_to_native_data_regeneration",
+        "test_different_game_cannot_be_used_as_the_source"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "For each game, the tests verify the reference image hash, core and 12 by 11 RGBA crop for meter-01. They compare regenerated atlas bytes, icon metadata, source identity and weapon ordering, and reject a mismatched game.",
+      "notEstablished": "One reference crop per game does not independently verify every symbol against a captured frame or its final position in the host."
+    },
+    {
+      "id": "audit-armor-x1-walkout",
+      "receipt": "docs/parity/x1-capsule-walkout-validation.json",
+      "receiptSha256": "9001E1D840FB454AADDAE372C32CEDB996B666237B885BA2F23E39075637AAF3",
+      "testSource": "XSharp.Tests/X1CapsuleAcquisitionSceneTests.cs",
+      "testSourceSha256": "D93D5DE0669B0E1E49867CE0FC55428F0A074187CF77B43F85694B8FCF2C9893",
+      "methods": [
+        "GroundedCapsuleHandoffDoesNotLandAgainOnTheFirstWalkingStep",
+        "X1CapsuleCelebrationHandsOffToIdleWithoutItsRetainedWalkingVelocity"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The X1 celebration holds the player still on its final update, then resets movement and clears velocity when returning control. A grounded strict X1 case clears shooting and checks that rightward input enters prewalking and reaches the expected speed without landing again.",
+      "notEstablished": "The tests isolate the handoff and the first two walking updates. They do not replay the recorded session, count displayed walking frames or validate a snapshot across builds."
+    },
+    {
+      "id": "audit-armor-x1-wait",
+      "receipt": "docs/parity/x1-capsule-walkout-validation.json",
+      "receiptSha256": "9001E1D840FB454AADDAE372C32CEDB996B666237B885BA2F23E39075637AAF3",
+      "testSource": "XSharp.Tests/X1CapsulePlayerTests.cs",
+      "testSourceSha256": "2A6DEE609AE848619874049D1390FDBEA4865F69E2CFDA3E80647C3C8E9C99D5",
+      "methods": [
+        "GroundBlinkUsesEveryRetainedFrameDurationBeforeLooping",
+        "AirWaitKeepsItsPoseAndDoesNotApplyX3TerminalClamping",
+        "WaitSnapshotsKeepAllGroundBlinkAndSupportTransitions",
+        "CelebrationAndCrystalUseOldNativeMarkersAndPreserveBinaryContinuation"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The X1 wait controller follows the recorded blink durations, retains the airborne pose and handles support changes. Restored controllers reproduce the wait steps and the celebration and crystal markers through completion.",
+      "notEstablished": "These are controller snapshots. The tests do not verify the full player scene, palette ownership, immunity restoration, RNG continuation or the walkout on a loaded map."
+    },
+    {
+      "id": "audit-armor-x1-atlas",
+      "receipt": "docs/parity/x1-capsule-world-validation.json",
+      "receiptSha256": "11D10C0F817972387490ECA03E567202593F2D322AF6AE0EB92693EBD8805DDC",
+      "testSource": "XSharp.Tests/X1CapsulePresentationTests.cs",
+      "testSourceSha256": "BCF17430EA18F276ECFFB241FC2BFBF718B7352C8BB077CD8301E941E67C19A8",
+      "methods": [
+        "NativeAtlasesHaveResolvedFramesWithinTheirPngAndPassPrecacheValidation"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "For the X1 body and hologram cases, the test checks assembly identifiers, 14 and 11 frames respectively, PNG bounds and empty missing tile lists. It also checks rejection of mismatched game metadata and unresolved tiles.",
+      "notEstablished": "Frame metadata and PNG dimensions do not establish pixel accuracy, repeatable extraction, runtime composition or display timing."
+    },
+    {
+      "id": "audit-armor-x1-world",
+      "receipt": "docs/parity/x1-capsule-world-validation.json",
+      "receiptSha256": "11D10C0F817972387490ECA03E567202593F2D322AF6AE0EB92693EBD8805DDC",
+      "testSource": "XSharp.Tests/X1CapsuleWorldTests.cs",
+      "testSourceSha256": "CEE3B5F7B9AB9B20EBFC0FB41B3C6D1BA45206B5EFE3EBC72325FF714D7F9656",
+      "methods": [
+        "SourceWorldRouteAndAcquisitionContinueAcrossJsonAndBinarySnapshots",
+        "EagleRisingHasNoDebrisAndOwnedOrdinaryCapsulesNeverInitialize",
+        "OpeningWaitsForCameraAndUsesOldTerminalMarkerBeforeCreatingNpc",
+        "InvalidRestoreIsRejectedWithoutReplacingLiveState"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Four X1 stages check capsule and camera coordinates, acquisition duration, single hologram, capture and completion requests, and despawn. The tests compare JSON and binary continuation, check the camera wait and owned reward removal, and reject invalid snapshots without replacing live state.",
+      "notEstablished": "The controller receives supplied contact, camera and terrain inputs. These checks do not run a placed capsule, apply the reward to a player or exercise the separate X3 host scene."
+    },
+    {
+      "id": "audit-levels-wall-stop",
+      "receipt": "docs/parity/x1-collision-regression/validation.json",
+      "receiptSha256": "FC65800E21288F3C65916DE5D8069356397DE708D1C2EF068F8677DFAFEC2CD0",
+      "testSource": "XSharp.Tests/X1WallStopRegressionTests.cs",
+      "testSourceSha256": "D1553BBFFECD4E6D591F2224721C6FE7EB46CCDE0BFB204D6135E0F45BE3C094",
+      "methods": [
+        "X1NativeWallContactStopsWalkingAndDashAnimation",
+        "GroundWallStopProfiles",
+        "GroundWallContactDoesNotLeaveLocomotionAnimationLooping"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Two independently initialized strict X1 clips check position, velocity, locomotion state and allowed animation names on frames 1 through 605 and 741 through 833. Twenty ground-wall cases combine five profiles, two directions and walking or dashing, requiring a grounded stop or post-dash after 20 updates.",
+      "notEstablished": "Only 698 input results are checked against the native fixture. The skipped interval, later frames, full-host damage at frame 3 and complete movie parity remain outside these terrain tests."
+    },
+    {
+      "id": "audit-armor-x1-charge-gate",
+      "receipt": "docs/parity/x1-unarmored-charge-particles-validation.json",
+      "receiptSha256": "B65D206513E882CCAF5DD88EAD171AF1FE03E03F8AC611E226343BA0BBBC30C5",
+      "testSource": "XSharp.Tests/NativeChargeParticleTests.cs",
+      "testSourceSha256": "66B85C2901C8030C8552B7E265B99CE708F9FBDBE4C2E5695C456A47D3304A7C",
+      "methods": [
+        "X1LongChargeUsesPinkOnlyForTheReadyArmUpgrade",
+        "X1ParticleSelectionMatchesTheOriginalArmGateForEveryCountdown"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The particle selector is compared with the retained instruction sequence at all 256 countdown values with and without the arm upgrade. Four 400-update charge cases check the final particle stage and the weapon request on release under both timing policies.",
+      "notEstablished": "The instruction check covers only the particle selection branch. It cannot establish projectile admission, display colors, rendered pixels or full armor behavior."
+    },
+    {
+      "id": "audit-armor-x1-charge-effect",
+      "receipt": "docs/parity/x1-unarmored-charge-particles-validation.json",
+      "receiptSha256": "B65D206513E882CCAF5DD88EAD171AF1FE03E03F8AC611E226343BA0BBBC30C5",
+      "testSource": "XSharp.Tests/PlayerX1ChargeParticleTests.cs",
+      "testSourceSha256": "4FA5AA2142D4555A31A4F0C30660D8619AA666408FE42CB4E0F571DC55352039",
+      "methods": [
+        "ActualX1ChargeEffectHonorsArmsAndTheSelectedClock"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "For x1 and x1-strict, 400 held updates check the active particle stage with and without X1 arms. The final stage is 2 without the upgrade and 3 with it. Release creates the expected charged projectile type.",
+      "notEstablished": "The test inspects effect state and projectile type. It does not exercise charge blocking by existing projectiles, rendering or the muted production host."
+    },
+    {
+      "id": "audit-armor-x2-acquisition",
+      "receipt": "docs/parity/x2-capsule-component-validation.json",
+      "receiptSha256": "7AF4938388041C43D5ED33043619C2542892B02C7257EA0D050E483ACA3A0E2B",
+      "testSource": "XSharp.Tests/X2CapsuleAcquisitionTests.cs",
+      "testSourceSha256": "73F79A7B15569FEED2D829F7B22369DAC0BFE08FE251A4B397473A78EA26584A",
+      "methods": [
+        "EveryUpdateMatchesTheActualSourceInstructionsIncludingPoolFailure",
+        "InvalidStagesAndSnapshotsCannotPartiallyReplaceState"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Across 40 combinations of stage, particle availability and overlay allocation, the test compares phase, timers, particles, pulse, palette and sound requests, overlay requests, allocation attempts, RNG calls and forced input edges with a bounded instruction model. It restores binary snapshots during each route and checks completion times. Invalid restores preserve the prior state.",
+      "notEstablished": "The model supplies external services. These comparisons do not execute native collision or player services, allocate from original pools, render overlays or play audio."
+    },
+    {
+      "id": "audit-armor-x2-world",
+      "receipt": "docs/parity/x2-capsule-component-validation.json",
+      "receiptSha256": "7AF4938388041C43D5ED33043619C2542892B02C7257EA0D050E483ACA3A0E2B",
+      "testSource": "XSharp.Tests/X2CapsuleWorldTests.cs",
+      "testSourceSha256": "188517C24BD9DE2B0191D5B22FFC397745714D58E035A1D5A4F94E25D5688F25",
+      "methods": [
+        "OrdinaryBodyRoutesRetainSourcePlacementAndNestedBinaryContinuation",
+        "RisingTestsMaterial33BeforeMovingAndRequestsShakeOnlyOnce",
+        "OwnedRewardsSuppressedContactsAndCameraWaitDoNotEnterAcquisition"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Four X2 routes check placement, rewards, camera targets, acquisition timing and continuation from both JSON and binary snapshots. The Legs route checks the initial camera minimum, one shake request and the final two-pixel rise. Other cases cover owned rewards, suppressed contacts and waiting for the camera.",
+      "notEstablished": "The controller takes supplied contacts and material values. The tests do not establish live level integration, dialogue and beam presentation or the separate Shoryuken sequence."
+    },
+    {
+      "id": "audit-shots-scroll",
+      "receipt": "docs/parity/x2-crystal-hunter/backend-validation.json",
+      "receiptSha256": "D12C4BF0049BAD2BB9A34BFC6D7F64942104FDAFD99CD2A84CC7A3F02B1093CB",
+      "testSource": "XSharp.Render.Tests/VerticalScrollTests.cs",
+      "testSourceSha256": "CEAF45BFF72296C89EE015D52D9EE703BB24C347DA8665506DF25451E0884424",
+      "methods": [
+        "NativeVerticalScrollMatchesEveryPixelAtIntegerAndFractionalScales"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Direct3D 11 and OpenGL cases compare every synthetic output pixel with the expected clamped source row at five distortion ages, three target heights and two viewport heights. They also verify that the input texture remains intact.",
+      "notEstablished": "The synthetic texture does not establish Direct3D 9 behavior, complete scene composition or original display timing."
+    },
+    {
+      "id": "audit-shots-scroll-host",
+      "receipt": "docs/parity/x2-crystal-hunter/backend-validation.json",
+      "receiptSha256": "D12C4BF0049BAD2BB9A34BFC6D7F64942104FDAFD99CD2A84CC7A3F02B1093CB",
+      "testSource": "tests/XSharp.LevelSmoke/VerticalScrollGpuSmoke.cs",
+      "testSourceSha256": "AC403B92B33B39404E7FDEB2E0766BED7ECE9D046EAE3A2FA52E54837D34062E",
+      "methods": [
+        "Verify",
+        "VerifyDx9",
+        "VerifySdl",
+        "ValidateRows"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The Direct3D 9 and SDL host paths draw a row-color ramp and check the center pixel of every output row. The checks cover a flat 224-row viewport and distortion after 64 updates at viewport heights of 224 and 280.",
+      "notEstablished": "Only one column is sampled. No assertion compares the complete historical screenshots, executable hashes or original display timing."
+    },
+    {
+      "id": "audit-shots-receivers",
+      "receipt": "docs/parity/x2-crystal-hunter/contact-validation.json",
+      "receiptSha256": "0496EE9DD2B596CB41B0F60E061DAF02A525127F937A7E32A33D7A74FC54CABB",
+      "testSource": "XSharp.Tests/CrystalHunterReceiverTests.cs",
+      "testSourceSha256": "E42F0687139A212074FE1B533A826C3799B2F24B019C8A2D93300EDF9880D45D",
+      "methods": [
+        "IncompatibleReceiverRejectsDamageAndCaptureInsideTheSharedDamageCallback",
+        "IgnoredContactDoesNotBypassTheReceiversAdmissionGateToReflectTheShot",
+        "ExplicitDamageOnlyWeaknessPassesTheReceiverGateWithoutOptingIntoCapture"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "For unreviewed and explicitly incompatible targets at 1 and 32 HP, the shared callback rejects damage and capture, reverses the shot and sets a 30-update cooldown. Ignored hits preserve travel and a damage-only receiver admits one point without capture.",
+      "notEstablished": "The damage-only fixture isolates admission. It does not establish a live boss response, compatible capture presentation or sound output."
+    },
+    {
+      "id": "audit-shots-frozen",
+      "receipt": "docs/parity/x2-crystal-hunter/contact-validation.json",
+      "receiptSha256": "0496EE9DD2B596CB41B0F60E061DAF02A525127F937A7E32A33D7A74FC54CABB",
+      "testSource": "tests/XSharp.LevelSmoke/CrystalHunterSmoke.cs",
+      "testSourceSha256": "89AC8FC91CA41EA29C5D777C8546F6C3FEB72AAAC9FA3E9206E86A55C8296807",
+      "methods": [
+        "Run"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The host checks a visible captive at 31 HP, its expected palette and absence of damage reactions. It checks that the animation, frame, palette, visibility and controller age remain fixed and that commands 0x20, 0x43 and 0x2C occur.",
+      "notEstablished": "The stand-in receiver leaves other enemies, the transient flash sequence, original frame comparisons and audio waveform fidelity unverified."
+    },
+    {
+      "id": "audit-shots-controller",
+      "receipt": "docs/parity/x2-crystal-hunter/host-validation.json",
+      "receiptSha256": "A9191E42C45E50DD46988456538AF88BE7A3E249A493AFC8BDC44819C79DAE9F",
+      "testSource": "XSharp.Tests/X2CrystalHunterTests.cs",
+      "testSourceSha256": "B2E596C2A7A59E95107F9BEF2F1A2B7B8758F85B1762C4F64CCE91ACD2EA25EF",
+      "methods": [
+        "CaptureSnapsIntegerCoordinatesAndBecomesASolidCrystalOnlyAfterTheFormingMarker",
+        "DashShatterEmitsItsRequestsOnceAndRetiresWithoutAnotherDamagePass",
+        "ChargedClockAdmitsExactlyHalfTheGameplayOpportunitiesAfterItsTransition"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The controller checks retention of the vertical subpixel fraction, solidity after 19 formation updates, a single explosion request followed by retirement, and 240 admitted updates in 480 opportunities after a 180-update transition.",
+      "notEstablished": "Synthetic terrain and clock inputs do not verify host collision integration, complete save states, native movie synchronization or archived binary identities."
+    },
+    {
+      "id": "audit-shots-host",
+      "receipt": "docs/parity/x2-crystal-hunter/host-validation.json",
+      "receiptSha256": "A9191E42C45E50DD46988456538AF88BE7A3E249A493AFC8BDC44819C79DAE9F",
+      "testSource": "tests/XSharp.LevelSmoke/CrystalHunterSmoke.cs",
+      "testSourceSha256": "89AC8FC91CA41EA29C5D777C8546F6C3FEB72AAAC9FA3E9206E86A55C8296807",
+      "methods": [
+        "Run"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The host requires capture, a solid platform, dash fragments and removal, then checks the charged effect admits eight updates in 16 opportunities and ends. It compares 40-step save and BK2 traces for the frozen and slowed states, cache counts and eight muted channels.",
+      "notEstablished": "The host uses a fixture target. Matching internal traces do not establish native movie equivalence, historical screenshot identity or the original DLL and sound file hashes."
+    },
+    {
+      "id": "audit-shots-warp",
+      "receipt": "docs/parity/x2-crystal-hunter/warp-validation.json",
+      "receiptSha256": "1946047F068239B86616D35623F3ADCEA022B65D089CE78F9356FE7A2385BD1C",
+      "testSource": "XSharp.Tests/X2CrystalHunterWarpTests.cs",
+      "testSourceSha256": "11E09E6FD323B60978A0F0DAAEC3B093E8ADA490FAD3DB83A39DC475B28BE3EE",
+      "methods": [
+        "Both224WordBuffersMatchEveryNativeTransitionBuild",
+        "SaveStateRetainsBothBuffersAndTheAlternatingPublicationPhase",
+        "NativeOffsetShapeIsIndependentOfCameraOriginAndUsesAnInwardWave"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The tests compare both buffer digests, clocks, parity, activity and remaining duration against all 180 fixture rows. They compare both buffers for 110 steps after restoration and verify signed offsets at two camera origins.",
+      "notEstablished": "These checks cover the buffer builder and serialization. Original display publication latency, sprite scheduling and rendered gameplay frames remain unverified."
+    },
+    {
+      "id": "audit-shots-warp-host",
+      "receipt": "docs/parity/x2-crystal-hunter/warp-validation.json",
+      "receiptSha256": "1946047F068239B86616D35623F3ADCEA022B65D089CE78F9356FE7A2385BD1C",
+      "testSource": "tests/XSharp.LevelSmoke/CrystalHunterSmoke.cs",
+      "testSourceSha256": "89AC8FC91CA41EA29C5D777C8546F6C3FEB72AAAC9FA3E9206E86A55C8296807",
+      "methods": [
+        "Run"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Sixteen right-input ticks must leave player and camera origins fixed during distortion. Both distortion buffers, parity, remaining duration and player motion enter the 40-step traces compared after host restoration and BK2 playback.",
+      "notEstablished": "The host compares its own continuations. It does not reproduce all native video opportunities or compare every pixel of the historical Direct3D 9 capture."
+    },
+    {
+      "id": "audit-projectiles-burner-water",
+      "receipt": "docs/parity/x2-speed-burner/host-validation.json",
+      "receiptSha256": "C97950DA34E5D38ED77703F0B49188052DF699A1F19B4061EDE555FED5A35F6F",
+      "testSource": "XSharp.Tests/X2SpeedBurnerWaterTests.cs",
+      "testSourceSha256": "CF752B79ADAEC99D1F7EA9C946BABB84A5F969FD3AA49CCE27406C79A194082D",
+      "methods": [
+        "RecordedNativePlumesAndVaporMatchEveryAdmittedCoordinateVelocityQueueAndImage"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The recorded water fixture checks its X2 ROM identifier, 60 plume updates and 400 vapor records for position, velocity, image and survival. Plume checks also cover draw queue and emission on every fourth frame.",
+      "notEstablished": "The fixture supplies owner motion and timing. It does not verify water detection on an imported stage, host slot exhaustion, scatter RNG or the full firing sequence."
+    },
+    {
+      "id": "audit-projectiles-burner-host",
+      "receipt": "docs/parity/x2-speed-burner/host-validation.json",
+      "receiptSha256": "C97950DA34E5D38ED77703F0B49188052DF699A1F19B4061EDE555FED5A35F6F",
+      "testSource": "tests/XSharp.LevelSmoke/SpeedBurnerSmoke.cs",
+      "testSourceSha256": "96DF027B0F77F7623F9A2FE72B8A5084DB6A5AE7E2EA1C18760835DE58CE85D7",
+      "methods": [
+        "Run"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The Speed Burner host scenario checks ordinary shot cost, travel, ground flames, target damage, charged aura sheet, energy and dash termination. It compares 20 trail updates and 80 charged updates after both save restoration and BK2 replay, including RNG and motion.",
+      "notEstablished": "Requires the LevelSmoke host. These continuations compare XSharp with itself and do not establish the original dry trail sample count, natural water conditions or rendered parity."
+    },
+    {
+      "id": "audit-projectiles-wheel-slopes",
+      "receipt": "docs/parity/x2-spin-wheel/breakable-validation.json",
+      "receiptSha256": "9D313F455D58A8DF09E3F2572830667DCBF82C75FE3FAF8D8F4EFAC4BD4D7E07",
+      "testSource": "XSharp.Tests/SpinWheelSlopeIntegrationTests.cs",
+      "testSourceSha256": "21550C0B8D6D27EC1FF3A3D2C6AA5C2D4BCFF647FB40CF21AFE947D54AD7A146",
+      "methods": [
+        "SpinWheelGroundContactDoesNotTreatTheSlopeFootBandAsAWall",
+        "NativeSpinWheelTraversesAnEntireContinuousRampInBothDirections"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Across 24 isolated slope cases, the production terrain adapter reports floor contact, movement in the requested direction and no false wall. Eight continuous ramp cases check rolling, traversal and avoidance of the stall phase before the endpoint.",
+      "notEstablished": "The synthetic ramps do not establish exact original scratch coordinates, per-update trajectories, block destruction or imported stage coverage."
+    },
+    {
+      "id": "audit-projectiles-wheel-blocks",
+      "receipt": "docs/parity/x2-spin-wheel/breakable-validation.json",
+      "receiptSha256": "9D313F455D58A8DF09E3F2572830667DCBF82C75FE3FAF8D8F4EFAC4BD4D7E07",
+      "testSource": "tests/XSharp.LevelSmoke/BreakableSmoke.cs",
+      "testSourceSha256": "3DB02CCBBC0318172BAFE5DBA083DE63B01F06051899588BF3724F461BAC544C",
+      "methods": [
+        "Run"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The host checks three stage 3 blocks, weapon restrictions, proximity activation, initial solidity and Buster rejection. An 80-update drill trace compares map IDs, health and wheel state across a save restore. The last block stays intact until a charged fragment clears it.",
+      "notEstablished": "This scenario isolates three receivers and removes nearby enemies. It does not verify all imported receiver families, project regeneration, debris allocation or original slot timing."
+    },
+    {
+      "id": "audit-projectiles-wheel-damage",
+      "receipt": "docs/parity/x2-spin-wheel/validation.json",
+      "receiptSha256": "1B2990A21805A743268987DFE7239DB1117CBFB0E3C021DE5D4E8A20510D4A23",
+      "testSource": "XSharp.Tests/SpinWheelDamageTests.cs",
+      "testSourceSha256": "273D4AFB407865C6620778861931BBF0C48CF601486770FF338DB355A23FE6FE",
+      "methods": [
+        "SpinWheelUsesTheReviewedNativeReceiverDamageColumn"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Four damage resolver cases require ordinary and charged values of 5 and 10 for DiskBoy08 and 25 and 50 for the stationary Cannon Driver fixture when the fallback damage is 2.",
+      "notEstablished": "Direct resolver calls do not cover collision admission, hit timing, changing enemy forms, other receivers or destruction effects."
+    },
+    {
+      "id": "audit-projectiles-wheel-host",
+      "receipt": "docs/parity/x2-spin-wheel/validation.json",
+      "receiptSha256": "1B2990A21805A743268987DFE7239DB1117CBFB0E3C021DE5D4E8A20510D4A23",
+      "testSource": "tests/XSharp.LevelSmoke/SpinWheelSmoke.cs",
+      "testSourceSha256": "0E58A03DC704E461C0916EAB54FB46F5A2839E0ED4C606F4C7B11DDDCB00C40A",
+      "methods": [
+        "Run"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The host checks ordinary rolling and dust, damage to a stationary receiver, energy debits, a charged parent and eight fragments. It compares 32-update save and BK2 traces including RNG, player motion, energy and wheel controller states, and checks four cue requests and muted output.",
+      "notEstablished": "Running both slot configurations requires separate host invocations. The trace does not establish native terrain timing, extraction repeatability, pixel output or a complete original movie match."
+    },
+    {
+      "id": "audit-projectiles-chain-motion",
+      "receipt": "docs/parity/x2-strike-chain/host-validation.json",
+      "receiptSha256": "2F3CD9DADFDC253F33EEED9FDD003D2AECE706B05D620171F6A02249FFC1790D",
+      "testSource": "XSharp.Tests/X2StrikeChainTests.cs",
+      "testSourceSha256": "756C8F4FCA3059A74DC9A869FC38E5F5A2E6BE1A3143219CE244CB2BA4C2B643",
+      "methods": [
+        "RangeHasSeparateNativeTimersAndSignedSpeeds",
+        "HorizontalWallLatchesAndPullsThePlayerWithoutReplacingItsAction",
+        "ExcludedNativeMaterialsDoNotBecomeAnchors",
+        "VerticalContactRetractsInsteadOfPulling"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The controller tests compare charged and ordinary tip positions and signed return velocities in both directions. They check wall latch phase and image, horizontal player displacement, stationary hook, blocked pull termination, two excluded materials and vertical retraction.",
+      "notEstablished": "The test world supplies contact and material flags. Live terrain sampling, player gun placement, rendered links and scene-level slot timing remain unverified."
+    },
+    {
+      "id": "audit-projectiles-chain-host",
+      "receipt": "docs/parity/x2-strike-chain/host-validation.json",
+      "receiptSha256": "2F3CD9DADFDC253F33EEED9FDD003D2AECE706B05D620171F6A02249FFC1790D",
+      "testSource": "tests/XSharp.LevelSmoke/StrikeChainSmoke.cs",
+      "testSourceSha256": "90FB0B77631830CB3E1E70CDD91ED5A319F0D164CFBCDCFEE9BF05209273F9B9",
+      "methods": [
+        "Run"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The host checks nine rope links, extension and cleanup, ordinary contact damage and energy debits, and carrying and collecting a health drop. It compares 40 charged updates after save restoration and BK2 replay including hook state, segment positions and frames, energy and RNG.",
+      "notEstablished": "Requires the host scenario. These checks do not compare an original movie, independently establish both slot configurations or verify all terrain and muzzle placements."
+    },
+    {
+      "id": "audit-projectiles-fang-clock",
+      "receipt": "docs/parity/x3-tornado-fang/host-validation.json",
+      "receiptSha256": "166F35375B9D095F30AE6A75DB0982AC6CA7D1A48622E8E7A581921563771741",
+      "testSource": "XSharp.Tests/X3TornadoFangTests.cs",
+      "testSourceSha256": "3C94C227CFF3019D53B0F816ABF8A6B6FA22D8C32C68B891700E2CACA03F32D1",
+      "methods": [
+        "ChargedHoldFollowsGunChangesGraphicsEveryOtherUpdateAndRequestsTheFullChargedPrice",
+        "X3DrillLifetimeChecksReleaseBeforeDebitAndMissingGunAfterDebit",
+        "EveryChargedNativePoseAndGraphicsPhaseHasItsOwnAtlasCell"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Across 130 held updates the controller follows the gun, advances four graphics phases every other update and requests 768 energy units every 64 updates. Boundary cases distinguish release before billing from a missing gun after billing. Twelve image selectors across four phases map to 48 atlas cells.",
+      "notEstablished": "The supplied gun positions and atlas indices do not verify rendered graphics, wall-slide integration, actor allocation or a complete original-game comparison."
+    },
+    {
+      "id": "audit-projectiles-fang-host",
+      "receipt": "docs/parity/x3-tornado-fang/host-validation.json",
+      "receiptSha256": "166F35375B9D095F30AE6A75DB0982AC6CA7D1A48622E8E7A581921563771741",
+      "testSource": "tests/XSharp.LevelSmoke/TornadoFangSmoke.cs",
+      "testSourceSha256": "AD46673965600198D58BA1E7930505D6C3EE73B9ED6D504ED0A5A11D7CA03610",
+      "methods": [
+        "Run"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The host checks the first drill, a two-child split volley billed once, target damage, visible debris, held deployment and the first 768-unit sustain debit at update 64. It compares 40 ordinary updates across saves and BK2 replay and 40 held updates across save restoration, then checks retirement after release or depleted energy.",
+      "notEstablished": "The held drill has no BK2 comparison here. A stationary target does not establish native receiver cooldowns, destructible map behavior, original scene parity or X1 asset isolation."
+    },
+    {
+      "id": "audit-armor-capture",
+      "receipt": "docs/player-capture-validation.json",
+      "receiptSha256": "24FACEE87A65087D77AFD1845FBF9BB3EDBB7951359C19B319D91DD6910DD86B",
+      "testSource": "XSharp.Tests/PlayerCaptureTests.cs",
+      "testSourceSha256": "4B4819FAF2567386CD7ED2783C3182637DF214DF8D15D49C90BC9B46DA38CFDD",
+      "methods": [
+        "CaptureKeepsPhysicalInputButSuppressesPlayerMotionAndOtherCollisionControllers",
+        "OnlyTheCurrentCaptorCanRepositionOrReleaseAndReleaseRestoresPriorFlagsAndVelocity",
+        "OwnerRemovalAndDebugNoClipCannotLeaveThePlayerHeldOrHidden",
+        "ANewSpawnAndDeathReleaseCapturedOwnership",
+        "CaptureOwnershipDoesNotConsumeRandomnessOrAllocateGameplayEntities",
+        "CaptorMayEnableTheExistingSpecialWeaponControllerWithoutUnlockingMovement"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The captured player retains input while movement and collision checks are suppressed. Tests check owner-only control, restoration of flags and velocity, cleanup on owner removal, no-clip, respawn and death, and optional special weapon use with energy debit. The RNG seed and entity count stay unchanged across capture and release.",
+      "notEstablished": "These tests use a legacy player probe. The receipt separately records pause and full engine restore checks across three profiles. The unit cases do not exercise a native captor, historical demo compatibility or complete actor behavior."
+    },
+    {
+      "id": "audit-armor-buster-profiles",
+      "receipt": "docs/player-profiles-validation.json",
+      "receiptSha256": "05DA777935EAB10AAD36DE0582FEB02FECE3637BF41B61CC12635BCE06D5954E",
+      "testSource": "XSharp.Tests/BusterProfileTests.cs",
+      "testSourceSha256": "ED7ED4995AFA1A7F1D1C3AF221B775B712D51836BEC83845E1606699F704FBA6",
+      "methods": [
+        "ProfilesAreDistinctDescendantsAndRoundTripWithoutDevices",
+        "LegacySerializedCallbackSignaturesRemainResolvable",
+        "CustomConfigurationIsImmutableAndRejectsInvalidParameters",
+        "BusterSpawnsWithSelectedArtDamageAndSourceSoundWithoutABoss",
+        "BusterSelectionCannotLoadAnotherBankDuringGameplay"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Custom and built-in buster profiles round trip through binary serialization. Tests resolve seven legacy callback signatures, reject invalid settings and prevent switching banks after precaching. Three shot types across four profiles check animation selection, initial damage and sound requests.",
+      "notEstablished": "Requested commands and animation names do not verify audible output or rendered frames. Profile and callback serialization do not prove full session compatibility or the mixed-stage host runs."
+    },
+    {
+      "id": "audit-armor-player-profiles",
+      "receipt": "docs/player-profiles-validation.json",
+      "receiptSha256": "05DA777935EAB10AAD36DE0582FEB02FECE3637BF41B61CC12635BCE06D5954E",
+      "testSource": "XSharp.Tests/PlayerProfileTests.cs",
+      "testSourceSha256": "20ABDDDFA668166DD7B79AC52A5B42C692C1819A6409ED25D62D6D710657B76E",
+      "methods": [
+        "ProfileBindingsApplyBundleBeforeOverridesAndKeepTheirLaunchAliases",
+        "BundleSelectsMatchingPhysicsBusterAudioAndRoundTripsItsData",
+        "RestoringPlayerBundleRetainsIndependentHostMenuUntilItsOwnEnvelopeIsRead",
+        "CustomBundleRetainsHostPhysicsUnlessItExplicitlySuppliesOne"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The built-in X1, strict X1, X2 and X3 bundles select matching physics, buster, audio and menu settings and survive binary serialization. Tests check launch overrides, preservation of an independent menu during restore and custom physics inheritance.",
+      "notEstablished": "These tests use a mock engine. They do not verify the production rendering and audio paths, equipment menu interactions, energy refill continuation or source-specific player art."
+    },
+    {
+      "id": "audit-config-data",
+      "receipt": "docs/profile-asset-assemblies-validation.json",
+      "receiptSha256": "4B8D728717AACE3A50AF3A800024CFB1822C3F58FFEC095FFCF7ECDD1A0F55BB",
+      "testSource": "XSharp.Audio.Tests/AssemblyAssetPackageTests.cs",
+      "testSourceSha256": "84723C7E39E16D7FD6E5C3A99BF869640A47E5593791692A75CAE4ADB8DCF0BF",
+      "methods": [
+        "AssemblyPackagesContainOnlyDataAndCanSupplyAnyProfileResource",
+        "DataPackagesCanCustomizeCombatCollectionAndPhysicsIndependently",
+        "EquipmentBundleValidatesControllerBindingsBeforeApplyingAnySettings"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The fixture assembly has no gameplay types or XSharp references. Tests cover resource lookup, invalid paths, combat and collection cues, raw fixed-point physics overrides and failure before applying an unbound equipment bundle.",
+      "notEstablished": "These fixture checks do not establish resource counts or source byte hashes for every distributed assembly, original recording parity or output device behavior."
+    },
+    {
+      "id": "audit-signals-script-errors",
+      "receipt": "docs/script-error-context-validation.json",
+      "receiptSha256": "326F1551287157079181B7A9B03C1B4890E848B1BD2A8B39D9605E8EA237B978",
+      "testSource": "XSharp.Tests/ScriptErrorContextTests.cs",
+      "testSourceSha256": "67D2128D3B8932542E6AEFC6839F077C3734296EC2515E7023B7B4E197CAF90F",
+      "methods": [
+        "ScriptErrorAndDisableOutputsKeepTheInputOrScheduledActivator",
+        "AutonomousThinkFailureDoesNotInheritThePriorSuccessfulScheduledCall"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Direct and scheduled Lua failures with and without entity and I/O restore disable the scope and report one error across repeated ticks. Both outputs pass the original activator. The error callback sees the initiating caller and the receiver sees the script as caller. Autonomous Think inherits no prior activator.",
+      "notEstablished": "A nonempty outer context after failure, every asynchronous callback type or full-engine save and movie restoration."
+    },
+    {
+      "id": "audit-signals-script-session",
+      "receipt": "docs/scripting-validation.json",
+      "receiptSha256": "392DFD11A185D5BE2177FEB1E0F095825FB1C52CE8810C5F771E75EA5D88BFC5",
+      "testSource": "XSharp.Scripting.Tests/ScriptSessionTests.cs",
+      "testSourceSha256": "B00E45FE5280296B4621A8B71F273CBA55CBAED7977304592D51EED2AC6EF237",
+      "methods": [
+        "SnapshotRestoresGlobalsClosuresCyclicTablesAliasesAndHostResponsesWithoutRepeatingEffects",
+        "ApiErrorsAreReplayedWithoutCallingTheHostAgain",
+        "TwoScopesAndTwoLanguagesCoexistWithoutSharingState",
+        "SnapshotsRejectAdapterChangesAndDivergentApiTrace"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Session restore preserves cyclic table identity and the next closure result without repeating host writes or RNG calls. Failed API calls stay faulted without a second effect. Independent Lua and counter adapters keep separate state. Changed compatibility IDs and altered API traces are rejected.",
+      "notEstablished": "Additional production language backends, bounded snapshot growth or engine-level scheduling."
+    },
+    {
+      "id": "audit-signals-script-host",
+      "receipt": "docs/scripting-validation.json",
+      "receiptSha256": "392DFD11A185D5BE2177FEB1E0F095825FB1C52CE8810C5F771E75EA5D88BFC5",
+      "testSource": "tests/XSharp.LevelSmoke/ScriptingSmoke.cs",
+      "testSourceSha256": "7A96578428B1E51D16ADC5F888A3991819D37DF1E6A5BD4879FCC1E81BB5D262",
+      "methods": [
+        "Run"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The host compares 30 frames after full save restoration and 35 during BK2 playback, tracking script results, pose, pending calls and RNG. It checks effect counts and eight muted channels. With the optional emitter it also checks playback, gain and restored channel ownership.",
+      "notEstablished": "Audible output, arbitrary script histories or the presence of optional package entities in every run."
+    },
+    {
+      "id": "audit-shots-hud-cache",
+      "receipt": "docs/weapon-hud-icons-validation.json",
+      "receiptSha256": "310D0334CA57C22015DA866A055F943377D76C33273FAB80BDBE276FB9DECAA1",
+      "testSource": "XSharp.Tests/WeaponHudIconTests.cs",
+      "testSourceSha256": "F0338DA45224FE99B209F1C4D89F15D24B6B60B308E69FEF4C17C9761BB97421",
+      "methods": [
+        "WeaponHudUsesDistinctPrecachedNativeFramesAndCustomOverrideWithoutRuntimeAssetAccess",
+        "EverySourceGameHasAnIndependentValidatedIconCatalog",
+        "CustomWeaponsCanDeclareAnIconAndRejectEmptyAssetNames"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Tests check catalog counts of 9, 11 and 10, reject duplicate IDs, wrong games and blank custom paths, and verify a custom frame, distinct wheel and chain references, null lookups and stable texture load counts through repeated selections.",
+      "notEstablished": "The mocked texture loader leaves visible fallback lettering, icon pixels, six-weapon rendering and save restoration unverified."
+    },
+    {
+      "id": "audit-shots-hud-host",
+      "receipt": "docs/weapon-hud-icons-validation.json",
+      "receiptSha256": "310D0334CA57C22015DA866A055F943377D76C33273FAB80BDBE276FB9DECAA1",
+      "testSource": "tests/XSharp.LevelSmoke/WeaponHudSmoke.cs",
+      "testSourceSha256": "579B28C1D3024578323B28BC6A05B8CC3BA6B51CCEB0D55F4140CE93CD5456AD",
+      "methods": [
+        "Run"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The host selects six weapons, requires six distinct prepared icons and a visible energy meter, then switches away and restores the previous selection and cached frame reference. Sprite sheet and sound cache counts must stay unchanged.",
+      "notEstablished": "Prepared frame identity and meter visibility do not verify the final symbol pixels, fallback lettering, historical equipment-menu data or playback on additional renderers."
     }
   ],
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings"
