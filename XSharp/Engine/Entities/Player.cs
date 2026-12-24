@@ -658,8 +658,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     // standalone victory pose (for example in a capsule) does not start it.
     internal bool TeleportSequenceActive => teleporting || Teleporting;
 
-    // X1 takes over walking to the center before the teleport sequence.
-    internal bool StageExitActive => X1VictoryActive || TeleportSequenceActive;
+    // Strict X1 walks to center. Other profiles wait for their own
+    // departure callback. An unrelated input lock can still use triggers.
+    internal bool StageExitActive => X1VictoryActive || TeleportSequenceActive ||
+        Engine?.DelayedAction is { } action && ReferenceEquals(action.Target, this) && action == DepartAfterVictory;
+
+    internal void DepartAfterVictory() => StartTeleporting(true);
 
     public bool VictoryPosing => state == PlayerState.VICTORY;
 

@@ -4916,7 +4916,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         killer.InputLocked = true;
         killer.FaceToScreenCenter();
         PlayVictorySound();
-        DoDelayedAction((int) (6.5 * 60), () => killer.StartTeleporting(true));
+        DoDelayedAction((int) (6.5 * 60), killer.DepartAfterVictory);
     }
 
     public EntityReference<CameraLockTrigger> AddCameraLockTrigger(Box boundingBox, IEnumerable<Vector> extensions)

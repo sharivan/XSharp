@@ -59,6 +59,30 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Theory]
+    [InlineData("x1")]
+    [InlineData("x1-strict")]
+    [InlineData("x2")]
+    [InlineData("x3")]
+    public void TriggerDepartureRejectsWarpAfterBossDefeatBeforeTeleportStarts(string profile)
+    {
+        var player = PrepareDepartureContact(profile);
+        var field = OutputEntity<TriggerTeleport>("warp");
+        field.Hitbox = new Box(64, 64, 64, 64);
+        field.Destination = new Vector(210, 110);
+        var origin = player.Origin;
+
+        DefeatBoss(player);
+        Assert.True(player.InputLocked);
+        Assert.False(player.TeleportSequenceActive);
+        field.PreThink();
+        field.DoFrame();
+        field.PostThink();
+
+        Assert.Equal(origin, player.Origin);
+        Assert.Equal(0u, field.Triggers);
+    }
+
+    [Theory]
     [InlineData("x1-strict", false, false, false)]
     [InlineData("x2", true, false, false)]
     [InlineData("x3", null, false, false)]
