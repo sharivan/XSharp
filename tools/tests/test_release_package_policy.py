@@ -206,6 +206,9 @@ class ReleasePackagePolicyTests(unittest.TestCase):
         self.write(self.ost)
         for track in ("19 - Boss Intro.mp3", "20 - Boss Battle.mp3", "21 - Boss Defeated.mp3"):
             self.write(self.ost.parent / track)
+        self.write(self.demo / "Assets/Sounds/Native/README.md")
+        self.write(self.demo / "Assets/Sounds/X1/Boss Explosion.wav")
+        self.write(self.sandbox / "Assets/Sounds/OST/X1/05 - Sigma Intro 1.mp3")
         catalog = json.dumps({"levels": [{"asset": "X1/00.xlevel"}]})
         for root in (self.levels, self.sandbox / "Assets/Levels"):
             self.write(root / "catalog.json", catalog)
@@ -241,6 +244,27 @@ class ReleasePackagePolicyTests(unittest.TestCase):
         result = self.run_policy()
         self.assertNotEqual(0, result.returncode)
         self.assertIn("Unused Demo OST", result.stderr)
+
+    def test_demo_rejects_extra_ost_files_regardless_of_format(self):
+        for name in ("unused.flac", "unused.wav", "backup/track.bin"):
+            with self.subTest(name=name):
+                path = self.ost.parent / name
+                self.write(path)
+                try:
+                    self.rejected("Unused Demo OST")
+                finally:
+                    path.unlink()
+
+    def test_demo_rejects_loose_music_outside_ost(self):
+        for relative in ("Assets/Sounds/NativeMusicMp3/cache/X1/Music/unused.mp3",
+                         "Assets/Sounds/X1/unused.flac", "backup/extra.MP3", "backup/stage.wav"):
+            with self.subTest(relative=relative):
+                path = self.demo / relative
+                self.write(path)
+                try:
+                    self.rejected("Unused Demo OST")
+                finally:
+                    path.unlink()
 
     def test_demo_requires_the_native_sdl_library(self):
         (self.demo / "SDL2.dll").unlink()
