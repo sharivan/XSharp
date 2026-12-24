@@ -323,7 +323,11 @@ foreground palette to follow the countdown tint.
 
 Run `python tools/levels/regenerate_levels.py` to regenerate packages and
 editable projects. The selector labels come from `tools/levels/native-levels.json`.
-The script verifies the normalized variant data before publishing. The
+The script verifies the normalized variant data before publishing.
+The common export preflight checks every referenced pixel against its
+primary palette. It also checks each layer against its inventory palette
+in every resource snapshot, using the indices already baked into that
+snapshot's atlas. A partial bank is valid when all referenced colors fit. The
 managed tests compare changed cells, both routes, saved references,
 original graphics bytes, lift contact and state transitions. The Windows
 selector smoke covers F8 loading with the installed packages.

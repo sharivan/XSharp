@@ -288,16 +288,6 @@ internal sealed class JsonLevelLoader
             _ = checkpointSource.ForResources(state);
 
         PrepareSnapshotAtlases();
-        if (paletteWeapon == null)
-            return;
-
-        // ApplyGraphics binds both inventory palettes for every distinct snapshot.
-        foreach (var snapshot in snapshotAtlases.Keys)
-        {
-            var names = snapshot.Resources("palettes").Select(p => p.GetProperty("name").GetString()).ToHashSet(StringComparer.Ordinal);
-            if (!names.Contains(alternateForeground) || !names.Contains(alternateBackground))
-                throw new System.IO.InvalidDataException("Missing inventory palette in resource snapshot.");
-        }
     }
 
     // Scene geometry is built once. The visible state of map zero can change
@@ -326,7 +316,26 @@ internal sealed class JsonLevelLoader
                 if (set[name].MapCount != geometry.MapCount || !set[name].MapOffsets.SequenceEqual(geometry.MapOffsets))
                     throw new System.IO.InvalidDataException($"Resource snapshot changes tilemap ranges in {name}.");
         }
+        if (paletteWeapon != null)
+            foreach (var (snapshot, layers) in sets)
+            {
+                var sizes = snapshot.Resources("palettes").ToDictionary(p => p.GetProperty("name").GetString(),
+                    p => p.GetProperty("colors").GetArrayLength(), StringComparer.Ordinal);
+                ValidateInventoryPalette(layers, "ForegroundLayout", alternateForeground, sizes);
+                ValidateInventoryPalette(layers, "BackgroundLayout", alternateBackground, sizes);
+            }
         snapshotAtlases = sets;
+    }
+
+    private static void ValidateInventoryPalette(Dictionary<string, LevelAtlas> layers, string layout, string palette,
+        Dictionary<string, int> sizes)
+    {
+        if (!sizes.TryGetValue(palette, out int count))
+            throw new System.IO.InvalidDataException("Missing inventory palette in resource snapshot.");
+        // Switching palettes preserves the indices already baked into this layer.
+        if (count < 256 && layers.TryGetValue(layout, out var atlas) &&
+            atlas.Pixels.AsSpan().ContainsAnyInRange((byte) count, byte.MaxValue))
+            throw new System.IO.InvalidDataException($"Inventory palette '{palette}' lacks colors required by {layout}.");
     }
 
     // Level selection can change while the current terrain is still live.
@@ -487,8 +496,8 @@ internal sealed class JsonLevelLoader
                 }).ToArray();
                 if (paletteWeapon != null)
                 {
-                    if (!colors.TryGetValue(alternateForeground, out var front) || !colors.TryGetValue(alternateBackground, out var back))
-                        throw new System.IO.InvalidDataException("Missing inventory palette in resource snapshot.");
+                    var front = colors[alternateForeground];
+                    var back = colors[alternateBackground];
                     alternateGraphics.Add(layers, layers.Select(layer => layer.Name switch
                     {
                         "ForegroundLayout" => layer with { Palette = PreparePalette(engine, front) },

@@ -241,6 +241,78 @@ public class LevelPackageTests
         Assert.Throws<InvalidDataException>(() => LevelPackage.Read(stream).ValidateForRuntime());
     }
 
+    [Theory]
+    [InlineData(1, 31)]
+    [InlineData(268435456, 32)]
+    public void ChecksEveryReferencedColorBeforeBuildingPrimaryGraphics(int bank, int count)
+    {
+        var fixture = Fixture();
+        fixture["tilemaps/test.json"]["maps"]![0]!["cells"]![1]![1]!["palette"] = bank;
+        var colors = fixture["palettes/test.json"]["colors"]!.AsArray();
+        while (colors.Count > count) colors.RemoveAt(colors.Count - 1);
+        using var stream = Archive(fixture);
+        Assert.Throws<InvalidDataException>(() => LevelPackage.Read(stream));
+
+        // Keeping indices 0 through 14 makes the final partial bank valid.
+        fixture["tilemaps/test.json"]["maps"]![0]!["cells"]![1]![1]!["palette"] = 1;
+        foreach (var row in fixture["tilesets/test.json"]["tiles"]![0]!["data"]!.AsArray())
+            for (int i = 0; i < row!.AsArray().Count; i++)
+                if (row[i]!.GetValue<int>() == 15) row[i] = 14;
+        using var valid = Archive(fixture);
+        LevelPackage.Read(valid).ValidateForRuntime();
+    }
+
+    [Theory]
+    [InlineData("foreground", false, 16)]
+    [InlineData("background", true, 31)]
+    public void RuntimePreflightChecksInventoryPaletteIndicesInEverySnapshot(string layer, bool snapshot, int shortSize)
+    {
+        var fixture = Fixture();
+        var layouts = fixture["layouts/layouts.json"].AsArray();
+        var background = layouts[0]!.DeepClone();
+        background["name"] = "BackgroundLayout";
+        layouts.Add(background);
+        fixture["layouts/palette-variant.json"] = JsonNode.Parse("""
+            {"weapon":"example","foreground":"test","background":"test"}
+            """)!;
+        fixture["layouts/palette-variant.json"][layer] = "alternate";
+        const string path = "resources/snapshots/next.xlevel";
+        const string palette = "palettes/alternate.json";
+        fixture[palette] = fixture["palettes/test.json"].DeepClone();
+        fixture[palette]["name"] = "alternate";
+        if (snapshot)
+            fixture["resources/index.json"] = new JsonArray(new JsonObject { ["palette"] = 1, ["path"] = path });
+        var alternate = snapshot ? fixture[palette].DeepClone() : fixture[palette];
+
+        LevelPackage ReadVariant()
+        {
+            using var stream = Archive(fixture);
+            if (snapshot)
+            {
+                using var nested = Archive(new() { [palette] = alternate });
+                using var archive = new ZipArchive(stream, ZipArchiveMode.Update, leaveOpen: true);
+                using var target = archive.CreateEntry(path).Open();
+                nested.CopyTo(target);
+            }
+            stream.Position = 0;
+            return LevelPackage.Read(stream);
+        }
+
+        // Bank 1 uses indices 16 through 31, including the very last color.
+        ReadVariant().ValidateForRuntime();
+        var colors = alternate["colors"]!.AsArray();
+        while (colors.Count > shortSize)
+            colors.RemoveAt(colors.Count - 1);
+        var invalid = ReadVariant();
+        Assert.Throws<InvalidDataException>(invalid.ValidateForRuntime);
+
+        // A shorter palette is sufficient when the atlas only uses bank 0.
+        foreach (var row in fixture["tilemaps/test.json"]["maps"]![0]!["cells"]!.AsArray())
+            foreach (var cell in row!.AsArray())
+                cell!["palette"] = 0;
+        ReadVariant().ValidateForRuntime();
+    }
+
     [Fact]
     public void ParsesArchiveInAnyEntryOrderAndKeepsInputOpen()
     {

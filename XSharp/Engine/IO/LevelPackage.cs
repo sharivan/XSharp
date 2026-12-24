@@ -380,19 +380,28 @@ public sealed class LevelPackage
             }
         }
 
-        foreach (var tileset in tilesets.Values)
+        // A partial final bank is valid when every referenced pixel fits.
+        // Cache the peak index while validating each tile, once per tileset.
+        var highestIndices = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+        foreach (var (name, tileset) in tilesets)
         {
             Require(palettes.ContainsKey(tileset.GetProperty("palette").GetString()), "Tileset references an unknown palette.");
-            foreach (var tile in IdArray(tileset.GetProperty("tiles")))
-                foreach (var pixel in Matrix(tile.GetProperty("data"), Consts.TILE_SIZE, Consts.TILE_SIZE))
+            var tiles = IdArray(tileset.GetProperty("tiles"));
+            var indices = new byte[tiles.Length];
+            for (int tile = 0; tile < tiles.Length; tile++)
+                foreach (var pixel in Matrix(tiles[tile].GetProperty("data"), Consts.TILE_SIZE, Consts.TILE_SIZE))
+                {
                     Require(pixel.TryGetByte(out byte index) && index < 16, "Tiles must contain 4-bit indexed pixels.");
+                    if (index > indices[tile]) indices[tile] = index;
+                }
+            highestIndices.Add(name, indices);
         }
 
         foreach (var tilemap in tilemaps.Values)
         {
             string tilesetName = tilemap.GetProperty("tileset").GetString();
             Require(tilesets.TryGetValue(tilesetName, out var tileset), "Tilemap references an unknown tileset.");
-            int tileCount = tileset.GetProperty("tiles").GetArrayLength();
+            var indices = highestIndices[tilesetName];
             int paletteSize = palettes[tileset.GetProperty("palette").GetString()].GetProperty("colors").GetArrayLength();
             foreach (var map in IdArray(tilemap.GetProperty("maps")))
             {
@@ -403,8 +412,9 @@ public sealed class LevelPackage
                 {
                     int tile = cell.GetProperty("tile").GetInt32();
                     int palette = cell.GetProperty("palette").GetInt32();
-                    Require(tile >= -1 && tile < tileCount, "Invalid tile reference.");
-                    Require(palette >= 0 && palette * 16 < paletteSize, "Invalid palette bank.");
+                    Require(tile >= -1 && tile < indices.Length, "Invalid tile reference.");
+                    Require(palette is >= 0 and < 16 && palette * 16 + (tile < 0 ? 0 : indices[tile]) < paletteSize,
+                        "Invalid palette bank.");
                     cell.GetProperty("flipped").GetBoolean();
                     cell.GetProperty("mirrored").GetBoolean();
                     cell.GetProperty("upLayer").GetBoolean();
