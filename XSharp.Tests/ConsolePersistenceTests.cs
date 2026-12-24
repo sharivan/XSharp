@@ -162,7 +162,8 @@ public partial class LadderGapPhysicsTests
 
     [Theory]
     [InlineData(ArmorParts.Legs)] [InlineData(ArmorParts.Arms)] [InlineData(ArmorParts.Body)] [InlineData(ArmorParts.Helmet)]
-    public void ExplicitConsoleRemovalClearsOnlyThatSlotsProgressWhileSnapshotAndOrdinaryUnequipPreserveIt(ArmorParts slot)
+    [InlineData(ArmorParts.Legs, "toggle player_armor_legs x3:enhanced none")]
+    public void ExplicitConsoleRemovalClearsOnlyThatSlotsProgressWhileSnapshotAndOrdinaryUnequipPreserveIt(ArmorParts slot, string? removal = null)
     {
         var game = new LevelTestGameManager(new LevelDefinition("stage", () => new MemoryStream()));
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(engine, game);
@@ -172,7 +173,7 @@ public partial class LadderGapPhysicsTests
         string state = console.CaptureState();
         engine.EquipArmor(slot, null); console.RestoreState(state);
         Assert.True(game.OwnsArmorUpgrade(OriginalGame.X3, slot, true));
-        Execute(console, "sv_cheats 1; set player_armor_" + slot.ToString().ToLowerInvariant() + " none");
+        Execute(console, "sv_cheats 1; " + (removal ?? "set player_armor_" + slot.ToString().ToLowerInvariant() + " none"));
         Assert.False(game.OwnsArmorUpgrade(OriginalGame.X3, slot)); Assert.False(game.OwnsArmorUpgrade(OriginalGame.X3, slot, true));
         Assert.Contains("unrelated-heart", game.Context.CollectedItems);
         game.RestoreState(game.CaptureState());

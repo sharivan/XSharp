@@ -493,6 +493,7 @@ public abstract partial class BaseEngine
     {
         var args = CommandParser.Parse(command).Single();
         string name = args[0].Equals("set", StringComparison.OrdinalIgnoreCase) && args.Count >= 3 ||
+            args[0].Equals("toggle", StringComparison.OrdinalIgnoreCase) && args.Count >= 2 ||
             args[0].Equals("cvar_reset", StringComparison.OrdinalIgnoreCase) && args.Count == 2 ? args[1] :
             args.Count >= 2 ? args[0] : "";
         const string prefix = "player_armor_";
