@@ -8,11 +8,13 @@ from collections import Counter
 import hashlib
 import importlib.util
 import io
+from itertools import zip_longest
 import json
 import os
 from pathlib import Path
 import subprocess
 import tempfile
+from uuid import UUID
 import zipfile
 import generated_sources
 from palette_programs import validate_palette_programs
@@ -165,83 +167,122 @@ def validate_marker_order(native, entities, game, stage):
                          f"expected {expected[row:row+1]}, got {actual[row:row+1]}")
 
 
-def output_bindings(entities):
-    # ProjectCompiler assigns editor IDs and writes EntityOutput defaults.
-    # Compare the original owner, target, script scope and ordered connections.
-    defaults = dict(parameter="", delay=0, once=False, maxFireCount=None, overrideParameter=False)
-    targets = {o["target"] for e in entities for o in e.get("Outputs", [])}
-    bindings = {}
-    for index, entity in enumerate(entities):
-        name, props = entity["ClassName"], entity["Properties"]
-        outputs = entity.get("Outputs", [])
-        target = props.get("targetname")
-        if not outputs and name != "logic_script" and target not in targets:
-            continue
-        bounds = props.get("boundingBox") or props.get("boudingBox") or props
-        origin = bounds.get("origin", {})
-        point = tuple(float(origin.get(axis, 0)) for axis in "xy")
-        scope = {k: v for k, v in props.items() if k != "origin"} if name == "logic_script" else None
-        bindings[index] = (name, target, point, scope, [defaults | o for o in outputs])
-    return bindings
+def same_json(left, right):
+    # Python equates false with 0 and true with 1. Runtime keyvalues do not.
+    if isinstance(left, bool) or isinstance(right, bool):
+        return left is right
+    if isinstance(left, dict):
+        return (isinstance(right, dict) and left.keys() == right.keys()
+                and all(same_json(value, right[key]) for key, value in left.items()))
+    if isinstance(left, list):
+        return (isinstance(right, list) and len(left) == len(right)
+                and all(same_json(a, b) for a, b in zip(left, right)))
+    return left == right
 
 
-def controller_bindings(entities):
+def runtime_properties(entity):
     # ProjectCompiler materializes a missing anchor as (0,0) and writes numeric
-    # coordinates instead of fixed-point strings. Compare the effective anchor,
-    # including the historical spelling of the camera trigger's box.
-    result = {}
-    for index, entity in enumerate(entities):
-        name = entity["ClassName"]
-        if name != "boss_door" and not name.startswith(("trigger_", "env_", "logic_")):
-            continue
-        props = dict(entity["Properties"])
-        box = props.pop("boundingBox", None) or props.pop("boudingBox", None)
-        anchor = dict(box) if box is not None else props
-        origin = anchor.pop("origin", {"x": 0, "y": 0})
-        point = tuple(float(origin[axis]) for axis in "xy")
-        if box is not None:
-            props["boundingBox"] = anchor
-        result[index] = name, point, props
-    return result
+    # coordinates instead of fixed-point strings. Normalize only that anchor.
+    props = dict(entity["Properties"])
+    if "boudingBox" in props and "boundingBox" not in props:
+        props["boundingBox"] = props.pop("boudingBox")
+    anchor = props
+    if isinstance(props.get("boundingBox"), dict):
+        anchor = props["boundingBox"] = dict(props["boundingBox"])
+    origin = dict(anchor.get("origin") or {})
+    for axis in "xy":
+        value = origin.setdefault(axis, 0)
+        if isinstance(value, str):
+            origin[axis] = float(value)
+    anchor["origin"] = origin
+    return props
+
+
+def read_guid(value, label):
+    try:
+        return UUID(str(value))
+    except ValueError:
+        raise ValueError(f"{label}: invalid GUID {value!r}") from None
+
+
+def runtime_outputs(entity, label):
+    # EntityOutput fills omitted defaults and serializes its Guid in D format.
+    defaults = dict(parameter="", delay=0, once=False, maxFireCount=None, overrideParameter=False)
+    return [defaults | output | {"id": read_guid(output.get("id"), f"{label} output {index}")}
+            for index, output in enumerate(entity.get("Outputs", []))]
+
+
+def validate_entity_roundtrip(original, rebuilt, identity):
+    # Compare every row, including coincident actors and receivers selected by
+    # GUID, wildcard or class. A targetname lookup cannot cover those bindings.
+    for row, (before, after) in enumerate(zip_longest(original, rebuilt)):
+        name = (before or after)["ClassName"]
+        label = f"{identity} editable project changed {name} at entity {row}"
+        if before is None or after is None:
+            raise ValueError(f"{label}: expected {len(original)} entities, got {len(rebuilt)}")
+        if name != after["ClassName"]:
+            raise ValueError(f"{label}: class changed to {after['ClassName']}")
+        if before.get("EditorClassName", name) != after.get("EditorClassName", name):
+            raise ValueError(f"{label}: editor alias changed from {before.get('EditorClassName', name)} "
+                             f"to {after.get('EditorClassName', name)}")
+        # Import may assign a new ID only to a placement without one.
+        if before.get("EditorId") and read_guid(before["EditorId"], label + " EditorId") != read_guid(
+                after.get("EditorId"), label + " EditorId"):
+            raise ValueError(f"{label}: EditorId changed")
+        if not same_json(runtime_outputs(before, label), runtime_outputs(after, label)):
+            raise ValueError(f"{label}: ordered output bindings changed")
+        expected, actual = runtime_properties(before), runtime_properties(after)
+        if not same_json(expected, actual):
+            scope = "script output scope" if name == "logic_script" else "properties"
+            raise ValueError(f"{label}: {scope} expected {expected}, got {actual}")
+
+
+def same_snapshot(before, after):
+    # write_package normalizes inner ZIP order, compression and timestamps.
+    if before == after:
+        return True
+    with zipfile.ZipFile(io.BytesIO(before)) as left, zipfile.ZipFile(io.BytesIO(after)) as right:
+        return (sorted(left.namelist()) == sorted(right.namelist())
+                and all(left.read(path) == right.read(path) for path in left.namelist()))
 
 
 def validate_editable_roundtrip(entries, compiled, identity):
     files = set(compiled.namelist())
-    # LevelEntityLoader pairs placements with native rows. For example, a
-    # checkpoint's axis and direction only exist in the event's high bits.
-    native = "events/native.json"
-    if native in entries or native in files:
-        if native not in entries or native not in files or json.loads(entries[native]) != json.loads(compiled.read(native)):
-            raise ValueError(f"{identity} editable project changed {native}")
     if "level.json" in entries:
-        # LevelPackage.NativeControllersEnabled defaults to true when omitted.
-        enabled = json.loads(entries["level.json"]).get("nativeControllers", True)
-        if "level.json" not in files or json.loads(compiled.read("level.json")).get("nativeControllers", True) is not enabled:
-            raise ValueError(f"{identity} editable project changed nativeControllers")
+        if "level.json" not in files:
+            raise ValueError(f"{identity} editable project dropped level.json")
+        expected, actual = json.loads(entries["level.json"]), json.loads(compiled.read("level.json"))
+        for metadata in (expected, actual):
+            metadata.pop("name", None)
+            metadata.pop("authoring", None)
+            metadata.setdefault("nativeControllers", True)
+        for key in sorted(expected.keys() | actual.keys()):
+            if key not in expected or key not in actual or not same_json(expected[key], actual[key]):
+                raise ValueError(f"{identity} editable project changed level.json field {key}")
+    # Checkpoints and native events carry selectors and activation bits that
+    # are not recoverable from the corresponding entity keyvalues.
+    checkpoints = "checkpoints/checkpoints.json"
+    if not same_json(json.loads(entries.get(checkpoints, "[]")),
+                     json.loads(compiled.read(checkpoints)) if checkpoints in files else []):
+        raise ValueError(f"{identity} editable project changed {checkpoints}")
+    bindings = {"events/native.json", "events/vile-alive.json", "resources/index.json",
+                "layouts/variants.json", "layouts/palette-variant.json"}
+    if identity == "X3/11" and "events/vile-alive.json" not in entries:
+        raise ValueError(f"{identity} missing Doppler II event source")
     for path in sorted(set(entries) | files):
         if path.startswith("scripts/") and (
                 path not in files or path not in entries or entries[path] != compiled.read(path)):
             raise ValueError(f"{identity} editable project changed script asset {path}")
-        if path.startswith("animations/") and (
-                path not in files or path not in entries or json.loads(entries[path]) != json.loads(compiled.read(path))):
-            raise ValueError(f"{identity} editable project changed animation asset {path}")
-    if identity == "X3/11":
-        route = "events/vile-alive.json"
-        if route not in files or json.loads(entries[route]) != json.loads(compiled.read(route)):
-            raise ValueError("Doppler II event source changed during editable roundtrip")
+        if (path in bindings or path.startswith("animations/")) and (
+                path not in files or path not in entries or not same_json(json.loads(entries[path]), json.loads(compiled.read(path)))):
+            raise ValueError(f"{identity} editable project changed {path}")
+        if path.startswith("resources/") and path.endswith(".xlevel") and (
+                path not in files or path not in entries or not same_snapshot(entries[path], compiled.read(path))):
+            raise ValueError(f"{identity} editable project changed resource snapshot {path}")
     path = "entities/entities.json"
-    original, rebuilt = json.loads(entries[path]), json.loads(compiled.read(path))
-    expected, actual = output_bindings(original), output_bindings(rebuilt)
-    for row in sorted(expected.keys() | actual.keys()):
-        if expected.get(row) != actual.get(row):
-            raise ValueError(f"{identity} editable project changed output bindings at entity {row}: "
-                             f"expected {expected.get(row)}, got {actual.get(row)}")
-    expected, actual = controller_bindings(original), controller_bindings(rebuilt)
-    for row in sorted(expected.keys() | actual.keys()):
-        if expected.get(row) != actual.get(row):
-            name = (expected.get(row) or actual[row])[0]
-            raise ValueError(f"{identity} editable project changed {name} at entity {row}: "
-                             f"expected {expected.get(row)}, got {actual.get(row)}")
+    if path not in entries or path not in files:
+        raise ValueError(f"{identity} editable project missing {path}")
+    validate_entity_roundtrip(json.loads(entries[path]), json.loads(compiled.read(path)), identity)
 
 
 def validate_identity(entries, game, stage):
