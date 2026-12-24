@@ -474,11 +474,20 @@ jobs:
                 }
               } else {
                 # The archive includes the entire output, including hidden files and stale caches.
-                # Only declared tracks and the loose X1 WAV effects belong in the Demo.
+                # The project also lists unused WAVs. Only accept the X1 effects
+                # explicitly marked for copying, including escaped MSBuild names.
+                $engineProject = Join-Path $env:GITHUB_WORKSPACE 'XSharp/XSharp.csproj'
+                [xml]$project = Get-Content -LiteralPath $engineProject -Raw
+                $demoEffects = foreach ($item in $project.SelectNodes('/Project/ItemGroup/Content[@Include]')) {
+                  if ($item.CopyToOutputDirectory -notin 'PreserveNewest', 'Always', 'IfDifferent') { continue }
+                  $effect = [Uri]::UnescapeDataString($item.Include).Replace('\', '/')
+                  if ($effect -match '^Assets/Sounds/X1/[^/]+\.wav$') { $effect }
+                }
+                if (!$demoEffects) { throw "No X1 effects declared in $engineProject" }
                 $audioExtensions = '.mp3', '.flac', '.wav', '.ogg', '.opus', '.m4a', '.aac', '.wma', '.aif', '.aiff'
                 foreach ($file in Get-ChildItem -LiteralPath $output -File -Recurse -Force) {
                   $relative = [IO.Path]::GetRelativePath($output, $file.FullName).Replace('\', '/')
-                  if ($relative -in $package.RequiredAssets -or $relative -match '^Assets/Sounds/X1/[^/]+\.wav$') { continue }
+                  if ($relative -in $package.RequiredAssets -or $relative -in $demoEffects) { continue }
                   if ($relative -like "Assets/Sounds/Native/$game/Music/*") {
                     throw "Unused native music must not be included in the $name release: $relative"
                   }

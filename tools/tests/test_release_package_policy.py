@@ -208,6 +208,7 @@ class ReleasePackagePolicyTests(unittest.TestCase):
             self.write(self.ost.parent / track)
         self.write(self.demo / "Assets/Sounds/Native/README.md")
         self.write(self.demo / "Assets/Sounds/X1/Boss Explosion.wav")
+        self.write(self.demo / "Assets/Sounds/X1/56 - MMX - Enemy Die (1).wav")
         self.write(self.sandbox / "Assets/Sounds/OST/X1/05 - Sigma Intro 1.mp3")
         catalog = json.dumps({"levels": [{"asset": "X1/00.xlevel"}]})
         for root in (self.levels, self.sandbox / "Assets/Levels"):
@@ -225,7 +226,8 @@ class ReleasePackagePolicyTests(unittest.TestCase):
         prefix = "function 7z { $global:LASTEXITCODE = 0; Write-Output 'archive-check' }\n"
         script.write_text(prefix + pack_script(text or WORKFLOW.read_text(encoding="utf-8")), encoding="utf-8")
         return subprocess.run(["pwsh", "-NoProfile", "-File", str(script)], cwd=self.root,
-            env={**os.environ, "DEMO_OUTPUT_PATH": str(self.demo), "SANDBOX_OUTPUT_PATH": str(self.sandbox),
+            env={**os.environ, "GITHUB_WORKSPACE": str(REPO),
+                 "DEMO_OUTPUT_PATH": str(self.demo), "SANDBOX_OUTPUT_PATH": str(self.sandbox),
                  "SANDBOX_LEVELS_PATH": str(self.levels), "RELEASE_TAG": "fixture"},
             capture_output=True, text=True)
 
@@ -265,6 +267,14 @@ class ReleasePackagePolicyTests(unittest.TestCase):
                     self.rejected("Unused Demo OST")
                 finally:
                     path.unlink()
+
+    def test_demo_rejects_undeclared_x1_wav(self):
+        self.write(self.demo / "Assets/Sounds/X1/undeclared-stage.wav")
+        self.rejected("Unused Demo OST")
+
+    def test_demo_rejects_wav_listed_without_copy_metadata(self):
+        self.write(self.demo / "Assets/Sounds/X1/54 - MMX - Eagle's Tornado.wav")
+        self.rejected("Unused Demo OST")
 
     def test_demo_requires_the_native_sdl_library(self):
         (self.demo / "SDL2.dll").unlink()
