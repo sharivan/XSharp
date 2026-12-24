@@ -5,6 +5,7 @@ using XSharp.Engine.Games;
 using XSharp.Engine.IO;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Levels;
+using XSharp.Engine.Stages;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
 
@@ -89,6 +90,101 @@ public partial class CommonEnemyIntegrationTests
         TickPalette(held);
         Assert.Equal(rebind ? original : later, palette.Pixels[1]);
         Assert.Equal(5, held.Remaining);
+    }
+
+    [Fact]
+    public void PrivateMenuPaletteRestoresStoppedAnimationBeforeTheFirstTickWithoutChangingGameplayColors()
+    {
+        PrepareEventSpawning();
+        Target().Origin = (3000, 200);
+        using var front = new AnimationPalette("front");
+        using var back = new AnimationPalette("back");
+        engine.ForegroundPalette = front;
+        engine.BackgroundPalette = back;
+        var frontColor = new XSharp.Graphics.Color(19, 93, 57, 255);
+        var backColor = new XSharp.Graphics.Color(81, 43, 219, 255);
+        front.Pixels[1] = frontColor;
+        back.Pixels[1] = backColor;
+
+        var menu = engine.Stage.CreateLayout("settings");
+        menu.Active = true;
+        using var original = new AnimationPalette("settings-private");
+        Assert.IsType<InterfaceTileLayout>(menu.Tiles).PreparedPalette = original;
+        var controller = StagePalette();
+        menu.Attach(controller);
+        TickPalette(controller);
+        controller.Disable();
+        var held = original.GetColor(1);
+        var remaining = controller.Remaining;
+        Assert.NotEqual(default, held);
+        Assert.Equal(frontColor, front.GetColor(1));
+        Assert.Equal(backColor, back.GetColor(1));
+        var layouts = JsonSerializer.Serialize(engine.Stage.Capture());
+        var palettes = LevelPaletteSnapshot.Read(LevelPaletteSnapshot.Capture(engine).Serialize());
+
+        // A loading callback recreates the static grid and its base palette.
+        // The stopped controller cannot supply the previous colors on a later tick.
+        engine.Stage.Clear();
+        var restoredMenu = engine.Stage.CreateLayout("settings");
+        using var restored = new AnimationPalette("settings-private");
+        Assert.IsType<InterfaceTileLayout>(restoredMenu.Tiles).PreparedPalette = restored;
+        engine.Stage.Restore(JsonSerializer.Deserialize<Stage.Snapshot>(layouts)!);
+        palettes.Apply(engine);
+
+        Assert.Same(controller, Assert.Single(restoredMenu.Entities));
+        Assert.False(controller.Enabled);
+        Assert.Equal(remaining, controller.Remaining);
+        Assert.Same(front, engine.ForegroundPalette);
+        Assert.Same(back, engine.BackgroundPalette);
+        Assert.Equal(frontColor, front.GetColor(1));
+        Assert.Equal(backColor, back.GetColor(1));
+        Assert.Equal(held, restored.GetColor(1));
+    }
+
+    [Fact]
+    public void MenuOnlySnapshotKeepsSharedPrivateColorsAndDoesNotReplayAHeldWriter()
+    {
+        PrepareEventSpawning();
+        Target().Origin = (3000, 200);
+        engine.ForegroundPalette = engine.BackgroundPalette = null;
+        var first = engine.Stage.CreateLayout("settings");
+        var second = engine.Stage.CreateLayout("preview");
+        first.Active = second.Active = true;
+        using var shared = new AnimationPalette("shared");
+        Assert.IsType<InterfaceTileLayout>(first.Tiles).PreparedPalette = shared;
+        Assert.IsType<InterfaceTileLayout>(second.Tiles).PreparedPalette = shared;
+        var held = StagePalette();
+        held.AffectForeground = false;
+        first.Attach(held);
+        TickPalette(held);
+        var later = new XSharp.Graphics.Color(9, 64, 193, 255);
+        shared.Pixels[1] = later;
+        var saved = LevelPaletteSnapshot.Capture(engine);
+        Assert.NotNull(saved);
+        Array.Clear(shared.Pixels);
+        int revision = shared.LevelColorRevision;
+        LevelPaletteSnapshot.Read(saved.Serialize()).Apply(engine);
+        Assert.Equal(revision + 1, shared.LevelColorRevision);
+        Assert.Equal(later, shared.GetColor(1));
+        TickPalette(held);
+        Assert.Equal(later, shared.GetColor(1));
+    }
+
+    [Fact]
+    public void PrivateMenuPaletteCannotRestoreOverABorrowedGameplayBank()
+    {
+        using var front = new AnimationPalette("common");
+        using var local = new AnimationPalette("common");
+        engine.ForegroundPalette = front;
+        var grid = Assert.IsType<InterfaceTileLayout>(engine.Stage.CreateLayout("options").Tiles);
+        grid.PreparedPalette = local;
+        var saved = LevelPaletteSnapshot.Capture(engine);
+        var untouched = new XSharp.Graphics.Color(34, 17, 91, 255);
+        front.Pixels[1] = untouched;
+        grid.ResourceSource = InterfaceTileResources.GameplayForeground;
+        Assert.Throws<InvalidDataException>(() => saved.Apply(engine));
+        Assert.Equal(untouched, front.GetColor(1));
+        Assert.Equal(0, front.LevelColorRevision);
     }
 
     [Fact]

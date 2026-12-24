@@ -42,6 +42,7 @@ public abstract partial class BaseEngine
     }
     internal void ForgetHUDLayout(XSharp.Engine.Entities.Entity entity) => liveStage?.ForgetEntity(entity);
     public Stage Stage => liveStage ??= new Stage(this);
+    internal IEnumerable<MenuLayout> MenuLayouts => liveStage?.Layouts.OfType<MenuLayout>() ?? [];
     private MenuLayout renderingMenuLayout;
     internal float AnimationDrawScale => renderingMenuLayout?.ToScreen(0, 0, 1, 1).Width ?? (float) DrawScale;
     private readonly Dictionary<string, ITexture> menuImages = new(StringComparer.Ordinal);

@@ -59,7 +59,13 @@ existing gameplay clock.
 
 Snapshots retain menu entity state through the existing entity serializer and
 append a stage-layout extension for clocks, input edges, layer visibility,
-activity, local delayed outputs and local map replacements. Static tile grids,
+activity, local delayed outputs and local map replacements. The palette snapshot
+also stores the current colors of each private menu palette, even after the
+last animation stops. A shared bank is restored once. A grid that borrows
+a gameplay palette follows its source and cannot overwrite it during restore.
+Older snapshots can omit the menu banks.
+
+Static tile grids,
 custom layers and their assets must be declared again by the level's loading
 callback, just like gameplay content. No fields were added to existing `Entity`,
 `Sprite` or gameplay HUD serialized state.

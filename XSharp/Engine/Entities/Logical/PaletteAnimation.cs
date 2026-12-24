@@ -233,7 +233,7 @@ public sealed class PaletteAnimation : LogicalEntity
 
     internal void BindRestoredPalette(Palette palette, bool background)
     {
-        if (background || Engine.ForegroundPalette == Engine.BackgroundPalette)
+        if (background || Engine.ForegroundPalette == Engine.BackgroundPalette || Engine.EntityLayout(this) != null)
         {
             lastBackground = palette;
             backgroundRevision = palette.LevelColorRevision;
@@ -250,13 +250,7 @@ public sealed class PaletteAnimation : LogicalEntity
         var foreground = Engine.ForegroundPalette;
         var background = Engine.BackgroundPalette;
         if (Engine.EntityLayout(this) is { } layout)
-        {
-            // The interface grid may borrow a gameplay palette for rendering.
-            // Only a private palette may be animated on the menu clock.
-            var local = layout.Tiles.Palette;
-            if (ReferenceEquals(local, foreground) || ReferenceEquals(local, background)) local = null;
-            foreground = background = local;
-        }
+            foreground = background = layout.AnimationPalette;
         if (AffectForeground && (changed || foreground != lastForeground || foregroundRevision != foreground?.LevelColorRevision))
             Apply(foreground);
         if (AffectBackground && (!AffectForeground || background != foreground) &&

@@ -22,6 +22,17 @@ public sealed class MenuLayout : StageLayout
     internal IReadOnlyList<Entity> ContactCandidates => contactCandidates ?? Entities;
     internal void InvalidateContactCandidates() => contactCandidates = null;
 
+    // A borrowed gameplay bank is read-only on the menu clock.
+    internal Palette AnimationPalette
+    {
+        get
+        {
+            var palette = Tiles.Palette;
+            return ReferenceEquals(palette, engine.ForegroundPalette) || ReferenceEquals(palette, engine.BackgroundPalette)
+                ? null : palette;
+        }
+    }
+
     public long Frame { get; private set; }
     public EntityOutputSystem Outputs { get; }
     public RNG Random { get; } = new();
