@@ -17,6 +17,7 @@ X3_PALETTE = ("Catfish Stage (heart tank)", "Catfish Stage (climbing to body arm
               "Catfish Stage (neons to heart tank)", "Tornado Fang")
 X3_MOVIES = X3_PALETTE + ("Frost Shield", "Catfish Stage (begin)")
 PENGUIN_BEGIN = "Penguin Stage (begin)"
+X1_WALL_MOVIE = "X Physics Collision Regresion in XSharp"
 
 # Use the unmodified focused entry point. Inspect paths in the test process
 # and again in its PowerShell caller, including when dotnet reports failure.
@@ -28,6 +29,7 @@ function Get-MoviePaths {
         common = $env:XSHARP_TEST_MOVIES
         corpus = $env:XSHARP_TEST_BIZHAWK_MOVIES
         penguin = $env:XSHARP_TEST_PENGUIN_BEGIN
+        wall = $env:XSHARP_TEST_X1_WALL_MOVIE
         floor = $env:XSHARP_TEST_X1_FALLING_FLOOR_VIDEO
         jamminger = $env:XSHARP_TEST_X1_JAMMINGER_VIDEO
         moth = $env:XSHARP_TEST_X2_OPENINGS
@@ -143,6 +145,7 @@ class MovieRegressionRunnerTests(unittest.TestCase):
             return tuple(Path(observed[k]).resolve() if observed[k] else None for k in keys)
         self.capture_paths = paths("floor", "jamminger", "moth", "catfish")
         self.strict_corpus, = paths("corpus")
+        self.wall_movie, = paths("wall")
         common, penguin = paths("common", "penguin")
         return self.strict_corpus or common, penguin
 
@@ -199,6 +202,35 @@ class MovieRegressionRunnerTests(unittest.TestCase):
     def test_focused_movie_empty_folder_leaves_both_paths_unset(self):
         self.default.mkdir(parents=True)
         self.assertEqual(self.focused_paths(), (None, None))
+
+    def test_focused_wall_movie_uses_default_bizhawk_folder(self):
+        folder = self.movies(self.default, (X1_WALL_MOVIE,)).resolve()
+        self.focused_paths()
+        self.assertEqual(self.wall_movie, folder / (X1_WALL_MOVIE + ".bk2"))
+
+    def test_focused_wall_movie_from_common_folder_restored_after_dotnet_failure(self):
+        self.movies(self.default, (X1_WALL_MOVIE,))
+        common = self.movies(self.root / "common movies", (X1_WALL_MOVIE,)).resolve()
+        self.focused_paths(exit_code=37, XSHARP_TEST_MOVIES=common)
+        self.assertEqual(self.wall_movie, common / (X1_WALL_MOVIE + ".bk2"))
+
+    def test_focused_wall_movie_prefers_strict_corpus_over_common_folder(self):
+        common = self.movies(self.root / "common movies", (X1_WALL_MOVIE,))
+        corpus = self.movies(self.root / "strict corpus", (X1_WALL_MOVIE,)).resolve()
+        self.focused_paths(XSHARP_TEST_MOVIES=common, XSHARP_TEST_BIZHAWK_MOVIES=corpus)
+        self.assertEqual(self.wall_movie, corpus / (X1_WALL_MOVIE + ".bk2"))
+
+    def test_focused_wall_movie_missing_in_strict_corpus_stays_unset(self):
+        common = self.movies(self.root / "common movies", (X1_WALL_MOVIE,))
+        corpus = self.movies(self.root / "strict corpus", (PENGUIN_BEGIN,))
+        self.focused_paths(XSHARP_TEST_MOVIES=common, XSHARP_TEST_BIZHAWK_MOVIES=corpus)
+        self.assertIsNone(self.wall_movie)
+
+    def test_focused_wall_movie_preserves_explicit_override(self):
+        corpus = self.movies(self.root / "strict corpus", (X1_WALL_MOVIE,))
+        explicit = self.movies(self.root / "separate", ("renamed",)).resolve() / "renamed.bk2"
+        self.focused_paths(XSHARP_TEST_BIZHAWK_MOVIES=corpus, XSHARP_TEST_X1_WALL_MOVIE=explicit)
+        self.assertEqual(self.wall_movie, explicit)
 
     def dispatch(self, **settings):
         env = {key: value for key, value in os.environ.items() if not key.startswith("XSHARP_TEST_")}

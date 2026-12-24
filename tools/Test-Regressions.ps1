@@ -79,6 +79,15 @@ try {
     if (-not $saved[$key] -and (Test-MovieFixture 'managed-penguin-begin' $penguinBegin)) {
         [Environment]::SetEnvironmentVariable($key, $penguinBegin, 'Process')
     }
+    $key = 'XSHARP_TEST_X1_WALL_MOVIE'
+    $saved[$key] = [Environment]::GetEnvironmentVariable($key, 'Process')
+    if (-not $saved[$key]) {
+        $wallFolder = if ($env:XSHARP_TEST_BIZHAWK_MOVIES) { $env:XSHARP_TEST_BIZHAWK_MOVIES } else { $movies }
+        $wallMovie = Join-Path $wallFolder 'X Physics Collision Regresion in XSharp.bk2'
+        if (Test-MovieFixture 'managed-x1-wall' $wallMovie) {
+            [Environment]::SetEnvironmentVariable($key, $wallMovie, 'Process')
+        }
+    }
     function Set-CaptureDefault([string]$Key, [string]$Folder, [string[]]$Required) {
         $saved[$Key] = [Environment]::GetEnvironmentVariable($Key, 'Process')
         if ($saved[$Key]) { return }

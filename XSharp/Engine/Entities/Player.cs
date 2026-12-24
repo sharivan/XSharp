@@ -2019,8 +2019,13 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             var dashPose = ReadHorizontalDashPose();
             var x2Contact = ReadX2ContactShot();
             frameCounter++;
-            // X2 $08:96FB decrements $4F only in idle control.
-            if (Physics.UseOriginalWalkingResumeTiming && Standing && WalkingResumeUpdatesRemaining > 0)
+            // X1 Rev 1 $81:9793 accepts dash before the idle dispatcher.
+            // $81:8340 requests jump before $834D decrements +4F and $8353
+            // samples the new facing. Blocked requests still run idle control.
+            bool x1IdleDash = Physics is StrictMegaManXPhysicsProfile && Standing && PressedDash && !commandDashStarted && Landed;
+            bool x1IdleJump = Physics is StrictMegaManXPhysicsProfile && Standing && PressedJump && Landed && !BlockedUp;
+            if (Physics.UseOriginalWalkingResumeTiming && Standing && WalkingResumeUpdatesRemaining > 0 &&
+                !x1IdleJump && !(Physics is StrictMegaManXPhysicsProfile && dashPreemptsWalkingJump))
                 WalkingResumeUpdatesRemaining--;
 
             if (Velocity.X != 0)
@@ -2106,10 +2111,13 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 // X2 dispatches the idle dash before $08:B96A reads a new facing.
                 // $08:BE74 keeps the old signed speed, then $08:C2ED cancels
                 // opposite input into post-dash before the first displacement.
-                bool idleDashReversal = Physics is MegaManX2PhysicsProfile && Physics.UseOriginalDashStopTiming &&
+                // X1 $81:9777 probes the incoming side before the turn.
+                // $81:9D24 also stops that dash before any displacement.
+                bool idleDashReversal = (Physics is MegaManX2PhysicsProfile || x1IdleDash && dashPreemptsWalkingJump) &&
+                    Physics.UseOriginalDashStopTiming &&
                     Standing && PressedDash && !PressedJump &&
                     (lastDirection == Direction.LEFT ? Keys.HasRight() : Keys.HasLeft()) && Landed;
-                if (Physics.UseOriginalWalkingStopTiming && Standing && Landed && !InputLocked && !idleDashReversal)
+                if (Physics.UseOriginalWalkingStopTiming && Standing && Landed && !InputLocked && !idleDashReversal && !x1IdleJump)
                 {
                     // X2 idle control updates facing from current hardware input
                     // before the gun request, even while movement entry is stationary.
@@ -2174,7 +2182,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                     if (originalPostDash)
                         UpdateOriginalPostDash();
 
-                    if (!idleDashReversal && !jumpBeforeSupportLoss && !commandDashStarted && !originalLandingComplete && !WallJumping && !(Physics.UseOriginalWallSlideTiming && WallSliding) && !originalPostDash)
+                    if (!idleDashReversal && !x1IdleJump && !jumpBeforeSupportLoss && !commandDashStarted && !originalLandingComplete && !WallJumping && !(Physics.UseOriginalWallSlideTiming && WallSliding) && !originalPostDash)
                     {
                         if (!OnLadder)
                         {
@@ -2570,7 +2578,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                         {
                             if (!jumping)
                             {
-                                if (!reserveWallDash && PressedDash && !commandDashStarted && !Dashing)
+                                if (!reserveWallDash && PressedDash && !commandDashStarted && !Dashing &&
+                                    (!x1IdleDash || dashPreemptsWalkingJump))
                                 {
                                     dashReleased = false;
                                     if (idleDashReversal || Landed && (Direction == Direction.LEFT ? !BlockedLeft : !BlockedRight))

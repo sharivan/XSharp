@@ -95,9 +95,10 @@ public partial class Player
 
     private byte? ReadHorizontalDashPose()
     {
-        if (Physics is not (MegaManX2PhysicsProfile or MegaManX3PhysicsProfile) || !Engine.PlayerProfile.UsesLegacyVisualProjection)
+        if (Physics is not (StrictMegaManXPhysicsProfile or MegaManX2PhysicsProfile or MegaManX3PhysicsProfile) ||
+            !Engine.PlayerProfile.UsesLegacyVisualProjection)
             return null;
-        if (armorAirDashControl is { Active: true, Upward: false })
+        if (Physics is not StrictMegaManXPhysicsProfile && armorAirDashControl is { Active: true, Upward: false })
             return RecoveringAirDash ? (byte)46 : X2DashPose(16 - ArmorAirDashState.Timer);
         if (PostDashing)
             return 46;

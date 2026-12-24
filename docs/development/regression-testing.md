@@ -81,6 +81,11 @@ Set `XSHARP_TEST_BIZHAWK_MOVIES` for strict validation of **every** BK2 in a
 dedicated directory. That directory must contain at least one recording.
 `XSHARP_TEST_PENGUIN_BEGIN` can override the
 individual file used for the console playback and stage opening tests.
+The [Kuwanger wall replay](../parity/x1-collision-regression/README.md)
+uses `XSHARP_TEST_X1_WALL_MOVIE` or the named BK2 in the selected corpus.
+An explicit file must exist and match the retained input and state evidence.
+If the named movie is absent during discovery, the runner records the missing
+external file and the terrain tests use the archived button rows.
 For the [X1 Snes9x adapter](../parity/x1-snes9x-start/README.md), set
 `XSHARP_TEST_X1_SNES9X_CAPTURE` to the paired `camera-normal` capture.
 The external test compares eleven compressed states against independent

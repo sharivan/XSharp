@@ -12,18 +12,37 @@ namespace XSharp.Engine;
 
 public abstract partial class BaseEngine
 {
+    internal const string X1DashResource = "Players/X1/Dash.bin";
     internal const string X2DashResource = "Players/X2/Dash.bin";
     internal const string X3DashResource = "Players/X3/Dash.bin";
     private static readonly ArmorParts[] DashSlots =
         [ArmorParts.None, ArmorParts.Helmet, ArmorParts.Arms, ArmorParts.Legs, ArmorParts.Body];
     private readonly Dictionary<OriginalGame, SpriteSheet.Frame[,]> dashLayers = new();
 
-    internal bool UsesNativeDashBase(OriginalGame game) =>
-        dashLayers.ContainsKey(PlayerArmorEquipment.Helmet?.Game ?? game);
+    // X1 puts the startup spark and part of the torso on the legs.
+    // With other boots, put their unarmored body behind the X1 upper
+    // layer. This also covers air dashes without a separate spark effect.
+    private OriginalGame? DashBase(OriginalGame profile, out OriginalGame? underlay)
+    {
+        var equipment = PlayerArmorEquipment;
+        var game = equipment.Helmet?.Game ?? profile;
+        underlay = null;
+        if (!dashLayers.ContainsKey(game)) return null;
+        if (game == OriginalGame.X1 && equipment.Legs?.Game != OriginalGame.X1)
+        {
+            var body = equipment.Legs?.Game ?? profile;
+            if (body == OriginalGame.X1 || !dashLayers.ContainsKey(body)) return null;
+            underlay = body;
+        }
+        return game;
+    }
+
+    internal bool UsesNativeDashBase(OriginalGame game) => DashBase(game, out _) != null;
 
     private void PrecacheHorizontalDashGraphics(SpriteSheet armor)
     {
         dashLayers.Clear();
+        Load(OriginalGame.X1, X1DashResource);
         Load(OriginalGame.X2, X2DashResource);
         Load(OriginalGame.X3, X3DashResource);
 
@@ -69,17 +88,19 @@ public abstract partial class BaseEngine
     // The spark differs between games even on the helmet sheet.
     private static void ReadDashLayers(OriginalGame game, Stream stream, Action<byte, ArmorParts, byte[]> accept)
     {
+        bool x1 = game == OriginalGame.X1;
         bool x3 = game == OriginalGame.X3;
-        int startup = x3 ? 1248 : 1184;
-        byte[] tiles = new byte[startup + 1248 + (x3 ? 1312 : 1280)];
+        int startup = x1 ? 1024 : x3 ? 1248 : 1184;
+        int sustained = x1 ? 1024 : 1248;
+        byte[] tiles = new byte[startup + sustained + (x1 ? 1024 : x3 ? 1312 : 1280)];
         stream.ReadExactly(tiles);
         Span<byte> entries = stackalloc byte[32 * 4];
         for (byte image = 54; image <= 59; image++)
         {
             var source = image switch
             {
-                56 => tiles.AsSpan(startup, 1248),
-                59 => tiles.AsSpan(startup + 1248),
+                56 => tiles.AsSpan(startup, sustained),
+                59 => tiles.AsSpan(startup + sustained),
                 _ => tiles.AsSpan(0, startup)
             };
             foreach (var part in DashSlots)
@@ -118,9 +139,13 @@ public abstract partial class BaseEngine
 
         var equipment = PlayerArmorEquipment;
         TryGetPlayerArmorLayers(fallback, equipment, out var shared);
-        Draw(equipment.Helmet?.Game ?? profile, equipment.Helmet != null ? 1 : 0, shared.Base ?? fallback);
+        var head = DashBase(profile, out var underlay);
+        var legs = equipment.Legs?.Game;
+        if (legs == OriginalGame.X1 && head == null) legs = null;
+        if (underlay.HasValue) Draw(underlay, 0, null);
+        Draw(head, equipment.Helmet != null ? 1 : 0, shared.Base ?? fallback);
         Draw(equipment.Arms?.Game, 2, shared.Arms);
-        Draw(equipment.Legs?.Game, 3, shared.Legs);
+        Draw(legs, 3, shared.Legs);
         Draw(equipment.Body?.Game, 4, shared.Body);
 
         void Draw(OriginalGame? game, int slot, SpriteSheet.Frame cell)

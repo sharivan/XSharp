@@ -26,21 +26,32 @@ public sealed partial class LadderGapPhysicsTests
     // Independent hashes of native sheet 00/18/5D/5F/5E indices from the
     // three transfer payloads, mirrored around the same integer origin.
     [Theory]
+    [InlineData(OriginalGame.X1)]
     [InlineData(OriginalGame.X2)]
     [InlineData(OriginalGame.X3)]
     public void HorizontalDashRenderUploadsEveryOriginalLayerWithoutLosingWhiteIndices(OriginalGame game)
     {
+        bool x1 = game == OriginalGame.X1;
         bool x3 = game == OriginalGame.X3;
-        using var stream = typeof(LadderGapPhysicsTests).Assembly.GetManifestResourceStream(x3 ? BaseEngine.X3DashResource : BaseEngine.X2DashResource);
+        using var stream = typeof(LadderGapPhysicsTests).Assembly.GetManifestResourceStream(
+            x1 ? "Players/X1/Dash.bin" : x3 ? BaseEngine.X3DashResource : BaseEngine.X2DashResource);
         Assert.NotNull(stream);
-        Assert.Equal(x3 ? 4474 : 4454, stream.Length);
+        Assert.Equal(x1 ? 3554 : x3 ? 4474 : 4454, stream.Length);
         var mock = Mock.Get(engine);
         mock.Setup(e => e.CreateEmptyTexture(64, 64, Format.L8))
             .Returns(() => new LevelReaderTests.MemoryTexture(64, 64, Format.L8));
         using var sheet = new DashSheet();
         engine.BuildDashGraphics(game, sheet, stream);
         Assert.Equal(30, sheet.FrameCount);
-        string[] digest = x3 ?
+        string[] digest = x1 ?
+        [
+            "ACFE23CAE7FAD507A8C2CAF6CC4C96BB300911228A1C45E6C4244AC2EF7BA415",
+            "C8B6FB5C76D2EF0064ACB12857B2F8691026AC8F35D756248D8EB5B2C946DCF3",
+            "7AF2CDAB4A6EE40942052B25072522720784B23CF396D3A27329E2EFC66E276F",
+            "C08254BC09ADBD348B8418CF6A49638BF6D7788F2BA9271A69E6647350F78FA8",
+            "B5F852C14495BB44A5F4ADFB967FA9A41F5C3A5A814482C4720D5A56C73A4168",
+            "93A4AF01936021DCE0BAA2BB79A2B7C3F28FAA99CD1D2D695A0B72509E31053C"
+        ] : x3 ?
         [
             "9869EF9381931F8B36397D9DD9CFC8EBBD73FEBA3AA5F750CA5EE476796F1F18",
             "57BAE2BFF1CDE43E9E71C63FC789E1771EE4CC428E1ABEBAA1DCB43A6C680348",
@@ -82,10 +93,11 @@ public sealed partial class LadderGapPhysicsTests
         var part = new ArmorPartEquipment(game);
         engine.EquipArmor(new ArmorLoadout { Arms = part, Legs = part, Body = part });
         var cell = source.GetFrameSequence("ShootPreDashing")[0];
+        byte image = 58;
         void Check(params int[] expected)
         {
             mock.Invocations.Clear();
-            engine.RenderHorizontalDash(player.CurrentAnimation, null!, game, 58, cell);
+            engine.RenderHorizontalDash(player.CurrentAnimation, null!, game, image, cell);
             var draws = mock.Invocations.Where(c => c.Method.Name == nameof(BaseEngine.RenderSprite)).ToArray();
             Assert.Equal(expected.Length, draws.Length);
             for (int i = 0; i < draws.Length; i++)
@@ -97,8 +109,20 @@ public sealed partial class LadderGapPhysicsTests
         Check(20, 22, 23, 24);
         engine.EquipArmor(ArmorParts.Helmet, part);
         Check(21, 22, 23, 24);
+        Assert.True(engine.UsesNativeDashBase(game));
         var other = x3 ? OriginalGame.X2 : OriginalGame.X3;
         engine.EquipArmor(ArmorParts.Legs, new(other));
+        if (x1)
+        {
+            // Helmet and legs jointly supply the torso and spark in X1.
+            Check(-1, 22, -1, 24);
+            Assert.False(engine.UsesNativeDashBase(game));
+            engine.EquipArmor(ArmorParts.Helmet, new(other));
+            engine.EquipArmor(ArmorParts.Legs, part);
+            Check(-1, 22, -1, 24);
+            Assert.False(engine.UsesNativeDashBase(game));
+            return;
+        }
         Check(21, 22, -1, 24);
         Assert.True(engine.UsesNativeDashBase(game));
         engine.EquipArmor(ArmorParts.Helmet, new(OriginalGame.X1));
@@ -110,6 +134,81 @@ public sealed partial class LadderGapPhysicsTests
         engine.BuildDashGraphics(other, sheet, otherStream!);
         engine.EquipArmor(ArmorParts.Helmet, new(other));
         Check(start + 21, 22, start + 23, 24);
+
+        // With an X1 helmet the X2/X3 legs alone omit the lower body
+        // and startup spark. Air dash has no separate startup effect.
+        int first = sheet.FrameCount;
+        using var x1Stream = typeof(LadderGapPhysicsTests).Assembly.GetManifestResourceStream("Players/X1/Dash.bin");
+        engine.BuildDashGraphics(OriginalGame.X1, sheet, x1Stream!);
+        engine.EquipArmor(ArmorParts.Helmet, new(OriginalGame.X1));
+        engine.EquipArmor(ArmorParts.Legs, part);
+        image = 55;
+        Check(5, first + 6, 7, 8, 9);
+        Assert.True(engine.UsesNativeDashBase(game));
+        image = 56;
+        Check(10, first + 11, 12, 13, 14);
+        engine.EquipArmor(ArmorParts.Helmet, part);
+        engine.EquipArmor(ArmorParts.Legs, new(OriginalGame.X1));
+        Check(11, 12, first + 13, 14);
+        image = 55;
+        Check(6, 7, first + 8, 9);
+        Assert.True(engine.UsesNativeDashBase(game));
+    }
+
+    [Theory]
+    [InlineData(Direction.LEFT, 0)]
+    [InlineData(Direction.RIGHT, 0)]
+    [InlineData(Direction.LEFT, 1)]
+    [InlineData(Direction.RIGHT, 1)]
+    [InlineData(Direction.LEFT, 3)]
+    [InlineData(Direction.RIGHT, 3)]
+    public void HorizontalDashRenderX1KeepsTheOutgoingLayerAndRespondsToFireOnJump(Direction direction, int shotAt)
+    {
+        var mock = Mock.Get(engine);
+        mock.Setup(e => e.CreateEmptyTexture(64, 64, Format.L8))
+            .Returns(() => new LevelReaderTests.MemoryTexture(64, 64, Format.L8));
+        using var source = new DashSheet();
+        XSharp.Engine.Entities.Player.AddPlayerSequences(source);
+        var sheets = (List<SpriteSheet>)typeof(BaseEngine).GetField("spriteSheets",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(engine)!;
+        sheets[0] = source;
+        using var armor = new DashSheet();
+        using var stream = typeof(LadderGapPhysicsTests).Assembly.GetManifestResourceStream("Players/X1/Dash.bin");
+        Assert.NotNull(stream);
+        engine.BuildDashGraphics(OriginalGame.X1, armor, stream);
+        engine.BuildPlayerArmorGraphics(source, armor);
+        PrepareX2Boots("x1-strict");
+        engine.EquipArmor(ArmorParts.Legs, new(OriginalGame.X1));
+        var shots = ObserveWeaponRequestsWithoutAllocatingEntities();
+        engine.PlayerBuster = BusterProfile.X1Strict with { UseRegisteredFactories = true, SourceGame = null };
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManXStrict);
+        player.Direction = direction;
+        player.Tick(Keys.NONE, true);
+
+        // Penguin Fight 921..924 fires as X leaves the ground, changing
+        // $37 to $3A on the request. The first aerial cell follows it.
+        int jump = shotAt == 3 ? 3 : 5;
+        for (int step = 1; step <= jump; step++)
+        {
+            player.Tick(Keys.DASH | (step == shotAt ? Keys.SHOT : Keys.NONE) |
+                (step == jump ? Keys.JUMP : Keys.NONE), true);
+            mock.Invocations.Clear();
+            player.DrawPose();
+            int offset = step switch { 1 => 0, 2 or 3 => 1, _ => 2 };
+            int start = (offset + (shotAt > 0 && step >= shotAt ? 3 : 0)) * 5;
+            var draws = mock.Invocations.Where(c => c.Method.Name == nameof(BaseEngine.RenderSprite)).ToArray();
+            Assert.Equal(2, draws.Length);
+            Assert.Same(armor.GetFrame(start).Texture, draws[0].Arguments[0]);
+            Assert.Same(armor.GetFrame(start + 3).Texture, draws[1].Arguments[0]);
+            Assert.Equal(draws[0].Arguments[3], draws[1].Arguments[3]);
+        }
+        Assert.Equal(shotAt == 0 ? 0 : 1, shots.Count);
+        player.Tick(Keys.JUMP, true);
+        Assert.Null(player.HorizontalDashPresentation);
+        mock.Invocations.Clear();
+        player.DrawPose();
+        Assert.DoesNotContain(mock.Invocations, c => c.Method.Name == nameof(BaseEngine.RenderSprite) &&
+            c.Arguments[0] is LevelReaderTests.MemoryTexture);
     }
 
     [Theory]

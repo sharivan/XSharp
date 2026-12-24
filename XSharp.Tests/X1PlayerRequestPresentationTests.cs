@@ -1,6 +1,10 @@
+using System.Reflection;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Objects;
+using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
+using XSharp.Math.Fixed.Geometry;
 using Xunit;
 
 namespace XSharp.Tests;
@@ -90,5 +94,70 @@ public sealed partial class LadderGapPhysicsTests
             Assert.Null(player.X1RequestPresentation);
         player.Tick(Keys.JUMP, true);
         Assert.Null(player.X1RequestPresentation);
+    }
+
+    [Fact]
+    public void StrictX1IdleJumpKeepsTheIncomingFacingAndWalkResumeCounter()
+    {
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManXStrict);
+        player.Direction = Direction.LEFT;
+        player.PushKeys(Keys.NONE);
+        player.WalkingResumeUpdates = 2;
+        var origin = player.Origin;
+
+        player.Tick(Keys.RIGHT | Keys.JUMP, true);
+
+        Assert.True(player.NormalJumping);
+        Assert.Equal(origin, player.Origin);
+        Assert.Equal(new Vector(0, -player.Physics.JumpSpeed), player.Velocity);
+        Assert.Equal(Direction.LEFT, player.Direction);
+        Assert.Equal(2, player.WalkingResumeUpdates);
+        Assert.Equal(new Player.X1RequestPose(0, "Stand", 0), player.X1RequestPresentation);
+    }
+
+    [Fact]
+    public void StrictX1IdleJumpBlockedByACeilingStillProcessesTheTurnAndWalkRequest()
+    {
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManXStrict);
+        player.Direction = Direction.LEFT;
+        player.PushKeys(Keys.NONE);
+        player.WalkingResumeUpdates = 2;
+        // A solid sprite fits directly above the standing hitbox without overlapping the floor.
+        var actions = (Dictionary<string, PrecacheAction>)typeof(BaseEngine)
+            .GetField("precacheActions", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
+        actions[typeof(CapsuleSolid).AssemblyQualifiedName!] = new(typeof(CapsuleSolid)) { Called = true };
+        var ceiling = engine.Entities.Create<CapsuleSolid>(new
+        {
+            Origin = new Vector(player.Origin.X, player.Hitbox.Top - 16),
+            Bounds = new Box(-16, 0, 32, 16)
+        }).Target;
+        ceiling.Spawn();
+        ceiling.NotifySpawn();
+        ceiling.PostSpawn();
+        Assert.True(player.Landed && player.BlockedUp);
+
+        player.Tick(Keys.RIGHT | Keys.JUMP, true);
+
+        Assert.False(player.Jumping);
+        Assert.Equal(Direction.RIGHT, player.Direction);
+        Assert.Equal(1, player.WalkingResumeUpdates);
+        Assert.True(player.WalkingOnly);
+    }
+
+    [Fact]
+    public void StrictX1IdleJumpWithLockedInputCannotJumpOrTurn()
+    {
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManXStrict);
+        player.Direction = Direction.LEFT;
+        player.PushKeys(Keys.NONE);
+        player.InputLocked = true;
+        var origin = player.Origin;
+
+        player.Tick(Keys.RIGHT | Keys.JUMP, true);
+
+        Assert.True(player.Standing);
+        Assert.Equal(Direction.LEFT, player.Direction);
+        Assert.Equal(origin, player.Origin);
+        Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
     }
 }

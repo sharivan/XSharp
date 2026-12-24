@@ -30,7 +30,7 @@ public partial class Player
         set => base.Palette = value;
     }
 
-    // On a jump or stop request X2 and X3 exit before advancing the script.
+    // Jump and stop requests exit before advancing the horizontal dash script.
     // The following controller initializes its own image on the next update.
     private byte? horizontalDashRequestPose;
 
@@ -38,14 +38,19 @@ public partial class Player
     {
         get
         {
-            if (Physics is not (MegaManX2PhysicsProfile or MegaManX3PhysicsProfile) || !Engine.PlayerProfile.UsesLegacyVisualProjection ||
-                TakingDamage || Dying || CrossingBossDoor || NoClip || WallSliding || WallJumping)
+            if (Physics is not (StrictMegaManXPhysicsProfile or MegaManX2PhysicsProfile or MegaManX3PhysicsProfile) ||
+                !Engine.PlayerProfile.UsesLegacyVisualProjection || TakingDamage || Dying || CrossingBossDoor || NoClip || WallSliding || WallJumping)
                 return null;
             var pose = horizontalDashRequestPose ?? ReadHorizontalDashPose();
             if (pose == null)
                 return null;
-            // X2 $2F:A614/A62A and X3 $3F:D03E/D06E share this timing.
-            var game = Physics is MegaManX3PhysicsProfile ? OriginalGame.X3 : OriginalGame.X2;
+            // X1 $AF:A4BB/A4D1, X2 $2F:A614/A62A and X3 $3F:D03E/D06E.
+            var game = Physics switch
+            {
+                StrictMegaManXPhysicsProfile => OriginalGame.X1,
+                MegaManX3PhysicsProfile => OriginalGame.X3,
+                _ => OriginalGame.X2
+            };
             int offset = pose switch { 40 or 42 => 1, 44 => 2, _ => 0 };
             string sequence = pose switch
             {
@@ -112,15 +117,15 @@ public partial class Player
             return;
         if (animation == CurrentAnimation)
         {
-            if (X1RequestPresentation is { } request && RenderX1Cell(animation, target, request.Sequence, request.Index))
-                return;
-            if (X1StandPresentation is { } stand && RenderX1Cell(animation, target, stand.Sequence, stand.Index))
-                return;
             if (HorizontalDashPresentation is { } horizontal && animation.SpriteSheet.GetFrameSequence(horizontal.Sequence) is { Count: > 0 } row)
             {
                 Engine.RenderHorizontalDash(animation, target, horizontal.Game, horizontal.Image, row[0]);
                 return;
             }
+            if (X1RequestPresentation is { } request && RenderX1Cell(animation, target, request.Sequence, request.Index))
+                return;
+            if (X1StandPresentation is { } stand && RenderX1Cell(animation, target, stand.Sequence, stand.Index))
+                return;
             if (HorizontalDashSequence is { } dash && RenderX1Cell(animation, target, dash, 0))
                 return;
             if (AirPresentation is { } air && RenderX1Cell(animation, target, air.Sequence, air.Index))
