@@ -48,7 +48,32 @@ class GeneratedResourceTests(unittest.TestCase):
                 routes[identity] = len(json.loads(entries["resources/index.json"]))
                 if identity == "X3/11":
                     routes["X3/14"] = len(json.loads(entries["events/vile-alive.json"])["resources"])
-        self.assertEqual((40, 41, 1762), (len(paths), len(routes), sum(routes.values())))
+        self.assertEqual((40, 41, 1768), (len(paths), len(routes), sum(routes.values())))
+
+    def test_fortress_encounter_bank_is_available_without_changing_startup(self):
+        entries = stage_entries(ROOT.parent / "X1/09.xlevel")
+        level = json.loads(entries["level.json"])
+        self.assertEqual((0, 0, 0), tuple(level[k] for k in tool.RESOURCE_AXES))
+        native = json.loads(entries["events/native.json"])
+        self.assertEqual([(2688, 1392)], [(e["x"], e["y"]) for e in native if e["type"] == 2 and e["id"] == 12])
+        states = json.loads(entries["resources/index.json"])
+        self.assertEqual(list(product(range(11), [0], range(6))),
+                         sorted(tuple(s[k] for k in tool.RESOURCE_AXES) for s in states))
+        states = [s for s in states if s["objectTile"] != 10]
+        entries["resources/index.json"] = json.dumps(states).encode()
+        with self.assertRaisesRegex(ValueError, "missing state .*10, 0, 0"):
+            tool.validate_identity(entries, "X1", 9, require_resource_index=True)
+
+    def test_buffalo_snow_precedes_the_locks_in_its_entry_column(self):
+        entries = stage_entries(ROOT / "02.xlevel")
+        native = json.loads(entries["events/native.json"])
+        rows = json.loads(entries["entities/entities.json"])
+        tool.validate_marker_order(native, rows, "X3", 2)
+        snow = next(r for r in rows if r["ClassName"] == "env_scrolling_overlay")
+        rows.remove(snow)
+        rows.append(snow)
+        with self.assertRaisesRegex(ValueError, "camera marker order"):
+            tool.validate_marker_order(native, rows, "X3", 2)
 
     def test_full_regeneration_requires_an_index_even_when_legacy_subsets_omit_it(self):
         entries = {"level.json": b'{"game":"X3","stageId":12,"id":"X3/12"}',

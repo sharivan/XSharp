@@ -50,6 +50,22 @@ rescue and reload smoke. These results cover a subset of the complete goal.
    and remaining machine state without corrections or externally supplied
    pacing. Register each qualifying movie with its automated test.
 
+## Stage controller follow-up
+
+- The [three source reviews](../levels/native-event-handlers.md) separate
+  manual branch analysis from generated dispatch metadata. X1/10 now
+  uses nine player-distance palette steps in both playback and preview.
+  X3/02 admits snowfall ahead of the two camera locks sharing its column
+  and uses the bounded event pool when enabled.
+- The X1/09 export reserves six additional encounter states. The
+  encounter-specific request at `$88:EBDD` still needs a state writer
+  equivalent to actor `69`. Do not activate this group at level load.
+- After regenerating X1/09, X1/10 and X3/02, the 40 primary packages hold
+  4,045 entities and 145 output links. Preflight resolved 1,761 graphics
+  states. The 41-route index covers 1,768 keys including the alternate
+  Doppler II stream. The source check covers 1,036 palette frame records.
+  These totals supersede the earlier inventory counts below.
+
 ## Engine and tooling milestones since the sync
 
 - The [movie evidence check](../parity/verified-movies.md) requires a

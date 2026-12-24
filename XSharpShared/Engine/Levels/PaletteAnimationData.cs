@@ -12,6 +12,14 @@ public sealed class PaletteAnimationData
     public int LoopFrame { get; set; }
     public PaletteAnimationFrame[] Frames { get; set; } = [];
 
+    public void ValidateStart(int startFrame, int initialDelay, int horizontalStep)
+    {
+        if ((uint)startFrame >= Frames.Length || initialDelay < 0)
+            throw new InvalidDataException("Invalid palette start frame or delay.");
+        if (horizontalStep < 0 || (horizontalStep > 0 && (initialDelay != 0 || LoopFrame != -1)))
+            throw new InvalidDataException("Horizontal palette steps need a positive spacing and a single pass with no time delay.");
+    }
+
     public void Validate()
     {
         if (Frames is not { Length: >= 1 and <= 2048 } || LoopFrame < -1 || LoopFrame >= Frames.Length)
@@ -54,6 +62,30 @@ public sealed class PaletteSequenceControl
             throw new ArgumentOutOfRangeException(nameof(frame));
         Frame = frame; Remaining = remaining;
     }
+    // Negative Remaining marks the first observation, zero the armed state.
+    // Keep the same two fields in snapshots as a time-driven sequence.
+    public void ResetHorizontal(int startFrame) => Reset(startFrame, 1);
+
+    public bool AdvanceHorizontal(PaletteAnimationData data, int startFrame, int step, int offset, out bool finished)
+    {
+        if (step <= 0) throw new ArgumentOutOfRangeException(nameof(step));
+        if (Remaining < 0)
+        {
+            Remaining = 0;
+            finished = offset > 0;
+            return false;
+        }
+
+        int next = Started ? Frame + 1 : Frame;
+        finished = next >= data.Frames.Length;
+        if (finished || offset < (long)(next - startFrame + 1) * step) return false;
+        // Catch up one write per update, even after a large jump forward.
+        Frame = next;
+        Remaining = data.Frames[next].Duration;
+        finished = next == data.Frames.Length - 1;
+        return true;
+    }
+
     public bool Advance(PaletteAnimationData data, bool running)
     {
         if (!running) return false;

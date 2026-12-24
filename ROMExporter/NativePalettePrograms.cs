@@ -44,6 +44,37 @@ public static class NativePalettePrograms
         data.Validate(); return data;
     }
 
+    // X1 $82:FF5C advances the palette selector by two per checkpoint.
+    // $82:8011 resolves each entry in bank $86 and reads its colors in $85.
+    public static PaletteAnimationData ReadFortressProgress(byte[] rom)
+    {
+        int header = rom.Length % 32768 == 512 ? 512 : 0;
+        int Offset(int bank, int address, int length)
+        {
+            int offset = header + (bank & 0x7F) * 32768 + (address & 32767);
+            if (address < 0x8000 || address + length > 0x10000 || offset > rom.Length - length)
+                throw new InvalidDataException("Fortress palette crosses the source bank.");
+            return offset;
+        }
+        var frames = new PaletteAnimationFrame[9];
+        for (int i = 0; i < frames.Length; i++)
+        {
+            int pointer = Offset(0x86, 0x8133 + 0xA6 + i * 2, 2);
+            int address = BinaryPrimitives.ReadUInt16LittleEndian(rom.AsSpan(pointer));
+            var entry = rom.AsSpan(Offset(0x86, address, 5), 5);
+            if (entry[0] != 16 || entry[3] != 0x50 || entry[4] != 0)
+                throw new InvalidDataException("Invalid fortress palette transfer.");
+            int source = Offset(0x85, BinaryPrimitives.ReadUInt16LittleEndian(entry[1..]), 32);
+            var colors = new ushort[16];
+            for (int j = 0; j < colors.Length; j++)
+                colors[j] = BinaryPrimitives.ReadUInt16LittleEndian(rom.AsSpan(source + j * 2));
+            frames[i] = new PaletteAnimationFrame { Duration = 1, Colors = colors };
+        }
+        var data = new PaletteAnimationData { FirstColor = 0x50, LoopFrame = -1, Frames = frames };
+        data.Validate();
+        return data;
+    }
+
     // X2 type 2 selector $12, $04:DDB0. The directory uses byte offsets
     // into $05:B100 and a negative word terminates the sequence.
     public static PaletteAnimationData ReadGatorSunset(byte[] rom)

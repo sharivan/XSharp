@@ -5,6 +5,33 @@ transfer-budget, lag or whole-movie parity. The runtime reads imported assets;
 it never opens the original ROM. The existing resource-change triggers still
 select regional graphics sets; they are distinct from timed animation.
 
+## X1 Sigma Fortress II progression
+
+The type 2 event `22` in X1/10 arms at (2048, 1408). Its first update at
+`$82:FF5C` compares the integer player X with the marker X. Entry from the
+right retires the event without a write. Otherwise the first change waits
+until X reaches 2176. Subsequent changes use 128-pixel steps through 3200.
+Each dispatch can write at most one record. Standing still below the next
+threshold or moving back preserves the last change. Reaching several new
+thresholds in one update takes multiple dispatches to catch up. The ninth
+write releases the controller and leaves the last colors in place.
+
+`env_palette_animation` exposes this mode through `HorizontalStep`. Zero
+selects timed playback. A positive value requires a single pass without
+initial delay. The engine and editor share the same sequence state. In
+bounded mode this placement consumes one of the sixteen type 2 records
+at `$1D08`. The ordinary `33` actor uses the separate small-effect bank.
+
+The exporter reads the selectors `$A6` through `$B6` at even offsets into
+`$86:8133`. Each transfer descriptor selects sixteen words from bank
+`$85` for color indices 80 through 95. The package stores the nine frames
+in `animations/fortress-progress.json`. Regeneration independently checks
+all 144 colors against the revision-pinned source, validates the placement
+and flags, and recompiles the editable project. The spatial clock is tested
+in both the engine and preview. This check covers the update logic and
+stored values. Display timing during competing palette transfers remains
+open.
+
 ## Original mechanisms
 
 All three supported ROM revisions use type 1, ID `$33` for a palette actor.
@@ -779,15 +806,16 @@ entries and 54 frame records.
 
 | Game | Streams with palette actors | Placements | Program entries | Distinct programs per game | Frame records |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| X1 | 9 | 28 | 27 | 27 | 121 |
+| X1 | 9 | 29 | 28 | 28 | 130 |
 | X2 | 12 | 129 | 64 | 64 | 288 |
 | X3 | 15 | 189 | 95 | 91 | 618 |
-| Total | 36 | 346 | 186 | 182 | 1,027 |
+| Total | 36 | 347 | 187 | 183 | 1,036 |
 
 The [census](../parity/native-level-animation/census.json) records 340
 placements and 171 distinct programs for actor `$33`. It reaches 341
 placements with the X2/07 overlay. This table also counts five X2/08
-sunset activations, bringing the total to 346. The program counts include
+sunset activations and the X1/10 fortress sequence, bringing the total to
+347. The program counts include
 the two magnetic field programs and seven inventory alternatives. A frame
 record can last multiple updates. Scenery checks cover three additional
 X3 files separately.

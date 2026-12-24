@@ -172,6 +172,8 @@ def validate_resource_index(identity, metadata, index, checkpoints, entities, na
             # The spawner creates a palette splitter at runtime.
             axes["palette"].update((0, 1))
     # LevelWriter.AddOriginalEvent also reserves the encounter's object set.
+    if identity == "X1/09" and any(e["type"] == 2 and e["id"] == 0x0C for e in native):
+        axes["objectTile"].add(10)
     if identity == "X3/07" and any(e["type"] == 3 and e["id"] == 0x30 for e in native):
         axes["objectTile"].add(9)
 
@@ -187,6 +189,8 @@ def validate_marker_order(native, entities, game, stage):
     classes = {0: "trigger_camera_lock", 11: "trigger_checkpoint"}
     if game == "X3":
         classes.update({4: "trigger_background_scroll", 12: "logic_camera_group"})
+        if stage == 2:
+            classes[3] = "env_scrolling_overlay"
     elif game == "X2":
         classes.update(dict.fromkeys((28, 29), "trigger_player_crossing"))
     classes.update(dict.fromkeys(range(21, 27), "trigger_change_dynamic_property"))
@@ -420,6 +424,10 @@ def validate_event_placements(game, stage, native, entities, checkpoints, image,
         validate_x3_background(stage, native, entities, checkpoints, image)
     expected = sorted((e["x"], e["y"], f'animations/palette-{e["subtype"]:02X}.json')
                       for e in native if e["type"] == 1 and e["id"] == 0x33)
+    if game == "X1" and stage == 10:
+        expected += [(e["x"], e["y"], "animations/fortress-progress.json")
+                     for e in native if e["type"] == 2 and e["id"] == 0x22]
+        expected.sort()
     if game == "X2" and stage == 7:
         expected += [(e["x"], e["y"], "animations/palette-21.json")
                      for e in native if e["type"] == 1 and e["id"] == 0x32]
@@ -531,6 +539,15 @@ def validate_identity(entries, game, stage, image=None, *, require_resource_inde
                 policy = entity["Properties"]
                 if policy.get("GateByCamera") is not False or policy.get("HorizontalOnly") is not True:
                     raise ValueError("X1 palette actors must follow player X independently of camera and Y")
+                if policy.get("Program") == "animations/fortress-progress.json":
+                    if (policy.get("HorizontalStep") != 128 or policy.get("StartFrame", 0) != 0
+                            or policy.get("InitialDelay", 0) != 0 or policy.get("UseControllerSlot") is not True
+                            or policy.get("RequireLivingPlayer") is not False or policy.get("SpawnOnNear") is not True
+                            or policy.get("SpawnOnCameraColumn") is not True or policy.get("KillOnOffscreen") is not False
+                            or policy.get("Respawnable") is not False):
+                        raise ValueError("Invalid X1/10 fortress palette controller policy")
+                elif policy.get("HorizontalStep", 0) or policy.get("UseControllerSlot"):
+                    raise ValueError("X1 cyclic palette effects cannot reserve a fortress controller")
                 if stage in (4, 6):
                     weapon, delta = ("shotgun_ice", 10) if stage == 4 else ("storm_tornado", 14)
                     program_id = int(Path(policy["Program"]).stem.split("-")[-1], 16)

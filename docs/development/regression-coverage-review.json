@@ -1911,7 +1911,7 @@
       "receipt": "docs/parity/native-level-animation/validation.json",
       "receiptSha256": "AF4FA5B2FB576A928F11337FD609914AA2A12CA1F0EE011153BD5BB89E6960EB",
       "testSource": "XSharp.Tests/NativeLevelAnimationTests.cs",
-      "testSourceSha256": "3D93FA942C568FB72C6EAEA98F19AE351BB7702A1247A2F23FF66CF0A00B70C0",
+      "testSourceSha256": "FA5A2ECB68DE2E547190C8AB293ECC28CC0191238D91573C0B653ABCA5CC6DCC",
       "methods": [
         "GatorExportContainsNativePaletteScrollAndShakeControllers",
         "NativeProgramsHaveBoundedDurationsColorsAndLoops",
@@ -1997,7 +1997,7 @@
       "receipt": "docs/parity/native-level-animation/x2-stage07-validation.json",
       "receiptSha256": "07FFC3F10D864B0692AB89708E52630214DD6B9E3638FF3530E2B78B59CC3862",
       "testSource": "XSharp.Tests/PaletteAnimationEntityTests.cs",
-      "testSourceSha256": "F58E175757B45C28C55151EFAB803D0CF9DAB5C743F81DCCA836F0C0F25BCDF8",
+      "testSourceSha256": "7EDEB1C7743E32861A85FE19F64B84A4475721C4BBF802108511B7D22D7179FC",
       "methods": [
         "PaletteControllerKeepsTheExistingPositionalSnapshotFieldContract",
         "StagePaletteInitializesOutsideTheActiveBandAndPreservesItsCountdownUntilEntry",
@@ -2013,7 +2013,7 @@
       "receipt": "docs/parity/native-level-animation/x2-stage07-validation.json",
       "receiptSha256": "07FFC3F10D864B0692AB89708E52630214DD6B9E3638FF3530E2B78B59CC3862",
       "testSource": "XSharp.Tests/NativeLevelAnimationTests.cs",
-      "testSourceSha256": "3D93FA942C568FB72C6EAEA98F19AE351BB7702A1247A2F23FF66CF0A00B70C0",
+      "testSourceSha256": "FA5A2ECB68DE2E547190C8AB293ECC28CC0191238D91573C0B653ABCA5CC6DCC",
       "methods": [
         "Stage07ExportIncludesItsStageSpecificPaletteOutsideTheSmall33Directory"
       ],
@@ -2277,7 +2277,7 @@
       "receipt": "docs/parity/penguin-stage-begin/raybit-fix/validation.json",
       "receiptSha256": "A0C20DB5665C6179A9753391360F0BCB7C56FD0976E438322F40ACEEC6293306",
       "testSource": "XSharp.Tests/NativeLevelAnimationTests.cs",
-      "testSourceSha256": "3D93FA942C568FB72C6EAEA98F19AE351BB7702A1247A2F23FF66CF0A00B70C0",
+      "testSourceSha256": "FA5A2ECB68DE2E547190C8AB293ECC28CC0191238D91573C0B653ABCA5CC6DCC",
       "methods": [
         "PenguinRayBitPlacementsExportTheirNativeColumnAndReentryPolicyWithoutPackedFields"
       ],
@@ -2479,7 +2479,7 @@
       "receipt": "docs/parity/penguin-stage-begin/axemax-fix/validation.json",
       "receiptSha256": "FDEAA4E933BBA42AEFDE32285AECC1A3A32579F7AC015840AA94ACCC7A8B0154",
       "testSource": "XSharp.Tests/NativeLevelAnimationTests.cs",
-      "testSourceSha256": "3D93FA942C568FB72C6EAEA98F19AE351BB7702A1247A2F23FF66CF0A00B70C0",
+      "testSourceSha256": "FA5A2ECB68DE2E547190C8AB293ECC28CC0191238D91573C0B653ABCA5CC6DCC",
       "methods": [
         "PenguinAxeMaxPlacementsExportSemanticColumnAdmissionWithoutPackedFields"
       ],

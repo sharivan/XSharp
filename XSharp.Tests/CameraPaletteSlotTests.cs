@@ -69,6 +69,33 @@ public partial class CommonEnemyIntegrationTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
+    public void X1PaletteSlotsSeparateControllersFromSmallEffects(bool bounded)
+    {
+        PrepareEventSpawning();
+        engine.UseOriginalObjectSlots = bounded;
+        var controller = PlaceCameraPalette("progress", holdLast: true);
+        controller.UseControllerSlot = true;
+        controller.SpawnOnCameraColumn = true;
+        var normal = PlaceCameraPalette("cycling");
+        normal.SpawnOnCameraColumn = true;
+        Assert.Single(engine.Entities.OfType<CameraEventSpawner>()).OnCameraUpdated();
+        engine.CompleteGameplaySpawns();
+        Assert.True(controller.Alive && normal.Alive);
+        Assert.Equal(bounded ? 0x1D08 : 0, controller.CameraEventSlotAddress);
+        Assert.Equal(bounded ? 0x1928 : 0, normal.CameraEventSlotAddress);
+        if (bounded)
+        {
+            var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1D08, 16, 16, OriginalGame.X1).Pool;
+            Assert.Equal(15, pool.FreeCount);
+            controller.Kill();
+            Assert.Equal(16, pool.FreeCount);
+            Assert.Equal(1, engine.FindFreeX1SmallEffectSlot(31));
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
     public void CameraPaletteSlotsHonorExplicitPolicyForCustomPrograms(bool controller)
     {
         PrepareX2PaletteStage(true);

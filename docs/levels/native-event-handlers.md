@@ -48,10 +48,20 @@ array separately from presentation assets. For X3/14 it hashes the compact
 JSON encoding of the `events` array in `events/vile-alive.json`. This preserves
 the earlier standalone stream's digest when the wrapper or palette changes.
 
-Every root stays `semanticReview=pending` in this extraction: the tool cannot
-certify complete control flow, subtype/stage/world-state branches or I/O
-behavior. Previously reviewed common camera/resource/emitter behavior remains
-documented separately. Next are complete source reviews of the placed roots,
-identification of verified extra actions, then regenerable Trigger outputs,
-no-op placeholders and the corresponding filled scripts. Those behavioral
-requirements are still open.
+The extractor keeps `semanticReview=pending` for each dispatch root.
+It records source locations and cannot certify full control flow across
+stages, parameters, world state and I/O. The following manual reviews
+separate verified branches from behavior still awaiting implementation.
+
+- [X1 events](x1-event-review.md) cover timed effects, background changes
+  and encounter resources. [Fortress progression](native-level-animation.md#x1-sigma-fortress-ii-progression)
+  documents the separate distance-driven palette controller.
+- [X2 events](x2-event-review.md) cover the introductory constructors,
+  staged background changes and shared ice-block initialization.
+- [X3 events](x3-event-review.md) cover scenery admission, snow,
+  conditional scrolling and the color pulse.
+
+The [crossing hook](../../tools/levels/hooks/x1_crossings.py) provides
+reviewed actions for individual X1 crossings. Additional output bindings,
+stubs and filled scripts still require checks against the owning routine.
+An update that persists across multiple frames needs its own controller.

@@ -251,6 +251,112 @@ public partial class CommonEnemyIntegrationTests
         actor.PreThink(); actor.DoFrame(); actor.PostThink();
     }
 
+    private PaletteAnimation HorizontalStepPalette(AnimationPalette palette)
+    {
+        engine.ForegroundPalette = engine.BackgroundPalette = palette;
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[typeof(PaletteAnimation).AssemblyQualifiedName!] =
+            new(typeof(PaletteAnimation)) { Called = true };
+        var actor = engine.Entities.Create<PaletteAnimation>(new
+        {
+            Program = "horizontal-step", Origin = new Vector(2048, 1408),
+            HorizontalOnly = true, HorizontalStep = 128, StartFrame = 0, Respawnable = false
+        }).Target;
+        actor.Prepare(new PaletteAnimationData
+        {
+            FirstColor = 1, LoopFrame = -1,
+            Frames = [
+                new() { Duration = 1, Colors = [0x001F] },
+                new() { Duration = 1, Colors = [0x03E0] },
+                new() { Duration = 1, Colors = [0x7C00] }
+            ]
+        });
+        actor.Spawn();
+        actor.NotifySpawn();
+        actor.PostSpawn();
+        return actor;
+    }
+
+    [Theory]
+    [InlineData(2047.75)]
+    [InlineData(2048.0)]
+    [InlineData(2048.75)]
+    public void HorizontalStepPaletteUsesWholePixelThresholdsAndNeverRewinds(double initialX)
+    {
+        var player = Target();
+        player.Origin = (initialX, 1408);
+        using var palette = new AnimationPalette("step");
+        var actor = HorizontalStepPalette(palette);
+        var initial = new XSharp.Graphics.Color(33, 55, 77, 255);
+        var red = new XSharp.Graphics.Color(248, 0, 0, 255);
+        var green = new XSharp.Graphics.Color(0, 248, 0, 255);
+        palette.Pixels[1] = initial;
+
+        void Advance(double x, XSharp.Graphics.Color expected, bool retired = false)
+        {
+            player.Origin = (x, 1408);
+            actor.AdvanceSequence();
+            Assert.Equal(expected, palette.GetColor(1));
+            Assert.Equal(retired, actor.MarkedToRemove);
+        }
+
+        Advance(initialX, initial);
+        Advance(2175.75, initial);
+        Advance(2176, red);
+        Advance(2176, red);
+        Advance(2047, red);
+        Advance(2303.75, red);
+        actor.Disable();
+        Advance(2304, red);
+        actor.Enable();
+        Advance(2304, green);
+        Advance(2176, green);
+        Advance(2431.75, green);
+        Advance(2432, new XSharp.Graphics.Color(0, 0, 248, 255), retired: true);
+    }
+
+    [Theory]
+    [InlineData(2049)]
+    [InlineData(2432)]
+    public void HorizontalStepPaletteRetiresWithoutWritingWhenAdmittedPastTheOrigin(int x)
+    {
+        Target().Origin = (x, 1408);
+        using var palette = new AnimationPalette("step");
+        var actor = HorizontalStepPalette(palette);
+        var initial = new XSharp.Graphics.Color(33, 55, 77, 255);
+        palette.Pixels[1] = initial;
+        actor.AdvanceSequence();
+        Assert.True(actor.MarkedToRemove);
+        Assert.Equal(initial, palette.GetColor(1));
+    }
+
+    [Fact]
+    public void HorizontalStepPaletteWaitsWhileDisabledAndCatchesUpOneWritePerUpdate()
+    {
+        var player = Target();
+        player.Origin = (2048, 1408);
+        using var palette = new AnimationPalette("step");
+        var actor = HorizontalStepPalette(palette);
+        actor.AdvanceSequence();
+        Assert.Equal(default, palette.GetColor(1));
+        Assert.False(actor.MarkedToRemove);
+
+        actor.Disable();
+        player.Origin = (2560, 1408);
+        for (int i = 0; i < 3; i++) actor.AdvanceSequence();
+        Assert.Equal(default, palette.GetColor(1));
+        Assert.False(actor.MarkedToRemove);
+        actor.Enable();
+        actor.AdvanceSequence();
+        Assert.Equal(new XSharp.Graphics.Color(248, 0, 0, 255), palette.GetColor(1));
+        Assert.False(actor.MarkedToRemove);
+        actor.AdvanceSequence();
+        Assert.Equal(new XSharp.Graphics.Color(0, 248, 0, 255), palette.GetColor(1));
+        Assert.False(actor.MarkedToRemove);
+        actor.AdvanceSequence();
+        Assert.Equal(new XSharp.Graphics.Color(0, 0, 248, 255), palette.GetColor(1));
+        Assert.True(actor.MarkedToRemove);
+    }
+
     [Fact]
     public void DelayedPaletteStartsAtConfiguredPhaseAfterLivingPlayerUpdatesAndResets()
     {

@@ -141,6 +141,10 @@ public partial class LevelWriter
 
     internal void AddOriginalEvent(byte type, byte id, byte subtype, ushort x, ushort y, byte match, byte flags)
     {
+        // X1 $88:EBDD requests set 10 inside the fortress encounter.
+        // None of this level's splitters or checkpoints select it.
+        if (loader.Type == 0 && Stage == 9 && type == 2 && id == 0x0C)
+            objects.Add(10);
         // X3 $3C:A026 requests the encounter set after the room splitter
         // has selected set 10. No checkpoint or splitter names set 9.
         if (loader.Type == 2 && Stage == 7 && type == 3 && id == 0x30)

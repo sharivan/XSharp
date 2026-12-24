@@ -64,6 +64,12 @@ public sealed class PaletteAnimation : LogicalEntity
         get => GetConfigurationValue(nameof(InitialDelay), 0);
         set => SetConfigurationValue(nameof(InitialDelay), value);
     }
+    /// <summary>Positive values advance a single pass every N pixels to the right of the origin.</summary>
+    [Property] public int HorizontalStep
+    {
+        get => GetConfigurationValue(nameof(HorizontalStep), 0);
+        set => SetConfigurationValue(nameof(HorizontalStep), value);
+    }
     [Property] public int StartFrame
     {
         get => GetConfigurationValue(nameof(StartFrame), 0);
@@ -84,13 +90,14 @@ public sealed class PaletteAnimation : LogicalEntity
     [Property] public bool AffectForeground { get; set; } = true;
     [Property] public bool AffectBackground { get; set; } = true;
     [Property] public bool StartEnabled { get; set; } = true;
-    /// <summary>Reserve a stage controller instead of a small effect in the bounded X2 profile.</summary>
+    /// <summary>Reserve a stage controller instead of a small effect in the bounded X1 or X2 profile.</summary>
     [Property]
     public bool UseControllerSlot
     {
         // Older packages identify the timed scenery program by its delayed
         // single pass. An explicit choice also allows custom looping controllers.
-        get => GetConfigurationValue(nameof(UseControllerSlot), InitialDelay > 0 && data is { LoopFrame: -1 });
+        get => GetConfigurationValue(nameof(UseControllerSlot),
+            InitialDelay > 0 && data is { LoopFrame: -1 } && Engine?.CurrentGame == Content.OriginalGame.X2);
         set => SetConfigurationValue(nameof(UseControllerSlot), value);
     }
     [NotStartupable]
@@ -103,19 +110,21 @@ public sealed class PaletteAnimation : LogicalEntity
     public int Remaining => clock.Remaining;
     protected override bool AutomaticallyRetireOffscreen => false;
     [Precache] internal static void Precache() { }
-    internal static void ValidateStart(PaletteAnimationData definition, int startFrame, int initialDelay)
-    {
-        if ((uint)startFrame >= definition.Frames.Length || initialDelay < 0)
-            throw new System.IO.InvalidDataException("Invalid palette start frame or delay.");
-    }
 
     internal void Prepare(PaletteAnimationData definition)
     {
         definition.Validate();
-        ValidateStart(definition, StartFrame, InitialDelay);
+        definition.ValidateStart(StartFrame, InitialDelay, HorizontalStep);
         data = definition;
     }
-    [Input] public void Reset() { ImportedColors = null; clock.Reset(StartFrame, InitialDelay); lastForeground = lastBackground = null; }
+    [Input]
+    public void Reset()
+    {
+        ImportedColors = null;
+        if (HorizontalStep > 0) clock.ResetHorizontal(StartFrame);
+        else clock.Reset(StartFrame, InitialDelay);
+        lastForeground = lastBackground = null;
+    }
     protected override bool StartsEnabled => GetConfigurationValue(nameof(StartEnabled), StartEnabled);
 
     protected override bool RestorePropertyOnSpawn(string name) =>
@@ -135,7 +144,7 @@ public sealed class PaletteAnimation : LogicalEntity
         // X2 $01:F1C6 and X3 $02:FE77 both return after initialization.
         // Only the next dispatch tests the gate and writes the first colors.
         if (SpawnOnCameraColumn && (Engine.CurrentGame == Content.OriginalGame.X2 || DeferCameraAdmission) &&
-            !InitializeImmediately && InitialDelay == 0)
+            !InitializeImmediately && InitialDelay == 0 && HorizontalStep == 0)
             clock.Reset(StartFrame, 1);
     }
     protected override void OnPostSpawn()
@@ -160,7 +169,20 @@ public sealed class PaletteAnimation : LogicalEntity
 
     internal void AdvanceSequence()
     {
-        if (!Enabled || data == null) return;
+        if (!Enabled || data == null || MarkedToRemove) return;
+        int step = HorizontalStep;
+        if (step > 0)
+        {
+            var target = Engine.Player;
+            if (!GateByCamera && target == null || RequireLivingPlayer && (target is not { Alive: true } || target.Health <= 0))
+                return;
+            var x = GateByCamera ? Engine.Camera.LeftTop.X : target.Origin.X;
+            bool wrote = clock.AdvanceHorizontal(data, StartFrame, step, x.Floor() - Origin.X.Floor(), out bool finished);
+            if (wrote) ImportedColors = null;
+            if (clock.Started) ApplyFrame(wrote);
+            if (finished) Kill();
+            return;
+        }
         if (clock.Remaining == -1 && InitialDelay == 0)
         {
             clock.Reset(StartFrame, 0);

@@ -20,6 +20,22 @@ def validate_palette_programs(entries, game, stage, image):
     def check_frames(path, selector):
         data = json.loads(entries[path])
         frames = data["Frames"]
+        if path == "animations/fortress-progress.json":
+            compare(path, "stage", (game, stage), ("X1", 10))
+            compare(path, "FirstColor", data["FirstColor"], 80)
+            compare(path, "LoopFrame", data["LoopFrame"], -1)
+            compare(path, "frame count", len(frames), 9)
+            for i, frame in enumerate(frames):
+                pointer = word(0x301D9 + i * 2)
+                if not 0x8000 <= pointer <= 0xFFFB:
+                    raise ValueError(f"{path} frame {i} transfer outside bank 86")
+                size, source, first, end = struct.unpack_from("<BHBB", image, 0x28000 + pointer)
+                compare(path, f"frame {i} transfer", (size, first, end), (16, 80, 0))
+                if not 0x8000 <= source <= 0xFFE0:
+                    raise ValueError(f"{path} frame {i} colors outside bank 85")
+                compare(path, f"frame {i} duration", frame["Duration"], 1)
+                compare(path, f"frame {i} colors", frame["Colors"], list(struct.unpack_from("<16H", image, 0x20000 + source)))
+            return
         sunset = path == "animations/gator-sunset.json"
         if sunset:
             compare(path, "stage", (game, stage), ("X2", 8))
@@ -95,7 +111,7 @@ def validate_palette_programs(entries, game, stage, image):
             path = props.get(field)
             if not path:
                 continue
-            selector = None if path == "animations/gator-sunset.json" else int(Path(path).stem.split("-")[-1], 16)
+            selector = int(Path(path).stem.split("-")[-1], 16) if path.startswith("animations/palette-") else None
             if path not in checked:
                 check_frames(path, selector)
                 checked.add(path)
@@ -119,5 +135,5 @@ def validate_palette_programs(entries, game, stage, image):
     if fields:
         raise ValueError(f"{game}/{stage:02} missing magnetic fields at {list(fields)}")
     for path in entries:
-        if (path.startswith("animations/palette-") or path == "animations/gator-sunset.json") and path not in checked:
+        if (path.startswith("animations/palette-") or path in ("animations/gator-sunset.json", "animations/fortress-progress.json")) and path not in checked:
             raise ValueError(f"{game}/{stage:02} unreferenced palette program {path}")

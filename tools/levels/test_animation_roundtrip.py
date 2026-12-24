@@ -98,8 +98,43 @@ class AnimationRoundtripTests(unittest.TestCase):
                     entries = self.read(identity)
                     tool.validate_palette_programs(entries, game, stage, image)
                     total += sum(len(json.loads(v)["Frames"]) for k, v in entries.items()
-                                 if k.startswith(("animations/palette-", "animations/gator-sunset.")))
-        self.assertEqual(total, 1027)
+                                 if k.startswith(("animations/palette-", "animations/gator-sunset.", "animations/fortress-progress.")))
+        self.assertEqual(total, 1036)
+
+    def test_fortress_progress_sequence_is_bound_to_the_player_and_source(self):
+        with zipfile.ZipFile(tool.ROOT / "XSharp.LevelSandbox/Assets/Levels/X1/10.xlevel") as archive:
+            entries = {k: archive.read(k) for k in archive.namelist()}
+        path = "animations/fortress-progress.json"
+        self.assertIn(path, list(entries))
+        for field, invalid in (("HorizontalStep", 127), ("UseControllerSlot", False), ("Respawnable", True),
+                               ("SpawnOnCameraColumn", False), ("RequireLivingPlayer", True), ("StartFrame", 1)):
+            rows = json.loads(entries["entities/entities.json"])
+            actor, = [r["Properties"] for r in rows if r["Properties"].get("Program") == path]
+            actor[field] = invalid
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "fortress"):
+                tool.validate_identity({**entries, "entities/entities.json": json.dumps(rows).encode()}, "X1", 10)
+        rows = [row for row in json.loads(entries["entities/entities.json"])
+                if row["Properties"].get("Program") != path]
+        with self.assertRaisesRegex(ValueError, "Palette animation placements"):
+            tool.validate_identity({**entries, "entities/entities.json": json.dumps(rows).encode()}, "X1", 10)
+
+    def test_fortress_progress_rejects_mutated_color_or_transfer(self):
+        source = os.environ.get("XSHARP_TEST_ROM_X1")
+        if not source:
+            self.skipTest("Source image not configured for X1")
+        entries = self.read("X1/10")
+        path = "animations/fortress-progress.json"
+        rom = Path(source).read_bytes()
+        image = rom[len(rom) % 32768:]
+        program = json.loads(entries[path])
+        program["Frames"][8]["Colors"][15] ^= 1
+        with self.assertRaisesRegex(ValueError, "frame 8 colors"):
+            tool.validate_palette_programs({**entries, path: json.dumps(program).encode()}, "X1", 10, image)
+        for offset in (0x301D9, 0x304C3, 0x304C6, 0x304C7):
+            damaged = bytearray(image)
+            damaged[offset] ^= 1
+            with self.subTest(offset=offset), self.assertRaisesRegex(ValueError, "fortress"):
+                tool.validate_palette_programs(entries, "X1", 10, damaged)
 
     def test_gator_sunset_needs_the_controller_bank_even_after_hooks(self):
         with zipfile.ZipFile(tool.ROOT / "XSharp.LevelSandbox/Assets/Levels/X2/08.xlevel") as archive:

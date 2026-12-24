@@ -19,6 +19,27 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
 
     private MapProperties[] maps = new MapProperties[0x400];
 
+    private void AddSnowfall(Vector origin)
+    {
+        // X3 $03:C392 compares the camera top-left strictly on all four sides.
+        int offset = (int)Snes2pc(0x06DF70);
+        int Word(int index) => ReadWord(offset + index * 2);
+        Box Bounds(int i)
+        {
+            int left = Word(i + 1) + 1, top = Word(i + 3) + 1;
+            return new Box(left, top, Word(i) - left, Word(i + 2) - top);
+        }
+        // $06:DF88 stores each BGR555 target as three already shifted components.
+        int Tone(int i) => Word(i) | Word(i + 1) | Word(i + 2);
+        writer.AddEntity("env_scrolling_overlay", new {
+            origin, targetname = "buffalo_snow", Image = "animations/scenery.json",
+            Snowfall = true, ActivationBounds = Bounds(0), SustainBounds = Bounds(4), PresenceBounds = Bounds(8),
+            FirstTone = Tone(12), SecondTone = Tone(15), ThirdTone = Tone(18),
+            ScrollStep = 1, VerticalStep = -1, StartDelay = 1,
+            SpawnOnNear = true, SpawnOnCameraColumn = true, Respawnable = true, KillOnOffscreen = false
+        });
+    }
+
     internal object ReadSceneryPlane()
     {
         // Buffalo sets BG3SC to $08 (one page), the other two effects to $09.
@@ -565,6 +586,11 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
                     case 0x02:
                         switch (info.eventId)
                         {
+                            case 0x03 when Type == 2 && Level == 2:
+                                // Preserve order against camera locks in the same column.
+                                AddSnowfall(new Vector(info.xpos, info.ypos));
+                                break;
+
                             case 0x21 when Type == 0 && Level == 6:
                             {
                                 // $87:FDC7 installs one of the two $3A lighting regions.

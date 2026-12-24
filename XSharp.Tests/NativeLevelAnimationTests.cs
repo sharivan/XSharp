@@ -20,6 +20,50 @@ public sealed class NativeLevelAnimationTests
         Assert.Throws<InvalidDataException>(program.Validate);
     }
 
+    [SupportedRomFact(0)]
+    public void X1FortressPaletteFollowsNineHorizontalCheckpointsInTheSource()
+    {
+        var rom = File.ReadAllBytes(RomPath(0));
+        int header = rom.Length % 32768;
+        int Word(int address) => System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(
+            rom.AsSpan(header + ((address >> 16 & 127) * 32768) + (address & 32767), 2));
+
+        var writer = new LevelWriter();
+        writer.Load(RomPath(0), 10);
+        using var stream = new MemoryStream();
+        writer.Save(stream, false);
+        stream.Position = 0;
+        using var archive = new ZipArchive(stream);
+        using var json = JsonDocument.Parse(archive.GetEntry("entities/entities.json")!.Open());
+        var actor = Assert.Single(json.RootElement.EnumerateArray(), row =>
+            row.GetProperty("ClassName").GetString() == "env_palette_animation" &&
+            row.GetProperty("Properties").TryGetProperty("HorizontalStep", out _)).GetProperty("Properties");
+        Assert.Equal("2048", actor.GetProperty("origin").GetProperty("x").GetString());
+        Assert.Equal("1408", actor.GetProperty("origin").GetProperty("y").GetString());
+        Assert.Equal(128, actor.GetProperty("HorizontalStep").GetInt32());
+        Assert.True(actor.GetProperty("SpawnOnCameraColumn").GetBoolean());
+        Assert.False(actor.GetProperty("Respawnable").GetBoolean());
+        Assert.False(actor.GetProperty("KillOnOffscreen").GetBoolean());
+        using var input = archive.GetEntry(actor.GetProperty("Program").GetString()!)!.Open();
+        var sequence = JsonSerializer.Deserialize<PaletteAnimationData>(input)!;
+        sequence.Validate();
+        Assert.Equal(80, sequence.FirstColor);
+        Assert.Equal(-1, sequence.LoopFrame);
+        Assert.Equal(9, sequence.Frames.Length);
+        // $82:FF6E starts at $A6. $82:8011 consults bank $86 and transfers
+        // the specified colors from bank $85 into the shared palette.
+        for (int i = 0; i < sequence.Frames.Length; i++)
+        {
+            int list = 0x860000 + Word(0x868133 + 0xA6 + 2 * i);
+            Assert.Equal(0x10, Word(list) & 255);
+            Assert.Equal(0x50, Word(list + 3));
+            int colors = 0x850000 + Word(list + 1);
+            Assert.Equal(16, sequence.Frames[i].Colors.Length);
+            for (int color = 0; color < 16; color++)
+                Assert.Equal(Word(colors + color * 2), sequence.Frames[i].Colors[color]);
+        }
+    }
+
     private sealed class TileTransferProbe : XSharp.MegaEDX.MMXCore
     {
         internal string Transfer(int game, ushort stage, int selector, int offset, int count)

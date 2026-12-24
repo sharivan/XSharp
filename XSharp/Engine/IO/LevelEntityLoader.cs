@@ -489,7 +489,8 @@ internal static class LevelEntityLoader
                 var data = ReadProgram(program);
                 int first = (int)values.GetValueOrDefault(nameof(Entities.Logical.PaletteAnimation.StartFrame), 0);
                 int delay = (int)values.GetValueOrDefault(nameof(Entities.Logical.PaletteAnimation.InitialDelay), 0);
-                Entities.Logical.PaletteAnimation.ValidateStart(data, first, delay);
+                int step = (int)values.GetValueOrDefault(nameof(Entities.Logical.PaletteAnimation.HorizontalStep), 0);
+                data.ValidateStart(first, delay, step);
                 values.TryGetValue(nameof(Entities.Logical.PaletteAnimation.AlternateProgram), out var alternate);
                 values.TryGetValue(nameof(Entities.Logical.PaletteAnimation.AlternateWeapon), out var weapon);
                 if (!string.IsNullOrWhiteSpace(alternate as string) || !string.IsNullOrWhiteSpace(weapon as string))
@@ -497,7 +498,7 @@ internal static class LevelEntityLoader
                     if (string.IsNullOrWhiteSpace(weapon as string))
                         throw new InvalidDataException("Alternate palette requires an inventory weapon.");
                     var variant = ReadProgram(alternate as string);
-                    Entities.Logical.PaletteAnimation.ValidateStart(variant, first, delay);
+                    variant.ValidateStart(first, delay, step);
                 }
                 result.Add(engine =>
                 {

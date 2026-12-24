@@ -196,7 +196,7 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
                 if (!controller)
                     entity.Origin = slot.ApplyFractions(position);
             }
-            else if (entity is Logical.PaletteAnimation && entity.UseX1CameraEventSlot)
+            else if (entity is Logical.PaletteAnimation { UseControllerSlot: false } && entity.UseX1CameraEventSlot)
             {
                 // X1 $80:DD5F -> $82:82D3. Event type 1 shares the effect
                 // pool with debris. It must never hold a fortress gate shut.
@@ -204,7 +204,8 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
                 Engine.RetainX1SmallEffectPosition(entity, index);
                 entity.CameraEventSlotAddress = (ushort)(0x1928 + index * 32);
             }
-            else if (entity is (Logical.ElectricDischarge or Logical.PowerPlantLight) && Engine.UseOriginalObjectSlots &&
+            else if (entity is (Logical.ElectricDischarge or Logical.PowerPlantLight or
+                Logical.PaletteAnimation { UseControllerSlot: true }) && Engine.UseOriginalObjectSlots &&
                 Engine.CurrentGame == Content.OriginalGame.X1)
             {
                 var events = SnesObjectPoolController.GetOrCreate(Engine, 0x1D08, 16, 16, Content.OriginalGame.X1);
@@ -236,8 +237,9 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
                 || !TryReserveX3Enemy(enemy)))
                 continue;
             else if (Engine.UseOriginalObjectSlots && Engine.CurrentGame is Content.OriginalGame.X2 or Content.OriginalGame.X3 &&
-                    entity is Logical.CameraGroup or Triggers.CameraLockTrigger or Triggers.ChangeDynamicPropertyTrigger
-                        or Triggers.CheckpointTriggerOnce or Triggers.PlayerCrossingTrigger)
+                    (entity is Logical.CameraGroup or Triggers.CameraLockTrigger or Triggers.ChangeDynamicPropertyTrigger
+                        or Triggers.CheckpointTriggerOnce or Triggers.PlayerCrossingTrigger ||
+                        Engine.CurrentGame == Content.OriginalGame.X3 && entity is Logical.ScrollingOverlay { Snowfall: true, SpawnOnCameraColumn: true }))
             {
                 // Type 2 uses a separate bank of 16 controllers in both games.
                 var events = SnesObjectPoolController.GetOrCreate(Engine, 0x1D18, 16, 16, Engine.CurrentGame);

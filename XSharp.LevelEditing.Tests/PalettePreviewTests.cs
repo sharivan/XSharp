@@ -31,6 +31,64 @@ public sealed class PalettePreviewTests : IDisposable
         return document;
     }
 
+    private const uint Red = 0xFFF80000u, Green = 0xFF00F800u, Blue = 0xFF0000F8u;
+
+    private void CheckHorizontalSteps(params (double Offset, int DirtyBanks, uint? Color)[] steps)
+    {
+        var doc = Create();
+        var actor = doc.Project.Entities.Last();
+        actor.X = 200;
+        actor.Y = 90;
+        actor.Properties.Remove("ActivationBounds");
+        actor.Properties["HorizontalStep"] = 128;
+        doc.Assets["animations/test.json"] = JsonSerializer.SerializeToUtf8Bytes(new PaletteAnimationData
+        {
+            FirstColor = 2, LoopFrame = -1,
+            Frames = [new() { Duration = 1, Colors = [31] },
+                      new() { Duration = 1, Colors = [0x03E0] },
+                      new() { Duration = 1, Colors = [0x7C00] }]
+        });
+        var camera = new CameraPreview();
+        camera.Reset(doc.Project);
+        var preview = new PalettePreview(doc);
+        foreach (var (offset, dirtyBanks, color) in steps)
+        {
+            camera.MoveTarget(doc.Project, actor.X + offset, actor.Y);
+            Assert.Equal(dirtyBanks, preview.Advance(camera));
+            Assert.Equal(color, preview.Foreground[2]);
+            Assert.Null(preview.Background[2]);
+        }
+    }
+
+    [Theory]
+    [InlineData(-64)]
+    [InlineData(0)]
+    [InlineData(0.75)]
+    public void HorizontalStepUsesWholeTargetPixelsAndHoldsEachColorUntilTheNextThreshold(double initialOffset)
+    {
+        CheckHorizontalSteps(
+            (initialOffset, 0, null), (127.75, 0, null), (127.75, 0, null),
+            (128, 1, Red), (128, 0, Red), (-16, 0, Red), (255.75, 0, Red),
+            (256, 1, Green), (256, 0, Green), (128, 0, Green), (383.75, 0, Green),
+            (384, 1, Blue), (0, 0, Blue), (512, 0, Blue));
+    }
+
+    [Fact]
+    public void HorizontalStepCatchesUpAtMostOneFramePerAdvanceAfterAJump()
+    {
+        CheckHorizontalSteps(
+            (0, 0, null), (400, 1, Red), (400, 1, Green), (400, 1, Blue), (400, 0, Blue));
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(384)]
+    public void HorizontalStepDiscardsALateFirstObservationEvenAfterReturningLeft(int initialOffset)
+    {
+        CheckHorizontalSteps(
+            (initialOffset, 0, null), (-1, 0, null), (0, 0, null), (128, 0, null), (384, 0, null));
+    }
+
     [Fact]
     public void PresenceDoesNotConsumeAProgramStillWaitingForActivation()
     {

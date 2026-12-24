@@ -17,7 +17,7 @@ public sealed class PalettePreview
         public required CameraRegion Bounds;
         public CameraRegion Presence;
         public bool Camera, Horizontal, Immediate, DoubleTick, RetireLeft, Foreground, Background;
-        public int Start, Delay;
+        public int Start, Delay, HorizontalStep;
         public readonly PaletteSequenceControl Clock = new();
     }
 
@@ -75,13 +75,15 @@ public sealed class PalettePreview
                     Foreground = Flag("AffectForeground", true), Background = Flag("AffectBackground", true),
                     Start = (int)LevelSettingsEditor.Number(p["StartFrame"]),
                     Delay = (int)LevelSettingsEditor.Number(p["InitialDelay"]),
+                    HorizontalStep = (int)LevelSettingsEditor.Number(p["HorizontalStep"]),
                     Bounds = p["ActivationBounds"] == null ? new(0, 0, 32767, 32767) : LevelSettingsEditor.Bounds(p["ActivationBounds"]),
                     Presence = LevelSettingsEditor.Bounds(p["PresenceBounds"])
                 };
-                if ((uint)track.Start >= data.Frames.Length) throw new InvalidDataException("Invalid palette start frame.");
+                data.ValidateStart(track.Start, track.Delay, track.HorizontalStep);
                 bool deferred = game == OriginalGame.X2 || delayedPalettes?.Contains(new(entity.X, entity.Y, path)) == true;
-                track.WaitOnAdmission = deferred && column && !track.Immediate && track.Delay == 0;
-                track.Clock.Reset(track.Start, track.Delay);
+                track.WaitOnAdmission = deferred && column && !track.Immediate && track.Delay == 0 && track.HorizontalStep == 0;
+                if (track.HorizontalStep > 0) track.Clock.ResetHorizontal(track.Start);
+                else track.Clock.Reset(track.Start, track.Delay);
                 tracks.Add(track);
             }
             catch (Exception error) when (report != null && ProjectDiagnostics.Recoverable(error))
@@ -157,6 +159,14 @@ public sealed class PalettePreview
             double x = t.Camera ? preview.View.X : preview.TargetX;
             double y = t.Camera ? preview.View.Y : preview.TargetY;
             var clock = t.Clock;
+            if (t.HorizontalStep > 0)
+            {
+                if (clock.AdvanceHorizontal(t.Data, t.Start, t.HorizontalStep,
+                        (int)System.Math.Floor(x) - t.X, out bool finished))
+                    dirty |= Apply(t);
+                if (finished) Retire(t, false);
+                continue;
+            }
             var bounds = t.Bounds;
             var area = t.Presence;
             bool retireLeft = t.RetireLeft && x < (area.Width > 0 ? area.X : bounds.X);

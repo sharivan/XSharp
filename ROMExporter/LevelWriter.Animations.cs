@@ -31,28 +31,6 @@ public partial class LevelWriter
         });
     }
 
-    private void AddSnowfall(byte[] rom, Vector origin)
-    {
-        // X3 $03:C392 compares the camera top-left strictly on all four sides.
-        int offset = rom.Length % 32768 + 6 * 32768 + 0x5F70;
-        int Word(int index) => System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(
-            rom.AsSpan(offset + index * 2, 2));
-        Box Bounds(int i)
-        {
-            int left = Word(i + 1) + 1, top = Word(i + 3) + 1;
-            return new Box(left, top, Word(i) - left, Word(i + 2) - top);
-        }
-        // $06:DF88 stores each BGR555 target as three already shifted components.
-        int Tone(int i) => Word(i) | Word(i + 1) | Word(i + 2);
-        AddEntity("env_scrolling_overlay", new {
-            origin, targetname = "buffalo_snow", Image = "animations/scenery.json",
-            Snowfall = true, ActivationBounds = Bounds(0), SustainBounds = Bounds(4), PresenceBounds = Bounds(8),
-            FirstTone = Tone(12), SecondTone = Tone(15), ThirdTone = Tone(18),
-            ScrollStep = 1, VerticalStep = -1, StartDelay = 1,
-            SpawnOnNear = true, SpawnOnCameraColumn = true, Respawnable = true, KillOnOffscreen = false
-        });
-    }
-
     private void LoadPaletteAnimations(byte[] rom)
     {
         // Native records stay available for research; authored actors expose
@@ -60,8 +38,18 @@ public partial class LevelWriter
         foreach (var list in loader.NativeEvents)
         foreach (var record in list)
         {
-            if (loader.Type == 2 && loader.Level == 2 && record.type == 2 && record.eventId == 3)
-                AddSnowfall(rom, new Vector(record.xpos, record.ypos));
+            if (loader.Type == 0 && loader.Level == 10 && record.type == 2 && record.eventId == 0x22)
+            {
+                const string progress = "animations/fortress-progress.json";
+                if (!palettePrograms.ContainsKey(progress))
+                    palettePrograms.Add(progress, NativePalettePrograms.ReadFortressProgress(rom));
+                AddEntity("env_palette_animation", new {
+                    origin = new Vector(record.xpos, record.ypos), Program = progress,
+                    HorizontalStep = 128, GateByCamera = false, HorizontalOnly = true,
+                    RequireLivingPlayer = false, UseControllerSlot = true, SpawnOnNear = true,
+                    SpawnOnCameraColumn = true, Respawnable = false, KillOnOffscreen = false
+                });
+            }
             if (loader.Type == 1 && loader.Level == 1 && record.type == 1 && record.eventId == 0x1B)
                 AddMagneticField(rom, record.eventSubId, new Vector(record.xpos, record.ypos));
             if (loader.Type == 1 && loader.Level == 8 && record.type == 2 && record.eventId == 0x12)
