@@ -18,7 +18,7 @@ ROM = Path(os.environ.get("XSHARP_TEST_ROM_X3", tool.ROOT / "XSharp/Assets/ROMs"
 def stage_entries(path):
     with zipfile.ZipFile(path) as archive:
         entries = {key: archive.read(key) for key in archive.namelist()
-                   if key in ("level.json", "entities/entities.json", "checkpoints/checkpoints.json",
+                   if key.startswith("scripts/") or key in ("level.json", "entities/entities.json", "checkpoints/checkpoints.json",
                               "layouts/variants.json", "events/native.json", "events/vile-alive.json", "resources/index.json")}
         # Identity checks only need the names of referenced programs.
         entries.update((key, b"") for key in archive.namelist() if key.startswith("animations/"))

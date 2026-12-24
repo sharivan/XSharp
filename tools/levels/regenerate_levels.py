@@ -17,6 +17,7 @@ import tempfile
 from uuid import UUID
 import zipfile
 import generated_sources
+from hooks import x1_crossings
 from palette_programs import validate_palette_programs
 from scenery_programs import validate_scenery_programs
 
@@ -436,6 +437,47 @@ def validate_event_placements(game, stage, native, entities, checkpoints, image,
             raise ValueError("Missing extracted palette animation program: " + program)
 
 
+def validate_x1_crossings(entries, stage, native, entities):
+    """Check both directions against each original 2/04 event, including repeated X columns."""
+    events = [e for e in native if e["type"] == 2 and e["id"] == 4 and e["subtype"] in x1_crossings.ACTIONS]
+    lines = [e for e in entities if e["ClassName"] == "trigger_player_crossing"]
+    label = f"X1/{stage:02} crossing"
+    if len(lines) != len(events):
+        raise ValueError(f"{label} count differs from the native event stream")
+    if not events:
+        return
+
+    script_id = f"X1/{stage:02}/crossings"
+    target = "$level.crossings"
+    bindings = [e["Properties"].get("script") for e in entities
+                if e["Properties"].get("targetname") == target and e["ClassName"] == "logic_script"]
+    scripts = [s for s in json.loads(entries.get("scripts/scripts.json", "[]")) if s["id"] == script_id]
+    if bindings != [script_id] or len(scripts) != 1 or scripts[0]["language"] != "lua":
+        raise ValueError(f"{label} script binding is missing or ambiguous")
+    source = entries.get(scripts[0]["file"], b"").decode("utf-8-sig")
+    # A matching function name in a different scope is not sufficient.
+    def check_action(row, output, function):
+        actions = [o for o in row.get("Outputs", []) if o["output"] == output]
+        if (len(actions) != 1 or actions[0]["target"] != target or actions[0]["input"] != "CallScriptFunction"
+                or actions[0]["parameter"] != function or f"function {function}()" not in source):
+            raise ValueError(f"{label} expected {output} to call {function} on {target}")
+
+    for event, line in zip(events, lines):
+        p = line["Properties"]
+        if (not same_json(p["origin"], {"x": event["x"], "y": event["y"]})
+                or p["orientation"].lower() != "vertical"):
+            raise ValueError(f"{label} position, order or orientation differs from the native event stream")
+        backward, forward = x1_crossings.ACTIONS[event["subtype"]]
+        check_action(line, "OnBackward", backward)
+        check_action(line, "OnForward", forward)
+    if stage == 11:
+        locks = [e for e in entities if e["ClassName"] == "trigger_camera_lock"
+                 and e["Properties"].get("targetname") == "fortress_blend_lock"]
+        if len(locks) != 1:
+            raise ValueError(f"{label} requires exactly one fortress blend lock")
+        check_action(locks[0], "OnApplyLimits", "EnableFortressBlend")
+
+
 def validate_identity(entries, game, stage, image=None, *, require_resource_index=False):
     metadata = json.loads(entries["level.json"])
     if metadata["game"] != game or metadata["stageId"] != stage or metadata["id"] != f"{game}/{stage:02}":
@@ -458,6 +500,8 @@ def validate_identity(entries, game, stage, image=None, *, require_resource_inde
                                 checkpoints, entities, native)
     if "events/native.json" in entries:
         validate_event_placements(game, stage, native, entities, checkpoints, image, entries)
+        if game == "X1":
+            validate_x1_crossings(entries, stage, native, entities)
         if game == "X1" and stage == 6:
             expected_room = sorted((e["x"], e["y"]) for e in native if e["type"] == 3 and e["id"] == 3)
             rooms = [e["Properties"]["origin"] for e in entities if e["ClassName"] == "miniboss_thunder_slimer"]
