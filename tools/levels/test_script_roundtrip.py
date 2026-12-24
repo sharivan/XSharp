@@ -6,6 +6,57 @@ import zipfile
 import regenerate_levels as tool
 
 
+class NativeEventRoundtripTests(unittest.TestCase):
+    def setUp(self):
+        # X1/04 uses high bits C0 to select player Y <= marker Y. The
+        # exported checkpoint entity itself only retains the low six bits.
+        self.events = [
+            dict(type=2, id=11, subtype=0xC1, x=4192, y=544),
+            dict(type=2, id=11, subtype=2, x=7424, y=648),
+        ]
+        markers = [dict(ClassName="trigger_checkpoint", Properties=dict(
+            id=e["subtype"] & 63, origin=dict(x=e["x"], y=e["y"]))) for e in self.events]
+        self.runtime = {"level.json": b'{"id":"X1/04","game":"X1","stageId":4}',
+                        "events/native.json": json.dumps(self.events).encode(),
+                        "entities/entities.json": json.dumps(markers).encode()}
+
+    def validate(self, assets):
+        buffer = io.BytesIO()
+        tool.write_package(buffer, assets)
+        with zipfile.ZipFile(buffer) as compiled:
+            tool.validate_editable_roundtrip(self.runtime, compiled, "X1/04")
+
+    def test_event_order_count_and_checkpoint_activation_bits_survive_compilation(self):
+        path = "events/native.json"
+        self.validate({**self.runtime, path: json.dumps(self.events, indent=2, sort_keys=True).encode()})
+        for events in (self.events[::-1], self.events[:-1], self.events + self.events[:1],
+                       [{**self.events[0], "subtype": 1}, self.events[1]]):
+            with self.subTest(events=events), self.assertRaisesRegex(ValueError, "X1/04.*events/native.json"):
+                self.validate({**self.runtime, path: json.dumps(events).encode()})
+
+    def test_native_event_file_cannot_disappear_or_appear_during_compilation(self):
+        without = self.runtime.copy()
+        del without["events/native.json"]
+        with self.assertRaisesRegex(ValueError, "X1/04.*events/native.json"):
+            self.validate(without)
+        with_events, self.runtime = self.runtime, without
+        with self.assertRaisesRegex(ValueError, "X1/04.*events/native.json"):
+            self.validate(with_events)
+
+    def test_native_controller_setting_uses_engine_default_and_preserves_explicit_opt_out(self):
+        metadata = json.loads(self.runtime["level.json"])
+        enabled = json.dumps({**metadata, "nativeControllers": True, "authoring": "XSharp.LevelEditor"}).encode()
+        disabled = json.dumps({**metadata, "nativeControllers": False}).encode()
+        self.validate({**self.runtime, "level.json": enabled})
+        with self.assertRaisesRegex(ValueError, "X1/04.*nativeControllers"):
+            self.validate({**self.runtime, "level.json": disabled})
+        original = self.runtime.copy()
+        self.runtime["level.json"] = disabled
+        self.validate(self.runtime)
+        with self.assertRaisesRegex(ValueError, "X1/04.*nativeControllers"):
+            self.validate(original)
+
+
 class ScriptRoundtripTests(unittest.TestCase):
     def setUp(self):
         path = tool.ROOT / "XSharp.LevelSandbox/Assets/Levels/X1/11.xlevel"

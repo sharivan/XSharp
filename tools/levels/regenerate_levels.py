@@ -206,6 +206,17 @@ def controller_bindings(entities):
 
 def validate_editable_roundtrip(entries, compiled, identity):
     files = set(compiled.namelist())
+    # LevelEntityLoader pairs placements with native rows. For example, a
+    # checkpoint's axis and direction only exist in the event's high bits.
+    native = "events/native.json"
+    if native in entries or native in files:
+        if native not in entries or native not in files or json.loads(entries[native]) != json.loads(compiled.read(native)):
+            raise ValueError(f"{identity} editable project changed {native}")
+    if "level.json" in entries:
+        # LevelPackage.NativeControllersEnabled defaults to true when omitted.
+        enabled = json.loads(entries["level.json"]).get("nativeControllers", True)
+        if "level.json" not in files or json.loads(compiled.read("level.json")).get("nativeControllers", True) is not enabled:
+            raise ValueError(f"{identity} editable project changed nativeControllers")
     for path in sorted(set(entries) | files):
         if path.startswith("scripts/") and (
                 path not in files or path not in entries or entries[path] != compiled.read(path)):
