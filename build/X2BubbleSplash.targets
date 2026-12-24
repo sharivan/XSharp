@@ -1,0 +1,66 @@
+<Project>
+  <UsingTask TaskName="ReadBubbleSplash" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Source ParameterType="System.String" Required="true" />
+      <Destination ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Security.Cryptography" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var rom = File.ReadAllBytes(Source);
+        int header = rom.Length % 32768;
+        Func<int,int> offset = a => header + ((a >> 16) & 127) * 32768 + (a & 32767);
+        Func<int,int> word = a => BitConverter.ToUInt16(rom, offset(a));
+        Func<int,int> pointer = a => BitConverter.ToInt32(rom, offset(a)) & 0xFFFFFF;
+        using (var data = new MemoryStream())
+        {
+            Func<int,int> palette = id => 0x050000 | word(0x060001 + word(0x06817A + id));
+            data.Write(rom, offset(palette(0x44)), 32);
+            int objects = pointer(0x0D80CC);
+            for (int image = 0; image < 32; image++)
+            {
+                // Each $44 pose replaces both rows of the same 16x16 OBJ.
+                int transfer = 0x059D7A + word(0x059D7A + image * 2);
+                for (int row = 0; row < 2; row++, transfer += 6)
+                {
+                    if (rom[offset(transfer)] != 4 || word(transfer + 4) != (row == 0 ? 0x6280 : 0xE380))
+                        throw new InvalidDataException("Unexpected Bubble Splash pose transfer.");
+                    data.WriteByte(4);
+                    data.Write(rom, offset(transfer + 4), 2);
+                    data.Write(rom, offset(pointer(transfer + 1)), 64);
+                }
+                data.WriteByte(0);
+                int at = offset(pointer(objects + 3 * image));
+                data.Write(rom, at, 1 + rom[at] * 4);
+            }
+            data.Write(rom, offset(palette(0x104)), 32);
+            data.Write(rom, offset(0x2FECE0), 242);
+            data.Write(rom, offset(0x06B6B2), 27);
+            data.Write(rom, offset(0x06B841), 14);
+            data.Write(rom, offset(0x06B85D), 175);
+            var payload = data.ToArray();
+            using (var sha = SHA256.Create())
+                if (BitConverter.ToString(sha.ComputeHash(payload)).Replace("-", "") !=
+                    "10285150BCE25E2B03A2438F23884345066C9730DB105A798B701694890EC1F9")
+                    throw new InvalidDataException("Unrecognized X2 Bubble Splash data.");
+            Directory.CreateDirectory(Path.GetDirectoryName(Destination));
+            File.WriteAllBytes(Destination, payload);
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <PropertyGroup>
+    <BubbleSource>$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx</BubbleSource>
+  </PropertyGroup>
+  <Target Name="IncludeBubbleSplash" BeforeTargets="PrepareForBuild" DependsOnTargets="ExtractBubbleSplash">
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)BubbleSplash.bin" LogicalName="Weapons/X2/BubbleSplash.bin" />
+      <FileWrites Include="$(IntermediateOutputPath)BubbleSplash.bin" />
+    </ItemGroup>
+  </Target>
+  <Target Name="ExtractBubbleSplash" Inputs="$(BubbleSource);$(MSBuildThisFileFullPath)" Outputs="$(IntermediateOutputPath)BubbleSplash.bin">
+    <ReadBubbleSplash Source="$(BubbleSource)" Destination="$(IntermediateOutputPath)BubbleSplash.bin" />
+  </Target>
+</Project>

@@ -95,7 +95,7 @@ internal static class Program
                     host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X1Strict;
                     host.EquipArmor(ArmorParts.Arms, new(OriginalGame.X1));
                 }
-                if (args.Contains("--weapon-switch") || args.Contains("--breakables") || args.Contains("--spin-wheel") || args.Contains("--strike-chain") || args.Contains("--speed-burner") || args.Contains("--crystal-hunter") || args.Contains("--wheel-gator") || args.Contains("--magna-centipede") || args.Contains("--crystal-snail") || args.Contains("--bubble-crab") || args.Contains("--morph-moth") || args.Contains("--wire-sponge") || args.Contains("--flame-stag") || args.Contains("--ostrich-rocket"))
+                if (args.Contains("--bubble-splash") || args.Contains("--weapon-switch") || args.Contains("--breakables") || args.Contains("--spin-wheel") || args.Contains("--strike-chain") || args.Contains("--speed-burner") || args.Contains("--crystal-hunter") || args.Contains("--wheel-gator") || args.Contains("--magna-centipede") || args.Contains("--crystal-snail") || args.Contains("--bubble-crab") || args.Contains("--morph-moth") || args.Contains("--wire-sponge") || args.Contains("--flame-stag") || args.Contains("--ostrich-rocket"))
                 {
                     host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X2;
                     host.EquipArmor(ArmorParts.Arms, new(OriginalGame.X2));
@@ -213,6 +213,7 @@ internal static class Program
                 var packages = (XSharp.Assets.AssetPackageCollection)typeof(BaseEngine).GetField("assetPackages", flags)!.GetValue(engine)!;
                 var types = (HashSet<Type>)typeof(BaseEngine).GetField("preparedEntityAssets", flags)!.GetValue(engine)!;
                 if (packages.Packages.Any(p => p.Name.StartsWith("XSharp.Assets.X2") || p.Name.StartsWith("XSharp.Assets.X3")) ||
+                    types.Contains(typeof(XSharp.Engine.Entities.Weapons.X2BubbleSplashWeapon)) ||
                     types.Contains(typeof(XSharp.Engine.Entities.Weapons.X2CrystalHunterWeapon)) ||
                     types.Contains(typeof(XSharp.Engine.Entities.Weapons.X3RaySplasherWeapon)) ||
                     types.Contains(typeof(XSharp.Engine.Entities.Weapons.X3AcidBurstWeapon)) ||
@@ -422,6 +423,8 @@ internal static class Program
                 return ShotgunIceSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--stage-variants"))
                 return StageVariantSmoke.Run(engine, file!);
+            if (args.Contains("--bubble-splash"))
+                return BubbleSplashSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--ray-splasher"))
                 return RaySplasherSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--acid-burst"))

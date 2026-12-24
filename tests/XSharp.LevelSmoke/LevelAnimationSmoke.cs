@@ -2702,6 +2702,7 @@ internal static class LevelAnimationSmoke
             {
                 0 => null,
                 2 => BaseEngine.CrystalHunterWeaponId,
+                4 => BaseEngine.BubbleSplashWeaponId,
                 12 => BaseEngine.StrikeChainWeaponId,
                 20 => BaseEngine.ItemTracerWeaponId,
                 16 => BaseEngine.SpeedBurnerWeaponId,

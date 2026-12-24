@@ -1414,6 +1414,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnSpawn()
     {
+        bubbleRepeat = 4;
         supportMomentumX = 0;
         carriedBySupport = false;
         waterMarker = false;

@@ -245,6 +245,14 @@ try {
                 XSHARP_BUSTER = 'x3'
                 XSHARP_ARMOR_ARMS = 'x3'
             }
+            $bubbleArgs = $bombArgs.Clone()
+            $bubbleArgs[0] = Join-Path $sandboxLevels 'X2/01.xlevel'
+            $bubbleArgs[2] = '--bubble-splash'
+            Invoke-PlayerStartupTest "bubble-splash-slots-$slots" $bubbleArgs @{
+                XSHARP_PLAYER = 'x2'
+                XSHARP_BUSTER = 'x2'
+                XSHARP_ARMOR_ARMS = 'x2'
+            }
             $rayArgs = $bombArgs.Clone()
             $rayArgs[2] = '--ray-splasher'
             Invoke-PlayerStartupTest "ray-splasher-slots-$slots" $rayArgs @{

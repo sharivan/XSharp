@@ -57,7 +57,7 @@ public abstract partial class BaseEngine
         PrecacheEntityAssets<X3RayTrail>();
         PrecacheEntityAssets<X3RayFragment>();
         using var stream = OpenAssetForPrecache(RaySplasherResource);
-        var poses = ReadX3WeaponPoses(stream, 32);
+        var poses = ReadWeaponPoses(stream, 32);
         RayProgram = new X3RayProgram(stream);
         UploadObjectGroup(CreateSpriteSheet(RaySplasherSheet, true, true), poses);
     }
