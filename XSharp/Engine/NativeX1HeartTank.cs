@@ -2,13 +2,21 @@ namespace XSharp.Engine;
 
 public abstract partial class BaseEngine
 {
+    // The camera can expose new slots during the pickup update. The
+    // $1F13..18 dispatch holds defer initialization until restoration.
+    internal bool AcquiringX1HeartTank => Freezing && (OnFreezeComplete == FirstX1HeartTankTick ||
+        OnFreezeComplete == SecondX1HeartTankTick || OnFreezeComplete == CompleteNativeX1HeartTankAcquiring);
+
+    private void FirstX1HeartTankTick() => NativeX1HeartTankAcquiringStep(2);
+    private void SecondX1HeartTankTick() => NativeX1HeartTankAcquiringStep(1);
+
     private void StartNativeX1HeartTankAcquiring()
     {
         // X1 USA $81:EAD3..EB1C:80 setup updates, then the initial four-count
         // health interval. Item contact occurs after player movement.
         if (Player == null || Player.Health <= 0 || HealthCapacity >= 32) return;
         PlayCollectionSound(Players.CollectionAudioAction.HeartTank);
-        FreezeForUpdates(84, () => NativeX1HeartTankAcquiringStep(2));
+        FreezeForUpdates(84, FirstX1HeartTankTick);
     }
 
     private void NativeX1HeartTankAcquiringStep(int remaining)
@@ -23,7 +31,7 @@ public abstract partial class BaseEngine
             remaining--;
         }
         if (remaining > 0 && Player != null && Player.Health > 0 && HealthCapacity < 32)
-            FreezeForUpdates(4, () => NativeX1HeartTankAcquiringStep(remaining));
+            FreezeForUpdates(4, SecondX1HeartTankTick);
         else
             FreezeForUpdates(1, CompleteNativeX1HeartTankAcquiring);
     }

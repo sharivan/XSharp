@@ -420,6 +420,59 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     // A blocked turn or completed landing leaves a stationary walking request before initialization.
     private bool idleWallTurnPending;
     private int dashFrameCounter;
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private byte x1DashDustCount;
+
+    internal bool UsesX1MovementEffects => Physics is StrictMegaManXPhysicsProfile &&
+        Engine.CurrentGame == Content.OriginalGame.X1 && Engine.UseOriginalObjectSlots;
+
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private int x1WallKickOffset;
+
+    internal int WallKickFlashOffset() => WallJumping ? x1WallKickOffset : X1WallProbeOffset(Direction);
+
+    // $84:9A24 stores the supporting probe before the boots can break the
+    // contacted tile. $81:9DC8 indexes $86:BACF when the effect appears.
+    private int X1WallProbeOffset(Direction side)
+    {
+        if (SolidWallJumpSide != Direction.NONE)
+            return 0;
+        // The probe already indexes the original 16-pixel cell grid.
+        // WORLD_OFFSET is only needed when asking for a world-space box.
+        var point = PixelOrigin;
+        var layout = Engine.World.ForegroundLayout;
+        int x = (point.X.Floor() + (side == Direction.LEFT ? -14 : 14)) >> 4;
+        int y = point.Y.Floor();
+        foreach (int offset in (System.ReadOnlySpan<int>)[8, -1, -18])
+        {
+            var tile = layout.GetMapAtCell((y + offset) >> 4, x);
+            if (tile == null || (int)tile.CollisionData < 0x34 || (int)tile.CollisionData > 0x3F)
+                continue;
+            if (tile.CollisionData == CollisionData.UNCLIMBABLE_SOLID ||
+                offset == 8 && tile.CollisionData == CollisionData.BREAKABLE)
+                return 0;
+            return offset == 8 ? 18 : offset == -1 ? 0 : -16;
+        }
+        return 0;
+    }
+
+    // $81:9C15..9C6F checks both points below the previous player origin.
+    // Mud and water suppress dust without consuming one of the six emissions.
+    private void EmitX1DashDust()
+    {
+        if (x1DashDustCount >= 6 || !X1FourTickBoundary || Underwater)
+            return;
+        // $81:9C4D calls $84:90A0 on integer coordinates in the tile grid.
+        var point = PixelOrigin;
+        var layout = Engine.World.ForegroundLayout;
+        int x = point.X.Floor() >> 4;
+        int y = point.Y.Floor();
+        if (layout.GetMapAtCell((y + 34) >> 4, x)?.CollisionData == CollisionData.MUD ||
+            layout.GetMapAtCell((y + 16) >> 4, x)?.CollisionData == CollisionData.MUD)
+            return;
+        if (Engine.StartDashSmokeEffect(this) is not null)
+            x1DashDustCount++;
+    }
     private bool spawning;
     [XSharp.Serialization.NotSerializable]
     private bool importedLandingTick;
@@ -1104,6 +1157,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (state == PlayerState.NONE || ForcedState != PlayerState.NONE && state != ForcedStateException && state != ForcedState)
             return;
 
+        if (state == PlayerState.PRE_DASH && !Dashing)
+            x1DashDustCount = 0;
         if (state == PlayerState.STAND)
             TakingDamageFrameCounter = 0;
 
@@ -1894,6 +1949,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             return;
         if (UpdateArmorAirDash())
             return;
+        // $81:894D dispatches before the outgoing dash checks jump,
+        // support and cancellation. An already active post-dash never emits.
+        if (Dashing && UsesX1MovementEffects)
+            EmitX1DashDust();
         // X1 Rev 1 $81:896E checks the Jump edge before testing contact bit
         // $5E:04. Only the outgoing ground controller can accept this request.
         bool lostSupport = Physics.UseOriginalGroundSupportLossTiming && !spawning && !teleporting && !NoClip &&
@@ -2553,6 +2612,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                 if (Physics.UseOriginalWallSlideTiming && WallSliding && wallSlideFrameCounter == 0)
                                     PrepareOriginalWallSlideSpeeds();
                                 wallKickFromSlide = WallSliding;
+                                if (UsesX1MovementEffects)
+                                    x1WallKickOffset = X1WallProbeOffset(wallJumpDir);
                                 WallJumping = true;
                                 BreakArmorBootTerrain(wallJumpDir);
                                 wallJumpFrameCounter = 0;
@@ -2588,6 +2649,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                         dashFrameCounter = 0;
                                         Velocity = new Vector(Direction == Direction.LEFT ? -Physics.DashSpeed : Physics.DashSpeed, Velocity.Y);
                                         SetState(idleDashReversal ? PlayerState.POST_DASH : PlayerState.PRE_DASH, 0);
+                                        if (!idleDashReversal && UsesX1MovementEffects)
+                                            EmitX1DashDust();
                                         PlaySound("X Dash");
                                     }
                                 }
@@ -2657,12 +2720,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
                     if (Dashing && !jumping)
                     {
-                        if (dashFrameCounter == 0)
+                        if (dashFrameCounter == (UsesX1MovementEffects ? 3 : 0))
                             dashSparkEffect = Engine.StartDashSparkEffect(this);
 
                         dashFrameCounter++;
 
-                        if (dashFrameCounter % 4 == 0 && !Underwater)
+                        if (!UsesX1MovementEffects && dashFrameCounter % 4 == 0 && !Underwater)
                             Engine.StartDashSmokeEffect(this);
 
                         bool nativeDashExpiry = Physics.UseOriginalDashStopTiming && dashFrameCounter >= Physics.DashDuration;
@@ -2724,7 +2787,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
                             if (wallJumpFrameCounter < 7)
                             {
-                                if (wallJumpFrameCounter == 3)
+                                if (wallJumpFrameCounter == 2 && UsesX1MovementEffects)
+                                    Engine.StartWallKickEffect(this);
+                                else if (wallJumpFrameCounter == 3)
                                 {
                                     SetState(PlayerState.WALL_JUMP, 0);
                                 }
@@ -2732,7 +2797,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                 {
                                     if (!Engine.TryPlayPlayerJumpSound(wallJump: true))
                                         PlaySound("X Jump");
-                                    Engine.StartWallKickEffect(this);
+                                    if (!UsesX1MovementEffects)
+                                        Engine.StartWallKickEffect(this);
                                 }
 
                                 if (!Physics.UseOriginalWallJumpTiming)

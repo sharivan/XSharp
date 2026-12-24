@@ -1971,6 +1971,13 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         if (Freezing)
         {
+            // $81:EAC6 keeps the submitted pose on contact. The first
+            // suspended update clears its draw bit without freeing the slot.
+            if (FreezingFrameCounter == 1 && OnFreezeComplete == FirstX1HeartTankTick)
+                foreach (var heart in aliveEntities.OfType<HeartTank>())
+                    if (heart.NativeTiming && heart.Collected)
+                        heart.Visible = false;
+
             if (FreezingFrames > 0 && FreezingFrameCounter >= FreezingFrames)
             {
                 Freezing = false;
@@ -2021,7 +2028,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             processed = false;
             foreach (var added in spawnedEntities)
             {
-                if (IsInterfaceEntity(added))
+                if (IsInterfaceEntity(added) || added.SpawnOnCameraColumn && AcquiringX1HeartTank)
                     continue;
                 CompleteEntitySpawn(added);
                 spawnedEntities.Remove(added);
@@ -3409,6 +3416,12 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             }
 
             if (CrystalHunterAllowsUpdate(Camera)) Camera?.PostThink();
+
+            // A heart starts its hold after the player has already moved.
+            // Admit this last band now. Its actors must wait for dispatch.
+            if (!Paused && !loadingLevel && AcquiringX1HeartTank && CurrentGame == XSharp.Engine.Content.OriginalGame.X1)
+                foreach (var scanner in CameraParticipants().OfType<CameraEventSpawner>())
+                    scanner.OnCameraUpdated();
 
             if (!Paused && !Freezing && !loadingLevel && (Player == null || !Player.Freezed))
             {
@@ -5164,6 +5177,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             custom?.Spawn();
             return Entities.GetReferenceTo<SpriteEffect>(custom);
         }
+        if (player.UsesX1MovementEffects)
+        {
+            var flash = X1MovementFlash.Emit(player, wallKick: false);
+            return flash == null ? null : Entities.GetReferenceTo<SpriteEffect>(flash);
+        }
         DashSparkEffect effect = Entities.Create<DashSparkEffect>(new
         {
             Parent = player,
@@ -5199,6 +5217,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             custom?.Spawn();
             return Entities.GetReferenceTo<SpriteEffect>(custom);
         }
+        if (player.UsesX1MovementEffects)
+        {
+            var dust = X1DashDust.Emit(player);
+            return dust == null ? null : Entities.GetReferenceTo<SpriteEffect>(dust);
+        }
         DashSmokeEffect effect = Entities.Create<DashSmokeEffect>(new
         {
             Player = player
@@ -5225,6 +5248,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             custom?.Spawn();
             return Entities.GetReferenceTo<SpriteEffect>(custom);
+        }
+        if (player.UsesX1MovementEffects)
+        {
+            var flash = X1MovementFlash.Emit(player, wallKick: true);
+            return flash == null ? null : Entities.GetReferenceTo<SpriteEffect>(flash);
         }
         WallKickEffect effect = Entities.Create<WallKickEffect>(new
         {
@@ -5481,9 +5509,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             Origin = origin,
             // X1 $87:97C6 tests the sign of the loaded subtype byte.
             DefaultDirection = (subid & 0x80) != 0 ? Direction.LEFT : Direction.RIGHT,
-            HasTurnCannon = true
+            HasTurnCannon = (subid & 1) != 0
         });
 
+        if (CurrentGame == XSharp.Engine.Content.OriginalGame.X1)
+            entity.SpawnOnCameraColumn = true;
         entity.Place();
         return Entities.GetReferenceTo(entity);
     }

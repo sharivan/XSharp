@@ -17,7 +17,7 @@ public class TurnCannonTests
         protected override EntityReference<TurnCannonShot> Shoot(Vector origin, Vector velocity, Vector smokeOrigin)
         {
             Shots.Add((origin, velocity, smokeOrigin));
-            return null!;
+            return new();
         }
     }
 

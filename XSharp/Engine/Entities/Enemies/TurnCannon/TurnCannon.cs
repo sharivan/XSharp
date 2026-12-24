@@ -69,6 +69,7 @@ public class TurnCannon : Enemy, IFSMEntity<TurnCannonState>
     new internal static void Precache()
     {
         Engine.CallPrecacheAction<Smoke>();
+        Engine.PrecacheEntityAssets<TurnCannonSmoke>();
 
         var palette = Engine.PrecachePalette("TurnCannonPalette", PALETTE);
         var spriteSheet = Engine.CreateSpriteSheet("TurnCannon", true, true);
@@ -197,15 +198,39 @@ public class TurnCannon : Enemy, IFSMEntity<TurnCannonState>
     /// <summary>Emits one projectile followed by its muzzle effect at the original's separate smoke origin.</summary>
     protected virtual EntityReference<TurnCannonShot> Shoot(Vector origin, Vector velocity, Vector smokeOrigin)
     {
-        TurnCannonShot shot = Engine.Entities.Create<TurnCannonShot>(new
+        // $87:9A28/9A5B stops at the first failed allocation. If the
+        // effect bank fills, the projectile already emitted stays live.
+        bool native = Engine.UseOriginalObjectSlots && Engine.CurrentGame == Content.OriginalGame.X1;
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES)
+            return null;
+        var bank = native ? SnesObjectPoolController.GetOrCreate(Engine, 0x1428, 64, 8) : null;
+        if (bank is { Pool.HasFree: false } || Engine.Entities.Count >= Consts.MAX_ENTITIES)
+            return null;
+
+        TurnCannonShot shot = Engine.Entities.Create<TurnCannonShot>(new { Velocity = velocity });
+        shot.Origin = origin;
+        if (bank != null)
         {
-            Origin = origin,
-            Velocity = velocity
-        });
-
+            if (!bank.TryReserveUntilDeath(shot, out var slot))
+                throw new System.InvalidOperationException("Turn Cannon projectile allocation changed.");
+            shot.CameraEventSlotAddress = slot.Address;
+            shot.Origin = slot.ApplyFractions(origin);
+        }
         shot.Spawn();
-        Engine.SpawnSmoke(smokeOrigin);
 
+        if (!native)
+        {
+            if (Engine.Entities.Count < Consts.MAX_ENTITIES)
+                Engine.SpawnSmoke(smokeOrigin);
+            return shot;
+        }
+        if (Engine.FindFreeX1SmallEffectSlot(31) is not int index)
+            return null;
+        TurnCannonSmoke smoke = Engine.Entities.Create<TurnCannonSmoke>();
+        smoke.Origin = smokeOrigin;
+        smoke.NativeSlot = index;
+        Engine.RetainX1SmallEffectPosition(smoke, index);
+        smoke.Spawn();
         return shot;
     }
 
@@ -218,13 +243,15 @@ public class TurnCannon : Enemy, IFSMEntity<TurnCannonState>
         var velocityY = UpsideDown ? speed : -speed;
 
         // The original allocates the left projectile/smoke pair first, then the right pair.
-        Shoot(Origin + (-DIAGONAL_SHOT_ORIGIN_OFFSET_X, shotY), (-speed, velocityY), Origin + (-DIAGONAL_SMOKE_ORIGIN_OFFSET_X, smokeY));
+        if (Shoot(Origin + (-DIAGONAL_SHOT_ORIGIN_OFFSET_X, shotY), (-speed, velocityY), Origin + (-DIAGONAL_SMOKE_ORIGIN_OFFSET_X, smokeY)) is null)
+            return;
         Shoot(Origin + (DIAGONAL_SHOT_ORIGIN_OFFSET_X, shotY), (speed, velocityY), Origin + (DIAGONAL_SMOKE_ORIGIN_OFFSET_X, smokeY));
     }
 
     private void ShootHorizontally()
     {
-        Shoot(Origin + (-HORIZONTAL_SHOT_ORIGIN_OFFSET_X, HORIZONTAL_SHOT_ORIGIN_OFFSET_Y), (-SHOT_SPEED, 0), Origin + (-HORIZONTAL_SMOKE_ORIGIN_OFFSET_X, HORIZONTAL_SMOKE_ORIGIN_OFFSET_Y));
+        if (Shoot(Origin + (-HORIZONTAL_SHOT_ORIGIN_OFFSET_X, HORIZONTAL_SHOT_ORIGIN_OFFSET_Y), (-SHOT_SPEED, 0), Origin + (-HORIZONTAL_SMOKE_ORIGIN_OFFSET_X, HORIZONTAL_SMOKE_ORIGIN_OFFSET_Y)) is null)
+            return;
         Shoot(Origin + (HORIZONTAL_SHOT_ORIGIN_OFFSET_X, HORIZONTAL_SHOT_ORIGIN_OFFSET_Y), (SHOT_SPEED, 0), Origin + (HORIZONTAL_SMOKE_ORIGIN_OFFSET_X, HORIZONTAL_SMOKE_ORIGIN_OFFSET_Y));
     }
 
@@ -276,6 +303,9 @@ public class TurnCannon : Enemy, IFSMEntity<TurnCannonState>
         var frame = TurnCannonCycle.Sample(FrameCounter);
         if (State != frame.State)
             State = frame.State;
+        // The cycle selects the absolute presentation tick. A second
+        // Animation.NextFrame in PostThink would show every change early.
+        Animating = false;
         if (CurrentAnimation != null)
             CurrentAnimation.CurrentFrame = frame.PhaseFrame;
         if (Base != null)

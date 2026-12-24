@@ -9,6 +9,7 @@ internal readonly record struct X1SmokeFrame(int Age)
 {
     internal int Step => Age switch
     {
+        < 0 => 0,
         < 15 => Age / 5,
         < 21 => 3 + (Age - 15) / 3,
         < 23 => 5,
@@ -18,6 +19,7 @@ internal readonly record struct X1SmokeFrame(int Age)
     internal int Image => Step < 5 ? Step + 3 : 31;
     internal int Remaining => Age switch
     {
+        < 0 => 6,
         < 15 => 5 - Age % 5,
         < 21 => 3 - (Age - 15) % 3,
         _ => 2 - (Age - 21) % 2
@@ -31,6 +33,7 @@ internal readonly record struct X1SmokeFrame(int Age)
 public abstract class X1ExpandingSmoke : Smoke, IX1SmallPoolEffect, ICameraUpdateObserver
 {
     public int NativeSlot { get; set; }
+    protected virtual bool PrimeWithoutAdvancing => false;
     private int age;
     private X1SmokeFrame Frame => new(age);
     public int Image => Frame.Image;
@@ -55,7 +58,7 @@ public abstract class X1ExpandingSmoke : Smoke, IX1SmallPoolEffect, ICameraUpdat
     {
         base.OnSpawn();
         KillOnOffscreen = Animating = false;
-        age = 0;
+        age = PrimeWithoutAdvancing ? -1 : 0;
         AdvanceSmoke(true);
     }
 

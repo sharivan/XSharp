@@ -7,6 +7,7 @@ namespace XSharp.Engine.Entities.Items;
 public abstract class Item : Sprite
 {
     private EntityReference<Sprite> collectionCarrier;
+    protected bool HasCollectionCarrier => collectionCarrier?.Target is { Alive: true, MarkedToRemove: false };
     /// <summary>Attachment used by retrieval weapons. Collected items remain
     /// eligible for normal player contact; their own gravity waits for release.</summary>
     public bool TryAttachCollector(Sprite carrier)
@@ -170,19 +171,21 @@ public abstract class Item : Sprite
         CheckRecoveryContact();
     }
 
-    private void CheckRecoveryContact()
+    protected void CheckRecoveryContact()
     {
         if (Engine.Player is { Alive: true, MarkedToRemove: false } player &&
             XSharp.Gameplay.X2.X2BusterControl.Intersects(Hitbox, PickupBounds(player)))
             OnStartTouch(player);
     }
 
-    private X1TerrainResult ProbeRecoveryTerrain(Vector previous, bool supported)
+    private X1TerrainResult ProbeRecoveryTerrain(Vector previous, bool supported) =>
+        ProbeRecoveryTerrain(previous, supported, RecoveryRadius, RecoveryRadius, 1);
+
+    protected X1TerrainResult ProbeRecoveryTerrain(Vector previous, bool supported, byte halfWidth, byte halfHeight, byte flags)
     {
-        byte radius = RecoveryRadius;
         var terrain = X1EnemyTerrain.Resolve(Origin, (ushort)previous.X.Floor(), (ushort)previous.Y.Floor(),
             (short)-(Velocity.Y.RawValue >> 8), 0x37, (byte)(supported ? 0 : 0x24), false,
-            new(0, 0, radius, radius, 1),
+            new(0, 0, halfWidth, halfHeight, flags),
             p => (byte)(Engine.World.ForegroundLayout.GetMapFrom(new Vector(p.X, p.Y) + WORLD_OFFSET)?.CollisionData ?? 0));
         Origin = terrain.Origin;
         return terrain;
