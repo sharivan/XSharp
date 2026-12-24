@@ -1,6 +1,7 @@
 using System.Reflection;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
+using XSharp.Engine.Graphics;
 using XSharp.Engine.Content;
 using XSharp.Math.Fixed;
 using XSharp.MegaEDX;
@@ -56,14 +57,19 @@ public sealed partial class LadderGapPhysicsTests
         Set("aliveEntities", new EntitySet<Entity>());
         Set("player", engine.Entities.GetReferenceTo<Player>(player));
         engine.CameraConstraintsBox = new Box(0, 0, 768, 768);
-        var door = new BossDoor
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var actions = (Dictionary<string, PrecacheAction>)typeof(BaseEngine)
+            .GetField("precacheActions", flags)!.GetValue(engine)!;
+        foreach (var type in new[] { typeof(BossDoor), typeof(BossDoorSprite) })
+            actions[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        var door = engine.Entities.Create<BossDoor>(new
         {
-            Origin = (384, 384),
+            AwaysVisible = false,
+            Origin = new Vector(384, 384),
             Orientation = game == OriginalGame.X2 ? BossDoorOrientation.HORIZONTAL : BossDoorOrientation.VERTICAL,
             Style = game == OriginalGame.X2 ? BossDoorStyle.Standard : BossDoorStyle.Room,
             PostCloseHoldFrames = hold
-        };
-        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        }).Target;
         typeof(BossDoor).GetField("crossing", flags)!.SetValue(door, true);
         typeof(BossDoor).GetField("entryVelocity", flags)!.SetValue(door, entry);
         player.StartBossDoorCrossing(true);
@@ -164,7 +170,7 @@ public sealed partial class LadderGapPhysicsTests
     {
         var player = SolidPlayer("x3");
         var door = PrepareRoomCrossing(OriginalGame.X3, player, new Vector(2, 0), 255);
-        door.Index = 42;
+        Assert.Same(door, engine.Entities[door.Index]);
         door.Alive = true;
         door.OnEndClosing();
         Assert.True(player.CrossingBossDoor && player.InputLocked);

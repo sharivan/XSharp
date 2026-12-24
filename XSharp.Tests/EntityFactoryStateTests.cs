@@ -153,6 +153,41 @@ public sealed class EntityFactoryStateTests : IDisposable
         Assert.Null(restored.First!.Target); Assert.Null(restored.Second!.Target);
     }
 
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void BaseTypeReferenceExpiresWithTheFactoryHandle(bool restore, bool readBeforeRemoval)
+    {
+        var original = Create();
+        var proxy = factory.GetReferenceTo<Entity>(original);
+        Assert.IsType<EntityProxyReference<Entity>>(proxy);
+        if (readBeforeRemoval) Assert.Same(original, proxy.Target);
+
+        int index = original.Index;
+        if (restore)
+        {
+            using var stream = new MemoryStream();
+            using var serializer = new EngineBinarySerializer(stream);
+            factory.Serialize(serializer);
+            stream.Position = 0;
+            factory.Deserialize(serializer);
+            serializer.Resolve();
+        }
+        else
+        {
+            factory.Remove(original);
+            Assert.Equal(index, Create().Index);
+        }
+
+        Assert.Equal(-1, proxy.TargetIndex);
+        Assert.Null(proxy.Target);
+        Assert.Null(((EntityReference)proxy).Target);
+        Assert.NotSame(original, factory[index]);
+        Assert.Same(factory[index], factory.GetReferenceTo<Entity>(index).Target);
+    }
+
     [Fact]
     public void OrdinaryCreationKeepsTheActualReferenceTypeAfterAnEmptySlotPlaceholder()
     {

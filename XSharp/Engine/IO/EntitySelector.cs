@@ -52,7 +52,7 @@ public sealed class EntitySelector
 
     internal bool Exists(Entity entity)
     {
-        return entity is not null && entity.Index >= 0 && entity.Index < engine.Entities.Items.Count && ReferenceEquals(engine.Entities[entity.Index], entity);
+        return engine.Entities.IsCurrent(entity);
     }
 
     internal bool CanTarget(Entity entity)

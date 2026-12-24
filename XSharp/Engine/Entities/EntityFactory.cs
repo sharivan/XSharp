@@ -105,7 +105,7 @@ public class EntityFactory : IndexedNamedFactory<Entity>
 
     new public EntityReference GetReferenceTo(Entity entity)
     {
-        return entity != null ? GetReferenceTo(entity.Index) : null;
+        return IsCurrent(entity) ? GetReferenceTo(entity.Index) : null;
     }
 
     new public EntityReference GetOrCreateReferenceTo(int index, Type fallBackEntityType, bool forceUseFallBackType = false)
@@ -230,8 +230,14 @@ public class EntityFactory : IndexedNamedFactory<Entity>
         catch (EntityCapacityException) { reference = null; return false; }
     }
 
+    // A rewind can replace this index with a different instance. Old objects
+    // retain their index for lookup but no longer own the slot or its queues.
+    internal bool IsCurrent(Entity entity) =>
+        entity is not null && (uint)entity.Index < (uint)entities.Length && ReferenceEquals(entities[entity.Index], entity);
+
     internal void Remove(Entity entity)
     {
+        if (!IsCurrent(entity)) return;
         BaseEngine.Engine.ForgetHUDLayout(entity);
         if (entity.CheckTouchingEntities)
             BaseEngine.Engine.partition.Remove(entity);
@@ -396,10 +402,8 @@ public class EntityFactory : IndexedNamedFactory<Entity>
         else
             Array.Clear(entities);
 
-        if (references == null)
-            references = new EntityReference[MAX_ENTITIES];
-        else
-            Array.Clear(references);
+        var previousReferences = references;
+        references = new EntityReference[MAX_ENTITIES];
 
         // Allocation is derived from restored occupancy. Keeping the live bitmap leaks future allocations
         // into a rewind, changing newly spawned IDs or even reusing a restored entity's occupied slot.
@@ -434,8 +438,17 @@ public class EntityFactory : IndexedNamedFactory<Entity>
                 firstFreeEntityIndex = MAX_ENTITIES;
             firstEntity = serializer.ReadEntityReference();
             lastEntity = serializer.ReadEntityReference();
+
+            if (ReferenceEquals(BaseEngine.Engine?.Entities, this))
+                BaseEngine.Engine.RebindFactoryReferences();
         }
-        finally { restoringReferences = false; }
+        finally
+        {
+            restoringReferences = false;
+            if (previousReferences != null)
+                foreach (var reference in previousReferences)
+                    reference?.Unset();
+        }
 
         // A trigger may precede or follow its occupants in the snapshot.
         foreach (var entity in entities)

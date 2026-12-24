@@ -489,6 +489,26 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public IReadOnlySet<Entity> AliveEntities => aliveEntities;
 
+    // A factory-only rewind has no later engine section to reload these
+    // bindings. Reacquire the restored instances before expiring old handles.
+    // A full restore subsequently reads the saved indices from the engine stream.
+    internal void RebindFactoryReferences()
+    {
+        EntityReference<T> Rebind<T>(EntityReference<T> previous) where T : Entity =>
+            previous?.TargetIndex is int index && (uint)index < (uint)Entities.Items.Count &&
+            Entities[index] is T current ? Entities.GetReferenceTo(current) : null;
+
+        camera = Rebind(camera);
+        player = Rebind(player);
+        hp = Rebind(hp);
+        readyHUD = Rebind(readyHUD);
+        boss = Rebind(boss);
+        currentCheckpoint = Rebind(currentCheckpoint);
+        if (checkpoints != null)
+            for (int i = 0; i < checkpoints.Count; i++)
+                checkpoints[i] = Rebind(checkpoints[i]);
+    }
+
     public Camera Camera => camera;
 
     public Player Player => player;

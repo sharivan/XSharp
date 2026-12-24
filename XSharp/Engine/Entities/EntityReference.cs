@@ -172,7 +172,7 @@ public interface IEntityReference<EntityType> : IEntityReference where EntityTyp
 
 public class EntityReference<EntityType> : EntityReference, IEntityReference<EntityType> where EntityType : Entity
 {
-    new public EntityType Target => (EntityType) base.Target;
+    public override EntityType Target => (EntityType) base.Target;
 
     public static implicit operator EntityType(EntityReference<EntityType> reference)
     {
@@ -236,6 +236,10 @@ internal class EntityProxyReference<EntityType>(IEntityReference proxy) : Entity
 
         set => throw new InvalidOperationException("Can't update the target index of a proxy reference.");
     }
+
+    // Base-type views share the factory handle's lifetime, including after a
+    // cached read followed by removal, a map switch or a rewind.
+    public override EntityType Target => (EntityType) proxy?.Target;
 
     public override string TargetName => proxy?.TargetName;
 

@@ -1157,7 +1157,7 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
     [Input]
     public virtual void Kill()
     {
-        if ((!Alive && !Spawning) || MarkedToRemove)
+        if ((!Alive && !Spawning) || MarkedToRemove || !Factory.IsCurrent(this))
             return;
 
         MarkedToRemove = true;
@@ -1201,6 +1201,8 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
 
     public virtual void Spawn()
     {
+        if (!Factory.IsCurrent(this)) return;
+
         Direction = DefaultDirection;
         FrameCounter = 0;
         KilledOnOffscreen = false;
