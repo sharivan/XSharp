@@ -1,5 +1,7 @@
 using System.ComponentModel;
 using System.Reflection;
+using System.Text.Json.Nodes;
+using XSharp.Engine.Entities.Triggers;
 using XSharp.LevelEditing;
 using XSharp.Engine.IO;
 
@@ -79,11 +81,44 @@ public partial class LevelEditorForm
             Need(CameraPreview.TriggerBounds(form.Selected!) == new CameraRegion(388, 132, 24, 64), "Duplicate lost its asymmetric extents.");
         }
 
+        var trigger = doc.Project.Entities.Single(e => e.ClassName == "trigger_change_dynamic_property");
+        var defaults = form.catalog.Single(c => c.ClassName == trigger.ClassName).Defaults;
+        form.SelectEntity(trigger.Id);
+        var triggerInspector = (EntityInspector)form.inspector.SelectedObject!;
+        var triggerFields = triggerInspector.GetProperties();
+        JsonObject TriggerProperties() => doc.Project.Entities.Single(e => e.Id == trigger.Id).Properties;
+        (string Key, object Value)[] edits = [
+            ("prop", DynamicProperty.OBJECT_TILE), ("orientation", SplitterTriggerOrientation.HORIZONTAL),
+            ("forward", "1"), ("backward", "2")
+        ];
+        foreach (var (key, value) in edits)
+        {
+            PropertyDescriptor field = triggerFields[key] ?? throw new InvalidOperationException($"Missing trigger field {key}.");
+            field.SetValue(triggerInspector, value);
+            Need(!JsonNode.DeepEquals(TriggerProperties()[key], defaults[key]) && field.CanResetValue(triggerInspector),
+                $"The inspector did not allow resetting the edited trigger field {key}.");
+            field.ResetValue(triggerInspector);
+            var reset = TriggerProperties();
+            Need(reset.Count(p => p.Key.Equals(key, StringComparison.OrdinalIgnoreCase)) == 1 &&
+                reset.ContainsKey(key) && JsonNode.DeepEquals(reset[key], defaults[key]) && !field.CanResetValue(triggerInspector),
+                $"Reset did not restore the catalog default under the required trigger key {key}.");
+        }
+        PropertyDescriptor optional = triggerFields["StartDisabled"]!;
+        optional.SetValue(triggerInspector, true);
+        Need(optional.GetValue(triggerInspector) is true && optional.CanResetValue(triggerInspector), "Could not override StartDisabled.");
+        optional.ResetValue(triggerInspector);
+        Need(!TriggerProperties().Any(p => p.Key.Equals("StartDisabled", StringComparison.OrdinalIgnoreCase)), "Reset left an optional trigger override.");
+
         doc.Save(); var reopened=MapDocument.Open(path);
         var package = Path.Combine(root, "Bounds.xlevel");
         reopened.Build(package);
         using var stream = File.OpenRead(package);
-        LevelPackage.Read(stream).ValidateForRuntime();
+        var compiled = LevelPackage.Read(stream);
+        compiled.ValidateForRuntime();
+        var runtime = compiled.Entries["entities/entities.json"].EnumerateArray()
+            .Single(e => e.GetProperty("EditorId").GetGuid() == trigger.Id).GetProperty("Properties");
+        foreach (var (key, _) in edits)
+            Need(runtime.GetProperty(key).GetRawText() == defaults[key]!.ToJsonString(), $"Recompiling changed the reset trigger field {key}.");
         Need(EditableEntityBounds.Read(reopened.Project.Entities.Single(e=>e.Id==actor.Id),schema)!.Region==resized,"Resized hitbox did not survive saving.");
     }
 }

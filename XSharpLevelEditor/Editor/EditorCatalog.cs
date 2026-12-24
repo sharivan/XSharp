@@ -27,6 +27,20 @@ internal sealed record CatalogItem(string Name, string ClassName, string Group, 
 
 internal static class EditorCatalog
 {
+    // These fields are required by the runtime adapter even at their default.
+    private static readonly JsonObject dynamicTriggerDefaults = new()
+    {
+        ["prop"] = "palette",
+        ["orientation"] = "VERTICAL",
+        ["forward"] = 0,
+        ["backward"] = 0
+    };
+
+    internal static KeyValuePair<string, JsonNode?> RequiredDefault(string className, string name) =>
+        className == "trigger_change_dynamic_property"
+            ? dynamicTriggerDefaults.FirstOrDefault(p => p.Key.Equals(name, StringComparison.OrdinalIgnoreCase))
+            : default;
+
     public static IReadOnlyList<CatalogItem> Load()
     {
         // Read metadata without constructing an actor or initializing engine/render/audio devices.
@@ -148,10 +162,8 @@ internal static class EditorCatalog
             }
             if (item.ClassName == "trigger_change_dynamic_property")
             {
-                item.Defaults["prop"] = "palette";
-                item.Defaults["orientation"] = "VERTICAL";
-                item.Defaults["forward"] = 0;
-                item.Defaults["backward"] = 0;
+                foreach (var (key, value) in dynamicTriggerDefaults)
+                    item.Defaults[key] = value?.DeepClone();
             }
             if (item.ClassName == "logic_script")
                 item.Defaults["script"] = "";

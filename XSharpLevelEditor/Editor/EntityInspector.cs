@@ -171,11 +171,19 @@ internal sealed class EntityInspector(MapDocument document, Guid id, EntityClass
     }
 
     private sealed class Field(EntityInspector owner, string name, string category, Type? type, bool readOnly = false, PropertyInfo? property = null)
-        : PropertyDescriptor(name, [new CategoryAttribute(category), new DescriptionAttribute(property == null ? name : property.PropertyType.Name + "; Reset removes the override and restores the engine default.")])
+        : PropertyDescriptor(name, [new CategoryAttribute(category), new DescriptionAttribute(property == null ? name : property.PropertyType.Name + ". Reset removes the override and restores the engine default.")])
     {
         private readonly string name = name;
+        private readonly KeyValuePair<string, JsonNode?> required = EditorCatalog.RequiredDefault(owner.Entity.ClassName, name);
+        // Required adapter values have a placement preset (e.g. palette).
+        // Bold text still compares with the engine property default (object tile).
+        private JsonNode? PlacementValue => owner.document.Project.EntityClasses
+            .FirstOrDefault(c => c.Name == owner.Entity.ClassName)?.Defaults
+            .FirstOrDefault(p => p.Key.Equals(required.Key, StringComparison.OrdinalIgnoreCase)).Value ?? required.Value;
         private bool IsPointId => name == "id" && owner.Entity.ClassName == "trigger_checkpoint";
         public override string DisplayName => IsPointId ? "Checkpoint" : base.DisplayName;
+        public override string Description => required.Key == null ? base.Description
+            : $"Required map property. Reset restores the placement value ({PlacementValue}). Bold text shows differences from the engine default.";
         public override TypeConverter Converter => IsPointId || property?.PropertyType == typeof(Checkpoint)
             ? new CheckpointChoices(owner.document, IsPointId)
             : base.Converter;
@@ -192,7 +200,12 @@ internal sealed class EntityInspector(MapDocument document, Guid id, EntityClass
         public override bool IsReadOnly => readOnly;
         public override bool CanResetValue(object component)
         {
-            return !readOnly && !IsPointId && name is not "X" and not "Y" && owner.Entity.Properties.Any(p => p.Key.Equals(name, StringComparison.OrdinalIgnoreCase));
+            if (readOnly || IsPointId || name is "X" or "Y") return false;
+            if (required.Key != null)
+                return !owner.Entity.Properties.TryGetPropertyValue(required.Key, out var current)
+                    || !JsonNode.DeepEquals(current, PlacementValue)
+                    || owner.Entity.Properties.Any(p => p.Key != required.Key && p.Key.Equals(name, StringComparison.OrdinalIgnoreCase));
+            return owner.Entity.Properties.Any(p => p.Key.Equals(name, StringComparison.OrdinalIgnoreCase));
         }
 
         public override bool ShouldSerializeValue(object component)
@@ -276,11 +289,25 @@ internal sealed class EntityInspector(MapDocument document, Guid id, EntityClass
                 using var json = JsonDocument.Parse(node?.ToJsonString() ?? "null");
                 EntitySchema.ConvertValue(json.RootElement, target);
             }
-            owner.document.UpdateEntity(owner.id, e => { string key = e.Properties.Select(p => p.Key).FirstOrDefault(k => k.Equals(name, StringComparison.OrdinalIgnoreCase)) ?? name; e.Properties[key] = node?.DeepClone(); });
+            WriteValue(node, remove: false);
         }
         public override void ResetValue(object component)
         {
-            owner.document.UpdateEntity(owner.id, e => { foreach (string key in e.Properties.Select(p => p.Key).Where(k => k.Equals(name, StringComparison.OrdinalIgnoreCase)).ToArray()) e.Properties.Remove(key); });
+            if (!CanResetValue(component)) return;
+            WriteValue(required.Key == null ? null : PlacementValue, remove: required.Key == null);
+        }
+        private void WriteValue(JsonNode? value, bool remove)
+        {
+            owner.document.UpdateEntity(owner.id, e =>
+            {
+                var keys = e.Properties.Select(p => p.Key).Where(k => k.Equals(name, StringComparison.OrdinalIgnoreCase)).ToArray();
+                string destination = required.Key ?? keys.FirstOrDefault() ?? name;
+                foreach (string key in keys)
+                    if (remove || key != destination)
+                        e.Properties.Remove(key);
+                if (!remove)
+                    e.Properties[destination] = value?.DeepClone();
+            });
         }
     }
 }
