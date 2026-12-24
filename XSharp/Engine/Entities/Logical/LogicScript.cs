@@ -173,6 +173,15 @@ public class LogicScript : LogicalEntity
         catch (Exception ex) { Fail(ex); }
     }
 
+    internal override void OnLayoutOutputsChanged(EntityOutputSystem source, EntityOutputSystem destination)
+    {
+        foreach (var call in pending)
+        {
+            call.CallerIdentity = source.TransferIdentity(call.CallerIdentity, destination);
+            call.ActivatorIdentity = source.TransferIdentity(call.ActivatorIdentity, destination);
+        }
+    }
+
     protected internal override void OnLayoutClockChanged(long previousFrame, long nextFrame)
     {
         if (previousFrame != nextFrame)

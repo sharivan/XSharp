@@ -86,6 +86,15 @@ The reverse index from lifetime token to entity is rebuilt from the existing
 snapshot identity table and cleared on reset. Delayed delivery still checks
 the current slot occupant, removal flag and layout scope on every lookup.
 
+When an entity moves to another layout, its private controller inputs,
+scheduled script calls and pending door activator use the destination's
+identity table. The caller and activator may move in either order, including
+between layouts on the same frame. Delivery still requires the original
+entity in the receiving layout. A recycled index or a matching targetname
+cannot take its place. Authored map outputs remain on their original clock.
+Restoring a gameplay snapshot from a menu also restores pending gameplay
+deliveries to the gameplay queue, even if loading discards that menu.
+
 The added action belongs to the exact entity identity, independently of its
 current targetname. It does not attach to another entity sharing that name or
 reusing its factory slot. Runtime action ownership and finite fire counts are

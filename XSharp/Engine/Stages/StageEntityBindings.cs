@@ -47,7 +47,8 @@ public sealed partial class Stage
         previous?.InvalidateContactCandidates();
         destination?.InvalidateContactCandidates();
         var source = previous?.Outputs ?? engine.LevelOutputs;
-        source.MoveControllerInputs(entity, destination?.Outputs ?? engine.LevelOutputs);
+        var target = destination?.Outputs ?? engine.LevelOutputs;
+        source.MoveControllerInputs(entity, target);
         if (entity.contactTriggers != null || entity is BaseTrigger or Player)
         {
             // The old output bindings still own the exit, even while paused.
@@ -65,6 +66,7 @@ public sealed partial class Stage
         // so that a parent cannot move an actor in a paused layout.
         source.CancelPropertyLink(entity, nameof(Entity.Parent));
         entity.DetachHierarchy();
+        entity.OnLayoutOutputsChanged(source, target);
     }
 
     internal void AttachEntity(MenuLayout layout, Entity hud, string layer, int order)

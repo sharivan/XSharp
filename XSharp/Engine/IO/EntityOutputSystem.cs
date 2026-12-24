@@ -661,6 +661,15 @@ public sealed partial class EntityOutputSystem
             pending.RemoveWhere(call => call.ControllerInput && call.Searching == token);
     }
 
+    internal string TransferIdentity(string identity, EntityOutputSystem destination)
+    {
+        // The caller can move before or after its controller. Check the exact
+        // factory instance now and apply the destination scope at delivery.
+        if (identity == null || !entitiesByToken.TryGetValue(identity, out var entity) || entity.MarkedToRemove)
+            return null;
+        return destination.Token(entity);
+    }
+
     internal void MoveControllerInputs(Entity owner, EntityOutputSystem destination)
     {
         if (ReferenceEquals(this, destination) || pending.Count == 0 || !identities.TryGetValue(owner, out string token))
@@ -673,7 +682,6 @@ public sealed partial class EntityOutputSystem
 
         // Layouts have independent clocks and identity tables. Preserve remaining
         // time and FIFO order, leaving authored outputs on their original clock.
-        string Remap(string identity) => destination.Token(Resolve(identity));
         string next = destination.Token(owner);
         long before = CurrentFrame, after = destination.CurrentFrame;
         foreach (var call in calls)
@@ -683,8 +691,8 @@ public sealed partial class EntityOutputSystem
                 Frame = checked(after + System.Math.Max(0, call.Frame - before)),
                 Order = checked(destination.order++),
                 Searching = next,
-                Caller = Remap(call.Caller),
-                Activator = Remap(call.Activator)
+                Caller = TransferIdentity(call.Caller, destination),
+                Activator = TransferIdentity(call.Activator, destination)
             });
             pending.Remove(call);
         }

@@ -147,6 +147,12 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
     public bool Locked { get; set; }
 
     private string touchActivator;
+
+    internal override void OnLayoutOutputsChanged(IO.EntityOutputSystem source, IO.EntityOutputSystem destination)
+    {
+        touchActivator = source.TransferIdentity(touchActivator, destination);
+    }
+
     private bool lockedUseSent;
     private bool crossing;
     private long placementOrder;

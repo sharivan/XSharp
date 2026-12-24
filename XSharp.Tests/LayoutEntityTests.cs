@@ -1,11 +1,15 @@
+using System.Reflection;
 using System.Text;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.HUD;
 using XSharp.Engine.Entities.Logical;
+using XSharp.Engine.Entities.Objects;
+using XSharp.Engine.Graphics;
 using XSharp.Engine.IO;
 using XSharp.Engine.Stages;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.Scripting;
 using Xunit;
 
 namespace XSharp.Tests;
@@ -158,6 +162,130 @@ public partial class LadderGapPhysicsTests
         second.Advance(Keys.NONE);
         Assert.Equal(1, script.CallFunction("Value").AsNumber());
         Assert.Empty(first.Entities);
+    }
+
+    [Theory]
+    [InlineData(false, false, false)]
+    [InlineData(true, true, false)]
+    [InlineData(false, true, true)]
+    [InlineData(true, false, true)]
+    public void MovingAScheduledScriptPreservesOnlyLiveCallerAndActivatorIdentities(
+        bool scriptFirst, bool equalClocks, bool replaceActivator)
+    {
+        PrepareMenuHost();
+        OutputFrame(900);
+        var observed = new List<EntityIOContext>();
+        engine.Scripts.RegisterApi("observe_context", (_, _) =>
+        {
+            observed.Add(engine.EntityOutputs.CurrentContext);
+            return ScriptValue.Nil;
+        });
+        engine.PrecacheScript("moving-context", """
+            function Start() engine.schedule('Later', 2) end
+            function Later() engine.call('observe_context') end
+            """);
+        var first = engine.Stage.CreateLayout("first");
+        var second = engine.Stage.CreateLayout("second");
+        var script = first.Add<LogicScript>(new { ScriptId = "moving-context" });
+        var caller = first.Add<MathCounter>(new { TargetName = "caller" });
+        var activator = first.Add<MathCounter>(new { TargetName = "activator" });
+        first.Active = second.Active = true;
+        first.Advance(Keys.NONE);
+        if (equalClocks) second.Advance(Keys.NONE);
+
+        var input = new EntityIOContext(script, activator, caller, Guid.NewGuid());
+        var self = new EntityIOContext(script, script, script, Guid.NewGuid());
+        first.Outputs.AcceptInput(script, "CallScriptFunction", EntityIOValue.FromText("Start"), input);
+        first.Outputs.AcceptInput(script, "CallScriptFunction", EntityIOValue.FromText("Start"), self);
+        Assert.Equal(2, script.PendingCallCount);
+
+        if (scriptFirst) second.Attach(script);
+        second.Attach(caller);
+        if (replaceActivator)
+        {
+            int slot = activator.Index;
+            engine.Entities.Remove(activator);
+            var replacement = second.Add<MathCounter>(new { TargetName = "activator" });
+            Assert.Equal(slot, replacement.Index);
+        }
+        else
+            second.Attach(activator);
+        if (!scriptFirst) second.Attach(script);
+
+        second.Advance(Keys.NONE);
+        Assert.Empty(observed);
+        second.Advance(Keys.NONE);
+        Assert.Null(script.LastError);
+        Assert.Equal(0, script.PendingCallCount);
+        Assert.Equal(2, observed.Count);
+        Assert.Same(script, observed[0].Self);
+        Assert.Same(caller, observed[0].Caller);
+        if (replaceActivator)
+            Assert.Null(observed[0].Activator);
+        else
+            Assert.Same(activator, observed[0].Activator);
+        Assert.Equal(input.OutputId, observed[0].OutputId);
+        Assert.Equal(self, observed[1]);
+        Assert.Equal(default, second.Outputs.CurrentContext);
+    }
+
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public void ControllerInputsResolveOnlyEntitiesPresentAtDelivery(bool controllerFirst, bool transferActivator)
+    {
+        PrepareMenuHost();
+        var first = engine.Stage.CreateLayout("first");
+        var second = engine.Stage.CreateLayout("second");
+        var controller = first.Add<LogicalMultiCompare>();
+        var caller = first.Add<MathCounter>();
+        var activator = first.Add<MathCounter>();
+        first.Active = second.Active = true;
+        first.Advance(Keys.NONE);
+
+        var observed = new List<EntityIOContext>();
+        controller.OnEqual += _ => observed.Add(engine.EntityOutputs.CurrentContext);
+        Assert.True(first.Outputs.EnqueueControllerInput(nameof(LogicalMultiCompare.CompareValues), 0,
+            new(controller, activator, caller)));
+        if (controllerFirst) second.Attach(controller);
+        second.Attach(caller);
+        if (transferActivator) second.Attach(activator);
+        if (!controllerFirst) second.Attach(controller);
+
+        first.Advance(Keys.NONE);
+        Assert.Empty(observed);
+        second.Advance(Keys.NONE);
+        var delivered = Assert.Single(observed);
+        Assert.Same(controller, delivered.Self);
+        Assert.Same(caller, delivered.Caller);
+        Assert.Same(transferActivator ? activator : null, delivered.Activator);
+    }
+
+    [Fact]
+    public void MovingDoorRetainsTheActivatorOfItsPendingClose()
+    {
+        PrepareMenuHost();
+        var first = engine.Stage.CreateLayout("first");
+        var second = engine.Stage.CreateLayout("second");
+        const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;
+        var actions = (Dictionary<string, PrecacheAction>)typeof(BaseEngine)
+            .GetField("precacheActions", flags)!.GetValue(engine)!;
+        foreach (var type in new[] { typeof(BossDoor), typeof(BossDoorSprite) })
+            actions[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        var door = engine.Entities.Create<BossDoor>(new { AwaysVisible = false }).Target;
+        first.Attach(door);
+        var actor = first.Add<MathCounter>();
+        // Start with a pending close to isolate the layout handoff from player physics.
+        typeof(BossDoor).GetField("touchActivator", flags)!
+            .SetValue(door, first.Outputs.CaptureEntityIdentity(actor));
+        var closed = new List<Entity>();
+        door.OnFullyClosed += (_, activator) => closed.Add(activator);
+
+        second.Attach(actor);
+        second.Attach(door);
+        engine.WithEntityOutputs(second.Outputs, () => door.OnStartClosed(true));
+        Assert.Same(actor, Assert.Single(closed));
     }
 
     [Fact]

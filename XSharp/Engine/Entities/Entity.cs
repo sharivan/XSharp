@@ -44,6 +44,8 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
     /// <summary>The owning layout's clock and generator; gameplay actors use the gameplay domain.</summary>
     public long SimulationFrame => LifecycleFrame;
     public RNG Random => Engine.EntityRandom(this);
+    /// <summary>Rebind private work that carries layout-local I/O identities.</summary>
+    internal virtual void OnLayoutOutputsChanged(IO.EntityOutputSystem source, IO.EntityOutputSystem destination) { }
     /// <summary>Rebase controller deadlines when an entity changes update domains.</summary>
     protected internal virtual void OnLayoutClockChanged(long previousFrame, long nextFrame) { }
     /// <summary>Input owned by the active layout, independent of the entity class.</summary>
