@@ -71,6 +71,20 @@ class VerifiedMoviesTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, f'Frame {i}.*entities.*slot42'):
                     self.verify()
 
+    def test_empty_invisible_entity_data_even_with_matching_digest(self):
+        entities = self.rows[1]['entities']
+        for field, empty in [('position', []), ('state', {}), ('state', '  \t'), ('position', None)]:
+            with self.subTest(field=field, value=empty), patch.dict(entities['slot42'], {field: empty}):
+                self.ref['frames'][1]['entities'] = movies.digest(entities)
+                with self.assertRaisesRegex(ValueError, 'Frame 1.*slot42'):
+                    self.verify()
+
+    def test_zero_is_a_valid_state(self):
+        entities = self.rows[1]['entities']
+        entities['slot42']['state'] = 0
+        self.ref['frames'][1]['entities'] = movies.digest(entities)
+        self.verify()
+
     def test_spawn_and_removal_of_logical_entity(self):
         for i in (0, 2):
             self.rows[i]['entities'] = {}
@@ -160,23 +174,45 @@ class VerifiedMoviesTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'missing'):
             movies.collection(self.root)
 
-    def test_real_runner_contract_with_synthetic_adapter(self):
-        output = self.root / 'run'
+    def write_movie(self, *inputs, newline='\n'):
         movie = self.root / self.ref['movie']
-        with self.assertRaises(FileNotFoundError):
-            movies.run_case(self.ref, self.root, output, self.root)
         with zipfile.ZipFile(movie, 'w') as archive:
-            archive.writestr('Input Log.txt', '[Input]\n|a|\n|b|\n[/Input]')
+            archive.writestr('Input Log.txt', newline.join(('[Input]', *inputs, '[/Input]')))
         self.ref['movieSha256'] = movies.hashlib.sha256(movie.read_bytes()).hexdigest()
         self.inventory['movieSha256'] = self.ref['movieSha256']
         self.pin_inventory()
-        with self.assertRaisesRegex(ValueError, 'adapter'):
-            movies.run_case(self.ref, self.root, output, self.root)
+        return movie
+
+    def install_synthetic_adapter(self):
         adapter = self.root / 'tools/parity/run_x1_full_scene.py'
         adapter.parent.mkdir(parents=True)
         payload = '\n'.join(map(json.dumps, self.rows))
         adapter.write_text("import sys, os, pathlib\nassert os.environ['XSHARP_MUTE_AUDIO']=='1'\n"
                            f"pathlib.Path(sys.argv[-1]).write_text({payload!r})")
+
+    def test_indented_input_cannot_hide_a_missing_frame(self):
+        # Bk2MovieFile.ReadInput trims each line and sees three inputs.
+        # The reference, inventory and replay all cover only two.
+        self.write_movie('|..|............|', ' \t|..|...R........|', '|..|............|')
+        self.install_synthetic_adapter()
+        with self.assertRaisesRegex(ValueError, 'Wrong input count'):
+            movies.run_case(self.ref, self.root, self.root / 'run', self.root)
+
+    def test_complete_replay_accepts_indented_inputs(self):
+        self.install_synthetic_adapter()
+        for i, (prefix, newline) in enumerate((('', '\n'), (' ', '\r\n'), ('\t', '\r'), ('\u2002', '\n'))):
+            with self.subTest(prefix=prefix, newline=newline):
+                self.write_movie('|..|............|', prefix + '|..|...R........|', newline=newline)
+                movies.run_case(self.ref, self.root, self.root / f'run-{i}', self.root)
+
+    def test_real_runner_contract_with_synthetic_adapter(self):
+        output = self.root / 'run'
+        with self.assertRaises(FileNotFoundError):
+            movies.run_case(self.ref, self.root, output, self.root)
+        movie = self.write_movie('|a|', '|b|')
+        with self.assertRaisesRegex(ValueError, 'adapter'):
+            movies.run_case(self.ref, self.root, output, self.root)
+        self.install_synthetic_adapter()
         movies.run_case(self.ref, self.root, output, self.root)
         movie.write_bytes(b'changed')
         with self.assertRaisesRegex(ValueError, 'Wrong movie'):

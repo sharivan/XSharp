@@ -117,8 +117,10 @@ Zero certified movies is zero coverage. Partial checks run separately.
    and write JSON lines to the new file named by `--output`. Each row contains
    `frame`, `complete`, `assisted` and the four actual objects `player`,
    `entities`, `camera`, `other`. All actors and the camera carry `position`
-   and `state`. Camera also has `bounds`, `requestedBounds`, `target` and
-   `transition`. Use explicit absent states where applicable.
+   and `state`. Empty containers, blank strings and null values are invalid
+   for either field. A numeric zero is valid. The camera also has `bounds`,
+   `requestedBounds`, `target` and `transition`. Use explicit absent states
+   where applicable.
 4. Rerun the suite. It compares every domain and stops each failed comparison
    at its first mismatch. The runner verifies the recorded domains, ordering
    and length. Review of each adapter's semantic coverage remains essential.

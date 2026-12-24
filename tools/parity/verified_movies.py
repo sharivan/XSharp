@@ -1,6 +1,7 @@
 """Replay each certified BizHawk movie against every reviewed original scene state."""
 import argparse
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -58,8 +59,14 @@ def digest(value):
 
 
 def check_actor(actor, context):
-    require(isinstance(actor, dict) and {'position', 'state'} <= actor.keys()
-            and actor['position'] is not None and actor['state'] is not None, context)
+    require(isinstance(actor, dict), context)
+    for field in ('position', 'state'):
+        value = actor.get(field)
+        # Zero is a valid action or coordinate. Empty containers and blank
+        # strings provide no evidence even if both exporters agree on them.
+        if isinstance(value, str):
+            value = value.strip()
+        require(value is not None and (not isinstance(value, (list, dict, str)) or value), context)
 
 
 def load_inventory(reference, root):
@@ -123,8 +130,10 @@ def run_case(reference, movies, output, root=ROOT):
     movie = movies / name
     require(hashlib.sha256(movie.read_bytes()).hexdigest() == reference['movieSha256'], f'Wrong movie: {name}')
     with zipfile.ZipFile(movie) as archive:
-        with archive.open('Input Log.txt') as log:
-            inputs = sum(line.startswith(b'|') for line in log)
+        # Match Bk2MovieFile.ReadInput's line trimming, including indented
+        # controls and CR-only line breaks. Count independently of the adapter.
+        with io.TextIOWrapper(archive.open('Input Log.txt'), encoding='utf-8-sig') as log:
+            inputs = sum(line.lstrip().startswith('|') for line in log)
     require(inputs > 0 and inputs == reference['inputs'], f'Wrong input count: {name}')
     require(reference['fullSceneParityPassed'] is True and reference['assisted'] is False
             and reference['unmapped'] == [] and reference['complete'] is True, f'Incomplete evidence: {name}')
