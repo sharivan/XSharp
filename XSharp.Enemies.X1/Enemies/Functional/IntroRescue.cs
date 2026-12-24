@@ -9,7 +9,7 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X1;
 
-public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect
+public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect, IPlayerPaletteEffect
 {
     private IntroPlayerControl rescuePlayer;
 
@@ -21,9 +21,17 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect
             ? rescuePlayer : null;
     }
 
-    public PlayerPoseOverlay? GetPlayerPose(Player player) => GetRescueControl(player)?.PoseFor(player);
+    // $1A takes control one player pass before it submits the walk image.
+    private bool RetainExitPose(Player player) => holdingExitView &&
+        player?.VictoryPhase == Player.X1VictoryPhase.Initialize;
 
-    // Short local dialogue for this map. Advance on the player's input,
+    public PlayerPoseOverlay? GetPlayerPose(Player player) => RetainExitPose(player)
+        ? new PlayerPoseOverlay(IntroPortraitArt.PlayerSheet, 0) : GetRescueControl(player)?.PoseFor(player);
+
+    public string GetPlayerPaletteName(Player player) =>
+        RetainExitPose(player) || GetRescueControl(player)?.Assembly == 0x66 ? IntroPortraitArt.PlayerSheet : null;
+
+    // Fallback and localized dialogue. Advance on the player's input,
     // never on a recorded conversation length.
     internal const string Warning = """
         :::language en-US
@@ -144,54 +152,35 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect
         dialogueText = null;
     }
 
-    // $84:CB02, message 1. Only the four line lengths affect the
-    // typewriter clock. The localized HUD owns the actual characters.
-    private const int WarningGlyphs = 19 + 19 + 13 + 16;
-    private static byte[] WarningProgram()
-    {
-        byte[] program = new byte[3 + WarningGlyphs + 4];
-        program[0] = 0x8A;
-        program[1] = 0x88;
-        program[2] = 4;
-        program[^4] = 0x81; // Wait for confirmation.
-        program[^3] = 0x86;
-        program[^2] = 9; // Scroll nine rows.
-        program[^1] = 0x82;
-        return program;
-    }
-
-    // $84:C8D6, message 0. Blank glyphs drive the same scheduler regardless
-    // of language. The visibility commands also cue the actors in the scene.
+    private const int WarningGlyphs = 67;
     private static readonly int[] PageLengths = [46, 71, 44, 78, 39, 74, 54, 23];
-    private static readonly byte[] FarewellTiming = FarewellProgram();
 
-    private static byte[] FarewellProgram()
+    // $84:C8D6 and $84:CB02 (US 1.1). The same text task drives native
+    // glyphs, portrait cues and proportional progress for translations.
+    internal static class IntroMessages
     {
-        ReadOnlySpan<byte> rows = [7, 9, 7, 11, 5, 11, 7];
-        List<byte> program = [0x8A, 0x88, 4, 0x8A];
-        for (int page = 0; page < PageLengths.Length; page++)
+        private static readonly byte[] bytes = Read();
+        private static byte[] Read()
         {
-            if (page == 1)
-                program.Add(0x8A);
-            for (int i = 0; i < PageLengths[page]; i++)
-            {
-                if (page == 2 && i == 10)
-                    program.Add(0x8A);
-                program.Add(0);
-            }
-            if (page == 0)
-                program.Add(0x8A);
-            program.Add(0x81);
-            if (page < rows.Length)
-                program.AddRange([0x86, rows[page], 0x87, 30]);
+            using var stream = typeof(RoadAttackerCarrier).Assembly.GetManifestResourceStream("IntroDialogue.bin")
+                ?? throw new InvalidDataException("Missing X1 Intro dialogue programs.");
+            byte[] result = new byte[0x285];
+            stream.ReadExactly(result);
+            return result;
         }
-        program.Add(0x82);
-        return program.ToArray();
+
+        internal static ReadOnlySpan<byte> Program(bool farewell) =>
+            farewell ? bytes.AsSpan(0, 0x22C) : bytes.AsSpan(0x22C);
+
+        internal static void Prepare()
+        {
+            _ = new X1CapsuleDialogueTextControl(Program(false));
+            _ = new X1CapsuleDialogueTextControl(Program(true));
+        }
     }
 
-    private static void RevealFarewell(Dialogue panel, int position)
+    private static void RevealFarewell(Dialogue panel, int glyphs)
     {
-        int glyphs = FarewellTiming.AsSpan(0, position).Count((byte)0);
         for (int page = 0; page < panel.PageIndex; page++)
             glyphs -= PageLengths[page];
         // Keep a completed page on screen during its confirmation wait.
@@ -208,6 +197,7 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect
         panel.TextInsetRight = AdvancePortrait(ref rightSpeaker);
         panel.TextInsetLeft = AdvancePortrait(ref leftSpeaker);
         var step = dialogueWindow.Advance(new(TextRunning: dialogueText?.Active == true));
+        panel.SetX1Window(step.Mask);
         if (step.Mask is { } mask)
         {
             panel.Visible = mask.HalfWidth > 0 && mask.HalfHeight > 0;
@@ -216,7 +206,7 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect
                 2 * mask.HalfWidth, 2 * mask.HalfHeight);
         }
         if (step.BeginText)
-            dialogueText = new(dialogueWindow.Snapshot.IntroFarewell ? FarewellTiming : WarningProgram());
+            dialogueText = new(IntroMessages.Program(dialogueWindow.Snapshot.IntroFarewell));
         if (dialogueText?.Active == true)
         {
             Keys keys = Engine.Player.PhysicalKeys;
@@ -225,9 +215,10 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect
             if (update.SoundCommand is { } sound)
                 Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X1, sound, "Intro text", GetType().FullName);
             if (dialogueWindow.Snapshot.IntroFarewell)
-                RevealFarewell(panel, dialogueText.Snapshot.Position);
+                RevealFarewell(panel, dialogueText.GlyphsPrinted);
             else
-                panel.SetRevealProgress(dialogueText.Snapshot.Position - 3, WarningGlyphs);
+                panel.SetRevealProgress(dialogueText.GlyphsPrinted, WarningGlyphs);
+            panel.ApplyX1Text(update.Commands);
         }
         else if (dialogueText != null)
             panel.SetRevealProgress(0, 1);
@@ -336,13 +327,6 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect
             }
         }
         support.Origin = rescue.Ally;
-        support.SetPose(rescue.AllyPhase switch
-        {
-            2 when rescue.AllyStep == 2 => ZeroPose.Dash,
-            0 when rescue.ShotActive => ZeroPose.Aim,
-            0 => ZeroPose.Charge,
-            _ => ZeroPose.Idle
-        });
         if (rescue.Fired)
             blast = IntroRescueShot.Launch(rescue);
         else if (blast?.Target is { MarkedToRemove: false } projectile)
@@ -355,8 +339,12 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect
                 blast = null;
             }
         }
-        if (rescue.MusicRequested)
+        bool uploading = rescue.MusicRequested &&
             Engine.RequestX1IntroMusic(this, rescue.Standing ? (byte)0x26 : (byte)0x25);
+        if (rescue.AllyPhase == 2 && rescue.AllyStep == 2)
+            support.Approach();
+        else if (!uploading || !rescue.Standing)
+            support.ShowImage(rescue.AllyImage);
         if (rescue.Fired)
             Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X1, 0x02, "Rescue shot", GetType().FullName);
         if (rescue.Recall && !recall)
@@ -385,13 +373,10 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect
                 exitTicks++;
                 return;
             }
-            if (exitTicks < 7)
-                support.Crouch();
-            else if (exitTicks == 7)
-                support.Jump();
+            if (exitTicks <= 7)
+                support.ShowImage(System.Math.Min(11 + exitTicks, 17));
             else if (!exitRequested)
             {
-                support.Jump();
                 support.Origin -= (0, XSharp.Math.Fixed.FixedSingle.FromSubpixels(0xAA6));
                 if (support.Origin.Y.Floor() < Engine.Camera.Top.Floor() - 32)
                 {
@@ -409,9 +394,11 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect
             return;
         }
         rescue.AdvanceFarewell();
-        if (rescue.MusicRequested)
-            Engine.RequestX1IntroMusic(this, 0x26);
-        support.Idle();
+        bool uploading = rescue.MusicRequested && Engine.RequestX1IntroMusic(this, 0x26);
+        if (dialogueText != null)
+            support.Converse(dialogueText.Snapshot.Visible, dialogueText.Snapshot.Mouth);
+        else if (!uploading)
+            support.ShowImage(rescue.AllyImage);
         if (carrierStep < 24)
             return;
         if (conversation is null)
@@ -432,9 +419,6 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect
             conversation.Target.SetRevealProgress(0, PageLengths[0]);
             return;
         }
-        // $88:A678 samples the text task before it advances.
-        if (dialogueText?.Snapshot.Visible > 0)
-            support.Direction = Direction.LEFT;
         if (!WaitingForDialogue() || conversation?.Target is { Active: false, Spawning: false })
             ClearDeparture();
     }

@@ -41,7 +41,7 @@ internal static class IntroRescueSmoke
         var player = engine.Player;
         var carrier = engine.Entities.OfType<RoadAttackerCarrier>().Single();
         var events = new List<string>();
-        var poses = new List<ZeroPose>();
+        var poses = new List<int>();
         var playerPoses = new HashSet<(IntroPlayerControl.Phase Mode, int Image)>();
         var deliveries = new Dictionary<RoadAttackerClamp, HashSet<int>>(ReferenceEqualityComparer.Instance);
         var panels = new HashSet<Dialogue>(ReferenceEqualityComparer.Instance);
@@ -97,7 +97,8 @@ internal static class IntroRescueSmoke
             captured |= player.IsCaptured;
             if (carrier.GetRescueControl(player) is { Image: >= 0 } control)
             {
-                if (carrier.GetPlayerPose(player) is not { UseEquipment: true })
+                if (carrier.GetPlayerPose(player) is not { } pose ||
+                    (control.Assembly == 0x66 ? pose.Sheet != "X1IntroPlayer" || pose.Base != control.Image : !pose.UseEquipment))
                     throw new InvalidOperationException($"Missing player pose for {control.Mode}/{control.Image} at {frame}.");
                 playerPoses.Add((control.Mode, control.Image));
             }
@@ -105,6 +106,10 @@ internal static class IntroRescueSmoke
             var panel = engine.Entities.OfType<Dialogue>().SingleOrDefault(d => d.Active);
             if (panel != null && !player.IsCaptured)
                 farewellPages.Add(panel.PageIndex);
+            if (panel is { Visible: true, SelectedLanguage: "en-US" } &&
+                typeof(Dialogue).GetField("nativeCanvas", System.Reflection.BindingFlags.NonPublic |
+                    System.Reflection.BindingFlags.Instance)!.GetValue(panel) is null)
+                throw new InvalidOperationException($"Missing X1 glyph layer at {frame}.");
             if (panel != null && panels.Add(panel))
                 Record(player.IsCaptured ? "warning" : "farewell");
             foreach (var clamp in engine.Entities.OfType<RoadAttackerClamp>().Where(c => c.Alive && !c.MarkedToRemove))
@@ -127,7 +132,10 @@ internal static class IntroRescueSmoke
                 support ??= ally;
                 if (!ReferenceEquals(support, ally))
                     throw new InvalidOperationException($"Zero was replaced during the rescue at {frame}.");
-                var pose = (ZeroPose)ally.CurrentAnimation.CurrentFrame;
+                int pose = ally.CurrentAnimation.Name == "Intro" ? ally.CurrentAnimation.CurrentFrame : -1;
+                var orb = ally.GetAnimation(2);
+                if (pose >= 0 && (orb.Visible != (pose is >= 8 and <= 10) || orb.Visible && orb.CurrentFrame != pose - 8))
+                    throw new InvalidOperationException($"Unexpected charge image for Zero pose {pose} at {frame}.");
                 if (poses.Count == 0 || poses[^1] != pose)
                     poses.Add(pose);
             }
@@ -172,18 +180,15 @@ internal static class IntroRescueSmoke
         Console.WriteLine($"Intro music: {string.Join(", ", music.Select(c => c.ToString("X2")))}");
         if (!music.SequenceEqual(new byte[] { 0x23, 0x24, 0x25, 0x26 }))
             throw new InvalidOperationException("Incorrect Intro music sequence.");
-        Console.WriteLine($"Zero poses: {string.Join(", ", poses)}");
+        Console.WriteLine($"Zero poses: {string.Join(", ", poses.Distinct())}");
         // Two retirements unlock the encounter. A missed car may prompt another delivery.
         Console.WriteLine($"Carrier clamp poses per delivery: {string.Join(", ", deliveries.Values.Select(s => s.Count))}");
         if (!verifiedHull || deliveries.Count < 2 || deliveries.Values.Any(images => !images.SetEquals(Enumerable.Range(0, 10))))
             throw new InvalidOperationException($"Incomplete clamp deliveries: {string.Join(", ", deliveries.Values.Select(s => s.Count))} poses.");
-        ZeroPose[] expectedPoses =
-        [
-            ZeroPose.Charge, ZeroPose.Aim, ZeroPose.Idle, ZeroPose.Dash, ZeroPose.Idle,
-            ZeroPose.Charge, ZeroPose.Aim, ZeroPose.Idle, ZeroPose.Crouch, ZeroPose.Jump
-        ];
+        int[] departure = [12, 13, 14, 15, 16, 17];
         if (!events.SequenceEqual(new[] { "arrival", "landed", "fight", "warning", "boarding", "departed", "farewell", "ended", "reload" })
-            || !captured || !teleported || !poses.SequenceEqual(expectedPoses)
+            || !captured || !teleported || !poses.TakeLast(6).SequenceEqual(departure)
+            || !new[] { 0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 18 }.All(poses.Contains)
             || !farewellPages.SetEquals(Enumerable.Range(0, 8)))
             throw new InvalidOperationException($"Encounter diverged at {frame}: {string.Join(", ", events)}, captured={captured}, teleported={teleported}, pages={farewellPages.Count}.");
 

@@ -1,5 +1,4 @@
 """X1 USA Rev 1 Intro. Audit the $2A window and $0060 text scheduler, not typography."""
-from hashlib import sha256
 
 
 # Actor ($01,$02) at $83:F51A..F66A -> X1CapsuleDialogueWindowControl.Phase.
@@ -11,59 +10,11 @@ _WAITS = {0xE6B8: 1, 0xE97A: 2, 0xE79A: 3, 0xE803: 4, 0xE81A: 4,
           0xE931: 5, 0xE941: 6, 0xE8D2: 7, 0xE918: 8, 0xE928: 9}
 
 
-def _script(base, lines, rows):
-    """Map each possible native yield to the localized timing program's PC.
-
-    $84:C8D6 and $84:CB02. Retain timing commands and replace glyphs by
-    zeros. Cursor ($89), palette, newline ($80) and indentation ($83)
-    advance the ROM pointer only. No localized character counts or movie
-    frame numbers are needed.
-    """
-    program = bytearray()
-    positions = {}
-    pc = base
-
-    def emit(*values):
-        nonlocal pc
-        for value in values:
-            pc += 1
-            program.append(value)
-            positions[pc] = len(program)
-
-    farewell = base == 0xC8D6
-    emit(0x8A)
-    pc += 4  # cursor and palette
-    emit(0x88, 4)
-    if farewell:
-        emit(0x8A)
-    for page, lengths in enumerate(lines):
-        if page == 1:
-            emit(0x8A)
-            pc += 1  # new speaker palette
-        for line, count in enumerate(lengths):
-            for column in range(count):
-                if page == 2 and line == 0 and column == 10:
-                    emit(0x8A)
-                emit(0)
-            pc += 2  # two newlines
-        pc += 2  # indentation before the prompt
-        if farewell and not page:
-            emit(0x8A)
-        emit(0x81)
-        pc += 1  # newline
-        if page < len(rows):
-            emit(0x86, rows[page])
-            if farewell:
-                emit(0x87, 30)  # $E931 yields before the parameter fetch.
-    emit(0x82)
-    return positions, len(program), sha256(program).hexdigest().upper()
-
-
+# Native pointers now include the cursor, palette, line and indentation
+# bytes. Pin the programs independently of the runtime and build target.
 _SCRIPTS = {
-    1: _script(0xCB02, [(19, 19, 13, 16)], [9]),
-    0: _script(0xC8D6, [(11, 19, 16), (16, 21, 20, 14), (18, 16, 10), (18, 18, 18, 13, 11),
-                        (19, 20), (20, 15, 14, 16, 9), (21, 19, 14), (20, 3)],
-               [7, 9, 7, 11, 5, 11, 7]),
+    1: (0xCB02, 0x59, '8C2D46A0E8051D0EBF99547C5558D5E44921D84CA4E1F244B711BE70FF6BDCC6'),
+    0: (0xC8D6, 0x22C, 'D1FB2FBA1B1274A7A660C6FB3A7469A40404244D7E6E320A1DC99BA6883E47BB'),
 }
 
 
@@ -96,7 +47,7 @@ def _compare(label, actual, expected):
 def _audit_text(frame, message, actual):
     if frame[0x1F32] != message:
         return ['dialogue text message differs from its window']
-    positions, length, digest = _SCRIPTS[message]
+    base, length, digest = _SCRIPTS[message]
     if expected_text(frame):
         # $80:8100/$810C save X,Y,P then the task stack pointer. $80:E97E
         # fetches from [$68 + Y]. A newline folds Y into $68 and resets Y.
@@ -108,8 +59,8 @@ def _audit_text(frame, message, actual):
         position = 0
         if phase != 1:
             pc = _word(frame, 0x68) + frame[sp + 2]
-            position = positions.get(pc)
-            if position is None:
+            position = pc - base
+            if not 0 < position < length:
                 return [f'dialogue text unknown pointer $84:{pc:04X}']
     else:
         # $80:E826 releases the task a tick before the window starts closing.

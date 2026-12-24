@@ -244,6 +244,7 @@ internal static partial class Program
                 sprite = e is Sprite s ? new
                 {
                     s.Visible, s.CurrentAnimationIndex, frame = s.CurrentAnimation?.CurrentFrame,
+                    zeroSequence = s is XSharp.NPCs.X1.Zero ? s.CurrentAnimation?.Name : null,
                     roadDirection = s is XSharp.Enemies.X1.RoadAttacker or XSharp.Enemies.X1.RoadAttackerBody ? s.Direction.ToString() : null,
                     roadPalette = s is XSharp.Enemies.X1.RoadAttacker or XSharp.Enemies.X1.RoadAttackerBody ? s.OriginalObjectPalette : null,
                     roadOrder = s is XSharp.Enemies.X1.RoadAttacker or XSharp.Enemies.X1.RoadAttackerBody ? engine.SubmissionOrder(s) : null,
@@ -262,8 +263,10 @@ internal static partial class Program
                 subphase = e is Jamminger actor ? (byte?)actor.OriginalControl.Subphase : null
             });
         var player = engine.Player;
-        var control = engine.Entities.OfType<XSharp.Enemies.X1.RoadAttackerCarrier>()
-            .Where(c => c.Alive && !c.MarkedToRemove).Select(c => c.GetRescueControl(player)).SingleOrDefault(c => c != null);
+        var carriers = engine.Entities.OfType<XSharp.Enemies.X1.RoadAttackerCarrier>()
+            .Where(c => c.Alive && !c.MarkedToRemove);
+        var control = carriers.Select(c => c.GetRescueControl(player)).SingleOrDefault(c => c != null);
+        var pose = carriers.Select(c => c.GetPlayerPose(player)).SingleOrDefault(p => p.HasValue);
         var rescuePlayer = control == null ? null : new
         {
             mode = control.Mode.ToString(), step = control.Step, captured = player.IsCaptured, held = player.EncounterHeld,
@@ -287,6 +290,7 @@ internal static partial class Program
         trace.WriteLine(JsonSerializer.Serialize(new
         {
             clip, frame, upload, carrierSounds, opening = TraceOpening(engine), gameplayTick = engine.FrameCounter, rescuePlayer, password,
+            rescuePose = pose.HasValue ? new { sheet = pose.Value.Sheet, cell = pose.Value.Base } : null,
             dialogue = engine.Entities.OfType<XSharp.Enemies.X1.RoadAttackerCarrier>()
                 .Where(c => c.Alive && !c.MarkedToRemove && c.WindowState != null)
                 .Select(c => new { window = c.WindowState, text = c.TextState }).SingleOrDefault(),

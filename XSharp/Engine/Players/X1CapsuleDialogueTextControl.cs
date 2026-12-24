@@ -27,6 +27,16 @@ public sealed class X1CapsuleDialogueTextControl
     private readonly byte[] program;
     public State Snapshot { get; private set; }
     public bool Active => Snapshot.Phase != Phase.Finished;
+    public int GlyphsPrinted
+    {
+        get
+        {
+            int count = 0;
+            for (int pc = 0; pc < Snapshot.Position; pc += 1 + ArgumentCount(program[pc]))
+                if (program[pc] < 128) count++;
+            return count;
+        }
+    }
     private static readonly Update Empty = new(Array.Empty<Command>());
 
     public X1CapsuleDialogueTextControl(ReadOnlySpan<byte> program, ushort initialScrollOffset = 0, ushort lastRenderedScroll = 0,

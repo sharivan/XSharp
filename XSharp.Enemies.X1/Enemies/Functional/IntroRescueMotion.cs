@@ -80,6 +80,32 @@ internal sealed class IntroRescueMotion
             MusicRequested = true;
         }
     }
+    // $AF:C849..C8AE. Charge dispatch ticks the first entry immediately.
+    internal int AllyImage
+    {
+        get
+        {
+            if (AllyPhase == 6)
+                return AllyStep switch { 0 => 7, 2 or 4 => 18, _ => 4 };
+            if (AllyPhase == 2)
+                return AllyStep == 0 ? 7 : 4;
+            if (AllyPhase != 0 || charge >= 204)
+                return 7;
+            if (charge < 52) return 4;
+            if (charge < 120) return 7;
+            if (charge >= 200) return 11;
+            int step = charge switch
+            {
+                < 124 => 0,
+                < 149 => 1 + (charge - 124) / 5,
+                < 161 => (charge - 149) / 4,
+                < 170 => (charge - 161) / 3,
+                _ => (charge - 170) / 2
+            };
+            return (step % 3) switch { 0 => 9, 1 => 8, _ => 10 };
+        }
+    }
+
     internal IntroCaptureMotion Player;
     private int charge, shotAge = -1, impact, wait, lift;
 

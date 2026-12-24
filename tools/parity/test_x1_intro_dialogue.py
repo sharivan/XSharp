@@ -3,8 +3,8 @@ import unittest
 from x1_intro_dialogue import audit_dialogue, expected_text, expected_window
 
 
-WARNING = 'BC4F5863077281FEB1EA0496DED1087B82C3504D8CFBD7B4B0B52B513AE15510'
-FAREWELL = 'A93029AAEFD90D17931D437BFE0D6C8134C4D84EFA392261320FA92BD9ABC6D8'
+WARNING = '8C2D46A0E8051D0EBF99547C5558D5E44921D84CA4E1F244B711BE70FF6BDCC6'
+FAREWELL = 'D1FB2FBA1B1274A7A660C6FB3A7469A40404244D7E6E320A1DC99BA6883E47BB'
 SLOT = 0x1928 + 4 * 32
 
 
@@ -34,7 +34,7 @@ def text(farewell=False, ret=0xE79A, base=0xCB1E, y=11):
     m[0x6F] = 4
     m[0x1F32] = m[SLOT + 6]
     m[0x1F3C] = 1
-    a['text'] = dict(ProgramSha256=FAREWELL if farewell else WARNING, Phase=3, Position=33,
+    a['text'] = dict(ProgramSha256=FAREWELL if farewell else WARNING, Phase=3, Position=39,
                      WaitRemaining=1, CharacterDelay=4, BatchRemaining=0, ScrollOffset=0,
                      LastRenderedScroll=0, ScrollRows=0, Visible=1, Mouth=0)
     return m, a
@@ -92,13 +92,13 @@ class IntroDialogueTests(unittest.TestCase):
         m, a = text(False, 0xE803, 0xCB54, 3)
         m[0x1F36] = 3
         m[0x1F3D] = 1
-        a['text'].update(Position=71, Phase=4, BatchRemaining=3, Mouth=1)
+        a['text'].update(Position=85, Phase=4, BatchRemaining=3, Mouth=1)
         self.assertEqual([], audit_dialogue(m, a))
-        a['text'].update(Position=72, BatchRemaining=2)
+        a['text'].update(Position=86, BatchRemaining=2)
         self.assertTrue(audit_dialogue(m, a))
         # A second wait without confirmation returns from a different JSR.
         word(m, 0x1FE, 0xE81A)
-        a['text'].update(Position=71, BatchRemaining=3)
+        a['text'].update(Position=85, BatchRemaining=3)
         self.assertEqual([], audit_dialogue(m, a))
 
     def test_scroll_row_tail_and_delay_before_and_after_fetching_argument(self):
@@ -117,7 +117,7 @@ class IntroDialogueTests(unittest.TestCase):
             m[0x61] = delay
             word(m, 0xBE, scroll)
             word(m, 0x1F38, scroll & ~7)
-            a['text'].update(Phase=phase, Position=52+y, ScrollRows=rows, ScrollOffset=scroll,
+            a['text'].update(Phase=phase, Position=65+y, ScrollRows=rows, ScrollOffset=scroll,
                              LastRenderedScroll=scroll & ~7, Mouth=mouth, WaitRemaining=delay)
             self.assertEqual([], audit_dialogue(m, a), hex(ret))
 
@@ -128,7 +128,7 @@ class IntroDialogueTests(unittest.TestCase):
         m[0x1F3C:0x1F3E] = bytes([0, 1])
         word(m, 0xBE, 456)
         word(m, 0x1F38, 456)
-        a['text'].update(Phase=10, Position=473, BatchRemaining=2, WaitRemaining=0, Mouth=1, Visible=0,
+        a['text'].update(Phase=10, Position=556, BatchRemaining=2, WaitRemaining=0, Mouth=1, Visible=0,
                          ScrollOffset=456, LastRenderedScroll=456)
         self.assertFalse(expected_text(m))
         self.assertEqual([], audit_dialogue(m, a))

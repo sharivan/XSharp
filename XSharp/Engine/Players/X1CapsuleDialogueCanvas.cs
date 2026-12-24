@@ -14,6 +14,9 @@ public sealed class X1CapsuleDialogueCanvas
     public const int Width = 256, Height = 224, TileCount = 256;
     private readonly byte[] vram = new byte[65536];
     private readonly uint[] palette;
+    // The Intro displays BG3 starting at PPU scanline 1. Keep this
+    // separate from the task's saved scroll register.
+    public int FirstScanline { get; init; }
     public ushort ScrollOffset { get; private set; }
 
     public X1CapsuleDialogueCanvas(ReadOnlySpan<byte> font, ReadOnlySpan<byte> textPalette)
@@ -60,7 +63,7 @@ public sealed class X1CapsuleDialogueCanvas
         if (pixels.Length != Width * Height) throw new ArgumentException("Expected a256x224 glyph buffer.", nameof(pixels));
         pixels.Clear();
         SnesTileRenderer.Background(pixels, Width, Height, vram, palette,
-            new SnesTileLayer(0x1000, 0, 2, ScrollY: ScrollOffset, Tall: true));
+            new SnesTileLayer(0x1000, 0, 2, ScrollY: ScrollOffset + FirstScanline, Tall: true));
     }
 
     /// <summary>Compose the native rectangular window over the scene. WH0/WH1

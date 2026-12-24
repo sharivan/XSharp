@@ -1735,11 +1735,11 @@ the capture ends, the encounter hold already owns input.
 
 The window uses $83:F51A..F66A with half extents 88 by 40 at (128,72).
 It starts the text task on 1079. The existing X1 text controller uses
-the pacing of message 1 ($84:CB02), with 20 + 19 + 13 + 16 glyphs at
+message 1 ($84:CB02), with 19 + 19 + 13 + 16 glyphs at
 delay 4. $80:E79B batches eight glyphs while Start is held. $80:E7FE
-waits for confirmation, then $80:E89F scrolls nine rows. The HUD maps
-this progress to the local translation. It does not reproduce the
-original glyphs, scroll pixels or palette uploads. The task clears
+waits for confirmation, then $80:E89F scrolls nine rows. The English HUD
+applies the BG3 writes and scroll commands. The translated HUD maps
+the same clock to its local text. The task clears
 $0060 on 1212. The mask starts contracting after 1213 and releases
 $1F2C on 1302. The next update starts the rescue. The integration
 test supplies held Start on 1169–1184 and 1194–1250 and checks that
@@ -1754,8 +1754,8 @@ $84:C8D6 has eight pages with 46, 71, 44, 78, 39, 74, 54 and 23 glyph
 ticks. Between pages it scrolls 7, 9, 7, 11, 5, 11 and 7 rows and
 requests a delay of 30. $80:E92C checks held input after yielding once.
 Start held on 2243–2651 releases the text task on 2602 and the window
-on 2692. Without input the first confirmation remains pending. English
-and Portuguese use short local text mapped to these same page lengths.
+on 2692. Without input the first confirmation remains pending. Portuguese
+retains the local translation and Unicode font for accented characters.
 
 $88:A678 turns the ally on the first nonzero $1F3C sample (2292).
 $87:ABAE adds the offset at $86:D17A to the camera for the right
@@ -1781,7 +1781,7 @@ The initial state is recorded separately on the isolated path.
 | Observation | Samples | Checks |
 | --- | ---: | --- |
 | Window actor $2A | 808 | Phase, message, half extents and cleanup |
-| Live text task $60 | 445 | Scheduler return, normalized program cursor, waits, speed, batch, scroll and speaker signals |
+| Live text task $60 | 445 | Scheduler return, native program offset, waits, speed, batch, scroll and speaker signals |
 | Portraits $3C | 760 | Slot, speaker, position including fractions, step and visibility |
 | Visible subset | 443 | Selected sprite frame, script cursor, flags and time remaining |
 | Hidden subset | 317 | Slot ownership before activation, excluding stale animation bytes |
@@ -1791,15 +1791,15 @@ samples. The snapshot replay restores each new speaker/phase combination
 and must continue producing the same trace. See the [atlas and display
 checks](portrait-art.md) for normal-speed video and which images occur
 only in slower conversation. The SDL production probes check all nine
-textures on Direct3D 11 and OpenGL. The local dialogue is still set in
-the host font. These checks do not establish full composited scene pixels,
-the original BG3 glyph writes, the original scrolling prompt or audio
+textures on Direct3D 11 and OpenGL. See [dialogue and rescue frames](rescue-presentation.md)
+for the original English BG3 surface and the separate body assemblies.
+These checks do not establish full composited scene pixels or audio
 waveform equivalence.
 
 The controller keeps reference timings for charge and clamp poses. It
 does not run the original graphics queue. The electric effect uses
-existing sheet frames, some armor firing poses still use idle, and the
-captive retains his prior pose. The two blasts are scripted scene
+existing sheet frames. Some armor firing poses still use idle. The
+captive uses the dedicated rescue sheet. The two blasts are scripted scene
 projectiles, with no general combat damage. The association between the
 supporting shot and its target is specific to this encounter.
 

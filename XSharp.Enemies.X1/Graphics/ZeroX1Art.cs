@@ -42,6 +42,33 @@ public static class ZeroX1Art
         poses.AddFrame(35, 14, 220, 80, 57, 38, 1, false);
         poses.AddFrame(17, 16, 159, 144, 34, 40, 1, false);
         poses.AddFrame(12, 27, 199, 129, 25, 54, 1, false);
+        // Assembly $53 in image order. Pivots are relative to the actor,
+        // including the four hair frames and the two beam silhouettes.
+        var intro = sheet.AddFrameSquence("Intro");
+        intro.AddFrame(35, 14, 220, 80, 57, 38, 1, false);
+        intro.AddFrame(22, 14, 58, 80, 44, 38, 1, false);
+        intro.AddFrame(23, 14, 108, 80, 45, 38, 1, false);
+        intro.AddFrame(24, 14, 158, 80, 46, 38, 1, false);
+        intro.AddFrame(16, 20, 189, 16, 28, 44, 1, false);
+        intro.AddFrame(16, 20, 223, 16, 28, 44, 1, false);
+        intro.AddFrame(16, 20, 257, 16, 28, 44, 1, false);
+        intro.AddFrame(14, 20, 374, 16, 37, 44, 1, false);
+        intro.AddFrame(14, 20, 374, 16, 37, 44, 1, false);
+        intro.AddFrame(14, 20, 331, 16, 37, 44, 1, false);
+        intro.AddFrame(14, 20, 417, 16, 37, 44, 1, false);
+        intro.AddFrame(15, 20, 464, 16, 34, 44, 1, false);
+        intro.AddFrame(16, 24, 153, 12, 28, 48, 1, false);
+        intro.AddFrame(16, 26, 119, 10, 28, 50, 1, false);
+        intro.AddFrame(16, 28, 85, 8, 28, 52, 1, false);
+        intro.AddFrame(16, 30, 51, 6, 28, 54, 1, false);
+        intro.AddFrame(11, 6, 22, 30, 22, 29, 1, false);
+        intro.AddFrame(4, 17, 6, 19, 8, 40, 1, false);
+        intro.AddFrame(16, 19, 291, 17, 28, 43, 1, false);
+        // $53 images 8..10 keep the charge centered at (+28, -2).
+        var orb = sheet.AddFrameSquence("ChargeOrb");
+        orb.AddFrame(-20, 10, 25, 284, 16, 16, 1, false);
+        orb.AddFrame(-21, 9, 7, 285, 14, 14, 1, false);
+        orb.AddFrame(-22, 8, 45, 286, 12, 12, 1, false);
         sheet.AddFrameSquence("Blast").AddFrame(19, 6, 239, 286, 38, 12, 1, false);
     }
 }

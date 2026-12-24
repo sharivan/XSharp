@@ -1960,7 +1960,7 @@ public partial class CommonEnemyIntegrationTests
             Get<HashSet<Type>>("preparedEntityAssets").UnionWith([
                 typeof(RoadAttacker), typeof(RoadAttackerPassenger), typeof(Zero),
                 typeof(IntroArmorFragment), typeof(IntroArmorFlash), typeof(IntroArmorTrail), typeof(IntroReleasePulse), typeof(IntroBoardingClamp),
-                typeof(IntroRescueShot), typeof(X1BossSmoke), typeof(Dialogue), typeof(IntroDialoguePortrait),
+                typeof(IntroRescueShot), typeof(X1BossSmoke), typeof(Dialogue), typeof(XSharp.Engine.Entities.HUD.X1CapsuleDialogueHUD), typeof(IntroDialoguePortrait),
                 typeof(SnesObjectPoolController)
             ]);
             engine.CallPrecacheAction<RoadAttackerCarrier>();
@@ -2301,6 +2301,8 @@ public partial class CommonEnemyIntegrationTests
             }
             Assert.Equal(frame >= 1081 && (!playWarningInput || frame <= 1212) ? 36 : 0, warning.TextInsetRight);
             Assert.Equal(0, warning.TextInsetLeft);
+            if (frame == 1130)
+                Assert.Equal(0x886, carrier.TextState!.Value.CursorBase);
             if (frame == 1079)
                 Assert.Equal(new Box(engine.Camera.Width / 2 - 88, (engine.Camera.Height - 224) / 2 + 32, 176, 80), warning.PanelBounds);
         }
@@ -2428,6 +2430,8 @@ public partial class CommonEnemyIntegrationTests
                 Assert.Equal(6, control.Step);
             Assert.Equal(anchor, carrier.Origin.X.Floor());
             Assert.Equal(frame < 2292 ? Direction.RIGHT : Direction.LEFT, zero.Direction);
+            if (frame == 2338 && playWarningInput)
+                Assert.Equal(257, (int)zero.SpriteSheet.GetFrameSequence("Intro")[zero.CurrentAnimation.CurrentFrame].SourceBox.Left);
             Assert.True(closing.Active == (!playWarningInput || frame < 2692), $"Farewell at {frame}");
             Assert.Equal(frame >= 2202 && (!playWarningInput || frame <= 2650), closing.Visible);
             if (frame == 2290)
@@ -2447,7 +2451,9 @@ public partial class CommonEnemyIntegrationTests
             Assert.True(player.InputLocked);
             Assert.False(carrier.MarkedToRemove);
             Assert.Equal(frame == 2719, player.X1VictoryActive);
-            Assert.Equal((int)(frame < 2700 ? ZeroPose.Crouch : ZeroPose.Jump), zero.CurrentAnimation.CurrentFrame);
+            int[] starts = [153, 119, 85, 51, 22, 6];
+            Assert.Equal(starts[System.Math.Min(frame - 2694, 5)],
+                (int)zero.SpriteSheet.GetFrameSequence("Intro")[zero.CurrentAnimation.CurrentFrame].SourceBox.Left);
             Assert.Equal(ground.Y - FixedSingle.FromSubpixels(System.Math.Max(0, frame - 2700) * 2726), zero.Origin.Y);
         }
         var exitView = engine.CameraConstraintsBox;

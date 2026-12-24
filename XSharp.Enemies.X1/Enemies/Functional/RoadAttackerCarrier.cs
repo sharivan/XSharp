@@ -306,6 +306,8 @@ public sealed partial class RoadAttackerCarrier : Entity, IX1MusicTransferClient
         Engine.PrecacheEntityAssets<XSharp.Engine.Entities.HUD.Dialogue>();
         Engine.PrecacheNativeMusic(XSharp.Engine.Content.OriginalGame.X1, 0x23, 0x24, 0x25, 0x26);
         Engine.PrecacheNativeSoundContext(XSharp.Engine.Content.OriginalGame.X1);
+        Engine.PrecacheEntityAssets<XSharp.Engine.Entities.HUD.X1CapsuleDialogueHUD>();
+        IntroMessages.Prepare();
         Engine.PrecacheDialogue(text: Warning);
         Engine.PrecacheDialogue(text: Farewell);
         Engine.PrecacheEntityAssets<SnesObjectPoolController>();
@@ -515,7 +517,12 @@ public sealed partial class RoadAttackerCarrier : Entity, IX1MusicTransferClient
         }
         else if (command == 0x24)
             FinishHandoff(Engine.Player, motion.Step, ReleasePlayer(Engine.Player));
-        // The rescue cues have no outstanding movement or ownership change.
+        else if (command == 0x26 && ally?.Target is { Alive: true, MarkedToRemove: false } support)
+        {
+            // $88:A667 changes the script before the transfer. The old
+            // sprite stays on screen until the next OAM submission.
+            support.ShowImage(rescue.AllyImage);
+        }
     }
 
     private bool ReleasePlayer(Player player)

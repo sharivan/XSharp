@@ -1,5 +1,7 @@
 using XSharp.Enemies.X1;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Players;
+using System.Security.Cryptography;
 using XSharp.Math.Fixed.Geometry;
 
 using Xunit;
@@ -40,6 +42,74 @@ public sealed class X1IntroPortraitArtTests
             Assert.Equal((x, y, 32, 32), ((int)box.Left, (int)box.Top, (int)box.Width, (int)box.Height));
             Assert.Equal(new Vector(x + 16, y + 16), box.Origin);
         }
+    }
+
+    [Fact]
+    public void RescueBodyUsesTheKneelingAndCapturedCells()
+    {
+        using var sheet = new MemorySheet();
+        IntroPortraitArt.AddPlayerFrames(sheet);
+        var sequence = sheet.GetFrameSequence("Rescue");
+        Assert.Equal(5, sequence.Count);
+        int[] columns = [794, 885, 825, 854, 918];
+        for (int i = 0; i < columns.Length; i++)
+        {
+            var box = sequence[i].SourceBox;
+            Assert.Equal(columns[i], (int)box.Left);
+            Assert.Equal(i == 4 ? new Vector(9, 18) : new Vector(11, 11), box.Origin - box.LeftTop);
+        }
+    }
+
+    [Fact]
+    public void ZeroChargeUsesThreeImagesAtTheSameMuzzlePosition()
+    {
+        using var sheet = new MemorySheet();
+        XSharp.Graphics.X1.ZeroX1Art.AddFrames(sheet);
+        var orbs = sheet.GetFrameSequence("ChargeOrb");
+        Assert.NotNull(orbs);
+        Assert.Equal(3, orbs.Count);
+        for (int i = 0; i < orbs.Count; i++)
+        {
+            var box = orbs[i].SourceBox;
+            Assert.Equal(16 - 2 * i, (int)box.Width);
+            Assert.Equal(new Vector(28, -2), box.Center - box.Origin);
+        }
+    }
+
+    // RGB555 channels from the next displayed sample of the normal-speed
+    // recording. Exclude only portrait rectangles, checked independently.
+    [Theory]
+    [InlineData(1079, 1212, 112, "88A8E9EA35F1E7331415342ECD162E2C7FA68AC9E650E8E3F50FFBA03B9D4AC7")]
+    [InlineData(2290, 2602, 128, "6E3E54F5E1ABB209D00CAF1394318D3BD307B8858A6C28023FD7B5870C778E5C")]
+    public void NativeGlyphsColorsAndScrollMatchEveryTextUpdate(int start, int end, int bottom, string expected)
+    {
+        static byte[] Asset(string name) => File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Fixtures/Capsules", name));
+        var canvas = new X1CapsuleDialogueCanvas(Asset("ArmorCapsuleFontX1.bin"), Asset("ArmorCapsuleTextPaletteX1.bin"))
+            { FirstScanline = 1 };
+        bool farewell = bottom == 128;
+        var text = new X1CapsuleDialogueTextControl(RoadAttackerCarrier.IntroMessages.Program(farewell));
+        var pixels = new uint[256 * 224];
+        var sample = new byte[(bottom - 32) * 177 * 3];
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        for (int tick = start; tick <= end; tick++)
+        {
+            bool held = farewell || tick is (>= 1169 and <= 1184) or (>= 1194 and <= 1250);
+            canvas.Apply(text.Advance(new(StartHeld: held, Frame: (byte)tick)).Commands);
+            canvas.RenderWindow(pixels, new(128, (byte)((bottom + 32) / 2), 88, (byte)((bottom - 32) / 2)));
+            int offset = 0;
+            for (int y = 32; y < bottom; y++)
+                for (int x = 40; x <= 216; x++)
+                {
+                    bool portrait = y >= bottom - 40 && y < bottom - 8 &&
+                        (x is >= 176 and < 208 || farewell && x is >= 48 and < 80);
+                    uint rgb = portrait ? 0 : pixels[256 * y + x];
+                    sample[offset++] = (byte)(rgb >> 19 & 31);
+                    sample[offset++] = (byte)(rgb >> 11 & 31);
+                    sample[offset++] = (byte)(rgb >> 3 & 31);
+                }
+            hash.AppendData(sample);
+        }
+        Assert.Equal(expected, Convert.ToHexString(hash.GetHashAndReset()));
     }
 
     [Theory]

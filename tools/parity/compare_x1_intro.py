@@ -699,6 +699,9 @@ def compare(rows, native, scene, first, last, trace, clip, *, imported=False, gr
     held_oam = {j: memoryview(scene)[(call['entry'] - 1)*SIZE:call['entry']*SIZE]
                 for call in calls if call['cue'] == 0x24
                 for j in range(call['entry'], call['returned'])}
+    held_zero = {j: memoryview(scene)[(call['entry'] - 1)*SIZE:call['entry']*SIZE]
+                 for call in calls if call['cue'] == 0x26
+                 for j in range(call['entry'], call['returned'])}
     uploads = {j: call['cue'] for call in calls
                for j in range(call['entry'], call['returned'])}
     password_audit = PasswordScreenAudit()
@@ -730,6 +733,33 @@ def compare(rows, native, scene, first, last, trace, clip, *, imported=False, gr
             if not equal:
                 diff.setdefault('musicUploadCue', j)
         if clip == 6:
+            # $66 is a separate metasprite set, independent of the player's
+            # locomotion clock. $1A keeps its last cell through initialization.
+            if frame[0xBBE] == 0x66:
+                counts['rescueCellPresent'] += 1
+                cell = sample.get('rescuePose')
+                if cell == dict(sheet='X1IntroPlayer', cell=frame[0xBBF] & 127):
+                    counts['rescueCell'] += 1
+                else:
+                    diff.setdefault('rescueCell', j)
+            # $33 begins with a reserved slot before the NPC's first pass.
+            # During the $26 transfer the next image is already in WRAM but
+            # the display still holds the previous OAM submission.
+            for slot in range(0xE68, 0x1228, 64):
+                actor = frame[slot:slot + 64]
+                if not actor[0] or actor[10] != 0x33:
+                    continue
+                counts['zeroPresent'] += 1
+                allies = [e for e in sample['entities'] if e['type'] == 'Zero' and not e['MarkedToRemove']]
+                image = held_zero.get(j, frame)[slot + 23] & 127
+                if len(allies) == 1:
+                    ally = allies[0]
+                    sprite = ally.get('sprite') or {}
+                    if ((ally['Spawning'] and not actor[2] and not actor[3] and image == 0) or
+                            (sprite.get('zeroSequence') == 'Intro' and sprite['frame'] == image)):
+                        counts['zeroPresentation'] += 1
+                        continue
+                diff.setdefault('zeroPresentation', j)
             dialogue = sample.get('dialogue')
             if dialogue and not dialogue['window']['IntroFarewell']:
                 warning.setdefault('opened', j)
@@ -1667,6 +1697,8 @@ def check_regressions(result):
             (413, ('boardingClampPresent', 'boardingClampMotionImage')),
             (495, ('smokePresent', 'smokeCount', 'smokeVelocity', 'smokePosition', 'smokeSlotMotion', 'smokeAllocation')),
             (1805, ('passengerPresent', 'passengerPositionHP')),
+            (1417, ('zeroPresent', 'zeroPresentation')),
+            (1863, ('rescueCellPresent', 'rescueCell')),
             (1938, ('rescueAnimationPresent', 'rescueAnimation')),
             (1939, ('rescuePresent', 'rescueController')),
             (2509, ('actorsPresent', 'actorPositions', 'actorRoster'))]:

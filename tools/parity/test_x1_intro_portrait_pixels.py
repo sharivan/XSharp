@@ -52,6 +52,36 @@ def atlas_cells():
 
 class IntroPortraitPixelTests(unittest.TestCase):
     @unittest.skipUnless(VIDEO, 'Requires XSHARP_TEST_X1_INTRO_VIDEO with clip 6 normal video')
+    def test_zero_charge_layers_at_the_muzzle(self):
+        folder = Path(VIDEO) / '6' / 'normal'
+        frames = read_capture(folder, 6)
+        width, _, atlas = READ_PNG(SPRITES / 'NPC/zero.png', max_rows=300)
+        cells = {8: (25, 284, 16), 9: (7, 285, 14), 10: (45, 286, 12)}
+        counts = Counter()
+        for i in range(len(frames) // STRIDE):
+            state = frames[i * STRIDE:(i + 1) * STRIDE]
+            for slot in range(0x0E68, 0x1228, 64):
+                actor = state[slot:slot + 64]
+                image = actor[0x17] & 0x7F
+                if not actor[0] or actor[10] != 0x33 or not actor[14] & 0x80 or image not in cells:
+                    continue
+                self.assertEqual(0x53, actor[0x16])
+                left, top, size = cells[image]
+                x = word(actor, 5) - word(state, 0x1E4D) + 28 - size // 2
+                y = word(actor, 8) - word(state, 0x1E50) - 2 - size // 2
+                stride, _, screen = READ_PNG(folder / f'native-{i + 1}.png', max_rows=y + size)
+                with self.subTest(sample=i, image=image):
+                    for dy in range(size):
+                        for dx in range(size):
+                            pixel = atlas[(top + dy) * width + left + dx]
+                            rgb = tuple(v >> 3 for v in pixel[:3])
+                            if rgb != (0, 20, 20):  # Sheet color key.
+                                actual = screen[(y + dy) * stride + x + dx]
+                                self.assertEqual(rgb, tuple(v >> 3 for v in actual[:3]))
+                counts[image] += 1
+        self.assertEqual({8: 27, 9: 26, 10: 27}, counts)
+
+    @unittest.skipUnless(VIDEO, 'Requires XSHARP_TEST_X1_INTRO_VIDEO with clip 6 normal video')
     def test_each_visible_actor_matches_the_next_displayed_image(self):
         folder = Path(VIDEO) / '6' / 'normal'
         reference = json.loads((ROOT / 'docs/parity/x1-intro/frame-advance-vile.json').read_bytes())

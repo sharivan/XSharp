@@ -9,6 +9,18 @@ namespace XSharp.Enemies.X1;
 /// contain the composed images in their final on-screen orientation.</summary>
 internal static class IntroPortraitArt
 {
+    internal const string PlayerSheet = "X1IntroPlayer";
+
+    // $66 uses a kneeling actor, not the ordinary low-health walk cycle.
+    // The three head angles and closed eyes share the same foot position.
+    internal static void AddPlayerFrames(SpriteSheet sheet)
+    {
+        var poses = sheet.AddFrameSquence("Rescue");
+        foreach (int left in new[] { 794, 885, 825, 854 })
+            poses.AddFrame(11, 11, left, 70, 25, 27, 1, false);
+        poses.AddFrame(9, 18, 918, 10, 19, 42, 1, false);
+    }
+
     internal const string Key = "X1IntroPortrait";
 
     // The gameplay grays would drop the portrait's $808080 pixels to
@@ -42,6 +54,17 @@ internal static class IntroPortraitArt
     {
         if (engine.GetSpriteSheetByName(Key) != null)
             return;
+
+        var actor = engine.CreateSpriteSheet(PlayerSheet, true, true);
+        actor.CurrentPalette = engine.GetPaletteByName("x1NormalPalette") ??
+            engine.PrecachePalette("x1NormalPalette", XSharp.Engine.Entities.Player.PALETTE);
+        var palette = XSharp.Engine.Entities.Player.PALETTE.ToArray();
+        palette[13] = palette[1];
+        palette[14] = Color.FromBgra(0xFF808080);
+        engine.PrecachePalette(PlayerSheet, palette);
+        actor.CurrentTexture = engine.CreateImageTextureFromAsset("Sprites.X.ArmorAtlas.png");
+        try { AddPlayerFrames(actor); }
+        finally { actor.ReleaseCurrentTexture(); }
 
         var sheet = engine.CreateSpriteSheet(Key, true, true);
         try

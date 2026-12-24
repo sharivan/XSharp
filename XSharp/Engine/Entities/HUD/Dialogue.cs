@@ -19,6 +19,28 @@ public sealed class Dialogue : HUD, IX1CapsuleDialogueSignals, IX2CapsuleDialogu
 {
     [Precache] internal static void Precache() { }
     private DialogueDocument document;
+    private X1CapsuleDialogueCanvas nativeCanvas;
+    private X1CapsuleDialogueWindowControl.Geometry? nativeMask;
+    [XSharp.Serialization.NotSerializable] private uint[] pixels;
+    [XSharp.Serialization.NotSerializable] private int[] row;
+
+    // The native program has US text. Translations retain their Unicode
+    // document and advance with the same speaker and page clock.
+    public void SetX1Window(X1CapsuleDialogueWindowControl.Geometry? geometry)
+    {
+        if (!geometry.HasValue || !string.Equals(SelectedLanguage, "en-US", StringComparison.OrdinalIgnoreCase))
+            return;
+        nativeMask = geometry;
+        if (nativeCanvas == null && Engine.GetSpriteSheetByName(X1CapsuleDialoguePresentation.Key) != null)
+        {
+            var data = X1CapsuleDialoguePresentation.Get(Engine);
+            nativeCanvas = new(data.Font, data.Palette) { FirstScanline = 1 };
+        }
+    }
+
+    public void ApplyX1Text(System.Collections.Generic.IReadOnlyList<X1CapsuleDialogueTextControl.Command> commands)
+        => nativeCanvas?.Apply(commands);
+
     private Keys previousKeys;
     private int revealCounter;
     private bool manualReveal;
@@ -68,6 +90,8 @@ public sealed class Dialogue : HUD, IX1CapsuleDialogueSignals, IX2CapsuleDialogu
     public void Show()
     {
         var selected = Engine.ResolvePreparedDialogue(Text, File);
+        nativeCanvas = null;
+        nativeMask = null;
         SelectedLanguage = selected.Language; document = selected.Document;
         PageIndex = VisibleCharacters = revealCounter = 0;
         Active = true;
@@ -142,6 +166,14 @@ public sealed class Dialogue : HUD, IX1CapsuleDialogueSignals, IX2CapsuleDialogu
         // Primitive and font APIs take pixels. A panel shared with HUD
         // sprites must follow their uniform draw scale, even in wide views.
         float scale = UseCameraCoordinates ? Engine.AnimationDrawScale : 1;
+        if (nativeCanvas != null)
+        {
+            var sheet = Engine.GetSpriteSheetByName(X1CapsuleDialoguePresentation.Key);
+            X1CapsuleDialogueHUD.Upload(nativeCanvas, nativeMask, sheet, ref pixels, ref row);
+            Engine.DrawTexture(new Box(((float)Engine.Camera.Width - 256) * scale / 2,
+                ((float)Engine.Camera.Height - 224) * scale / 2, 256 * scale, 224 * scale), sheet.GetFrame(0).Texture);
+            return;
+        }
         float width = (float)Engine.StageSize.X / scale, height = (float)Engine.StageSize.Y / scale;
         var box = PanelBounds.Width > 0 && PanelBounds.Height > 0 ? PanelBounds :
             new Box(width * .1, height * .55, width * .8, height * .35);

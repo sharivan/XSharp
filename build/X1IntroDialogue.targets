@@ -1,0 +1,38 @@
+<Project>
+  <!-- The two message programs are identical in US 1.0 and 1.1. The
+       checked-in 1.0 source starts ten bytes earlier in bank $84. -->
+  <UsingTask TaskName="ReadX1IntroDialogue" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Source ParameterType="System.String" Required="true" />
+      <Destination ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Security.Cryptography" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var rom = File.ReadAllBytes(Source);
+        var messages = new byte[0x285];
+        Array.Copy(rom, rom.Length % 32768 + 0x248CC, messages, 0, messages.Length);
+        using (var hash = SHA256.Create())
+            if (BitConverter.ToString(hash.ComputeHash(messages)).Replace("-", "") !=
+                "A5D5E1E392AF6AE65D977807E900C3FC41AB2BE73E1B41A2D89DDB9723EBA474")
+                throw new InvalidDataException("Unexpected X1 Intro dialogue programs.");
+        Directory.CreateDirectory(Path.GetDirectoryName(Destination));
+        File.WriteAllBytes(Destination, messages);
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <PropertyGroup>
+    <X1IntroDialogueSource>$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx</X1IntroDialogueSource>
+  </PropertyGroup>
+  <Target Name="IncludeX1IntroDialogue" BeforeTargets="PrepareForBuild" DependsOnTargets="ExtractX1IntroDialogue">
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)IntroDialogue.bin" LogicalName="IntroDialogue.bin" />
+      <FileWrites Include="$(IntermediateOutputPath)IntroDialogue.bin" />
+    </ItemGroup>
+  </Target>
+  <Target Name="ExtractX1IntroDialogue" Inputs="$(X1IntroDialogueSource);$(MSBuildThisFileFullPath)" Outputs="$(IntermediateOutputPath)IntroDialogue.bin">
+    <ReadX1IntroDialogue Source="$(X1IntroDialogueSource)" Destination="$(IntermediateOutputPath)IntroDialogue.bin" />
+  </Target>
+</Project>

@@ -114,9 +114,16 @@ public sealed class X1CapsuleDialogueHUD : HUD, IX1CapsuleDialogueSignals
     public override void Render(IRenderTarget target)
     {
         if (!Alive || MarkedToRemove || !Visible || canvas == null) return;
+        Upload(canvas, mask, SpriteSheet, ref pixels, ref row);
+        base.Render(target);
+    }
+
+    internal static void Upload(X1CapsuleDialogueCanvas canvas, X1CapsuleDialogueWindowControl.Geometry? mask,
+        SpriteSheet sheet, ref uint[] pixels, ref int[] row)
+    {
         pixels ??= new uint[256 * 224]; row ??= new int[256];
         canvas.RenderWindow(pixels, mask);
-        var texture = SpriteSheet.GetFrame(0).Texture;
+        var texture = sheet.GetFrame(0).Texture;
         var locked = texture.LockRectangle();
         try
         {
@@ -127,7 +134,6 @@ public sealed class X1CapsuleDialogueHUD : HUD, IX1CapsuleDialogueSignals
             }
         }
         finally { texture.UnlockRectangle(); }
-        base.Render(target);
     }
     protected override void DoPhysics() { }
     protected override Box GetHitbox() => Box.EMPTY_BOX;

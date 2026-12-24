@@ -128,6 +128,8 @@ public sealed class IntroPlayerControl
     {
         if (Image < 0)
             return null;
+        if (Assembly == 0x66 && Image <= 4)
+            return new PlayerPoseOverlay(IntroPortraitArt.PlayerSheet, Image);
         var (sequence, index) = Image switch
         {
             51 => ("TakingDamage", 0),
