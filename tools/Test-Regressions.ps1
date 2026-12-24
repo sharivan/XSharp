@@ -331,6 +331,22 @@ try {
                 [Environment]::SetEnvironmentVariable($key, $inventoryEnvironment[$key], 'Process')
             }
         }
+        # Reentry after distance retirement and destruction after a save/restore
+        # must agree in both the default Sandbox and original object slot modes.
+        foreach ($case in @(
+            @{ Actor = 'gunvolt'; Game = 'X1'; Stage = '00' }
+            @{ Actor = 'aclanda'; Game = 'X2'; Stage = '02' }
+        )) {
+            $game = $case.Game
+            $activation = @(
+                (Join-Path $sandboxLevels "$game/$($case.Stage).xlevel"), '0', '--native-event-activation',
+                "--content-root=$graphicsHost", "--asset-package=$(Join-Path $graphicsHost "XSharp.Assets.$game.dll")"
+            )
+            foreach ($native in $false, $true) {
+                $options = if ($native) { $activation + '--original-object-slots' } else { $activation }
+                Invoke-PlayerStartupTest "native-event-$($case.Actor)-slots-$native" $options @{}
+            }
+        }
         Invoke-RegressionPhase 'x1-bee-blader' 'dotnet' @(
             $env:XSHARP_TEST_LEVEL_SMOKE, 'XSharp.LevelSandbox/Assets/Levels/X1/00.xlevel', '0',
             '--x1-bee-blader', '--original-object-slots',

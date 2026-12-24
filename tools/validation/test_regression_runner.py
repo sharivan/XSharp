@@ -29,6 +29,10 @@ class RegressionRunnerTests(unittest.TestCase):
                 throw 'Missing local fixtures'
             }
             $global:LASTEXITCODE = 0
+            if ($args -contains '--native-event-activation') {
+                if ($env:XSHARP_MUTE_AUDIO -ne '1') { throw 'unmuted event activation' }
+                if ($env:XSHARP_CVAR_PLAYER_PROFILE -or $env:XSHARP_ARMOR_LEGS) { throw 'inherited user settings' }
+            }
             if ($args -contains '--filter') {
                 if ($env:XSHARP_MUTE_AUDIO -ne '1') { throw 'unmuted playback' }
                 if ($args -notcontains 'RunConfiguration.TreatNoTestsAsError=true') { throw 'empty runs allowed' }
@@ -38,11 +42,14 @@ class RegressionRunnerTests(unittest.TestCase):
         }
         function python { $global:LASTEXITCODE = 0 }
         $env:XSHARP_MUTE_AUDIO = 'prior'
+        $env:XSHARP_CVAR_PLAYER_PROFILE = 'x3'
+        $env:XSHARP_ARMOR_LEGS = 'x3'
         $location = $PWD.Path
         try { & ./tools/Test-Regressions.ps1 -NoRestore -OutputDirectory reports OPTIONS }
         catch { Write-Host $_; exit 1 }
         finally {
             if ($env:XSHARP_MUTE_AUDIO -ne 'prior' -or $PWD.Path -ne $location) { exit 2 }
+            if ($env:XSHARP_CVAR_PLAYER_PROFILE -ne 'x3' -or $env:XSHARP_ARMOR_LEGS -ne 'x3') { exit 4 }
             if ((Test-Path Env:XSHARP_TEST_NATIVE_DISTRIBUTION_HOST) -or
                 (Test-Path Env:XSHARP_TEST_LEVEL_SMOKE) -or (Test-Path Env:XSHARP_TEST_GRAPHICS_HOST)) { exit 3 }
         }
@@ -58,6 +65,21 @@ class RegressionRunnerTests(unittest.TestCase):
     def test_full_run_discovers_projects_and_movies(self):
         phases = {phase["name"] for phase in self.run_checks("")}
         self.assertTrue({"dotnet-XSharp.Tests", "dotnet-Example.Tests", "verified-movies", "parity"} <= phases)
+
+    def test_full_run_exercises_packaged_native_event_reentry_and_consumption(self):
+        host = self.root / "XSharp.LevelSandbox/bin/Debug/net9.0-windows7.0"
+        (host / "Assets/Sounds/Native").mkdir(parents=True)
+        for game in ("X1", "X2", "X3"):
+            (host / f"XSharp.Assets.{game}.dll").touch()
+        phases = {p["name"]: p for p in self.run_checks("")}
+        for name, game, stage in (("gunvolt", "X1", "00"), ("aclanda", "X2", "02")):
+            for native in (False, True):
+                phase = f"native-event-{name}-slots-{native}"
+                self.assertIn(phase, phases.keys())
+                args = Path(phases[phase]["log"]).read_text(encoding="utf-8-sig").replace("\\", "/")
+                self.assertIn(f"Levels/{game}/{stage}.xlevel 0 --native-event-activation", args)
+                self.assertIn(f"--asset-package={host.as_posix()}/XSharp.Assets.{game}.dll", args)
+                self.assertEqual(native, "--original-object-slots" in args)
 
     def test_filtered_run_keeps_one_project_and_records_filter(self):
         query = "FullyQualifiedName~Lift|FullyQualifiedName~Magnetic"
