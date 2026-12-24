@@ -122,6 +122,85 @@ public sealed class WeaponOptionsTests
         Assert.False(target.PreserveChargeOnWeaponSwitch);
     }
 
+    private static void RestoreSessionAndConsole(BaseEngine source, BaseEngine target)
+    {
+        const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        var snapshot = typeof(BaseEngine).GetMethod("CaptureConsoleSnapshot", flags)!.Invoke(source, null);
+        // BaseEngine.Deserialize restores the session before applying the console snapshot.
+        target.GameManager.RestoreState(source.GameManager.CaptureState());
+        typeof(BaseEngine).GetMethod("RestoreConsoleSnapshot", flags)!.Invoke(target, [snapshot]);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ArmorSnapshotKeepsLegacyMaskWithoutGrantingAnX2Ability(bool hostCheats)
+    {
+        var source = Engine();
+        source.GameManager.Context.Armor = ArmorParts.Body;
+        Assert.True(source.TryUnlockWeapon("beta"));
+        Assert.True(source.TrySetWeaponEnergy("beta", 123));
+        Assert.True(source.TrySelectWeapon("beta"));
+        Assert.False(source.Console.Cheats);
+        Assert.Equal(6, source.ApplyPlayerArmorDamage(6));
+
+        var target = Engine();
+        target.ConsoleCheatsByDefault = hostCheats;
+        Assert.Equal(hostCheats, target.Console.Cheats);
+        RestoreSessionAndConsole(source, target);
+
+        Assert.False(target.Console.Cheats);
+        Assert.Equal(ArmorParts.Body, target.PlayerArmorParts);
+        Assert.Null(target.GameManager.Context.ArmorEquipment);
+        Assert.Equal(6, target.ApplyPlayerArmorDamage(6));
+        Assert.False(target.GameManager.Context.WeaponEnergy.ContainsKey("gamma"));
+        Assert.Equal("beta", Assert.Single(target.UnlockedSpecialWeapons).Id);
+        Assert.Equal("beta", target.SelectedSpecialWeapon?.Id);
+        Assert.Equal(123, target.GetWeaponEnergy("beta"));
+    }
+
+    [Fact]
+    public void ArmorSnapshotKeepsSelectedAbilityWhenLoadingCheatsOffIntoACheatsOnHost()
+    {
+        var source = Engine();
+        source.EquipArmor(ArmorParts.Body, new(OriginalGame.X2));
+        source.EquipArmor(ArmorParts.Legs, new(OriginalGame.X3, true));
+        Assert.True(source.TrySetWeaponEnergy("gamma", 7));
+        Assert.True(source.TrySelectWeapon("gamma"));
+        Assert.False(source.Console.Cheats);
+
+        var target = Engine();
+        target.ConsoleCheatsByDefault = true;
+        Assert.True(target.Console.Cheats);
+        RestoreSessionAndConsole(source, target);
+
+        Assert.False(target.Console.Cheats);
+        Assert.Equal(source.PlayerArmorEquipment, target.PlayerArmorEquipment);
+        Assert.Equal("gamma", target.SelectedSpecialWeapon?.Id);
+        Assert.Equal("gamma", target.Console.Variables["player_weapon"].String);
+        Assert.Equal(7, target.GetWeaponEnergy("gamma"));
+    }
+
+    [Fact]
+    public void ArmorSnapshotStandaloneConsoleStillRestoresEquipmentAndAppliesLiveCheatReset()
+    {
+        var engine = Engine();
+        Execute(engine, "sv_cheats 1; player_armor_body x2; armor_ability_select gamma; armor_ability_energy gamma 7");
+        Assert.Equal("gamma", engine.SelectedSpecialWeapon?.Id);
+        string snapshot = engine.Console.CaptureState();
+        Execute(engine, "player_armor_body none");
+        Assert.Null(engine.SelectedSpecialWeapon);
+
+        engine.Console.RestoreState(snapshot);
+
+        Assert.Equal(new(OriginalGame.X2), engine.PlayerArmorEquipment.Body);
+        Assert.Equal("gamma", engine.SelectedSpecialWeapon?.Id);
+        Assert.Equal(7, engine.GetWeaponEnergy("gamma"));
+        Execute(engine, "sv_cheats 0");
+        Assert.Null(engine.PlayerArmorEquipment.Body);
+        Assert.Null(engine.SelectedSpecialWeapon);
+    }
+
     [Fact]
     public void SelectedWeaponVariableTracksLiveChangesAndRestoresAfterTheInventory()
     {

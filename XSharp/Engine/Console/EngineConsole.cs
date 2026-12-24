@@ -128,7 +128,13 @@ public abstract partial class BaseEngine
             string name = slot.ToString().ToLowerInvariant();
             Var("player_armor_" + name, "none", "Equipped " + name + ": none, x1, x2, x3 or x3:enhanced.",
                 ConVarType.String, ConFlags.Cheat, get: () => PlayerArmorEquipment.Get(slot)?.ToString() ?? "none",
-                set: text => EquipArmor(slot, ArmorPartEquipment.Parse(text)), environment: "XSHARP_ARMOR_" + name.ToUpperInvariant());
+                set: text =>
+                {
+                    // A full restore already loaded the exact pieces or legacy mask.
+                    // Reapplying the display values can grant an unintended ability.
+                    if (!restoringConsolePreferences)
+                        EquipArmor(slot, ArmorPartEquipment.Parse(text));
+                }, environment: "XSHARP_ARMOR_" + name.ToUpperInvariant());
         }
         c.Register(new ConVar("player_weapons", "none", "Replace special weapons with none, all, x1, x2, x3 or a comma-separated list. Keeps existing ammo and armor abilities.",
             ConVarType.String, ConFlags.Cheat)
