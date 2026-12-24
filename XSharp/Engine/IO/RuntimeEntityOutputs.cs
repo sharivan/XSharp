@@ -40,7 +40,8 @@ public sealed partial class EntityOutputSystem
                     p.GetCustomAttribute<PropertyAttribute>()?.Matches(p.Name, name) == true);
                 if (property == null) throw new InvalidDataException($"'{name}' is not a declared output or data property.");
                 string json = JsonSerializer.Serialize(value);
-                if (property.PropertyType == typeof(Vector) || property.PropertyType == typeof(XSharp.Math.Geometry.Vector2))
+                var propertyType = Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType;
+                if (propertyType == typeof(Vector) || propertyType == typeof(XSharp.Math.Geometry.Vector2))
                 {
                     if (value.TrimStart().StartsWith('{')) json = value;
                     else
@@ -51,7 +52,7 @@ public sealed partial class EntityOutputSystem
                         json = JsonSerializer.Serialize(new { x = double.Parse(parts[0], CultureInfo.InvariantCulture), y = double.Parse(parts[1], CultureInfo.InvariantCulture) });
                     }
                 }
-                else if (property.PropertyType == typeof(Box)) json = value;
+                else if (propertyType == typeof(Box)) json = value;
                 using var document = JsonDocument.Parse(json);
                 object converted = EntitySchema.ConvertValue(document.RootElement, property.PropertyType);
                 if (converted is EntityDataReference reference)

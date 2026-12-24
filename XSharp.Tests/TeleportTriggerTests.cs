@@ -18,6 +18,34 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(1u, field.Triggers);
     }
 
+    [Theory]
+    [InlineData("Destination 240 120")]
+    [InlineData("Destination 240 120 0")]
+    [InlineData("Destination {\"x\":240,\"y\":120}")]
+    public void VolumeTriggerTeleportAddOutputRetargetsRepeatedEntriesAndRejectsNonzeroZ(string update)
+    {
+        var (player, field) = LoadVolume<TriggerTeleport>("trigger_teleport",
+            new { Destination = new { x = 210, y = 110 } });
+        StepVolume(field, player);
+        Assert.Equal(new Vector(210, 110), player.Origin);
+        Assert.Equal(1u, field.Triggers);
+
+        StepVolume(field, player, 200);
+        Assert.True(engine.EntityOutputs.AddOutput(field, update));
+        var destination = new Vector(240, 120);
+        Assert.Equal<Vector?>(destination, field.Destination);
+        StepVolume(field, player);
+        Assert.Equal(destination, player.Origin);
+        Assert.Equal(2u, field.Triggers);
+
+        StepVolume(field, player, 200);
+        Assert.False(engine.EntityOutputs.AddOutput(field, "Destination 320 144 9"));
+        Assert.Equal<Vector?>(destination, field.Destination);
+        StepVolume(field, player);
+        Assert.Equal(destination, player.Origin);
+        Assert.Equal(3u, field.Triggers);
+    }
+
     [Fact]
     public void VolumeTriggerTeleportLandmarkUsesLiveOffsetsAndPreservesMovement()
     {
