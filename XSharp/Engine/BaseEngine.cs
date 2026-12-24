@@ -2242,7 +2242,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             nextFrame = true;
             consoleStep = false;
         }
-        if (!consoleStepping && (consoleSkipSimulation || Console.Variables["host_timescale"].Float == 0 || Console.CapturesInput && Console.Variables["con_pause"].Bool))
+        if (!consoleStepping && (consoleSkipSimulation || EffectiveConsoleTimeScale == 0 || Console.CapturesInput && Console.Variables["con_pause"].Bool))
             return false;
 
         if (!nextFrame)

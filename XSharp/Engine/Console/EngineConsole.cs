@@ -559,10 +559,20 @@ public abstract partial class BaseEngine
     private bool consoleStep;
     private double consoleTimeAccumulator;
     private bool consoleSkipSimulation;
+    private double EffectiveConsoleTimeScale
+    {
+        get
+        {
+            double scale = developerConsole?.Variables["host_timescale"].Float ?? 1;
+            // At zero scale a recorded row represents an accepted manual step
+            // or carries the command that resumes the clock. Keep the saved
+            // variable intact and let live pause controls gate the row.
+            return scale == 0 && Demo.PlayingSnapshot ? 1 : scale;
+        }
+    }
     private void RenderConsoleTimedFrame()
     {
-        double scale = developerConsole?.Variables["host_timescale"].Float ?? 1;
-        consoleTimeAccumulator += scale;
+        consoleTimeAccumulator += EffectiveConsoleTimeScale;
         int ticks = (int) consoleTimeAccumulator;
         consoleTimeAccumulator -= ticks;
         consoleSkipSimulation = ticks == 0;
@@ -600,9 +610,9 @@ public abstract partial class BaseEngine
         if (!string.IsNullOrEmpty(GraphicsDriver) && GraphicsDriver != "unknown") SynchronizeGraphicsPreferenceVariables();
         delayedConsoleInputs.Clear();
         delayedConsoleInputs.AddRange(state.DelayedInputs ?? []);
-        if (Demo.RestoringState)
-            Console.ClearCommandBuffer();
     }
+    internal void ClearPendingDemoCommands() => developerConsole?.ClearCommandBuffer();
+
     private void ReplayConsoleCommands()
     {
         replayingConsole = true;

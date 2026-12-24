@@ -9,6 +9,8 @@ public sealed class DemoController
     private readonly IDemoStateHost host;
     private readonly DemoSession session = new();
     private string recordingPath;
+    private bool snapshotPlayback;
+    internal bool PlayingSnapshot => snapshotPlayback && Mode == DemoMode.Playback;
     private X3MovieClock captureClock;
     public bool TaskHeld => captureClock?.IsHeld(Position) == true;
     public int CapturedHolds => captureClock?.HoldCount ?? 0;
@@ -142,6 +144,10 @@ public sealed class DemoController
                 host.RestoreDemoState(movie.InitialState);
                 if (host.FrameCounter != movie.InitialFrame)
                     throw new InvalidDataException("The demo snapshot and starting frame do not agree.");
+                // Only a valid native movie owns the pending commands through
+                // its recorded timeline. Rollback must retain the host queue.
+                if (host is BaseEngine engine)
+                    engine.ClearPendingDemoCommands();
             }
             catch (Exception original)
             {
@@ -155,6 +161,7 @@ public sealed class DemoController
         }
         finally { RestoringState = false; }
         session.BeginPlayback(movie);
+        snapshotPlayback = true;
     }
 
     /// <summary>Plays inputs against the current state. The caller aligns ROM, checkpoint, RNG and frame offset.</summary>
@@ -179,6 +186,7 @@ public sealed class DemoController
         EndReady();
         ImportedStart = null;
         captureClock = null;
+        snapshotPlayback = false;
         session.Stop();
     }
 

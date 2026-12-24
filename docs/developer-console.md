@@ -357,9 +357,18 @@ inside the BK2, with a SHA-256 field in the existing state manifest. Playback
 restores globals and applies each command before its matching upcoming input
 frame, once. Live world edits are rejected during playback; queries, UI/audio
 preferences and stopping playback remain available. Expanded aliases/configs
-record executed leaves instead of replaying disk files. Initial pending buffers
-clear on movie restoration because recorded events own those executions. Movies
-with console events cannot export as original-game input-only movies.
+record executed leaves instead of replaying disk files. A native movie takes
+over pending commands only after its initial state and frame number pass
+validation. If opening the movie fails, rollback restores the host queue
+and the time left on any `wait`.
+
+A recording started at `host_timescale 0` can contain manual steps or a
+resume command on its first accepted input. During native snapshot playback
+each such row gets one tick, subject to live frame advance and console pause.
+The saved variable remains zero until a recorded command changes it.
+Fractional scales keep their usual pacing. Input-only playback uses the
+host clock even at zero. Movies with console events cannot export as
+original-game input-only movies.
 
 Core coverage is in `XSharp.Console.Tests`; engine/movie checks in `XSharp.Tests`;
 mixing checks in `XSharp.Audio.Tests`. `tests/XSharp.ConsoleSmoke` exercises actual
