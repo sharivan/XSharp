@@ -35,11 +35,13 @@ public abstract partial class BaseEngine
     {
         var c = new DeveloperConsole(ConsoleCheatsByDefault, "XSHARP_CVAR_");
         void Var(string name, string initial, string help, ConVarType type = ConVarType.Boolean, ConFlags flags = ConFlags.None,
-            Func<string> get = null, Action<string> set = null, double? min = null, double? max = null, string environment = null)
+            Func<string> get = null, Action<string> set = null, double? min = null, double? max = null, string environment = null,
+            Action<string> validate = null)
             => c.Register(new ConVar(name, initial, help, type, flags, min, max)
             {
                 Getter = get,
                 Setter = set,
+                ValidateValue = validate,
                 EnvironmentVariable = environment ?? (flags.HasFlag(ConFlags.ReadOnly) ? null : "XSHARP_CVAR_" + name.ToUpperInvariant()),
                 FallbackEnvironmentVariable = environment == null ? null : "XSHARP_CVAR_" + name.ToUpperInvariant(),
                 AffectsSimulation = !flags.HasFlag(ConFlags.Archive) && !flags.HasFlag(ConFlags.ReadOnly) && !name.StartsWith("r_", StringComparison.Ordinal)
@@ -134,7 +136,8 @@ public abstract partial class BaseEngine
                     // Reapplying the display values can grant an unintended ability.
                     if (!restoringConsolePreferences)
                         EquipArmor(slot, ArmorPartEquipment.Parse(text));
-                }, environment: "XSHARP_ARMOR_" + name.ToUpperInvariant());
+                }, environment: "XSHARP_ARMOR_" + name.ToUpperInvariant(),
+                validate: text => ArmorPartEquipment.Parse(text));
         }
         c.Register(new ConVar("player_weapons", "none", "Replace special weapons with none, all, x1, x2, x3 or a comma-separated list. Keeps existing ammo and armor abilities.",
             ConVarType.String, ConFlags.Cheat)

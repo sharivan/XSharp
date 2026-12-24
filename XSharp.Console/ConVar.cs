@@ -72,6 +72,9 @@ public sealed class ConVar
     {
         get; init;
     }
+    /// <summary>Validate a normalized value before writing any live or stored state.
+    /// Throw to reject it without invoking the setter or its rollback.</summary>
+    public Action<string>? ValidateValue { get; init; }
     public Action<string>? Setter
     {
         get; init;
@@ -143,6 +146,9 @@ public sealed class ConVar
         }
         if (changing)
             throw new ConsoleCommandException($"Recursive change of {Name}.");
+        // A display value can omit host state. Avoid round-tripping that
+        // value through a binding when an input is invalid to begin with.
+        ValidateValue?.Invoke(next);
         changing = true;
         StoredValue = next;
         try

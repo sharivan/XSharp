@@ -159,6 +159,45 @@ public sealed class WeaponOptionsTests
         Assert.Equal(123, target.GetWeaponEnergy("beta"));
     }
 
+    [Theory]
+    [InlineData("player_armor_body")]
+    [InlineData("XSHARP_ARMOR_BODY")]
+    [InlineData("XSHARP_CVAR_PLAYER_ARMOR_BODY")]
+    public void InvalidArmorBindingKeepsLegacyMaskWithoutGrantingAnX2Ability(string binding)
+    {
+        var engine = Engine();
+        var manager = engine.GameManager;
+        manager.Context.Armor = ArmorParts.Body;
+        bool live = binding == "player_armor_body";
+        if (live) Execute(engine, "sv_cheats 1");
+        void SetBody(string value)
+        {
+            if (live) Execute(engine, $"{binding} {value}");
+            else engine.Console.ApplyEnvironment(name => name == binding ? value : null);
+        }
+
+        // The untyped mask displays x2, but it does not confer X2 mechanics.
+        Assert.Equal("x2", engine.Console.Variables["player_armor_body"].String);
+        var before = manager.CaptureState();
+        SetBody("x2:enhanced");
+
+        var diagnostic = Assert.Single(engine.Console.Lines,
+            line => line.Kind == (live ? ConsoleLineKind.Error : ConsoleLineKind.Warning));
+        Assert.Contains("x3:enhanced", diagnostic.Text);
+        if (!live) Assert.Contains(binding, diagnostic.Text);
+        Assert.Equal(ArmorParts.Body, manager.Context.Armor);
+        Assert.Null(manager.Context.ArmorEquipment);
+        Assert.False(manager.Context.WeaponEnergy.ContainsKey("gamma"));
+        Assert.Equal(6, engine.ApplyPlayerArmorDamage(6));
+        Assert.Equal(before, manager.CaptureState());
+
+        // An explicit, valid grant of the displayed value must still take effect.
+        SetBody("x2");
+        Assert.Equal(new ArmorPartEquipment(OriginalGame.X2), manager.Context.ArmorEquipment?.Body);
+        Assert.Equal("gamma", Assert.Single(engine.UnlockedSpecialWeapons).Id);
+        Assert.Equal(4, engine.ApplyPlayerArmorDamage(6));
+    }
+
     [Fact]
     public void ArmorSnapshotKeepsSelectedAbilityWhenLoadingCheatsOffIntoACheatsOnHost()
     {

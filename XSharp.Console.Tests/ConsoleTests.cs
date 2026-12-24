@@ -92,6 +92,34 @@ public sealed class ConsoleTests
         Assert.Equal("1", v.StoredValue);
     }
     [Fact]
+    public void ValidationRejectsBeforeBindingAndSetterFailuresStillRollback()
+    {
+        var writes = new List<string>();
+        var value = new ConVar("live", "1", type: ConVarType.Integer)
+        {
+            Getter = () => "5",
+            ValidateValue = text =>
+            {
+                if (text == "7") throw new ConsoleCommandException("Rejected before write");
+            },
+            Setter = text =>
+            {
+                writes.Add(text);
+                if (text == "8") throw new ConsoleCommandException("Rejected after write");
+            }
+        };
+        Assert.Throws<ConsoleCommandException>(() => value.Set("007"));
+        Assert.Empty(writes);
+        Assert.Equal("1", value.StoredValue);
+        Assert.Throws<ConsoleCommandException>(() => value.Set("8"));
+        Assert.Equal(new[] { "8", "5" }, writes);
+        Assert.Equal("1", value.StoredValue);
+        value.Set("9");
+        Assert.Equal("9", value.StoredValue);
+        Assert.Equal("9", writes.Last());
+    }
+
+    [Fact]
     public void CheatReadOnlyAndNameCollisionPoliciesAreEnforced()
     {
         var c = new DeveloperConsole();
