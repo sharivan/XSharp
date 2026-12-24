@@ -59,6 +59,50 @@ try {
         return $false
     }
     $movies = if ($env:XSHARP_TEST_MOVIES) { $env:XSHARP_TEST_MOVIES } else { Join-Path $env:ProgramFiles 'BizHawk/Movies' }
+    # Resolve the shared corpus and individually usable fixtures before the
+    # focused-test branch. Keep explicit selections and restore the caller's
+    # environment in finally, including when a managed test fails.
+    $key = 'XSHARP_TEST_BIZHAWK_MOVIES'
+    $saved[$key] = [Environment]::GetEnvironmentVariable($key, 'Process')
+    if (-not $saved[$key]) {
+        if ((Test-Path -LiteralPath $movies -PathType Container) -and
+            (Get-ChildItem -LiteralPath $movies -Filter '*.bk2' -File | Select-Object -First 1)) {
+            [Environment]::SetEnvironmentVariable($key, $movies, 'Process')
+        }
+        else { Add-MovieSkip 'managed-bizhawk-corpus' "No BK2 files in $movies" }
+    }
+    $key = 'XSHARP_TEST_PENGUIN_BEGIN'
+    $saved[$key] = [Environment]::GetEnvironmentVariable($key, 'Process')
+    $penguinBegin = Join-Path $movies 'Penguin Stage (begin).bk2'
+    if (-not $saved[$key] -and (Test-MovieFixture 'managed-penguin-begin' $penguinBegin)) {
+        [Environment]::SetEnvironmentVariable($key, $penguinBegin, 'Process')
+    }
+    function Set-CaptureDefault([string]$Key, [string]$Folder, [string[]]$Required) {
+        $saved[$Key] = [Environment]::GetEnvironmentVariable($Key, 'Process')
+        if ($saved[$Key]) { return }
+        foreach ($file in $Required) {
+            if (-not (Test-Path -LiteralPath (Join-Path $Folder $file) -PathType Leaf)) {
+                Add-MovieSkip $Key "Incomplete capture in $Folder. Missing $file"
+                return
+            }
+        }
+        [Environment]::SetEnvironmentVariable($Key, $Folder, 'Process')
+    }
+    if ($env:XSHARP_TEST_X1_INTRO_VIDEO) {
+        $paired = @('normal/frames.csv', 'stepped/frames.csv')
+        Set-CaptureDefault 'XSHARP_TEST_X1_FALLING_FLOOR_VIDEO' (Join-Path $env:XSHARP_TEST_X1_INTRO_VIDEO '2') $paired
+        Set-CaptureDefault 'XSHARP_TEST_X1_JAMMINGER_VIDEO' (Join-Path $env:XSHARP_TEST_X1_INTRO_VIDEO '3') $paired
+    }
+    if ($env:XSHARP_TEST_X2_CAPTURES) {
+        $moth = foreach ($route in 'neons', 'burner') {
+            "Moth Stage (begin with $route)/source.bk2"
+            "Moth Stage (begin with $route)/scene-memory.bin"
+        }
+        Set-CaptureDefault 'XSHARP_TEST_X2_OPENINGS' $env:XSHARP_TEST_X2_CAPTURES $moth
+    }
+    if ($env:XSHARP_TEST_X3_CAPTURES) {
+        Set-CaptureDefault 'XSHARP_TEST_X3_OPENING' (Join-Path $env:XSHARP_TEST_X3_CAPTURES 'Catfish Stage (begin)') @('source.bk2', 'scene-memory.bin')
+    }
     $x3PaletteMovies = @('Catfish Stage (heart tank)', 'Catfish Stage (climbing to body armor)',
         'Catfish Stage (neons to heart tank)', 'Tornado Fang')
     # Managed tests read every file in their game's set whenever its variable is
@@ -743,7 +787,7 @@ try {
         $results.Add([pscustomobject]@{ name = 'iceless-production'; skipped = $true; reason = "External movie not found: $iceless" })
         Write-Warning 'Production Iceless replay skipped: the external movie is unavailable. Native headless clips still run; this does not establish device replay coverage.'
     }
-    $penguinBegin = Join-Path $movies 'Penguin Stage (begin).bk2'
+    if ($env:XSHARP_TEST_PENGUIN_BEGIN) { $penguinBegin = $env:XSHARP_TEST_PENGUIN_BEGIN }
     if (Test-Path -LiteralPath $penguinBegin -PathType Leaf) {
         Invoke-RegressionPhase 'penguin-begin-production' 'python' @('tools/parity/run_x1_penguin_begin_replay.py', '--movie', $penguinBegin, '--output', (Join-Path $output 'penguin-begin'))
     }

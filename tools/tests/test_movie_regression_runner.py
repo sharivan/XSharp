@@ -16,6 +16,52 @@ X2_PALETTE = ("Moth Stage (reaching the capsule)", "Moth Stage (capsule)",
 X3_PALETTE = ("Catfish Stage (heart tank)", "Catfish Stage (climbing to body armor)",
               "Catfish Stage (neons to heart tank)", "Tornado Fang")
 X3_MOVIES = X3_PALETTE + ("Frost Shield", "Catfish Stage (begin)")
+PENGUIN_BEGIN = "Penguin Stage (begin)"
+
+# Use the unmodified focused entry point. Inspect paths in the test process
+# and again in its PowerShell caller, including when dotnet reports failure.
+FOCUSED_DISPATCH = r"""
+$ErrorActionPreference = 'Stop'
+$env:ProgramFiles = Join-Path $PWD 'Program Files'
+function Get-MoviePaths {
+    [ordered]@{
+        common = $env:XSHARP_TEST_MOVIES
+        corpus = $env:XSHARP_TEST_BIZHAWK_MOVIES
+        penguin = $env:XSHARP_TEST_PENGUIN_BEGIN
+        floor = $env:XSHARP_TEST_X1_FALLING_FLOOR_VIDEO
+        jamminger = $env:XSHARP_TEST_X1_JAMMINGER_VIDEO
+        moth = $env:XSHARP_TEST_X2_OPENINGS
+        catfish = $env:XSHARP_TEST_X3_OPENING
+    } | ConvertTo-Json -Compress
+}
+function dotnet {
+    if ($args[0] -ne 'test' -or '--filter' -notin $args -or (Test-Path -LiteralPath observed.json)) {
+        throw "Unexpected dotnet invocation: $args"
+    }
+    Get-MoviePaths | Set-Content -LiteralPath observed.json -Encoding utf8
+    Write-Output "Simulated dotnet test exit $env:STUB_DOTNET_EXIT"
+    $global:LASTEXITCODE = [int]$env:STUB_DOTNET_EXIT
+}
+function python { throw 'Unexpected Python invocation' }
+$before = Get-MoviePaths
+$failure = $null
+$filter = 'FullyQualifiedName~LocalBizHawkCorpusWhenConfigured|FullyQualifiedName~PlayInputsStartsAtRequestedRow'
+try {
+    & ./tools/Test-Regressions.ps1 -NoRestore -TestFilter $filter -OutputDirectory reports
+} catch {
+    $failure = $_.Exception.Message
+}
+if ($before -cne (Get-MoviePaths)) { throw 'Movie paths were not restored' }
+$expected = [int]$env:STUB_DOTNET_EXIT
+if ($expected -ne 0) {
+    if (!$failure -or !$failure.Contains("focused-dotnet-XSharp.Tests failed ($expected)")) {
+        throw "Expected the simulated dotnet failure, got: $failure"
+    }
+} elseif ($failure) {
+    throw $failure
+}
+exit 0
+"""
 
 # Stub external calls and unrelated player profile setup in a temporary copy.
 # Preserve real Test-Path, movie discovery, phase selection and skip reporting.
@@ -78,6 +124,76 @@ class MovieRegressionRunnerTests(unittest.TestCase):
         for name in names:
             (folder / (name + ".bk2")).touch()
         return folder
+
+    def focused_paths(self, exit_code=0, **settings):
+        project = self.root / "XSharp.Tests/XSharp.Tests.csproj"
+        project.parent.mkdir()
+        project.touch()
+        env = {k: v for k, v in os.environ.items() if not k.upper().startswith("XSHARP_TEST_")}
+        env.update(LOCALAPPDATA=str(self.root), STUB_DOTNET_EXIT=str(exit_code),
+                   **{k: str(v) for k, v in settings.items()})
+        result = subprocess.run(["pwsh", "-NoProfile", "-NonInteractive", "-Command", FOCUSED_DISPATCH],
+                                cwd=self.root, env=env, capture_output=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        phases = json.loads((self.root / "reports/phases.json").read_text(encoding="utf-8-sig"))
+        self.assertEqual([(p["name"], p["exitCode"]) for p in phases if not p.get("skipped")],
+                         [("focused-dotnet-XSharp.Tests", exit_code)])
+        observed = json.loads((self.root / "observed.json").read_text(encoding="utf-8-sig"))
+        def paths(*keys):
+            return tuple(Path(observed[k]).resolve() if observed[k] else None for k in keys)
+        self.capture_paths = paths("floor", "jamminger", "moth", "catfish")
+        return paths("corpus", "penguin")
+
+    def test_focused_capture_roots_supply_complete_video_and_opening_paths(self):
+        x1, x2, x3 = self.root / "video", self.root / "moth", self.root / "catfish"
+        for clip in ("2", "3"):
+            for mode in ("normal", "stepped"):
+                folder = x1 / clip / mode
+                folder.mkdir(parents=True)
+                (folder / "frames.csv").touch()
+        for folder in (x2 / "Moth Stage (begin with neons)", x2 / "Moth Stage (begin with burner)",
+                       x3 / "Catfish Stage (begin)"):
+            folder.mkdir(parents=True)
+            for name in ("source.bk2", "scene-memory.bin"):
+                (folder / name).touch()
+        self.focused_paths(XSHARP_TEST_X1_INTRO_VIDEO=x1, XSHARP_TEST_X2_CAPTURES=x2, XSHARP_TEST_X3_CAPTURES=x3)
+        self.assertEqual(self.capture_paths, (x1 / "2", x1 / "3", x2, x3 / "Catfish Stage (begin)"))
+
+    def test_focused_capture_defaults_require_complete_sets_and_keep_overrides(self):
+        root = self.root / "partial"
+        for relative in ("2/normal/frames.csv", "Moth Stage (begin with neons)/scene-memory.bin",
+                         "Catfish Stage (begin)/source.bk2"):
+            path = root / relative
+            path.parent.mkdir(parents=True)
+            path.touch()
+        self.focused_paths(XSHARP_TEST_X1_INTRO_VIDEO=root, XSHARP_TEST_X2_CAPTURES=root, XSHARP_TEST_X3_CAPTURES=root,
+                           XSHARP_TEST_X1_JAMMINGER_VIDEO=root / "custom")
+        self.assertEqual(self.capture_paths, (None, root / "custom", None, None))
+
+    def test_focused_movie_defaults_reach_managed_tests(self):
+        folder = self.movies(self.default, (PENGUIN_BEGIN,)).resolve()
+        self.assertEqual(self.focused_paths(), (folder, folder / (PENGUIN_BEGIN + ".bk2")))
+
+    def test_focused_movie_common_override_restored_after_dotnet_failure(self):
+        self.movies(self.default, (PENGUIN_BEGIN,))
+        common = self.movies(self.root / "common movies", (PENGUIN_BEGIN,)).resolve()
+        self.assertEqual(self.focused_paths(exit_code=37, XSHARP_TEST_MOVIES=common),
+                         (common, common / (PENGUIN_BEGIN + ".bk2")))
+
+    def test_focused_movie_explicit_overrides_take_priority(self):
+        common = self.movies(self.root / "common movies", (PENGUIN_BEGIN,))
+        corpus = self.movies(self.root / "other corpus", (PENGUIN_BEGIN,)).resolve()
+        penguin = self.movies(self.root / "separate", ("renamed",)).resolve() / "renamed.bk2"
+        self.assertEqual(self.focused_paths(XSHARP_TEST_MOVIES=common, XSHARP_TEST_BIZHAWK_MOVIES=corpus,
+                                            XSHARP_TEST_PENGUIN_BEGIN=penguin), (corpus, penguin))
+
+    def test_focused_movie_partial_folder_keeps_corpus_without_penguin(self):
+        folder = self.movies(self.default, ("Penguin Stage (entering the cave)",)).resolve()
+        self.assertEqual(self.focused_paths(), (folder, None))
+
+    def test_focused_movie_empty_folder_leaves_both_paths_unset(self):
+        self.default.mkdir(parents=True)
+        self.assertEqual(self.focused_paths(), (None, None))
 
     def dispatch(self, **settings):
         env = {key: value for key, value in os.environ.items() if not key.startswith("XSHARP_TEST_")}
