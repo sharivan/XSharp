@@ -1,5 +1,6 @@
 using XSharp.Enemies.Common;
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
@@ -37,7 +38,8 @@ public sealed partial class CarryArm : ContentEnemy, IPlayerInputEffect
     {
         // $3C:CE4B contains one X3 enemy 0F. The arena coordinates and
         // player commands are stage-specific, so other placements stay inert.
-        if (Encounter == null && Engine.CurrentStage == 1 && Engine.CurrentLevelPackage?.NativeControllersEnabled != false &&
+        if (Encounter == null && Engine.CurrentGame == OriginalGame.X3 && Engine.CurrentStage == 1 &&
+            Engine.CurrentLevelPackage?.NativeControllersEnabled != false &&
             Origin.X.Floor() == 0x1390 && Origin.Y.Floor() == 0x580)
         {
             Encounter = new CarryArmEncounter();

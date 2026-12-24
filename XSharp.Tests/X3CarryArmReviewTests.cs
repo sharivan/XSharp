@@ -1,8 +1,11 @@
+using System.Text.Json.Nodes;
 using XSharp.Enemies.Common;
 using XSharp.Enemies.X3;
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.IO;
 using XSharp.Engine.Sound;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -283,21 +286,40 @@ public partial class CommonEnemyIntegrationTests
             arm.Advance(0x1400);
     }
 
-    private (CarryArm Arm, Player Player) SpawnCarryArmArena(int level = 1)
+    private (CarryArm Arm, Player Player) SpawnCarryArmArena(int level = 1, OriginalGame mapGame = OriginalGame.X3)
     {
+        PrepareEventSpawning();
+        Set("partition", new Partition<Entity>(new Box(0, 0, 6144, 2048), 8, 24));
         Prepare(typeof(CarryArm));
         Prepare(typeof(MetaCapsule));
         foreach (var type in new[] { typeof(CarryArmPayload), typeof(MetaCapsuleShot) })
             Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] =
                 new PrecacheAction(type) { Called = true };
-        typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentStage))!.SetValue(engine, (ushort) level);
+
+        // The actor comes from X3 even when the map hosting it belongs to another game.
+        engine.Content.RegisterModule(new X3EnemiesModule());
+        var fixture = LevelPackageTests.Fixture();
+        fixture["level.json"]["game"] = mapGame.ToString();
+        fixture["level.json"]["stageId"] = level;
+        fixture["entities/entities.json"] = JsonNode.Parse("""
+            [{"ClassName":"original_object","Properties":{
+              "game":"X3","id":15,"subid":0,"origin":{"x":5008,"y":1408}}}]
+            """)!;
+        using var archive = LevelPackageTests.Archive(fixture);
+        var package = LevelPackage.Read(archive);
+        var loader = new JsonLevelLoader(package);
+        Set("customLevel", loader);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentLevelPackage))!.SetValue(engine, package);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentStage))!.SetValue(engine, loader.Stage);
+        Assert.Equal(mapGame, engine.CurrentGame);
+        loader.ApplyEntities(engine);
+        var arm = Assert.Single(engine.Entities.OfType<CarryArm>());
+
         var player = Target();
         player.Origin = (0x1420, 0x590);
         engine.Camera.SetOrigin((0x13FF, 0x580), false);
         engine.CameraConstraintsBox = new Box(0x1200, 0x400, 0x600, 0x300);
-        CarryArm arm = engine.Entities.Create<CarryArm>(new { Origin = new Vector(0x1390, 0x580) });
         arm.Spawn();
-        arm.CreateResources();
         arm.NotifySpawn();
         arm.PostSpawn();
         return (arm, player);
@@ -322,6 +344,25 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(arm.UsesGenericController);
         Assert.Null(arm.Encounter);
         Assert.False(arm.GetInputOverlay(player).ReplaceInput);
+    }
+
+    [Theory]
+    [InlineData(OriginalGame.X1)]
+    [InlineData(OriginalGame.X2)]
+    public void CarryArmStaysIdleAtTheX3ArenaCoordinatesOnOtherGames(OriginalGame mapGame)
+    {
+        var (arm, player) = SpawnCarryArmArena(mapGame: mapGame);
+        var prior = engine.CameraConstraintsBox;
+        TickCarryArm(arm);
+        engine.Camera.SetOrigin((0x1400, 0x580), false);
+        TickCarryArm(arm);
+
+        Assert.True(arm.UsesGenericController);
+        Assert.Null(arm.Encounter);
+        Assert.Null(arm.Arena);
+        Assert.Equal("Idle", arm.CurrentAnimationName);
+        Assert.Equal(prior, engine.CameraConstraintsBox);
+        Assert.Equal(Keys.SHOT, engine.ApplyPlayerInputEffects(player, Keys.SHOT));
     }
 
     [Fact]
