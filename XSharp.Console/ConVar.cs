@@ -40,7 +40,7 @@ public sealed class ConVar
         init => persistence = Enum.IsDefined(value) ? value : throw new ArgumentOutOfRangeException(nameof(value));
     }
     private bool changing;
-    private bool importingEnvironment;
+    internal bool IsImportingEnvironment { get; private set; }
     private string? environmentArchiveValue;
     public string Name
     {
@@ -137,7 +137,7 @@ public sealed class ConVar
         string next = Normalize(text), previous = StoredValue, effectivePrevious = String;
         if (next == effectivePrevious && next == previous)
         {
-            if (!importingEnvironment)
+            if (!IsImportingEnvironment)
                 environmentArchiveValue = null;
             return;
         }
@@ -149,7 +149,7 @@ public sealed class ConVar
         {
             Setter?.Invoke(next);
             Changed?.Invoke(this, effectivePrevious);
-            if (!importingEnvironment)
+            if (!IsImportingEnvironment)
                 environmentArchiveValue = null;
         }
         catch { StoredValue = previous; Setter?.Invoke(effectivePrevious); throw; }
@@ -161,13 +161,13 @@ public sealed class ConVar
     internal void SetFromEnvironment(string text)
     {
         string archived = ArchiveString;
-        importingEnvironment = true;
+        IsImportingEnvironment = true;
         try
         {
             Set(text, force: true);
             environmentArchiveValue = archived;
         }
-        finally { importingEnvironment = false; }
+        finally { IsImportingEnvironment = false; }
     }
 
     private string Normalize(string text)

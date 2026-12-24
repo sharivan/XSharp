@@ -91,9 +91,11 @@ public sealed partial class DeveloperConsole
         historySize.Changed += (_, _) => { TrimHistory(); HistoryChanged?.Invoke(); };
         var cheats = Register(new ConVar("sv_cheats", cheatsByDefault ? "1" : "0", "Allow cheat-protected commands and variables.", ConVarType.Boolean)
         { EnvironmentVariable = Binding("SV_CHEATS") });
-        cheats.Changed += (_, _) =>
+        cheats.Changed += (variable, _) =>
         {
-            if (Cheats) return;
+            // A trusted launch setting chooses access for this session. Only
+            // disabling cheats at runtime should clear an existing loadout.
+            if (Cheats || variable.IsImportingEnvironment) return;
             foreach (var v in variables.Values.Where(v => v.ResetOnCheatsDisabled && v.Flags.HasFlag(ConFlags.Cheat)).ToArray())
                 v.Set(v.DefaultValue, force: true);
         };

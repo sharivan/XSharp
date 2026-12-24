@@ -246,6 +246,70 @@ public sealed class ArmorEquipmentTests
         Assert.Equal(hit, engine.ApplyPlayerArmorDamage(hit));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void StartupCheatOverridePreservesProfileArmorExceptExplicitSlots(bool cheatsByDefault)
+    {
+        var (engine, _) = Host();
+        engine.ConsoleCheatsByDefault = cheatsByDefault;
+        engine.RegisterAssetAssembly(typeof(ArmorEquipmentTests).Assembly);
+        engine.ApplyPlayerProfileAsset("Profiles/Tests/mixed-armor-player.json");
+        var console = engine.Console;
+        Assert.Equal(cheatsByDefault, console.Cheats);
+
+        console.ApplyEnvironment(name => name switch
+        {
+            "XSHARP_CVAR_SV_CHEATS" => "0",
+            "XSHARP_ARMOR_LEGS" => "x1",
+            _ => null
+        });
+
+        Assert.False(console.Cheats);
+        Assert.Equal(new(OriginalGame.X1), engine.PlayerArmorEquipment.Helmet);
+        Assert.Equal(new(OriginalGame.X3, true), engine.PlayerArmorEquipment.Body);
+        Assert.Null(engine.PlayerArmorEquipment.Arms);
+        Assert.Equal(new(OriginalGame.X1), engine.PlayerArmorEquipment.Legs);
+        console.Enqueue("player_armor_body none");
+        console.Flush();
+        Assert.Equal("x3:enhanced", console.Variables["player_armor_body"].String);
+    }
+
+    [Fact]
+    public void StartupCheatOverridePreservesSandboxArmorMaskWithoutSlotOverrides()
+    {
+        var (engine, manager) = Host();
+        engine.ConsoleCheatsByDefault = true;
+        engine.PlayerProfile = PlayerProfile.X1Strict;
+        manager.Context.Armor = ArmorParts.Legs | ArmorParts.Body;
+
+        engine.Console.ApplyEnvironment(name => name == "XSHARP_CVAR_SV_CHEATS" ? "0" : null);
+
+        Assert.False(engine.Console.Cheats);
+        Assert.Equal(ArmorParts.Legs | ArmorParts.Body, engine.PlayerArmorParts);
+        Assert.Null(manager.Context.ArmorEquipment);
+        Assert.True(engine.CanPlayerDash);
+    }
+
+    [Fact]
+    public void StartupCheatOverrideStillAllowsALiveCheatDisableToResetEquipment()
+    {
+        var (engine, _) = Host();
+        engine.ConsoleCheatsByDefault = true;
+        var console = engine.Console;
+        console.ApplyEnvironment(name => name == "XSHARP_CVAR_SV_CHEATS" ? "0" : null);
+        console.Enqueue("sv_cheats 1; player_armor_legs x2");
+        console.Flush();
+        Assert.True(console.Cheats);
+        Assert.Equal(new(OriginalGame.X2), engine.PlayerArmorEquipment.Legs);
+
+        console.Enqueue("sv_cheats 0");
+        console.Flush();
+
+        Assert.False(console.Cheats);
+        Assert.Null(engine.PlayerArmorEquipment.Legs);
+    }
+
     [Fact]
     public void ConsoleEquipmentIsCheatProtectedValidatedAndImportedBeforePlayback()
     {
