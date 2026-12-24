@@ -35,65 +35,64 @@ internal static class LevelEntityLoader
         ["info_item_tracer_target"] = (engine, subid, origin) => engine.AddItemTracerTarget(origin),
         ["big_ammo_recover"] = (engine, subid, origin) => Resolve(engine.AddBigAmmoRecover(origin)),
         ["big_health_recover"] = (engine, subid, origin) => Resolve(engine.AddBigHealthRecover(origin)),
-        ["boss_armored_armadillo"] = (engine, subid, origin) => Resolve(engine.AddObjectEvent(0x14, subid, origin)),
-        ["boss_boomer_kuwanger"] = (engine, subid, origin) => Resolve(engine.AddObjectEvent(0x05, subid, origin)),
-        ["boss_bosspider"] = (engine, subid, origin) => Resolve(engine.AddObjectEvent(0x63, subid, origin)),
-        ["boss_chill_penguin"] = (engine, subid, origin) => Resolve(engine.AddObjectEvent(0x02, subid, origin)),
+        ["boss_armored_armadillo"] = X1Boss(0x14),
+        ["boss_boomer_kuwanger"] = X1Boss(0x05),
+        ["boss_bosspider"] = X1Boss(0x63),
+        ["boss_chill_penguin"] = X1Boss(0x02),
         ["boss_drex"] = (engine, subid, origin) => Resolve(engine.AddDRex(subid, origin)),
-        ["boss_flame_mammoth"] = (engine, subid, origin) => Resolve(engine.AddObjectEvent(0x0C, subid, origin)),
+        ["boss_flame_mammoth"] = X1Boss(0x0C),
         ["boss_jedi_sigma"] = (engine, subid, origin) => Resolve(engine.AddJediSigma(origin)),
-        ["boss_launch_octupus"] = (engine, subid, origin) => Resolve(engine.AddObjectEvent(0x07, subid, origin)),
-        ["boss_rangda_bangda"] = (engine, subid, origin) => Resolve(engine.AddObjectEvent(0x5D, subid, origin)),
+        ["boss_launch_octupus"] = X1Boss(0x07),
+        ["boss_rangda_bangda"] = X1Boss(0x5D),
         ["boss_ride_armor_vile"] = (engine, subid, origin) => Resolve(engine.AddRideArmorVile(subid, origin)),
-        ["boss_spirk_mandrill"] = (engine, subid, origin) => Resolve(engine.AddObjectEvent(0x31, subid, origin)),
-        ["boss_sting_chameleon"] = (engine, subid, origin) => Resolve(engine.AddObjectEvent(0x0A, subid, origin)),
+        ["boss_spirk_mandrill"] = X1Boss(0x31),
+        ["boss_sting_chameleon"] = X1Boss(0x0A),
         ["boss_vile"] = (engine, subid, origin) => Resolve(engine.AddVile(subid, origin)),
-        ["enemy_amenhopper"] = (engine, subid, origin) => Resolve(engine.AddAmenhopper(subid, origin)),
-        ["enemy_armor_soldier"] = (engine, subid, origin) => Resolve(engine.AddArmorSoldier(subid, origin)),
+        ["enemy_amenhopper"] = X1Placement(0x20, (engine, subtype, origin) => engine.AddAmenhopper(subtype, origin)),
+        ["enemy_armor_soldier"] = X1Placement(0x2F, (engine, subtype, origin) => engine.AddArmorSoldier(subtype, origin)),
         ["enemy_axe_max"] = (engine, subid, origin) => Resolve(engine.AddAxeMax(subid, origin)),
-        ["enemy_ball_devoux"] = (engine, subid, origin) => Resolve(engine.AddBallDeVoux(subid, origin)),
+        ["enemy_ball_devoux"] = X1Placement(0x27, (engine, subtype, origin) => engine.AddBallDeVoux(subtype, origin)),
         ["enemy_batton_bone_g"] = (engine, subid, origin) => Resolve(engine.AddBattonBoneG(subid, origin)),
         ["enemy_bee_blader"] = (engine, subid, origin) => Resolve(engine.AddBeeBlader(subid, origin)),
         ["enemy_bomb_been"] = (engine, subid, origin) => Resolve(engine.AddBombBeen(subid, origin)),
-        ["enemy_compressor"] = (engine, subid, origin) => Resolve(engine.AddCompressor(subid, origin)),
-        ["enemy_crusher"] = (engine, subid, origin) => Resolve(engine.AddCrusher(subid, origin)),
-        ["enemy_death_rogumer_cannon"] = (engine, subid, origin) => Resolve(engine.AddDeathRogumerCannon(subid, origin)),
+        ["enemy_compressor"] = X1Placement(0x39, (engine, subtype, origin) => engine.AddCompressor(subtype, origin)),
+        ["enemy_crusher"] = X1Placement(0x0F, (engine, subtype, origin) => engine.AddCrusher(subtype, origin)),
+        ["enemy_death_rogumer_cannon"] = X1Placement(0x50, (engine, subtype, origin) => engine.AddDeathRogumerCannon(subtype, origin)),
         ["enemy_dig_labour"] = (engine, subid, origin) => Resolve(engine.AddDigLabour(subid, origin)),
-        ["enemy_dodge_blaster"] = (engine, subid, origin) => Resolve(engine.AddDodgeBlaster(subid, origin)),
+        ["enemy_dodge_blaster"] = X1Placement(0x13, (engine, subtype, origin) => engine.AddDodgeBlaster(subtype, origin)),
         ["enemy_dripping_lava"] = (engine, subid, origin) => Resolve(engine.AddDrippingLava(subid, origin)),
-        ["enemy_flame_pillar"] = (engine, subid, origin) => Resolve(engine.AddFlamePillar(subid, origin)),
+        ["enemy_flame_pillar"] = X1Placement(0x47, (engine, subtype, origin) => engine.AddFlamePillar(subtype, origin)),
         ["enemy_flammingle"] = (engine, subid, origin) => Resolve(engine.AddFlammingle(subid, origin)),
-        ["enemy_gulpfer"] = (engine, subid, origin) => Resolve(engine.AddGulpfer(subid, origin)),
+        ["enemy_gulpfer"] = X1Placement(0x1D, (engine, subtype, origin) => engine.AddGulpfer(subtype, origin)),
         ["enemy_gunvolt"] = (engine, subid, origin) => Resolve(engine.AddGunVolt(subid, origin)),
         ["enemy_aclanda"] = (engine, subid, origin) => engine.Content.TryCreate(Content.OriginalGame.X2, 0x5B, engine, subid, origin, out var actor)
             ? actor : throw new InvalidDataException("Aclanda requires the X2 enemy content module."),
         ["enemy_hoganmer"] = (engine, subid, origin) => Resolve(engine.AddHoganmer(subid, origin)),
-        ["enemy_hotarion"] = (engine, subid, origin) => Resolve(engine.AddHotarion(subid, origin)),
+        ["enemy_hotarion"] = X1Placement(0x37, (engine, subtype, origin) => engine.AddHotarion(subtype, origin)),
         ["enemy_kamminger"] = (engine, subid, origin) => Resolve(engine.AddJamminger(subid, origin)),
-        ["enemy_ladder_yadder"] = (engine, subid, origin) => Resolve(engine.AddLadderYadder(subid, origin)),
-        ["enemy_lift_cannon"] = (engine, subid, origin) => Resolve(engine.AddLiftCannon(subid, origin)),
-        ["enemy_mad_pecker"] = (engine, subid, origin) => Resolve(engine.AddMadPecker(subid, origin)),
+        ["enemy_ladder_yadder"] = X1Placement(0x3B, (engine, subtype, origin) => engine.AddLadderYadder(subtype, origin)),
+        ["enemy_lift_cannon"] = X1Placement(0x59, (engine, subtype, origin) => engine.AddLiftCannon(subtype, origin)),
+        ["enemy_mad_pecker"] = X1Placement(0x1E, (engine, subtype, origin) => engine.AddMadPecker(subtype, origin)),
         ["enemy_mega_tortoise"] = (engine, subid, origin) => Resolve(engine.AddMegaTortoise(subid, origin)),
         ["enemy_metall_c15"] = (engine, subid, origin) => Resolve(engine.AddMetallC15(subid, origin)),
-        ["enemy_missiles"] = (engine, subid, origin) => Resolve(engine.AddMissiles(subid, origin)),
-        ["enemy_mole_borer"] = (engine, subid, origin) => Resolve(engine.AddMoleBorer(subid, origin)),
-        ["enemy_planty"] = (engine, subid, origin) => Resolve(engine.AddPlanty(subid, origin)),
-        ["enemy_ray_field"] = (engine, subid, origin) => Resolve(engine.AddRayField(subid, origin)),
-        ["enemy_ray_trap"] = (engine, subid, origin) => Resolve(engine.AddRayTrap(subid, origin)),
+        ["enemy_missiles"] = X1Placement(0x46, (engine, subtype, origin) => engine.AddMissiles(subtype, origin)),
+        ["enemy_mole_borer"] = X1Placement(0x2C, (engine, subtype, origin) => engine.AddMoleBorer(subtype, origin)),
+        ["enemy_planty"] = X1Placement(0x06, (engine, subtype, origin) => engine.AddPlanty(subtype, origin)),
+        ["enemy_ray_field"] = X1Placement(0x42, (engine, subtype, origin) => engine.AddRayField(subtype, origin)),
+        ["enemy_ray_trap"] = X1Placement(0x44, (engine, subtype, origin) => engine.AddRayTrap(subtype, origin)),
         ["enemy_raybit"] = (engine, subid, origin) => Resolve(engine.AddRayBit(subid, origin)),
-        ["enemy_road_attacker"] = (engine, subid, origin) => Resolve(engine.AddRoadAttacker(subid, origin)),
-        ["enemy_rolling_gabyoall"] = (engine, subid, origin) => Resolve(engine.AddRollingGabyoall(subid, origin)),
+        ["enemy_road_attacker"] = X1Placement(0x11, (engine, subtype, origin) => engine.AddRoadAttacker(subtype, origin)),
+        ["enemy_rolling_gabyoall"] = X1Placement(0x4F, (engine, subtype, origin) => engine.AddRollingGabyoall(subtype, origin)),
         ["enemy_rush_roader"] = (engine, subid, origin) => Resolve(engine.AddRushRoader(subid, origin)),
         ["enemy_scriver"] = (engine, subid, origin) => engine.Content.TryCreate(Content.OriginalGame.X2, 0x09, engine, subid, origin, out var actor)
             ? actor : throw new InvalidDataException("Scriver requires the X2 enemy content module."),
-        ["enemy_sky_claw"] = (engine, subid, origin) => Resolve(engine.AddSkyClaw(subid, origin)),
+        ["enemy_sky_claw"] = X1Placement(0x49, (engine, subtype, origin) => engine.AddSkyClaw(subtype, origin)),
         ["enemy_snow_ball"] = (engine, subid, origin) => Resolve(engine.AddSnowball(subid, origin)),
         ["enemy_snow_shooter"] = (engine, subid, origin) => Resolve(engine.AddSnowShooter(subid, origin)),
         ["enemy_spiky"] = (engine, subid, origin) => Resolve(engine.AddSpiky(subid, origin)),
         ["enemy_tombot"] = (engine, subid, origin) => Resolve(engine.AddTombot(subid, origin)),
         ["enemy_turn_cannon"] = (engine, subid, origin) => Resolve(engine.AddTurnCannon(subid, origin)),
-        ["func_bk_elevator"] = (engine, subid, origin) => engine.Content.TryCreate(Content.OriginalGame.X1, 0x3D, engine, subid, origin, out var actor)
-            ? actor : Resolve(engine.AddBKElevator(subid, origin)),
+        ["func_bk_elevator"] = X1Placement(0x3D, (engine, subtype, origin) => engine.AddBKElevator(subtype, origin)),
         ["func_capsule"] = (engine, subid, origin) => Resolve(engine.AddCapsule(subid, origin)),
         ["func_coil"] = (engine, subid, origin) => Resolve(engine.AddCoil(subid, origin)),
         ["func_igloo"] = (engine, subid, origin) => Resolve(engine.AddIgloo(subid, origin)),
@@ -106,11 +105,27 @@ internal static class LevelEntityLoader
         ["small_ammo_recover"] = (engine, subid, origin) => Resolve(engine.AddSmallAmmoRecover(origin)),
         ["small_health_recover"] = (engine, subid, origin) => Resolve(engine.AddSmallHealthRecover(origin)),
         ["sub_tank"] = (engine, subid, origin) => Resolve(engine.AddSubTank(origin)),
-        ["vehicle_minecart"] = (engine, subid, origin) => engine.Content.TryCreate(Content.OriginalGame.X1, 0x2B, engine, subid, origin, out var actor)
-            ? actor : Resolve(engine.AddMineCart(subid, origin)),
+        ["vehicle_minecart"] = X1Placement(0x2B, (engine, subtype, origin) => engine.AddMineCart(subtype, origin)),
         ["enemy_jamminger"] = (engine, subid, origin) => Resolve(engine.AddJamminger(subid, origin)),
-        ["boss_spark_mandrill"] = (engine, subid, origin) => Resolve(engine.AddObjectEvent(0x31, subid, origin))
+        ["boss_spark_mandrill"] = X1Boss(0x31)
     };
+    // These legacy names always mean X1, even on a map from another game.
+    // A module may reserve a placement by accepting it without creating an actor.
+    private static Func<BaseEngine, ushort, Vector, Entity> X1Placement(
+        ushort id, Func<BaseEngine, ushort, Vector, object> fallback) =>
+        (engine, subtype, origin) => engine.Content.TryCreate(Content.OriginalGame.X1, id, engine, subtype, origin, out var actor)
+            ? actor : Resolve(fallback(engine, subtype, origin));
+
+    private static Func<BaseEngine, ushort, Vector, Entity> X1Boss(ushort id) =>
+        (engine, subtype, origin) =>
+        {
+            if (engine.CurrentGame == Content.OriginalGame.X1)
+                return engine.AddObjectEvent(id, subtype, origin);
+            if (engine.Content.TryCreate(Content.OriginalGame.X1, id, engine, subtype, origin, out var boss))
+                return boss;
+            throw new InvalidDataException($"No content module provides X1/{id:X2}.");
+        };
+
     internal static IEnumerable<string> FactoryClassNames => Factories.Keys;
     private static Entity Resolve(object value)
     {

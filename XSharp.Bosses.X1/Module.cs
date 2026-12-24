@@ -35,7 +35,7 @@ public sealed class X1BossesModule : IGameContentModule
         });
         registry.Register(OriginalGame.X1, 0x02, (engine, variant, origin) =>
         {
-            if (engine.CurrentStage != 10)
+            if (engine.CurrentGame != OriginalGame.X1 || engine.CurrentStage != 10)
                 return engine.AddChillPenguin(origin)?.Target;
 
             PenguinRematch body = engine.Entities.Create<PenguinRematch>(new { Origin = origin, SpawnOnCameraColumn = true });
@@ -44,7 +44,7 @@ public sealed class X1BossesModule : IGameContentModule
         }, typeof(ChillPenguin));
         registry.Register(OriginalGame.X1, 0x07, (engine, variant, origin) =>
         {
-            if (engine.CurrentStage != 11)
+            if (engine.CurrentGame != OriginalGame.X1 || engine.CurrentStage != 11)
                 return engine.CreateBoss<Octopus>(origin)?.Target;
 
             Octopus body = engine.Entities.Create<Octopus>(new { Origin = origin, Fortress = true, SpawnOnCameraColumn = true });
@@ -53,7 +53,7 @@ public sealed class X1BossesModule : IGameContentModule
         }, typeof(Octopus));
         registry.Register(OriginalGame.X1, 0x0A, (engine, variant, origin) =>
         {
-            if (engine.CurrentStage != 11)
+            if (engine.CurrentGame != OriginalGame.X1 || engine.CurrentStage != 11)
                 return engine.CreateBoss<Chameleon>(origin)?.Target;
 
             Chameleon body = engine.Entities.Create<Chameleon>(new { Origin = origin, Fortress = true, SpawnOnCameraColumn = true });
@@ -62,7 +62,7 @@ public sealed class X1BossesModule : IGameContentModule
         }, typeof(Chameleon));
         registry.Register(OriginalGame.X1, 0x0C, (engine, variant, origin) =>
         {
-            if (engine.CurrentStage != 11)
+            if (engine.CurrentGame != OriginalGame.X1 || engine.CurrentStage != 11)
                 return engine.CreateBoss<Mammoth>(origin)?.Target;
 
             Mammoth body = engine.Entities.Create<Mammoth>(new { Origin = origin, Fortress = true, SpawnOnCameraColumn = true });
@@ -71,7 +71,7 @@ public sealed class X1BossesModule : IGameContentModule
         }, typeof(Mammoth));
         registry.Register(OriginalGame.X1, 0x14, (engine, variant, origin) =>
         {
-            if (engine.CurrentStage != 11)
+            if (engine.CurrentGame != OriginalGame.X1 || engine.CurrentStage != 11)
                 return engine.CreateBoss<Armadillo>(origin)?.Target;
 
             Armadillo body = engine.Entities.Create<Armadillo>(new { Origin = origin, Fortress = true, SpawnOnCameraColumn = true });
@@ -80,7 +80,7 @@ public sealed class X1BossesModule : IGameContentModule
         }, typeof(Armadillo));
         registry.Register(OriginalGame.X1, 0x31, (engine, variant, origin) =>
         {
-            if (engine.CurrentStage != 11)
+            if (engine.CurrentGame != OriginalGame.X1 || engine.CurrentStage != 11)
                 return engine.CreateBoss<Mandrill>(origin)?.Target;
 
             Mandrill body = engine.Entities.Create<Mandrill>(new { Origin = origin, Fortress = true, SpawnOnCameraColumn = true });
@@ -90,7 +90,7 @@ public sealed class X1BossesModule : IGameContentModule
         registry.Register(OriginalGame.X1, 0x05, (engine, variant, origin) =>
         {
             if (variant != 0) return null;
-            if (engine.CurrentStage != 9)
+            if (engine.CurrentGame != OriginalGame.X1 || engine.CurrentStage != 9)
                 return engine.CreateBoss<Kuwanger>(origin)?.Target;
 
             // Spawn with the room column so the clear gate sees the occupant
