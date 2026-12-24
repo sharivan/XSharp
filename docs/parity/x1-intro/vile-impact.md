@@ -49,6 +49,41 @@ The rescue starts another flash in `$1968` on 1547 after the arm and
 explosion. It retires on 1584, spanning 16 additional video samples
 during the music upload.
 
+## Impact colors and retreat layers
+
+At `$83:F9F4` the flash takes its attributes from `$7F:8349` and its
+orientation from bit 6 of the allocated record. The visible rescue
+effect in `$1968` has attributes `$29`, selecting OBJ bank 4. Its
+assembly is shared with Armor Soldier. In the Intro, the active bank
+comes from Vile's palette at `$85:C0A2`. Index 2 is purple (24,10,29
+in RGB555) and index 12 is gray (30,30,30). Using the Armor Soldier
+palette turned the purple pixels blue (14,23,28). The first detected
+difference in the isolated draw was at (194,167) on display 1549.
+
+`IntroArmorFlashUsesThePassengerColorsThroughTheRightEdge` compares
+the submitted pixels on Direct3D 11 and OpenGL. With
+`XSHARP_TEST_X1_INTRO_VIDEO` set it reads the normal-speed clip 6
+frames. The hashes also run without that capture on a configured host.
+
+| Draw | Displays | Opaque pixel samples |
+| --- | --- | ---: |
+| Flash alone, including the final hold | 1549 and 1574–1584 | 756 |
+| Pilot, disarmed armor, flash, drifting smoke and ground dust | 1569–1578 | 24,202 |
+
+The test supplies armor positions and pose choices, puff starts, initial
+fractions and drift directions. It advances the flash and puff animations
+and checks the combined draw in engine order. It excludes the earlier
+overlap with the detached arm and explosion. It does not prove emission
+timing, arbitrary camera positions or the complete movie.
+
+The next edge case is the disarmed body (image 27). A separate projection
+of the supplied artwork against the capture showed discrepancies at
+screen X 255 starting on display 1579. The OBJ submission routine at
+`$80:D76A` rejects a part beginning on that column. Parts of the same
+pose can overlap, exposing a lower layer. A whole-sprite cutoff would
+also remove valid pixels. Check those overlaps separately from the
+flash's own right-edge clipping.
+
 ## How the armor reuses the second impact slot
 
 Grounded recoil calls `$83:CDB3` from `$83:CC08` after the main armor

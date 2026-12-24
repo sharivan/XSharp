@@ -302,13 +302,22 @@ internal sealed class IntroArmorFlash : IntroArmorEffect
     internal NativeSpriteAnimation AnimationState => animation;
 
     [Precache]
-    internal static void Precache() => Engine.PrecacheEntityAssets<ArmorSoldier>();
+    internal static void Precache()
+    {
+        Engine.PrecacheEntityAssets<ArmorSoldier>();
+        Engine.PrecacheEntityAssets<RoadAttackerPassenger>();
+    }
+
+    // $83:F9F4 selects assembly $4F but reads the stage's OBJ attributes
+    // from $7F:8349. Bank 4 holds Vile's colors even on a damage flash.
+    public override byte? OriginalObjectPalette => 4;
 
     protected override void OnCreate()
     {
         base.OnCreate();
         DefaultDirection = Direction.LEFT;
-        SpriteSheetName = PaletteName = ArmorSoldier.Data.Key;
+        SpriteSheetName = ArmorSoldier.Data.Key;
+        PaletteName = RoadAttackerPassenger.Sheet;
         SetAnimationNames("Original");
         InitialAnimationName = "Original";
     }

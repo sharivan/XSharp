@@ -53,6 +53,8 @@ public partial class CommonEnemyIntegrationTests
         engine.spawnedEntities.Remove(flash);
         FinishSpawn(flash);
         Assert.False(flash.Visible);
+        Assert.Equal((byte)4, flash.OriginalObjectPalette);
+        Assert.Equal(RoadAttackerPassenger.Sheet, flash.PaletteName);
         Assert.Equal(new Vector(7490.8125, 288), flash.Origin);
         Assert.Equal(35, flash.CurrentAnimation.CurrentFrame);
         Assert.Equal(0xC3ED, flash.AnimationState.ScriptAddress);

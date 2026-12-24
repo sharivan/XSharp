@@ -772,6 +772,88 @@ public sealed class CameraPresentationProductionTests
     [HostTheory]
     [InlineData("direct3d11")]
     [InlineData("opengl")]
+    public void IntroArmorFlashUsesThePassengerColorsThroughTheRightEdge(string driver)
+    {
+        RunHost(driver, "00", engine =>
+        {
+            var (armor, _) = AttachShock(engine);
+            var camera = engine.Camera.LeftTop.RoundToFloor();
+            RoadAttackerCarrier.EmitArmorFlash(armor);
+            var flash = Assert.Single(engine.Entities.OfType<IntroArmorFlash>());
+            engine.AdvanceAfterCameraControllers(false);
+            engine.CompleteEntityPostThink(flash);
+            Assert.False(flash.Visible);
+            // Clip 6, displays 1549 and 1566..1584. The intervening
+            // music upload holds the preceding submitted frame.
+            int[] offsets = [174, 181, 187, 193, 199, 204, 210, 215, 219, 224,
+                228, 232, 236, 239, 243, 246, 248, 251, 253, 255];
+            using var composed = new MemoryStream();
+            using var frames = new MemoryStream();
+            for (int i = 0; i < offsets.Length; ++i)
+            {
+                // $83:D80D samples the old armor position. Supply the two
+                // drift decisions and retained subpixels from slots $1988/$19C8.
+                foreach (var puff in engine.Entities.OfType<X1ExpandingSmoke>())
+                    puff.PreThink();
+                if (i is 1 or 9)
+                {
+                    var smoke = engine.Entities.Create<X1BossSmoke>().Target;
+                    smoke.DriftRight = i == 9;
+                    smoke.Origin = armor.Origin + (17, -11) + (i == 1
+                        ? new Vector(0.6875, 0.54296875) : new Vector(0.625, 0.26171875));
+                    smoke.Spawn();
+                }
+                if (i is 1 or 5 or 9 or 13)
+                {
+                    var dust = engine.Entities.Create<XSharp.Objects.X1.RideArmorDust>().Target;
+                    dust.Origin = armor.Origin + (0, 32);
+                    dust.Spawn();
+                }
+                engine.AdvanceEntityControllers(false);
+                foreach (var puff in engine.Entities.OfType<X1ExpandingSmoke>())
+                    engine.CompleteEntityPostThink(puff);
+                armor.Sync(new RoadAttackerArrival(camera + (offsets[i], 158))
+                    { Image = i < 6 ? 40 : i < 13 ? 34 : 27, ImageTime = 1 });
+                flash.PreThink();
+                engine.AdvanceAfterCameraControllers(false);
+                engine.CompleteEntityPostThink(flash);
+                Assert.True(flash.Visible);
+                Assert.Equal(armor.Origin, flash.Origin.RoundToFloor());
+                int display = i == 0 ? 1549 : 1565 + i;
+                if (display is >= 1569 and <= 1578)
+                {
+                    var actor = engine.ReadActorPixels(() =>
+                    {
+                        for (int layer = 0; layer <= 1; layer++)
+                            foreach (var sprite in engine.GetSprites(layer))
+                                if (sprite == armor || sprite == flash || sprite is X1ExpandingSmoke)
+                                    sprite.Render(engine);
+                    });
+                    if (Environment.GetEnvironmentVariable("XSHARP_TEST_X1_INTRO_VIDEO") is { Length: > 0 } video)
+                        CompareActorPixels(Path.Combine(video, "6", "normal"), display, actor);
+                    composed.Write(actor);
+                }
+                // Use one unobscured sample of the initial cell and
+                // the complete second pass (including the terminal hold).
+                if (display is > 1549 and < 1574)
+                    continue;
+                var pixels = engine.ReadActorPixels(() => flash.Render(engine));
+                if (Environment.GetEnvironmentVariable("XSHARP_TEST_X1_INTRO_VIDEO") is { Length: > 0 } root)
+                    CompareActorPixels(Path.Combine(root, "6", "normal"), display, pixels);
+                frames.Write(pixels);
+            }
+            Assert.Equal(121010, composed.Length);
+            Assert.Equal("FB2EE577599C6C66AD81763B68CDD25FCE5E5C061E6765F55348379E58133AEE",
+                Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(composed.ToArray())));
+            Assert.Equal(3780, frames.Length);
+            Assert.Equal("B12BD50C012B44C2940C2AEFDE5BD8397F49C87EC559636EAE55CD7CA06DF208",
+                Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(frames.ToArray())));
+        });
+    }
+
+    [HostTheory]
+    [InlineData("direct3d11")]
+    [InlineData("opengl")]
     public void IntroRescueBurstDisplaysEveryImageFromItsFirstLateUpdate(string driver)
     {
         RunHost(driver, "00", engine =>

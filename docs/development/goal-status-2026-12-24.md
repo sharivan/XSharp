@@ -20,7 +20,10 @@ isolation with 3,108 samples including the initial state. The last focused
 runs passed 179 managed tests and 65 Python tests, plus the muted Sandbox
 rescue and reload smoke. These results cover a subset of the complete goal.
 
-1. Check the attached armor flash from display 1549 in clip 6.
+1. Check the disarmed armor at the right edge from display 1579 in clip 6.
+   The [attached flash](../parity/x1-intro/vile-impact.md#impact-colors-and-retreat-layers)
+   uses Vile's palette. Combined checks cover the early recoil with smoke
+   and dust on displays 1569–1578.
    The [recoil checks](../parity/x1-intro/rescue-presentation.md#capture-and-release)
    cover X during the shock and the three exposed poses during release.
    Commit `21742e51` corrected the captive helmet colors on the

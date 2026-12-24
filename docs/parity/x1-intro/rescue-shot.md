@@ -181,5 +181,6 @@ On clip 6 display 1549 the arm at (167, 155) covers 88 pixels of the
 burst at (149, 146). The first slot supersedes the second at the overlap.
 The combined regression checks 1,245 opaque pixels (521 + 812 − 88).
 See [capture and release](rescue-presentation.md#capture-and-release)
-for the isolated player checks. The attached flash, subsequent retreat
-and full-scene playback still require composition checks.
+for the isolated player checks. The [impact colors and retreat layers](vile-impact.md#impact-colors-and-retreat-layers)
+cover the attached flash and early recoil. Right-edge body composition,
+subsequent retreat and full-scene playback still require checks.
