@@ -142,7 +142,9 @@ class MovieRegressionRunnerTests(unittest.TestCase):
         def paths(*keys):
             return tuple(Path(observed[k]).resolve() if observed[k] else None for k in keys)
         self.capture_paths = paths("floor", "jamminger", "moth", "catfish")
-        return paths("corpus", "penguin")
+        self.strict_corpus, = paths("corpus")
+        common, penguin = paths("common", "penguin")
+        return self.strict_corpus or common, penguin
 
     def test_focused_capture_roots_supply_complete_video_and_opening_paths(self):
         x1, x2, x3 = self.root / "video", self.root / "moth", self.root / "catfish"
@@ -173,12 +175,14 @@ class MovieRegressionRunnerTests(unittest.TestCase):
     def test_focused_movie_defaults_reach_managed_tests(self):
         folder = self.movies(self.default, (PENGUIN_BEGIN,)).resolve()
         self.assertEqual(self.focused_paths(), (folder, folder / (PENGUIN_BEGIN + ".bk2")))
+        self.assertIsNone(self.strict_corpus)
 
     def test_focused_movie_common_override_restored_after_dotnet_failure(self):
         self.movies(self.default, (PENGUIN_BEGIN,))
         common = self.movies(self.root / "common movies", (PENGUIN_BEGIN,)).resolve()
         self.assertEqual(self.focused_paths(exit_code=37, XSHARP_TEST_MOVIES=common),
                          (common, common / (PENGUIN_BEGIN + ".bk2")))
+        self.assertIsNone(self.strict_corpus)
 
     def test_focused_movie_explicit_overrides_take_priority(self):
         common = self.movies(self.root / "common movies", (PENGUIN_BEGIN,))
@@ -186,6 +190,7 @@ class MovieRegressionRunnerTests(unittest.TestCase):
         penguin = self.movies(self.root / "separate", ("renamed",)).resolve() / "renamed.bk2"
         self.assertEqual(self.focused_paths(XSHARP_TEST_MOVIES=common, XSHARP_TEST_BIZHAWK_MOVIES=corpus,
                                             XSHARP_TEST_PENGUIN_BEGIN=penguin), (corpus, penguin))
+        self.assertEqual(corpus, self.strict_corpus)
 
     def test_focused_movie_partial_folder_keeps_corpus_without_penguin(self):
         folder = self.movies(self.default, ("Penguin Stage (entering the cave)",)).resolve()

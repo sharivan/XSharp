@@ -69,9 +69,17 @@ channel. This fixture checks continuation, not real-time playback duration.
 
 ### Selecting local recordings
 
-The managed BK2 importer reads the common movie directory when it contains
-recordings. Set `XSHARP_TEST_BIZHAWK_MOVIES` to point that test at a dedicated
-folder of supported movies. `XSHARP_TEST_PENGUIN_BEGIN` can override the
+The managed BK2 import test discovers the two USA X1 revisions and the
+USA X2 and X3 recordings by the SHA1 in each movie header. In the shared
+`XSHARP_TEST_MOVIES` directory, other consoles, other ROMs and XSharp
+snapshots are excluded. A malformed SNES identifier or an unreadable archive
+still goes through validation. Recognized movies must pass their input and
+initial-state checks, even when renamed. These are separate from the
+individual named fixtures used for gameplay and rendering checks.
+
+Set `XSHARP_TEST_BIZHAWK_MOVIES` for strict validation of **every** BK2 in a
+dedicated directory. That directory must contain at least one recording.
+`XSHARP_TEST_PENGUIN_BEGIN` can override the
 individual file used for the console playback and stage opening tests.
 The runner reports missing fixtures and restores all derived environment
 variables after focused and complete runs, including on failure.

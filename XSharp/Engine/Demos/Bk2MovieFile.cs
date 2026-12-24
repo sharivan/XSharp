@@ -53,7 +53,15 @@ public static class Bk2MovieFile
         return reader.ReadToEnd();
     }
 
-    private static Dictionary<string, string> ReadHeaders(Dictionary<string, ZipArchiveEntry> entries)
+    // Inspect just the archive metadata when discovering recordings in a
+    // shared BizHawk directory. Playback still requires an SNES joypad log.
+    internal static IReadOnlyDictionary<string, string> InspectHeaders(string path)
+    {
+        using var archive = ZipFile.OpenRead(path);
+        return ReadHeaders(Entries(archive), requireSnes: false);
+    }
+
+    private static Dictionary<string, string> ReadHeaders(Dictionary<string, ZipArchiveEntry> entries, bool requireSnes = true)
     {
         if (!entries.TryGetValue("Header.txt", out var entry))
             throw new InvalidDataException("The BK2 header is missing.");
@@ -68,7 +76,7 @@ public static class Bk2MovieFile
             if (separator <= 0 || !headers.TryAdd(line[..separator], line[(separator + 1)..]))
                 throw new InvalidDataException("Malformed or duplicate BK2 header.");
         }
-        if (!headers.TryGetValue("Platform", out string platform) || platform != "SNES")
+        if (!headers.TryGetValue("Platform", out string platform) || (requireSnes && platform != "SNES"))
             throw new InvalidDataException("Only SNES joypad BK2 movies are supported.");
         return headers;
     }

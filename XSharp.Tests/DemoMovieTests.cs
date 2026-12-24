@@ -217,13 +217,84 @@ public class DemoMovieTests
         }
     }
 
+    // Scope automatic discovery to the source revisions covered by the
+    // reference fixtures. Never catch an import error or filter by its result.
+    private static string[] CorpusFiles(string folder, bool discover)
+    {
+        var files = Directory.GetFiles(folder, "*.bk2");
+        if (!discover) return files;
+        return files.Where(path =>
+        {
+            var headers = Bk2MovieFile.InspectHeaders(path);
+            if (string.Equals(headers.GetValueOrDefault("Core"), "XSharp", StringComparison.OrdinalIgnoreCase))
+                return false;
+            string sha1 = headers.GetValueOrDefault("SHA1");
+            if (sha1?.ToUpperInvariant() is
+                "449A00631208FBCC8D58209E66D0D488674B7FB1" or "C65216760BA99178100A10D98457CF11496C2097" or
+                "637079014421563283CDED6AEAA0604597B2E33C" or "B226F7EC59283B05C1E276E2F433893F45027CAC")
+                return true;
+            // A missing or malformed identity on an SNES recording must not
+            // mask a broken fixture as a foreign game.
+            return headers["Platform"] == "SNES" && (sha1?.Length != 40 || !sha1.All(Uri.IsHexDigit));
+        }).ToArray();
+    }
+
+    [Theory]
+    [InlineData("449A00631208FBCC8D58209E66D0D488674B7FB1")]
+    [InlineData("c65216760ba99178100a10d98457cf11496c2097")]
+    [InlineData("637079014421563283CDED6AEAA0604597B2E33C")]
+    [InlineData("B226F7EC59283B05C1E276E2F433893F45027CAC")]
+    public void SharedMovieDiscoveryKeepsRenamedSupportedInputsAndTheirFailures(string sha1)
+    {
+        using var folder = new TemporaryMovieFolder();
+        var foreign = folder.Add("other", "SNES", new string('F', 40), core: "BSNESv115+", state: true);
+        var nes = folder.Add("platform", "NES", new string('A', 40));
+        var native = folder.Add("local", "SNES", sha1, core: "XSharp");
+        Assert.Empty(CorpusFiles(folder.Path, true));
+
+        var valid = folder.Add("renamed", "SNES", sha1);
+        Assert.Equal(valid, Assert.Single(CorpusFiles(folder.Path, true)));
+        Assert.Equal(DemoStart.PowerOn, Bk2MovieFile.Read(valid).Start);
+        var broken = folder.Add("bad-input", "SNES", sha1, input: "|..|...........|");
+        Assert.Contains(broken, CorpusFiles(folder.Path, true));
+        Assert.Throws<InvalidDataException>(() => Bk2MovieFile.Read(broken));
+        var saved = folder.Add("bad-state", "SNES", sha1, state: true);
+        Assert.Contains(saved, CorpusFiles(folder.Path, true));
+        Assert.Null(Bk2MovieFile.Read(saved).BizHawk);
+        Assert.Equal(new[] { foreign, nes, native, valid, broken, saved }.Order(), CorpusFiles(folder.Path, false).Order());
+    }
+
+    private sealed class TemporaryMovieFolder : IDisposable
+    {
+        private readonly DirectoryInfo root = Directory.CreateTempSubdirectory("xsharp-bk2-");
+        public string Path => root.FullName;
+
+        public string Add(string name, string platform, string sha1, string core = "BSNESv115+",
+            string input = "|..|............|", bool state = false)
+        {
+            var path = System.IO.Path.Combine(Path, name + ".bk2");
+            using var archive = ZipFile.Open(path, ZipArchiveMode.Create);
+            Write(archive, "Header.txt", $"MovieVersion BizHawk v2.0.0\nPlatform {platform}\nCore {core}\nSHA1 {sha1}\n");
+            Write(archive, "Input Log.txt", "[Input]\n" + LogKey + "\n" + input + "\n[/Input]\n");
+            if (state) Write(archive, "Core", "unsupported");
+            return path;
+        }
+
+        public void Dispose() => root.Delete(true);
+    }
+
     [Fact]
     public void LocalBizHawkCorpusWhenConfigured()
     {
-        if (Environment.GetEnvironmentVariable("XSHARP_TEST_BIZHAWK_MOVIES") is not { Length: > 0 } folder)
-            return;
-        var paths = Directory.GetFiles(folder, "*.bk2");
-        Assert.NotEmpty(paths);
+        string folder = Environment.GetEnvironmentVariable("XSHARP_TEST_BIZHAWK_MOVIES");
+        bool discover = string.IsNullOrEmpty(folder);
+        if (discover)
+        {
+            folder = Environment.GetEnvironmentVariable("XSHARP_TEST_MOVIES");
+            if (!Directory.Exists(folder)) return;
+        }
+        var paths = CorpusFiles(folder, discover);
+        if (!discover) Assert.NotEmpty(paths);
         foreach (string path in paths)
         {
             var movie = Bk2MovieFile.Read(path);

@@ -62,9 +62,11 @@ try {
     # Resolve the shared corpus and individually usable fixtures before the
     # focused-test branch. Keep explicit selections and restore the caller's
     # environment in finally, including when a managed test fails.
-    $key = 'XSHARP_TEST_BIZHAWK_MOVIES'
+    # The common folder can include other systems and XSharp replays.
+    # Reserve the dedicated override for strict import of every file.
+    $key = 'XSHARP_TEST_MOVIES'
     $saved[$key] = [Environment]::GetEnvironmentVariable($key, 'Process')
-    if (-not $saved[$key]) {
+    if (-not $env:XSHARP_TEST_BIZHAWK_MOVIES) {
         if ((Test-Path -LiteralPath $movies -PathType Container) -and
             (Get-ChildItem -LiteralPath $movies -Filter '*.bk2' -File | Select-Object -First 1)) {
             [Environment]::SetEnvironmentVariable($key, $movies, 'Process')
