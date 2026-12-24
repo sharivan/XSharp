@@ -281,6 +281,17 @@ class MovieRegressionRunnerTests(unittest.TestCase):
         self.assertEqual([Path(s) for s in phases["intro-bee-presentation"]["options"][1:3]], [bee / "0", bee / "1"])
         self.assertEqual([Path(s) for s in phases["intro-frame-advance"]["options"][1:3]], [step / "normal", step / "stepped"])
 
+    def test_full_run_reports_an_absent_wall_recording(self):
+        phases = {p["name"]: p for p in self.dispatch()}
+        self.assertTrue(phases["x1-wall-production"]["skipped"])
+
+    def test_full_run_checks_saved_wall_playback(self):
+        explicit = self.movies(self.root / "renamed folder", ("explicit wall",)).resolve() / "explicit wall.bk2"
+        phases = {p["name"]: p for p in self.dispatch(XSHARP_TEST_X1_WALL_MOVIE=explicit)}
+        options = phases["x1-wall-production"]["options"]
+        self.assertEqual(options[:4], ["tools/parity/run_x1_wall_replay.py", "--movie", str(explicit), "--output"])
+        self.assertEqual(Path(options[4]).name, "x1-wall")
+
     def test_default_bizhawk_movies_reach_managed_tests_and_all_routes(self):
         self.movies(self.default, X2_OPENING + X2_PALETTE + X3_MOVIES)
         self.check_routes(self.dispatch(), self.default, self.default)

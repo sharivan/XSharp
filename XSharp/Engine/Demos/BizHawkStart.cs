@@ -13,6 +13,7 @@ public sealed class BizHawkStart
 {
     public OriginalGame Game { get; }
     public ReadOnlyMemory<byte> LowRam { get; }
+    internal ReadOnlyMemory<byte> X1EventTable { get; private init; }
     public int Stage { get; }
     public int PlayerX256 { get; }
     public int PlayerY256 { get; }
@@ -116,6 +117,10 @@ public sealed class BizHawkStart
         ReadOnlySpan<byte> timing = [6,1,0,0,84,5,0,0,225,0,0,0,0,0,0,0,6,1,0,0,84,5,0,0];
         if (state.Length < offset + 8192 || !state[..offset].EndsWith(timing))
             return null;
-        return new BizHawkStart(game.Value, state.Slice(offset, 8192));
+        return new BizHawkStart(game.Value, state.Slice(offset, 8192))
+        {
+            X1EventTable = game == OriginalGame.X1 && state.Length >= offset + 0x10000
+                ? state.Slice(offset + 0xF800, 2048).ToArray() : default
+        };
     }
 }

@@ -28,6 +28,7 @@ public sealed class X1ObjectsModule : IGameContentModule
             cart.Place();
             return cart;
         });
+        registry.RegisterX1ActorImporter<BoomerKuwangerElevator>(BoomerKuwangerElevator.TryImport);
         registry.Register(OriginalGame.X1, 0x3D, (engine, subtype, origin) =>
         {
             BoomerKuwangerElevator lift = engine.Entities.Create<BoomerKuwangerElevator>(new

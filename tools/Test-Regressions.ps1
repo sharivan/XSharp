@@ -790,6 +790,12 @@ try {
     else {
         $results.Add([pscustomobject]@{ name = 'intro-frame-advance'; skipped = $true; reason = 'Requires the normal and stepped captures for Intro clip 1' })
     }
+    if ($env:XSHARP_TEST_X1_WALL_MOVIE) {
+        Invoke-RegressionPhase 'x1-wall-production' 'python' @(
+            'tools/parity/run_x1_wall_replay.py', '--movie', $env:XSHARP_TEST_X1_WALL_MOVIE, '--output', (Join-Path $output 'x1-wall'))
+    } else {
+        Add-MovieSkip 'x1-wall-production' 'The Kuwanger wall recording is unavailable. Terrain fixtures still run.'
+    }
     $iceless = Join-Path $movies 'Iceless.bk2'
     if (Test-Path -LiteralPath $iceless -PathType Leaf) {
         Invoke-RegressionPhase 'iceless-production' 'python' @('tools/parity/run_x1_validated_replay.py', '--movie', $iceless, '--output', (Join-Path $output 'iceless'))

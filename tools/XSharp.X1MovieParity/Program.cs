@@ -48,12 +48,15 @@ internal static partial class Program
                 string dir = Path.Combine(introRoot, args[4]);
                 args = [Path.Combine(dir, "source.bk2"), dir, args[2], args[3]];
             }
-            if(args.Length<4)throw new ArgumentException("movie.bk2 reference-directory imported-level.xlevel empty-output-directory [--native-cadence] [--start-frame=N] [--end-frame=N] [--initial-camera-bounds]");
+            if(args.Length<4)throw new ArgumentException("movie.bk2 reference-directory imported-level.xlevel empty-output-directory [--native-cadence] [--start-frame=N] [--end-frame=N] [--initial-camera-bounds] [--play-bizhawk-start]");
             string moviePath=Path.GetFullPath(args[0]),reference=Path.GetFullPath(args[1]),levelPath=Path.GetFullPath(args[2]),output=Path.GetFullPath(args[3]);
             bool nativeCadence=args.Contains("--native-cadence");
             bool traceFirstDifference=args.Contains("--trace-first-difference");
             bool traceActors=args.Contains("--trace-actors");
             bool initialCameraBounds=args.Contains("--initial-camera-bounds");
+            bool playFromState=args.Contains("--play-bizhawk-start");
+            Require(!playFromState || !initialCameraBounds && !nativeCadence && !args.Contains("--verify-recording"),
+                "Console playback owns the camera, inputs and update cadence.");
             var movie=Bk2MovieFile.Read(moviePath);
             int startFrame=int.Parse(args.FirstOrDefault(a=>a.StartsWith("--start-frame=",StringComparison.Ordinal))?.Split('=')[1]??"0",CultureInfo.InvariantCulture);
             Require(startFrame>=0&&startFrame<movie.FrameCount,"Start frame must leave at least one input result");
@@ -162,52 +165,75 @@ internal static partial class Program
                 Console.WriteLine("Verified partial BizHawk startup and first input.");
                 return 0;
             }
-            Direction direction=(scene[initialOffset+0xBB9]&0x40)!=0?Direction.RIGHT:Direction.LEFT;
-            player.Direction=direction;
-            typeof(Player).GetProperty(nameof(Player.WalkingResumeUpdatesRemaining))!.SetValue(player,(int)scene[initialOffset+0xBF7]);
-            // Align the free-running wall dust clock once, independently
-            // of the checkpoint warmup. No per-input phase corrections.
-            typeof(Player).GetField("x1WallDustPhase",Private)!.SetValue(player,
-                (byte)((scene[initialOffset+0xB9C]-engine.FrameCounter)&7));
-            player.SetStandState(direction);
-            typeof(Player).GetMethod("ResetKeys",Private)!.Invoke(player,null);
-            // X1 player +37 is the previous held mask at the movie boundary.
-            // Seed Shot alone so an ongoing charge cannot create a new press.
-            bool initialShotHeld=(scene[initialOffset+0xBDF]&0x40)!=0;
-            if(initialShotHeld)
-                typeof(Player).GetMethod("PushKeys",Private)!.Invoke(player,[Keys.SHOT]);
-            byte phase=scene[initialOffset+0xC00];
-            var initialCharge=new X1BusterChargeControl.State(scene[initialOffset+0xBFF],phase,
-                scene[initialOffset+0xC03],scene[initialOffset+0xC02],scene[initialOffset+0xC2A],phase==4);
-            if(phase!=0)
-                typeof(Player).GetMethod("RestoreX1BusterCharge",Private)!.Invoke(player,[initialCharge]);
-            if(initial["state"]==42)
-                typeof(Player).GetMethod("SetState",Private,null,[typeof(PlayerState),typeof(Direction),typeof(int)],null)!
-                    .Invoke(player,[PlayerState.LADDER,direction,-1]);
-            player.Origin=Position(initial["x"],initial["y"]);
-            player.Velocity=Position(initial["vx"],-initial["vy"]);
-            player.Health=initial["health"]&127;
-            engine.RNG.UpdateSeed((ushort)initial["rng"]);
-            // Camera.Origin uses the square render projection; Center includes
-            // the vertical viewport inset. Match MoveToLeftTop's conversion.
-            engine.Camera.SetOrigin(new Vector(initial["camera_x"],initial["camera_y"])+new Vector(engine.Camera.Width,engine.Camera.Width)*FixedSingle.HALF,false);
-            engine.Camera.StopMoving();
-            int restoredIdleCapsules=0;
-            if(initialCameraBounds)
+            int restoredIdleCapsules = 0;
+            bool initialShotHeld = false;
+            X1BusterChargeControl.State initialCharge = default;
+            if (playFromState)
             {
-                // X1 stores limits for the top-left corner. The engine constrains the entire viewport.
-                int Word(int address) => System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(scene.AsSpan(initialOffset+address));
-                int left=Word(0x1E56),right=Word(0x1E58),top=Word(0x1E5A),bottom=Word(0x1E5C);
-                Require(left<=initial["camera_x"]&&initial["camera_x"]<=right&&top<=initial["camera_y"]&&initial["camera_y"]<=bottom,
-                    "Initial camera is outside its recorded bounds; a transitioning lock needs a separate adapter.");
-                engine.CameraConstraintsBox=new(left,top,right-left+engine.Camera.Width,bottom-top+engine.Camera.Height);
-                // A jump from checkpoint warmup exposes more than one incoming column.
-                foreach(var spawner in engine.Entities.OfType<CameraEventSpawner>().ToArray())
+                Require(startFrame == 0 && movie.BizHawk != null, "Console playback requires the original initial state.");
+                engine.Console.Enqueue($"playdemo \"{moviePath}\" partial");
+                engine.Console.AdvanceFrame();
+                Require(engine.Demo.Mode == DemoMode.Playback && engine.Demo.Position == 0,
+                    "Console did not start partial playback at frame zero.");
+                // Report only what the imported state supplied. The console has
+                // already applied it without any reference trace assistance.
+                var ram = movie.BizHawk!.LowRam.Span;
+                initialShotHeld = (ram[0xBDF] & 0x40) != 0;
+                byte phase = ram[0xC00];
+                if (phase != 0)
+                    initialCharge = new X1BusterChargeControl.State(ram[0xBFF], phase,
+                        ram[0xC03], ram[0xC02], ram[0xC2A], phase == 4);
+            }
+            else
+            {
+                Direction direction=(scene[initialOffset+0xBB9]&0x40)!=0?Direction.RIGHT:Direction.LEFT;
+                player.Direction=direction;
+                typeof(Player).GetProperty(nameof(Player.WalkingResumeUpdatesRemaining))!.SetValue(player,(int)scene[initialOffset+0xBF7]);
+                // Align the free-running wall dust clock once, independently
+                // of the checkpoint warmup. No per-input phase corrections.
+                typeof(Player).GetField("x1WallDustPhase",Private)!.SetValue(player,
+                    (byte)((scene[initialOffset+0xB9C]-engine.FrameCounter)&7));
+                player.SetStandState(direction);
+                typeof(Player).GetMethod("ResetKeys",Private)!.Invoke(player,null);
+                // X1 player +37 is the previous held mask at the movie boundary.
+                // Seed Shot alone so an ongoing charge cannot create a new press.
+                initialShotHeld=(scene[initialOffset+0xBDF]&0x40)!=0;
+                if(initialShotHeld)
+                    typeof(Player).GetMethod("PushKeys",Private)!.Invoke(player,[Keys.SHOT]);
+                byte phase=scene[initialOffset+0xC00];
+                initialCharge=new X1BusterChargeControl.State(scene[initialOffset+0xBFF],phase,
+                    scene[initialOffset+0xC03],scene[initialOffset+0xC02],scene[initialOffset+0xC2A],phase==4);
+                if(phase!=0)
+                    typeof(Player).GetMethod("RestoreX1BusterCharge",Private)!.Invoke(player,[initialCharge]);
+                if(initial["state"]==42)
+                    typeof(Player).GetMethod("SetState",Private,null,[typeof(PlayerState),typeof(Direction),typeof(int)],null)!
+                        .Invoke(player,[PlayerState.LADDER,direction,-1]);
+                player.Origin=Position(initial["x"],initial["y"]);
+                player.Velocity=Position(initial["vx"],-initial["vy"]);
+                player.Health=initial["health"]&127;
+                engine.RNG.UpdateSeed((ushort)initial["rng"]);
+                // Camera.Origin uses the square render projection; Center includes
+                // the vertical viewport inset. Match MoveToLeftTop's conversion.
+                engine.Camera.SetOrigin(new Vector(initial["camera_x"],initial["camera_y"])+new Vector(engine.Camera.Width,engine.Camera.Width)*FixedSingle.HALF,false);
+                engine.Camera.StopMoving();
+                if(initialCameraBounds)
                 {
-                    typeof(CameraEventSpawner).GetField("scanner",Private)!.SetValue(spawner,new CameraEventScanner());
-                    spawner.OnCameraUpdated();
+                    // X1 stores limits for the top-left corner. The engine constrains the entire viewport.
+                    int Word(int address) => System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(scene.AsSpan(initialOffset+address));
+                    int left=Word(0x1E56),right=Word(0x1E58),top=Word(0x1E5A),bottom=Word(0x1E5C);
+                    Require(left<=initial["camera_x"]&&initial["camera_x"]<=right&&top<=initial["camera_y"]&&initial["camera_y"]<=bottom,
+                        "Initial camera is outside its recorded bounds; a transitioning lock needs a separate adapter.");
+                    engine.CameraConstraintsBox=new(left,top,right-left+engine.Camera.Width,bottom-top+engine.Camera.Height);
+                    if (startFrame == 0 && movie.BizHawk != null)
+                        typeof(BaseEngine).GetMethod("RestoreX1EnemyPlacements", Private)!.Invoke(engine, [movie.BizHawk]);
+                    // A jump from checkpoint warmup exposes more than one incoming column.
+                    foreach(var spawner in engine.Entities.OfType<CameraEventSpawner>().ToArray())
+                    {
+                        typeof(CameraEventSpawner).GetField("scanner",Private)!.SetValue(spawner,new CameraEventScanner());
+                        spawner.OnCameraUpdated();
+                    }
+                    restoredIdleCapsules=RestoreIdleCapsules(engine,scene.AsSpan(initialOffset,8192));
                 }
-                restoredIdleCapsules=RestoreIdleCapsules(engine,scene.AsSpan(initialOffset,8192));
             }
             Require(SP(player.Origin.X)==initial["x"]&&SP(player.Origin.Y)==initial["y"]&&SP(player.Velocity.X)==initial["vx"]&&-SP(player.Velocity.Y)==initial["vy"],"Initial motion alignment failed");
             Require(engine.Camera.Left==initial["camera_x"]&&engine.Camera.Top==initial["camera_y"],"Initial camera alignment failed");
@@ -251,6 +277,12 @@ internal static partial class Program
                         exitController=true;
                     if(nativeCadence && (exitController ? expected["lag"]!=0 :
                         scene[frame*8192+0xB9C]==scene[(frame-1)*8192+0xB9C]))heldUpdates++;
+                    else if (playFromState)
+                    {
+                        BaseEngine.RunSingleFrame();
+                        Require(engine.Demo.Position == frame || frame == movie.FrameCount && engine.Demo.Mode != DemoMode.Playback,
+                            $"Playback lost input synchronization at frame {frame}.");
+                    }
                     else{engine.Input=movie[frame-1];BaseEngine.RunSingleFrame();}
                 }
                 RequireMutedOutput(engine);
@@ -305,8 +337,9 @@ internal static partial class Program
                 positionPercent=100.0*exactPosition/comparedInputs,velocityPercent=100.0*exactVelocity/comparedInputs,motionPercent=100.0*exactMotion/comparedInputs,
                 maximumPositionErrorPixels=new{x=maxXError/65536.0,y=maxYError/65536.0},nativeCadenceAssistance=nativeCadence,heldUpdates,diagnostics=new{traceFirstDifference,traceActors},
                 automaticWholeSceneParity=false,muted=true,noRomAtRuntime=true,
-                initialCameraBounds,initialShotHeld,initialCharge,restoredIdleCapsules,
-                initialization="One-time X1 strict profile/boots, facing, walking restart counter, paused-ladder or stand pose, held Shot and active charge, player motion/health, camera and RNG alignment. No per-frame correction. Only matching idle capsule placements are activated from the initial viewport. Native actor pools, pending engine events and complete SNES state are not imported; normal checkpoint warmup remains."};
+                initialCameraBounds,playFromState,initialShotHeld,initialCharge,restoredIdleCapsules,
+                initialization=playFromState ? "Console playdemo partial with the movie's own inputs and saved start." :
+                    "One-time X1 strict profile/boots, facing, walking restart counter, paused-ladder or stand pose, held Shot and active charge, player motion/health, camera and RNG alignment. No per-frame correction. The initial camera scan can restore idle capsules and exclude consumed non-respawning enemies when the placement table matches. Native actor pools, pending engine events and complete SNES state are not imported; normal checkpoint warmup remains."};
             File.WriteAllText(Path.Combine(output,"report.json"),JsonSerializer.Serialize(report,new JsonSerializerOptions{WriteIndented=true}));
             Console.WriteLine(JsonSerializer.Serialize(report));return 0;
         }
@@ -380,6 +413,9 @@ internal static partial class Program
             Require(engine.GetSoundChannelByIndex(channel) is XSharp.Engine.Sound.NAudioSoundChannel { Muted:true,OutputVolume:0 },
                 $"Parity output channel{channel} became audible");
     }
+    private static readonly PropertyInfo NativeSlot = typeof(Entity).GetProperty("CameraEventSlotAddress", Private)!;
+    private static readonly FieldInfo LiftPhase = typeof(XSharp.Objects.X1.BoomerKuwangerElevator).GetField("phase", Private)!;
+
     private static void TraceActors(ReplayEngine engine,int frame,string output)
     {
         // Keep inactive placements needed by the original admission checks.
@@ -390,7 +426,7 @@ internal static partial class Program
             type=s.GetType().Name,s.Index,s.Alive,s.Spawning,s.MarkedToRemove,s.Invincible,
             s.SpawnOnNear,s.KilledOnOffscreen,s.Visible,offscreen=s.IsOffscreen(VectorKind.ORIGIN),
             health=(double)s.Health,parent=s.Parent?.Index,
-            direction=s.Direction.ToString(),actorFrame=s.FrameCounter,
+            direction=s.Direction.ToString(),actorFrame=s.FrameCounter,nativeSlot=(ushort)NativeSlot.GetValue(s)!,
             penguin=s is XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguin boss
                 ? new { state=boss.State.ToString(), animation=boss.CurrentAnimationName, animationFrame=boss.CurrentAnimation?.CurrentFrame,
                     flash=engine.FadingControl.FadingLevel.X,
@@ -399,6 +435,7 @@ internal static partial class Program
             vehicleFrame=s is XSharp.Objects.X1.RideArmor armor ? (int?)armor.Control.Animation.Frame : null,
             nativePhase=s switch {
                 XSharp.Objects.X1.RideArmor vehicle => (byte?)vehicle.Control.State,
+                XSharp.Objects.X1.BoomerKuwangerElevator lift => (byte?)LiftPhase.GetValue(lift),
                 XSharp.Engine.Entities.Enemies.RayBit.RayBit body => (byte?)body.OriginalControl.Phase,
                 XSharp.Engine.Entities.Enemies.AxeMax.AxeMaxLumberjack lumberjack => (byte?)lumberjack.OriginalControl.Phase,
                 _ => null },

@@ -86,6 +86,11 @@ uses `XSHARP_TEST_X1_WALL_MOVIE` or the named BK2 in the selected corpus.
 An explicit file must exist and match the retained input and state evidence.
 If the named movie is absent during discovery, the runner records the missing
 external file and the terrain tests use the archived button rows.
+When present, the full suite also runs `x1-wall-production` through
+`playdemo ... partial`. The muted host restores the BK2 start and consumes
+its own inputs. The audit checks all 1,150 samples including facing,
+locomotion, HP, RNG, both camera positions and the occupied elevator.
+Other actors, animations and effects are still outside this contract.
 For the [X1 Snes9x adapter](../parity/x1-snes9x-start/README.md), set
 `XSHARP_TEST_X1_SNES9X_CAPTURE` to the paired `camera-normal` capture.
 The external test compares eleven compressed states against independent

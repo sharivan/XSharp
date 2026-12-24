@@ -1,3 +1,6 @@
+using System.Buffers.Binary;
+using XSharp.Engine;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Graphics;
@@ -90,6 +93,46 @@ public sealed class BoomerKuwangerElevator : OriginalObjectSprite
                 break;
         }
     }
+    // X1 $87:ADD8 sets only the integer parts of X/Y. Both endpoints
+    // retain the saved subpixels. At $87:AEA2 subphase 1 has already
+    // emitted the arrival cue and released the rider.
+    internal static bool TryImport(BaseEngine engine, SnesObjectPoolController slots, ReadOnlySpan<byte> ram, Action<Entity> spawn)
+    {
+        if (engine.CurrentStage != 7 || ram.Length < 0x1228)
+            return false;
+
+        ushort address = 0;
+        for (ushort slot = 0xE68; slot < 0x1228; slot += 64)
+        {
+            if (ram[slot] == 0 || ram[slot + 10] != 0x3D) continue;
+            if (address != 0) return false;
+            address = slot;
+        }
+        if (address == 0) return false;
+        var record = ram.Slice(address, 64);
+        bool arrived = record[2] == 4 && record[3] == 1;
+        if (record[0] != 1 || record[1] != 2 || (!arrived && (record[2] != 0 || record[3] != 0)) ||
+            record[0x2C] != 0 || BinaryPrimitives.ReadInt32LittleEndian(record[0x1A..]) != 0)
+            return false;
+
+        var placements = engine.Entities.OfType<BoomerKuwangerElevator>().ToArray();
+        int x = BinaryPrimitives.ReadUInt16LittleEndian(record[5..]);
+        int y = BinaryPrimitives.ReadUInt16LittleEndian(record[8..]);
+        if (placements.Length != 1 || placements[0] is not { Alive: false, Spawning: false, MarkedToRemove: false } lift ||
+            lift.Subtype != record[11] || x != lift.RouteOrigin.X.Floor() ||
+            y != (arrived ? lift.DestinationY : lift.RouteOrigin.Y).Floor())
+            return false;
+
+        if (!slots.TryRestoreUntilDeath(lift, address, record))
+            return false;
+        spawn(lift);
+        lift.Origin = (FixedSingle.FromSubpixels((x << 8) + record[4]),
+            FixedSingle.FromSubpixels((y << 8) + record[7]));
+        lift.phase = record[2];
+        lift.arrivalCuePlayed = arrived;
+        return true;
+    }
+
     private bool HasRider()
     {
         if (Engine.Player is not { Alive: true } player || player.Dying || player.Velocity.Y < 0)

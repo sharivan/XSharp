@@ -5,6 +5,15 @@ Work continued after the repository sync. The earlier gameplay baseline was
 Its estimates and counts describe the earlier checkout. Use the evidence
 below when resuming.
 
+## X1 saved placements
+
+The [Kuwanger wall recording](../parity/x1-collision-regression/README.md)
+now runs through the console in the production regression suite. X retains
+13 HP throughout. The three spent enemy placements stay absent on camera
+re-entry. The elevator preserves its original slot and fractional height
+at both endpoints. These checks cover specific fields. No movie was added
+to the full-scene registry.
+
 ## X1 Intro and next checks
 
 [Dialogue and rescue](../parity/x1-intro/rescue-presentation.md) and

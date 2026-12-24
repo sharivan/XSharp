@@ -75,9 +75,39 @@ the upper layer. A missing set falls back to the shared cells. The calls
 and indices are tested in memory. Final composed pixels on each GPU backend, the actors
 and the camera are outside these terrain checks.
 
-These terrain clips are automated original-game references, not proof of an
-autonomous replay of the entire scene. A full production-host run of this movie
-took enemy damage at frame 3 because the diagnostic imports only player state,
-not the original actor pools. It cannot validate the full movie's trajectory
-until that initializer limitation is addressed. Actor mismatches are not hidden
-by forcing the player's motion or declaring the whole movie faithful.
+## Saved wall replay in the production host
+
+The complete regression runner resolves `XSHARP_TEST_X1_WALL_MOVIE` or
+the recorded `X Physics Collision Regresion in XSharp.bk2` in the movie
+directory. The `x1-wall-production` phase uses `playdemo ... partial` on
+the muted X1 strict host. The movie supplies its own start and inputs.
+The comparison reads the trace independently. No reference-derived input
+holds, state changes or position corrections are enabled.
+
+Before the change, a fresh Mega Tortoise hit X on update 3, taking HP
+from 13 to 9. X1's camera scanner at `$00:DC61` leaves admission flags
+at `$7E:F800..FFFF`. The first 257 little-endian words locate the
+five-byte entries starting at `$FA02`. In this save, placements 22, 25
+and 28 have been spent. Their former slot pointers are still present
+but those slots are vacant. The loader checks column boundaries, row
+heights, status, type, authored position and variant before excluding a
+non-respawning enemy. Missing, mismatched or ambiguous placements stay
+on the ordinary path. A live owner retains its placement.
+
+The occupied elevator slot `$0E68` points to entry 31 at `$FA9D`.
+X1 USA Rev 1 `$87:ADEE` replaces integer coordinate words. The saved
+position is (1408, 4480.5) even though the event marker at (1280, 4416)
+is above the initial camera band. On update 620 that marker enters the
+band. The old host created the elevator then and discarded its half
+pixel. The current importer reuses the existing placement before the
+first scan and also recognizes the arrived, already announced state
+(`$87:AEA2`, subphase 1) in Iceless. Moving lifts still need separate
+travel, lock and timer validation.
+
+The regression checks the initial sample and 1,149 inputs, matching
+position, velocity, facing, locomotion categories, HP, RNG and both
+logical and rendered camera coordinates. It also checks the unique
+waiting elevator, its live slot, position and velocity, and the absence
+of active or queued Mega Tortoises. Detailed player animation, effects,
+door lifetimes and other scene state still require independent checks.
+The full-scene registry remains unchanged.

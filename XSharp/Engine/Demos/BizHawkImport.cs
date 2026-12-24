@@ -304,6 +304,7 @@ namespace XSharp.Engine
             }
             if (start.Game == OriginalGame.X3 && !start.LoadingCheckpoint && (start.PlayerInitialized || start.ReadyFrames > 0))
                 RestoreX3SmallEffects(ram);
+            RestoreX1EnemyPlacements(start);
             RestartImportedCameraEvents(restored);
             if (start.LoadingCheckpoint && start.Game == OriginalGame.X3)
                 PrepareX3OpeningPalettes();
@@ -342,6 +343,26 @@ namespace XSharp.Engine
                 if (line.Alive)
                     line.RestoreObservedSide(Player, record[2] == 0
                         ? SplitterTriggerDirection.FORWARD : SplitterTriggerDirection.BACKWARD);
+            }
+        }
+
+        internal void RestoreX1EnemyPlacements(BizHawkStart start)
+        {
+            if (start is not { Game: OriginalGame.X1, PlayerInitialized: true } || start.X1EventTable.IsEmpty ||
+                customLevel == null || start.Stage != customLevel.Stage || CurrentGame != OriginalGame.X1)
+                return;
+            var spent = customLevel.ConsumedX1Enemies(start);
+            if (spent.Count == 0) return;
+
+            // A skipped first scan alone would bring the actor back the next
+            // time its row enters the view. Remove only this level's placement.
+            foreach (var group in Entities.OfType<Enemy>().Where(actor => actor.SpawnOnNear && actor.SpawnOnCameraColumn &&
+                !IsInterfaceEntity(actor) && spent.Contains(actor.ProximitySpawnOrigin)).GroupBy(actor => actor.ProximitySpawnOrigin))
+            {
+                if (group.Count() != 1) continue;
+                var actor = group.First();
+                if (!actor.Alive && !actor.Spawning && !actor.Respawnable)
+                    actor.Unplace();
             }
         }
 
