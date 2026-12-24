@@ -108,6 +108,26 @@ public partial class CommonEnemyIntegrationTests
         Assert.Same(first, Assert.Single(area.TouchingEntities));
     }
 
+    [Fact]
+    public void TriggerLayoutTransferCannotAdmitAnOldCandidateInTheNewLayout()
+    {
+        var (player, area) = LoadVolume<TriggerMultiple>("trigger_multiple", new { Activators = "OtherSprites" });
+        var first = CreateOccupant(91);
+        var second = CreateOccupant(92);
+        var menu = engine.Stage.CreateLayout("settings");
+        var entries = new List<Entity>();
+        area.StartTouchEvent += (_, actor) =>
+        {
+            entries.Add(actor);
+            if (actor != first) return;
+            menu.Attach(area);
+            menu.Attach(second);
+        };
+        StepVolume(area, player);
+        Assert.Same(first, Assert.Single(entries));
+        Assert.Empty(area.TouchingEntities);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

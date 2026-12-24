@@ -1048,7 +1048,8 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
         if (CheckTouchingEntities)
         {
             resultSet.Clear();
-            if (Engine.EntityLayout(this) is { } layout)
+            var contactLayout = Engine.EntityLayout(this);
+            if (contactLayout is { } layout)
             {
                 var bounds = TouchingBox;
                 foreach (var candidate in layout.ContactCandidates)
@@ -1090,8 +1091,10 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
 
             foreach (Entity entity in resultSet)
             {
-                // A previous contact may have disabled this volume.
-                if (!CheckTouchingEntities) break;
+                // A synchronous callback can move both the volume and a
+                // candidate. Only the layout that gathered them may admit them.
+                if (!CheckTouchingEntities || this is Triggers.BaseTrigger &&
+                    !ReferenceEquals(Engine.EntityLayout(this), contactLayout)) break;
                 if (entity is not Sprite { IsWorldGeometry: true } && (CheckTouchingWithDeadEntities || entity.Alive && !entity.MarkedToRemove) && CheckTouching(entity))
                 {
                     if (!Alive || MarkedToRemove)
@@ -1099,7 +1102,7 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
 
                     // A synchronous contact handler can move either participant
                     // after this pass has collected its candidates.
-                    if (this is Triggers.BaseTrigger && Engine.EntityLayout(this) != Engine.EntityLayout(entity))
+                    if (this is Triggers.BaseTrigger && !ReferenceEquals(Engine.EntityLayout(entity), contactLayout))
                         continue;
 
                     touchingEntities.Add(entity);
