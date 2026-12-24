@@ -414,10 +414,32 @@ internal static partial class Program
                 $"Parity output channel{channel} became audible");
     }
     private static readonly PropertyInfo NativeSlot = typeof(Entity).GetProperty("CameraEventSlotAddress", Private)!;
+    private static readonly PropertyInfo DashPresentation = typeof(Player).GetProperty("HorizontalDashPresentation", Private)!;
     private static readonly FieldInfo LiftPhase = typeof(XSharp.Objects.X1.BoomerKuwangerElevator).GetField("phase", Private)!;
 
     private static void TraceActors(ReplayEngine engine,int frame,string output)
     {
+        var player = engine.Player;
+        var dash = player != null && DashPresentation.GetValue(player) is ValueTuple<OriginalGame, byte, string> pose
+            ? new { image=pose.Item2, sequence=pose.Item3 } : null;
+        var playerState = player == null ? null : new {
+            state=player.State.ToString(), sequence=player.CurrentAnimationName, tick=player.CurrentAnimation?.CurrentFrame,
+            facing=player.Direction.ToString(), player.WallJumpAge, player.Shooting,
+            request=player.X1RequestPresentation, stand=player.X1StandPresentation,
+            air=player.X1AirPresentation, dash, walk=player.X1WalkingPresentationIndex, walkTimer=player.X1WalkingPresentationTicks
+        };
+        var controllers = engine.Entities.OfType<Entity>()
+            .Where(e => (e.Alive || e.Spawning) && !e.MarkedToRemove)
+            .Select(e => (entity:e, slot:(ushort)NativeSlot.GetValue(e)!))
+            .Where(pair => pair.slot >= 0x1D08 && pair.slot < 0x1E08)
+            .OrderBy(pair => pair.slot)
+            .Select(pair => new {
+                pair.slot, type=pair.entity.GetType().Name, pair.entity.Alive, pair.entity.Spawning,
+                x=(double)pair.entity.Origin.X, y=(double)pair.entity.Origin.Y,
+                line=pair.entity is XSharp.Engine.Entities.Triggers.ChangeDynamicPropertyTrigger trigger ? new {
+                    property=trigger.Property.ToString(), trigger.Forward, trigger.Backward, orientation=trigger.Orientation.ToString()
+                } : null
+            }).ToArray();
         // Keep inactive placements needed by the original admission checks.
         // HUD sprites use a separate layout and have no world-space lifecycle.
         var actors=engine.Entities.OfType<Sprite>().Where(s=>s is not XSharp.Engine.Entities.HUD.HUD &&
@@ -471,7 +493,7 @@ internal static partial class Program
             .Select(effect => new { effect.Index, effect.Alive, effect.Spawning, effect.MarkedToRemove, state = effect.ControlState })
             .ToArray();
         string directory=Path.Combine(output,"actors");Directory.CreateDirectory(directory);
-        File.WriteAllText(Path.Combine(directory,$"{frame}.json"),JsonSerializer.Serialize(new{frame,actors,capsuleScenes,holograms}));
+        File.WriteAllText(Path.Combine(directory,$"{frame}.json"),JsonSerializer.Serialize(new{frame,actors,capsuleScenes,holograms,playerState,controllers,objectTile=engine.ObjectTile}));
     }
     private static int SP(FixedSingle n)=>n.RawValue>>8;
     private static int Residue(FixedSingle n)=>n.RawValue&255;

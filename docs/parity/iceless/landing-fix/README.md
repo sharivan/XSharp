@@ -109,6 +109,18 @@ cells at `81:9C4D`. Wall kicks use Y+8, Y-1 and Y-18 at `84:9A24`.
 Both index the native grid directly. The tests check the 31 small-effect
 slots and 217 occupied effect samples, including empty slots around them.
 
+The type-2 bank at 1D08 has 16 slots. The replay checks every slot on
+each of the 419 samples. The vertical object tile trigger at (1534, 920)
+is pending on update 122 and active from update 123 to the end. These
+297 occupied samples include the heart collection freeze. The player
+remains to the right of the line. This clip does not exercise the reverse
+switch to 8. The actor trace records player pose sources for diagnosis.
+
+Resource matching remains separate from slot matching. The saved source
+has 7 at 1F08 throughout the clip. The current host starts at 4 and never
+changes it. The report counts every mismatch and gives the first sample
+so this discrepancy is visible even when the slot checks pass.
+
 Full scene certification still requires independent proof of the other
 controllers, all player presentations, resource changes and final draw
 order. Hidden cannon poses are controller evidence only.

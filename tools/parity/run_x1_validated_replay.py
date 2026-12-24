@@ -210,6 +210,27 @@ def verify_small_effects(frame, sample, scene):
     return len(expected)
 
 
+def verify_splitters(frame, sample, scene):
+    """Match occupied type-2 slots, including the update before the trigger becomes active."""
+    prefix = f'Iceless frame {frame}: '
+    base = frame * STRIDE
+    expected = []
+    for slot in range(0x1D08, 0x1E08, 16):
+        data = scene[base + slot:base + slot + 16]
+        if not data[0]:
+            continue
+        require(data[0] == 1 and data[1] in (0, 2) and data[10:12] == bytes((0x15, 0x87)),
+                prefix + f'unreviewed native event at {slot:04X}.')
+        expected.append(dict(slot=slot, type='ChangeDynamicPropertyTrigger', Alive=data[1] == 2,
+                             Spawning=data[1] == 0, x=int.from_bytes(data[5:7], 'little'),
+                             y=int.from_bytes(data[8:10], 'little'),
+                             line=dict(property='OBJECT_TILE', Forward=data[11] & 15,
+                                       Backward=data[11] >> 4, orientation='VERTICAL')))
+    require(sample.get('controllers') == expected, prefix + 'splitter slots or lifecycle regressed.')
+    require(isinstance(sample.get('objectTile'), int), prefix + 'missing object tileset trace.')
+    return len(expected)
+
+
 def verify_replay(reference, comparison):
     result = audit(reference, comparison)
     with (comparison / 'comparison.csv').open(encoding='utf-8-sig', newline='') as stream:
@@ -220,18 +241,26 @@ def verify_replay(reference, comparison):
             and report['levelSha256'] == sha256(LEVEL), 'Iceless scene or level hash mismatch.')
     scene = (reference / 'scene.bin').read_bytes()
     require(len(scene) == 419 * STRIDE, 'Expected a complete Iceless scene trace.')
-    effect_samples = heart_samples = 0
+    effect_samples = heart_samples = splitter_samples = 0
+    tile_mismatches = []
     for frame in range(419):
         path = comparison / 'actors' / f'{frame}.json'
         sample = json.loads(path.read_text(encoding='utf-8-sig'))
         verify_actors(frame, sample, scene)
         verify_volley(frame, sample, scene)
+        splitter_samples += verify_splitters(frame, sample, scene)
+        native_group = scene[frame * STRIDE + 0x1F08]
+        if sample['objectTile'] != native_group:
+            tile_mismatches.append(dict(frame=frame, expected=native_group, actual=sample['objectTile']))
         heart_samples += verify_heart(frame, sample, scene, rows[frame])
         effect_samples += verify_small_effects(frame, sample, scene)
+    require(splitter_samples == 297, 'Incomplete Iceless splitter sample set.')
     require(effect_samples == 217, 'Incomplete Iceless effect sample set.')
     require(heart_samples == 160, 'Incomplete Iceless heart sample set.')
     result.update(wholeSceneParity=False, playFromState=True, checkedActorSamples=419,
-                  checkedHeartSamples=heart_samples,
+                  checkedSplitterSamples=splitter_samples, checkedHeartSamples=heart_samples,
+                  objectTileMismatchCount=len(tile_mismatches),
+                  firstObjectTileMismatch=tile_mismatches[0] if tile_mismatches else None,
                   checkedEffectSamples=effect_samples)
     return result
 

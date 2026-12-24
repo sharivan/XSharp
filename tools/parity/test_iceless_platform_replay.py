@@ -3,7 +3,7 @@ import gzip
 from pathlib import Path
 import unittest
 
-from run_x1_validated_replay import verify_actors, verify_volley, verify_small_effects, verify_heart
+from run_x1_validated_replay import verify_actors, verify_volley, verify_small_effects, verify_heart, verify_splitters
 
 
 class IcelessPlatformTests(unittest.TestCase):
@@ -11,6 +11,35 @@ class IcelessPlatformTests(unittest.TestCase):
     def setUpClass(cls):
         source = Path(__file__).resolve().parents[2] / 'docs/parity/iceless/native/scene.bin.gz'
         cls.scene = gzip.decompress(source.read_bytes())
+
+    def splitter(self, frame):
+        events = []
+        if frame >= 122:
+            events.append(dict(slot=0x1D08, type='ChangeDynamicPropertyTrigger', Alive=frame > 122,
+                               Spawning=frame == 122, x=1534, y=920,
+                               line=dict(property='OBJECT_TILE', Forward=7, Backward=8, orientation='VERTICAL')))
+        return dict(controllers=events, objectTile=7)
+
+    def test_splitter_lifecycle_survives_collection(self):
+        self.assertEqual(sum(verify_splitters(i, self.splitter(i), self.scene) for i in range(419)), 297)
+
+    def test_splitter_rejects_early_late_duplicate_misplaced_or_inverted_events(self):
+        for frame, other in ((121, 122), (122, 121), (122, 123), (123, 122), (418, 121)):
+            with self.subTest(frame=frame, other=other), self.assertRaisesRegex(ValueError, str(frame)):
+                verify_splitters(frame, self.splitter(other), self.scene)
+        for field in ('duplicate', 'objectTile', 'slot', 'x', 'y', 'line'):
+            sample = self.splitter(319)
+            event = sample['controllers'][0]
+            if field == 'duplicate':
+                sample['controllers'].append(dict(event))
+            elif field == 'objectTile':
+                del sample[field]
+            elif field == 'line':
+                event[field].update(Forward=8, Backward=7)
+            else:
+                event[field] += 1
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, '319'):
+                verify_splitters(319, sample, self.scene)
 
     def heart(self, frame):
         host = dict(freezing=str(229 <= frame <= 317), health_capacity=str(16 + (frame >= 313) + (frame >= 317)))
