@@ -528,9 +528,11 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver, ILogicClo
                 continue;
             if (actor.Alive || actor.Spawning)
                 continue;
-            if (AllocateEnemySlot(placement))
+            // Match the shared camera scan. Test the authored side at the
+            // original placement before consuming an enemy slot.
+            actor.Origin = new Vector(placement.PlacementX, placement.PlacementY);
+            if (actor.CanSpawnFromProximity() && AllocateEnemySlot(placement))
             {
-                actor.Origin = new Vector(placement.PlacementX, placement.PlacementY);
                 actor.Visible = true;
                 actor.Spawn();
             }
