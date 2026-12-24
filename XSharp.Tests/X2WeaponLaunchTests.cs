@@ -72,6 +72,30 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(Position(7), player.X2WeaponLaunchOrigin(new Vector(0.5, 0), Direction.RIGHT, pose));
     }
 
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void X2NoClipRelocationUsesCurrentMuzzleAndKeepsSlotFractions(bool left, bool slots)
+    {
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2);
+        engine.UpdatePlayerPhysicsBeforeActors = true;
+        engine.UseOriginalObjectSlots = slots;
+        typeof(Player).GetField("armMotionIntegrated", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(player, true);
+        var requested = new Vector(550, 911);
+        typeof(Sprite).GetProperty(nameof(Sprite.RequestedPhysicsOrigin))!.SetValue(player, requested);
+        player.Origin = (660, 912);
+        Assert.Equal(requested, player.ArmAttachmentOrigin);
+
+        player.NoClip = true;
+        Assert.Equal(player.Origin, player.ArmAttachmentOrigin);
+        var direction = left ? Direction.LEFT : Direction.RIGHT;
+        var slot = new Vector(0.5, 0.25);
+        var expected = X2BusterControl.GunOrigin(player.Origin, 14, !left);
+        Assert.Equal(slots ? expected + slot : expected, player.X2WeaponLaunchOrigin(slot, direction, 14));
+    }
+
     [Fact]
     public void X2WalkingSpecialWeaponUsesAllTenMuzzleHeightsInBothDirections()
     {

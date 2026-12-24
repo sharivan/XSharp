@@ -9,8 +9,10 @@ public partial class Player
     // physics dispatcher the player has not yet moved during weapon Think.
     [XSharp.Serialization.NotSerializable]
     private bool armMotionIntegrated;
+    // NoClip has no terrain pushout. A reposition between updates already
+    // supplies the final socket position even if the last target is stale.
     internal XSharp.Math.Fixed.Geometry.Vector ArmAttachmentOrigin =>
-        armMotionIntegrated ? RequestedPhysicsOrigin : Origin;
+        armMotionIntegrated && !NoClip ? RequestedPhysicsOrigin : Origin;
 
     internal byte X3ArmGunPose => X3ContactShot?.Image ?? X3WalkOrDashGunImage ?? (WallSliding
         ? wallSlideFrameCounter switch { <= 5 => (byte)44, <= 11 => (byte)40, _ => (byte)41 }
