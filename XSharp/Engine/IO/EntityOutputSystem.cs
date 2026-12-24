@@ -648,6 +648,11 @@ public sealed partial class EntityOutputSystem
     // queue the same public input with identical caller, target and payload.
     internal bool EnqueueControllerInput(string input, double delay, EntityIOContext context)
     {
+        // A synchronous output can replace the entity factory and the queue.
+        // A retired owner cannot schedule work in the restored timeline.
+        if (!Selector.CanTarget(context.Self))
+            return false;
+
         if (pending.Count >= 4096)
         {
             WarnOnce($"controller-full|{input}", $"The entity output queue is full. Could not schedule {input}.");

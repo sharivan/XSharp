@@ -128,6 +128,57 @@ public partial class LadderGapPhysicsTests
     }
 
     [Fact]
+    public void LogicalControllerLifetimeRelayCannotRearmAfterRestoreInsideOnTrigger()
+    {
+        OutputFrame(900);
+        var relay = OutputEntity<LogicalRelay>("relay");
+        var clock = OutputEntity<LogicalTimer>("clock");
+        var sink = OutputEntity<MathCounter>("sink");
+        int relayId = relay.Index, sinkId = sink.Index;
+        var io = engine.EntityOutputs;
+        io.Configure([new(Guid.NewGuid(), "clock", "OnTimer", "sink", "Add", "7", 0.1, true)]);
+        io.Bind();
+        clock.FireTimer();
+        var saved = io.Capture();
+        using var bytes = new MemoryStream();
+        using (var writer = new EngineBinarySerializer(bytes))
+            engine.Entities.Serialize(writer);
+
+        // Replace both the factory contents and the queue before the old Trigger returns.
+        io.Reset();
+        relay.OnTrigger += (_, _) =>
+        {
+            using var copy = new MemoryStream(bytes.ToArray());
+            using var reader = new EngineBinarySerializer(copy);
+            engine.Entities.Deserialize(reader);
+            reader.Resolve();
+            io.Restore(saved);
+        };
+        io.EnqueueInput("sink", "Add", EntityIOValue.FromText("3"), 0);
+        io.EnqueueInput("relay", "Trigger", EntityIOValue.Void, 0);
+        io.EnqueueInput("sink", "Add", EntityIOValue.FromText("17"), 0);
+        io.Drain();
+
+        var restoredRelay = Assert.IsType<LogicalRelay>(engine.Entities[relayId]);
+        var restoredSink = Assert.IsType<MathCounter>(engine.Entities[sinkId]);
+        Assert.NotSame(relay, restoredRelay);
+        Assert.False(restoredRelay.WaitingForRefire);
+        Assert.Equal(3f, sink.Value);
+        Assert.Equal(0f, restoredSink.Value);
+
+        // Saving again immediately must preserve only the original delayed output.
+        io.Restore(io.Capture());
+        Assert.Equal(1, io.PendingCount);
+        OutputFrame(905);
+        io.Drain();
+        Assert.Equal(0f, restoredSink.Value);
+        OutputFrame(906);
+        io.Drain();
+        Assert.Equal(7f, restoredSink.Value);
+        Assert.Equal(0, io.PendingCount);
+    }
+
+    [Fact]
     public void LogicalControllerLifetimeDiscardsStaleComparisonsAndBranchNotifications()
     {
         var multi = OutputEntity<LogicalMultiCompare>("multi");
