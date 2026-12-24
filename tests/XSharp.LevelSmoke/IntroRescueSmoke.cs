@@ -1,6 +1,7 @@
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.HUD;
+using XSharp.Engine.Games;
 using XSharp.Enemies.X1;
 using XSharp.Graphics.X1;
 using XSharp.NPCs.X1;
@@ -97,9 +98,25 @@ internal static class IntroRescueSmoke
             captured |= player.IsCaptured;
             if (carrier.GetRescueControl(player) is { Image: >= 0 } control)
             {
-                if (carrier.GetPlayerPose(player) is not { } pose ||
-                    (control.Assembly == 0x66 ? pose.Sheet != "X1IntroPlayer" || pose.Base != control.Image : !pose.UseEquipment))
-                    throw new InvalidOperationException($"Missing player pose for {control.Mode}/{control.Image} at {frame}.");
+                var pose = carrier.GetPlayerPose(player);
+                var palette = carrier.GetPlayerPaletteName(player);
+                const string sheet = "X1IntroPlayer";
+                // The unarmored recoil cells follow the five conversation poses.
+                // Image 53 also needs the separate body overlay in cell 8.
+                PlayerPoseOverlay? expected = control.Assembly == 0x66
+                    ? new PlayerPoseOverlay(sheet, control.Image)
+                    : player.SpriteSheetName == "X" && engine.PlayerArmorParts == ArmorParts.None
+                        ? control.Image switch
+                        {
+                            51 => new PlayerPoseOverlay(sheet, 5),
+                            52 => new PlayerPoseOverlay(sheet, 6),
+                            53 => new PlayerPoseOverlay(sheet, 7, Body: 8),
+                            _ => null
+                        }
+                        : null;
+                var expectedPalette = control.Assembly != 0x66 && (control.Flags & 0x40) != 0 ? "flashingPalette" : sheet;
+                if (expected.HasValue ? pose != expected || palette != expectedPalette : pose is not { UseEquipment: true })
+                    throw new InvalidOperationException($"Wrong player pose for {control.Mode}/{control.Image} at {frame}: {pose}, palette={palette}.");
                 playerPoses.Add((control.Mode, control.Image));
             }
             teleported |= player.Teleporting;
