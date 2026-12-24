@@ -165,19 +165,100 @@ public sealed class LocalMapChangesTests : IDisposable
         Assert.Same(floor, grid.GetMapFrom((16, 16)));
     }
 
-    [Fact]
-    public void EntitySavePreservesTheOriginalPlacementAndCollision()
+    private XSharp.Engine.Entities.EntityFactory CreatePlacementFactory()
     {
-        var grid = CreateWorld().ForegroundLayout;
         var factory = new XSharp.Engine.Entities.EntityFactory();
         typeof(BaseEngine).GetProperty("Entities")!.SetValue(engine.Object, factory);
         typeof(BaseEngine).GetField("precacheActions", BindingFlags.Instance | BindingFlags.NonPublic)!
             .SetValue(engine.Object, new Dictionary<string, XSharp.Engine.Graphics.PrecacheAction>
             {
-                [typeof(BlockSprite).AssemblyQualifiedName!] = new(typeof(BlockSprite)) { Called = true }
+                [typeof(BlockSprite).AssemblyQualifiedName!] = new(typeof(BlockSprite)) { Called = true },
+                [typeof(BossDoor).AssemblyQualifiedName!] = new(typeof(BossDoor)) { Called = true },
+                [typeof(BossDoorSprite).AssemblyQualifiedName!] = new(typeof(BossDoorSprite)) { Called = true }
             });
         typeof(BaseEngine).GetField("partition", BindingFlags.Instance | BindingFlags.NonPublic)!
             .SetValue(engine.Object, new Partition<XSharp.Engine.Entities.Entity>(new Box(0, 0, 512, 512), 2, 2));
+        return factory;
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void WorldPlacementSurvivesGameplayLayerChangeButReleasesOnMenuTransfer(bool useMap)
+    {
+        var world = CreateWorld();
+        var grid = world.ForegroundLayout;
+        var factory = CreatePlacementFactory();
+        var floor = grid.AddMap(CollisionData.NONE);
+        var panel = grid.AddMap(CollisionData.SOLID);
+        grid.SetMapLocal((64, 64), floor);
+        BlockSprite actor = factory.Create<BlockSprite>();
+        actor.Origin = (64, 64);
+        actor.Alive = true;
+        actor.MakeSolid();
+        if (useMap) actor.WorldMaps = [(ushort) panel.ID];
+        int explicitRestores = 0;
+        actor.RestoredFromWorld += _ => explicitRestores++;
+        actor.MoveToWorld();
+
+        // Changing the drawing layer within gameplay keeps the same world.
+        engine.Object.Stage.Gameplay!.Attach(actor, "foreground");
+        Assert.True(actor.IsWorldGeometry);
+        Assert.Equal(CollisionData.NONE, actor.CollisionData);
+        Assert.Same(useMap ? panel : floor, grid.GetMapFrom((64, 64)));
+        var probe = new Box(65, 65, 2, 2);
+        if (!useMap)
+        {
+            Assert.Same(actor, Assert.Single(grid.StaticPoses));
+            Assert.NotEqual(CollisionFlags.NONE, world.GetCollisionFlags(probe));
+        }
+
+        var menu = engine.Object.Stage.CreateLayout("preview");
+        menu.Attach(actor);
+        Assert.Same(actor, Assert.Single(menu.Entities));
+        Assert.Same(floor, grid.GetMapFrom((64, 64)));
+        Assert.Empty(grid.StaticPoses);
+        Assert.Equal(CollisionFlags.NONE, world.GetCollisionFlags(probe));
+        Assert.False(actor.IsWorldGeometry);
+        Assert.Equal(CollisionData.SOLID, actor.CollisionData);
+        Assert.Equal(0, explicitRestores);
+        actor.MoveToWorld();
+        Assert.False(actor.IsWorldGeometry);
+    }
+
+    [Fact]
+    public void DoorTransferredToMenuReleasesItsPanelsAndCannotChangeTheGameplayMap()
+    {
+        var grid = CreateWorld().ForegroundLayout;
+        var factory = CreatePlacementFactory();
+        var floor = grid.AddMap(CollisionData.NONE);
+        var panel = grid.AddMap(CollisionData.DOOR);
+        var replacement = grid.AddMap(CollisionData.SOLID);
+        grid.SetMapLocal((16, 16), floor);
+        typeof(BaseEngine).GetField("spriteSheetsByName", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .SetValue(engine.Object, new Dictionary<string, int>());
+        var door = factory.Create<BossDoor>(new { AwaysVisible = false }).Target;
+        door.Origin = (24, 39);
+        door.OpeningMaps = Enumerable.Repeat((ushort) floor.ID, 6).ToArray();
+        door.ClosingMaps = Enumerable.Repeat((ushort) panel.ID, 6).ToArray();
+        door.OnStartClosed(false);
+        Assert.Same(panel, grid.GetMapFrom((16, 16)));
+        var menu = engine.Object.Stage.CreateLayout("preview");
+        menu.Attach(door);
+        Assert.Same(floor, grid.GetMapFrom((16, 16)));
+
+        grid.SetMapLocal((16, 16), replacement);
+        door.OnStartOpening();
+        Assert.Same(replacement, grid.GetMapFrom((16, 16)));
+        door.OnStartClosed(true);
+        Assert.Same(replacement, grid.GetMapFrom((16, 16)));
+    }
+
+    [Fact]
+    public void EntitySavePreservesTheOriginalPlacementAndCollision()
+    {
+        var grid = CreateWorld().ForegroundLayout;
+        var factory = CreatePlacementFactory();
         BlockSprite actor = factory.Create<BlockSprite>();
         actor.Alive = true;
         actor.MakeSolid();

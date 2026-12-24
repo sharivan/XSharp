@@ -16,7 +16,11 @@ Repeated inputs are safe. Collision inputs during placement configure the
 sprite that will return. The foreground keeps its own collision until release.
 Controller updates, movement, damage and ordinary touch dispatch are suspended.
 Use a separate trigger or an output connection to release the placement.
-Deletion releases the occupied area without sending a restoration output.
+Deletion and transfers to a menu release the occupied area without
+sending a restoration output. A change of drawing layer within gameplay
+keeps the placement. A transferred door releases its closed panels.
+Subsequent opening and closing callbacks in the menu leave the gameplay
+foreground intact.
 
 ## Authoring
 

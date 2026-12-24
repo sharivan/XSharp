@@ -161,6 +161,10 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
 
     long IWorldPlacement.PlacementOrder => placementOrder;
     void IWorldPlacement.RebuildGeometry() => PlacePanels();
+    void IWorldPlacement.ReleaseGeometry()
+    {
+        if (placementOrder != 0) RevealPanels();
+    }
 
 
     internal Vector Panel(int i) => Orientation == BossDoorOrientation.VERTICAL
@@ -184,7 +188,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
 
     private void CoverPanels(bool completedClosing)
     {
-        if (ClosingMaps == null || placementOrder != 0)
+        if (ClosingMaps == null || placementOrder != 0 || Engine.IsInterfaceEntity(this))
             return;
         closedPanels = ResolvePanels(ClosingMaps).Select(map => map.ID).ToArray();
         panelOrigin = Origin;
@@ -213,7 +217,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
             placementOrder = 0;
             closedPanels = null;
         }
-        else if (OpeningMaps != null)
+        else if (OpeningMaps != null && !Engine.IsInterfaceEntity(this))
             SetPanels(ResolvePanels(OpeningMaps));
     }
 

@@ -10,6 +10,7 @@ internal interface IWorldPlacement
 {
     long PlacementOrder { get; }
     void RebuildGeometry();
+    void ReleaseGeometry();
 }
 
 public abstract partial class Layout

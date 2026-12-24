@@ -11,6 +11,7 @@ public abstract partial class Sprite : IWorldPlacement
 {
     long IWorldPlacement.PlacementOrder => PlacementOrder;
     void IWorldPlacement.RebuildGeometry() => RebuildGeometry();
+    void IWorldPlacement.ReleaseGeometry() => ReleaseGeometry();
     [Property] public bool StartAsWorldGeometry { get; set; }
     // Row major, anchored at the cell containing Origin + WorldMapOffset.
     // 65535 leaves a hole. An omitted pattern keeps the sprite pose.

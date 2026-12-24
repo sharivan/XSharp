@@ -5,6 +5,7 @@ using System.Linq;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.HUD;
 using XSharp.Engine.Entities.Triggers;
+using XSharp.Engine.World;
 
 namespace XSharp.Engine.Stages;
 
@@ -69,6 +70,14 @@ public sealed partial class Stage
         entity.OnLayoutOutputsChanged(source, target);
     }
 
+    private void RemoveFromGameplay(Entity entity)
+    {
+        // An overlay owns cells outside the spatial partition. Release it
+        // silently, including persisted placements from older saves.
+        if (entity is IWorldPlacement placement) placement.ReleaseGeometry();
+        engine.partition?.Remove(entity);
+    }
+
     internal void AttachEntity(MenuLayout layout, Entity hud, string layer, int order)
     {
         ArgumentNullException.ThrowIfNull(hud);
@@ -77,7 +86,7 @@ public sealed partial class Stage
         if (!layout.Layers.Any(item => item.Name == layer)) throw new ArgumentException("Unknown menu layer.", nameof(layer));
         long previousFrame = EntityFrame(hud);
         TransferEntity(hud, layout);
-        engine.partition?.Remove(hud);
+        RemoveFromGameplay(hud);
         if (hud is MenuHUD menu)
         {
             entityBindings.Remove(hud);
@@ -147,7 +156,7 @@ public sealed partial class Stage
         foreach (var entity in previous.Concat(entityBindings.Keys).Distinct(ReferenceEqualityComparer.Instance).Cast<Entity>())
         {
             if (entity.Index < 0 || !ReferenceEquals(engine.Entities[entity.Index], entity)) continue;
-            if (IsInterfaceEntity(entity)) engine.partition?.Remove(entity);
+            if (IsInterfaceEntity(entity)) RemoveFromGameplay(entity);
             else if (entity.CheckTouchingEntities) entity.UpdatePartition(true);
         }
     }
