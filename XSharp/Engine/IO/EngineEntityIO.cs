@@ -1,6 +1,7 @@
 using System;
 using XSharp.Engine.IO;
 using XSharp.Engine.Entities.Logical;
+using XSharp.Engine.Stages;
 
 namespace XSharp.Engine;
 
@@ -11,6 +12,28 @@ public abstract partial class BaseEngine
     internal EntityOutputSystem LevelOutputs => levelOutputSystem ??= new(this);
     public EntityOutputSystem EntityOutputs => activeEntityOutputSystem ?? LevelOutputs;
     public MapLoadReason CurrentMapLoadReason => LevelOutputs.LoadReason;
+
+    // The menu or script which initiated a load may be discarded by ClearEntities.
+    // Do not bind new placements, pending events or restored actors to that layout.
+    private IDisposable BeginGameplayLoad()
+    {
+        if (activeEntityOutputSystem == null && executingLayout == null)
+            return null;
+
+        var scope = new GameplayLoadScope(this, activeEntityOutputSystem, executingLayout);
+        activeEntityOutputSystem = null;
+        executingLayout = null;
+        return scope;
+    }
+
+    private sealed class GameplayLoadScope(BaseEngine engine, EntityOutputSystem outputs, MenuLayout layout) : IDisposable
+    {
+        public void Dispose()
+        {
+            engine.activeEntityOutputSystem = outputs;
+            engine.executingLayout = layout;
+        }
+    }
 
     internal void BeginMapIO(string identity)
     {

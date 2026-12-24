@@ -2748,6 +2748,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     private void LoadPreparedPackage(Levels.LevelDefinition definition, ushort checkpoint, LevelPackage package,
         (JsonLevelLoader Loader, LevelResourceState Resources) preparation, Games.VileReturnRoute? origin = null)
     {
+        using var gameplayScope = BeginGameplayLoad();
         var (prepared, initialResources) = preparation;
         UnloadLevelLogic();
         if (GameManager != null)
@@ -2795,6 +2796,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     public void LoadLevel(string romPath, ushort level, ushort point)
     {
 
+        using var gameplayScope = BeginGameplayLoad();
         UnloadLevelLogic();
         customLevel = null;
         CurrentLevelPackage = null;
@@ -2842,6 +2844,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public void LoadLevel(ushort level, ushort checkpoint = 0)
     {
+        using var gameplayScope = BeginGameplayLoad();
         pendingTransport = null;
         InvalidateCrystalHunterCaptures();
         customLevel?.ValidateCheckpoint(checkpoint);
@@ -3808,6 +3811,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         InvalidateCrystalHunterCaptures();
         if (Demo.Active && !Demo.RestoringState)
             throw new InvalidOperationException("Stop the active demo before loading a state.");
+        using var gameplayScope = BeginGameplayLoad();
         levelOutputSystem?.Unbind();
         using var assetScope = BeginAssetPrecache();
         using var serializer = new EngineBinarySerializer(reader);
@@ -4292,7 +4296,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (consoleState != null)
             RestoreConsoleSnapshot(consoleState);
         if (outputState != null)
-            EntityOutputs.Restore(outputState);
+            LevelOutputs.Restore(outputState);
         else
         {
             if (levelOutputSystem != null)
@@ -4583,6 +4587,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public void LoadState(int slot = -1)
     {
+        using var gameplayScope = BeginGameplayLoad();
         // Protect all user-facing entry points, including F7 and host calls.
         // Demo snapshots use IDemoStateHost.RestoreDemoState independently.
         if (!Console.Cheats)

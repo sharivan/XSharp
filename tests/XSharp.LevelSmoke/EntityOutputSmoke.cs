@@ -50,6 +50,7 @@ internal static class EntityOutputSmoke
         ScheduleRecipientChange();
         ScheduleQuery();
         ScheduleMapActivation();
+        int savedPending = engine.EntityOutputs.PendingCount;
         using var saved = new MemoryStream();
         using (var writer = new BinaryWriter(saved, Encoding.UTF8, true))
             engine.Serialize(writer);
@@ -59,6 +60,22 @@ internal static class EntityOutputSmoke
             engine.Deserialize(reader);
         if (!expected.SequenceEqual(Trace(12)))
             throw new InvalidOperationException("Full-engine delayed entity I/O restore diverged.");
+
+        // The menu requesting the load did not exist in the save. Reloading the
+        // level discards it, so it must never receive the gameplay queue.
+        var menu = engine.Stage.CreateLayout("io.restore");
+        saved.Position = 0;
+        using (var reader = new BinaryReader(saved, Encoding.UTF8, true))
+            menu.Outputs.RunWithContext(default, () => engine.Deserialize(reader));
+        if (engine.EntityOutputs.PendingCount != savedPending || menu.Outputs.PendingCount != 0)
+            throw new InvalidOperationException($"Menu restore misplaced delayed inputs. Expected {savedPending} in gameplay, got {engine.EntityOutputs.PendingCount} in gameplay and {menu.Outputs.PendingCount} in the discarded menu.");
+        var restoredSource = engine.Entities.OfType<LogicalTimer>().Single(t => t.TargetName == "native_io_source");
+        if (engine.EntityOutputs.HasOutputConnections(restoredSource, "OnTimer") ||
+            engine.EntityOutputs.HasOutputConnections(restoredSource, "OnUser1"))
+            throw new InvalidOperationException("Menu restore replenished a consumed authored or runtime output.");
+        if (!expected.SequenceEqual(Trace(12)))
+            throw new InvalidOperationException("Full-engine delayed entity I/O restore from a menu diverged.");
+
         string movie = Path.Combine(Path.GetTempPath(), "xsharp-entity-io-" + Guid.NewGuid().ToString("N") + ".bk2");
         try
         {
@@ -87,7 +104,7 @@ internal static class EntityOutputSmoke
         CheckTeleportPlayback();
         CheckLayoutTransferPlayback();
         CheckHierarchyPlayback();
-        Console.WriteLine("Entity I/O passed full restore, 40-frame BK2 replay and explicit user load with trigger occupancy, global counters and muted channels. Teleports, activator filters, simulated contact release, delayed layout exits and hierarchy inputs also passed.");
+        Console.WriteLine("Entity I/O passed direct and menu-initiated full restores, 40-frame BK2 replay and explicit user load with trigger occupancy, global counters and muted channels. Teleports, activator filters, simulated contact release, delayed layout exits and hierarchy inputs also passed.");
         return 0;
 
         MathCounter Counter(string name) => engine.Entities.OfType<MathCounter>().Single(c => c.TargetName == name);
