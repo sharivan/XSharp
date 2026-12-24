@@ -5,7 +5,7 @@ The user requested a pause after the repository sync. The gameplay baseline is
 Its estimates and counts describe the earlier checkout. Use the evidence
 below when resuming.
 
-## Resume here — X1 Intro
+## Resume here â€” X1 Intro
 
 [Dialogue and rescue](../parity/x1-intro/rescue-presentation.md) and
 [projectile checks](../parity/x1-intro/rescue-shot.md) cover the US text
@@ -20,18 +20,17 @@ isolation with 3,108 samples including the initial state. The last focused
 runs passed 179 managed tests and 65 Python tests, plus the muted Sandbox
 rescue and reload smoke. These results cover a subset of the complete goal.
 
-1. Finish the [Vile pose review](../parity/x1-intro/vile-poses.md). The
-   firing poses 42–44 reuse the chassis with pilot, flash and recoil layers.
-   Their unobscured reference samples matched. Check the remaining composition
-   against the next displayed image, including the grip (32/33), landing
-   (14–16), disarmed retreat and overlapping dust, sparks, shots and X.
-   Raw layer differences in occluded regions do not establish a bad crop.
-2. Trace the long-range attack outside this recording. In US 1.1, actor
-   phase $26 enters $83:D301 and selects script $16 before $15. The current
-   `IntroArmorCombat.Dash` holds image 41 for 60 updates. Assembly $52
-   image 41 has only 13 parts. Check the script dispatch, overlay ownership
-   and fist timing before changing that mapping. No fix was applied to this
-   path in this review. Exercise both directions and near/far decisions.
+1. Resume at display 1537 in clip 6. Commit `21742e51` corrected the
+   captive helmet colors. The isolated X, armor and shock composition
+   matched 560 displays (977–1536) on D3D11 and OpenGL. Check the overlap
+   with Zero's shot, the impact flash and X's release next. Landing,
+   disarmed retreat, dust and sparks still need a final composition check.
+   This evidence covers selected layers only.
+2. [Vile's long dash](../parity/x1-intro/vile-poses.md) was corrected in
+   `9e903824`. Phase $26 now runs the wind-up loop before the dash and
+   checks fist contact before movement. Tests cover both directions and
+   the pose and contact windows. The recording misses this branch.
+   Verify the live attack and interruptions separately.
 3. Recheck [the remaining Intro gaps](../parity/x1-intro/handoff.md),
    particularly independent starts, respawn, unsupplied timing and Road
    Attacker. Compare final renderer output, including priorities, under the
