@@ -554,6 +554,14 @@ internal sealed class JsonLevelLoader
         }
     }
 
+    private static bool UsesPalette(ReadOnlySpan<PreparedLayer> layers, Palette palette)
+    {
+        foreach (var layer in layers)
+            if (layer.Palette == palette)
+                return true;
+        return false;
+    }
+
     private void BindGraphics(BaseEngine engine, PreparedLayer[] layers)
     {
         if (layers == activeGraphics)
@@ -562,7 +570,9 @@ internal sealed class JsonLevelLoader
         for (int i = 0; i < layers.Length; i++)
         {
             var (name, atlas, palette) = layers[i];
-            if (palette != null && (activeGraphics == null || activeGraphics[i].Palette != palette))
+            // A layer can switch to a bank another layer is still animating.
+            // Restore source colors only once per bank that actually re-enters use.
+            if (palette != null && !UsesPalette(activeGraphics, palette) && !UsesPalette(layers.AsSpan(0, i), palette))
                 paletteSources[palette].Bind(palette);
             var extra = name is "ForegroundLayout" or "BackgroundLayout" ? null
                 : engine.World.DecorativeLayers.Single(l => l.Name == name);

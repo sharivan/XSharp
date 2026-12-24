@@ -223,6 +223,62 @@ public class LevelReaderTests : IDisposable
     }
 
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void JoiningPaletteBanksPreservesActiveColorsAndResetsOnlyTheReturningBank(bool keepForeground)
+    {
+        const string weapon = BaseEngine.ShotgunIceWeaponId;
+        var fixture = LevelPackageTests.Fixture();
+        var layouts = fixture["layouts/layouts.json"].AsArray();
+        var background = layouts[0]!.DeepClone();
+        background["name"] = "BackgroundLayout";
+        layouts.Add(background);
+        var alternate = fixture["palettes/test.json"].DeepClone();
+        alternate["name"] = "other";
+        alternate["colors"]![1] = "#00FF00FF";
+        fixture["palettes/other.json"] = alternate;
+        fixture["layouts/palette-variant.json"] = new System.Text.Json.Nodes.JsonObject
+        {
+            ["weapon"] = weapon,
+            ["foreground"] = keepForeground ? "test" : "other",
+            ["background"] = keepForeground ? "other" : "test"
+        };
+
+        var level = new LevelDefinition("shared-palettes", () => LevelPackageTests.Archive(fixture));
+        using var stream = level.OpenPackage();
+        var loader = new JsonLevelLoader(LevelPackage.Read(stream));
+        var host = engine.Object;
+        var manager = new LevelTestGameManager(level);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(host, manager);
+        manager.Context.WeaponEnergy[weapon] = 0;
+        loader.ApplyGraphics(host);
+        var active = keepForeground ? host.ForegroundPalette : host.BackgroundPalette;
+        var other = keepForeground ? host.BackgroundPalette : host.ForegroundPalette;
+        Assert.NotSame(active, other);
+        var original = other.GetColor(1);
+        Assert.NotEqual(active.GetColor(1), original);
+        var held = new Color(19, 93, 57, 255);
+        active.SetColors(251, [held]);
+        other.SetColors(1, [Color.Blue]);
+
+        // A/B or B/A becomes A/A. A stopped writer cannot repair a lost color.
+        manager.Context.WeaponEnergy.Remove(weapon);
+        loader.RefreshInventoryPalette(host);
+        Assert.Same(active, host.ForegroundPalette);
+        Assert.Same(active, host.BackgroundPalette);
+        Assert.Equal(held, active.GetColor(251));
+
+        // A remains in use while B returns with its original authored colors.
+        active.SetColors(251, [Color.Yellow]);
+        manager.Context.WeaponEnergy[weapon] = 0;
+        loader.RefreshInventoryPalette(host);
+        Assert.Same(keepForeground ? active : other, host.ForegroundPalette);
+        Assert.Same(keepForeground ? other : active, host.BackgroundPalette);
+        Assert.Equal(Color.Yellow, active.GetColor(251));
+        Assert.Equal(original, other.GetColor(1));
+    }
+
+    [Theory]
     [InlineData(4, "shotgun_ice", false, false)]
     [InlineData(4, "shotgun_ice", true, true)]
     [InlineData(6, "storm_tornado", true, false)]
