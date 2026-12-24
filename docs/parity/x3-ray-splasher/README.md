@@ -42,6 +42,13 @@ the two launch conditions, the full hover, reflection and ammo. Restoring a
 save one update before the standing release must reproduce the original
 launch coordinates, with and without the native slot limit.
 
+`RaySplasherInterruptionTests` covers boarding a vehicle and yielding player
+control to an encounter. The arm stops at either boundary of the first
+emission (ticks 7 and 8) and the aerial throw (24 and 25). A released orb
+continues upward. An emitted ray keeps its reservation. The interruption
+does not debit ammunition again. These checks exercise XSharp ownership
+and slot lifetimes with a synthetic driver.
+
 This is a static source review and headless simulation. Whole-movie parity
-remains unverified, including interrupts during recovery, slot ordering on
-simultaneous receiver hits, effect flicker and mixed-game armor rendering.
+remains unverified, including native interrupts during recovery, slot ordering
+on simultaneous receiver hits, effect flicker and mixed-game armor rendering.
