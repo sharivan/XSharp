@@ -1,4 +1,5 @@
 using System.Text.Json;
+using XSharp.Engine.Content;
 using XSharp.Engine.Levels;
 
 namespace XSharp.LevelEditing;
@@ -11,7 +12,7 @@ public sealed class PalettePreview
         public required string Program;
         public required PaletteAnimationData Data;
         public ushort X, Y;
-        public bool Column, Live, Retired;
+        public bool Column, WaitOnAdmission, Live, Retired;
         public required CameraRegion Bounds;
         public CameraRegion Presence;
         public bool Camera, Horizontal, Immediate, DoubleTick, RetireLeft, Foreground, Background;
@@ -30,6 +31,7 @@ public sealed class PalettePreview
 
     public PalettePreview(MapDocument document, Action<ProjectDiagnostic>? report = null)
     {
+        Enum.TryParse<OriginalGame>(document.Project.Metadata["game"]?.ToString(), true, out var game);
         foreach (var entity in document.Project.Entities)
         {
             if (entity.ClassName != "env_palette_animation") continue;
@@ -43,9 +45,11 @@ public sealed class PalettePreview
                 var data = ProjectStorage.ReadJsonAsset(bytes).Deserialize<PaletteAnimationData>(JsonSerializerOptions.Web)
                     ?? throw new InvalidDataException("Empty palette program.");
                 data.Validate();
+                bool placed = Flag("SpawnOnNear");
+                bool column = Flag("SpawnOnCameraColumn", placed);
                 var track = new Track
                 {
-                    Program = path, Column = Flag("SpawnOnNear") && Flag("SpawnOnCameraColumn"),
+                    Program = path, Column = placed && column,
                     X = (ushort)entity.X, Y = (ushort)entity.Y,
                     Data = data, Camera = Flag("GateByCamera"), Horizontal = Flag("HorizontalOnly"),
                     Immediate = Flag("InitializeImmediately"), DoubleTick = Flag("AdvanceOnInitialization"),
@@ -57,6 +61,7 @@ public sealed class PalettePreview
                     Presence = LevelSettingsEditor.Bounds(p["PresenceBounds"])
                 };
                 if ((uint)track.Start >= data.Frames.Length) throw new InvalidDataException("Invalid palette start frame.");
+                track.WaitOnAdmission = game == OriginalGame.X2 && column && !track.Immediate && track.Delay == 0;
                 track.Clock.Reset(track.Start, track.Delay);
                 tracks.Add(track);
             }
@@ -127,6 +132,8 @@ public sealed class PalettePreview
             {
                 if (t.Retired || (t.Column && !InBand(bands, t)) || !active.Add(t.Program)) continue;
                 t.Live = true;
+                // X2 $01:F1C6 spends this dispatch checking duplicates, even outside the activation bounds.
+                if (t.WaitOnAdmission) continue;
             }
             double x = t.Camera ? preview.View.X : preview.TargetX;
             double y = t.Camera ? preview.View.Y : preview.TargetY;

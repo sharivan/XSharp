@@ -183,6 +183,66 @@ public sealed class PalettePreviewTests : IDisposable
         Assert.Equal(0xFFF80000u, preview.Background[2]);
     }
 
+    [Theory]
+    [InlineData("X2", true, false, 200, 2)]
+    [InlineData("X2", null, false, 200, 2)]
+    [InlineData("X2", true, false, 199, 2)]
+    [InlineData("X2", true, true, 200, 1)]
+    [InlineData("X2", false, false, 200, 1)]
+    [InlineData("X1", true, false, 200, 1)]
+    [InlineData("X3", true, false, 200, 1)]
+    public void CameraAdmissionPrecedesTheSpatialGateForOrdinaryX2Programs(
+        string game, bool? column, bool immediate, int initialX, int firstWrite)
+    {
+        var doc = Create();
+        doc.Project.Metadata["game"] = game;
+        var actor = doc.Project.Entities.Last();
+        actor.X = 128;
+        actor.Y = 100;
+        var p = actor.Properties;
+        p["SpawnOnNear"] = true;
+        if (column.HasValue) p["SpawnOnCameraColumn"] = column.Value;
+        p["InitializeImmediately"] = immediate;
+        var camera = new CameraPreview();
+        camera.Reset(doc.Project);
+        camera.MoveTarget(doc.Project, initialX, 90);
+        var preview = new PalettePreview(doc);
+        if (firstWrite == 2)
+        {
+            Assert.Equal(0, preview.Advance(camera));
+            Assert.Null(preview.Foreground[2]);
+            camera.MoveTarget(doc.Project, 200, 90);
+        }
+        Assert.Equal(1, preview.Advance(camera));
+        Assert.Equal(0xFFF80000u, preview.Foreground[2]);
+        Assert.Equal(0, preview.Advance(camera));
+        Assert.Equal(1, preview.Advance(camera));
+        Assert.Equal(0xFF0000F8u, preview.Foreground[2]);
+    }
+
+    [Fact]
+    public void ImportedGatorPaletteWaitsOneDispatchThenHoldsTheFirstFrameForFourUpdates()
+    {
+        Directory.CreateDirectory(root);
+        string path = Path.Combine(root, "gator.xproject");
+        ProjectStorage.Import(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Gator.xlevel"), path);
+        var doc = MapDocument.Open(path);
+        doc.Project.Checkpoints[0]!["camera"] = ProjectTemplate.Position(0, 544);
+        var camera = new CameraPreview();
+        camera.Reset(doc.Project);
+        var preview = new PalettePreview(doc);
+        // The initial camera scan admits program $22 at (128, 512).
+        Assert.Equal(0, preview.Advance(camera));
+        Assert.Null(preview.Background[55]);
+        for (int i = 0; i < 4; i++)
+        {
+            preview.Advance(camera);
+            Assert.Equal(0xFF282028u, preview.Background[55]);
+        }
+        preview.Advance(camera);
+        Assert.Equal(0xFF801000u, preview.Background[55]);
+    }
+
     [Fact]
     public void ImportedGatorSunsetUsesTheCameraPlacementAndNativeCountdown()
     {
