@@ -48,8 +48,11 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
 
     internal static void TrackTerrain(Breakable block)
     {
+        // The bounded X3 pool belongs to gameplay even when the sprite has
+        // since moved into a menu. Only standalone effects use the local clock.
+        var layout = block.SlotUpdates > 0 ? null : Engine.EntityLayout(block);
         var scanner = Engine.Entities.OfType<CameraEventSpawner>().First(e =>
-            ReferenceEquals(Engine.EntityLayout(e), Engine.EntityLayout(block)));
+            ReferenceEquals(Engine.EntityLayout(e), layout));
         if (!scanner.PendingTerrain.Contains(block))
             scanner.PendingTerrain = [.. scanner.PendingTerrain, block];
     }
