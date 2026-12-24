@@ -69,7 +69,7 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Fact]
-    public void TriadThunderRendersTheOriginalPlayerLayersAtTheImpactAndBothReleaseMarkers()
+    public void TriadThunderAndRaySplasherRenderAllOriginalPlayerLayers()
     {
         using var stream = typeof(LadderGapPhysicsTests).Assembly.GetManifestResourceStream(BaseEngine.TriadCastResource);
         Assert.NotNull(stream);
@@ -79,7 +79,7 @@ public sealed partial class LadderGapPhysicsTests
         using var sheet = new DashSheet();
         engine.BuildTriadCastGraphics(sheet, stream);
         Assert.Equal(stream.Length, stream.Position);
-        Assert.Equal(40, sheet.FrameCount);
+        Assert.Equal(85, sheet.FrameCount);
         // Independently decoded $05:D334 transfers and all five OBJ lists per image.
         string[] digest =
         [
@@ -90,7 +90,18 @@ public sealed partial class LadderGapPhysicsTests
             "7387AA7DC67539A56D6A1044225A0F0881297BD6C7BBA226D0F9E23DF5326054",
             "A12A116B160841009329FDD9B0E154E78098FBABE85D2191628C5873B9C63E41",
             "6E8588C7B0F950D0309F14E63EE5B48749FBEDCB842E319A23ED3722B4E63895",
-            "E6B5D83573A96BA986AB9F410B047D28C39A1A8D2ECE9A274287ACF56A41928B"
+            "E6B5D83573A96BA986AB9F410B047D28C39A1A8D2ECE9A274287ACF56A41928B",
+            // Ray Splasher 35..38, 40, 44..47. All five layers fit, including
+            // 152 and 147 visible cannon pixels for both ground and air.
+            "541F9FED7133320D6440188B1FB4AFF9A4E2BE74392DF7E228AA7DFDD884E81C",
+            "E20217BC9D91E77E036D4C6A59E396239EEFD7C0F13DA39B95F5DE890E5574BC",
+            "3B710E20157B636E29866FBFF717C91C1D8B454EC63337E449C5A9CD8B48A27D",
+            "A492C5525F466A300607F9E33A4F20C894D037FD5727CE589E7E3D39C334507E",
+            "DC17D99FBD6A0F104F845E9B133CCF5FBFA28B4C8C84E8FCA5166A2FF8C506B7",
+            "AB9502EE49ACF33555CCFE75FD32AA39DCB4237C1445CCE63A5B4791A74F981A",
+            "BA5F618765A4A66E7A59AA8888D4DBFA59F31DF1815C470EA86A94388D138549",
+            "BE918B19E23E3E661D61DDDA474E83B8D4E943EF4C5EDC4F3CB3413C9C37A545",
+            "BA285DA97896BB17D22CA7CD25FBA3C4FE94234BA2A2C1899251B45258D06EBF"
         ];
         for (int i = 0; i < digest.Length; i++)
         {
@@ -98,7 +109,7 @@ public sealed partial class LadderGapPhysicsTests
             for (int layer = 0; layer < 5; layer++)
             {
                 var frame = sheet.GetFrame(5 * i + layer);
-                Assert.Equal(new Vector(-32, -32), frame.BoundingBox.Mins);
+                Assert.Equal(new Vector(-32, i is 10 or 11 ? -40 : -32), frame.BoundingBox.Mins);
                 var texture = Assert.IsType<LevelReaderTests.MemoryTexture>(frame.Texture);
                 for (int y = 0; y < 64; y++)
                     hash.AppendData(texture.Bytes, texture.Pitch * y, 64);

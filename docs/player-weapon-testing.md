@@ -18,7 +18,13 @@ XSHARP_WEAPON=boomerang_cutter
 | --- | --- |
 | X1 | `shotgun_ice`, `boomerang_cutter`, `rolling_shield`, `chameleon_sting` |
 | X2 | `spin_wheel`, `strike_chain`, `speed_burner`, `crystal_hunter` |
-| X3 | `tornado_fang`, `frost_shield`, `gravity_well`, `triad_thunder`, `spinning_blade`, `parasitic_bomb`, `acid_burst` |
+| X3 | `tornado_fang`, `frost_shield`, `gravity_well`, `triad_thunder`, `spinning_blade`, `parasitic_bomb`, `acid_burst`, `ray_splasher` |
+
+For [Ray Splasher](parity/x3-ray-splasher/README.md), set `XSHARP_PLAYER=x3`,
+`XSHARP_ARMOR_ARMS=x3`, `XSHARP_WEAPONS=x3` and `XSHARP_WEAPON=ray_splasher`.
+Tap Shot for the seven-ray burst. Turn during the burst to change the
+direction of subsequent rays. Hold Shot until fully charged and release
+on the ground or during a jump. The orb rises, stops and fires radially.
 
 For [Acid Burst](parity/x3-acid-burst/README.md), use the following settings.
 

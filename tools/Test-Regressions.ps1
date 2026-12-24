@@ -245,6 +245,13 @@ try {
                 XSHARP_BUSTER = 'x3'
                 XSHARP_ARMOR_ARMS = 'x3'
             }
+            $rayArgs = $bombArgs.Clone()
+            $rayArgs[2] = '--ray-splasher'
+            Invoke-PlayerStartupTest "ray-splasher-slots-$slots" $rayArgs @{
+                XSHARP_PLAYER = 'x3'
+                XSHARP_BUSTER = 'x3'
+                XSHARP_ARMOR_ARMS = 'x3'
+            }
             foreach ($acidStage in @('01', '04')) {
                 $acidArgs = $bombArgs.Clone()
                 $acidArgs[0] = Join-Path $sandboxLevels "X3/$acidStage.xlevel"

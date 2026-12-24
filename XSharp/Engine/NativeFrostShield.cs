@@ -58,13 +58,17 @@ public abstract partial class BaseEngine
 
     internal const string FrostBubbleSheet = "X3 Frost Bubble";
 
-    internal void EmitFrostFragments(Vector origin, Direction facing, int layer, byte selector)
+    internal void EmitFrostFragments(Vector origin, Direction facing, int layer, byte selector) =>
+        EmitWeaponFragments<X3FrostFragment>(origin, facing, layer, selector, 4);
+
+    internal void EmitWeaponFragments<T>(Vector origin, Direction facing, int layer, byte selector, int count)
+        where T : X3WeaponFragment, new()
     {
         var pool = UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(this, 0x1818, 32, 40).Pool : null;
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < count; i++)
         {
             if (Entities.Count >= Consts.MAX_ENTITIES || pool is { HasFree: false }) break;
-            X3FrostFragment shard = Entities.Create<X3FrostFragment>();
+            T shard = Entities.Create<T>().Target;
             if (pool != null)
             {
                 if (!pool.TryAllocate(shard.Index, out var slot))

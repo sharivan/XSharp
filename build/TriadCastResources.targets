@@ -18,7 +18,7 @@
         using (var data = new MemoryStream())
         {
             int table = 0x050000 + BitConverter.ToUInt16(rom, offset(0x06B26C));
-            foreach (int image in new[] { 29, 30, 31, 32, 33, 34, 39, 41 })
+            foreach (int image in new[] { 29, 30, 31, 32, 33, 34, 39, 41, 35, 36, 37, 38, 40, 44, 45, 46, 47 })
             {
                 int record = table + BitConverter.ToInt16(rom, offset(table + image * 2));
                 for (int row = 0; row < 3; row++, record += 6)
@@ -37,8 +37,8 @@
             var payload = data.ToArray();
             using (var sha = SHA256.Create())
                 if (BitConverter.ToString(sha.ComputeHash(payload)).Replace("-", "") !=
-                    "249C53CF4A0D53029C623C2040748676F9967F9174A544BF2A5E7205A8D423BD")
-                    throw new InvalidDataException("Unexpected X3 Triad Thunder transfers or assemblies.");
+                    "C1753B4EED0110544E0451986374A2F6E8AB2754C829041D6D7D0DD03497FB7E")
+                    throw new InvalidDataException("Unexpected X3 cast transfers or assemblies.");
             Directory.CreateDirectory(Path.GetDirectoryName(Destination));
             File.WriteAllBytes(Destination, payload);
         }

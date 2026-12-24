@@ -127,8 +127,8 @@ internal static class Program
                 }
                 if (args.Contains("--room-doors"))
                     host.PlayerProfile = Environment.GetEnvironmentVariable("XSHARP_BUSTER") == "x2" ? XSharp.Engine.Players.PlayerProfile.X2 : XSharp.Engine.Players.PlayerProfile.X3;
-                if(args.Contains("--escanail") || args.Contains("--atareeter") || args.Contains("--caterkiller") || args.Contains("--blady") || args.Contains("--earth-commander") || args.Contains("--helit") || args.Contains("--volt-kurageil") || args.Contains("--vile-escape") || args.Contains("--vile-countdown") || args.Contains("--vile-fortress") || args.Contains("--vile-mkii") || args.Contains("--godkarmachine") || args.Contains("--press-disposer") || args.Contains("--neon-tiger") || args.Contains("--tunnel-rhino") || args.Contains("--crush-crawfish") || args.Contains("--volt-catfish") || args.Contains("--toxic-seahorse") || args.Contains("--gravity-beetle") || args.Contains("--blast-hornet") || args.Contains("--blizzard-buffalo") || args.Contains("--snow-rider") || args.Contains("--wind-turbine") || args.Contains("--player-techniques") || args.Contains("--saber-contact") || args.Contains("--saber-neon") || args.Contains("--tornado-fang") || args.Contains("--frost-shield") || args.Contains("--gravity-well") || args.Contains("--triad-thunder") || args.Contains("--acid-burst") || args.Contains("--parasitic-bomb") || args.Contains("--spinning-blade") || args.Contains("--rhino-rocks"))host.PlayerProfile=XSharp.Engine.Players.PlayerProfile.X3;
-                if(args.Contains("--tornado-fang") || args.Contains("--frost-shield") || args.Contains("--gravity-well") || args.Contains("--triad-thunder") || args.Contains("--acid-burst") || args.Contains("--parasitic-bomb") || args.Contains("--spinning-blade") || args.Contains("--rhino-rocks"))host.EquipArmor(ArmorParts.Arms,new(OriginalGame.X3));
+                if(args.Contains("--escanail") || args.Contains("--atareeter") || args.Contains("--caterkiller") || args.Contains("--blady") || args.Contains("--earth-commander") || args.Contains("--helit") || args.Contains("--volt-kurageil") || args.Contains("--vile-escape") || args.Contains("--vile-countdown") || args.Contains("--vile-fortress") || args.Contains("--vile-mkii") || args.Contains("--godkarmachine") || args.Contains("--press-disposer") || args.Contains("--neon-tiger") || args.Contains("--tunnel-rhino") || args.Contains("--crush-crawfish") || args.Contains("--volt-catfish") || args.Contains("--toxic-seahorse") || args.Contains("--gravity-beetle") || args.Contains("--blast-hornet") || args.Contains("--blizzard-buffalo") || args.Contains("--snow-rider") || args.Contains("--wind-turbine") || args.Contains("--player-techniques") || args.Contains("--saber-contact") || args.Contains("--saber-neon") || args.Contains("--tornado-fang") || args.Contains("--frost-shield") || args.Contains("--gravity-well") || args.Contains("--triad-thunder") || args.Contains("--ray-splasher") || args.Contains("--acid-burst") || args.Contains("--parasitic-bomb") || args.Contains("--spinning-blade") || args.Contains("--rhino-rocks"))host.PlayerProfile=XSharp.Engine.Players.PlayerProfile.X3;
+                if(args.Contains("--tornado-fang") || args.Contains("--frost-shield") || args.Contains("--gravity-well") || args.Contains("--triad-thunder") || args.Contains("--ray-splasher") || args.Contains("--acid-burst") || args.Contains("--parasitic-bomb") || args.Contains("--spinning-blade") || args.Contains("--rhino-rocks"))host.EquipArmor(ArmorParts.Arms,new(OriginalGame.X3));
                 if (args.Contains("--saber-neon"))
                     host.RegisterSpecialWeapon(new("saber-smoke", "Saber cancellation fixture", 28, 1), _ => true);
                 if (args.Contains("--x1-capsule-overlay") || args.Contains("--x1-capsule-hologram") ||
@@ -214,6 +214,7 @@ internal static class Program
                 var types = (HashSet<Type>)typeof(BaseEngine).GetField("preparedEntityAssets", flags)!.GetValue(engine)!;
                 if (packages.Packages.Any(p => p.Name.StartsWith("XSharp.Assets.X2") || p.Name.StartsWith("XSharp.Assets.X3")) ||
                     types.Contains(typeof(XSharp.Engine.Entities.Weapons.X2CrystalHunterWeapon)) ||
+                    types.Contains(typeof(XSharp.Engine.Entities.Weapons.X3RaySplasherWeapon)) ||
                     types.Contains(typeof(XSharp.Engine.Entities.Weapons.X3AcidBurstWeapon)) ||
                     types.Contains(typeof(XSharp.Engine.Entities.Weapons.X3ParasiticBombWeapon)) ||
                     types.Contains(typeof(XSharp.Engine.Entities.Weapons.X3TriadThunderWeapon)) ||
@@ -421,6 +422,8 @@ internal static class Program
                 return ShotgunIceSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--stage-variants"))
                 return StageVariantSmoke.Run(engine, file!);
+            if (args.Contains("--ray-splasher"))
+                return RaySplasherSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--acid-burst"))
                 return AcidBurstSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--parasitic-bomb"))

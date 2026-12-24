@@ -38,16 +38,21 @@
                     table = 0x05E0E4;
                     expected = "6C9CDA9CEABAF4E233DB38935E9500621E16691CE07C2053236CEC96DE3F5A6C";
                     break;
+                case 13:
+                    paletteId = 0x4A;
+                    table = 0x05E2DC;
+                    expected = "2001F2CE2726D335C506D66DB9293F056E39640630057D9C007EB69C994751FF";
+                    break;
                 default: throw new InvalidDataException("Unknown X3 weapon assembly.");
             }
             int palette = 0x060000 | word(0x068180 + paletteId);
             data.Write(rom, offset(0x0C0000 | word(palette + 1)), 32);
-            if (Group == 5)
+            if (Group == 5 || Group == 13)
             {
-                // $06:97E9 points to the resident Acid Burst tiles. Prepend
-                // the four OBJ spans to pose zero. Poses 20..56 have no DMA.
-                int setup = 0x060000 | word(0x0697E9);
-                for (int i = 0; i < 4; i++, setup += 7)
+                // $04:DCD4 loads resident tiles on selection. Prepend only
+                // weapon spans, leaving the HUD icon transfers to its own sheet.
+                int setup = 0x060000 | word(Group == 5 ? 0x0697E9 : 0x0697F5);
+                for (int i = 0; i < (Group == 5 ? 4 : 1); i++, setup += 7)
                 {
                     int bytes = word(setup);
                     data.WriteByte(checked((byte)(bytes / 16)));
@@ -80,6 +85,13 @@
                 data.Write(rom, offset(0x3F8459), 0xF0);
                 data.Write(rom, offset(0x06E10E), 256);
             }
+            if (Group == 13)
+            {
+                data.Write(rom, offset(0x3F8982), 0xB6);
+                data.Write(rom, offset(0x06B9C8), 24);
+                data.Write(rom, offset(0x06E18E), 128);
+                data.Write(rom, offset(0x3FD26A), 79);
+            }
             var payload = data.ToArray();
             using (var sha = SHA256.Create())
                 if (BitConverter.ToString(sha.ComputeHash(payload)).Replace("-", "") != expected)
@@ -96,13 +108,15 @@
   <Target Name="IncludeX3WeaponPoses" BeforeTargets="PrepareForBuild" DependsOnTargets="ReadX3WeaponPoses">
     <ItemGroup>
       <EmbeddedResource Include="$(IntermediateOutputPath)AcidBurst.bin" LogicalName="Weapons/X3/AcidBurst.bin" />
+      <EmbeddedResource Include="$(IntermediateOutputPath)RaySplasher.bin" LogicalName="Weapons/X3/RaySplasher.bin" />
       <EmbeddedResource Include="$(IntermediateOutputPath)SpinningBlade.bin" LogicalName="Weapons/X3/SpinningBlade.bin" />
       <EmbeddedResource Include="$(IntermediateOutputPath)ParasiticBomb.bin" LogicalName="Weapons/X3/ParasiticBomb.bin" />
-      <FileWrites Include="$(IntermediateOutputPath)AcidBurst.bin;$(IntermediateOutputPath)SpinningBlade.bin;$(IntermediateOutputPath)ParasiticBomb.bin" />
+      <FileWrites Include="$(IntermediateOutputPath)AcidBurst.bin;$(IntermediateOutputPath)RaySplasher.bin;$(IntermediateOutputPath)SpinningBlade.bin;$(IntermediateOutputPath)ParasiticBomb.bin" />
     </ItemGroup>
   </Target>
-  <Target Name="ReadX3WeaponPoses" Inputs="$(X3WeaponSource);$(MSBuildThisFileFullPath)" Outputs="$(IntermediateOutputPath)AcidBurst.bin;$(IntermediateOutputPath)SpinningBlade.bin;$(IntermediateOutputPath)ParasiticBomb.bin">
+  <Target Name="ReadX3WeaponPoses" Inputs="$(X3WeaponSource);$(MSBuildThisFileFullPath)" Outputs="$(IntermediateOutputPath)AcidBurst.bin;$(IntermediateOutputPath)RaySplasher.bin;$(IntermediateOutputPath)SpinningBlade.bin;$(IntermediateOutputPath)ParasiticBomb.bin">
     <ExtractX3WeaponPoses Source="$(X3WeaponSource)" Group="5" Destination="$(IntermediateOutputPath)AcidBurst.bin" />
+    <ExtractX3WeaponPoses Source="$(X3WeaponSource)" Group="13" Destination="$(IntermediateOutputPath)RaySplasher.bin" />
     <ExtractX3WeaponPoses Source="$(X3WeaponSource)" Group="12" Destination="$(IntermediateOutputPath)SpinningBlade.bin" />
     <ExtractX3WeaponPoses Source="$(X3WeaponSource)" Group="6" Destination="$(IntermediateOutputPath)ParasiticBomb.bin" />
   </Target>

@@ -1814,7 +1814,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 return;
             }
         }
-        if (UpdateTriadCast() || UpdateGigaCrush())
+        if (UpdateTriadCast() || UpdateRayCast() || UpdateGigaCrush())
             return;
         if (UpdateSceneControl())
             return;

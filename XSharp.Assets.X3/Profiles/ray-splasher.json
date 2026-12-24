@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "kind": "special-weapon",
+  "id": "ray_splasher",
+  "name": "Ray Splasher",
+  "sourceGame": "X3",
+  "energyCapacity": 7168,
+  "energyUnitsPerPoint": 256,
+  "shotCost": 256,
+  "chargedShotCost": 640,
+  "chargeGame": "X3",
+  "nativeEnergyCosts": true,
+  "minimumShotEnergy": 1,
+  "playerPaletteName": "X3 Ray Splasher Player",
+  "playerPaletteAsset": "Weapons/X3/PlayerPalettesX3.json"
+}
