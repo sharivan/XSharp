@@ -16,6 +16,7 @@ public static class AssetVerification
             var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
             var catalog = JsonSerializer.Deserialize<NativeAudioCatalog>(File.ReadAllText(Path.Combine(gamePath, "source-catalog.json")), options)!;
             VerifyContextAliases(gamePath, catalog);
+            string gameId = game.ToLowerInvariant();
             var contexts = new List<(string Path, int[] Ids, int[] Banks, string Kind)> { ("Music", catalog.Songs.Select(s => s.Id).ToArray(), [], "music") };
             contexts.AddRange(catalog.EffectContexts.Select(c => (Path.Combine("Sfx", c.Name), c.Ids, c.Banks, "sfx")));
             string? baseline = null;
@@ -39,6 +40,8 @@ public static class AssetVerification
                     throw new InvalidDataException("Canonical capture state drift.");
                 foreach (var e in m.GetProperty("entries").EnumerateArray())
                 {
+                    if (context.Kind == "music" || MusicSequence.IsMusicEffect(gameId, e.GetProperty("id").GetByte()))
+                        VerifyMusicTiming(e);
                     if (e.GetProperty("file").ValueKind == JsonValueKind.Null)
                     {
                         silent++;
@@ -107,6 +110,55 @@ public static class AssetVerification
             games = summaries,
             loopAccuracy = "native sequence ticks mapped to the 512-sample driver update grid; not sample-exact DSP-state recurrence"
         }, new JsonSerializerOptions { WriteIndented = true });
+    }
+
+    /// <summary>Check stage and capsule timing from a manifest entry without decoding its audio.</summary>
+    public static void VerifyMusicTiming(JsonElement entry)
+    {
+        const int nativeRate = 32040;
+        var id = entry.GetProperty("id").GetInt32();
+        InvalidDataException Invalid(string reason) => new($"Invalid music timing for {id:X2}: {reason}.");
+        if (entry.GetProperty("end").GetString() == "duration-limit")
+            throw Invalid("capture reached its duration limit");
+
+        bool silent = entry.GetProperty("file").ValueKind == JsonValueKind.Null;
+        if (!entry.TryGetProperty("sequence", out var source) || source.ValueKind == JsonValueKind.Null)
+        {
+            if (silent) return;
+            throw Invalid("missing sequence");
+        }
+        var sequence = source.Deserialize<MusicSequence>(JsonSerializerOptions.Web)!;
+        if (silent != sequence.Silent)
+            throw Invalid("file and sequence disagree on silence");
+
+        var loop = entry.GetProperty("loop");
+        if (sequence.PeriodTicks == 0)
+        {
+            if (loop.ValueKind != JsonValueKind.Null)
+                throw Invalid("finite sequence has a loop");
+            return;
+        }
+        if (silent || loop.ValueKind != JsonValueKind.Object || sequence.IntroTicks < 0 || sequence.PeriodTicks < 0 ||
+            sequence.EndTicks - sequence.IntroTicks != sequence.PeriodTicks ||
+            loop.GetProperty("introTicks").GetInt64() != sequence.IntroTicks ||
+            loop.GetProperty("periodTicks").GetInt64() != sequence.PeriodTicks)
+            throw Invalid("loop differs from the sequence");
+
+        // Quantize on the original driver's grid before resampling. The loop
+        // start uses the nearest sample. The exclusive end includes the last
+        // partial interval, even if the file and its tags agree on a longer loop.
+        int rate = entry.GetProperty("sampleRate").GetInt32();
+        long start = sequence.FrameAt(sequence.IntroTicks, nativeRate);
+        long end = sequence.FrameAt(sequence.EndTicks, nativeRate);
+        if (rate <= 0 || start >= end ||
+            entry.TryGetProperty("sourceAudioFrames", out var retained) && retained.GetInt64() != end)
+            throw Invalid("source must retain the intro and one period");
+
+        long expectedEnd = checked((end * rate + nativeRate - 1) / nativeRate);
+        if (loop.GetProperty("startFrame").GetInt64() != (long)Math.Round(start * (double)rate / nativeRate) ||
+            loop.GetProperty("endFrameExclusive").GetInt64() != expectedEnd ||
+            entry.GetProperty("audioFrames").GetInt64() != expectedEnd)
+            throw Invalid("sample boundaries differ from one native cycle");
     }
 
     private static void VerifyContextAliases(string gamePath, NativeAudioCatalog catalog)

@@ -63,6 +63,15 @@ manifest coordinates refer to decoded PCM, with loop metadata rescaled.
 WAV `smpl` ends are inclusive; manifest/FLAC loop ends are exclusive. MP3
 gapless/delay handling is player-dependent, so use lossless output for precision.
 
+The release check `--verify-assets` also checks the timing of each stage
+and capsule entry before decoding it. It rejects duration-limited music,
+missing loops, and files that contain a second cycle even if the tags and
+the length agree. It calculates the 32,040 Hz source boundaries first,
+then rounds the loop start to the nearest output sample and the exclusive
+end up to include the final resampling interval. The installed-manifest
+test in `MusicTimingVerificationTests` checks both canonical and distributed
+metadata. Use the separate ROM audit to verify the sequence itself.
+
 Generated per-game audio, manifests and encoding cache records remain local in
 ignored `XSharp/Assets/Sounds/Native/{X1,X2,X3}` directories. A stash was ruled
 out by the user because stash blobs also occupy `.git`. The old audio-bearing
