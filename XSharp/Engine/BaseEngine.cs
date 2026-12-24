@@ -6081,7 +6081,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         aliveEntities.Remove(entity);
 
-        if (force || !entity.KilledOnOffscreen && !entity.Respawnable)
+        // Offscreen retirement only retains an instance that can be reactivated.
+        // A transient shot has no placement to revisit and must release its slot.
+        if (force || !entity.Respawnable && !(entity.KilledOnOffscreen && entity.HasProximityPlacement))
             Entities.Remove(entity);
         else if (entity.SpawnOnNear)
             entity.ResetFromInitParams();

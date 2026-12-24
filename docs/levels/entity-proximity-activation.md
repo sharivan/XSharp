@@ -66,6 +66,15 @@ its placement. A destroyed non-respawnable instance is removed until a level
 reload; it is not a permanent campaign collectible. Hearts, tanks and capsule
 rewards have a different GameManager-owned lifetime.
 
+Distance retirement also applies to temporary effects and projectiles.
+Without a placement or an explicit respawn policy they release their
+factory index at the end of removal. An origin supplied at construction
+does not constitute a placement. The separate X2 dispatcher retains
+Aclanda bodies and native Scriver placements even when the shared camera
+scanner is disabled. The `OffscreenRemoval` tests exercise both shot slot
+modes, a removed placement, a reusable entity and a non-respawnable
+placement returning after the camera leaves its column.
+
 | Reviewed actor | Native rule | Engine representation |
 | --- | --- | --- |
 | X2 Aclanda body | `$29:AF19..AF28` usesDB4B at camera distance; `$29:B110..B150` usesDB5C after destruction | Non-respawnable after destruction, retained on distance retirement |

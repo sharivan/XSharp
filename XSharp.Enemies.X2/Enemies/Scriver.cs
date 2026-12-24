@@ -154,6 +154,8 @@ public class Scriver : Enemy, IFSMEntity<ScriverState>, XSharp.Enemies.X2.IX2Pla
         control.VelocityX, control.VelocityY, control.Animation.Remaining, control.Animation.Flags,
         control.Animation.Frame, control.Animation.ScriptAddress);
 
+    protected override bool HasProximityPlacement => base.HasProximityPlacement || UseOriginalControl;
+
     public override bool IsInSpawnArea(VectorKind kind)
     {
         return !UseOriginalControl && base.IsInSpawnArea(kind);

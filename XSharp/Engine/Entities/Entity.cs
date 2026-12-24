@@ -321,6 +321,9 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
                 CameraEventSpawner.Ensure(Engine);
         }
     }
+    // A placement can have its own camera dispatcher instead of the default scanner.
+    protected internal virtual bool HasProximityPlacement => SpawnOnNear;
+
     internal Vector ProximitySpawnOrigin => initParams.TryGetValue("Origin", out var value) ? (Vector) value : Origin;
     protected internal ushort CameraEventSlotAddress { get; internal set; }
     // Explicit native placements include controllers such as Axe Max, which

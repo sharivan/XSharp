@@ -81,6 +81,8 @@ public sealed class Aclanda : Enemy, IX2PlacedEnemy
         : new(0, pendingDeath ? (byte) 4 : (byte) 2, (byte) body.Attack, body.Substate, body.Timer, body.HeadLost,
             body.Animation.Remaining, body.Animation.Flags, body.Animation.Frame, body.Animation.ScriptAddress);
 
+    protected override bool HasProximityPlacement => base.HasProximityPlacement || !IsHead;
+
     public override bool IsInSpawnArea(VectorKind kind)
     {
         return false;
