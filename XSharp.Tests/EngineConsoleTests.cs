@@ -253,6 +253,55 @@ public partial class LadderGapPhysicsTests
     }
 
     [Fact]
+    public void LegacyCameraShortcutRequiresCheatsWhenTheBindingIsMissing()
+    {
+        engine.NoCameraConstraints = false;
+        var console = ConsoleForTest();
+        Execute(console, "sv_cheats 0");
+        // An explicit unbind leaves an empty entry and suppresses the legacy shortcut.
+        console.RemoveBinding("m");
+        PollFrameAdvance(Key.M);
+        Assert.False(engine.NoCameraConstraints);
+        Assert.False(console.Variables["camera_unlocked"].Bool);
+        Assert.Equal("0", console.Variables["camera_unlocked"].StoredValue);
+        DrainLogs();
+        Assert.DoesNotContain(console.Lines, line => line.Text.Contains("Camera constraints activated.") ||
+            line.Text.Contains("Camera constraints deactivated."));
+    }
+
+    [Fact]
+    public void LegacyCameraShortcutReportsConstraintsAndUpdatesTheConVarOncePerPress()
+    {
+        var console = ConsoleForTest();
+        Execute(console, "sv_cheats 1; camera_unlocked 0");
+        console.RemoveBinding("m");
+        var unlocked = console.Variables["camera_unlocked"];
+        var changes = new List<string>();
+        unlocked.Changed += (variable, _) => changes.Add(variable.StoredValue);
+        var messages = new List<string>();
+        engine.Logged += entry =>
+        {
+            if (entry.Message.StartsWith("Camera constraints ", StringComparison.Ordinal))
+                messages.Add(entry.Message);
+        };
+
+        PollFrameAdvance(Key.M);
+        Assert.True(engine.NoCameraConstraints);
+        Assert.True(unlocked.Bool);
+        Assert.Equal("1", unlocked.StoredValue);
+        PollFrameAdvance(Key.M);
+        Assert.True(engine.NoCameraConstraints);
+        PollFrameAdvance();
+        PollFrameAdvance(Key.M);
+        Assert.False(engine.NoCameraConstraints);
+        Assert.False(unlocked.Bool);
+        Assert.Equal("0", unlocked.StoredValue);
+        DrainLogs();
+        Assert.Equal(new[] { "1", "0" }, changes);
+        Assert.Equal(new[] { "Camera constraints deactivated.", "Camera constraints activated." }, messages);
+    }
+
+    [Fact]
     public void NoclipShortcutRequiresCheatsAndDisablingCheatsAlsoEndsNoclip()
     {
         var player = CapturePlayer();

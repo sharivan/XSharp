@@ -1680,9 +1680,12 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 if (!wasPressingToggleCameraConstraints)
                 {
                     wasPressingToggleCameraConstraints = true;
-                    NoCameraConstraints = !NoCameraConstraints;
-
-                    ShowInfoMessage($"Camera constraints {(NoCameraConstraints ? "activated" : "deactivated")}.");
+                    if (Console.Cheats)
+                    {
+                        Console.Enqueue("toggle camera_unlocked", true);
+                        Console.Flush();
+                        ShowInfoMessage($"Camera constraints {(NoCameraConstraints ? "deactivated" : "activated")}.");
+                    }
                 }
             }
             else
