@@ -41,6 +41,22 @@ X3 `04:BC02/BC2D`. In particular, X3's script bank and color bank differ.
 Native BGR555 values are converted to engine palette colors; each tile bank's
 transparent entry remains transparent.
 
+### Saved colors and graphics recovery
+
+A snapshot may include `xsharp-level-palettes:v1`. It records the active
+foreground and background banks, all 256 entries including unused ones,
+their counts and the programs already bound to each bank. A shared bank
+is written once. Restoring just the timers would lose colors left by a
+stopped program or allow a held frame to overwrite a later writer.
+Snapshots without this extension follow the previous restore path.
+
+An inventory grant or removal may be newer than the currently displayed
+colors. Only a complete bank pair prepared for the selected resource state
+can be rebound. The next ordinary selection follows the restored inventory.
+Device recreation keeps a CPU copy through a failed initialization and a
+retry on the previous driver. The three desktop drivers are checked on the
+first recovered frame, before the simulation advances.
+
 ### Camera admission and bounded slots
 
 In the bounded profile, X2 and X3 type 1 effects use the 40 small records

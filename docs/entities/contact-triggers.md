@@ -183,6 +183,12 @@ actor is inside.
 | OnTouching | TouchTest with one or more contacts | Trigger |
 | OnNotTouching | TouchTest with no contacts | Trigger |
 
+A synchronous handler may admit a replacement during OnEndTouch. The
+outer call then skips its stale OnEndTouchAll. If the replacement also
+leaves inside that callback, its own exit owns the final notification.
+Reentry of the same actor during OnStartTouch likewise reports a single
+OnStartTouchAll for the contact that survives.
+
 The trigger is the caller. TouchTest reads the last contact pass without a
 new collision query. It produces exactly one response when enabled and none
 when disabled. OnTouching is an explicit query response, separate from the
@@ -361,6 +367,9 @@ that was never scheduled.
 Changing layouts moves private work with the controller, preserving the
 remaining delay against the destination clock. Authored actions stay on their
 original clock even when the map scheduled an identical input to !self.
+If OnTrigger moves a relay before its private rearm is scheduled, the
+original bindings determine the delay and the destination clock runs it.
+Consumed one-shot actions no longer contribute to the rearm delay.
 New queue snapshots preserve this distinction. Legacy snapshots without the
 marker retain their queued calls as ordinary actions because their origin
 cannot be inferred reliably.

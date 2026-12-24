@@ -74,8 +74,17 @@ An asset is a ZIP containing the original JSON resource hierarchy:
 | `resources/index.json` | Selector triples mapped to shared snapshots; null means reuse base graphics |
 | `resources/snapshots/*.xlevel` | Deduplicated palette/tileset/tilemap snapshots; geometry/entities remain in the base asset |
 
-The importer exports combinations of checkpoint/trigger selectors rather than
-looking them up during gameplay. Equal graphics share one snapshot, including
+The importer exports combinations of checkpoint and trigger selectors.
+The regeneration check requires the full combination set per route,
+including indirect selectors and both directions of each dynamic splitter.
+Doppler II has two independent indexes. Authored projects may use sparse
+indexes. In an indexed project, the loader checks that each requested
+value exists on its own axis. A value present in another route cannot
+satisfy it. Projects without a resource index can still be edited.
+Camera lock edge values and the repeated-contact option are parsed during
+entity inspection and preflight, before the trigger is created.
+
+Equal graphics share one snapshot, including
 selectors that alter native object graphics but leave the level graphics intact.
 Changing resources replaces atlas/palette resources without rebuilding entities
 or resetting live terrain. An unavailable selector combination fails explicitly.

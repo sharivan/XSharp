@@ -20,9 +20,10 @@ isolation with 3,108 samples including the initial state. The last focused
 runs passed 179 managed tests and 65 Python tests, plus the muted Sandbox
 rescue and reload smoke. These results cover a subset of the complete goal.
 
-1. Check the disarmed armor at the right edge from display 1579 in clip 6.
-   The [attached flash](../parity/x1-intro/vile-impact.md#impact-colors-and-retreat-layers)
-   uses Vile's palette. Combined checks cover the early recoil with smoke
+1. The [right-edge check](../parity/x1-intro/vile-impact.md#impact-colors-and-retreat-layers)
+   now covers the full column on displays 1579–1683 of clip 6. Commit
+   `d3ed4215` keeps the 38 OBJ anchors when slicing the supplied atlas.
+   The flash uses Vile's palette. Combined checks cover recoil with smoke
    and dust on displays 1569–1578.
    The [recoil checks](../parity/x1-intro/rescue-presentation.md#capture-and-release)
    cover X during the shock and the three exposed poses during release.
@@ -30,8 +31,9 @@ rescue and reload smoke. These results cover a subset of the complete goal.
    grip sequence (977–1536). The [rescue contact](../parity/x1-intro/rescue-shot.md)
    checks extend through display 1548 and cover the damage flash and
    small explosion. A separate check covers the detached arm over the
-   explosion on display 1549. Landing, disarmed retreat, dust and sparks still
-   need a final composition check. This evidence covers selected layers only.
+   explosion on display 1549. Check the remaining landing, dust and spark
+   overlaps and the retreat away from the edge. This evidence covers
+   selected layers only.
 2. [Vile's long dash](../parity/x1-intro/vile-poses.md) was corrected in
    `9e903824`. Phase $26 now runs the wind-up loop before the dash and
    checks fist contact before movement. Tests cover both directions and
@@ -47,6 +49,63 @@ rescue and reload smoke. These results cover a subset of the complete goal.
    all visible and invisible actors, controller and animation states, camera
    and remaining machine state without corrections or externally supplied
    pacing. Register each qualifying movie with its automated test.
+
+## Engine and tooling milestones since the sync
+
+- The [movie evidence check](../parity/verified-movies.md) requires a
+  complete independent actor inventory at frame zero and every update.
+  Commit `ae6aa753` rejects duplicate keys and missing actors.
+  `1b77c813` resolves local X2 and X3 recording folders before managed
+  tests and reports missing replays. Catfish runs once per configuration.
+  `34a1221e` reuses the paired Intro video tree for both Bee Blader
+  entrances and the 704-image normal/stepped comparison of clip 1.
+  `222c7c57` checks BK2 startup consistency on read and export and handles
+  unsupported F10 files without interrupting play. Import checks covered
+  38 external movies with core states and one power-on recording.
+  The whole-scene registry still has no qualifying recording.
+- `da7a821d` and `df304f3e` preserve independent armor overrides and
+  inherited equipment across profile and startup changes. The muted
+  Sandbox exercise covers X3 to X1, a strict X1 restart and restoration.
+  `770591b9` restores queued host commands on failed playback.
+  `b1d67596` keeps legacy armor masks separate from X2 equipment and
+  preserves exact ability selection and energy during console restore.
+- `8291fa84`, `9c5a3444` and `09b196a1` cover the lifetime and order of
+  [runtime actions](../entity-io-runtime.md), loading gameplay outputs
+  from a menu, and moving scheduled scripts, door activators and controller
+  inputs across layouts. The Penguin smoke restores seven pending actions
+  and compares 40 ticks with a BK2 replay and an explicit user load.
+  `bc82878d` covers first/last touch reentry and a relay transferred
+  during its own output. `5d8a0a59` expires cached references on replacement,
+  rejects stale entity operations and rebinds engine references on rewind.
+- `95aa0331` releases offscreen transient entities and retains placements
+  with proximity or explicit respawn rules. `cb1ac904` keeps the delayed
+  release of broken terrain on the gameplay clock when its sprite moves to
+  another layout. The four-update interval and slot reuse have tests.
+- `9a294469`, `a13f028e`, `c63e91ea`, `b18ec544` and `fd758360`
+  strengthen validation of the native event stream, scenery, editable
+  round trips, resource inheritance and alternate checkpoint sets.
+  Recompiling 40 local projects retained 4,044 main-route placements and
+  145 output links. Package preflight covered 1,755 main resource states.
+  `dadf0355` includes both Doppler II event streams in the inventory and
+  checks background crossings against the indexed source dispatch.
+  `7672b20f` validates camera lock metadata and both directions of dynamic
+  selectors. The exporter checks the full index of each generated route.
+  Metadata checks covered 41 routes and 1,762 entries, including seven
+  on the alternate Doppler II route and 410 base-graphics aliases.
+- [Palette and scenery](../levels/native-level-animation.md) changes in
+  `69ffa2c0`, `99f724cd`, `b4e71c5d` and `71b0518f` preserve active
+  colors on save or graphics rebuild, including a failed driver change
+  and pending inventory selection. Tests cover DX9, Direct3D 11 and
+  OpenGL. Gator checks the restored frame and 80 subsequent ticks.
+  `aab68eae` defers the first X3 write on matched native placements.
+  `3be11fd6` separates the Gator timed controller from ordinary effects.
+  Ten X2 and X3 recording checks cover palette state at the starting
+  point. Additional X2 opening checks cover Moth with both input sets
+  through update 257, Basic Movements and Gator Capsule through update 211.
+  These checks do not establish complete movie parity.
+- `28e0199a` checks the entire demo package for extra loose music files
+  and hidden caches. The package policy tests use disposable fixtures.
+  Actual downloadable release behavior still requires a separate check.
 
 ## Weapons, equipment and physics
 
