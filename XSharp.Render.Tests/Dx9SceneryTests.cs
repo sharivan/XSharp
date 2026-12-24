@@ -38,6 +38,8 @@ public sealed class Dx9SceneryTests
     private interface IResetProbe
     {
         void RecreateDevice();
+        Action BeforeInitialization { get; set; }
+        void RestartDriver();
         int ReadOverlay(int shade);
     }
 
@@ -53,6 +55,13 @@ public sealed class Dx9SceneryTests
         protected override XSharp.Engine.Sound.SoundChannel CreateSoundChannel(float volume = 1)
             => new XSharp.Engine.Sound.NAudioSoundChannel(volume) { Muted = true };
 
+        public Action BeforeInitialization { get; set; }
+        protected override void InitGraphicDevice()
+        {
+            BeforeInitialization?.Invoke();
+            base.InitGraphicDevice();
+        }
+        public void RestartDriver() => TryRestartGraphicsDevice(GraphicsDriver);
         public void RecreateDevice() => ResetDevice();
         public int ReadOverlay(int shade)
         {
@@ -75,6 +84,13 @@ public sealed class Dx9SceneryTests
         protected override XSharp.Engine.Sound.SoundChannel CreateSoundChannel(float volume = 1)
             => new XSharp.Engine.Sound.NAudioSoundChannel(volume) { Muted = true };
 
+        public Action BeforeInitialization { get; set; }
+        protected override void InitGraphicDevice()
+        {
+            BeforeInitialization?.Invoke();
+            base.InitGraphicDevice();
+        }
+        public void RestartDriver() => TryRestartGraphicsDevice(GraphicsDriver);
         public void RecreateDevice() => ResetDevice();
         public int ReadOverlay(int shade)
         {
@@ -258,6 +274,16 @@ public sealed class Dx9SceneryTests
     [InlineData("direct3d11")]
     [InlineData("opengl")]
     public void SceneryColorsSurviveDeviceRecreation(string driver)
+        => VerifyDeviceRecreation(driver, failFirstAttempt: false);
+
+    [HostTheory]
+    [InlineData("dx9")]
+    [InlineData("direct3d11")]
+    [InlineData("opengl")]
+    public void FirstFrameRetainsSceneryColorsAfterFailedDeviceInitialization(string driver)
+        => VerifyDeviceRecreation(driver, failFirstAttempt: true);
+
+    private static void VerifyDeviceRecreation(string driver, bool failFirstAttempt)
     {
         WithHost(driver, engine =>
         {
@@ -280,7 +306,20 @@ public sealed class Dx9SceneryTests
             engine.BackgroundPalette.SetColors(28, [back]);
             var frame = engine.FrameCounter;
             var player = engine.Player;
-            probe.RecreateDevice();
+            if (failFirstAttempt)
+            {
+                // Both backends retry the previous driver and then rethrow the original error.
+                var failure = new InvalidOperationException("Injected graphics initialization failure.");
+                int attempts = 0;
+                probe.BeforeInitialization = () =>
+                {
+                    if (++attempts == 1) throw failure;
+                };
+                Assert.Same(failure, Assert.Throws<InvalidOperationException>(probe.RestartDriver));
+                Assert.Equal(2, attempts);
+                probe.BeforeInitialization = null;
+            }
+            else probe.RecreateDevice();
             Assert.Equal(front, engine.ForegroundPalette.GetColor(251));
             Assert.Equal(back, engine.BackgroundPalette.GetColor(28));
             Assert.Equal(frame, engine.FrameCounter);

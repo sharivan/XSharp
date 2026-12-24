@@ -1229,10 +1229,14 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     protected abstract IJoystick CreateJoystick();
 
+    // A failed initialization retries with the previous driver. Keep the
+    // pre-reset colors until the whole rebuild succeeds, including that retry.
+    private LevelPaletteSnapshot pendingDevicePalettes;
+
     protected virtual void ResetDevice()
     {
         using var assetScope = BeginAssetPrecache();
-        var livePalettes = LevelPaletteSnapshot.Capture(this);
+        pendingDevicePalettes ??= LevelPaletteSnapshot.Capture(this);
         DisposeDevice();
         InitGraphicDevice();
 
@@ -1273,7 +1277,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             customLevel.ApplyGraphics(this);
             World.Tessellate();
         }
-        livePalettes?.Apply(this);
+        pendingDevicePalettes?.Apply(this);
         RecreateSceneryResources();
         foreach (var entity in Entities)
         {
@@ -1287,6 +1291,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         PrecacheHUDLayoutImages();
         PrepareHighwayLighting();
         if (clock.IsRunning) simulationClock.Reset();
+        pendingDevicePalettes = null;
     }
 
     public void SetCheckpoint(Checkpoint value, int objectTile = -1, int backgroundTile = -1, int palette = -1)
@@ -2983,6 +2988,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         scenerySources.Clear();
         hasSnowfall = false;
         LevelPalettePrograms = null;
+        pendingDevicePalettes = null;
         levelOutputSystem?.Reset();
         delayedConsoleInputs.Clear();
         LevelAssetsPrecached = false;
@@ -3259,6 +3265,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         DisposeResource(ForegroundPalette);
         DisposeResource(BackgroundPalette);
+        ForegroundPalette = BackgroundPalette = null;
 
         DisposeResource(infoFont);
         DisposeDialogueResources();
