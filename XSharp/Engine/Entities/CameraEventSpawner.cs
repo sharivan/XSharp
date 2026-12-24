@@ -170,13 +170,15 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
             entity.Origin = position;
             if (!entity.CanSpawnFromProximity())
                 continue;
-            if (Engine.UseOriginalObjectSlots && Engine.CurrentGame == Content.OriginalGame.X1 && Engine.CurrentLevel == 0 &&
+            if (Engine.UseOriginalObjectSlots && Engine.CurrentGame == Content.OriginalGame.X1 &&
                 entity is Triggers.CameraLockTrigger { X1RegionIndex: not null } or Triggers.ChangeDynamicPropertyTrigger
-                    or Triggers.CheckpointTriggerOnce { Activation: not Triggers.CheckpointActivation.Touch })
+                    or Triggers.PlayerCrossingTrigger or Triggers.CheckpointTriggerOnce { Activation: not Triggers.CheckpointActivation.Touch })
             {
-                // $00 locks, $0B checkpoints and $15..1A splitters share
-                // the first free controller without inheriting actor subpixels.
-                if (!IntroEventSlots(Engine).TryReserveUntilDeath(entity, out var slot)) continue;
+                // X1 type 2 uses the same 16 controllers for crossings,
+                // locks and palette changes. Only the highway preloads a light.
+                var events = Engine.CurrentLevel == 0 ? IntroEventSlots(Engine)
+                    : SnesObjectPoolController.GetOrCreate(Engine, 0x1D08, 16, 16, Content.OriginalGame.X1);
+                if (!events.TryReserveUntilDeath(entity, out var slot)) continue;
                 entity.CameraEventSlotAddress = slot.Address;
             }
             else if (Engine.UseOriginalObjectSlots &&
