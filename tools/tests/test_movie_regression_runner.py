@@ -99,6 +99,35 @@ class MovieRegressionRunnerTests(unittest.TestCase):
                          for arg in phase.get("options", []) if arg.startswith(option)]
                 self.assertCountEqual(paths, [folder / (name + ".bk2") for name in movies])
 
+    def intro_captures(self, *folders, **settings):
+        video = self.root / "visual recording"
+        for folder in folders:
+            capture = video / folder
+            capture.mkdir(parents=True)
+            (capture / "metadata.json").touch()
+        phases = self.dispatch(XSHARP_TEST_X1_INTRO_CAPTURES=self.root,
+                               XSHARP_TEST_X1_INTRO_VIDEO=video, **settings)
+        return video, {p["name"]: p for p in phases if p["name"].startswith("intro-")}
+
+    def test_intro_captures_use_normal_frames_and_complete_step_pairs(self):
+        video, phases = self.intro_captures("0/normal", "1/normal", "1/stepped")
+        for name, locations in (("intro-bee-presentation", ("0/normal", "1/normal")),
+                                ("intro-frame-advance", ("1/normal", "1/stepped"))):
+            self.assertNotIn("skipped", phases[name])
+            self.assertEqual([Path(s) for s in phases[name]["options"][1:3]], [video / d for d in locations])
+
+    def test_intro_captures_do_not_replace_missing_normal_frames_with_stepped_frames(self):
+        _, phases = self.intro_captures("0/normal", "1/stepped")
+        self.assertTrue(phases["intro-bee-presentation"]["skipped"])
+        self.assertTrue(phases["intro-frame-advance"]["skipped"])
+
+    def test_intro_captures_keep_explicit_overrides(self):
+        bee, step = self.root / "bee", self.root / "other"
+        _, phases = self.intro_captures("0/normal", "1/normal", "1/stepped",
+                                        XSHARP_TEST_X1_BEE_PRESENTATION=bee, XSHARP_TEST_X1_FRAME_ADVANCE=step)
+        self.assertEqual([Path(s) for s in phases["intro-bee-presentation"]["options"][1:3]], [bee / "0", bee / "1"])
+        self.assertEqual([Path(s) for s in phases["intro-frame-advance"]["options"][1:3]], [step / "normal", step / "stepped"])
+
     def test_default_bizhawk_movies_reach_managed_tests_and_all_routes(self):
         self.movies(self.default, X2_OPENING + X2_PALETTE + X3_MOVIES)
         self.check_routes(self.dispatch(), self.default, self.default)

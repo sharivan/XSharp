@@ -181,6 +181,12 @@ A missing external fixture is reported as skipped. A different pixel
 receipt fails the phase. This partial comparison does not qualify either
 movie for the verified registry.
 
+The runner also recognizes the paired capture tree used by the render tests.
+Set `XSHARP_TEST_X1_INTRO_VIDEO` to its root. The presentation audit uses
+`0/normal` and `1/normal`, while the frame-advance comparison uses
+`1/normal` and `1/stepped`. A dedicated path overrides the corresponding
+pair. Missing normal-speed captures never fall back to stepped images.
+
 Set `XSHARP_TEST_X1_FRAME_ADVANCE` to the parent of the `normal` and
 `stepped` directories from the [second Bee Blader capture experiment](../parity/x1-intro/README.md#frame-advance-and-visual-references).
 This independent offline check compares all 704 images, frame traces and

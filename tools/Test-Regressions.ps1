@@ -679,25 +679,43 @@ try {
     else {
         $results.Add([pscustomobject]@{ name = 'intro-partial'; skipped = $true; reason = 'XSHARP_TEST_X1_INTRO_CAPTURES not configured' })
     }
-    if ($env:XSHARP_TEST_X1_BEE_PRESENTATION -and $env:XSHARP_TEST_X1_INTRO_CAPTURES) {
+    # Render tests can already use the paired normal/stepped capture tree.
+    # Use its normal video for the presentation audit and both runs for the
+    # independent frame-advance check. Dedicated capture paths take priority.
+    $video = $env:XSHARP_TEST_X1_INTRO_VIDEO
+    $frameAdvance = $env:XSHARP_TEST_X1_FRAME_ADVANCE
+    $beeFirst = $beeSecond = $null
+    if ($env:XSHARP_TEST_X1_BEE_PRESENTATION) {
+        $beeFirst = Join-Path $env:XSHARP_TEST_X1_BEE_PRESENTATION '0'
+        $beeSecond = Join-Path $env:XSHARP_TEST_X1_BEE_PRESENTATION '1'
+    }
+    elseif ($video -and (Test-Path -LiteralPath (Join-Path $video '0/normal/metadata.json') -PathType Leaf) -and
+            (Test-Path -LiteralPath (Join-Path $video '1/normal/metadata.json') -PathType Leaf)) {
+        $beeFirst = Join-Path $video '0/normal'
+        $beeSecond = Join-Path $video '1/normal'
+    }
+    if (!$frameAdvance -and $video -and (Test-Path -LiteralPath (Join-Path $video '1/normal/metadata.json') -PathType Leaf) -and
+            (Test-Path -LiteralPath (Join-Path $video '1/stepped/metadata.json') -PathType Leaf)) {
+        $frameAdvance = Join-Path $video '1'
+    }
+    if ($beeFirst -and $env:XSHARP_TEST_X1_INTRO_CAPTURES) {
         Invoke-RegressionPhase 'intro-bee-presentation' 'python' @(
             'tools/parity/audit_x1_bee_presentation.py',
-            (Join-Path $env:XSHARP_TEST_X1_BEE_PRESENTATION '0'),
-            (Join-Path $env:XSHARP_TEST_X1_BEE_PRESENTATION '1'),
+            $beeFirst, $beeSecond,
             (Join-Path $output 'intro'), '--check', 'docs/parity/x1-intro/bee-presentation.json')
     }
     else {
-        $results.Add([pscustomobject]@{ name = 'intro-bee-presentation'; skipped = $true; reason = 'Requires XSHARP_TEST_X1_BEE_PRESENTATION and XSHARP_TEST_X1_INTRO_CAPTURES' })
+        $results.Add([pscustomobject]@{ name = 'intro-bee-presentation'; skipped = $true; reason = 'Requires Intro traces and both normal-speed Bee Blader captures' })
     }
-    if ($env:XSHARP_TEST_X1_FRAME_ADVANCE) {
+    if ($frameAdvance) {
         Invoke-RegressionPhase 'intro-frame-advance' 'python' @(
             'tools/parity/compare_frame_advance.py',
-            (Join-Path $env:XSHARP_TEST_X1_FRAME_ADVANCE 'normal'),
-            (Join-Path $env:XSHARP_TEST_X1_FRAME_ADVANCE 'stepped'),
+            (Join-Path $frameAdvance 'normal'),
+            (Join-Path $frameAdvance 'stepped'),
             '--check', 'docs/parity/x1-intro/frame-advance.json')
     }
     else {
-        $results.Add([pscustomobject]@{ name = 'intro-frame-advance'; skipped = $true; reason = 'XSHARP_TEST_X1_FRAME_ADVANCE not configured' })
+        $results.Add([pscustomobject]@{ name = 'intro-frame-advance'; skipped = $true; reason = 'Requires the normal and stepped captures for Intro clip 1' })
     }
     $iceless = Join-Path $movies 'Iceless.bk2'
     if (Test-Path -LiteralPath $iceless -PathType Leaf) {
