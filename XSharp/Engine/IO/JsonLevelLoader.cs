@@ -329,17 +329,42 @@ internal sealed class JsonLevelLoader
         snapshotAtlases = sets;
     }
 
+    // Level selection can change while the current terrain is still live.
+    // Keep only references to the affected foreground maps. Both variants
+    // use the same IDs, so restoring placed cells cannot recover collision.
+    internal const string TerrainVariantExtension = "xsharp-terrain-variant:v1";
+    private readonly List<Map> lavaMaps = [];
+
+    internal string TerrainVariant => lavaMaps.Count == 0 ? null :
+        lavaMaps[0].CollisionData == CollisionData.SOLID ? "frozen-lava" : "lava";
+
+    internal void RestoreTerrainVariant(BaseEngine engine, string variant)
+    {
+        if (lavaMaps.Count == 0 && variant == null)
+            return;
+        var collision = variant switch
+        {
+            // Older saves have only the restored session inventory.
+            null => engine.HasStageWeapon(BaseEngine.ShotgunIceWeaponId) ? CollisionData.SOLID : CollisionData.LAVA,
+            "frozen-lava" when lavaMaps.Count != 0 => CollisionData.SOLID,
+            "lava" when lavaMaps.Count != 0 => CollisionData.LAVA,
+            _ => throw new System.IO.InvalidDataException("Invalid terrain variant for the loaded level.")
+        };
+        foreach (var map in lavaMaps)
+            map.CollisionData = collision;
+    }
+
     internal void ApplyGeometry(BaseEngine engine)
     {
         PrepareSnapshotAtlases();
+        lavaMaps.Clear();
         engine.World.ClearDecorativeLayers();
         foreach (var definition in package.Entries["layouts/layouts.json"].EnumerateArray())
         {
             string name = definition.GetProperty("name").GetString();
             bool background = name == "BackgroundLayout";
             // X1 $84:9430, $84:9581 and $84:98A1 route frozen lava to the solid handlers.
-            bool frozenLava = name == "ForegroundLayout" && Game == Content.OriginalGame.X1 && Stage == 4 &&
-                engine.HasStageWeapon("shotgun_ice");
+            bool hasLavaVariant = name == "ForegroundLayout" && Game == Content.OriginalGame.X1 && Stage == 4;
             Layout layout;
             if (name == "ForegroundLayout") layout = engine.World.ForegroundLayout;
             else if (background) layout = engine.World.BackgroundLayout;
@@ -372,7 +397,9 @@ internal sealed class JsonLevelLoader
                 foreach (var source in tilemap.GetProperty("maps").EnumerateArray())
                 {
                     var collision = (CollisionData) source.GetProperty("collision").GetByte();
-                    var map = layout.AddMap(frozenLava && collision == CollisionData.LAVA ? CollisionData.SOLID : collision);
+                    var map = layout.AddMap(collision);
+                    if (hasLavaVariant && collision == CollisionData.LAVA)
+                        lavaMaps.Add(map);
                     var cells = source.GetProperty("cells");
                     for (int row = 0; row < SIDE_TILES_PER_MAP; row++)
                         for (int col = 0; col < SIDE_TILES_PER_MAP; col++)
@@ -432,7 +459,9 @@ internal sealed class JsonLevelLoader
                     layout.SetScene(new Vector(col * SCENE_SIZE, row * SCENE_SIZE), scene);
                 }
         }
+        RestoreTerrainVariant(engine, null);
     }
+
     // Prepare once per distinct snapshot, even when dozens of selector triples alias it.
     // Device resets rebuild the palette bindings and upload the currently selected state.
     internal void ApplyGraphics(BaseEngine engine)

@@ -3,6 +3,7 @@ using Moq.Protected;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using XSharp.Engine;
+using XSharp.Engine.Collision;
 using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.IO;
@@ -101,6 +102,42 @@ public class LevelReaderTests : IDisposable
         Assert.Throws<ArgumentOutOfRangeException>(() => engine.Object.ResolveLevelMap(tilemap, -1));
         Assert.Throws<ArgumentOutOfRangeException>(() => engine.Object.ResolveLevelMap(tilemap, 1));
         Assert.Throws<ArgumentOutOfRangeException>(() => engine.Object.ResolveLevelMap("missing", 0));
+    }
+
+    [Fact]
+    public void LavaCollisionRestoresTheLoadedVariantAndFallsBackToInventoryForLegacySaves()
+    {
+        var file = ImportedResourceLevels().Select(row => (string)row[0])
+            .Single(path => path.EndsWith(Path.Combine("X1", "04.xlevel")));
+        var loader = new JsonLevelLoader(LevelPackage.Read(file));
+        var host = engine.Object;
+        var manager = new LevelTestGameManager(new LevelDefinition("stage", () => new MemoryStream()));
+        typeof(BaseEngine).GetProperty("GameManager")!.SetValue(host, manager);
+        loader.ApplyGeometry(host);
+        var layout = host.World.ForegroundLayout;
+        var terrain = new List<(Map Map, CollisionData Original)>();
+        for (int i = 0; layout.GetMapByID(i) is { } map; i++)
+            terrain.Add((map, map.CollisionData));
+        Assert.Contains(terrain, entry => entry.Original == CollisionData.LAVA);
+
+        var hot = loader.TerrainVariant;
+        manager.Context.WeaponEnergy[BaseEngine.ShotgunIceWeaponId] = 0;
+        Assert.Equal(hot, loader.TerrainVariant);
+        loader.RestoreTerrainVariant(host, null);
+        var frozen = loader.TerrainVariant;
+        Assert.NotEqual(hot, frozen);
+        Assert.All(terrain, entry => Assert.Equal(entry.Original == CollisionData.LAVA
+            ? CollisionData.SOLID : entry.Original, entry.Map.CollisionData));
+        loader.RestoreTerrainVariant(host, hot);
+        Assert.All(terrain, entry => Assert.Equal(entry.Original, entry.Map.CollisionData));
+
+        manager.Context.WeaponEnergy.Remove(BaseEngine.ShotgunIceWeaponId);
+        loader.RestoreTerrainVariant(host, frozen);
+        Assert.Equal(frozen, loader.TerrainVariant);
+        Assert.Throws<InvalidDataException>(() => loader.RestoreTerrainVariant(host, "unknown"));
+        Assert.Equal(frozen, loader.TerrainVariant);
+        loader.RestoreTerrainVariant(host, null);
+        Assert.All(terrain, entry => Assert.Equal(entry.Original, entry.Map.CollisionData));
     }
 
     [Theory]

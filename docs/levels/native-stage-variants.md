@@ -39,6 +39,15 @@ restores the save and reloads the checkpoint. It checks the session,
 stage, all foreground maps and resource selectors, including palette 1
 for Volt Kurageil and palette 0 for Vile Mk-II.
 
+Flame Mammoth has nine foreground map definitions that use the same
+IDs for lethal and frozen lava. A save records the active collision in
+the optional `xsharp-terrain-variant:v1` extension. Changing Shotgun Ice
+before saving leaves the current floor intact. Reloading the checkpoint
+then selects the floor for the restored inventory. Older saves have no
+separate floor record, so their restored inventory selects the collision.
+The stage smoke checks both states with and without a pending change,
+including the palette, layout and absence or presence of all eight pillars.
+
 ## USA ROM logic
 
 | Stage | Source | Observable change |

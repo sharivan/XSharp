@@ -4262,6 +4262,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         string consoleState = null, outputState = null, pauseMenuState = null, armorRuntimeState = null, busterRuntimeState = null, busterTrailState = null, techniqueRuntimeState = null, chargeAudioState = null, godRecoveryState = null;
         string transferState = null, ambientAudioState = null;
         LevelPaletteSnapshot savedPalettes = null;
+        string terrainVariant = null;
         int restoredSceneBrightness = 15;
         while (reader.BaseStream.CanSeek && reader.BaseStream.Position < reader.BaseStream.Length)
         {
@@ -4288,6 +4289,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 busterTrailState = payload;
             else if (extension == LevelPaletteSnapshot.Extension)
                 savedPalettes = LevelPaletteSnapshot.Read(payload);
+            else if (extension == JsonLevelLoader.TerrainVariantExtension && terrainVariant == null && customLevel != null)
+                terrainVariant = payload;
             else if (extension == "xsharp-outputs:v1")
                 outputState = payload;
             else if (extension is "xsharp-pause-menu:v1" or "xsharp-pause-menu:v2" or "xsharp-pause-menu:v3" or "xsharp-pause-menu:v4" or "xsharp-pause-menu:v5" or "xsharp-pause-menu:v6" or "xsharp-pause-menu:v7" or "xsharp-pause-menu:v8")
@@ -4299,6 +4302,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 throw new InvalidDataException("Unknown save-state extension.");
         }
 
+        customLevel?.RestoreTerrainVariant(this, terrainVariant);
         serializer.Resolve();
         foreach (var listener in Entities.OfType<IEntitySnapshotListener>())
             listener.OnSnapshotRestored();
@@ -4588,6 +4592,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             serializer.WriteString("xsharp-scene-brightness:v1", false);
             serializer.WriteString(SceneBrightness.ToString(System.Globalization.CultureInfo.InvariantCulture), false);
+        }
+        if (customLevel?.TerrainVariant is { } terrainVariant)
+        {
+            serializer.WriteString(JsonLevelLoader.TerrainVariantExtension, false);
+            serializer.WriteString(terrainVariant, false);
         }
         if (LevelPaletteSnapshot.Capture(this) is { } savedPalettes)
         {

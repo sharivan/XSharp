@@ -1,4 +1,5 @@
 using XSharp.Engine;
+using XSharp.Engine.Collision;
 using XSharp.Engine.Levels;
 
 // Exercise the real registration and startup order, including empty ammo.
@@ -23,6 +24,17 @@ internal static class StageVariantSmoke
                 for (int x = 0; x < layout.MapColCount; x++)
                     ids[y * layout.MapColCount + x] = layout.GetMapFrom((x * 16, y * 16))?.ID ?? 0;
             return ids;
+        }
+
+        void RestoreAfter(Action changeSession)
+        {
+            using var snapshot = new MemoryStream();
+            using (var writer = new BinaryWriter(snapshot, System.Text.Encoding.UTF8, true))
+                engine.Serialize(writer);
+            changeSession();
+            snapshot.Position = 0;
+            using var reader = new BinaryReader(snapshot);
+            engine.Deserialize(reader);
         }
 
         foreach (var (stage, id, variant, count) in new[]
@@ -70,16 +82,12 @@ internal static class StageVariantSmoke
             var savedLayout = Read(11, StageVariant.Automatic, checkpoint);
             CheckRoute(vileDestroyed, "before save");
             var savedResources = engine.CurrentResourceState;
-            using var snapshot = new MemoryStream();
-            using (var writer = new BinaryWriter(snapshot, System.Text.Encoding.UTF8, true))
-                engine.Serialize(writer);
-
-            engine.GameManager.Context.VileDestroyed = !vileDestroyed;
-            Read(11, StageVariant.Automatic, checkpoint);
-            CheckRoute(!vileDestroyed, "before restore");
-            snapshot.Position = 0;
-            using (var reader = new BinaryReader(snapshot))
-                engine.Deserialize(reader);
+            RestoreAfter(() =>
+            {
+                engine.GameManager.Context.VileDestroyed = !vileDestroyed;
+                Read(11, StageVariant.Automatic, checkpoint);
+                CheckRoute(!vileDestroyed, "before restore");
+            });
             CheckRestored("after restore");
             engine.ReloadLevel();
             CheckRestored("after checkpoint reload");
@@ -105,6 +113,68 @@ internal static class StageVariantSmoke
             }
         }
         Console.WriteLine($"Doppler II: {replacements} substitutions, both outcomes, overrides and automatic snapshot routes verified.");
+
+        // Cell IDs alone cannot distinguish solid and lethal versions of the same lava maps.
+        const string ice = BaseEngine.ShotgunIceWeaponId;
+        var mammoth = LevelDefinition.FromFile(Path.Combine(root, "..", "X1", "04.xlevel"));
+        SetIce(false);
+        engine.LoadLevel(mammoth);
+        var lavaMaps = new List<int>();
+        for (int id = 0; engine.World.ForegroundLayout.GetMapByID(id) is { } map; id++)
+            if (map.CollisionData == CollisionData.LAVA) lavaMaps.Add(id);
+        var normal = (Layout: CaptureLayout(), Palette: engine.ForegroundPalette.Name);
+        SetIce(true);
+        engine.LoadLevel(mammoth);
+        var frozen = (Layout: CaptureLayout(), Palette: engine.ForegroundPalette.Name);
+        if (lavaMaps.Count == 0 || normal.Palette == frozen.Palette || normal.Layout.SequenceEqual(frozen.Layout))
+            throw new InvalidOperationException("Expected distinct Flame Mammoth variants and at least one lava map.");
+
+        foreach (bool pending in new[] { false, true })
+        foreach (bool startFrozen in new[] { true, false })
+        {
+            SetIce(startFrozen);
+            engine.LoadLevel(mammoth);
+            // Grant or remove the weapon after loading. The existing map remains
+            // in use until the next checkpoint reload follows the new inventory.
+            bool savedIce = pending ? !startFrozen : startFrozen;
+            if (pending) SetIce(savedIce);
+            CheckMammoth(startFrozen, savedIce, "before save");
+            RestoreAfter(() =>
+            {
+                SetIce(!startFrozen);
+                engine.LoadLevel(mammoth);
+                CheckMammoth(!startFrozen, !startFrozen, "before restore");
+            });
+            CheckMammoth(startFrozen, savedIce, "after restore");
+            engine.ReloadLevel();
+            CheckMammoth(savedIce, savedIce, "after checkpoint reload");
+        }
+        Console.WriteLine($"Flame Mammoth: {lavaMaps.Count} lava maps, both automatic routes and pending inventory changes verified.");
         return 0;
+
+        void SetIce(bool owned)
+        {
+            var inventory = engine.GameManager.Context.WeaponEnergy;
+            if (!owned) inventory.Remove(ice);
+            else if ((!inventory.ContainsKey(ice) && !engine.TryUnlockWeapon(ice)) || !engine.TrySetWeaponEnergy(ice, 0))
+                throw new InvalidOperationException("Could not acquire Shotgun Ice with empty ammo.");
+        }
+
+        void CheckMammoth(bool isFrozen, bool ownsIce, string phase)
+        {
+            var expected = isFrozen ? frozen : normal;
+            var collision = isFrozen ? CollisionData.SOLID : CollisionData.LAVA;
+            foreach (int id in lavaMaps)
+            {
+                var actual = engine.World.ForegroundLayout.GetMapByID(id)?.CollisionData;
+                if (actual != collision)
+                    throw new InvalidOperationException($"Flame Mammoth {phase} with Shotgun Ice owned={ownsIce} expected map {id} to be {collision}, got {actual}.");
+            }
+            if (engine.CurrentStage != 4 || engine.CurrentStageVariant != StageVariant.Automatic ||
+                engine.GameManager.Context.WeaponEnergy.ContainsKey(ice) != ownsIce || engine.GetWeaponEnergy(ice) != 0 ||
+                engine.Entities.OfType<XSharp.Enemies.X1.FlamePillar>().Count() != (isFrozen ? 0 : 8) ||
+                engine.ForegroundPalette.Name != expected.Palette || !expected.Layout.SequenceEqual(CaptureLayout()))
+                throw new InvalidOperationException($"Flame Mammoth {phase} lost its automatic variant, inventory, pillars, palette or layout (frozen={isFrozen}, owned={ownsIce}).");
+        }
     }
 }
