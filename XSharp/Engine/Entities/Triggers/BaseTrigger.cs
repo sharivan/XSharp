@@ -230,7 +230,8 @@ public abstract class BaseTrigger : Entity, IEnableDisable
         if (first) occupancyGeneration++;
         uint generation = occupancyGeneration;
         base.OnStartTouch(entity);
-        if (first && generation == occupancyGeneration && Enabled && !MarkedToRemove && !entity.MarkedToRemove && touchingEntities.Contains(entity))
+        if (first && generation == occupancyGeneration && Enabled && !MarkedToRemove && !entity.MarkedToRemove &&
+            IsCurrentTriggerPair(entity) && touchingEntities.Contains(entity))
             OnStartTouchAll?.Invoke(this, entity);
     }
 
@@ -241,10 +242,14 @@ public abstract class BaseTrigger : Entity, IEnableDisable
         if (RepeatWhileTouching && CanContinueTrigger(entity, requireContact: true)) TryTrigger(entity);
     }
 
+    // A callback can reload the map or restore a snapshot. The same slot
+    // indices and contact flags can then refer to entirely new instances.
+    protected bool IsCurrentTriggerPair(Entity actor) => Factory.IsCurrent(this) && Factory.IsCurrent(actor);
+
     // A synchronous callback may end the contact and immediately enable the
     // volume again. A new simulated entry cannot resume a physical action.
     protected bool CanContinueTrigger(Entity actor, bool requireContact) =>
-        Enabled && !MarkedToRemove && !actor.MarkedToRemove &&
+        Enabled && !MarkedToRemove && !actor.MarkedToRemove && IsCurrentTriggerPair(actor) &&
         (!requireContact || IsTouching(actor) && !IsSimulatedContact(actor));
 
     protected bool CanAffectGameplay(Entity actor) =>

@@ -67,7 +67,7 @@ public class SplitterTrigger : BaseTrigger
     // immediately re-enables this line, the next entry needs its own baseline.
     protected bool IsCurrentCrossing(Entity target, SplitterTriggerDirection side) =>
         !MarkedToRemove && !target.MarkedToRemove && observedSides.TryGetValue(target.Index, out var current) &&
-        current == side && Engine.EntityLayout(this) == Engine.EntityLayout(target);
+        current == side && IsCurrentTriggerPair(target) && Engine.EntityLayout(this) == Engine.EntityLayout(target);
 
     private SplitterTriggerDirection SideOf(Entity target)
     {

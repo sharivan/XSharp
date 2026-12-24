@@ -1,5 +1,8 @@
+using Moq;
+using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Triggers;
+using XSharp.Engine.IO;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
 
@@ -48,6 +51,61 @@ public partial class CommonEnemyIntegrationTests
         StepVolume(field, player);
         Assert.Equal(duringApply ? 1 : 0, applications);
         Assert.Equal(0, engine.CameraConstraintsBox.Left.Floor());
+    }
+
+    private void RewindDuringTrigger<T>(T field, Player player, Action<TriggerEvent> subscribe, int x) where T : BaseTrigger
+    {
+        int fieldIndex = field.Index, playerIndex = player.Index;
+        using var state = new MemoryStream();
+        using (var writer = new EngineBinarySerializer(state)) engine.Entities.Serialize(writer);
+        subscribe((source, actor) =>
+        {
+            Assert.Same(field, source);
+            Assert.Same(player, actor);
+            using var copy = new MemoryStream(state.ToArray());
+            using var reader = new EngineBinarySerializer(copy);
+            engine.Entities.Deserialize(reader);
+            reader.Resolve();
+        });
+        StepVolume(field, player, x);
+        Assert.NotSame(field, Assert.IsType<T>(engine.Entities[fieldIndex]));
+        Assert.NotSame(player, Assert.IsType<Player>(engine.Entities[playerIndex]));
+        Assert.Same(engine.Player, engine.Entities[playerIndex]);
+    }
+
+    [Fact]
+    public void CameraTriggerRewoundDuringApplyLimitsCannotWriteOldBounds()
+    {
+        PrepareEventSpawning();
+        var player = Target();
+        player.CheckTouchingEntities = true;
+        var field = SpawnTestController<CameraLockTrigger>();
+        field.Origin = (100, 90);
+        field.Hitbox = new Box(65, 55, 70, 70);
+        field.UpdatePartition(true);
+        Set("cameraConstraints", new List<Vector>());
+        field.MinimumX = 32;
+        engine.CameraConstraintsBox = new Box(0, 0, 1024, 1024);
+        RewindDuringTrigger(field, player, handler => field.ApplyLimitsEvent += handler, 90);
+        Assert.Equal(0, engine.CameraConstraintsBox.Left.Floor());
+    }
+
+    [Fact]
+    public void StreamedSplitterRewoundDuringForwardCannotWriteOldPalette()
+    {
+        PrepareCheckpointTrigger(null, 0);
+        var rom = new Mock<IRomLevelRuntime>();
+        Set("mmx", rom.Object);
+        var player = engine.Player;
+        var line = SpawnTestController<ChangeDynamicPropertyTrigger>();
+        line.Origin = (100, 90);
+        line.SpawnOnNear = true;
+        line.KillOnOffscreen = false;
+        line.Property = DynamicProperty.PALETTE;
+        line.Forward = 1;
+        StepVolume(line, player, 95);
+        RewindDuringTrigger(line, player, handler => line.OnForward += handler, 105);
+        rom.Verify(r => r.SetLevel(It.IsAny<ushort>(), It.IsAny<ushort>(), It.IsAny<int>(), It.IsAny<int>(), 1), Times.Never());
     }
 
     [Theory]

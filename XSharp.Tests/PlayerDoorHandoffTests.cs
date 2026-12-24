@@ -172,7 +172,8 @@ public sealed partial class LadderGapPhysicsTests
         var entry = new Vector(FixedSingle.FromSubpixels(376), 0);
         player.Direction = Direction.RIGHT;
         var door = PrepareRoomCrossing(OriginalGame.X3, player, entry, 255);
-        var region = new RoomLock { MinimumX = 32 };
+        var region = engine.Entities.Create<RoomLock>().Target;
+        region.MinimumX = 32;
         int applied = 0;
         region.ApplyLimitsEvent += (_, _) => applied++;
         player.BeginDoorLanding();
