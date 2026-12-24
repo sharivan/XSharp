@@ -312,6 +312,41 @@ public partial class LadderGapPhysicsTests
         Assert.Single(JsonNode.Parse(io.Capture())!["Warnings"]!.AsArray());
     }
 
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(2)]
+    public void IsolatedRuntimeActionsRetireWithoutLosingHealthySiblingsAcrossRestore(int limit)
+    {
+        var source = OutputEntity<LogicalTimer>("source");
+        var sink = OutputEntity<LogicalTimer>("sink");
+        var io = engine.EntityOutputs;
+        Assert.True(io.AddOutput(source, "OnUser1 sink:Increment:3:0:-1"));
+        var healthy = Assert.Single(io.Connections);
+        var invalid = new string('a', 2048) + "*";
+
+        for (int pass = 1; pass <= 2; pass++)
+        {
+            Assert.True(io.AddOutput(source, $"OnUser1 {invalid}:Increment:9:0:{limit}"));
+            source.FireUser1();
+            io.Drain();
+            Assert.Equal(3 * pass, sink.TickCounter);
+            Assert.Equal(0, io.PendingCount);
+
+            if (pass == 1)
+                io.Restore(io.Capture());
+            else
+                io.Bind();
+
+            Assert.Equal(healthy.Id, Assert.Single(io.Connections).Id);
+            Assert.Equal(0, io.IsolatedCount);
+            Assert.Single(JsonNode.Parse(io.Capture())!["Warnings"]!.AsArray());
+        }
+
+        source.FireUser1();
+        io.Drain();
+        Assert.Equal(9, sink.TickCounter);
+    }
+
     [Fact]
     public void AddOutputKeyValuesUseDeclaredPropertiesAndNativeTwoDimensionalPosition()
     {

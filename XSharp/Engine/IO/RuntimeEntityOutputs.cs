@@ -85,12 +85,7 @@ public sealed partial class EntityOutputSystem
             if (!double.IsFinite(delay) || delay is < 0 or > 86400 || count < -1)
                 throw new InvalidDataException("Invalid AddOutput delay or fire count.");
             var connection = new LevelOutputConnection(Guid.NewGuid(), "#" + owner.Index, name, target, input, Field(2), delay, MaxFireCount: count);
-            // Source prepends actions. Rebuild only generated handlers for this
-            // owner's output so multicast order agrees with the action list.
-            foreach (var key in subscriptions.Keys.Where(key => ReferenceEquals(key.Item2, owner) && subscriptions[key].Event == output).ToArray())
-            {
-                var old = subscriptions[key]; old.Event.RemoveEventHandler(old.Source, old.Handler); subscriptions.Remove(key);
-            }
+            // Bind keeps CLR handlers in action order, including prepended actions.
             connections.Insert(0, connection);
             connectionsById.Add(connection.Id, connection);
             runtimeOwners.Add(connection.Id, token);
@@ -108,8 +103,10 @@ public sealed partial class EntityOutputSystem
     {
         if (runtimeOwners.Count == 0) return;
         var queued = pending.Select(call => call.Connection).ToHashSet();
+        // Isolation permanently disconnects this action, even with fires left.
+        // Its diagnostic belongs to the owner and route, not the retired ID.
         foreach (var id in runtimeOwners.Where(p => !queued.Contains(p.Key) &&
-            (Resolve(p.Value) == null || connectionsById.GetValueOrDefault(p.Key) is { FireLimit: >= 0 } connection &&
+            (isolated.Contains(p.Key) || Resolve(p.Value) == null || connectionsById.GetValueOrDefault(p.Key) is { FireLimit: >= 0 } connection &&
                 fireCounts.GetValueOrDefault((p.Key, p.Value)) >= connection.FireLimit)).Select(p => p.Key).ToArray())
         {
             connectionsById.Remove(id);

@@ -34,7 +34,7 @@ public sealed partial class EntityOutputSystem
         AuthoredIdentity[] Authored = null, PropertyLink[] Links = null, Guid[] Isolated = null, string[] ManualFaults = null,
         FireState[] FireCounts = null, string[] Warnings = null, RuntimeOwner[] RuntimeOwners = null,
         Dictionary<string, GlobalEntry> Globals = null, MapLoadReason LoadReason = MapLoadReason.NewGame);
-    private sealed record Subscription(Entity Source, EventInfo Event, Delegate Handler);
+    private sealed record Subscription(Entity Source, EventInfo Event, Delegate Handler, OutputBridge Bridge);
     private sealed class SubscriptionComparer : IEqualityComparer<(Guid, Entity)>
     {
         public bool Equals((Guid, Entity) x, (Guid, Entity) y)
@@ -64,6 +64,7 @@ public sealed partial class EntityOutputSystem
     private readonly HashSet<Guid> legacyConsumed = [];
     private readonly Dictionary<(Guid Connection, string Source), int> fireCounts = [];
     private readonly Dictionary<(Guid, Entity), Subscription> subscriptions = new(new SubscriptionComparer());
+    private bool changingHandlers;
     private readonly Dictionary<Guid, Entity> authored = [];
     private readonly Dictionary<Entity, string> identities = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<string, Entity> entitiesByToken = new(StringComparer.Ordinal);
@@ -123,9 +124,28 @@ public sealed partial class EntityOutputSystem
 
     public void Unbind()
     {
-        foreach (var item in subscriptions.Values)
+        foreach (var key in subscriptions.Keys.ToArray())
+            Detach(key);
+    }
+
+    private void Detach((Guid, Entity) key)
+    {
+        if (!subscriptions.Remove(key, out var item)) return;
+        // A custom remove accessor can reenter Bind or retain the delegate
+        // after throwing. Retire the bridge before invoking user code.
+        item.Bridge.Attached = false;
+        bool previous = changingHandlers;
+        changingHandlers = true;
+        try
+        {
             item.Event.RemoveEventHandler(item.Source, item.Handler);
-        subscriptions.Clear();
+        }
+        catch (Exception error)
+        {
+            string output = $"{item.Source.GetType().FullName}.{item.Event.Name}";
+            WarnOnce($"detach|{output}", $"Could not detach {output}: {error.GetBaseException().Message}");
+        }
+        finally { changingHandlers = previous; }
     }
 
     internal void ResetSession()
@@ -166,11 +186,7 @@ public sealed partial class EntityOutputSystem
             return;
         pending.RemoveWhere(p => p.Connection == id);
         foreach (var key in subscriptions.Keys.Where(k => k.Item1 == id).ToArray())
-        {
-            var item = subscriptions[key];
-            item.Event.RemoveEventHandler(item.Source, item.Handler);
-            subscriptions.Remove(key);
-        }
+            Detach(key);
         var connection = connectionsById.GetValueOrDefault(id);
         string message = $"Connection {id}: {connection?.Source}.{connection?.Output} -> {connection?.Target}.{connection?.Input} isolated: {reason}";
         if (runtimeOwners.TryGetValue(id, out string owner))
@@ -355,6 +371,7 @@ public sealed partial class EntityOutputSystem
 
     public void Bind()
     {
+        if (changingHandlers) return;
         if (connections.Count == 0 && subscriptions.Count == 0 && identities.Count == 0 &&
             authored.Count == 0 && propertyLinks.Count == 0)
             return;
@@ -387,11 +404,7 @@ public sealed partial class EntityOutputSystem
 
         foreach (var key in subscriptions.Keys.Where(k => !connectionsById.TryGetValue(k.Item1, out var connection) ||
             !MatchesSource(connection, k.Item2)).ToArray())
-        {
-            var item = subscriptions[key];
-            item.Event.RemoveEventHandler(item.Source, item.Handler);
-            subscriptions.Remove(key);
-        }
+            Detach(key);
         foreach (var entity in identities.Keys.Where(e => !Exists(e)).ToArray())
         {
             string token = identities[entity];
@@ -433,6 +446,11 @@ public sealed partial class EntityOutputSystem
             catch (Exception error) { engine.LogError(error.GetBaseException().Message, "Entity property link"); }
             propertyLinks.Remove(link);
         }
+        // New handlers append to the CLR event. When an earlier connection
+        // rejoins a group, move only later handlers on that same source/event
+        // behind it. Stable and first-time binding need no extra index.
+        bool hasRetained = subscriptions.Count != 0;
+        HashSet<(Entity Source, EventInfo Event)> appended = null;
         foreach (var connection in connections)
         {
             if (isolated.Contains(connection.Id))
@@ -451,16 +469,24 @@ public sealed partial class EntityOutputSystem
             {
                 if (isolated.Contains(connection.Id))
                     break;
-                if (subscriptions.ContainsKey((connection.Id, source)) ||
-                    rejectedSources.Contains((connection.Id, source.GetType())))
-                    continue;
+                var key = (connection.Id, source);
+                if (subscriptions.TryGetValue(key, out var existing))
+                {
+                    if (appended == null || !appended.Contains((source, existing.Event))) continue;
+                    Detach(key);
+                }
+                if (rejectedSources.Contains((connection.Id, source.GetType()))) continue;
                 try
                 {
                     var output = Output(source, connection.Output);
                     var bridge = new OutputBridge(this, connection.Id, source, ForwardsCaller(output));
                     var handler = bridge.Create(output.EventHandlerType);
-                    output.AddEventHandler(source, handler);
-                    subscriptions.Add((connection.Id, source), new(source, output, handler));
+                    changingHandlers = true;
+                    try { output.AddEventHandler(source, handler); }
+                    finally { changingHandlers = false; }
+                    subscriptions.Add(key, new(source, output, handler, bridge));
+                    bridge.Attached = true;
+                    if (hasRetained) (appended ??= []).Add((source, output));
                     Token(source);
                 }
                 catch (Exception error)
@@ -1093,8 +1119,11 @@ public sealed partial class EntityOutputSystem
 
     private sealed class OutputBridge(EntityOutputSystem owner, Guid connection, Entity source, bool forwardCaller = false) : ITransientEventTarget
     {
+        public bool Attached { get; set; }
+
         public void Emit(object value, Entity activator, bool explicitActivator, bool hasValue)
         {
+            if (!Attached) return;
             owner.Queue(connection, source, explicitActivator ? activator : owner.CurrentContext.Activator, value, hasValue, forwardCaller);
         }
 

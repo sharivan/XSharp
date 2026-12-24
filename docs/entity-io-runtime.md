@@ -40,6 +40,12 @@ These are isolated measurements and do not predict rendered frame rates.
 without a wall-clock threshold. `BindingGroupRechecksMembershipWithoutDuplicateHandlers`
 checks removal, re-entry and delivery counts for both kinds of selector.
 
+When a source rejoins overlapping selectors, actions on the same event retain
+their configured order. A rebind moves only later handlers for that source and
+event. An obsolete handler becomes inert before the engine calls the event's
+remove accessor. If a plugin retains that handler after an error, XSharp
+reports the failure once and prevents duplicate deliveries.
+
 ## Adding a connection
 
 `AddOutput` is a declared input on every entity:
@@ -87,7 +93,9 @@ saved with the existing I/O queue; generated event bridges are rebuilt after
 restoration. Exhausted actions retire after their queued deliveries complete.
 Removing their owner does not discard already queued deliveries; once those
 finish, unused runtime definitions retire too. Canceling an event does not
-replenish its finite count.
+replenish its finite count. An isolated runtime action also retires once
+its queue is empty, even if its count was unlimited. The diagnostic remains
+associated with the original owner and route across subsequent bindings.
 
 C# callers can use `entity.AddOutput(text)` or the owning
 `EntityOutputSystem.AddOutput(entity, text)`, whose result reports acceptance.

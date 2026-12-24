@@ -67,6 +67,104 @@ public partial class LadderGapPhysicsTests
     }
 
     [Theory]
+    [InlineData("source")]
+    [InlineData("s?ur*")]
+    public void RejoiningOverlappingSourceGroupsPreservesActionOrderAcrossRestore(string firstSelector)
+    {
+        var io = engine.EntityOutputs;
+        var source = OutputEntity<LogicalTimer>("source");
+        var counter = OutputEntity<MathCounter>("counter");
+        var values = new List<float>();
+        counter.OutValue += (_, value) => values.Add(value);
+        io.Configure([
+            new(Guid.NewGuid(), firstSelector, "OnUser1", "counter", "SetValue", "1"),
+            new(Guid.NewGuid(), "s*", "OnUser1", "counter", "SetValue", "2")
+        ]);
+        io.Bind();
+
+        float[] Deliver(Action emit)
+        {
+            values.Clear();
+            emit();
+            io.Drain();
+            return values.ToArray();
+        }
+
+        var expected = new[] { 1f, 2f };
+        Assert.Equal(expected, Deliver(source.FireUser1));
+        source.TargetName = "second";
+        io.Bind();
+        Assert.Equal(new[] { 2f }, Deliver(source.FireUser1));
+
+        source.TargetName = "source";
+        io.Bind();
+        io.Bind();
+        var rebound = Deliver(source.FireUser1);
+        float reboundValue = counter.Value;
+        Assert.Equal(expected, Deliver(() => io.EmitOutput(source, "OnUser1", null)));
+        io.Restore(io.Capture());
+        Assert.Equal(expected, Deliver(source.FireUser1));
+        Assert.Equal(2f, counter.Value);
+        Assert.Equal(expected, rebound);
+        Assert.Equal(2f, reboundValue);
+    }
+
+    public sealed class FailingOutputDetachProbe : LogicalEntity
+    {
+        private EntityEvent handlers;
+        public Action OnDetach { get; set; }
+
+        [Output]
+        public event EntityEvent Pulse
+        {
+            add => handlers += value;
+            remove
+            {
+                var callback = OnDetach;
+                OnDetach = null;
+                callback?.Invoke();
+                throw new InvalidOperationException("Cannot remove this handler.");
+            }
+        }
+
+        public void Fire() => handlers?.Invoke(this);
+    }
+
+    [Fact]
+    public void FailedOutputDetachCannotDuplicateReboundOrRestoredActions()
+    {
+        var io = engine.EntityOutputs;
+        var source = OutputEntity<FailingOutputDetachProbe>("second");
+        var counter = OutputEntity<MathCounter>("counter");
+        var values = new List<float>();
+        counter.OutValue += (_, value) => values.Add(value);
+        io.Configure([
+            new(Guid.NewGuid(), "source", "Pulse", "counter", "SetValue", "1"),
+            new(Guid.NewGuid(), "s*", "Pulse", "counter", "SetValue", "2")
+        ]);
+        io.Bind();
+        source.OnDetach = io.Bind;
+        source.TargetName = "source";
+        io.Bind();
+        source.Fire();
+        io.Drain();
+        Assert.Equal(new[] { 1f, 2f }, values);
+
+        io.Restore(io.Capture());
+        values.Clear();
+        source.Fire();
+        io.Drain();
+        Assert.Equal(new[] { 1f, 2f }, values);
+        source.TargetName = "second";
+        io.Bind();
+        values.Clear();
+        source.Fire();
+        io.Drain();
+        Assert.Equal(new[] { 2f }, values);
+        Assert.Single(JsonNode.Parse(io.Capture())!["Warnings"]!.AsArray());
+    }
+
+    [Theory]
     [InlineData("clock")]
     [InlineData("clo*k")]
     public void StableSourceGroupsStayWithinBindingAllocationBudget(string selector)
