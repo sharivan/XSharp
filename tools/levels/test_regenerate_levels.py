@@ -662,6 +662,7 @@ class RegenerationTests(unittest.TestCase):
             target.parent.mkdir(parents=True)
             target.write_bytes(b"existing")
             metadata = b'{"game":"X1","stageId":0,"id":"X1/00","music":{"file":"test.mp3"}}'
+            entries = {"level.json": metadata, "entities/entities.json": b"[]", "resources/index.json": b'[{"path":null}]'}
             def run(command):
                 if "--rom" not in command:
                     if "editable" in command:
@@ -669,13 +670,11 @@ class RegenerationTests(unittest.TestCase):
                         target.parent.mkdir(parents=True)
                         target.write_text("{}")
                     if "--project" in command:
-                        tool.write_package(command[command.index("--output") + 1],
-                                           {"level.json": metadata, "entities/entities.json": b"[]"})
+                        tool.write_package(command[command.index("--output") + 1], entries)
                     return
                 stage = int(command[command.index("--stage") + 1])
                 if stage == 1:
                     raise RuntimeError("Synthetic extraction failure")
-                entries = {"level.json": metadata, "entities/entities.json": b'[]'}
                 tool.write_package(command[command.index("--output") + 1], entries)
             with mock.patch.object(tool, "CONFIG", config), mock.patch.object(tool, "ROOT", root), mock.patch.object(tool, "run", side_effect=run), \
                  mock.patch("sys.argv", ["regenerate", "--rom-root", str(root), "--output", str(output), "--no-build"]):

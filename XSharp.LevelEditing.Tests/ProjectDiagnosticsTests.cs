@@ -18,6 +18,7 @@ public sealed class ProjectDiagnosticsTests : IDisposable
     public void SupportedDynamicPropertySpellingsRemainLosslessAndBuild(string property)
     {
         var document = New(); var trigger = Trigger(property); document.AddEntity(trigger);
+        Assert.DoesNotContain("resources/index.json", document.Assets.Keys);
         Assert.DoesNotContain(ProjectDiagnostics.Inspect(document), d => d.Severity == DiagnosticSeverity.Error);
         document.Build(Path.Combine(root, "Test.xlevel")); document.Save();
         Assert.Equal(property, ProjectStorage.Load(ProjectFile).Entities.Single().Properties["prop"]!.ToString());

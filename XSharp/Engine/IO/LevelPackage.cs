@@ -35,6 +35,28 @@ public sealed class LevelPackage
     public LevelResourceState DefaultResources => Entries.TryGetValue("level.json", out var level) ? LevelResourceState.Read(level) : default;
     public bool NativeControllersEnabled => !Entries.TryGetValue("level.json", out var metadata) || !metadata.TryGetProperty("nativeControllers", out var enabled) || enabled.GetBoolean();
     public IEnumerable<LevelResourceState> AvailableResourceStates => resourceIndex.Keys.Prepend(DefaultResources).Distinct();
+
+    internal void ValidateDynamicSelectors(Entities.Triggers.DynamicProperty property, int forward, int backward)
+    {
+        // A merged graphics snapshot inherits its route's resource index.
+        // A custom map can be sparse or have no resource selectors at all.
+        var root = ResourceRoot ?? this;
+        if (root.resourceIndex.Count == 0 && !root.Entries.ContainsKey("resources/index.json"))
+            return;
+
+        int Select(LevelResourceState state) => property switch
+        {
+            Entities.Triggers.DynamicProperty.OBJECT_TILE => state.ObjectTile,
+            Entities.Triggers.DynamicProperty.BACKGROUND_TILE => state.BackgroundTile,
+            Entities.Triggers.DynamicProperty.PALETTE => state.Palette,
+            _ => throw new InvalidDataException($"Unknown dynamic level property '{property}'.")
+        };
+
+        var initial = Select(root.DefaultResources);
+        bool HasValue(int value) => value == initial || root.resourceIndex.Keys.Any(state => Select(state) == value);
+        Require(HasValue(forward), $"Missing forward resource selector {property}={forward}.");
+        Require(HasValue(backward), $"Missing backward resource selector {property}={backward}.");
+    }
     /// <summary>Preflights entities, checkpoints and CPU map atlases for every playable event stream.
     /// Does not create an engine, open a ROM or allocate render/audio resources.</summary>
     public void ValidateForRuntime()

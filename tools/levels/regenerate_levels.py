@@ -8,7 +8,7 @@ from collections import Counter
 import hashlib
 import importlib.util
 import io
-from itertools import zip_longest
+from itertools import product, zip_longest
 import json
 import os
 from pathlib import Path
@@ -117,6 +117,68 @@ def validate_doppler_ii(native, entities, stage):
         raise ValueError(f"Doppler II encounter mismatch in X3/{stage}")
 
 
+RESOURCE_AXES = ("objectTile", "backgroundTile", "palette")
+SPLITTER_AXES = {"objecttile": "objectTile", "object_tile": "objectTile",
+                 "backgroundtile": "backgroundTile", "background_tile": "backgroundTile", "palette": "palette"}
+
+
+def splitter_axis(value):
+    # Match LevelEntityLoader without rewriting the authored property.
+    axis = SPLITTER_AXES.get(value.strip().lower()) if isinstance(value, str) else None
+    if axis is None:
+        raise ValueError(f"Dynamic splitter has an unknown property: {value!r}")
+    return axis
+
+
+def validate_resource_index(identity, metadata, index, checkpoints, entities, native):
+    """LevelWriter.RequiredResourceStates exports the full product for each native route."""
+    label = f"{identity} resource index"
+    if not isinstance(index, list):
+        raise ValueError(f"{label} is missing or invalid")
+    axes = {key: set() for key in RESOURCE_AXES}
+
+    def select(key, value):
+        if type(value) is not int or not 0 <= value <= 255:
+            raise ValueError(f"{label} has an invalid {key} selector: {value!r}")
+        axes[key].add(value)
+        return value
+
+    def state(row):
+        return tuple(select(key, row.get(key, 0)) for key in RESOURCE_AXES)
+
+    # Several states can share one snapshot. A null path uses base graphics,
+    # and LevelPackage always exposes the default even without an explicit row.
+    available = set()
+    for row in index:
+        if not isinstance(row, dict) or "path" not in row:
+            raise ValueError(f"{label} has an invalid entry")
+        key = state(row)
+        if key in available:
+            raise ValueError(f"{label} repeats state {key}")
+        available.add(key)
+    available.add(state(metadata))
+    for checkpoint in checkpoints:
+        state(checkpoint)
+    for entity in entities:
+        name, props = entity["ClassName"], entity["Properties"]
+        if name == "trigger_change_dynamic_property":
+            axis = splitter_axis(props["prop"])
+            for direction in ("forward", "backward"):
+                select(axis, props.get(direction))
+        elif name == "env_parallax_plane" and props.get("BackgroundTileBank", -1) != -1:
+            select("backgroundTile", props["BackgroundTileBank"])
+        elif name == "logic_sea_attacker_spawner":
+            # The spawner creates a palette splitter at runtime.
+            axes["palette"].update((0, 1))
+    # LevelWriter.AddOriginalEvent also reserves the encounter's object set.
+    if identity == "X3/07" and any(e["type"] == 3 and e["id"] == 0x30 for e in native):
+        axes["objectTile"].add(9)
+
+    for key in product(*(sorted(axes[k]) for k in RESOURCE_AXES)):
+        if key not in available:
+            raise ValueError(f"{label} is missing state {key} (objectTile, backgroundTile, palette)")
+
+
 def validate_marker_order(native, entities, game, stage):
     if game == "X3" and stage in (11, 14):
         validate_doppler_ii(native, entities, stage)
@@ -135,7 +197,7 @@ def validate_marker_order(native, entities, game, stage):
         if e["id"] in (28, 29):
             detail = ("vertical" if e["id"] == 28 else "horizontal",)
         elif e["id"] >= 21:
-            detail = (("objectTile", "backgroundTile", "palette")[(e["id"] - 21) % 3],
+            detail = (RESOURCE_AXES[(e["id"] - 21) % 3],
                       "vertical" if e["id"] < 24 else "horizontal", e["subtype"] & 15, e["subtype"] >> 4)
         elif e["id"] == 11:
             detail = (e["subtype"] & 63,)
@@ -154,7 +216,7 @@ def validate_marker_order(native, entities, game, stage):
         else:
             point = [float(p["origin"][k]) for k in "xy"]
             if name == "trigger_change_dynamic_property":
-                detail = (p["prop"], p["orientation"], p["forward"], p["backward"])
+                detail = (splitter_axis(p["prop"]), p["orientation"], p["forward"], p["backward"])
             elif name == "trigger_checkpoint":
                 detail = (p["id"],)
             elif name == "trigger_player_crossing":
@@ -338,7 +400,7 @@ def validate_x3_background(stage, native, entities, checkpoints, image):
                 raise ValueError(f"{label} crossing {index:02X} changed its {direction} action")
 
 
-def validate_identity(entries, game, stage, image=None):
+def validate_identity(entries, game, stage, image=None, *, require_resource_index=False):
     metadata = json.loads(entries["level.json"])
     if metadata["game"] != game or metadata["stageId"] != stage or metadata["id"] != f"{game}/{stage:02}":
         raise ValueError("Extracted package identity mismatch")
@@ -349,18 +411,24 @@ def validate_identity(entries, game, stage, image=None):
             raise ValueError("Missing Doppler II event source")
         validate_marker_order(source["events"], source["entities"], game, 14)
         validate_x3_background(14, source["events"], source["entities"], source["checkpoints"], image)
+        validate_resource_index("X3/14", metadata, source.get("resources"), source["checkpoints"],
+                                source["entities"], source["events"])
     # Reviewed actors expose semantic properties; raw records remain in events/native.json.
     entities = json.loads(entries["entities/entities.json"])
+    checkpoints = json.loads(entries.get("checkpoints/checkpoints.json", "[]"))
+    native = json.loads(entries.get("events/native.json", "[]"))
+    if require_resource_index or "resources/index.json" in entries:
+        validate_resource_index(metadata["id"], metadata, json.loads(entries.get("resources/index.json", "null")),
+                                checkpoints, entities, native)
     if "events/native.json" in entries:
-        native = json.loads(entries["events/native.json"])
         # Preserve repeated placements, including coincident resource changes.
         expected_splitters = Counter(
-            (e["x"], e["y"], ("objectTile", "backgroundTile", "palette")[(e["id"] - 0x15) % 3],
+            (e["x"], e["y"], RESOURCE_AXES[(e["id"] - 0x15) % 3],
              "vertical" if e["id"] < 0x18 else "horizontal", e["subtype"] & 15, e["subtype"] >> 4)
             for e in native if e["type"] == 2 and 0x15 <= e["id"] <= 0x1A)
         splitters = (e["Properties"] for e in entities if e["ClassName"] == "trigger_change_dynamic_property")
         actual_splitters = Counter(
-            (float(p["origin"]["x"]), float(p["origin"]["y"]), p["prop"], p["orientation"], p["forward"], p["backward"])
+            (float(p["origin"]["x"]), float(p["origin"]["y"]), splitter_axis(p["prop"]), p["orientation"], p["forward"], p["backward"])
             for p in splitters)
         if expected_splitters != actual_splitters:
             raise ValueError(f"Dynamic splitter mismatch in {game}/{stage:02}: "
@@ -368,7 +436,6 @@ def validate_identity(entries, game, stage, image=None):
         if game in ("X2", "X3"):
             validate_marker_order(native, entities, game, stage)
         if game == "X3":
-            checkpoints = json.loads(entries.get("checkpoints/checkpoints.json", "[]"))
             validate_x3_background(stage, native, entities, checkpoints, image)
         expected = sorted((e["x"], e["y"], f'animations/palette-{e["subtype"]:02X}.json')
                           for e in native if e["type"] == 1 and e["id"] == 0x33)
@@ -642,7 +709,7 @@ def main():
                 entries = {name: archive.read(name) for name in archive.namelist()}
             apply_hooks(entries, identity, config)
             apply_stage_music(entries, game, stage, images[game])
-            validate_identity(entries, game, stage, images[game])
+            validate_identity(entries, game, stage, images[game], require_resource_index=True)
             validate_scenery_programs(entries, game, stage)
             validate_palette_programs(entries, game, stage, images[game])
             if identity == "X3/11":

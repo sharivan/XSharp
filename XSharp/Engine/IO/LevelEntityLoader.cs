@@ -393,6 +393,7 @@ internal static class LevelEntityLoader
                 };
                 var orientation = Enum.Parse<Entities.Triggers.SplitterTriggerOrientation>(properties.GetProperty("orientation").GetString(), true);
                 int forward = properties.GetProperty("forward").GetInt32(), backward = properties.GetProperty("backward").GetInt32();
+                package.ValidateDynamicSelectors(prop, forward, backward);
                 bool stream = streamed.Remove((position, prop, orientation));
                 result.Add(engine => ApplyMetadata(engine.AddChangeDynamicPropertyTrigger(position, prop, forward, backward, orientation, stream), properties, editorTarget, outputIdentity, mapClass));
             }
@@ -442,6 +443,8 @@ internal static class LevelEntityLoader
             }
             else if (name == "trigger_camera_lock")
             {
+                var schema = EntitySchema.Describe(name, typeof(Entities.Triggers.CameraLockTrigger));
+                var values = EntitySchema.ReadProperties(schema, properties, rejectUnknown: false);
                 var box = properties.TryGetProperty("boundingBox", out var value) ? value : properties.GetProperty("boudingBox");
                 var bounds = JsonLevelLoader.Bounds(box);
                 var extensions = properties.GetProperty("extensions").EnumerateArray().Select(JsonLevelLoader.Position).ToArray();
@@ -457,7 +460,7 @@ internal static class LevelEntityLoader
                     var trigger = engine.AddCameraLockTrigger(bounds, extensions, stream ? marker - bounds.Origin : offset);
                     if (stream)
                         trigger.Target.X1RegionIndex = region;
-                    ApplyMetadata(trigger, properties, editorTarget, outputIdentity, mapClass);
+                    ApplyMetadata(trigger, properties, editorTarget, outputIdentity, mapClass, values);
                 });
             }
             else if (name == "env_palette_animation")
@@ -538,14 +541,15 @@ internal static class LevelEntityLoader
         result.Add(engine => engine.EntityOutputs.Bind());
         return result;
     }
-    private static void ApplyMetadata(object value, JsonElement properties, string target, Guid? identity, string mapClass)
+    private static void ApplyMetadata(object value, JsonElement properties, string target, Guid? identity, string mapClass,
+        IReadOnlyDictionary<string, object> prepared = null)
     {
         Entity entity = Resolve(value);
         if (entity == null)
             return;
         if (!string.IsNullOrWhiteSpace(mapClass) && mapClass != EntitySelector.ClassName(entity.GetType()))
             entity.MapClassName = mapClass;
-        entity.ApplyLevelProperties(EntitySchema.ReadProperties(EntitySchema.Describe(entity.GetType().Name, entity.GetType()), properties, rejectUnknown: false));
+        entity.ApplyLevelProperties(prepared ?? EntitySchema.ReadProperties(EntitySchema.Describe(entity.GetType().Name, entity.GetType()), properties, rejectUnknown: false));
         if (target != null)
             entity.TargetName = target;
         if (identity.HasValue)

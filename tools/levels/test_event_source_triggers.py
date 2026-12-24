@@ -1,4 +1,5 @@
 import hashlib
+from itertools import product
 import json
 import os
 from pathlib import Path
@@ -9,16 +10,19 @@ import regenerate_levels as tool
 
 
 ROOT = tool.ROOT / "XSharp.LevelSandbox/Assets/Levels/X3"
-PROFILE = json.loads(tool.CONFIG.read_text())["games"]["X3"]
+GAMES = json.loads(tool.CONFIG.read_text())["games"]
+PROFILE = GAMES["X3"]
 ROM = Path(os.environ.get("XSHARP_TEST_ROM_X3", tool.ROOT / "XSharp/Assets/ROMs" / PROFILE["rom"]))
 
 
 def stage_entries(path):
     with zipfile.ZipFile(path) as archive:
-        return {key: archive.read(key) for key in archive.namelist()
-                if key in ("level.json", "entities/entities.json", "checkpoints/checkpoints.json",
-                           "layouts/variants.json", "events/native.json", "events/vile-alive.json")
-                or key.startswith("animations/")}
+        entries = {key: archive.read(key) for key in archive.namelist()
+                   if key in ("level.json", "entities/entities.json", "checkpoints/checkpoints.json",
+                              "layouts/variants.json", "events/native.json", "events/vile-alive.json", "resources/index.json")}
+        # Identity checks only need the names of referenced programs.
+        entries.update((key, b"") for key in archive.namelist() if key.startswith("animations/"))
+        return entries
 
 
 def changed_route(entries, stage, edit):
@@ -31,9 +35,95 @@ def changed_route(entries, stage, edit):
     return {**entries, "events/vile-alive.json": json.dumps(route).encode()}
 
 
+class GeneratedResourceTests(unittest.TestCase):
+    def test_all_published_routes_cover_their_generated_resource_states(self):
+        paths = [ROOT.parent / game / f"{stage:02}.xlevel"
+                 for game, profile in GAMES.items() for stage in range(profile["stages"])]
+        routes = {}
+        for path in paths:
+            with self.subTest(package=str(path.relative_to(ROOT.parent))):
+                entries = stage_entries(path)
+                tool.validate_identity(entries, path.parent.name, int(path.stem), require_resource_index=True)
+                identity = json.loads(entries["level.json"])["id"]
+                routes[identity] = len(json.loads(entries["resources/index.json"]))
+                if identity == "X3/11":
+                    routes["X3/14"] = len(json.loads(entries["events/vile-alive.json"])["resources"])
+        self.assertEqual((40, 41, 1762), (len(paths), len(routes), sum(routes.values())))
+
+    def test_full_regeneration_requires_an_index_even_when_legacy_subsets_omit_it(self):
+        entries = {"level.json": b'{"game":"X3","stageId":12,"id":"X3/12"}',
+                   "entities/entities.json": b"[]"}
+        tool.validate_identity(entries, "X3", 12)
+        with self.assertRaisesRegex(ValueError, "X3/12.*resource"):
+            tool.validate_identity(entries, "X3", 12, require_resource_index=True)
+
+    def test_default_shared_snapshots_and_both_directions_contribute_to_the_index(self):
+        selectors = [(" object_tile ", 2, 3), ("BACKGROUND_TILE", 7, 0), (" Palette ", 4, 0)]
+        rows = [dict(ClassName="trigger_change_dynamic_property", Properties=dict(
+            origin=dict(x=16, y=32), prop=key, orientation="vertical", forward=fwd, backward=back))
+                for key, fwd, back in selectors]
+        native = [dict(type=2, id=21 + i, subtype=fwd | (back << 4), x=16, y=32)
+                  for i, (_, fwd, back) in enumerate(selectors)]
+        entries = {"level.json": b'{"game":"X3","stageId":12,"id":"X3/12","objectTile":2}',
+                   "events/native.json": json.dumps(native).encode(),
+                   "entities/entities.json": json.dumps(rows).encode(),
+                   "checkpoints/checkpoints.json": b'[{"palette":5}]'}
+        # The implicit default is available without an index row. Multiple
+        # selectors may resolve to the same snapshot, including the base one.
+        states = [dict(objectTile=obj, backgroundTile=bg, palette=pal,
+                       path="resources/snapshots/shared.xlevel" if pal else None)
+                  for obj, bg, pal in product((0, 2, 3), (0, 7), (0, 4, 5)) if (obj, bg, pal) != (2, 0, 0)]
+
+        def validate(index):
+            tool.validate_identity({**entries, "resources/index.json": json.dumps(index).encode()}, "X3", 12)
+
+        validate(states)
+        for key, value in (("objectTile", 3), ("backgroundTile", 7), ("palette", 4), ("palette", 5)):
+            with self.subTest(key=key, value=value), self.assertRaisesRegex(ValueError, "X3/12.*resource"):
+                validate([s for s in states if s[key] != value])
+        for invalid in (states + states[:1], [{**states[0], "objectTile": False}] + states[1:]):
+            with self.assertRaisesRegex(ValueError, "X3/12.*resource"):
+                validate(invalid)
+
+    def test_indirect_dependencies_cannot_disappear_from_an_otherwise_complete_index(self):
+        for stage, actor, axis, value in ((0, None, "backgroundTile", 2), (7, 0x30, "objectTile", 9)):
+            with self.subTest(stage=stage):
+                metadata = dict(game="X3", stageId=stage, id=f"X3/{stage:02}")
+                native = [] if actor is None else [dict(type=3, id=actor, subtype=0, x=16, y=32)]
+                entities = [dict(ClassName="env_parallax_plane", Properties=dict(BackgroundTileBank=2))] if stage == 0 else []
+                entries = {"level.json": json.dumps(metadata).encode(), "events/native.json": json.dumps(native).encode(),
+                           "entities/entities.json": json.dumps(entities).encode(),
+                           "resources/index.json": json.dumps([{axis: value, "path": None}]).encode()}
+                tool.validate_identity(entries, "X3", stage)
+                with self.assertRaisesRegex(ValueError, f"X3/{stage:02}.*resource"):
+                    tool.validate_identity({**entries, "resources/index.json": b"[]"}, "X3", stage)
+
+        spawner = dict(ClassName="logic_sea_attacker_spawner", Properties={})
+        tool.validate_resource_index("X1/01", {}, [dict(palette=1, path=None)], [], [spawner], [])
+        with self.assertRaisesRegex(ValueError, "X1/01.*resource"):
+            tool.validate_resource_index("X1/01", {}, [], [], [spawner], [])
+
+
 class EventSourceTriggerTests(unittest.TestCase):
     def setUp(self):
         self.entries = stage_entries(ROOT / "11.xlevel")
+
+    def test_generated_splitters_keep_the_full_resource_state_in_each_route(self):
+        # Both X3 streams have an object change at (1536,1120). X1/06 has
+        # a palette change at (416,800). Neither target state is a checkpoint.
+        for game, stage, target in (("X1", 6, (0, 0, 4)), ("X3", 11, (1, 0, 0)), ("X3", 14, (1, 0, 0))):
+            with self.subTest(game=game, stage=stage):
+                entries = self.entries if game == "X3" else stage_entries(ROOT.parent / "X1/06.xlevel")
+                package_stage = 11 if game == "X3" else stage
+                tool.validate_identity(entries, game, package_stage)
+                path = "events/vile-alive.json" if stage == 14 else "resources/index.json"
+                source = json.loads(entries[path])
+                states = source["resources"] if stage == 14 else source
+                row, = [s for s in states if (s["objectTile"], s["backgroundTile"], s["palette"]) == target]
+                states.remove(row)
+                damaged = {**entries, path: json.dumps(source).encode()}
+                with self.assertRaisesRegex(ValueError, f"{game}/{stage:02}.*resource"):
+                    tool.validate_identity(damaged, game, package_stage)
 
     def test_each_route_needs_one_background_driver_and_its_checkpoint_modes(self):
         tool.validate_identity(self.entries, "X3", 11)

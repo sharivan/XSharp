@@ -119,6 +119,95 @@ public class LevelPackageTests
     }
 
     [Theory]
+    [InlineData("MinimumX", "invalid")]
+    [InlineData("MaximumY", "invalid")]
+    [InlineData("ReapplyWhileTouching", "perhaps")]
+    public void CameraLockPreflightValidatesEditablePropertiesBeforeSpawning(string property, string badValue)
+    {
+        var fixture = Fixture();
+        var entities = JsonNode.Parse("""
+            [{"ClassName":"trigger_camera_lock","Properties":{
+              "boundingBox":{"origin":{"x":40,"y":64},"mins":{"x":0,"y":0},"maxs":{"x":63,"y":144}},
+              "extensions":[], "MinimumX":0,"MaximumY":512,"ReapplyWhileTouching":false
+            }}]
+            """)!;
+        fixture["entities/entities.json"] = entities;
+        using var valid = Archive(fixture);
+        var usable = LevelPackage.Read(valid);
+        Assert.Empty(usable.InspectEntities());
+        usable.ValidateForRuntime();
+
+        entities[0]!["Properties"]![property] = badValue;
+        using var stream = Archive(fixture);
+        var package = LevelPackage.Read(stream);
+        var error = Assert.Single(package.InspectEntities());
+        Assert.Equal("trigger_camera_lock", error.ClassName);
+        Assert.Contains(property, error.Message);
+        Assert.Contains(property, Assert.Throws<InvalidDataException>(package.ValidateForRuntime).Message);
+    }
+
+    [Theory]
+    [InlineData("palette", 4, 0)]
+    [InlineData(" Palette ", 0, 4)]
+    public void RuntimePreflightChecksBothDynamicSelectorDirectionsInSparseIndexes(string property, int forward, int backward)
+    {
+        var fixture = Fixture();
+        fixture["level.json"]["game"] = "X1";
+        fixture["level.json"]["stageId"] = 6;
+        fixture["entities/entities.json"] = new JsonArray(new JsonObject
+        {
+            ["ClassName"] = "trigger_change_dynamic_property",
+            ["Properties"] = new JsonObject
+            {
+                ["origin"] = new JsonObject { ["x"] = 416, ["y"] = 800 },
+                ["prop"] = property, ["orientation"] = "vertical", ["forward"] = forward, ["backward"] = backward
+            }
+        });
+        // A custom map may never visit (4,0,4). The reachable palette state
+        // (0,0,4) can reuse default graphics through a null path.
+        var index = JsonNode.Parse("""[{"objectTile":4,"path":null},{"palette":4,"path":null}]""")!.AsArray();
+        fixture["resources/index.json"] = index;
+        using var valid = Archive(fixture);
+        LevelPackage.Read(valid).ValidateForRuntime();
+
+        index.RemoveAt(1);
+        using var stream = Archive(fixture);
+        var package = LevelPackage.Read(stream);
+        Assert.Throws<InvalidDataException>(() => package.ForResources(new(0, 0, 4)));
+        Assert.Throws<InvalidDataException>(package.ValidateForRuntime);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RuntimePreflightChecksDynamicSelectorsInTheirOwnRoute(bool alternate)
+    {
+        var fixture = AlternateRouteFixture();
+        var route = fixture["events/vile-alive.json"];
+        var splitters = JsonNode.Parse("""
+            [{"ClassName":"trigger_change_dynamic_property","Properties":{"origin":{"x":1536,"y":1120},
+              "prop":"objectTile","orientation":"vertical","forward":1,"backward":0}}]
+            """)!;
+        fixture["entities/entities.json"] = splitters;
+        route["entities"] = splitters.DeepClone();
+        var index = JsonNode.Parse("""[{"objectTile":1,"path":null}]""")!;
+        fixture["resources/index.json"] = index;
+        route["resources"] = index.DeepClone();
+        using var valid = Archive(fixture);
+        LevelPackage.Read(valid).ValidateForRuntime();
+
+        (alternate ? route["resources"]! : index).AsArray().Clear();
+        using var stream = Archive(fixture);
+        var package = LevelPackage.Read(stream);
+        var other = package.ForStageVariant(StageVariant.VileAlive, null);
+        var damaged = alternate ? other : package;
+        var intact = alternate ? package : other;
+        Assert.Same(intact, intact.ForResources(new(1, 0, 0)));
+        Assert.Throws<InvalidDataException>(() => damaged.ForResources(new(1, 0, 0)));
+        Assert.Throws<InvalidDataException>(package.ValidateForRuntime);
+    }
+
+    [Theory]
     [InlineData("foreground", false)]
     [InlineData("background", true)]
     public void RuntimePreflightChecksInventoryPalettesInEverySnapshot(string layer, bool snapshot)
