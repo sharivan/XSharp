@@ -58,14 +58,17 @@ public partial class Player
         if (nativeArmFiring?.Active != true && (!PreservingNativeArmFall || Landed))
             NativeArmFallRemainder = false;
         bool wasActive = nativeArmFiring?.Active == true;
-        // X2 BD9A accepts incoming ground dash14/post-dash20 as well as54/56.
-        // Resolve its charged release before support-loss/ordinary movement can
-        // replace the pose with FALL and consume this update's fresh Jump.
-        bool dashRelease = !wasActive && !InputLocked && HasNativeArmUpgrade && UsesNativeCharge &&
+        // X2 $08:BDDF (stored shot) and $08:BD21 (release) both use
+        // $08:BD9A before support loss replaces the incoming dash with FALL.
+        // A held button must not consume the second stock.
+        bool dashShot = !wasActive && !InputLocked && HasNativeArmUpgrade && UsesNativeCharge &&
             Engine.SelectedSpecialWeapon == null && (Dashing || PostDashing) && !Landed &&
-            !PressingShot && !shootingCharged && !Engine.SaberWeaponsActive &&
-            shots < Engine.PlayerBuster.MaximumShots && NativeBusterChargeState.Phase is 8 or 10;
-        if (!wasActive && !dashRelease)
+            !shootingCharged && !Engine.SaberWeaponsActive && shots < Engine.PlayerBuster.MaximumShots &&
+            ((!PressingShot && NativeBusterChargeState.Phase is 8 or 10) ||
+             (NativeChargeGame == Content.OriginalGame.X2 && PressedShot &&
+              NativeBusterChargeState is { FirstStored: 0, SecondStored: > 0 })) &&
+            Engine.CanEmitPlayerWeaponFamily(this, "buster");
+        if (!wasActive && !dashShot)
             return false;
         if (!HasNativeArmUpgrade || NoClip || TakingDamage || Dying || spawning || teleporting || CrossingBossDoor || MountedVehicle != null)
         {
