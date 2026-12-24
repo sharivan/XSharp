@@ -101,9 +101,9 @@ boss and mechanical-breakup sounds retain their content ownership.
 
 The complete bank contexts and sprite sequences are prepared during level
 loading. Playback never resolves or decodes files. Selected profiles are saved
-in a `profiles-v5` envelope before the existing terrain/session state. Default
-custom saves retain the previous envelope. Older states retain the host's
-configured profiles, and old serialized buster callback signatures are kept.
+in a `profiles-v5` envelope before the existing terrain/session state when
+needed. Older states that omit both profile envelopes retain the host's
+configured profiles. Old serialized buster callback signatures are kept.
 
 [ROM evidence](buster-profile-source.json) records source selectors and table
 bytes/hashes. Normal/semi/full commands are **01/04/02 in X1** and **01/04/05 in
@@ -198,8 +198,10 @@ precache. The current built-in visual projection remains the legacy `X` sheet;
 `UsesLegacyVisualProjection` reports this explicitly. The X1/X2/X3 bundles share that projection. Game-authored content can configure
 its own art, armor rules, weapon controllers and pause presentation.
 
-A nondefault player bundle adds a `player-v6` envelope before the equipment
-profiles and existing terrain/session headers. It retains the actual physics
+The Sandbox writes a `player-v6` envelope even for `custom` so a save
+restores the original bundle after a profile change. Hosts with profile
+switching disabled keep omitting this envelope for the default Custom bundle.
+The envelope precedes equipment and terrain/session headers and retains the actual physics
 parameters and the host's automatic/explicit physics choice, including an
 override supplied after selecting a bundle. Physics data is serializable without
 render/audio devices. Demo metadata also identifies player, buster and common

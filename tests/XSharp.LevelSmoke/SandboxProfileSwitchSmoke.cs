@@ -96,7 +96,33 @@ internal static class SandboxProfileSwitchSmoke
             engine.PlayerArmorEquipment == strictEquipment && !engine.CanPlayerDash &&
             engine.PlayerBuster.Name == "x2" && engine.PauseMenu.Name == "x2",
             $"Restored {engine.PlayerProfile.Name} with armor {engine.PlayerArmor}, legs={engine.PlayerArmorEquipment.Legs}, dash={engine.CanPlayerDash}.");
+        // A default Custom bundle has no component envelope. The player
+        // envelope must still survive a different profile at restore time.
+        console.Enqueue("player_profile custom; player_physics x2; restart");
+        console.Flush();
+        WaitForPlayer();
+        Require(engine.PlayerProfile.Name == "custom" && engine.Player.Physics.Name == "x2" &&
+            engine.PlayerBuster.Name == "custom" && engine.CommonAudio.Name == "custom",
+            "Custom profile setup failed.");
+        var customArmor = engine.PlayerArmor;
+        var customEquipment = engine.PlayerArmorEquipment;
+        using var customSave = new MemoryStream();
+        using (var writer = new BinaryWriter(customSave, System.Text.Encoding.UTF8, leaveOpen: true))
+            engine.Serialize(writer);
+        console.Enqueue("player_profile x3; restart");
+        console.Flush();
+        WaitForPlayer();
+        Require(engine.PlayerProfile.Name == "x3" && engine.Player.Physics.Name == "x3", "X3 switch failed.");
+        customSave.Position = 0;
+        using (var reader = new BinaryReader(customSave, System.Text.Encoding.UTF8, leaveOpen: true))
+            engine.Deserialize(reader);
+        Require(engine.PlayerProfile.Name == "custom" && engine.Player.Physics.Name == "x2" &&
+            engine.PlayerPhysics.Name == "x2" && engine.PlayerArmor == customArmor &&
+            engine.PlayerArmorEquipment == customEquipment && engine.PlayerBuster.Name == "custom" &&
+            engine.CommonAudio.Name == "custom" && engine.Console.Variables["player_profile"].String == "custom",
+            "Loading a Custom save inherited a later profile.");
         Console.WriteLine(JsonSerializer.Serialize(new { sandboxProfileSwitch = true, route = "X3 -> X1 -> X3",
+            restoredCustomBundle = true,
             playerPhysicsBusterAudioArmorMenuPreserved = true, equipmentAndZSaberPreserved = true,
             dashPreserved = true, explicitMixedOverride = true, pendingSave = true, restoredStrictArmor = true, restart = true, muted = true, noRom = engine.ROMPath == null }));
         return 0;

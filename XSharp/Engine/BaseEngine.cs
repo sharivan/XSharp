@@ -4357,7 +4357,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         if (LOAD_ROM)
         {
-            if (PlayerProfile != XSharp.Engine.Players.PlayerProfile.Custom)
+            // In the Sandbox, Custom is a selectable bundle. Omitting it
+            // would inherit whichever game happened to be active at load time.
+            if (AllowPlayerProfileSwitching || PlayerProfile != XSharp.Engine.Players.PlayerProfile.Custom)
             {
                 serializer.WriteString("xsharp-state:player-v6", false);
                 serializer.WriteValue(typeof(XSharp.Engine.Players.PlayerProfile), PlayerProfile);

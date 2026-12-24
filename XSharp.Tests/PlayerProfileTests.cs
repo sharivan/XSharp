@@ -8,6 +8,91 @@ namespace XSharp.Tests;
 
 public sealed class PlayerProfileTests
 {
+    // Stop both engine paths at the first map field. A profile round trip needs no loaded world.
+    private const string TerrainHeader = "xsharp-state:terrain-v4";
+    private sealed class ReachedTerrainException : Exception { }
+
+    private sealed class ProfileWriter(Stream stream) : BinaryWriter(stream, System.Text.Encoding.UTF8, true)
+    {
+        public override void Write(string value)
+        {
+            base.Write(value);
+            if (value == TerrainHeader)
+                throw new ReachedTerrainException();
+        }
+    }
+
+    private sealed class ProfileReader(Stream stream) : BinaryReader(stream)
+    {
+        private bool reachedTerrain;
+
+        public override string ReadString()
+        {
+            if (reachedTerrain)
+                throw new ReachedTerrainException();
+            string value = base.ReadString();
+            reachedTerrain = value == TerrainHeader;
+            return value;
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CustomSnapshotRestoresActiveBundleAfterSwitchingToX3(bool overrideComponents)
+    {
+        var engine = new Mock<BaseEngine>().Object;
+        engine.AllowPlayerProfileSwitching = true;
+        engine.PlayerProfile = PlayerProfile.Custom;
+        engine.PlayerPhysics = PlayerPhysicsProfile.MegaManX2;
+        if (overrideComponents)
+        {
+            engine.PlayerBuster = BusterProfile.X1;
+            engine.CommonAudio = CommonAudioProfile.X2;
+        }
+
+        using var stream = new MemoryStream();
+        using (var writer = new ProfileWriter(stream))
+            Assert.Throws<ReachedTerrainException>(() => engine.Serialize(writer));
+
+        engine.PlayerProfile = PlayerProfile.X3;
+        stream.Position = 0;
+        using var reader = new ProfileReader(stream);
+        Assert.Throws<ReachedTerrainException>(() => engine.Deserialize(reader));
+        Assert.Equal(PlayerProfile.Custom, engine.PlayerProfile);
+        Assert.Equal(ArmorProfile.Default, engine.PlayerArmor);
+        Assert.Equal(PlayerPhysicsProfile.MegaManX2, engine.PlayerPhysics);
+        Assert.Equal(overrideComponents ? BusterProfile.X1 : BusterProfile.Custom, engine.PlayerBuster);
+        Assert.Equal(overrideComponents ? CommonAudioProfile.X2 : CommonAudioProfile.Custom, engine.CommonAudio);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SnapshotWithoutProfileEnvelopesRetainsHostBundle(bool namedMembers)
+    {
+        using var stream = new MemoryStream();
+        using (var writer = new BinaryWriter(stream, System.Text.Encoding.UTF8, true))
+        using (var serializer = new EngineBinarySerializer(writer))
+        {
+            if (namedMembers)
+                serializer.WriteSnapshotHeader();
+            serializer.WriteString(TerrainHeader, false);
+        }
+
+        var engine = new Mock<BaseEngine>().Object;
+        engine.AllowPlayerProfileSwitching = true;
+        engine.PlayerProfile = PlayerProfile.X3;
+        stream.Position = 0;
+        using var reader = new ProfileReader(stream);
+        Assert.Throws<ReachedTerrainException>(() => engine.Deserialize(reader));
+        Assert.Same(PlayerProfile.X3, engine.PlayerProfile);
+        Assert.Equal(PlayerProfile.X3.Armor, engine.PlayerArmor);
+        Assert.Same(PlayerPhysicsProfile.MegaManX3, engine.PlayerPhysics);
+        Assert.Same(BusterProfile.X3, engine.PlayerBuster);
+        Assert.Same(CommonAudioProfile.X3, engine.CommonAudio);
+    }
+
     [Fact]
     public void PendingSelectionsSurviveSnapshotAndInvalidInputWithoutChangingTheActiveBundle()
     {
