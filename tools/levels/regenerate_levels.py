@@ -182,6 +182,34 @@ def validate_resource_index(identity, metadata, index, checkpoints, entities, na
             raise ValueError(f"{label} is missing state {key} (objectTile, backgroundTile, palette)")
 
 
+def validate_greenhouse(native, entities):
+    origins = [(e["x"], e["y"], e["subtype"]) for e in native if e["type"] == 2 and e["id"] == 12]
+    if origins != [(1920, 640, 0), (1920, 896, 0)]:
+        raise ValueError("X2/02 background entrance table mismatch")
+    name = "greenhouse_background"
+    receivers = [e for e in entities if e["ClassName"] == "env_background_follow"]
+    if len(receivers) != 1 or receivers[0]["Properties"].get("targetname") != name:
+        raise ValueError("X2/02 needs one named background receiver")
+    # $04:DC71 and $00:DFDB. The receiver updates before either entrance.
+    expected = dict(Target=name, MinimumX=1728, FirstX=2128, SecondX=2704, MaximumX=3008,
+                    MaximumY=1024, HiddenTicks=20, RisePixels=256, RiseStep=16)
+    for i, entry in enumerate(entities):
+        if entry["ClassName"] != "env_background_transition":
+            continue
+        if i < entities.index(receivers[0]):
+            raise ValueError("X2/02 background receiver follows its controller")
+        props = entry["Properties"]
+        if any(props.get(k) != v for k, v in expected.items()):
+            raise ValueError("X2/02 background transition settings mismatch")
+        for key, x in (("FirstPage", 0), ("SecondPage", 256)):
+            try:
+                page = tuple(float(props[key][k]) for k in "xy")
+            except (KeyError, TypeError, ValueError) as error:
+                raise ValueError(f"X2/02 background transition {key} is invalid") from error
+            if page != (x, 1280):
+                raise ValueError(f"X2/02 background transition {key} mismatch")
+
+
 def validate_marker_order(native, entities, game, stage):
     if game == "X3" and stage in (11, 14):
         validate_doppler_ii(native, entities, stage)
@@ -193,6 +221,9 @@ def validate_marker_order(native, entities, game, stage):
             classes[3] = "env_scrolling_overlay"
     elif game == "X2":
         classes.update(dict.fromkeys((28, 29), "trigger_player_crossing"))
+        if stage == 2:
+            validate_greenhouse(native, entities)
+            classes[12] = "env_background_transition"
     classes.update(dict.fromkeys(range(21, 27), "trigger_change_dynamic_property"))
     expected = []
     for e in native:

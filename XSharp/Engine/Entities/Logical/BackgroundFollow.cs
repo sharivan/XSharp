@@ -1,4 +1,5 @@
 using System;
+using XSharp.Serialization;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Logical;
@@ -10,6 +11,11 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
 {
     [Property] public string CheckpointModes { get; set; } = "";
     [Property] public bool RepeatHorizontally { get; set; }
+    [NamedSnapshotOnly] private bool hidden;
+    [NamedSnapshotOnly] private int riseRemaining;
+    [NamedSnapshotOnly] private int riseStep;
+    internal bool Rising => riseRemaining != 0;
+    public bool BackgroundVisible => !hidden;
     public bool ControlsBackground => Enabled;
     public Vector BackgroundCameraPosition { get; private set; }
     public BackgroundFollowMode Mode { get; private set; }
@@ -26,6 +32,8 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
     [Input]
     public void Reset()
     {
+        hidden = false;
+        riseRemaining = 0;
         var checkpoint = Engine.CurrentCheckpoint;
         BackgroundCameraPosition = checkpoint?.BackgroundPos ?? default;
         Offset = checkpoint?.ForceBackground ?? default;
@@ -35,8 +43,21 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
             && Enum.IsDefined(mode) && mode != BackgroundFollowMode.Unchanged ? mode : BackgroundFollowMode.Half;
     }
 
+    [Input] public void Hide() => hidden = true;
+    [Input] public void Show() => hidden = false;
+
+    internal void RiseTo(Vector page, int distance, int step)
+    {
+        Mode = BackgroundFollowMode.Hold;
+        BackgroundCameraPosition = page;
+        // A negative distance schedules the initial jump on the next camera update.
+        riseRemaining = -System.Math.Max(0, distance);
+        riseStep = System.Math.Max(1, step);
+    }
+
     public void Change(Vector offset, BackgroundFollowMode mode)
     {
+        riseRemaining = 0;
         Offset = offset;
         if (mode != BackgroundFollowMode.Unchanged) Mode = mode;
     }
@@ -44,8 +65,15 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
     protected override void OnThink()
     {
         base.OnThink();
-        if (Enabled && Engine.Camera != null)
-            BackgroundCameraPosition = Advance(BackgroundCameraPosition, Engine.Camera.LeftTop, Offset, Mode);
+        if (!Enabled || Engine.Camera == null) return;
+        if (Rising)
+        {
+            int dy = riseRemaining < 0 ? riseRemaining : System.Math.Min(riseRemaining, riseStep);
+            riseRemaining = riseRemaining < 0 ? -riseRemaining : riseRemaining - dy;
+            BackgroundCameraPosition -= new Vector(0, dy);
+            return;
+        }
+        BackgroundCameraPosition = Advance(BackgroundCameraPosition, Engine.Camera.LeftTop, Offset, Mode);
     }
 
     internal static Vector Advance(Vector previous, Vector camera, Vector offset, BackgroundFollowMode mode)

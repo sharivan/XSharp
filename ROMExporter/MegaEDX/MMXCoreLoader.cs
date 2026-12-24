@@ -411,6 +411,9 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
             string modes = string.Join(",", checkpointInfoTable.Select(point => ReadX1BackgroundMode(ReadByte(point.scroll))));
             writer.AddEntity("env_background_follow", new { CheckpointModes = modes });
         }
+        const string greenhouse = "greenhouse_background";
+        if (Type == 1 && Level == 2 && eventTable.SelectMany(group => group).Any(e => e.type == 2 && e.eventId == 0x0C))
+            writer.AddEntity("env_background_follow", new { targetname = greenhouse });
         if (Type == 2 && eventTable.SelectMany(group => group).Any(e => e.type == 2 && e.eventId == 4))
         {
             string modes = string.Join(",", checkpointInfoTable.Select(c => BackgroundMode(rom[c.objLoad + 31])));
@@ -631,6 +634,28 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
                                 writer.AddEntity("env_electric_discharge", props);
                                 break;
 
+                            case 0x0C when Type == 1 && Level == 2:
+                            {
+                                // X2 $04:DC71 shares a persistent scroll receiver between two entrances.
+                                // Read the operands of the stage code and the camera's rise routine.
+                                int Word(int address) => ReadWord((int)Snes2pc(address));
+                                int Byte(int address) => rom[(int)Snes2pc(address)];
+                                int pageY = Word(0x04DD04);
+                                props.origin = new Vector(info.xpos, info.ypos);
+                                props.Target = greenhouse;
+                                props.MinimumX = Word(0x04DCA4);
+                                props.FirstX = Word(0x06F170);
+                                props.SecondX = Word(0x06F172);
+                                props.MaximumX = Word(0x04DC98);
+                                props.MaximumY = Word(0x04DC90);
+                                props.HiddenTicks = Byte(0x04DCCA);
+                                props.FirstPage = new Vector(Word(0x04DCFE), pageY);
+                                props.SecondPage = new Vector(Byte(0x04DD1F) | Byte(0x04DD24) << 8, pageY);
+                                props.RisePixels = Word(0x00DFEA);
+                                props.RiseStep = Word(0x00DFF7);
+                                writer.AddEntity("env_background_transition", props);
+                                break;
+                            }
                             case 0x0C when Type == 2:
                             {
                                 int limits = (int)Snes2pc(0x06E043) + info.eventSubId * 4;

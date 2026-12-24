@@ -87,6 +87,35 @@ scroll transitions, first at (0, 1280), then at (256, 1280). It waits for
 in place (mode `0C`). The X2 background dispatcher at `00:DEE0` uses
 the mode table at `00:DF09` and transition routines at `00:DFDB..E036`.
 
+### Reusable background transition
+
+The X2/02 export links both entrances at (1920, 640) and (1920, 896)
+to one `env_background_follow` called `greenhouse_background`. The two
+`env_background_transition` placements read their bands, exit limits, wait,
+page coordinates and rise from the stage and camera instructions. Camera
+admission uses the shared 16-slot type 2 pool. On the first update, the
+duplicate check at `08:DE4A` also sees slots awaiting initialization.
+The rejected entrance is eligible for another camera scan.
+
+The receiver runs before the marker regardless of layout declaration
+order. With the request at tick 0 the first page moves down by 256 on
+tick 1. It then rises 16 pixels per update. Tick 17 requests the second
+page, tick 18 moves it down, and tick 34 shows it at (256, 1280).
+An outer action hides the background for ticks 0–19 and shows it at 20.
+Changing band can interrupt a rise. Retirement alone never changes the mask.
+
+The separate type 3 actor `1C` at (2400, 896) also controls BG2.
+`02:B8D0` retires the parent below X=2176 or when X is at least 2672
+and Y is below 848. `02:B924` compares the current X with the saved
+pre-motion X at `09FA`. Crossing from X ≤ 2672 to X > 2672 hides BG2.
+Crossing back restores it. `00:E26D` submits the parent when `1F3A` is
+clear. Before background tracking, `00:D228` adds (128, 1392) to the camera
+and subtracts the parent position. The later type 2 update can overwrite
+the mask. The external action at `04:DCC3` changes mode without clearing
+`1F3A`. A future platform implementation must distinguish that flag from
+the active tracking mode. The parent, five moving platforms, contact
+handling and their effects on the background remain outside this change.
+
 ## Crystal Snail ice block initializer 11
 
 After rejecting duplicates, `04:DD8C..DDAF` clears 18 state bytes at
@@ -102,21 +131,18 @@ distinguishes this falling actor from static drilling targets.
 [LoadEventsToEngine](../../ROMExporter/MegaEDX/MMXCoreLoader.cs) records
 each native event before decoding its type.
 [LevelWriter](../../ROMExporter/LevelWriter.cs) preserves all nine rows in
-`events/native.json`. The type 2 switch and the
-[animation pass](../../ROMExporter/LevelWriter.Animations.cs) do not emit
-dedicated entities for these four X2 handlers.
-
-Inspection of `entities/entities.json` in the three
-[Sandbox packages](../../XSharp.LevelSandbox/Assets/Levels/X2) found no
-entities at the six opening-stage and Wire Sponge markers. At each of the
-three Crystal Snail markers, two `env_palette_animation` entities come from
+`events/native.json`. The type 2 switch emits dedicated entities
+for the two Wire Sponge markers. Four opening-stage markers still lack
+corresponding entities. At each of the three Crystal Snail markers, two `env_palette_animation` entities come from
 type 1 event `33` with selectors `13` and `12`. The package also retains
 26 type 3 placements of `40` as `original_object`. They reference 18
 distinct indices, with `0A` through `11` each appearing twice. The
 [object inventory](../objects/implementation-progress.json) still lists
 the ice block controller as pending.
 
-The constructors, spatial background changes and shared block initialization
-remain export gaps. Child timing under slot pressure, camera re-entry,
-visible transitions and gameplay behavior have not been verified by replay
-in this review.
+The opening constructors and the shared block initializer remain export
+gaps. [Controller tests](../../XSharp.Tests/X2BackgroundTransitionTests.cs)
+exercise both camera entrances, retirement, duplicate admission, vertical
+gating, interruption and the two page rises. The exporter checks both
+placements in editable and compiled projects. Full visual replay including
+the moving platforms remains open.
