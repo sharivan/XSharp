@@ -1,5 +1,23 @@
 # X1 enemy combat audit
 
+## 2026-12-24 Penguin buster checks
+
+`X1BattonLemonContactTests` loads event 14 from the packaged Penguin map,
+crosses its camera column and advances the first Batton Bone and a real
+strict X1 lemon. At local cave sample 204 the centers are 12 integer pixels
+apart horizontally, one beyond the combined half-width. At 205 a single
+hit removes both HP and the shot enters its explosion state. The test
+checks both slot policies, the two positions and the final RNG value.
+It seeds the target, muzzle and RNG from the cave reference. A continuous
+replay and all later bats remain separate checks.
+
+`X1EnemyCombatTests.PenguinBusterDamageUsesTheX1RowOnlyForX1Shots` checks
+Jamminger, Flammingle and the flame against all four buster attacks with
+X1 strict, X2, X3 and custom profiles. Their fallback row used to replace
+foreign damage with 1/2/2/4. It now applies only to X1 shots. Zero damage,
+invincibility and legacy HP conversion are covered independently. This
+profile bug cannot explain a difference in an unmodified strict X1 demo.
+
 ## 2026-12-07 Penguin receiver correction
 
 The earlier selector1 tests accidentally treated the legacy outgoing constants
