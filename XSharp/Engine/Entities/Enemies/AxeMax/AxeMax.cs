@@ -117,8 +117,11 @@ public class AxeMax : Sprite
         TrunkBase.Respawnable = true;
         TrunkBase.Origin = Origin;
         TrunkBase.Parent = this;
-        if (!DeferPile)
-            TrunkBase.Spawn();
+        if (!DeferPile && !TrunkBase.TrySpawnBase())
+        {
+            Kill();
+            return;
+        }
 
         Lumberjack.Respawnable = true;
         Lumberjack.Origin = (Direction == Direction.LEFT ? Origin.X + 32 : Origin.X - 32, Origin.Y - 14);
@@ -135,8 +138,10 @@ public class AxeMax : Sprite
         // update. Their initialization belongs to the next projectile pass.
         if (DeferPile && FrameCounter == 0)
         {
-            TrunkBase.Spawn();
-            TrunkBase.PreparePile();
+            if (TrunkBase.TrySpawnBase())
+                TrunkBase.PreparePile();
+            else
+                Kill();
         }
     }
 

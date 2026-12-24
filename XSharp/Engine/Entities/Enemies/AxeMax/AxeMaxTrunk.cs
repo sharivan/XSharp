@@ -216,6 +216,7 @@ public class AxeMaxTrunk : Sprite, IFSMEntity<AxeMaxTrunkState>
         TrunkIndex = -1;
         TrunkBase?.NotifyTrunkDeath(this);
 
+        AxeMaxTrunkBase.RetainProjectileVelocity(this);
         base.OnDeath();
     }
 

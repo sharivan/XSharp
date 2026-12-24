@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 
 using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -97,6 +98,41 @@ public class AxeMaxTrunkBase : Sprite
         return (origin.X, origin.Y - 16 * (index + 1));
     }
 
+    private static SnesObjectPoolController ProjectileSlots =>
+        Engine.UseOriginalObjectSlots && Engine.CurrentGame == OriginalGame.X1
+            ? SnesObjectPoolController.GetOrCreate(Engine, 0x1428, 64, 8) : null;
+
+    // X1 Rev 1 $81:D200 allocates a projectile for the base and each log.
+    // Only the integer coordinates are copied. The old speed survives until
+    // the projectile's own initialization ($81:B1DF) on the next pass.
+    private static bool ReserveProjectile(SnesObjectPoolController slots, Sprite actor)
+    {
+        if (slots == null || !slots.Pool.UsesNativeSlots)
+            return true;
+        if (!slots.TryReserveUntilDeath(actor, out var slot))
+            return false;
+        actor.Origin = slot.ApplyFractions(actor.Origin);
+        actor.Velocity = slots.RetainedVelocity(actor);
+        return true;
+    }
+
+    internal static void RetainProjectileVelocity(Sprite actor)
+    {
+        if (!actor.Alive || ProjectileSlots?.Pool is not { } pool || !pool.TryGetOwnedSlot(actor.Index, out _))
+            return;
+        pool.WriteRetainedWord(actor.Index, 26, unchecked((ushort)(actor.Velocity.X.RawValue >> 8)));
+        pool.WriteRetainedWord(actor.Index, 28, unchecked((ushort)(-actor.Velocity.Y.RawValue >> 8)));
+    }
+
+    internal bool TrySpawnBase()
+    {
+        // $81:D0AF..D0B8 retires the parent if the base cannot be allocated.
+        if (!ReserveProjectile(ProjectileSlots, this))
+            return false;
+        Spawn();
+        return true;
+    }
+
     protected override void OnSpawn()
     {
         base.OnSpawn();
@@ -128,14 +164,16 @@ public class AxeMaxTrunkBase : Sprite
     {
         // Each host log also creates a hurtbox. Leave a failed attempt available
         // for the existing regeneration retry instead of creating a partial log.
-        if (Engine.Entities.Count > Consts.MAX_ENTITIES - 2)
+        var slots = ProjectileSlots;
+        if (slots is { Pool.HasFree: false } || Engine.Entities.Count > Consts.MAX_ENTITIES - 2)
             return;
         AxeMaxTrunk trunk = Engine.Entities.Create<AxeMaxTrunk>();
-        trunkPile.Add(trunk);
-
         trunk.TrunkBase = this;
         trunk.Origin = GetTrunkPositionFromIndex(index);
         trunk.TrunkIndex = index;
+        if (!ReserveProjectile(slots, trunk))
+            throw new System.InvalidOperationException("Axe Max log allocation changed.");
+        trunkPile.Add(trunk);
         trunk.Spawn();
     }
 
@@ -181,6 +219,7 @@ public class AxeMaxTrunkBase : Sprite
         trunkPile.Clear();
         readyTrunks.Clear();
 
+        RetainProjectileVelocity(this);
         base.OnDeath();
     }
 
