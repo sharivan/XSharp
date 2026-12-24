@@ -5,7 +5,23 @@ Work continued after the repository sync. The earlier gameplay baseline was
 Its estimates and counts describe the earlier checkout. Use the evidence
 below when resuming.
 
+## Cross-game research
+
+The [local coverage report](../reverse-engineering-coverage.md#all-local-sources)
+tracks distinct ROM bytes separately from game behavior. The [type 2 route
+matrix](../levels/type2-runtime-coverage.md) distinguishes repeated map
+placements, direct bindings and controller gaps. Wire Sponge now drives
+five moving supports in actor slot order. The X3 intro pulse affects
+the two tile planes. Pixel comparisons for both remain open.
+
 ## X1 saved placements
+
+The [Iceless recording](../parity/iceless/landing-fix/README.md#saved-state-playback-december-24)
+now checks both cameras, full movement, life, maximum health and RNG over
+419 states. It also checks the heart, platform, mobile cannon and effect
+lifetimes. The one-pixel displacement at 319 comes from slot reuse.
+The production run uses the console and the movie's embedded state.
+
 
 The [Kuwanger wall recording](../parity/x1-collision-regression/README.md)
 now runs through the console in the production regression suite. X retains

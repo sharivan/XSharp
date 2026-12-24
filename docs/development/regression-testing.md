@@ -310,10 +310,11 @@ When `Iceless.bk2` is present under `%ProgramFiles%/BizHawk/Movies` (or
 `XSHARP_TEST_MOVIES`), the runner additionally executes the muted production
 engine using the retained original trace and the imported level. No emulator,
 ROM playback, source-assisted cadence or per-frame correction is involved.
-The contract preserves Y/VX/VY/HP/RNG across all 418 input results and X through
-318. Camera fidelity and the independently identified one-pixel native
-slot-residue carry from 319 remain open; the gate does not bless those gaps.
-The aligned frame zero is excluded from parity percentages.
+The [saved-state regression](../parity/iceless/landing-fix/README.md#saved-state-playback-december-24)
+checks full motion, HP, capacity, RNG and both cameras across the initial
+state and all 418 inputs. It checks the platform carry at 319, both cannon
+shots, 160 heart samples and 217 small-effect samples. The movie remains
+a partial comparison until the whole scene can be verified.
 
 When `Penguin Stage (begin).bk2` is available in the same movie directory, the
 runner tests `playdemo ... partial` from row zero through input 991. The

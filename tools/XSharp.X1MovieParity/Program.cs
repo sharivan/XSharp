@@ -426,7 +426,17 @@ internal static partial class Program
             type=s.GetType().Name,s.Index,s.Alive,s.Spawning,s.MarkedToRemove,s.Invincible,
             s.SpawnOnNear,s.KilledOnOffscreen,s.Visible,offscreen=s.IsOffscreen(VectorKind.ORIGIN),
             health=(double)s.Health,parent=s.Parent?.Index,
-            direction=s.Direction.ToString(),actorFrame=s.FrameCounter,nativeSlot=(ushort)NativeSlot.GetValue(s)!,
+            direction=s.Direction.ToString(),actorFrame=s.FrameCounter,
+            nativeSlot=s is XSharp.Engine.IX1SmallPoolEffect puff
+                ? 0x1928 + puff.NativeSlot * 32 : (ushort)NativeSlot.GetValue(s)!,
+            smoke=s is XSharp.Engine.Entities.Effects.X1ExpandingSmoke dust
+                ? new { dust.Image, dust.Remaining, dust.Cursor } : null,
+            movementEffect=s is XSharp.Engine.Entities.Effects.X1MovementFlash flash
+                ? new { flash.WallKick, flash.Image, flash.Remaining, flash.Cursor, flash.Flags } : null,
+            heart=s is XSharp.Engine.Entities.Items.HeartTank pickup && pickup.Alive
+                ? new { pickup.Collected, frame=pickup.CurrentAnimation?.CurrentFrame } : null,
+            cannon=s is XSharp.Engine.Entities.Enemies.TurnCannon.TurnCannon turret
+                ? new { state=turret.State.ToString(), animation=turret.CurrentAnimationName, frame=turret.CurrentAnimation?.CurrentFrame } : null,
             penguin=s is XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguin boss
                 ? new { state=boss.State.ToString(), animation=boss.CurrentAnimationName, animationFrame=boss.CurrentAnimation?.CurrentFrame,
                     flash=engine.FadingControl.FadingLevel.X,

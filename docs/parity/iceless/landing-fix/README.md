@@ -41,10 +41,9 @@ The retained original states establish the chain:
 USA1.0`$87:97B0` retains the initializer, `$87:97F7` the move/helper order and
 `$84:AB77` the old-contact carry; the corresponding Rev1 helper starts`84AB81`.
 This is not a jump acceleration or a reason to offset every falling player.
-Matching it autonomously requires native slot reuse/residual state and correct
-actor admission/order. It remains an optional native-object compatibility task.
-The production host does not import the initial native actor pools, so it cannot
-claim to reproduce that state merely by limiting slot counts.
+The original aligned host lacked the saved slot contents. The current
+saved-state path below imports the retired slot bytes and checks this
+case independently of ordinary movement.
 
 `position-writes.csv` and`position-write-metadata.json` retain the direct trace.
 The tooling option`--position-write-window FIRST LAST` registers CPU write callbacks
@@ -58,12 +57,58 @@ See the [cross-game review](../../../physics-cross-game-calibration.md) before
 promoting physics defaults. Slot-residue compatibility is separate from ordinary
 movement and must not become the general engine behavior by accident.
 
-## Production replay result
+## Saved-state playback, December 24
 
-The unchanged418-input production run now matches Y, VX, VY, HP and RNG on every
-input result. Joint position/motion remains318/418 (76.0766%), because X differs
-by exactly one pixel from319 onward due to the independently identified platform
-carry. Y has no remaining error, and both stored velocities match418/418 (100%).
-No source cadence, per-frame trajectory correction or forced seed is applied.
-The diagnostic still initializes only part of the native scene; camera first
-differs at1 and whole-scene fidelity is not established.
+The [production regression](../../../../tools/parity/run_x1_validated_replay.py)
+now starts from the embedded state through `playdemo ... partial`. The host
+uses the strict X1 profiles, original object slots, muted channels and the
+imported stage. Neither the reference clock nor per-frame state corrections
+drive gameplay. The retained [capture](../native/metadata.json) supplies
+expectations only. The test checks frame zero and all 418 inputs.
+
+The earlier one-pixel discrepancy came from the timing of the platform.
+The strict path now grants it a slot as the camera exposes the column,
+including the contact update that starts the heart acquisition. It keeps
+the previous owner's fractions, velocity and contact byte until each one
+is overwritten by the corresponding controller.
+
+| Reference frames | Behavior checked |
+| --- | --- |
+| 0..418 | X position and velocity including fractions, life, capacity, RNG, logical and render cameras, elevator presence and position |
+| 83..128 | Six rising dash puffs use separate effect slots. The dash spark occupies another slot during 84..98. |
+| 130..132, 152..154, 176..178, 207..209 | The wall kick uses the contact probe selected before the camera update. |
+| 159..318 | The heart occupies item slot 1628 through the release dispatch. Compare position, velocity, draw bit, pickup, hitbox and animation clock. |
+| 229..317 | The six dispatch holds are active. Slot 0EA8 is allocated and the platform waits for initialization. |
+| 318..418 | The platform and mobile cannon have separate positions and slots. The retained contact causes the single displacement on 319. |
+| 336, 367..369 | Wall reversal, cannon transition and suspension of platform travel |
+| 399..418 | Both effects start on the firing update. The two projectiles start pending and leave at different margins in time. |
+
+### Source checks
+
+The X1 heart uses descriptor `86:DAA3` with a 6 by 8 half extent. The
+falling branch at `81:EA3D` tests visibility before correcting the floor
+height. At 163 the center is just inside the upper margin before contact
+and outside it after correction. The supported branch at `81:EA8A`
+resolves terrain first. Positions keep their fractional bytes. The
+stored velocity survives landing. Acquisition at `81:EAC6` keeps the
+last pose for the pickup update and defers removal through `81:EB62`.
+Life increases on 313 and 317. The last update restores the dispatchers
+and the RNG advances once.
+
+The platform initialization at `87:97B0` and cannon attachment at
+`87:98E5` use two different records. The movement branch at `87:97F7`
+retains the target fraction even when contact blocks part of a step.
+On 336 the integer correction and the new fraction change 1487.B6 to
+1487.36 in whole pixels and hexadecimal fractions. The controller
+selects the cannon pose once per update. The firing paths around
+`87:9A28` and `87:9A5B` allocate a projectile, then smoke, before
+trying the other barrel. Exhaustion retains earlier allocations.
+
+The dash checks the logic counter, water and the original Y+34 and Y+16
+cells at `81:9C4D`. Wall kicks use Y+8, Y-1 and Y-18 at `84:9A24`.
+Both index the native grid directly. The tests check the 31 small-effect
+slots and 217 occupied effect samples, including empty slots around them.
+
+Full scene certification still requires independent proof of the other
+controllers, all player presentations, resource changes and final draw
+order. Hidden cannon poses are controller evidence only.

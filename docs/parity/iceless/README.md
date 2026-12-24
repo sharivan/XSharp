@@ -8,13 +8,12 @@ extends the exact-motion prefix to122. The [strict X1 wall timing correction](wa
 advances it to197. The [strict X1 ceiling correction](ceiling-fix/README.md)
 extends it to229. The [strict X1 heart acquisition correction](heart-fix/README.md)
 extends it to318 and matches HP/RNG throughout. The [strict X1 floor/landing correction](landing-fix/README.md)
-matches all Y/VX/VY results; a native stale-slot platform carry leaves a one-pixel
-X difference from319, and full-movie parity remains incomplete.
-
-**The current XSharp execution does not reproduce this recording exactly.**
-At the original baseline below, the engine stayed below Kuwanger's heart.
-The linked corrections now reach and collect it, but remaining motion and camera
-differences still prevent a complete parity claim.
+resolved Y and stored velocity. [Saved-state playback](landing-fix/README.md#saved-state-playback-december-24)
+now also preserves the platform carry. All 419 states agree on X position
+and stored velocity, both cameras, health, capacity and RNG. The heart,
+lift, mobile cannon, shots and effects have separate lifecycle checks.
+The table and files below describe the historical baseline.
+Whole-scene parity remains open.
 
 The user's `Iceless.bk2` contains418 input frames and begins from a BSNESv115+
 save state in X1 USA Rev1, stage7/checkpoint1. Its SHA256 is
@@ -89,6 +88,6 @@ from the ladder rather than being a frame-zero coordinate mismatch.
 
 See [the X1 movie host](../../../tools/XSharp.X1MovieParity/README.md) for its
 commands and explicit initialization. The original baseline motivated the
-ladder and wall-jump repairs linked above. Current open comparisons concern the
-native platform slot-residue carry, camera control and complete actor-state
-initialization; they must not be disguised as further player trajectory offsets.
+ladder and wall-jump repairs linked above. The new production test checks
+the unassisted saved start and compares the original native trace
+independently of those earlier aligned runs.
