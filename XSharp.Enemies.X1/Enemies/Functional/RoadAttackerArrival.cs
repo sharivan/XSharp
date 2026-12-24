@@ -89,8 +89,13 @@ internal sealed partial class RoadAttackerPassenger : Enemy
 
         sheet.AddFrameSquence("DetachedArm").AddFrame(19, 11, 293, 877, 39, 22, 1, false);
         var stun = sheet.AddFrameSquence("Stun");
-        stun.AddFrame(8, 8, 413, 987, 16, 15, 2, true);
-        stun.AddFrame(6, 6, 432, 988, 13, 13, 2, false);
+        stun.AddFrame(7, 7, 432, 988, 13, 13, 1, false);
+        stun.AddFrame(5, 5, 449, 990, 9, 9, 1, false);
+        // $52 tiles AC, C0 and C1. The sheet stores all three mirrored.
+        var shock = sheet.AddFrameSquence("Shock");
+        shock.AddFrame(4, 4, 414, 1008, 8, 8, 1, false);
+        shock.AddFrame(4, 4, 434, 1008, 8, 8, 1, false);
+        shock.AddFrame(4, 4, 424, 1008, 8, 8, 1, false);
         var pilot = sheet.AddFrameSquence("Pilot");
         pilot.AddFrame(0, 0, 12, 85, 32, 21);
         pilot.AddFrame(0, 0, 48, 85, 32, 21);

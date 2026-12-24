@@ -14,7 +14,8 @@ def audit_rescue_shot(entities, frame):
         # $88:A744 keeps the old animation cursor until $81:A5CA.
         image, ticks = (r[23] & 127, r[19]) if r[1] else (0, 0)
         expected[address, int.from_bytes(r[4:7], 'little') << 8, int.from_bytes(r[7:10], 'little') << 8,
-                 not r[1], bool(r[14] & 128), r[1], r[2], image, ticks] += 1
+                 not r[1], bool(r[14] & 128), r[1], r[2], image, ticks,
+                 image if r[1] else None] += 1
 
     actual = Counter()
     for actor in entities:
@@ -22,5 +23,6 @@ def audit_rescue_shot(entities, frame):
             continue
         shot = actor.get('rescueShot') or {}
         actual[actor.get('shotSlot'), actor['x'], actor['y'], actor['Spawning'], actor['sprite']['Visible'],
-               shot.get('phase'), shot.get('step'), shot.get('image'), shot.get('ticks')] += 1
+               shot.get('phase'), shot.get('step'), shot.get('image'), shot.get('ticks'),
+               None if actor['Spawning'] else actor['sprite'].get('frame')] += 1
     return sum(expected.values()), expected == actual

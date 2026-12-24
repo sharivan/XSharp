@@ -195,6 +195,63 @@ internal sealed class IntroStunShot : Sprite
     internal bool Right;
     private IntroStunMotion motion;
     internal bool Attached => motion?.Attached == true;
+    private int imageTicks;
+
+    // $8D:9533, assembly $52 images 55..57. X/Y are top-left relative to
+    // the projectile. The three cells use the same tiles in different poses.
+    internal readonly record struct Piece(int X, int Y, int Tile, int Flags);
+    private static readonly Piece[][] Shock =
+    [
+        [
+            new(-3, -19, 0xAC, 0), new(9, -12, 0xAC, 0), new(-2, 6, 0xAC, 0x80),
+            new(-14, -4, 0xC1, 0), new(-13, -11, 0xAC, 0x80), new(-16, 5, 0xC0, 0x80),
+            new(2, -15, 0xC0, 0), new(-5, -8, 0xAC, 0x80), new(8, 1, 0xC1, 0x80),
+            new(0, -3, 0xC0, 0), new(-8, 0, 0xAC, 0)
+        ],
+        [
+            new(-5, 11, 0xAC, 0xC0), new(-17, 4, 0xAC, 0xC0), new(-6, -14, 0xAC, 0x40),
+            new(6, -4, 0xC1, 0xC0), new(5, 3, 0xAC, 0x40), new(8, -13, 0xC0, 0x40),
+            new(-10, 7, 0xC0, 0xC0), new(-3, 0, 0xAC, 0x40), new(-16, -9, 0xC1, 0x40),
+            new(-8, -5, 0xC0, 0xC0), new(0, -8, 0xAC, 0xC0)
+        ],
+        [
+            new(-2, -16, 0xAC, 0), new(-3, 11, 0xAC, 0x80), new(9, 4, 0xAC, 0x80),
+            new(-14, -4, 0xC1, 0x80), new(-13, 3, 0xAC, 0), new(-16, -13, 0xC0, 0),
+            new(2, 7, 0xC0, 0x80), new(-5, 0, 0xAC, 0), new(8, -9, 0xC1, 0),
+            new(0, -5, 0xC0, 0x80), new(-8, -8, 0xAC, 0x80)
+        ]
+    ];
+
+    internal static System.ReadOnlySpan<Piece> ShockPieces(int index) => Shock[index];
+
+    protected override void RenderAnimation(IRenderTarget target, Animation animation)
+    {
+        if (!Attached)
+        {
+            base.RenderAnimation(target, animation);
+            return;
+        }
+
+        int pose = animation.CurrentFrame;
+        try
+        {
+            foreach (var part in ShockPieces(pose))
+            {
+                animation.CurrentFrame = part.Tile switch { 0xAC => 0, 0xC0 => 1, _ => 2 };
+                animation.Offset = (Right ? -part.X - 4 : part.X + 4, part.Y + 4);
+                animation.Mirrored = ((part.Flags & 0x40) == 0) ^ Right;
+                animation.Flipped = (part.Flags & 0x80) != 0;
+                animation.Render(target);
+            }
+        }
+        finally
+        {
+            animation.CurrentFrame = pose;
+            animation.Offset = Vector.NULL_VECTOR;
+            animation.Mirrored = animation.Flipped = false;
+        }
+    }
+
     private bool initialized;
     public override int ControllerPriority => 200;
 
@@ -205,7 +262,8 @@ internal sealed class IntroStunShot : Sprite
     {
         base.OnCreate();
         SpriteSheetName = PaletteName = RoadAttackerPassenger.Sheet;
-        SetAnimationNames("Stun");
+        MirrorAnimationFromDirection = false;
+        SetAnimationNames("Stun", "Shock");
         InitialAnimationName = "Stun";
     }
 
@@ -221,6 +279,8 @@ internal sealed class IntroStunShot : Sprite
         // The first movement below computes visibility on the following update.
         Visible = false;
         initialized = false;
+        Animating = false;
+        imageTicks = 2;
         motion = new(Origin);
         if (Engine.Player is { } player)
             motion.Aim(player.Origin, Right, Engine.RNG.NextValue());
@@ -256,12 +316,22 @@ internal sealed class IntroStunShot : Sprite
         x = Origin.X.Floor() - camera.Left.Floor();
         y = Origin.Y.Floor() - camera.Top.Floor();
         Visible = x >= -32 && x < camera.Width.Floor() + 32 && y >= -16 && y < camera.Height.Floor() + 16;
+        // $81:B465 / $81:B488 advance the selected script once per update.
+        if (--imageTicks == 0)
+        {
+            imageTicks = 2;
+            CurrentAnimation.CurrentFrame = (CurrentAnimation.CurrentFrame + 1) % (motion.Attached ? 3 : 2);
+        }
         if (motion.Attached)
             return;
         var box = player.Hitbox;
         if (motion.Touches(box.Center, box.Width.Floor() / 2, box.Height.Floor() / 2) && actor.TryStun(player))
         {
             motion.Attached = true;
+            // $81:B47B selects script $13 and immediately consumes its first tick.
+            SetCurrentAnimationByName("Shock", 0);
+            Animating = false;
+            imageTicks = 1;
             Engine.PlayNativeSound(OriginalGame.X1, 0x09, "Capture shot contact", GetType().FullName);
         }
     }

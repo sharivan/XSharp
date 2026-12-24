@@ -2197,6 +2197,13 @@ public partial class CommonEnemyIntegrationTests
                 Assert.False(engine.Entities.OfType<IntroStunShot>().Single(s => s.Spawning).Visible);
             if (frame is 693 or 694 or 793 or 794)
                 Assert.Equal(frame is 694 or 794, shots[^1].Visible);
+            if (frame is >= 693 and < 781)
+                Assert.Equal((frame - 693) / 2 % 2, shots[0].CurrentAnimation.CurrentFrame);
+            if (frame >= 781)
+            {
+                Assert.Equal("Shock", shots[0].CurrentAnimation.Name);
+                Assert.Equal((frame - 780) / 2 % 3, shots[0].CurrentAnimation.CurrentFrame);
+            }
             // The first panel takes Start on its creation tick. The grip
             // alone did not inhibit the pause menu in the preceding ticks.
             if (frame >= 781)

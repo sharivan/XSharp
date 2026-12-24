@@ -74,6 +74,7 @@ compared fields.
 
 The movie checks animation selection and timing. The pixel tests cover
 the dialogue surface and specific art regions. Occluded parts of sprites,
-all projectile images, final GPU composition and unrelated entities are
-outside the pixel claim. This is a partial regression and does not
-qualify the movie for the whole-scene registry.
+final GPU composition and unrelated entities are outside the pixel
+claim. See [stun and rescue shots](rescue-shot.md) for projectile checks.
+This is a partial regression and does not qualify the movie for the
+whole-scene registry.

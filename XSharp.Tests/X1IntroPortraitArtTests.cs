@@ -76,6 +76,29 @@ public sealed class X1IntroPortraitArtTests
         }
     }
 
+    [Fact]
+    public void ZeroBlastUsesAssemblyOffsetsInsteadOfCenteringTheProjectile()
+    {
+        using var sheet = new MemorySheet();
+        XSharp.Graphics.X1.ZeroX1Art.AddFrames(sheet);
+        var blast = sheet.GetFrameSequence("Blast");
+        (int X, int Y, int W, int H, int OriginX, int OriginY)[] expected =
+        [
+            (66, 285, 16, 14, 4, 7), (88, 280, 24, 24, 4, 12),
+            (118, 286, 28, 12, 4, 6), (152, 288, 32, 8, 4, 4),
+            (193, 281, 40, 19, 4, 11), (239, 286, 38, 12, 4, 6),
+            (283, 281, 36, 22, 3, 10)
+        ];
+        Assert.Equal(expected.Length, blast.Count);
+        for (int i = 0; i < expected.Length; i++)
+        {
+            var box = blast[i].SourceBox;
+            var anchor = box.Origin - box.LeftTop;
+            Assert.Equal(expected[i], ((int)box.Left, (int)box.Top, (int)box.Width, (int)box.Height,
+                (int)anchor.X, (int)anchor.Y));
+        }
+    }
+
     // RGB555 channels from the next displayed sample of the normal-speed
     // recording. Exclude only portrait rectangles, checked independently.
     [Theory]

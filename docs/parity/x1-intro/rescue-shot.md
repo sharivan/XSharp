@@ -30,8 +30,21 @@ round at 1548. Its ID and position survive in the vacant record.
 [The stun audit](../../../tools/parity/x1_intro_stun.py) matched 1,010
 occupied records in the continuous replay. Of these, 988 have the
 submission bit set and 22 are hidden. The comparison checks the slot,
-fractional position, pending status, attachment and visibility. It
-does not compare the two `Stun` atlas crops with the original images.
+fractional position, pending status, attachment and visibility. Clip 6
+now also checks the selected animation and frame after allocation.
+
+The initial script at `$AF:C755` holds images 53 and 54 for two ticks
+each. The hidden initialization consumes no ticks. The contact path at
+`$81:B47B` selects `$AF:C75D` and advances it immediately. This leaves
+one visible update of image 55 at contact. Images 56, 57 and 55 then
+repeat for two updates each. Keeping the flight animation attached to
+the player previously left a small round sprite on X.
+
+Assembly `$52` uses eleven 8 × 8 pieces per shock image, with three
+source tiles AC, C0 and C1. The existing Vile sheet stores the three
+tiles mirrored. The renderer reverses that orientation when applying
+each part's native flags. The assembly test reads the 33 records from
+the X1 ROM through the frame table at `$8D:9533`.
 
 ## Zero's rescue shots
 
@@ -81,8 +94,35 @@ allocations and the second shot's last occupied sample account for
 the three hidden records.
 
 [IntroRescueShot.Sync](../../../XSharp.Enemies.X1/Enemies/Functional/IntroRescue.cs)
-copies the controller's image and timer to the trace fields. The sprite
-disables animation and uses the single 38 × 12 `Blast` crop in
-[ZeroX1Art](../../../XSharp.Enemies.X1/Graphics/ZeroX1Art.cs). The
-renderer does not select the individual launch, flight and impact images
-from the controller. The submission check cannot establish pixel parity.
+selects the actual `Blast` cell from the controller on each initialized
+update. Assembly `$0E` anchors the seven images near the tail of the
+shot. The former single centered crop displaced the projectile even on
+updates with the correct flight image. The impact reuses cells 0 and 1.
+
+## Normal-speed video checks
+
+[The layer tests](../../../tools/parity/test_x1_intro_portrait_pixels.py)
+compare the supplied sheet cells at the recorded actor positions with
+the following video sample in RGB555. The assembly comparison and the
+replay trace check pose selection separately. All 3,107 inputs and the
+initial state of clip 6 passed the tracked fields with transfer timing.
+
+In [the replay report](slot-replay.json), the `level` SHA-256 on a run
+takes precedence over the top-level hash. The new `transfers0` and
+`transfers6` runs used the current level, whose manifest adds stage
+music command 17. The remaining runs retain their historical level
+hash. The continuous and isolated runs compare identically on the
+3,107 common updates, including the actor roster.
+
+| Actor | Submitted | With exposed pixels | Pixels checked |
+| --- | ---: | ---: | ---: |
+| Rescue shots | 113 | 102 | 26,490 |
+| Stun shots and attached electricity | 988 | 972 | 154,658 |
+
+The drawing window extends beyond the visible screen. In addition to
+screen clipping, two overlapping effects matter. The first attached
+shock covers part of the second flying round in 15 samples. Zero's
+first blast covers part of the shock in another 12. The test uses
+the occupied slots and actual opaque pixels to resolve these overlaps.
+It checks the front layer independently. These counts measure source
+art against native video, with no claim of end-to-end GPU equivalence.

@@ -69,6 +69,15 @@ public static class ZeroX1Art
         orb.AddFrame(-20, 10, 25, 284, 16, 16, 1, false);
         orb.AddFrame(-21, 9, 7, 285, 14, 14, 1, false);
         orb.AddFrame(-22, 8, 45, 286, 12, 12, 1, false);
-        sheet.AddFrameSquence("Blast").AddFrame(19, 6, 239, 286, 38, 12, 1, false);
+
+        // Assembly $0E is anchored near the tail. Impact reuses cells 0 and 1.
+        var blast = sheet.AddFrameSquence("Blast");
+        blast.AddFrame(4, 7, 66, 285, 16, 14, 1, false);
+        blast.AddFrame(4, 12, 88, 280, 24, 24, 1, false);
+        blast.AddFrame(4, 6, 118, 286, 28, 12, 1, false);
+        blast.AddFrame(4, 4, 152, 288, 32, 8, 1, false);
+        blast.AddFrame(4, 11, 193, 281, 40, 19, 1, false);
+        blast.AddFrame(4, 6, 239, 286, 38, 12, 1, false);
+        blast.AddFrame(3, 10, 283, 281, 36, 22, 1, false);
     }
 }

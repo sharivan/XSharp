@@ -420,7 +420,8 @@
             "lastDispatch": 2415,
             "holds": 53,
             "snapshotSamples": 2182
-          }
+          },
+          "level": "CE4031AA00A4761302FED72B56B12695537EE94A4F507EAB68C6007364F1854C"
         },
         "main0": {
           "first": 234,
@@ -1043,7 +1044,8 @@
             "lastDispatch": 703,
             "holds": 7,
             "snapshotSamples": 703
-          }
+          },
+          "level": "CE4031AA00A4761302FED72B56B12695537EE94A4F507EAB68C6007364F1854C"
         },
         "transfers1": {
           "first": 1,
@@ -1916,7 +1918,8 @@
             "lastDispatch": 1108,
             "holds": 4,
             "snapshotSamples": 1108
-          }
+          },
+          "level": "CE4031AA00A4761302FED72B56B12695537EE94A4F507EAB68C6007364F1854C"
         },
         "transfers2": {
           "first": 1,
@@ -2933,7 +2936,8 @@
             "lastDispatch": 349,
             "holds": 0,
             "snapshotSamples": 349
-          }
+          },
+          "level": "CE4031AA00A4761302FED72B56B12695537EE94A4F507EAB68C6007364F1854C"
         },
         "local3": {
           "first": 1,
@@ -3362,7 +3366,8 @@
             "lastDispatch": 1170,
             "holds": 6,
             "snapshotSamples": 1170
-          }
+          },
+          "level": "CE4031AA00A4761302FED72B56B12695537EE94A4F507EAB68C6007364F1854C"
         },
         "transfers4": {
           "first": 1,
@@ -4278,7 +4283,8 @@
             "lastDispatch": 489,
             "holds": 0,
             "snapshotSamples": 489
-          }
+          },
+          "level": "CE4031AA00A4761302FED72B56B12695537EE94A4F507EAB68C6007364F1854C"
         },
         "transfers4": {
           "first": 1,
@@ -4988,6 +4994,10 @@
             "rescueController": 1939,
             "rescueAnimationPresent": 1938,
             "rescueAnimation": 1938,
+            "rescueCellPresent": 1863,
+            "rescueCell": 1863,
+            "zeroPresent": 1417,
+            "zeroPresentation": 1417,
             "armPresent": 104,
             "armMotionVisibility": 104,
             "smokePresent": 495,
@@ -5016,7 +5026,8 @@
             "lastDispatch": 2719,
             "holds": 40,
             "snapshotSamples": 3107
-          }
+          },
+          "level": "CE4031AA00A4761302FED72B56B12695537EE94A4F507EAB68C6007364F1854C"
         },
         "cars": {
           "first": 1,
@@ -5743,6 +5754,10 @@
             "rescueController": 1939,
             "rescueAnimationPresent": 1938,
             "rescueAnimation": 1938,
+            "rescueCellPresent": 1863,
+            "rescueCell": 1863,
+            "zeroPresent": 1417,
+            "zeroPresentation": 1417,
             "armPresent": 104,
             "armMotionVisibility": 104,
             "smokePresent": 495,
@@ -5845,7 +5860,8 @@
             "dispatches": 2679,
             "holds": 40,
             "snapshotSamples": 3108
-          }
+          },
+          "level": "CE4031AA00A4761302FED72B56B12695537EE94A4F507EAB68C6007364F1854C"
         },
         "paced4": {
           "first": 1,

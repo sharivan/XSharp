@@ -8,6 +8,24 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    [X1RomFact]
+    public void IntroRescueShotChecksEveryAttachedStunPieceAgainstTheOriginal()
+    {
+        var rom = XSharp.Tools.Enemies.RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X1")!);
+        var frames = XSharp.Tools.Enemies.SpriteExtractor.Frames(rom, 0x52).Frames;
+        for (int pose = 0; pose < 3; pose++)
+        {
+            var parts = frames[55 + pose].Parts;
+            var actual = IntroStunShot.ShockPieces(pose);
+            Assert.Equal(parts.Count, actual.Length);
+            for (int i = 0; i < actual.Length; i++)
+            {
+                var p = parts[i];
+                Assert.Equal(new IntroStunShot.Piece(p.X, p.Y, p.Tile, p.Flags), actual[i]);
+            }
+        }
+    }
+
     [Theory]
     [InlineData(7370, 7365)]
     [InlineData(7371, 7366)]
@@ -89,6 +107,11 @@ public partial class CommonEnemyIntegrationTests
             Assert.Equal(0x1228, owner.Address);
             Assert.Equal(Position(r, 19), actor.Origin);
             Assert.Equal(frame is >= 1505 and <= 1574 or >= 1936 and <= 1978, actor.Visible);
+            if (!actor.Spawning)
+            {
+                Assert.Equal("Blast", actor.CurrentAnimation.Name);
+                Assert.Equal(rescue.ShotState.Image, actor.CurrentAnimation.CurrentFrame);
+            }
             if (actor.Visible)
                 visible++;
             if (frame is 1504 or 1935)

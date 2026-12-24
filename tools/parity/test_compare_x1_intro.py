@@ -62,6 +62,8 @@ class IntroTests(unittest.TestCase):
         # glyph only on the transfer clock. Test the actual batch as well.
         for run, group, field, wrong in [('transfers0', 'warning', 'batch', 2),
                                          ('transfers6', 'exact', 'portraitActors', 443),
+                                         ('transfers0', 'exact', 'zeroPresentation', 1416),
+                                         ('transfers6', 'exact', 'rescueCell', 1862),
                                          ('paced4', 'warning', 'page', 1177),
                                          ('local6', 'warning', 'cleanup', 1305)]:
             with self.subTest(run=run, field=field):

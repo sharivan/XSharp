@@ -74,8 +74,9 @@ controller or draw decision. Several actors can be active on one frame.
   the timing of 54 engine requests and two approach cues.
 * [Vile's armor](vile-poses.md) covers 1,806 passenger records including
   the pending spawn, pilot, firing flash and recoil.
-* [Stun and rescue shots](rescue-shot.md) cover submission timing for
-  1,010 stun records (22 hidden) and 116 rescue records (three hidden).
+* [Stun and rescue shots](rescue-shot.md) cover timing and animation for
+  1,010 stun records (22 hidden) and 116 rescue records (three hidden),
+  with separate checks for the visible pixels of both effects.
 * [Player in the air](player-air.md) covers 1,619 jump and fall poses,
   including the shared apex and firing variants. Previously 558 differed.
 * [Buster](semicharged.md) checks 2,909 occupied shot records. It also

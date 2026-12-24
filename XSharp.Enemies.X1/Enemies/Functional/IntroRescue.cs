@@ -474,6 +474,8 @@ internal sealed class IntroRescueShot : Sprite
         (ShotPhase, ShotStep, ShotImage, ShotTicks) = controller.ShotState;
         Origin = controller.Shot + fractions;
         Visible = controller.ShotVisible;
+        if (!Spawning)
+            CurrentAnimation.CurrentFrame = ShotImage;
     }
 
     [Precache] internal static void Precache() => ZeroX1Art.Precache(Engine);
