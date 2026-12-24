@@ -123,9 +123,14 @@ def block_ranges(block, origin):
 def audit(studio, roms):
     result = {}
     intervals = {}
+    sources = {game: set() for game in roms}
     for game, rom in roms.items():
         if sha1(rom).hexdigest() != REVISIONS[game]:
             raise ValueError(f"{game}: expected the headerless USA revision {REVISIONS[game]}")
+        if studio is None:
+            result[game] = dict(rom_bytes=len(rom), xsharp_spans=0)
+            intervals[game] = set(), set()
+            continue
         revision = sha256(rom).hexdigest()
         marked = set()
         total = checked = 0
@@ -155,16 +160,29 @@ def audit(studio, roms):
         for game, address, length, digest in evidence_ranges(data, relative):
             intervals[game][1].update(verify(roms[game], address, length, digest, relative))
             result[game]["xsharp_spans"] += 1
+            sources[game].add(relative)
     for game, (symbols, spans) in intervals.items():
-        size = len(symbols | spans)
-        result[game].update(xsharp_bytes=len(spans), combined_bytes=size,
-                            combined_percent=round(100 * size / len(roms[game]), 3))
+        result[game].update(xsharp_bytes=len(spans), xsharp_files=len(sources[game]),
+                            xsharp_percent=round(100 * len(spans) / len(roms[game]), 3))
+        if studio is not None:
+            size = len(symbols | spans)
+            result[game].update(combined_bytes=size, combined_percent=round(100 * size / len(roms[game]), 3))
+    if studio is None:
+        # One receipt can cover multiple games. Offsets only alias within a single image.
+        total = {key: sum(row[key] for row in result.values())
+                 for key in ("rom_bytes", "xsharp_spans", "xsharp_bytes")}
+        total.update(xsharp_files=len(set().union(*sources.values())),
+                     xsharp_percent=round(100 * total["xsharp_bytes"] / total["rom_bytes"], 3))
+        result["Total"] = total
     return result
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--studio", type=Path, default=ROOT.parent / "HunterBaseStudio")
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--studio", type=Path, default=ROOT.parent / "HunterBaseStudio")
+    scope.add_argument("--xsharp-only", action="store_true",
+                       help="Check only XSharp receipts, without reading another repository.")
     args = parser.parse_args()
     images = {g: Path(os.environ["XSHARP_TEST_ROM_" + g]).read_bytes() for g in REVISIONS}
-    print(json.dumps(audit(args.studio, images), indent=2))
+    print(json.dumps(audit(None if args.xsharp_only else args.studio, images), indent=2))

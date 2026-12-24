@@ -1,5 +1,64 @@
 # Reverse engineering coverage
 
+## XSharp alone, 2026-12-24
+
+Run `python -B tools/parity/audit_research_symbols.py --xsharp-only`
+from XSharp with `XSHARP_TEST_ROM_X1`, `XSHARP_TEST_ROM_X2` and
+`XSHARP_TEST_ROM_X3` pointing at the three supported headerless USA images.
+This mode reads tracked XSharp documentation only. The table uses the
+evidence present at `69d3024d`. The next section records an older,
+broader survey with different inputs.
+
+| Game | Receipt files | Verified ranges | Unique image bytes | Image bytes | Image share |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| X1 | 66 | 570 | 53,683 | 1,572,864 | 3.413% |
+| X2 | 43 | 573 | 54,473 | 1,572,864 | 3.463% |
+| X3 | 24 | 303 | 27,198 | 2,097,152 | 1.297% |
+| Total | 114 | 1,446 | 135,354 | 5,242,880 | 2.582% |
+
+The audit checks each image revision and each referenced byte range,
+folds LoROM mirrors, and counts overlapping file offsets once per game.
+A single file can contain evidence for several games. The total divides
+the sum of unique bytes by the sum of image sizes. The same XSharp-only
+measurement at `f7684d46` on December 22 covered 134,576 bytes in 1,431
+ranges. The increase was 702 bytes in X1 and 76 bytes in X3.
+
+The percentages measure reproducible references to code and data.
+They exclude the USA X1 revision 1.1 traces, notes without digests,
+other receipt formats and outside symbol collections. A digest verifies
+the referenced bytes. It cannot establish how many branches are
+understood or how faithfully an implementation reproduces them.
+
+### Separate measures of behavior
+
+| Game | Actor review notes | Type 2 records in maps | Distinct placed selectors | Object IDs with at least one supported placement in the sample | Integrated stage and fortress fights |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| X1 | 32 | 417 | 26 | 4 of 4 | 10 |
+| X2 | 34 | 529 | 17 | 2 of 6 | 8 |
+| X3 | 37 | 673 | 17 | 4 of 7 | 12 |
+
+- The [actor index](enemies/native/review/index.md) covers 100 of the
+  [104 historical entries](enemies/native/conversion-progress.json).
+  The other three notes cover Hanging Rock, Hell Crusher and Rolling Rock.
+  Ball De Voux and Crusher have separate evidence. Road Attacker remains
+  incomplete. Ray Trapper was a misidentified X3 event. Scrap and Scrap
+  Robo still [stay idle](enemies/generic-idle-policy.md). The historical
+  ledger has zero actors certified for complete native runtime parity.
+- The [event inventory](levels/native-event-handlers.md) identifies 35
+  dispatch entries per game. Its 1,619 placements use 41 event streams
+  in 40 packages. The three targeted reviews cover four selectors each
+  in [X1](levels/x1-event-review.md), [X2](levels/x2-event-review.md) and
+  [X3](levels/x3-event-review.md). Other reviews cover specific branches.
+  The remaining work includes confirming secondary actions and their
+  timing on every route.
+- The [object sample](objects/README.md) covers only 17 IDs. The
+  [fight inventory](bosses/README.md) counts 24 Mavericks and six
+  fortress fights once each. These are availability measures.
+- The [whole-movie registry](parity/verified-movies.json) is empty.
+  Certification requires an independent comparison at the initial state
+  and every update, including the camera, player, all visible and hidden
+  entities, animations and other controller state.
+
 ## Reproducible evidence inventory, 2026-12-22
 
 Run `python -B tools/parity/audit_research_symbols.py --studio ../HunterBaseStudio`

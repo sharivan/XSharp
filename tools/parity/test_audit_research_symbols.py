@@ -1,12 +1,54 @@
-from hashlib import sha256
+from hashlib import sha1, sha256
 import os
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
-from audit_research_symbols import REVISIONS, audit, evidence_ranges, span_game, verify
+from audit_research_symbols import ROOT, REVISIONS, audit, evidence_ranges, span_game, verify
 
 
 class ResearchRanges(unittest.TestCase):
+    def test_xsharp_only_audit_never_reads_studio_and_weights_images_by_size(self):
+        # Identical file positions in separate games count separately.
+        images = {"X1": b"abcdef", "X2": b"abcdef0000", "X3": b"abcde"}
+        revisions = {g: sha1(b).hexdigest() for g, b in images.items()}
+        receipt = {"spans": [
+            {"game": "X1", "address": "808000", "bytes": "616263"},
+            {"game": "X1", "address": "008002", "bytes": "6364"},
+            {"game": "X2", "address": "808000", "bytes": "61"},
+        ]}
+        with patch.dict(REVISIONS, revisions, clear=True), \
+                patch("audit_research_symbols.subprocess.check_output", return_value=b"docs/one.json\0"), \
+                patch("audit_research_symbols.read_json", return_value=receipt) as read:
+            result = audit(None, images)
+        read.assert_called_once_with(ROOT / "docs/one.json")
+        self.assertEqual(4, result["X1"]["xsharp_bytes"])
+        self.assertEqual(66.667, result["X1"]["xsharp_percent"])
+        self.assertEqual(10, result["X2"]["xsharp_percent"])
+        self.assertEqual(0, result["X3"]["xsharp_percent"])
+        self.assertEqual(dict(rom_bytes=21, xsharp_files=1, xsharp_spans=3,
+                              xsharp_bytes=5, xsharp_percent=23.81), result["Total"])
+        for game in images:
+            self.assertNotIn("combined_bytes", result[game])
+            self.assertNotIn("studio_bytes", result[game])
+
+    def test_xsharp_only_rejects_wrong_dumps_before_reading_receipts(self):
+        with self.assertRaisesRegex(ValueError, "revision"):
+            audit(None, {"X1": b"wrong"})
+
+    @unittest.skipUnless(all(os.environ.get("XSHARP_TEST_ROM_" + g) for g in REVISIONS),
+                         "Requires three USA ROM fixtures")
+    def test_xsharp_alone_retains_the_verified_december_24_baseline(self):
+        images = {g: Path(os.environ["XSHARP_TEST_ROM_" + g]).read_bytes() for g in REVISIONS}
+        result = audit(None, images)
+        for game, (files, spans, size) in {
+                "X1": (66, 570, 53683), "X2": (43, 573, 54473), "X3": (24, 303, 27198),
+                "Total": (114, 1446, 135354)}.items():
+            with self.subTest(game=game):
+                self.assertGreaterEqual(result[game]["xsharp_files"], files)
+                self.assertGreaterEqual(result[game]["xsharp_spans"], spans)
+                self.assertGreaterEqual(result[game]["xsharp_bytes"], size)
+
     def test_lorom_alias_and_partial_overlap_count_once(self):
         rom = b"abcdef"
         first = verify(rom, "80:8000", 4, sha256(b"abcd").hexdigest(), "Studio")

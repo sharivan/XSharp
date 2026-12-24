@@ -41,9 +41,9 @@ their scope must not be generalized to full controller or native parity.
 [Mad Pecker and Metal Wing adaptations](x1-direct-ai-ports.md) were followed by
 [direct control batches across X1/X2/X3](direct-control-batches.md). The current
 ledger has 26 actors with at least part of their control derived from original
-code: one generated earlier and 25 adapted directly. The generic-idle inventory
-separately tracks 51 remaining actor types/variants across the optional modules;
-its scope differs from this original 104-entry conversion batch. The historical
+code: one generated earlier and 25 adapted directly. The [generic-idle inventory](../generic-idle-policy.json)
+now lists Scrap and Scrap Robo. Its scope differs from the original
+104-entry conversion batch. The historical
 RayTrapper entry is excluded after event 10 was identified as a fixed screen/
 palette controller. All 104 original batch entries remain in the ledger so the
 invalid association is recorded rather than silently counted as complete.
