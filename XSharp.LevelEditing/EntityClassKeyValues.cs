@@ -5,6 +5,20 @@ namespace XSharp.LevelEditing;
 /// <summary>Source-style typed keyvalues. Native bit layouts remain in the adapter definition.</summary>
 public static class EntityClassKeyValues
 {
+    // Engine keyvalues accept Origin in any casing. The compiler and the
+    // package reader use the canonical spelling for a placed entity.
+    internal static void NormalizeOrigin(JsonObject properties)
+    {
+        var aliases = properties.Select(p => p.Key)
+            .Where(key => key != "origin" && key.Equals("origin", StringComparison.OrdinalIgnoreCase)).ToArray();
+        foreach (var key in aliases)
+        {
+            var value = properties[key];
+            properties.Remove(key);
+            properties["origin"] ??= value;
+        }
+    }
+
     public static JsonObject RuntimeProperties(ProjectEntity entity, EntityClassDefinition? definition)
     {
         var result = definition?.Defaults.DeepClone().AsObject() ?? new JsonObject();
@@ -25,6 +39,7 @@ public static class EntityClassKeyValues
             result["subid"] = ((int) LevelSettingsEditor.Number(result["subid"]) & ~key.Mask) | (int) bits;
             result.Remove(key.Name);
         }
+        NormalizeOrigin(result);
         return result;
     }
     public static object Value(ProjectEntity entity, EntityClassDefinition definition, EntityKeyValueDefinition key)

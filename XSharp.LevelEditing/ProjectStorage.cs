@@ -154,6 +154,7 @@ public static class ProjectStorage
             foreach (var entity in entities.EnumerateArray())
             {
                 var props = JsonNode.Parse(entity.GetProperty("Properties").GetRawText())!.AsObject();
+                EntityClassKeyValues.NormalizeOrigin(props);
                 var position = props["origin"] ?? props["boundingBox"]?["origin"] ?? props["boudingBox"]?["origin"];
                 double N(string key) => position?[key] is { } n ? double.Parse(n.ToString(), System.Globalization.CultureInfo.InvariantCulture) : 0;
                 project.Entities.Add(new()

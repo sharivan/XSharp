@@ -169,6 +169,52 @@ public sealed class ProjectTests : IDisposable
         Assert.Equal(File.ReadAllBytes(one), File.ReadAllBytes(two));
     }
 
+    [Theory]
+    [InlineData("Origin")]
+    [InlineData("origin")]
+    [InlineData("oRiGiN")]
+    public void ImportedEntityWithoutEditorMetadataKeepsOneOriginAcrossRebuildAndMove(string key)
+    {
+        var source = New();
+        var entries = ProjectCompiler.Compile(source.Project, source.Assets);
+        var properties = new JsonObject
+        {
+            ["targetname"] = "tick", ["Interval"] = 23, ["Enabled"] = false,
+            [key] = ProjectTemplate.Position(64, 48)
+        };
+        entries["entities/entities.json"] = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(
+            new[] { new { ClassName = "logic_timer", Properties = properties } });
+        using var package = new MemoryStream();
+        ProjectCompiler.WriteArchive(entries, package);
+        package.Position = 0;
+        string path = PathFor("timer.xproject");
+        ProjectStorage.Import(package, path);
+        var document = MapDocument.Open(path);
+        var timer = Assert.Single(document.Project.Entities);
+        Assert.Equal((64d, 48d), (timer.X, timer.Y));
+
+        void AssertCompiledOrigin(double x, double y)
+        {
+            var rebuilt = ProjectCompiler.Compile(document.Project, document.Assets);
+            using var json = System.Text.Json.JsonDocument.Parse(rebuilt["entities/entities.json"]);
+            var props = json.RootElement[0].GetProperty("Properties");
+            var origin = Assert.Single(props.EnumerateObject(),
+                p => p.Name.Equals("origin", StringComparison.OrdinalIgnoreCase)).Value;
+            Assert.Equal(x, origin.GetProperty("x").GetDouble());
+            Assert.Equal(y, origin.GetProperty("y").GetDouble());
+        }
+
+        AssertCompiledOrigin(64, 48);
+        // Earlier editable projects can still contain a mixed-case spelling.
+        document.UpdateEntity(timer.Id, entity =>
+        {
+            entity.Properties.Remove("origin");
+            entity.Properties[key] = ProjectTemplate.Position(64, 48);
+            entity.MoveTo(103.5, 128);
+        });
+        AssertCompiledOrigin(103.5, 128);
+    }
+
     [Fact]
     public void LocalizedDialogueFilesAndImagesSurviveEditableImportAndRebuild()
     {
