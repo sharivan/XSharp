@@ -41,6 +41,23 @@ X3 `04:BC02/BC2D`. In particular, X3's script bank and color bank differ.
 Native BGR555 values are converted to engine palette colors; each tile bank's
 transparent entry remains transparent.
 
+### Camera admission and bounded slots
+
+In the bounded profile, X2 and X3 type 1 effects use the 40 small records
+at `$1818..$1D17` (32 bytes each). A reused record supplies the fractional
+position. Occupied records delay admission until the camera scans the
+placement again with space available. The X3 count includes 177 main-route
+placements and 12 in the alternate X3/11 event source.
+
+The five X2 Gator sunset placements use a different bank. Their type 2
+controller at `$08:DE4A` uses one of 16 records starting at `$1D18` (16
+bytes each). The exporter writes `UseControllerSlot=true`. Older packages
+omit that setting, so the bounded X2 profile infers it from a positive
+initial delay and a program that ends after a single pass. Set the property
+explicitly to override the inference on custom maps. Pool exhaustion,
+subpixel reuse and camera reentry have automated coverage. The first sunset
+change after the 4,800-frame wait still needs a continuous reference trace.
+
 ### Restoring X2 palette programs at a movie start
 
 The X2 US small effect dispatcher at $01:F1BB selects the state of actor

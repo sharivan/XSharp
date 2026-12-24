@@ -101,6 +101,25 @@ class AnimationRoundtripTests(unittest.TestCase):
                                  if k.startswith(("animations/palette-", "animations/gator-sunset.")))
         self.assertEqual(total, 1027)
 
+    def test_gator_sunset_needs_the_controller_bank_even_after_hooks(self):
+        with zipfile.ZipFile(tool.ROOT / "XSharp.LevelSandbox/Assets/Levels/X2/08.xlevel") as archive:
+            entries = {k: archive.read(k) for k in archive.namelist()}
+        sunset = [row["Properties"] for row in self.rows
+                  if row["Properties"].get("Program") == "animations/gator-sunset.json"]
+        self.assertEqual(5, len(sunset))
+        for row in sunset:
+            row.pop("UseControllerSlot", None)
+        for value in (None, True, False):
+            if value is not None:
+                sunset[-1]["UseControllerSlot"] = value
+            entries["entities/entities.json"] = json.dumps(self.rows).encode()
+            with self.subTest(value=value):
+                if value is False:
+                    with self.assertRaisesRegex(ValueError, "controller slot"):
+                        tool.validate_identity(entries, "X2", 8)
+                else:
+                    tool.validate_identity(entries, "X2", 8)
+
     def test_palette_coordinates_must_equal_the_native_placement_without_rounding(self):
         with zipfile.ZipFile(tool.ROOT / "XSharp.LevelSandbox/Assets/Levels/X2/08.xlevel") as archive:
             entries = {k: archive.read(k) for k in archive.namelist()}

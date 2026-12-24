@@ -176,13 +176,22 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
                 if (!IntroEventSlots(Engine).TryReserveUntilDeath(entity, out var slot)) continue;
                 entity.CameraEventSlotAddress = slot.Address;
             }
-            else if (Engine.UseOriginalObjectSlots && Engine.CurrentGame == Content.OriginalGame.X2 &&
-                entity is Logical.PaletteAnimation or Logical.ItemTracerTarget or Logical.MagneticField)
+            else if (Engine.UseOriginalObjectSlots &&
+                (Engine.CurrentGame == Content.OriginalGame.X2 &&
+                    entity is Logical.PaletteAnimation or Logical.ItemTracerTarget or Logical.MagneticField ||
+                 Engine.CurrentGame == Content.OriginalGame.X3 && entity is Logical.PaletteAnimation))
             {
-                var effects = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40);
-                if (!effects.TryReserveUntilDeath(entity, out var slot)) continue;
+                // X2's timed scenery uses the event bank ($08:DE4A). Ordinary
+                // palette programs share small-effect records with other actors.
+                bool controller = Engine.CurrentGame == Content.OriginalGame.X2 &&
+                    entity is Logical.PaletteAnimation { UseControllerSlot: true };
+                var slots = controller
+                    ? SnesObjectPoolController.GetOrCreate(Engine, 0x1D18, 16, 16, Engine.CurrentGame)
+                    : SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40);
+                if (!slots.TryReserveUntilDeath(entity, out var slot)) continue;
                 entity.CameraEventSlotAddress = slot.Address;
-                entity.Origin = slot.ApplyFractions(position);
+                if (!controller)
+                    entity.Origin = slot.ApplyFractions(position);
             }
             else if (entity is Logical.PaletteAnimation && entity.UseX1CameraEventSlot)
             {

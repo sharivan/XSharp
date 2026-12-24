@@ -84,6 +84,15 @@ public sealed class PaletteAnimation : LogicalEntity
     [Property] public bool AffectForeground { get; set; } = true;
     [Property] public bool AffectBackground { get; set; } = true;
     [Property] public bool StartEnabled { get; set; } = true;
+    /// <summary>Reserve a stage controller instead of a small effect in the bounded X2 profile.</summary>
+    [Property]
+    public bool UseControllerSlot
+    {
+        // Older packages identify the timed scenery program by its delayed
+        // single pass. An explicit choice also allows custom looping controllers.
+        get => GetConfigurationValue(nameof(UseControllerSlot), InitialDelay > 0 && data is { LoopFrame: -1 });
+        set => SetConfigurationValue(nameof(UseControllerSlot), value);
+    }
     [NotStartupable]
     public bool DeferCameraAdmission
     {
@@ -103,6 +112,10 @@ public sealed class PaletteAnimation : LogicalEntity
     }
     [Input] public void Reset() { ImportedColors = null; clock.Reset(StartFrame, InitialDelay); lastForeground = lastBackground = null; }
     protected override bool StartsEnabled => GetConfigurationValue(nameof(StartEnabled), StartEnabled);
+
+    protected override bool RestorePropertyOnSpawn(string name) =>
+        (name != nameof(Origin) || CameraEventSlotAddress is < 0x1818 or >= 0x1D18)
+        && base.RestorePropertyOnSpawn(name);
 
     protected override void OnSpawn()
     {

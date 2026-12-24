@@ -386,6 +386,8 @@ def validate_identity(entries, game, stage):
                                p.get("StartFrame", -1), p.get("InitialDelay", -1)) for p in sunset)
             if phases != settings:
                 raise ValueError("Gator sunset start phase or delay differs from the native event")
+            if any(p.get("UseControllerSlot", True) is not True for p in sunset):
+                raise ValueError("Gator sunset requires a controller slot")
             for name in ("env_background_scroll", "env_shake"):
                 if sum(e["ClassName"] == name for e in entities) != 1:
                     raise ValueError("Gator stage is missing its unique presentation controller: " + name)

@@ -859,6 +859,7 @@ public sealed class NativeLevelAnimationTests
             .OrderBy(p => int.Parse(p.GetProperty("origin").GetProperty("x").GetString()!)).ToArray();
         Assert.Equal(new[] { 0, 0, 0, 0, 4 }, placements.Select(p => p.GetProperty("StartFrame").GetInt32()));
         Assert.All(placements, p => Assert.Equal(4800, p.GetProperty("InitialDelay").GetInt32()));
+        Assert.All(placements, p => Assert.True(p.GetProperty("UseControllerSlot").GetBoolean()));
         var program = JsonSerializer.Deserialize<PaletteAnimationData>(zip.GetEntry(sunset)!.Open())!;
         program.Validate();
         Assert.Equal(80, program.FirstColor);

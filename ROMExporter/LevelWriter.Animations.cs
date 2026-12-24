@@ -73,7 +73,7 @@ public partial class LevelWriter
                     throw new InvalidDataException("Invalid Gator palette start offset.");
                 AddEntity("env_palette_animation", new {
                     origin = new Vector(record.xpos, record.ypos), Program = sunset,
-                    StartFrame = record.eventSubId / 2, InitialDelay = 0x12C0,
+                    StartFrame = record.eventSubId / 2, InitialDelay = 0x12C0, UseControllerSlot = true,
                     SpawnOnNear = true, SpawnOnCameraColumn = true, Respawnable = false, KillOnOffscreen = false
                 });
             }
