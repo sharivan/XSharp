@@ -146,6 +146,9 @@ internal static class LevelEntityLoader
         // Match the exported placement, leaving hand-authored splitters local to their touch boxes.
         var streamed = new HashSet<(Vector, Entities.Triggers.DynamicProperty, Entities.Triggers.SplitterTriggerOrientation)>();
         var introRegions = new Dictionary<Vector, byte>();
+        var delayedPalettes = package.NativeControllersEnabled && package.Game == Content.OriginalGame.X3 &&
+            package.Entries.TryGetValue("events/native.json", out var paletteEvents)
+            ? NativePalettePlacement.Read(paletteEvents) : null;
         if (package.NativeControllersEnabled && package.Entries.TryGetValue("events/native.json", out var events))
             foreach (var record in events.EnumerateArray())
             {
@@ -478,7 +481,10 @@ internal static class LevelEntityLoader
                 {
                     var animation = engine.Entities.Create<Entities.Logical.PaletteAnimation>().Target;
                     if (mapClass != name) animation.MapClassName = mapClass;
-                    animation.ApplyLevelProperties(values); animation.Prepare(data);
+                    animation.ApplyLevelProperties(values);
+                    if (delayedPalettes?.Contains(new(animation.Origin.X, animation.Origin.Y, program)) == true)
+                        animation.DeferCameraAdmission = true;
+                    animation.Prepare(data);
                     if (editorTarget != null) animation.TargetName = editorTarget;
                     if (outputIdentity.HasValue) engine.EntityOutputs.RegisterEntity(outputIdentity.Value, animation);
                     if (animation.SpawnOnNear) animation.Place(animation.Respawnable, animation.SpawnOnlyOnDirection);

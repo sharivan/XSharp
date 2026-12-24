@@ -303,6 +303,29 @@ gameplay clock holds while other memory changes and the input log
 alone does not identify the hold. Neither recording qualifies for
 the full-scene parity registry.
 
+### X3 camera admission and the first visible write
+
+The two gameplay paths at `00:9C51` and `00:9CE5` run `00:D957` before
+`00:DE3A` scans the new camera columns. Moving the camera during the
+earlier update does not itself dispatch an effect. The type 1 allocator
+at `02:D859` installs the new record. The small-effect pass at `00:DB07`
+dispatches each record once and steps by 32 bytes. The entry for effect
+`$33` at `00:F58D` reaches `02:FE6C` through `00:F6A4`.
+
+On the first dispatch, `02:FE77` finishes initialization and returns at
+`02:FED0`. The following dispatch can enter `02:FED1` and test the
+player rectangle. An effect admitted on update N can therefore first
+write on N+2 when the player is in range. Waiting outside the rectangle
+does not consume the program's first frame.
+
+The runtime and editor match the event coordinates and program together.
+Custom placements and maps with native controllers disabled retain their
+configured start. An imported movie supplies its own pending, waiting or
+running state. The paired engine and editor tests cover default and
+explicit controller settings, a different program at the same point,
+a neighboring placement and entering the gate on the second update.
+This is a source-based timing check, independent of whole-scene parity.
+
 ### Restoring X3 palette programs at a movie start
 
 The BSNESv115+ adapter for X3 US reads running effect $33 records from

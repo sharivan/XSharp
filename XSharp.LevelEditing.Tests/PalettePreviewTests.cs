@@ -220,6 +220,51 @@ public sealed class PalettePreviewTests : IDisposable
         Assert.Equal(0xFF0000F8u, preview.Foreground[2]);
     }
 
+    [Theory]
+    [InlineData(true, 0x35, 128, 200, true)]
+    [InlineData(null, 0x35, 128, 200, true)]
+    [InlineData(true, 0x35, 128, 199, true)]
+    [InlineData(false, 0x35, 128, 200, false)]
+    [InlineData(true, 0x36, 128, 200, false)]
+    [InlineData(true, 0x35, 129, 200, false)]
+    [InlineData(true, null, 128, 200, false)]
+    public void X3CameraPaletteDefersOnlyTheMatchingNativePlacement(
+        bool? native, int? selector, int eventX, int playerX, bool defer)
+    {
+        var doc = Create();
+        doc.Project.Metadata["game"] = "X3";
+        if (native.HasValue) doc.Project.Metadata["nativeControllers"] = native.Value;
+        else doc.Project.Metadata.Remove("nativeControllers");
+        if (selector.HasValue)
+            doc.Assets["events/native.json"] = JsonSerializer.SerializeToUtf8Bytes(new[]
+            {
+                new { type = 1, id = 0x33, subtype = selector.Value, x = eventX, y = 100 }
+            });
+        var actor = doc.Project.Entities.Last();
+        actor.X = 128;
+        actor.Y = 100;
+        const string program = "animations/palette-35.json";
+        doc.Assets[program] = doc.Assets["animations/test.json"];
+        actor.Properties["Program"] = program;
+        actor.Properties["SpawnOnNear"] = true;
+        actor.Properties["SpawnOnCameraColumn"] = true;
+        var camera = new CameraPreview();
+        camera.Reset(doc.Project);
+        camera.MoveTarget(doc.Project, playerX, 100);
+        var preview = new PalettePreview(doc);
+        if (defer)
+        {
+            Assert.Equal(0, preview.Advance(camera));
+            Assert.Null(preview.Foreground[2]);
+            camera.MoveTarget(doc.Project, 200, 100);
+        }
+        Assert.Equal(1, preview.Advance(camera));
+        Assert.Equal(0xFFF80000u, preview.Foreground[2]);
+        Assert.Equal(0, preview.Advance(camera));
+        Assert.Equal(1, preview.Advance(camera));
+        Assert.Equal(0xFF0000F8u, preview.Foreground[2]);
+    }
+
     [Fact]
     public void ImportedGatorPaletteWaitsOneDispatchThenHoldsTheFirstFrameForFourUpdates()
     {

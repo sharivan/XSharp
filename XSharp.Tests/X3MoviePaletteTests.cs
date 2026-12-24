@@ -1,7 +1,9 @@
-﻿using XSharp.Engine.Demos;
+﻿using System.Text.Json;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.IO;
 using XSharp.Engine.Levels;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
@@ -32,6 +34,72 @@ public partial class CommonEnemyIntegrationTests
         });
         actor.Place();
         return actor;
+    }
+
+    [Theory]
+    [InlineData(true, 0x35, 128, 200, true)]
+    [InlineData(null, 0x35, 128, 200, true)]
+    [InlineData(true, 0x35, 128, 199, true)]
+    [InlineData(false, 0x35, 128, 200, false)]
+    [InlineData(true, 0x36, 128, 200, false)]
+    [InlineData(true, 0x35, 129, 200, false)]
+    [InlineData(true, null, 128, 200, false)]
+    public void X3CameraPaletteDefersOnlyTheMatchingNativePlacement(
+        bool? native, int? selector, int eventX, int playerX, bool defer)
+    {
+        PrepareEventSpawning();
+        foreach (var type in new[] { typeof(PaletteAnimation), typeof(X3CameraBoundsController) })
+            Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] =
+                new(type) { Called = true };
+        var fixture = LevelPackageTests.Fixture();
+        fixture["level.json"]["game"] = "X3";
+        if (native.HasValue) fixture["level.json"]["nativeControllers"] = native.Value;
+        if (selector.HasValue)
+            fixture["events/native.json"] = JsonSerializer.SerializeToNode(new[]
+            {
+                new { type = 1, id = 0x33, subtype = selector.Value, x = eventX, y = 100 }
+            })!;
+        const string program = "animations/palette-35.json";
+        fixture[program] = JsonSerializer.SerializeToNode(new PaletteAnimationData
+        {
+            FirstColor = 44, Frames = [new() { Duration = 4, Colors = [1] }, new() { Duration = 4, Colors = [2] }]
+        })!;
+        fixture["entities/entities.json"].AsArray().Add(JsonSerializer.SerializeToNode(new
+        {
+            ClassName = "env_palette_animation",
+            Properties = new
+            {
+                origin = new { x = 128, y = 100 }, Program = program, SpawnOnNear = true, SpawnOnCameraColumn = true,
+                ActivationBounds = new { origin = new { x = 200, y = 80 }, mins = new { x = 0, y = 0 }, maxs = new { x = 32, y = 64 } }
+            }
+        }));
+        using var archive = LevelPackageTests.Archive(fixture);
+        var package = LevelPackage.Read(archive);
+        Set("customLevel", new JsonLevelLoader(package));
+        foreach (var action in LevelEntityLoader.Prepare(package)) action(engine);
+        var player = Target();
+        player.Origin = (playerX, 100);
+        var palette = new AnimationPalette();
+        engine.ForegroundPalette = engine.BackgroundPalette = palette;
+        var actor = Assert.Single(engine.Entities.OfType<PaletteAnimation>());
+        Assert.Single(engine.Entities.OfType<CameraEventSpawner>()).OnCameraUpdated();
+        Assert.True(actor.Spawning);
+        FinishSpawn(actor);
+        // $00:9C51 runs effects before the $00:9C54 column scan. On its first
+        // dispatch $02:FE77 sets state 2 and returns, even outside the rectangle.
+        if (defer)
+        {
+            TickPalette(actor);
+            Assert.Equal(0, actor.Remaining);
+            Assert.Equal(0, palette.GetColor(44).R);
+            player.Origin = (200, 100);
+        }
+        TickPalette(actor);
+        Assert.Equal((0, 4), (actor.AnimationFrame, actor.Remaining));
+        Assert.Equal(8, palette.GetColor(44).R);
+        for (int i = 0; i < 4; i++) TickPalette(actor);
+        Assert.Equal((1, 4), (actor.AnimationFrame, actor.Remaining));
+        Assert.Equal(16, palette.GetColor(44).R);
     }
 
     [Fact]

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using XSharp.Engine.Content;
+using XSharp.Engine.IO;
 using XSharp.Engine.Levels;
 
 namespace XSharp.LevelEditing;
@@ -32,6 +33,23 @@ public sealed class PalettePreview
     public PalettePreview(MapDocument document, Action<ProjectDiagnostic>? report = null)
     {
         Enum.TryParse<OriginalGame>(document.Project.Metadata["game"]?.ToString(), true, out var game);
+        HashSet<NativePalettePlacement>? delayedPalettes = null;
+        const string eventsPath = "events/native.json";
+        if (game == OriginalGame.X3 && document.Assets.TryGetValue(eventsPath, out var events))
+        {
+            try
+            {
+                if (document.Project.Metadata["nativeControllers"]?.GetValue<bool>() != false)
+                {
+                    using var json = JsonDocument.Parse(events);
+                    delayedPalettes = NativePalettePlacement.Read(json.RootElement);
+                }
+            }
+            catch (Exception error) when (report != null && ProjectDiagnostics.Recoverable(error))
+            {
+                report(new(DiagnosticSeverity.Error, eventsPath, error.Message));
+            }
+        }
         foreach (var entity in document.Project.Entities)
         {
             if (entity.ClassName != "env_palette_animation") continue;
@@ -61,7 +79,8 @@ public sealed class PalettePreview
                     Presence = LevelSettingsEditor.Bounds(p["PresenceBounds"])
                 };
                 if ((uint)track.Start >= data.Frames.Length) throw new InvalidDataException("Invalid palette start frame.");
-                track.WaitOnAdmission = game == OriginalGame.X2 && column && !track.Immediate && track.Delay == 0;
+                bool deferred = game == OriginalGame.X2 || delayedPalettes?.Contains(new(entity.X, entity.Y, path)) == true;
+                track.WaitOnAdmission = deferred && column && !track.Immediate && track.Delay == 0;
                 track.Clock.Reset(track.Start, track.Delay);
                 tracks.Add(track);
             }
@@ -132,7 +151,7 @@ public sealed class PalettePreview
             {
                 if (t.Retired || (t.Column && !InBand(bands, t)) || !active.Add(t.Program)) continue;
                 t.Live = true;
-                // X2 $01:F1C6 spends this dispatch checking duplicates, even outside the activation bounds.
+                // X2 $01:F1C6 and X3 $02:FE77 return before checking the activation bounds.
                 if (t.WaitOnAdmission) continue;
             }
             double x = t.Camera ? preview.View.X : preview.TargetX;

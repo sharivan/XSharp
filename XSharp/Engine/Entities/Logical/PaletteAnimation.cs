@@ -84,6 +84,12 @@ public sealed class PaletteAnimation : LogicalEntity
     [Property] public bool AffectForeground { get; set; } = true;
     [Property] public bool AffectBackground { get; set; } = true;
     [Property] public bool StartEnabled { get; set; } = true;
+    [NotStartupable]
+    public bool DeferCameraAdmission
+    {
+        get => GetConfigurationValue(nameof(DeferCameraAdmission), false);
+        internal set => SetConfigurationValue(nameof(DeferCameraAdmission), value);
+    }
     public int AnimationFrame => clock.Frame;
     public int Remaining => clock.Remaining;
     protected override bool AutomaticallyRetireOffscreen => false;
@@ -108,9 +114,9 @@ public sealed class PaletteAnimation : LogicalEntity
         }
         KillOnOffscreen = false;
         Reset();
-        // X2 $01:F1C6..F1F9 returns after the duplicate scan. Only the
-        // next dispatch tests the player rectangle and writes the first colors.
-        if (SpawnOnCameraColumn && Engine.CurrentGame == Content.OriginalGame.X2 &&
+        // X2 $01:F1C6 and X3 $02:FE77 both return after initialization.
+        // Only the next dispatch tests the gate and writes the first colors.
+        if (SpawnOnCameraColumn && (Engine.CurrentGame == Content.OriginalGame.X2 || DeferCameraAdmission) &&
             !InitializeImmediately && InitialDelay == 0)
             clock.Reset(StartFrame, 1);
     }
