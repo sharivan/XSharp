@@ -81,6 +81,11 @@ Set `XSHARP_TEST_BIZHAWK_MOVIES` for strict validation of **every** BK2 in a
 dedicated directory. That directory must contain at least one recording.
 `XSHARP_TEST_PENGUIN_BEGIN` can override the
 individual file used for the console playback and stage opening tests.
+For the [X1 Snes9x adapter](../parity/x1-snes9x-start/README.md), set
+`XSHARP_TEST_X1_SNES9X_CAPTURE` to the paired `camera-normal` capture.
+The external test compares eleven compressed states against independent
+WRAM dumps. Synthetic layout and rejection checks always run.
+
 The runner reports missing fixtures and restores all derived environment
 variables after focused and complete runs, including on failure.
 

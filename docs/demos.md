@@ -89,7 +89,7 @@ the corresponding entry. Conflicting states and XSharp-only data in a
 foreign movie are rejected. An incompatible recording at the F10 path
 reports the error once per press and leaves the current simulation running.
 
-### Partial BSNES startup
+### Partial BizHawk startup
 
 To preserve original pool limits and recycled subpixels, launch LevelSandbox
 with `--original-object-slots`. The read-only console variable
@@ -169,6 +169,13 @@ covers the encounter through teleport. Other causes of slow frames in
 the Intro and the next scene still require separate analysis.
 
 Load the same game and stage in the Sandbox, configure the desired profile and wait until the player stands still. Use `playdemo "movie.bk2" partial` for an initialized standing, walking or ladder start. The importer sets position, subpixels, velocity, facing, HP, camera and RNG before input row zero. It also reads X1 camera limits when valid, the walking restart timer and charge fields. The import replaces the four armor slots and sets the session HP capacity override before restoring the recorded HP. Use `set player_max_health 0` to return to normal capacity progression. Other inventory, most active entities and pending events remain from the current session. It cannot guarantee identical simulation. Other startup phases, riding and unsupported actions need separate adapters. A failed validation leaves playback idle.
+
+The [Snes9x adapter](parity/x1-snes9x-start/README.md) reads X1 USA 1.0
+states from the verified BizHawk 2.11 build with an initialized player. It
+uses the same `playdemo "file.bk2" partial` command. The offset varies with
+the pages written by the core. If the required pages or layout are missing,
+the input log remains available. READY imports on Snes9x need their own
+reference data.
 
 The decoder reads a bounded Zstandard stream for the observed BizHawk 2.11 BSNESv115+ Waterbox layout. It checks the game revision and the video timing bytes preceding the low WRAM block. The observed offsets are 0x2F048 for X1 USA Rev 1 and 0x33048 for X2 and X3 USA. A loose timing-byte search also matches unrelated data. Other revisions and layouts need separate validation. The 8 KiB view does not contain the whole console state.
 

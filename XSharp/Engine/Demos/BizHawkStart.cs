@@ -8,7 +8,7 @@ using ZstdSharp;
 
 namespace XSharp.Engine.Demos;
 
-/// <summary>Low WRAM of the initial BSNES machine. Never pass this to the XSharp serializer.</summary>
+/// <summary>Low WRAM from a supported BizHawk startup state. Never pass this to the XSharp serializer.</summary>
 public sealed class BizHawkStart
 {
     public OriginalGame Game { get; }
@@ -71,13 +71,14 @@ public sealed class BizHawkStart
 
     internal static BizHawkStart TryRead(string core, string sha, ZipArchiveEntry entry)
     {
-        if (core != "BSNESv115+" || entry?.FullName != "Core.bin.zst" || entry.Length > 2 * 1024 * 1024)
+        if (entry?.FullName != "Core.bin.zst" || entry.Length > 2 * 1024 * 1024)
             return null;
-        OriginalGame? game = sha?.ToUpperInvariant() switch
+        OriginalGame? game = (core, sha?.ToUpperInvariant()) switch
         {
-            "C65216760BA99178100A10D98457CF11496C2097" => OriginalGame.X1,
-            "637079014421563283CDED6AEAA0604597B2E33C" => OriginalGame.X2,
-            "B226F7EC59283B05C1E276E2F433893F45027CAC" => OriginalGame.X3,
+            ("Snes9x", "449A00631208FBCC8D58209E66D0D488674B7FB1") => OriginalGame.X1,
+            ("BSNESv115+", "C65216760BA99178100A10D98457CF11496C2097") => OriginalGame.X1,
+            ("BSNESv115+", "637079014421563283CDED6AEAA0604597B2E33C") => OriginalGame.X2,
+            ("BSNESv115+", "B226F7EC59283B05C1E276E2F433893F45027CAC") => OriginalGame.X3,
             _ => null
         };
         if (!game.HasValue)
@@ -100,6 +101,14 @@ public sealed class BizHawkStart
         ReadOnlySpan<byte> state = buffer.AsSpan(0, length);
         if (!state.StartsWith("ActivatedWaterboxHost_v1"u8))
             return null;
+
+        if (core == "Snes9x")
+        {
+            var ram = Snes9xWaterbox.LowRam(state);
+            // READY stack pointers have only been reviewed on X1 Rev 1.
+            if (ram.IsEmpty || ram[0xBA9] != 2) return null;
+            return new BizHawkStart(game.Value, ram);
+        }
 
         // 2.11 BSNESv115+ NTSC, base vs CX4 layout. The same video timing
         // words also occur in unrelated pages. Never search for a loose match.
