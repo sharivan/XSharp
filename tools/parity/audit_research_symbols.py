@@ -7,6 +7,8 @@ import os
 from pathlib import Path
 import subprocess
 
+from managed_research_ranges import managed_ranges
+
 ROOT = Path(__file__).resolve().parents[2]
 REVISIONS = {
     "X1": "449a00631208fbcc8d58209e66d0d488674b7fb1",
@@ -37,24 +39,128 @@ def span_game(root, span):
     elif "game" in span:
         return span["game"] if span["game"] in REVISIONS else None
     else:
-        revision = root.get("romsha1") or root.get("sourceromsha1") or ""
+        revision = root.get("romsha1") or root.get("sourceromsha1") or root.get("sourcesha1") or ""
+    if not isinstance(revision, str):
+        return None
     return next((g for g, value in REVISIONS.items() if value == revision.lower()), None)
 
 
-def evidence_ranges(document, origin):
-    """Read known source receipts. A child record never inherits a different game's revision."""
-    def normalized(obj):
-        return {key.lower(): value for key, value in obj.items()}
+def normalized(obj):
+    return {key.lower(): value for key, value in obj.items()}
 
+
+def records(block, field):
+    rows = block.get(field)
+    if isinstance(rows, list):
+        for row in rows:
+            if isinstance(row, dict):
+                yield normalized(row)
+
+
+def versioned_rows(root, origin):
+    """Normalize named variants of the ROM receipts, not arbitrary hashes in telemetry."""
+    revision = root.get("romsha1") or root.get("sourceromsha1") or root.get("sourcesha1")
+
+    def scoped(item):
+        key = item.get("game")
+        inherited = revision.get(key) if isinstance(revision, dict) else revision
+        rev = item.get("romsha1", inherited)
+        if not rev:
+            return {}
+        game = span_game({"romsha1": rev}, {})
+        if game and key in REVISIONS and key != game:
+            raise ValueError(f"{origin}: game conflicts with revision")
+        if game:
+            return {"romsha1": rev}
+        return {}
+
+    def emit(parent, row):
+        if not parent:
+            return
+        if "address" in row and any(k in row for k in ("sha256", "bytes", "hex")):
+            yield from block_ranges(dict(parent, spans=[row]), origin)
+
+    def driver(parent, row):
+        # APU address is a runtime destination. Only the uploader's physical ROM
+        # offset can identify the program bytes covered by this receipt.
+        if not parent or "fileoffset" not in row:
+            return
+        offset = row["fileoffset"]
+        if not isinstance(offset, int) or not 0 <= offset < 0x400000:
+            raise ValueError(f"{origin}: invalid ROM file offset")
+        address = 0x808000 | ((offset >> 15) << 16) | (offset & 0x7FFF)
+        yield from emit(parent, dict(row, address=address))
+
+    for field in ("actors", "sources", "helpers"):
+        for item in records(root, field):
+            parent = scoped(item)
+            if parent:
+                yield from emit(parent, item)
+                if "spans" in item:
+                    yield from block_ranges(dict(parent, spans=item["spans"]), origin)
+    for key in ("stageroute", "terrainservice", "receiverreviewpending", "componentinvestigation",
+                "contactlimbs", "combatanddestructionreview"):
+        if isinstance(root.get(key), dict):
+            item = normalized(root[key])
+            parent = scoped(item)
+            if parent and "spans" in item:
+                yield from block_ranges(dict(parent, spans=item["spans"]), origin)
+    for key in ("controller", "source"):
+        if isinstance(root.get(key), dict):
+            item = normalized(root[key])
+            yield from emit(scoped(item), item)
+    for message in records(root, "messages"):
+        yield from emit(scoped(message), message)
+    if "x2reviewedsource" in root:
+        for profile in records(root, "profiles"):
+            if profile.get("game") == "X2":
+                parent = scoped(profile)
+                if parent:
+                    yield from block_ranges(dict(parent, spans=root["x2reviewedsource"]), origin)
+                break
+    for sheet in records(root, "sheets"):
+        for row in records(sheet, "frames"):
+            yield from emit(scoped(sheet), row)
+    for hit in records(root, "hits"):
+        if "spanaddress" in hit:
+            row = {k[4:]: v for k, v in hit.items() if k.startswith("span")}
+            yield from emit(scoped(hit), row)
+    for record in records(root, "records"):
+        if "spanstart" in record:
+            yield from emit(scoped(record), dict(address=record["spanstart"], length=record["spanlength"],
+                                                 sha256=record["spansha256"]))
+    for mapping in records(root, "mappings"):
+        for call in records(mapping, "calls"):
+            # The instruction sits inside a longer verified context window.
+            yield from emit(scoped(mapping), dict(call, address=call["spanstart"]))
+        for row in records(mapping, "dataevidence"):
+            yield from emit(scoped(mapping), row)
+    for result in records(root, "results"):
+        for field in ("table", "dispatchcandidate"):
+            if isinstance(result.get(field), dict):
+                yield from emit(scoped(result), normalized(result[field]))
+    for capture in records(root, "captures"):
+        for row in records(capture, "driverspans"):
+            yield from driver(scoped(capture), row)
+    for row in records(root, "drivers"):
+        yield from driver(scoped(row), row)
+
+
+def evidence_ranges(document, origin):
+    """A movie can use one revision for input and another for a comparison."""
     root = normalized(document)
     yield from block_ranges(root, origin)
     for key in ("games", "entries"):
-        children = root.get(key)
-        if not isinstance(children, list):
-            continue
-        for index, child in enumerate(children):
-            if isinstance(child, dict):
-                yield from block_ranges(normalized(child), f"{origin}.{key}[{index}]")
+        for index, child in enumerate(records(root, key)):
+            yield from block_ranges(child, f"{origin}.{key}[{index}]")
+    if isinstance(root.get("games"), dict):
+        for game, child in root["games"].items():
+            if game in REVISIONS and isinstance(child, dict):
+                group = normalized(child)
+                if "romsha1" in group and span_game(group, {}) not in (None, game):
+                    raise ValueError(f"{origin}: {game} conflicts with revision")
+                yield from block_ranges(group, f"{origin}.games.{game}")
+    yield from versioned_rows(root, origin)
 
 
 def upload_address(block, address, length, location):
@@ -77,7 +183,7 @@ def block_ranges(block, origin):
         game = span_game(block, {})
         if game:
             yield game, block["controlentry"], block["sourcelength"], block["sourcesha256"]
-    for field in ("spans", "sourcespans", "source", "tables"):
+    for field in ("spans", "sourcespans", "source", "tables", "ranges"):
         rows = block.get(field)
         if not isinstance(rows, list):
             continue
@@ -120,7 +226,25 @@ def block_ranges(block, origin):
             yield game, address, length, digest
 
 
-def audit(studio, roms):
+def include_managed_assertions(result, intervals, roms):
+    """Count managed test slices separately so changes to either inventory remain visible."""
+    files = {game: set() for game in roms}
+    touched = {game: set() for game in roms}
+    for row in result.values():
+        row["test_assertions"] = 0
+    for game, address, length, digest, path in managed_ranges(ROOT):
+        touched[game].update(verify(roms[game], address, length, digest, path))
+        result[game]["test_assertions"] += 1
+        files[game].add(path)
+    for game, data in result.items():
+        docs = intervals[game][1]
+        size = len(docs | touched[game])
+        data.update(test_bytes=len(touched[game]), test_files=len(files[game]),
+                    additional_test_bytes=size - len(docs), reviewed_bytes=size,
+                    reviewed_percent=round(100 * size / data["rom_bytes"], 3))
+
+
+def audit(studio, roms, *, include_tests=False):
     result = {}
     intervals = {}
     sources = {game: set() for game in roms}
@@ -167,12 +291,18 @@ def audit(studio, roms):
         if studio is not None:
             size = len(symbols | spans)
             result[game].update(combined_bytes=size, combined_percent=round(100 * size / len(roms[game]), 3))
+    if include_tests:
+        include_managed_assertions(result, intervals, roms)
     if studio is None:
         # One receipt can cover multiple games. Offsets only alias within a single image.
         total = {key: sum(row[key] for row in result.values())
                  for key in ("rom_bytes", "xsharp_spans", "xsharp_bytes")}
         total.update(xsharp_files=len(set().union(*sources.values())),
                      xsharp_percent=round(100 * total["xsharp_bytes"] / total["rom_bytes"], 3))
+        if include_tests:
+            for key in ("test_bytes", "test_files", "test_assertions", "additional_test_bytes", "reviewed_bytes"):
+                total[key] = sum(row[key] for row in result.values())
+            total["reviewed_percent"] = round(100 * total["reviewed_bytes"] / total["rom_bytes"], 3)
         result["Total"] = total
     return result
 
@@ -183,6 +313,8 @@ if __name__ == "__main__":
     scope.add_argument("--studio", type=Path, default=ROOT.parent / "HunterBaseStudio")
     scope.add_argument("--xsharp-only", action="store_true",
                        help="Check only XSharp receipts, without reading another repository.")
+    parser.add_argument("--include-tests", action="store_true",
+                        help="Additionally verify reviewed gameplay intervals from managed tests.")
     args = parser.parse_args()
     images = {g: Path(os.environ["XSHARP_TEST_ROM_" + g]).read_bytes() for g in REVISIONS}
-    print(json.dumps(audit(None if args.xsharp_only else args.studio, images), indent=2))
+    print(json.dumps(audit(None if args.xsharp_only else args.studio, images, include_tests=args.include_tests), indent=2))

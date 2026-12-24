@@ -6,28 +6,78 @@ Run `python -B tools/parity/audit_research_symbols.py --xsharp-only`
 from XSharp with `XSHARP_TEST_ROM_X1`, `XSHARP_TEST_ROM_X2` and
 `XSHARP_TEST_ROM_X3` pointing at the three supported headerless USA images.
 This mode reads tracked XSharp documentation only. The table uses the
-evidence present at `69d3024d`. The next section records an older,
-broader survey with different inputs.
+evidence present at `69d3024d`. The December 22 survey below also used
+external catalogs and a narrower set of XSharp document formats.
 
 | Game | Receipt files | Verified ranges | Unique image bytes | Image bytes | Image share |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| X1 | 66 | 570 | 53,683 | 1,572,864 | 3.413% |
-| X2 | 43 | 573 | 54,473 | 1,572,864 | 3.463% |
-| X3 | 24 | 303 | 27,198 | 2,097,152 | 1.297% |
-| Total | 114 | 1,446 | 135,354 | 5,242,880 | 2.582% |
+| X1 | 85 | 802 | 68,937 | 1,572,864 | 4.383% |
+| X2 | 62 | 783 | 67,036 | 1,572,864 | 4.262% |
+| X3 | 40 | 606 | 48,718 | 2,097,152 | 2.323% |
+| Total | 144 | 2,191 | 184,691 | 5,242,880 | 3.523% |
 
 The audit checks each image revision and each referenced byte range,
 folds LoROM mirrors, and counts overlapping file offsets once per game.
 A single file can contain evidence for several games. The total divides
-the sum of unique bytes by the sum of image sizes. The same XSharp-only
-measurement at `f7684d46` on December 22 covered 134,576 bytes in 1,431
-ranges. The increase was 702 bytes in X1 and 76 bytes in X3.
+the sum of unique bytes by the sum of image sizes. The original reader
+at `ddeed0a9` found 135,354 bytes. Older receipts also describe actor
+controllers, weapons, messages, contact tables, animation descriptors,
+event dispatch, menu navigation, sound calls and audio driver code.
+Recognizing those formats adds 49,337 previously documented bytes.
+
+The table below uses this same expanded reader on every historical tree.
+
+| Local date | Revision | X1 | X2 | X3 | Total unique bytes |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Dec 12 | `5cce372fd` | 65,625 | 66,958 | 44,699 | 177,282 |
+| Dec 19 | `95be7aac3` | 68,227 | 66,958 | 48,361 | 183,546 |
+| Dec 22 | `f7684d46` | 68,251 | 67,036 | 48,642 | 183,929 |
+| Dec 24 | `69d3024d` | 68,937 | 67,036 | 48,718 | 184,691 |
 
 The percentages measure reproducible references to code and data.
-They exclude the USA X1 revision 1.1 traces, notes without digests,
-other receipt formats and outside symbol collections. A digest verifies
-the referenced bytes. It cannot establish how many branches are
-understood or how faithfully an implementation reproduces them.
+They exclude the USA X1 revision 1.1 traces, notes without ranges,
+bulk asset transfers, unsupported receipt formats and outside symbol
+collections. A digest verifies the referenced bytes. It cannot establish
+how many branches are understood or how faithfully an implementation
+reproduces them.
+
+### Combined coverage inside XSharp
+
+Run `python -B tools/parity/audit_research_symbols.py --xsharp-only --include-tests`
+to include gameplay code and data referenced directly by C# tests. The
+[reviewed list](../tools/parity/managed_research_ranges.py) names 37
+test files and the specific methods and ranges. The audit reads the
+SHA-256 assertions from those methods, verifies each slice against the
+selected USA revision and forms a union with the JSON receipts by physical
+offset. It does not run the C# tests. No external catalog, animation atlas
+or audio sample bank is needed.
+
+| Game | Assertions | Bytes in tests | Already in JSON | Additional bytes | Combined unique bytes | Image share |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| X1 | 32 | 13,803 | 591 | 13,212 | 82,149 | 5.223% |
+| X2 | 73 | 23,454 | 975 | 22,479 | 89,515 | 5.691% |
+| X3 | 90 | 25,430 | 868 | 24,562 | 73,280 | 3.494% |
+| Total | 195 | 62,687 | 2,434 | 60,253 | 244,944 | 4.672% |
+
+The 195 assertions cover 193 distinct ranges. Each is checked against
+the pinned image even when the original test relies on its loader or
+environment to select a revision. The combined result is a lower bound.
+It excludes unsupported test patterns and files outside the reviewed list.
+
+Applying the same list to older trees, counting only matching assertions
+already present, gives the following progression.
+
+| Revision | Matches | X1 | X2 | X3 | Total unique bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `5cce372fd` | 0 | 65,625 | 66,958 | 44,699 | 177,282 |
+| `95be7aac3` | 92 | 72,935 | 81,636 | 52,969 | 207,540 |
+| `f7684d46` | 163 | 76,816 | 89,220 | 54,441 | 220,477 |
+| `69d3024d` | 195 | 82,149 | 89,515 | 73,280 | 244,944 |
+
+Of the 24,467 additional bytes since December 22, 18,839 came from X3,
+5,333 from X1 and 295 from X2. The earlier December 24 snapshot
+`5fdeceffc` already had the same 244,944 bytes. Further work on previously
+covered code, such as checking actor lifetimes, leaves these totals unchanged.
 
 ### Separate measures of behavior
 

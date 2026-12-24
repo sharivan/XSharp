@@ -42,12 +42,127 @@ class ResearchRanges(unittest.TestCase):
         images = {g: Path(os.environ["XSHARP_TEST_ROM_" + g]).read_bytes() for g in REVISIONS}
         result = audit(None, images)
         for game, (files, spans, size) in {
-                "X1": (66, 570, 53683), "X2": (43, 573, 54473), "X3": (24, 303, 27198),
-                "Total": (114, 1446, 135354)}.items():
+                "X1": (85, 802, 68937), "X2": (62, 783, 67036), "X3": (40, 606, 48718),
+                "Total": (144, 2191, 184691)}.items():
             with self.subTest(game=game):
                 self.assertGreaterEqual(result[game]["xsharp_files"], files)
                 self.assertGreaterEqual(result[game]["xsharp_spans"], spans)
                 self.assertGreaterEqual(result[game]["xsharp_bytes"], size)
+
+    def test_navigation_and_messages_require_the_matching_versioned_source(self):
+        span = {"address": "808000", "length": 2, "sha256": sha256(b"ab").hexdigest()}
+        receipt = {"profiles": [{"game": g, "romSha1": v} for g, v in REVISIONS.items()],
+                   "x2ReviewedSource": [span], "messages": [{"stage": 3, "message": 5}]}
+        self.assertEqual(["X2"], [g for g, *_ in evidence_ranges(receipt, "test")])
+        receipt["profiles"][1]["romSha1"] = "other revision"
+        self.assertEqual([], list(evidence_ranges(receipt, "test")))
+        receipt["profiles"][1]["romSha1"] = REVISIONS["X1"]
+        with self.assertRaisesRegex(ValueError, "revision"):
+            list(evidence_ranges(receipt, "test"))
+
+    def test_actor_and_weapon_sources_keep_their_own_revisions_and_ranges(self):
+        digest = sha256(b"ab").hexdigest()
+        span = {"Address": "808000", "Length": 2, "Sha256": digest}
+        root = {"SourceSha1": REVISIONS["X1"], "Ranges": [dict(span, Hex="6162")],
+                "Actors": [dict(span, Game="X2", RomSha1=REVISIONS["X2"], Spans=[span]),
+                           {"RomSha1": "other revision", "Spans": [span]},
+                           {"Name": "descriptor only", "Entry": 0},
+                           {"Spans": [span]}],
+                "Sources": [{"RomSha1": REVISIONS["X3"], "Spans": [span]},
+                            dict(span, RomSha1=REVISIONS["X2"]), {"Address": "808000", "Hex": "61 62"}]}
+        rows = list(evidence_ranges(root, "test"))
+        self.assertCountEqual([g for g, *_ in rows], ["X1", "X1", "X1", "X2", "X2", "X2", "X3"])
+        for game, address, length, actual in rows:
+            self.assertEqual(range(2), verify(b"ab", address, length, actual, game))
+
+    def test_actor_descriptions_and_indirect_sound_audits_are_not_new_rom_reads(self):
+        span = {"Address": "808000", "Length": 2, "Sha256": sha256(b"ab").hexdigest()}
+        root = {"Actors": [{"game": "X1", "sourceSpans": [dict(span, source="elsewhere.json")]},
+                           {"Spans": [span]}, {"Name": "name only", "Entry": "008000"}]}
+        self.assertEqual([], list(evidence_ranges(root, "test")))
+
+    def test_nested_actor_cannot_silently_attribute_spans_to_a_conflicting_game(self):
+        span = {"Address": "808000", "Length": 2, "Sha256": sha256(b"ab").hexdigest()}
+        with self.assertRaisesRegex(ValueError, "revision"):
+            list(evidence_ranges({"Actors": [{"Game": "X2", "RomSha1": REVISIONS["X3"],
+                                               "Spans": [span]}]}, "test"))
+
+    def test_logic_receipts_decode_their_declared_spaces_and_origins(self):
+        digest = sha256(b"ab").hexdigest()
+        span = {"address": "808000", "length": 2, "sha256": digest}
+        x1 = {"game": "X1", "romSha1": REVISIONS["X1"]}
+        sound = {"spanStart": "808000", "bytes": "6162", "sha256": digest, "address": "808001"}
+        program = {"fileOffset": 0, "address": "02C0", "length": 2, "sha256": digest}
+        roots = [{"games": {"X1": dict(x1, ranges=[span])}},
+                 {"games": [dict(x1, ranges=[span])]},
+                 dict(x1, messages=[span]), dict(x1, sheets=[{"frames": [span]}]),
+                 dict(x1, controller=span), dict(x1, stageRoute={"spans": [span]}),
+                 dict(x1, source=span), {"helpers": [dict(x1, spans=[span])]},
+                 {"mappings": [dict(x1, calls=[sound], dataEvidence=[span])]},
+                 {"results": [dict(x1, table=span, dispatchCandidate=span)]},
+                 {"captures": [dict(x1, driverSpans=[program])]},
+                 {"drivers": [dict(x1, fileOffset=0, apuAddress="02C0", bytes="6162", sha256=digest)]},
+                 {"records": [dict(x1, spanStart="808000", spanLength=2, spanSha256=digest)]},
+                 {"romSha1": {"X1": REVISIONS["X1"]}, "hits": [
+                     {"game": "X1", "spanAddress": "808000", "spanLength": 2,
+                      "spanBytes": "6162", "spanSha256": digest}]}]
+        for index, root in enumerate(roots):
+            with self.subTest(index=index):
+                rows = list(evidence_ranges(root, "test"))
+                self.assertEqual(2 if index in (8, 9) else 1, len(rows))
+                for game, address, length, actual in rows:
+                    self.assertEqual("X1", game)
+                    self.assertEqual(range(2), verify(b"ab", address, length, actual, game))
+
+    def test_nested_driver_and_actor_records_never_mask_inconsistent_bytes(self):
+        root = {"romSha1": REVISIONS["X1"]}
+        with self.assertRaisesRegex(ValueError, "offset"):
+            list(evidence_ranges({"drivers": [dict(root, fileOffset=-1, bytes="6162")]}, "test"))
+        with self.assertRaisesRegex(ValueError, "inconsistent source bytes"):
+            list(evidence_ranges(dict(root, actors=[{"address": "808000", "bytes": "61",
+                                                      "sha256": sha256(b"ab").hexdigest()}]), "test"))
+
+    def test_reviewed_tests_add_only_nonoverlapping_image_bytes(self):
+        images = {"X1": b"abcdef", "X2": b"baaa", "X3": b"cccc"}
+        revisions = {g: sha1(b).hexdigest() for g, b in images.items()}
+        controls = [("X1", 0x808001, 3, sha256(b"bcd").hexdigest(), "ActorTests.cs"),
+                    ("X1", 0x008001, 3, sha256(b"bcd").hexdigest(), "ActorTests.cs"),
+                    ("X2", 0x008000, 1, sha256(b"b").hexdigest(), "StateTests.cs")]
+        receipt = {"Spans": [{"Game": "X1", "Address": "808000", "Hex": "61 62"}]}
+        with patch.dict(REVISIONS, revisions, clear=True), \
+             patch("audit_research_symbols.subprocess.check_output", return_value=b"docs/one.json\0"), \
+             patch("audit_research_symbols.read_json", return_value=receipt), \
+             patch("audit_research_symbols.managed_ranges", return_value=controls):
+            result = audit(None, images, include_tests=True)
+        self.assertEqual(2, result["Total"]["xsharp_bytes"])
+        self.assertEqual(3, result["Total"]["test_assertions"])
+        self.assertEqual(2, result["Total"]["test_files"])
+        self.assertEqual(4, result["Total"]["test_bytes"])
+        self.assertEqual(3, result["Total"]["additional_test_bytes"])
+        self.assertEqual(5, result["Total"]["reviewed_bytes"])
+        self.assertEqual(35.714, result["Total"]["reviewed_percent"])
+
+    def test_test_receipts_require_the_expected_address_digest_and_scope(self):
+        from managed_research_ranges import reviewed_ranges
+        digest = sha256(b"abc").hexdigest()
+        text = ('public void Checked() { Check(0x808000, 3, "' + digest + '"); }')
+        rows = list(reviewed_ranges(text, "Checked", "808000+3", "test"))
+        self.assertEqual([(0x808000, 3, digest)], rows)
+        for wrong in (text.replace("808000", "808001"), text.replace(", 3,", ", 4,"),
+                      text.replace("Checked", "Other"), text.replace(digest, "bad")):
+            with self.assertRaises(ValueError):
+                list(reviewed_ranges(wrong, "Checked", "808000+3", "test"))
+
+    @unittest.skipUnless(all(os.environ.get("XSHARP_TEST_ROM_" + g) for g in REVISIONS),
+                         "Requires three USA ROM fixtures")
+    def test_reviewed_test_ranges_extend_the_documented_baseline(self):
+        images = {g: Path(os.environ["XSHARP_TEST_ROM_" + g]).read_bytes() for g in REVISIONS}
+        result = audit(None, images, include_tests=True)
+        for game, (count, size) in {"X1": (32, 82149), "X2": (73, 89515), "X3": (90, 73280),
+                                    "Total": (195, 244944)}.items():
+            with self.subTest(game=game):
+                self.assertGreaterEqual(result[game]["test_assertions"], count)
+                self.assertGreaterEqual(result[game]["reviewed_bytes"], size)
 
     def test_lorom_alias_and_partial_overlap_count_once(self):
         rom = b"abcdef"
