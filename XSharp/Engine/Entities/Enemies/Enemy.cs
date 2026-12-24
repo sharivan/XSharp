@@ -468,14 +468,16 @@ public abstract partial class Enemy : Sprite
             { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X1, NativeWeaponIndex: < 30 } attack)
             return X1EnemyDamageData.Common[attack.NativeWeaponIndex];
 
-        if (!UseX1StandardBusterDamage || damage <= 0)
+        // A receiver's X1 fallback only describes shots from the X1 buster.
+        // Mixed profiles and custom shots already supplied their own damage.
+        if (!UseX1StandardBusterDamage || damage <= 0 || attacker is not BusterWeapon { Profile.SourceGame: OriginalGame.X1 } buster)
             return damage;
 
-        return attacker switch
+        return buster.BusterKind switch
         {
-            BusterWeapon { BusterKind: XSharp.Engine.Content.PlayerWeaponKind.Lemon } buster => buster.IsDashBuster ? 2 : 1,
-            BusterWeapon { BusterKind: XSharp.Engine.Content.PlayerWeaponKind.SemiCharged } => 2,
-            BusterWeapon { BusterKind: XSharp.Engine.Content.PlayerWeaponKind.Charged } => 4,
+            PlayerWeaponKind.Lemon => buster.IsDashBuster ? 2 : 1,
+            PlayerWeaponKind.SemiCharged => 2,
+            PlayerWeaponKind.Charged => 4,
             _ => damage
         };
     }

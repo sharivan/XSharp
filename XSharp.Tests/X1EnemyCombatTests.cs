@@ -99,7 +99,8 @@ public class X1EnemyCombatTests
 
     private sealed class QuietLemon : BusterLemon
     {
-        public override BusterProfile Profile => BusterProfile.X1;
+        public BusterProfile ShotProfile { get; init; } = BusterProfile.X1;
+        public override BusterProfile Profile => ShotProfile;
         public int Reflections
         {
             get; private set;
@@ -115,7 +116,8 @@ public class X1EnemyCombatTests
 
     private sealed class QuietSemi : BusterSemiCharged
     {
-        public override BusterProfile Profile => BusterProfile.X1;
+        public BusterProfile ShotProfile { get; init; } = BusterProfile.X1;
+        public override BusterProfile Profile => ShotProfile;
         protected override void OnHit(Enemy enemy, FixedSingle damage)
         {
         }
@@ -123,7 +125,8 @@ public class X1EnemyCombatTests
 
     private sealed class QuietCharged : BusterCharged
     {
-        public override BusterProfile Profile => BusterProfile.X1;
+        public BusterProfile ShotProfile { get; init; } = BusterProfile.X1;
+        public override BusterProfile Profile => ShotProfile;
         protected override void OnHit(Enemy enemy, FixedSingle damage)
         {
         }
@@ -140,13 +143,14 @@ public class X1EnemyCombatTests
     {
     }
 
-    private static Weapon Shot(string kind)
+    private static Weapon Shot(string kind, BusterProfile profile = null)
     {
+        profile ??= BusterProfile.X1;
         Weapon result = kind switch
         {
-            "lemon" or "dash" => new QuietLemon(),
-            "semi" => new QuietSemi(),
-            "charged" => new QuietCharged(),
+            "lemon" or "dash" => new QuietLemon { ShotProfile = profile },
+            "semi" => new QuietSemi { ShotProfile = profile },
+            "charged" => new QuietCharged { ShotProfile = profile },
             _ => throw new ArgumentOutOfRangeException(nameof(kind))
         };
         if (kind == "dash")
@@ -159,6 +163,43 @@ public class X1EnemyCombatTests
         object[] arguments = [attacker, input];
         bool accepted = (bool) DamageHook.Invoke(enemy, arguments)!;
         return (accepted, (FixedSingle) arguments[1]);
+    }
+
+    public static IEnumerable<object[]> PenguinBusterProfiles =>
+        from receiver in new[] { typeof(Jamminger), typeof(Flammingle), typeof(FlammingleShot) }
+        from profile in new[] { ("x1-strict", 1, 2, 2, 4), ("x2", 3, 5, 5, 8), ("x3", 3, 5, 5, 8), ("custom", 7, 14, 11, 17) }
+        from shot in new[] { ("lemon", profile.Item2), ("dash", profile.Item3), ("semi", profile.Item4), ("charged", profile.Item5) }
+        select new object[] { receiver, profile.Item1, shot.Item1, shot.Item2 };
+
+    [Theory]
+    [MemberData(nameof(PenguinBusterProfiles))]
+    public void PenguinBusterDamageUsesTheX1RowOnlyForX1Shots(Type type, string profile, string kind, int expected)
+    {
+        var enemy = (Enemy) Activator.CreateInstance(type)!;
+        var shot = Shot(kind, profile == "custom"
+            ? new CustomBusterProfile { LemonDamage = 7, SemiChargedDamage = 11, ChargedDamage = 17 }
+            : BusterProfile.FromName(profile));
+        Assert.Equal((FixedSingle) expected, shot.BaseDamage);
+
+        var hit = TakeDamage(enemy, shot, shot.BaseDamage);
+        Assert.True(hit.accepted);
+        Assert.Equal((FixedSingle) expected, hit.damage);
+        Assert.Equal((FixedSingle) (profile == "x1-strict" ? expected : 99), TakeDamage(enemy, shot, 99).damage);
+        Assert.Equal(FixedSingle.ZERO, TakeDamage(enemy, shot, 0).damage);
+
+        enemy.Invincible = true;
+        var rejected = TakeDamage(enemy, shot, shot.BaseDamage);
+        Assert.False(rejected.accepted);
+        Assert.Equal(FixedSingle.ZERO, rejected.damage);
+    }
+
+    [Fact]
+    public void PenguinLemonReceiverKeepsLegacyFlameHealthScaling()
+    {
+        // The body and Jamminger are already included in LegacyHealthMigrationPreservesFractionAlreadyLost.
+        var flame = new FlammingleShot { Health = 3 };
+        typeof(Enemy).GetMethod("RestoreLegacyCombatStats", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(flame, null);
+        Assert.Equal((FixedSingle) 1.5, flame.Health);
     }
 
     [Theory]
