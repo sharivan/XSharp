@@ -1,11 +1,52 @@
 using XSharp.Enemies.X2;
 using XSharp.Engine;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Logical;
 using Xunit;
 
 namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    [Fact]
+    public void SeaCanthllerRetiresOnlySurvivingPartsAfterRestoringAVacatedSlot()
+    {
+        Prepare(typeof(SeaCanthller));
+        var body = (SeaCanthller) Spawn(typeof(SeaCanthller));
+        body.PreThink();
+        body.DoFrame();
+        body.PostThink();
+        CompleteSpawns();
+
+        var encounter = body.ActiveEncounter!;
+        var parts = engine.Entities.OfType<SeaCanthllerPart>().ToArray();
+        Assert.Equal(8, parts.Length);
+        int freed = parts[0].Index;
+        parts[0].Kill();
+        engine.Entities.Remove(parts[0]);
+        var replacement = engine.Entities.Create<LogicalTimer>().Target;
+        Assert.Equal(freed, replacement.Index);
+
+        // Replay the saved links without depending on a renderer or a particular map.
+        var links = (List<EntityReference<SeaCanthllerPart>>) typeof(SeaCanthllerEncounter)
+            .GetField("parts", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+            .GetValue(encounter)!;
+        using var stream = new MemoryStream();
+        using var serializer = new EngineBinarySerializer(stream);
+        serializer.WriteList<EntityReference<SeaCanthllerPart>>(links);
+        links.Clear();
+        stream.Position = 0;
+        serializer.ReadList<EntityReference<SeaCanthllerPart>>(links);
+        Assert.Equal(8, links.Count);
+        Assert.Single(links, link => link is null);
+
+        body.Kill();
+        Assert.True(encounter.MarkedToRemove);
+        Assert.All(parts.Skip(1), part => Assert.True(part.MarkedToRemove));
+        Assert.Same(replacement, engine.Entities.GetReferenceTo(freed).Target);
+        Assert.False(replacement.MarkedToRemove);
+    }
+
     [Fact]
     public void X2SeaCanthllerReviewStopsPartAttacksAndReleasesPartsBeforeRestoringGate()
     {

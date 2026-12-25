@@ -302,6 +302,11 @@ against the current branches, including staged and untracked files.
 - The Bubble Splash worktree and index matched `000320de` exactly. The
   companion research is preserved in HunterBaseStudio `1b6b242`.
   Use the integrated sources and regenerated mirror for further work.
+- Follow-up regressions cover early bubble bursts versus timer expiry,
+  [helmet removal during a scan](../parity/x2-item-tracer/) and
+  [Sea Canthller cleanup after reloading a save](../enemies/native/review/X2-SeaCanthller.md).
+  The packaged tests also exercise Snowball, capsule contacts and Hyper
+  Charge. Check individual phase results when the graphics host is available.
 
 ## Weapons, equipment and physics
 

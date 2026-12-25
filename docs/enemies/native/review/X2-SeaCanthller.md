@@ -17,6 +17,23 @@ The existing movie fixture covers parent exit updates separately.
 The timing of broken-piece debris and searchlight color restoration still
 needs an integrated comparison.
 
+## Restoring the encounter during exit
+
+In XSharp, a piece that has finished its exit releases its entity slot.
+The encounter can remain alive through the gate animation. Its saved list
+then contains an invalid handle, which reads back as a null entry. Ignore
+that entry and retire a remaining piece only when it still belongs to the
+exiting body. A replacement in the old slot must survive.
+
+The isolated regression retires one piece, reuses its slot for a timer,
+round-trips the list through the engine serializer and checks the seven
+surviving pieces and the timer. The packaged `--sea-canthller` regression
+runs on X2/03 checkpoint 1 with and without native object slot limits.
+It destroys six pieces, saves at the first
+gate cue and compares the 13 remaining cue times, 14 restored tiles and
+final actor cleanup before and after reload. This checks XSharp's save
+and restore path independently of the original parent route recording.
+
 | Address | Length | SHA-256 |
 | --- | ---: | --- |
 | $03:9132 | 46 | 02a0651fe5f94d00a70fe2cdebd3f84a6069cabc244f7a3ad74109e289414fda |

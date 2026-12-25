@@ -89,7 +89,7 @@ public sealed class SeaCanthller : ContentEnemy
 
     protected override void OnDeath()
     {
-        ActiveEncounter?.RemoveParts();
+        ActiveEncounter?.RemoveParts(this);
         encounter = null;
         base.OnDeath();
     }
@@ -209,12 +209,14 @@ internal sealed class SeaCanthllerEncounter : Entity
             layout.SetMapLocal(position, Engine.ResolveLevelMap("ForegroundTilemap", location.Map));
     }
 
-    internal void RemoveParts()
+    internal void RemoveParts(SeaCanthller owner)
     {
-        // A broken part's slot can be reused by an effect or a health drop
-        // before the sink ends. Resolve the slot without a typed cast.
-        foreach (EntityReference reference in parts)
-            if (reference.Target is SeaCanthllerPart part && part.Body.Target == Body.Target)
+        // Restoring a retired handle produces a null list entry. A reused
+        // slot can also point to a drop, an effect or a different encounter.
+        foreach (var reference in parts)
+            if (reference is not null &&
+                Engine.Entities.GetItemByIndex(reference.TargetIndex) is SeaCanthllerPart part &&
+                ReferenceEquals(part.Body?.Target, owner))
                 part.Kill();
         parts.Clear();
         Kill();

@@ -449,8 +449,16 @@ try {
         foreach ($game in 'X1','X2','X3') {
             $enemyAssets += "--asset-package=$(Join-Path $graphicsHost "XSharp.Assets.$game.dll")"
         }
-        $sponge = Join-Path $sandboxLevels 'X2/02.xlevel'
+        Invoke-PlayerStartupTest 'x1-snowball' (@('--penguin', '0', '--snowball') + $enemyAssets[0..1]) @{
+            XSHARP_PLAYER = 'x1'
+            XSHARP_BUSTER = 'x1'
+        }
+        # The first checkpoint below the entrance places X beside Sea Canthller.
+        $seaArgs = @((Join-Path $sandboxLevels 'X2/03.xlevel'), '1', '--sea-canthller') + $enemyAssets
         $x2Equipment = @{ XSHARP_PLAYER = 'x2'; XSHARP_BUSTER = 'x2' }
+        Invoke-PlayerStartupTest 'x2-sea-canthller' $seaArgs $x2Equipment
+        Invoke-PlayerStartupTest 'x2-sea-canthller-slots' ($seaArgs + '--original-object-slots') $x2Equipment
+        $sponge = Join-Path $sandboxLevels 'X2/02.xlevel'
         Invoke-PlayerStartupTest 'x2-item-tracer' (@($sponge, '0', '--x2-item-tracer') + $enemyAssets) $x2Equipment
         # The capsule contact fixture needs Sponge's floor and ceiling at the spawn point.
         Invoke-PlayerStartupTest 'x3-capsule-solid-contacts' (@($sponge, '0', '--capsule-solid-contacts') + $enemyAssets) $x2Equipment
