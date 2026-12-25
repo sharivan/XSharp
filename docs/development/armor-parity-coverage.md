@@ -48,7 +48,9 @@ All five [registered options](../../XSharp/Engine/Console/NeonJumpSettings.cs) d
 
 The [six Moth and Catfish windows](../parity/x23-movies/neons.csv) contain 213 samples, including six initial states and seven repeats. The [player test](../../XSharp.Tests/NeonJumpOptionTests.cs#L23) initializes the dash and stocks, then checks 200 updates with position, stored velocity, action and active firing script clocks. [Trace scope](../parity/x23-movies/README.md#neon-jump-launch) excludes autonomous entry into the dash.
 
-**Coverage gap.** The [options guide](../physics/neon-jump-options.md) promises map and profile continuity and demo participation. [Generic console tests](../../XSharp.Console.Tests/ConVarPolicyTests.cs#L115) cover map lifetime. I found no dedicated end-to-end test carrying five distinctively configured switches through a map and profile change, recording an option change, then replaying an upward action from a snapshot. Use opposing horizontal and upward settings and check the actual impulse, retained direction and shot or slash.
+The [Sandbox integration test](../../tests/XSharp.LevelSmoke/SandboxProfileSwitchSmoke.cs) exercises all five [Neon Jump switches](../physics/neon-jump-options.md) across the X3 to X1 to X3 map route and explicit profile changes. It records two inputs with an upward Neon option change at tick 1. After inverting all five values, playback must restore the original values from the snapshot, preserve them on tick 0 and apply the change on tick 1.
+
+**Remaining gap.** The recording checks the switch values. An end-to-end action test still needs to check the upward impulse, retained direction and shot or slash with opposing horizontal and upward settings.
 
 ## Regression runner
 
