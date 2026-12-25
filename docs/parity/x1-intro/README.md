@@ -624,9 +624,11 @@ the same phase/subphase pairs with different durations.
 
 ### Bee Blader flight and wreck
 
-`bee-blader.csv` retains the two complete initialized lifetimes, including
-the final release of the left and right camera-origin limits. The slot
-keeps the previous X fraction, clears the Y fraction and starts at Y=240.
+`bee-blader.csv` starts at allocation and ends at the release of both
+horizontal camera limits. It covers 382 and 359 samples. The two pending
+slots at 0/2030 and 1/327 still contain the previous HP bytes (4 and 128).
+Both initialize to 32 HP on the next update. The slot keeps the previous
+X fraction, clears the Y fraction and starts at Y=240.
 The first deck is at 368, the second at 400 and the lower surface at 592.
 The approach test at $82:B95D is strictly greater than X minus 128.
 $86:CC18 and $86:CC22 give bottom offsets 37 and 15. The first descent
@@ -635,10 +637,20 @@ preserves fractions. During the wreck $82:BBBC integrates gravity before
 clamping the stored speed, so the last part of the fall advances 5.1875
 pixels per update even with a stored downward speed of 5.
 
-`IntroBeeBladerTests` supplies the recorded player X, clock, damage, initial
-X fraction and a burst choice. It checks 739 observations including 13 held
-updates, both positions, upward speed, phase, substep, image, remaining HP,
-recoil, active timers and the horizontal lock requested by the controller.
+`IntroBeeBladerTests` uses the recorded player X, clock, damage and
+allocation state. After seeding the generator once per recording, it
+checks the 739 subsequent observations including 13 held updates, both
+positions, upward speed, phase, substep, image, remaining HP, recoil,
+active timers, horizontal lock and the final RNG word on every update.
+
+The extractor checks the little-endian word at $0BA6 against the trace.
+The two seeds are $F221 and $AC97. The gameplay draw advances once on
+each new logic tick. The controller draws again on attack selection.
+The resulting words $7CE2 at 0/2063 and $DC46 at 1/369 select the burst
+through the low five bits. The wreck produces 16 and 15 explosions,
+each consuming three additional draws. Held updates preserve the seed.
+These checks exercise the controller in isolation. They do not establish
+the dispatch order of every actor in the stage.
 There are 59 and 53 firing requests before the killing hits. Neither movie
 exercises the other two decisions. Their timing, population cap and the
 intact-deck exit are tested separately from the USA 1.0 dispatch and table

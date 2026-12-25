@@ -191,25 +191,33 @@ def road_rider_rows(directory):
 
 
 def bee_blader_rows(captures):
-    # Include the release of the horizontal lock on the final update.
+    # Include allocation, initialization and the final release of the horizontal lock.
     for clip, first, last in ((0, 2031, 2411), (1, 328, 685)):
-        scene = (captures / str(clip) / 'scene.bin').read_bytes()
+        directory = captures / str(clip)
+        scene = (directory / 'scene.bin').read_bytes()
+        trace = list(csv.DictReader((directory / 'frames.csv').read_text(encoding='utf-8-sig').splitlines()))
         previous_hp = 32
-        for frame in range(first, last + 1):
+        for frame in range(first - 1, last + 1):
             start = frame * SIZE
             data = scene[start:start+SIZE]
             b = data[0xE68:0xEA8]
             if b[10] != 0x22 or b[11] != clip or bool(b[0]) != (frame < last):
                 raise ValueError(f'Unexpected Bee Blader lifetime at {clip}/{frame}')
             clock = data[0xB9C]
-            if (clock - scene[start-SIZE+0xB9C]) % 256 > 1 or b[39] > previous_hp:
+            pending = frame < first
+            rng = int.from_bytes(data[0xBA6:0xBA8], 'little')
+            if rng != int(trace[frame]['rng']) or (pending and b[1] != 0):
+                raise ValueError(f'Invalid Bee Blader allocation or RNG at {clip}/{frame}')
+            if (clock - scene[start-SIZE+0xB9C]) % 256 > 1 or (not pending and b[39] > previous_hp):
                 raise ValueError(f'Unexpected Bee Blader update at {clip}/{frame}')
             yield (clip, frame, clock, int.from_bytes(data[0xBAD:0xBAF], 'little'),
-                   previous_hp - b[39], b[1], b[2], int.from_bytes(b[4:7], 'little'),
+                   0 if pending else previous_hp - b[39], b[1], b[2], int.from_bytes(b[4:7], 'little'),
                    int.from_bytes(b[7:10], 'little'), int.from_bytes(b[28:30], 'little', signed=True),
                    b[39], b[62], b[23] & 127, b[52] if b[1] >= 6 else 0,
-                   int.from_bytes(data[0x1E5E:0x1E60], 'little'), int.from_bytes(data[0x1E60:0x1E62], 'little'))
-            previous_hp = b[39]
+                   int.from_bytes(data[0x1E5E:0x1E60], 'little'), int.from_bytes(data[0x1E60:0x1E62], 'little'), rng)
+            # Before initialization, HP still belongs to the last occupant of this slot.
+            if not pending:
+                previous_hp = b[39]
 
 
 def carrier_background_rows(captures):
@@ -750,7 +758,7 @@ def main():
     with (args.output / 'bee-blader.csv').open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(('clip', 'frame', 'clock', 'playerX', 'damage', 'phase', 'step', 'x', 'y',
-                         'upward', 'hp', 'recoil', 'image', 'timer', 'left', 'right'))
+                         'upward', 'hp', 'recoil', 'image', 'timer', 'left', 'right', 'rng'))
         writer.writerows(bee_blader_rows(args.captures))
     with (args.output / 'carrier-background.csv').open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')

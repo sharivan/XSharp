@@ -1,4 +1,5 @@
 import csv
+import hashlib
 import json
 import unittest
 from pathlib import Path
@@ -12,12 +13,21 @@ class IntroTests(unittest.TestCase):
         path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/bee-blader.csv'
         with path.open() as stream:
             rows = [list(map(int, r.values())) for r in csv.DictReader(stream)]
+        # The two original recordings include one pending slot before each initialized lifetime.
+        series = 'clip,frame,rng\n' + ''.join(f'{r[0]},{r[1]},{r[-1]}\n' for r in rows)
+        self.assertEqual(hashlib.sha256(series.encode('ascii')).hexdigest(),
+                         '5ca07c6cb278a9f6f5978f426a5ba308fa67508c6f8aeb6dcb8c0e1d996229f4')
         for clip, first, last, lock, stalls in ((0, 2031, 2411, 2564, 6), (1, 328, 685, 3204, 7)):
-            flight = [r for r in rows if r[0] == clip]
+            pending, *flight = [r for r in rows if r[0] == clip]
+            self.assertEqual(pending[1], first - 1)
+            self.assertEqual(pending[4:7], [0, 0, 0])
+            self.assertEqual(pending[7], flight[0][7])
+            self.assertEqual(pending[10], (4, 128)[clip])
+            self.assertEqual(pending[14:16], [0, 6912])
             self.assertEqual([r[1] for r in flight], list(range(first, last + 1)))
             self.assertEqual(sum(r[4] for r in flight), 32)
-            self.assertEqual({tuple(r[-2:]) for r in flight[:-1]}, {(lock, lock)})
-            self.assertEqual(flight[-1][-2:], [0, 6912])
+            self.assertEqual({tuple(r[14:16]) for r in flight[:-1]}, {(lock, lock)})
+            self.assertEqual(flight[-1][14:16], [0, 6912])
             held = [(a, b) for a, b in zip(flight, flight[1:]) if a[2] == b[2]]
             self.assertEqual(len(held), stalls)
             for a, b in held:

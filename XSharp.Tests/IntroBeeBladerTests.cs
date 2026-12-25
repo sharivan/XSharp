@@ -201,25 +201,41 @@ public sealed class IntroBeeBladerTests
     }
 
     [Theory]
-    [InlineData(0, 2804, 368, 381, 6, 59)]
-    [InlineData(1, 3444, 400, 358, 7, 53)]
-    public void BothEncountersMatchTheRecordedFlightAndWreck(int clip, int x, int deck, int length, int stalls, int rounds)
+    [InlineData(0, 2804, 368, 381, 6, 59, 16)]
+    [InlineData(1, 3444, 400, 358, 7, 53, 15)]
+    public void BothEncountersMatchTheRecordedFlightAndWreck(int clip, int x, int deck, int length, int stalls,
+        int rounds, int explosions)
     {
-        // The native allocator retained the previous occupant's X fraction.
-        var actor = new BeeBladerMotion(x * 256 + 192);
-        int count = 0, held = 0, shots = 0, clock = -1, hits = 0;
-        foreach (var line in File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "bee-blader.csv")).Skip(1))
+        var samples = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "bee-blader.csv"))
+            .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).Where(r => r[0] == clip).ToArray();
+        Assert.Equal(length + 1, samples.Length);
+        // The pending slot retains the old HP and X fraction until initialization.
+        var allocation = samples[0];
+        Assert.Equal(0, allocation[5]);
+        Assert.Equal(x * 256 + 192, allocation[7]);
+        var actor = new BeeBladerMotion(allocation[7]);
+        var rng = new RNG(checked((ushort)allocation[16]));
+        int held = 0, shots = 0, hits = 0, choices = 0, wrecks = 0;
+        for (int i = 1; i < samples.Length; i++)
         {
-            var r = Array.ConvertAll(line.Split(','), int.Parse);
-            if (r[0] != clip)
-                continue;
-            if (count++ > 0)
+            var r = samples[i];
+            int clock = r[2];
+            if (clock == samples[i - 1][2])
+                held++;
+            else
             {
-                if (clock == r[2])
-                    held++;
-                else
+                rng.NextValue(); // One gameplay draw before actor dispatch.
+                if (i > 1)
                 {
-                    var action = actor.Advance(r[3], r[2], r[4], 0, 0, deck, 592);
+                    if (actor.WreckExplosion(clock & 3, (clock & 7) == 0, rng.NextValue) != null)
+                        wrecks++;
+                    int roll = 0;
+                    if (actor.Choosing)
+                    {
+                        roll = rng.NextValue();
+                        choices++;
+                    }
+                    var action = actor.Advance(r[3], clock, r[4], roll, 0, deck, 592);
                     if (action == BeeBladerAction.Round)
                         shots++;
                     if (action == BeeBladerAction.BreakDeck)
@@ -227,15 +243,14 @@ public sealed class IntroBeeBladerTests
                 }
             }
 
-            clock = r[2];
             int[] actual = [(int)actor.Phase, actor.Step, actor.X, actor.Y, actor.Upward, actor.Health,
                 actor.Recoil, actor.Image, actor.Active ? actor.Timer : 0,
-                actor.Active ? actor.LockLeft : 0, actor.Active ? actor.LockLeft : 6912];
+                actor.Active ? actor.LockLeft : 0, actor.Active ? actor.LockLeft : 6912, rng.Value];
             Assert.True(r[5..].SequenceEqual(actual),
                 $"Clip {clip}, frame {r[1]} expected {string.Join(',', r[5..])}, got {string.Join(',', actual)}");
         }
 
-        Assert.Equal((length, stalls, rounds, 1), (count, held, shots, hits));
+        Assert.Equal((stalls, rounds, 1, 1, explosions), (held, shots, hits, choices, wrecks));
         Assert.False(actor.Active);
     }
 
